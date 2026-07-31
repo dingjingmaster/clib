@@ -156,7 +156,7 @@ git status --short
 Expected: `git diff --check` 成功；占位符搜索无输出；状态只包含本任务的
 四个文件。
 
-- [ ] **Step 6: 提交项目覆盖规则**
+- [x] **Step 6: 提交项目覆盖规则**
 
 Run:
 
