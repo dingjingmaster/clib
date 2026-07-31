@@ -39,39 +39,88 @@ C_API CArray* c_array_new_capacity (size_t elementSize, size_t capacity, CDestro
  */
 C_API CArray* c_array_new_take (void* data, size_t size, size_t elementSize, CDestroyNotify destroy);
 
-/** @brief 释放数组和剩余元素。 @param array: 数组，可以为 NULL。 */
+/**
+ * @brief 释放数组和剩余元素。
+ * @param array: 数组，可以为 NULL。
+ */
 C_API void c_array_free (CArray* array);
 
-/** @brief 获取元素数。 @param array: 有效数组。 @return 元素数量。 */
+/**
+ * @brief 获取元素数。
+ * @param array: 有效数组。
+ * @return 元素数量。
+ */
 C_API size_t c_array_size (const CArray* array);
 
-/** @brief 获取元素字节数。 @param array: 有效数组。 @return 每个元素的字节数。 */
+/**
+ * @brief 获取元素字节数。
+ * @param array: 有效数组。
+ * @return 每个元素的字节数。
+ */
 C_API size_t c_array_element_size (const CArray* array);
 
-/** @brief 获取只读元素缓冲区。 @param array: 有效数组。 @return 借用缓冲区；空数组可以为 NULL。 */
+/**
+ * @brief 获取只读元素缓冲区。
+ * @param array: 有效数组。
+ * @return 借用缓冲区；空数组可以为 NULL。
+ */
 C_API const void* c_array_data (const CArray* array);
 
-/** @brief 获取可写元素缓冲区。 @param array: 有效数组。 @return 借用缓冲区；结构修改后可能失效。 */
+/**
+ * @brief 获取可写元素缓冲区。
+ * @param array: 有效数组。
+ * @return 借用缓冲区；结构修改后可能失效。
+ */
 C_API void* c_array_data_mutable (CArray* array);
 
-/** @brief 获取只读元素。 @param array: 有效数组。 @param index: 元素索引。 @return 借用元素地址；越界返回 NULL。 */
+/**
+ * @brief 获取只读元素。
+ * @param array: 有效数组。
+ * @param index: 元素索引。
+ * @return 借用元素地址；越界返回 NULL。
+ */
 C_API const void* c_array_get (const CArray* array, size_t index);
 
-/** @brief 获取可写元素。 @param array: 有效数组。 @param index: 元素索引。 @return 借用元素地址；越界返回 NULL。 */
+/**
+ * @brief 获取可写元素。
+ * @param array: 有效数组。
+ * @param index: 元素索引。
+ * @return 借用元素地址；越界返回 NULL。
+ */
 C_API void* c_array_get_mutable (CArray* array, size_t index);
 
-/** @brief 确保元素容量。 @param array: 有效数组。 @param capacity: 最小容量。 @return 成功返回 0，失败返回 -1。 */
+/**
+ * @brief 确保元素容量。
+ * @param array: 有效数组。
+ * @param capacity: 最小容量。
+ * @return 成功返回 0，失败返回 -1。
+ */
 C_API int c_array_reserve (CArray* array, size_t capacity);
 
-/** @brief 调整元素数。 @param array: 有效数组。 @param size: 新元素数。 @return 成功返回 0，失败返回 -1。 */
+/**
+ * @brief 调整元素数。
+ * @param array: 有效数组。
+ * @param size: 新元素数。
+ * @return 成功返回 0，失败返回 -1。
+ */
 C_API int c_array_resize (CArray* array, size_t size);
 
-/** @brief 追加元素。 @param array: 有效数组。 @param elements: 来源元素。 @param count: 元素数。 @return 成功返回
- * 0，失败返回 -1。 */
+/**
+ * @brief 追加元素。
+ * @param array: 有效数组。
+ * @param elements: 来源元素。
+ * @param count: 元素数。
+ * @return 成功返回 0，失败返回 -1。
+ */
 C_API int c_array_append (CArray* array, const void* elements, size_t count);
 
-/** @brief 前置元素。 @param array: 有效数组。 @param elements: 来源元素。 @param count: 元素数。 @return 成功返回
- * 0，失败返回 -1。 */
+/**
+ * @brief 前置元素。
+ * @param array: 有效数组。
+ * @param elements: 来源元素。
+ * @param count: 元素数。
+ * @return 成功返回 0，失败返回 -1。
+ */
 C_API int c_array_prepend (CArray* array, const void* elements, size_t count);
 
 /**
@@ -85,7 +134,12 @@ C_API int c_array_prepend (CArray* array, const void* elements, size_t count);
  */
 C_API int c_array_insert (CArray* array, size_t index, const void* elements, size_t count);
 
-/** @brief 稳定删除元素。 @param array: 有效数组。 @param index: 元素索引。 @return 成功返回 0，越界返回 -1。 */
+/**
+ * @brief 稳定删除元素。
+ * @param array: 有效数组。
+ * @param index: 元素索引。
+ * @return 成功返回 0，越界返回 -1。
+ */
 C_API int c_array_remove (CArray* array, size_t index);
 
 /**
