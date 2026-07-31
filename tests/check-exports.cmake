@@ -131,6 +131,12 @@ set(
     c_hash_table_steal_all
     c_hash_table_steal_if
     c_hash_table_visit
+    c_hash_iterator_free
+    c_hash_iterator_new
+    c_hash_iterator_next
+    c_hash_iterator_remove
+    c_hash_iterator_replace
+    c_hash_iterator_steal
     c_list_back
     c_list_back_node
     c_list_clear

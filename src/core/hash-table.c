@@ -1,38 +1,9 @@
-#include "hash-table.h"
+#include "hash-table-private.h"
 
 #include <clib/memory.h>
 
 #include <errno.h>
-#include <stdint.h>
 #include <string.h>
-
-enum
-{
-    C_HASH_SLOT_EMPTY = 0,
-    C_HASH_SLOT_OCCUPIED = 1,
-    C_HASH_SLOT_TOMBSTONE = 2
-};
-
-typedef struct CHashSlot
-{
-    size_t  hash;
-    void*   key;
-    void*   value;
-    uint8_t state;
-} CHashSlot;
-
-struct _CHashTable
-{
-    CHashSlot*     slots;
-    size_t         capacity;
-    size_t         size;
-    size_t         tombstones;
-    size_t         version;
-    CHashFunc      hash;
-    CEqualFunc     equal;
-    CDestroyNotify keyDestroy;
-    CDestroyNotify valueDestroy;
-};
 
 static size_t c_hash_table_normalize_hash (size_t hash)
 {
@@ -192,8 +163,6 @@ static bool c_hash_table_remove_internal (CHashTable* table, const void* lookupK
     size_t     index;
     bool       found;
     CHashSlot* slot;
-    void*      oldKey;
-    void*      oldValue;
 
     if (table == NULL) {
         errno = EINVAL;
@@ -205,8 +174,16 @@ static bool c_hash_table_remove_internal (CHashTable* table, const void* lookupK
         return false;
     }
     slot = &table->slots[index];
-    oldKey = slot->key;
-    oldValue = slot->value;
+    c_hash_table_remove_slot_internal (table, slot, destroy, key, value);
+    return true;
+}
+
+/* NOLINTNEXTLINE(bugprone-easily-swappable-parameters): key and value are paired ownership outputs. */
+void c_hash_table_remove_slot_internal (CHashTable* table, CHashSlot* slot, bool destroy, void** key, void** value)
+{
+    void* oldKey = slot->key;
+    void* oldValue = slot->value;
+
     slot->state = C_HASH_SLOT_TOMBSTONE;
     slot->key = NULL;
     slot->value = NULL;
@@ -226,28 +203,6 @@ static bool c_hash_table_remove_internal (CHashTable* table, const void* lookupK
         }
         if (value != NULL) {
             *value = oldValue;
-        }
-    }
-    return true;
-}
-
-static void c_hash_table_remove_slot (CHashTable* table, CHashSlot* slot, bool destroy)
-{
-    void* oldKey = slot->key;
-    void* oldValue = slot->value;
-
-    slot->state = C_HASH_SLOT_TOMBSTONE;
-    slot->key = NULL;
-    slot->value = NULL;
-    --table->size;
-    ++table->tombstones;
-    ++table->version;
-    if (destroy) {
-        if (table->keyDestroy != NULL) {
-            table->keyDestroy (oldKey);
-        }
-        if (table->valueDestroy != NULL) {
-            table->valueDestroy (oldValue);
         }
     }
 }
@@ -471,7 +426,7 @@ static size_t c_hash_table_filter (CHashTable* table, CHashPredicateFunc predica
         CHashSlot* slot = &table->slots[index];
 
         if (slot->state == C_HASH_SLOT_OCCUPIED && predicate (slot->key, slot->value, userData)) {
-            c_hash_table_remove_slot (table, slot, destroy);
+            c_hash_table_remove_slot_internal (table, slot, destroy, NULL, NULL);
             ++removed;
         }
     }

@@ -1480,7 +1480,7 @@ C_API int            c_hash_iterator_replace (CHashIterator* iterator, void* val
 |------|------|------------|
 | 28（完成） | `src/core/hash-table.h/.c`、`src/core/types.h`、`tests/test-hash-table.c` | 冲突、NULL 键值、insert/replace、自替换、扩缩容、remove/steal、析构和失败原子性已验证；确定性随机 map 模型与发布门禁通过 |
 | 29（完成） | `src/core/hash-table.c`、`tests/test-hash-table.c` | visit/find、批量 remove/steal、深复制回滚及 direct 哈希已验证；字符串键复用现有 `c_str_hash/c_str_equal`，ASan/UBSan/LSan 与发布门禁通过 |
-| 30 | `src/core/hash-iterator.h/.c`、`tests/test-hash-iterator.c` | 先测空表、结束、外部失效、迭代删除/转移/替换和生命周期；实现堆分配迭代器并提交 |
+| 30（完成） | `src/core/hash-iterator.h/.c`、`tests/test-hash-iterator.c` | 已验证空表、结束、外部失效、迭代删除/转移/替换和生命周期；已实现堆分配迭代器并提交 |
 | 31 | 聚合头、安装、导出、C++ 消费、README、模块文档和 `examples/hash-table.c` | 完成静态/动态示例及全部发布门禁，记录非 Linux 状态并提交哈希表子项目 |
 
 每个 Task 都必须先观察因接口缺失或行为缺失产生的 RED，再做最小实现；每次

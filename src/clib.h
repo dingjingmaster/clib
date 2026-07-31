@@ -9,6 +9,7 @@
 #include <clib/error.h>
 #include <clib/format.h>
 #include <clib/forward-list.h>
+#include <clib/hash-iterator.h>
 #include <clib/hash-table.h>
 #include <clib/list.h>
 #include <clib/macro.h>
