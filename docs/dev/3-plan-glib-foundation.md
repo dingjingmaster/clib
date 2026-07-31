@@ -395,42 +395,43 @@ Stage only Task 1 files and this plan. Commit message:
 **Consumes:** ISO C99 与目标编译器平台宏。
 
 **Produces:** 私有 `uint32_t` 和指针的 load、store、compare-exchange、
-fetch-add；M1 全部操作使用顺序一致语义。
+fetch-add；M1 全部操作使用顺序一致语义。白盒测试只链接静态库，共享库通过
+导出检查证明私有符号不可见。
 
-- [ ] **Step 1: 写私有原子接口行为测试**
+- [x] **Step 1: 写私有原子接口行为测试**
 
 测试初值、CAS 成功/失败时 expected 更新、fetch-add 返回旧值和多线程增量。
 测试通过 `PRIVATE` 测试包含目录访问私有头，不安装该头。
 
-- [ ] **Step 2: 运行定向构建，确认私有实现缺失**
+- [x] **Step 2: 运行定向构建，确认私有实现缺失**
 
 Run:
 
 ```bash
-cmake --build --preset dev --target internal_atomic_static
+cmake --build --preset dev --target internal_atomic
 ```
 
 Expected: 编译或链接失败，报告私有原子函数缺失。
 
-- [ ] **Step 3: 分别实现 GNU/Clang 与 MSVC 后端**
+- [x] **Step 3: 分别实现 GNU/Clang 与 MSVC 后端**
 
 - GNU/Clang 后端使用 `__atomic_*` 内建函数。
 - MSVC 后端使用 Interlocked API。
 - CMake 只编译当前工具链对应源文件。
 - 不提供不具备可靠原子后端时的伪线程安全回退。
 
-- [ ] **Step 4: 运行定向测试和导出检查**
+- [x] **Step 4: 运行定向测试和导出检查**
 
 Run:
 
 ```bash
-cmake --build --preset dev --target internal_atomic_static internal_atomic_shared clib_shared
+cmake --build --preset dev --target internal_atomic clib_shared
 ctest --test-dir build/dev -R 'internal_atomic|exports_shared' --output-on-failure
 ```
 
 Expected: 原子测试通过，动态库不新增任何导出符号。
 
-- [ ] **Step 5: 更新计划状态并提交 Task 2**
+- [x] **Step 5: 更新计划状态并提交 Task 2**
 
 ```text
 [platform] 添加私有原子适配层

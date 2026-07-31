@@ -118,6 +118,16 @@ set(CLIB_SOURCES
     src/core/memory.c
     src/core/version.c
 )
+if(MSVC)
+    list(APPEND CLIB_SOURCES src/internal/portability/atomic-msvc.c)
+elseif(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang|AppleClang")
+    list(APPEND CLIB_SOURCES src/internal/portability/atomic-gnu.c)
+else()
+    message(
+        FATAL_ERROR
+        "clib does not have an atomic backend for ${CMAKE_C_COMPILER_ID}"
+    )
+endif()
 
 add_library(clib_static STATIC ${CLIB_SOURCES})
 add_library(clib_shared SHARED ${CLIB_SOURCES})
@@ -245,6 +255,11 @@ set(
     src/core/memory.c
     src/core/version.c
 )
+if(MSVC)
+    list(APPEND CLIB_ANALYSIS_SOURCES src/internal/portability/atomic-msvc.c)
+else()
+    list(APPEND CLIB_ANALYSIS_SOURCES src/internal/portability/atomic-gnu.c)
+endif()
 set(
     CLIB_FORMAT_FILES
     src/clib.h
@@ -255,7 +270,11 @@ set(
     src/core/memory.c
     src/core/types.h
     src/core/version.c
+    src/internal/portability/atomic.h
+    src/internal/portability/atomic-gnu.c
+    src/internal/portability/atomic-msvc.c
     tests/test-checked-math.c
+    tests/test-internal-atomic.c
     tests/test-version.c
     tests/test-memory.c
     tests/consumer-cpp.cpp

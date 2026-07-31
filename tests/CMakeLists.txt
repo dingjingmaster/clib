@@ -20,6 +20,21 @@ endfunction()
 clib_add_dual_test(version test-version.c)
 clib_add_dual_test(memory test-memory.c)
 clib_add_dual_test(checked_math test-checked-math.c)
+find_package(Threads REQUIRED)
+add_executable(internal_atomic test-internal-atomic.c)
+target_include_directories(internal_atomic PRIVATE "${PROJECT_SOURCE_DIR}/src")
+target_link_libraries(internal_atomic PRIVATE clib::static Threads::Threads)
+clib_apply_runtime(internal_atomic)
+clib_apply_warnings(internal_atomic)
+clib_apply_sanitizers(internal_atomic)
+set_target_properties(
+    internal_atomic
+    PROPERTIES
+        C_STANDARD 99
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS OFF
+)
+add_test(NAME internal_atomic COMMAND internal_atomic)
 set_tests_properties(memory_static memory_shared PROPERTIES LABELS memory)
 
 foreach(header IN ITEMS checked-math clib macro memory types version)
