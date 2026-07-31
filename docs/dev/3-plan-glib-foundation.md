@@ -722,7 +722,186 @@ M1 在 Linux 环境执行全量现有测试和新增测试。Windows、macOS、A
 正式运行证据可由后续 CI 环境补齐，但对应后端至少必须在拥有工具链时编译；
 缺失证据必须持续记录为残余风险。
 
-## 9. 后续里程碑细化规则
+## 9. M2 内存与引用数据
+
+### 9.1 范围与 GLib 对照
+
+M2 覆盖 `gmem` 的数组分配、复制和清零能力，以及 `gbytes`、
+`grefstring`、`grcbox`、`grefcount`。不复制已经失去独立分配器意义的
+`gslice`，不引入 fatal-on-OOM、全局 allocator、C11 原子类型、自动清理
+宏或编译器 `typeof` 扩展。对齐分配留到出现明确消费者时单独设计，避免在
+C99 与 Windows 释放规则尚无需求时扩张公共 ABI。
+
+M2 不需要第三方源码，继续只依赖当前 C Runtime 和私有原子适配层。
+
+### 9.2 公共 API 契约
+
+#### 9.2.1 内存工具
+
+`<clib/memory.h>` 增加：
+
+```c
+C_API void* c_malloc_array (size_t count, size_t elementSize);
+C_API void* c_calloc_array (size_t count, size_t elementSize);
+C_API void* c_realloc_array (void* ptr, size_t count, size_t elementSize);
+C_API void* c_memdup (const void* data, size_t size);
+C_API int   c_memzero (void* data, size_t size);
+```
+
+- 数组函数先用 checked math 计算总字节数，再调用对应 libc 包装；溢出返回
+  `NULL` 并设置 `EOVERFLOW`。
+- `c_realloc_array()` 失败时原指针仍有效；零总大小继续继承 libc
+  `realloc()` 行为。
+- `c_memdup(NULL, 0)` 是有效空复制；`data == NULL && size > 0` 失败并设置
+  `EINVAL`。
+- `c_memzero(NULL, 0)` 成功；非零大小要求有效指针。该函数只用于普通内存
+  清零，不承诺编译器不可消除的密钥擦除语义。
+
+#### 9.2.2 引用计数与引用块
+
+`<clib/ref-count.h>` 使用固定 ABI 存储：
+
+```c
+typedef uint32_t CRefCount;
+typedef uint32_t CAtomicRefCount;
+
+C_API void c_ref_count_init (CRefCount* refCount);
+C_API void c_ref_count_inc (CRefCount* refCount);
+C_API bool c_ref_count_dec (CRefCount* refCount);
+C_API bool c_ref_count_compare (const CRefCount* refCount, uint32_t value);
+
+C_API void c_atomic_ref_count_init (CAtomicRefCount* refCount);
+C_API void c_atomic_ref_count_inc (CAtomicRefCount* refCount);
+C_API bool c_atomic_ref_count_dec (CAtomicRefCount* refCount);
+C_API bool c_atomic_ref_count_compare (const CAtomicRefCount* refCount, uint32_t value);
+```
+
+初始计数为 1；`dec` 只在释放最后一个引用时返回 `true`。计数达到
+`UINT32_MAX` 后饱和，成为进程生命周期引用。普通版本不保证线程安全，原子
+版本保证跨线程操作。零计数再次操作、伪造或混用存储属于契约外错误。
+
+`<clib/rc-box.h>` 提供普通与原子两组 `alloc`、`alloc_zero`、`duplicate`、
+`ref`、`unref`、`unref_full` 和 `size` 函数。返回的 payload 对所有基础 C
+类型保持适当对齐；内部头布局不进入 ABI。`unref_full` 仅在最后一个引用
+释放时对 payload 调用一次 `CDestroyNotify`。普通与原子引用块不得混用。
+
+#### 9.2.3 CBytes
+
+`<clib/bytes.h>` 声明不透明 `CBytes` 和：
+
+```c
+typedef void (*CBytesDestroyNotify)(void* data, size_t size, void* userData);
+```
+
+构造能力为 copy、take、static、custom destroy 和 slice；查询能力为
+`data`、`size` 和 checked region；共享能力为原子 `ref/unref`；值语义为
+`hash/equal/compare`；`c_bytes_unref_to_data()` 以状态加输出参数返回调用方
+拥有的 libc 兼容缓冲区。
+
+- 非零大小要求非空数据；空 bytes 允许数据为 `NULL`。
+- copy 独立复制；take 成功时接管 libc 兼容缓冲区，失败时不接管；static
+  长期借用；custom destroy 成功时接管 data/userData 生命周期。
+- slice 持有根 bytes 引用并折叠中间 slice；越界失败设置 `ERANGE`。
+- data 和 region 返回的借用指针在任一持有数据的引用存活期间稳定。
+- `unref_to_data` 仅成功时消费传入引用；失败时 bytes 和输出参数不变。
+- ref/unref、只读查询和不可变数据访问支持跨线程；回调在释放最后引用的
+  线程执行，必须允许调用 clib，但不得重新引用正在销毁的对象。
+
+#### 9.2.4 CRefString
+
+`<clib/ref-string.h>` 使用不透明 `CRefString`，而不是把带隐藏前缀的内存伪装
+成普通 `char*`：
+
+```c
+typedef struct _CRefString CRefString;
+```
+
+提供 `new`、显式长度 `new_length`、`intern`、`ref/unref`、`data`、
+`length` 和 `equal`。内容始终附加 NUL，但显式长度构造允许内容中包含 NUL；
+长度和相等比较使用完整字节范围。intern 以完整字节串为键，在对象仍存活时
+返回同一对象的新引用，最后一个引用释放时从全局表移除。
+
+引用操作和 intern 保证线程安全；getter 返回的只读借用指针在引用存活期间
+有效。M2 不做 UTF-8 验证，文本编码契约在 M7 实现。
+
+### 9.3 文件职责
+
+| 文件 | 动作 | 职责 |
+|------|------|------|
+| `src/core/memory.h/.c` | 修改 | 数组分配、复制、清零 |
+| `src/core/ref-count.h/.c` | 新建 | 普通和原子引用计数 |
+| `src/core/rc-box.h/.c` | 新建 | 普通和原子引用块 |
+| `src/core/bytes.h/.c` | 新建 | 不可变共享字节及 slice |
+| `src/core/ref-string.h/.c` | 新建 | 引用字符串和活跃期 intern |
+| `src/internal/portability/atomic.h` | 修改 | M2 所需原子 decrement/CAS 能力 |
+| `tests/test-memory.c` | 修改 | 数组、复制、清零边界 |
+| `tests/test-ref-count.c` | 新建 | 普通/原子计数及并发 |
+| `tests/test-rc-box.c` | 新建 | 对齐、清零、析构、并发 |
+| `tests/test-bytes.c` | 新建 | 所有构造、slice、region、值语义、线程 |
+| `tests/test-ref-string.c` | 新建 | 长度、内嵌 NUL、intern、并发与移除 |
+| 构建、安装、消费、导出和文档文件 | 修改 | 显式集成 M2 稳定 API |
+
+### 9.4 可执行任务
+
+#### Task 7: 内存工具
+
+1. 先扩展 `test-memory.c`，覆盖正常数组、乘法溢出、零大小、复制和清零。
+2. 定向构建确认新增符号缺失，再实现最小 API。
+3. 静态/动态测试、头文件、导出和 sanitizer 通过后提交。
+
+#### Task 8: 普通与原子引用计数
+
+1. 先写生命周期、饱和策略和多线程失败测试。
+2. 扩展私有原子适配后实现固定 `uint32_t` ABI。
+3. dev、ASan 与 TSan 定向通过，审计 MSVC 后端并提交。
+
+#### Task 9: 普通与原子引用块
+
+1. 先写分配、清零、复制、对齐、析构一次、溢出和并发测试。
+2. 使用私有对齐头和 Task 8 计数实现；不得把头布局公开。
+3. 双产物、ASan/UBSan/TSan 与导出检查通过后提交。
+
+#### Task 10: CBytes 构造与生命周期
+
+1. 先覆盖 copy/take/static/custom destroy、空值、失败所有权和并发引用。
+2. 实现不透明对象、原子引用和恰好一次销毁。
+3. 双产物、sanitizer 和生命周期审计通过后提交。
+
+#### Task 11: CBytes slice、region 与值语义
+
+1. 先覆盖边界、溢出、嵌套 slice、hash/equal/compare 和 unref-to-data。
+2. 实现根引用折叠及事务式数据转移。
+3. fuzz 风格随机 slice/compare 测试和全量验证通过后提交。
+
+#### Task 12: CRefString
+
+1. 先覆盖普通/显式长度/内嵌 NUL、intern 身份、最后引用移除和并发。
+2. 实现对象内连续存储、原子引用及受锁保护的活跃 intern 表。
+3. ASan/LSan、TSan、压力和失败原子性通过后提交。
+
+#### Task 13: M2 集成与发布门禁
+
+1. 聚合头、显式安装、C99/C++ 消费和精确导出白名单全部更新。
+2. 增加 bytes/ref-string 示例并补齐长期文档。
+3. dev、ASan/UBSan/LSan、TSan、可用 MemCheck 和风险审视通过。
+4. 记录非 Linux 平台状态，标记 M2 完成并提交。
+
+### 9.5 M2 验证与残余风险
+
+| 风险 | 验证 |
+|------|------|
+| 乘法/头大小溢出 | checked math 边界和输出不变 |
+| 对齐 | 基础标量、指针、long double 和代表性结构运行断言 |
+| 生命周期 | destroy 恰好一次、take 失败不接管、slice 保持根存活 |
+| 并发 | atomic ref、bytes、ref-string 压力和 TSan |
+| intern 竞态 | lookup/ref 与最后 unref/remove 同锁交叉测试 |
+| ABI | 固定宽度计数、不透明对象、私有头不安装 |
+| 性能 | 大 bytes 避免隐式复制；intern 和引用快路径基准留作 M2 收尾 |
+
+Windows/MSVC 原子后端、macOS 和 Android 在当前主机仍缺少运行证据；每个
+涉及原子的新任务都必须保持这些状态可见。M2 不引入第三方许可证风险。
+
+## 10. 后续里程碑细化规则
 
 M2–M15 开始前执行：
 
@@ -739,7 +918,7 @@ M2–M15 开始前执行：
 记录证据和替代方案；只有大型依赖、公共契约无法确定、实质范围变化或高风险
 操作才暂停向用户确认。
 
-## 10. 计划自审
+## 11. 计划自审
 
 - 调研第 7 节所有功能组均映射到 M1–M15。
 - M1 每个公共接口都有产生它的任务和消费它的后续任务。
@@ -749,9 +928,10 @@ M2–M15 开始前执行：
 - 没有把尚未细化的 M2–M15 伪装成可直接实施的逐接口计划。
 - 当前无已知删除、覆盖或整体替换。
 
-## 11. 变更记录
+## 12. 变更记录
 
 | 日期 | 变更 | 原因 |
 |------|------|------|
 | 2026-07-31 | 创建总体路线并细化 M1 | 用户确认总体设计并要求当前 session 持续迭代 |
 | 2026-07-31 | 完成 M1 基础契约 | Linux dev/ASan 各 29/29、TSan 并发 3/3；Valgrind 与非 Linux 平台保持未验证 |
+| 2026-07-31 | 细化 M2 内存与引用数据 | 固化无第三方的 API、所有权、线程、ABI、文件职责和 Task 7–13 |
