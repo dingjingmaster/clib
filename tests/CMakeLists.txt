@@ -16,3 +16,4 @@ function(clib_add_dual_test test_name source)
 endfunction()
 
 clib_add_dual_test(version test-version.c)
+clib_add_dual_test(memory test-memory.c)

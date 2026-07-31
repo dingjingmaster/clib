@@ -503,7 +503,7 @@ C_API void *c_realloc(void *ptr, size_t size);
 C_API void c_free(void *ptr);
 ```
 
-- [ ] **Step 1: 写分配器行为测试**
+- [x] **Step 1: 写分配器行为测试**
 
 Create `tests/test-memory.c`:
 
@@ -571,7 +571,7 @@ int main(void)
 }
 ```
 
-- [ ] **Step 2: 构建测试，确认缺少内存 API**
+- [x] **Step 2: 构建测试，确认缺少内存 API**
 
 Add `clib_add_dual_test(memory test-memory.c)` to `tests/CMakeLists.txt`, then
 run:
@@ -583,7 +583,7 @@ cmake --build build/dev
 Expected: FAIL at compile or link time because `<clib/memory.h>` and the four
 functions do not exist.
 
-- [ ] **Step 3: 实现公共头文件**
+- [x] **Step 3: 实现公共头文件**
 
 Create `src/core/memory.h`:
 
@@ -607,7 +607,7 @@ C_END_EXTERN_C
 #endif
 ```
 
-- [ ] **Step 4: 实现 libc 直通函数**
+- [x] **Step 4: 实现 libc 直通函数**
 
 Create `src/core/memory.c`:
 
@@ -641,7 +641,7 @@ Add `src/core/memory.c` to `CLIB_SOURCES`. Copy `src/core/memory.h` to
 `${PROJECT_BINARY_DIR}/include/clib/memory.h` with `configure_file(COPYONLY)`.
 Add `#include <clib/memory.h>` to `src/clib.h`.
 
-- [ ] **Step 5: 重配、构建并运行内存测试**
+- [x] **Step 5: 重配、构建并运行内存测试**
 
 Run:
 
@@ -653,7 +653,7 @@ ctest --test-dir build/dev --output-on-failure -R '^memory_(static|shared)$'
 
 Expected: 2/2 tests pass, including both cross-free directions.
 
-- [ ] **Step 6: C2 提交检查点**
+- [x] **Step 6: C2 提交检查点**
 
 Only after explicit user authorization:
 

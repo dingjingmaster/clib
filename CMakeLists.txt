@@ -19,6 +19,11 @@ configure_file(
     "${PROJECT_BINARY_DIR}/include/clib/macro.h"
     COPYONLY
 )
+configure_file(
+    src/core/memory.h
+    "${PROJECT_BINARY_DIR}/include/clib/memory.h"
+    COPYONLY
+)
 
 set(CLIB_VERSION_HEADER [=[
 #ifndef CLIB_VERSION_H
@@ -52,6 +57,7 @@ file(
 )
 
 set(CLIB_SOURCES
+    src/core/memory.c
     src/core/version.c
 )
 
