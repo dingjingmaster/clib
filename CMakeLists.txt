@@ -83,6 +83,16 @@ configure_file(
     COPYONLY
 )
 configure_file(
+    src/core/string-view.h
+    "${PROJECT_BINARY_DIR}/include/clib/string-view.h"
+    COPYONLY
+)
+configure_file(
+    src/core/string-util.h
+    "${PROJECT_BINARY_DIR}/include/clib/string-util.h"
+    COPYONLY
+)
+configure_file(
     src/core/rc-box.h
     "${PROJECT_BINARY_DIR}/include/clib/rc-box.h"
     COPYONLY
@@ -153,6 +163,8 @@ set(CLIB_SOURCES
     src/core/rc-box.c
     src/core/ref-count.c
     src/core/ref-string.c
+    src/core/string-view.c
+    src/core/string-util.c
     src/core/version.c
 )
 if(MSVC)
@@ -316,6 +328,8 @@ set(
     src/core/rc-box.c
     src/core/ref-count.c
     src/core/ref-string.c
+    src/core/string-view.c
+    src/core/string-util.c
     src/core/version.c
 )
 if(MSVC)
@@ -343,6 +357,10 @@ set(
     src/core/ref-count.c
     src/core/ref-string.h
     src/core/ref-string.c
+    src/core/string-view.h
+    src/core/string-view.c
+    src/core/string-util.h
+    src/core/string-util.c
     src/core/types.h
     src/core/version.c
     src/internal/portability/atomic.h
@@ -356,6 +374,8 @@ set(
     tests/test-quark-thread.c
     tests/test-ref-count.c
     tests/test-ref-string.c
+    tests/test-string-view.c
+    tests/test-string-util.c
     tests/test-rc-box.c
     tests/test-version.c
     tests/test-memory.c
@@ -369,6 +389,8 @@ set(
     tests/headers/quark.c
     tests/headers/ref-count.c
     tests/headers/ref-string.c
+    tests/headers/string-view.c
+    tests/headers/string-util.c
     tests/headers/rc-box.c
     tests/headers/types.c
     tests/headers/version.c

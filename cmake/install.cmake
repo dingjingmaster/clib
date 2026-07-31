@@ -24,6 +24,8 @@ install(
         "${PROJECT_BINARY_DIR}/include/clib/rc-box.h"
         "${PROJECT_BINARY_DIR}/include/clib/ref-count.h"
         "${PROJECT_BINARY_DIR}/include/clib/ref-string.h"
+        "${PROJECT_BINARY_DIR}/include/clib/string-util.h"
+        "${PROJECT_BINARY_DIR}/include/clib/string-view.h"
         "${PROJECT_BINARY_DIR}/include/clib/types.h"
         "${PROJECT_BINARY_DIR}/include/clib/version.h"
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/clib"

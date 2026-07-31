@@ -83,6 +83,26 @@ set(
     c_rc_box_unref_full
     c_size_add_checked
     c_size_multiply_checked
+    c_str_compare
+    c_str_equal
+    c_str_hash
+    c_str_join
+    c_str_split
+    c_strdup
+    c_strndup
+    c_string_view_compare
+    c_string_view_ends_with
+    c_string_view_equal
+    c_string_view_find
+    c_string_view_from_cstr
+    c_string_view_from_data
+    c_string_view_rfind
+    c_string_view_starts_with
+    c_string_view_subview
+    c_string_view_to_cstr
+    c_string_view_trim_ascii
+    c_strv_copy
+    c_strv_free
     c_uint32_add_checked
     c_uint32_multiply_checked
     c_uint64_add_checked

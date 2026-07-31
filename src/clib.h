@@ -10,6 +10,8 @@
 #include <clib/rc-box.h>
 #include <clib/ref-count.h>
 #include <clib/ref-string.h>
+#include <clib/string-util.h>
+#include <clib/string-view.h>
 #include <clib/types.h>
 #include <clib/version.h>
 

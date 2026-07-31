@@ -1,0 +1,80 @@
+#include <clib/memory.h>
+#include <clib/string-util.h>
+
+#include <errno.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define CHECK(condition)                                                                                               \
+    do {                                                                                                               \
+        if (!(condition)) {                                                                                            \
+            return __LINE__;                                                                                           \
+        }                                                                                                              \
+    } while (0)
+
+int main (void)
+{
+    const char* values[] = {"one", "", "three"};
+    char*       copy;
+    char*       joined;
+    char**      split;
+    char**      vectorCopy;
+    size_t      count = 99;
+
+    copy = c_strdup ("hello");
+    CHECK (copy != NULL);
+    CHECK (strcmp (copy, "hello") == 0);
+    free (copy);
+
+    copy = c_strndup ("hello", 3);
+    CHECK (copy != NULL);
+    CHECK (strcmp (copy, "hel") == 0);
+    c_free (copy);
+
+    CHECK (c_str_equal ("same", "same"));
+    CHECK (!c_str_equal ("same", "other"));
+    CHECK (c_str_compare ("a", "b") < 0);
+    CHECK (c_str_hash ("same") == c_str_hash ("same"));
+
+    split = c_str_split ("a::b:", ":", 0, &count);
+    CHECK (split != NULL);
+    CHECK (count == 4);
+    CHECK (strcmp (split[0], "a") == 0);
+    CHECK (strcmp (split[1], "") == 0);
+    CHECK (strcmp (split[2], "b") == 0);
+    CHECK (strcmp (split[3], "") == 0);
+    CHECK (split[4] == NULL);
+    c_strv_free (split, count);
+
+    split = c_str_split ("a:b:c", ":", 2, &count);
+    CHECK (split != NULL);
+    CHECK (count == 2);
+    CHECK (strcmp (split[0], "a") == 0);
+    CHECK (strcmp (split[1], "b:c") == 0);
+    c_strv_free (split, count);
+
+    joined = c_str_join ("-", values, 3);
+    CHECK (joined != NULL);
+    CHECK (strcmp (joined, "one--three") == 0);
+    c_free (joined);
+
+    vectorCopy = c_strv_copy (values, 3);
+    CHECK (vectorCopy != NULL);
+    CHECK (vectorCopy[3] == NULL);
+    CHECK (strcmp (vectorCopy[2], "three") == 0);
+    c_strv_free (vectorCopy, 3);
+
+    errno = 0;
+    CHECK (c_str_split ("value", "", 0, &count) == NULL);
+    CHECK (errno == EINVAL);
+    errno = 0;
+    CHECK (c_str_join (",", NULL, 1) == NULL);
+    CHECK (errno == EINVAL);
+    joined = c_str_join (",", NULL, 0);
+    CHECK (joined != NULL);
+    CHECK (joined[0] == '\0');
+    c_free (joined);
+
+    return 0;
+}
