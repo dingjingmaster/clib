@@ -29,6 +29,7 @@ clib_add_dual_test(ref_string test-ref-string.c)
 clib_add_dual_test(rc_box test-rc-box.c)
 clib_add_dual_test(string_view test-string-view.c)
 clib_add_dual_test(string_util test-string-util.c)
+clib_add_dual_test(string test-string.c)
 find_package(Threads REQUIRED)
 foreach(linkage IN ITEMS static shared)
     target_link_libraries(quark_thread_${linkage} PRIVATE Threads::Threads)
@@ -78,6 +79,7 @@ foreach(header IN ITEMS
         ref-string
         string-util
         string-view
+        string
         types
         version)
     set(target_name "header_${header}")

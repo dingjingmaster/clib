@@ -101,6 +101,40 @@ set(
     c_string_view_subview
     c_string_view_to_cstr
     c_string_view_trim_ascii
+    c_string_append
+    c_string_append_char
+    c_string_append_length
+    c_string_ascii_lower
+    c_string_ascii_upper
+    c_string_assign
+    c_string_assign_length
+    c_string_capacity
+    c_string_clear
+    c_string_compare
+    c_string_copy
+    c_string_data
+    c_string_equal
+    c_string_erase
+    c_string_free
+    c_string_free_to_bytes
+    c_string_free_to_data
+    c_string_hash
+    c_string_insert
+    c_string_insert_char
+    c_string_insert_length
+    c_string_new
+    c_string_new_capacity
+    c_string_new_length
+    c_string_new_take
+    c_string_overwrite
+    c_string_overwrite_length
+    c_string_prepend
+    c_string_prepend_length
+    c_string_replace
+    c_string_reserve
+    c_string_resize
+    c_string_size
+    c_string_view
     c_strv_copy
     c_strv_free
     c_uint32_add_checked
