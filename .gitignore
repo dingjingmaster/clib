@@ -5,6 +5,7 @@
 
 .idea/
 build/
+build-*/
 zig-out/
 /build/
 .zig-cache/
