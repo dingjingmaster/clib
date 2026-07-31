@@ -275,6 +275,19 @@ set(
     c_string_view_subview
     c_string_view_to_cstr
     c_string_view_trim_ascii
+    c_tree_clear
+    c_tree_contains
+    c_tree_free
+    c_tree_height
+    c_tree_insert
+    c_tree_is_empty
+    c_tree_lookup
+    c_tree_new
+    c_tree_remove
+    c_tree_replace
+    c_tree_size
+    c_tree_steal
+    c_tree_visit
     c_string_append
     c_string_append_char
     c_string_append_length

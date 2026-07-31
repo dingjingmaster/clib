@@ -101,7 +101,7 @@ static void c_tree_rebalance_from (CTree* tree, CTreeNode* node)
     }
 }
 
-static CTreeNode* c_tree_find_node (const CTree* tree, const void* key, CTreeNode** parent, int* order)
+static CTreeNode* c_tree_find_node_with_parent (const CTree* tree, const void* key, CTreeNode** parent, int* order)
 {
     CTreeNode* node = tree->root;
     CTreeNode* previous = NULL;
@@ -151,7 +151,7 @@ static int c_tree_set (CTree* tree, void* key, void* value, bool replaceKey, boo
         errno = EINVAL;
         return -1;
     }
-    node = c_tree_find_node (tree, key, &parent, &order);
+    node = c_tree_find_node_with_parent (tree, key, &parent, &order);
     if (node != NULL) {
         void* destroyedKey = replaceKey ? node->key : key;
         void* destroyedValue = node->value;
@@ -290,7 +290,7 @@ bool c_tree_lookup (const CTree* tree, const void* lookupKey, void** storedKey, 
         errno = EINVAL;
         return false;
     }
-    node = c_tree_find_node (tree, lookupKey, NULL, NULL);
+    node = c_tree_node_find_internal (tree, lookupKey);
     if (node == NULL) {
         return false;
     }
@@ -306,4 +306,214 @@ bool c_tree_lookup (const CTree* tree, const void* lookupKey, void** storedKey, 
 bool c_tree_contains (const CTree* tree, const void* lookupKey)
 {
     return c_tree_lookup (tree, lookupKey, NULL, NULL);
+}
+
+CTreeNode* c_tree_node_first_internal (const CTree* tree)
+{
+    CTreeNode* node = tree->root;
+
+    if (node != NULL) {
+        while (node->left != NULL) {
+            node = node->left;
+        }
+    }
+    return node;
+}
+
+CTreeNode* c_tree_node_last_internal (const CTree* tree)
+{
+    CTreeNode* node = tree->root;
+
+    if (node != NULL) {
+        while (node->right != NULL) {
+            node = node->right;
+        }
+    }
+    return node;
+}
+
+CTreeNode* c_tree_node_next_internal (const CTreeNode* node)
+{
+    const CTreeNode* child;
+
+    if (node == NULL) {
+        return NULL;
+    }
+    if (node->right != NULL) {
+        CTreeNode* next = node->right;
+
+        while (next->left != NULL) {
+            next = next->left;
+        }
+        return next;
+    }
+    child = node;
+    node = node->parent;
+    while (node != NULL && node->right == child) {
+        child = node;
+        node = node->parent;
+    }
+    return (CTreeNode*)node;
+}
+
+CTreeNode* c_tree_node_previous_internal (const CTreeNode* node)
+{
+    const CTreeNode* child;
+
+    if (node == NULL) {
+        return NULL;
+    }
+    if (node->left != NULL) {
+        CTreeNode* previous = node->left;
+
+        while (previous->right != NULL) {
+            previous = previous->right;
+        }
+        return previous;
+    }
+    child = node;
+    node = node->parent;
+    while (node != NULL && node->left == child) {
+        child = node;
+        node = node->parent;
+    }
+    return (CTreeNode*)node;
+}
+
+CTreeNode* c_tree_node_find_internal (const CTree* tree, const void* key)
+{
+    return c_tree_find_node_with_parent (tree, key, NULL, NULL);
+}
+
+CTreeNode* c_tree_node_lower_bound_internal (const CTree* tree, const void* key)
+{
+    CTreeNode* node = tree->root;
+    CTreeNode* result = NULL;
+
+    while (node != NULL) {
+        int order = tree->compare (key, node->key);
+
+        if (order <= 0) {
+            result = node;
+            node = node->left;
+        } else {
+            node = node->right;
+        }
+    }
+    return result;
+}
+
+CTreeNode* c_tree_node_upper_bound_internal (const CTree* tree, const void* key)
+{
+    CTreeNode* node = tree->root;
+    CTreeNode* result = NULL;
+
+    while (node != NULL) {
+        int order = tree->compare (key, node->key);
+
+        if (order < 0) {
+            result = node;
+            node = node->left;
+        } else {
+            node = node->right;
+        }
+    }
+    return result;
+}
+
+/* NOLINTNEXTLINE(bugprone-easily-swappable-parameters): key and value are paired ownership outputs. */
+void c_tree_remove_node_internal (CTree* tree, CTreeNode* node, bool destroy, void** key, void** value)
+{
+    CTreeNode* rebalanceNode;
+    void*      oldKey = node->key;
+    void*      oldValue = node->value;
+
+    if (node->left == NULL || node->right == NULL) {
+        CTreeNode* child = node->left != NULL ? node->left : node->right;
+
+        rebalanceNode = node->parent;
+        c_tree_replace_child (tree, node->parent, node, child);
+    } else {
+        CTreeNode* successor = c_tree_node_next_internal (node);
+
+        if (successor->parent == node) {
+            rebalanceNode = successor;
+        } else {
+            rebalanceNode = successor->parent;
+            c_tree_replace_child (tree, successor->parent, successor, successor->right);
+            successor->right = node->right;
+            successor->right->parent = successor;
+        }
+        c_tree_replace_child (tree, node->parent, node, successor);
+        successor->left = node->left;
+        successor->left->parent = successor;
+        c_tree_node_update_height (successor);
+    }
+    --tree->size;
+    ++tree->version;
+    c_tree_rebalance_from (tree, rebalanceNode);
+    c_free (node);
+    if (destroy) {
+        if (tree->keyDestroy != NULL) {
+            tree->keyDestroy (oldKey);
+        }
+        if (tree->valueDestroy != NULL) {
+            tree->valueDestroy (oldValue);
+        }
+    } else {
+        if (key != NULL) {
+            *key = oldKey;
+        }
+        if (value != NULL) {
+            *value = oldValue;
+        }
+    }
+}
+
+static bool c_tree_remove_internal (CTree* tree, const void* lookupKey, bool destroy, void** key, void** value)
+{
+    CTreeNode* node;
+
+    if (tree == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    node = c_tree_node_find_internal (tree, lookupKey);
+    if (node == NULL) {
+        return false;
+    }
+    c_tree_remove_node_internal (tree, node, destroy, key, value);
+    return true;
+}
+
+bool c_tree_remove (CTree* tree, const void* lookupKey)
+{
+    return c_tree_remove_internal (tree, lookupKey, true, NULL, NULL);
+}
+
+/* NOLINTNEXTLINE(bugprone-easily-swappable-parameters): key and value are paired ownership outputs. */
+bool c_tree_steal (CTree* tree, const void* lookupKey, void** key, void** value)
+{
+    return c_tree_remove_internal (tree, lookupKey, false, key, value);
+}
+
+// cppcheck-suppress constParameterPointer
+bool c_tree_visit (CTree* tree, CTreeVisitFunc visit, void* userData)
+{
+    CTreeNode* node;
+
+    if (tree == NULL || visit == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    node = c_tree_node_first_internal (tree);
+    while (node != NULL) {
+        CTreeNode* next = c_tree_node_next_internal (node);
+
+        if (visit (node->key, node->value, userData)) {
+            return true;
+        }
+        node = next;
+    }
+    return false;
 }

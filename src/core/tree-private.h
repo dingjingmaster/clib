@@ -27,4 +27,13 @@ struct _CTree
     CDestroyNotify valueDestroy;
 };
 
+CTreeNode* c_tree_node_first_internal (const CTree* tree);
+CTreeNode* c_tree_node_last_internal (const CTree* tree);
+CTreeNode* c_tree_node_next_internal (const CTreeNode* node);
+CTreeNode* c_tree_node_previous_internal (const CTreeNode* node);
+CTreeNode* c_tree_node_find_internal (const CTree* tree, const void* key);
+CTreeNode* c_tree_node_lower_bound_internal (const CTree* tree, const void* key);
+CTreeNode* c_tree_node_upper_bound_internal (const CTree* tree, const void* key);
+void       c_tree_remove_node_internal (CTree* tree, CTreeNode* node, bool destroy, void** key, void** value);
+
 #endif

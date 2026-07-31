@@ -14,6 +14,15 @@ typedef struct _CTree CTree;
 /* NOLINTEND(bugprone-reserved-identifier) */
 
 /**
+ * @brief 按键升序访问树条目的回调函数。
+ * @param key: 当前借用键。
+ * @param value: 当前借用值。
+ * @param userData: 调用方数据。
+ * @return 返回 true 停止访问，否则返回 false。
+ */
+typedef bool (*CTreeVisitFunc) (void* key, void* value, void* userData);
+
+/**
  * @brief 创建拥有型有序树。
  * @param compare: 非空键比较回调。
  * @param keyDestroy: 可选键析构回调。
@@ -95,6 +104,36 @@ C_API bool c_tree_lookup (const CTree* tree, const void* lookupKey, void** store
  * @return 存在返回 true，否则返回 false；参数无效时返回 false 并设置 errno。
  */
 C_API bool c_tree_contains (const CTree* tree, const void* lookupKey);
+
+/**
+ * @brief 删除匹配条目并析构键值。
+ * @param tree: 有效树。
+ * @param lookupKey: 查询键。
+ * @return 删除成功返回 true；未找到或参数无效时返回 false。
+ * @note 参数无效时设置 errno；析构回调在树状态提交后执行。
+ */
+C_API bool c_tree_remove (CTree* tree, const void* lookupKey);
+
+/**
+ * @brief 删除匹配条目并转移键值所有权。
+ * @param tree: 有效树。
+ * @param lookupKey: 查询键。
+ * @param key: 可选输出，接收拥有型原键。
+ * @param value: 可选输出，接收拥有型值。
+ * @return 删除成功返回 true；未找到或参数无效时返回 false。
+ * @note 未找到或参数无效时不修改输出；参数无效时设置 errno。
+ */
+C_API bool c_tree_steal (CTree* tree, const void* lookupKey, void** key, void** value);
+
+/**
+ * @brief 按键升序访问全部条目。
+ * @param tree: 有效树。
+ * @param visit: 非空访问回调。
+ * @param userData: 传给回调的数据。
+ * @return 回调要求提前停止时返回 true，否则返回 false。
+ * @note 回调期间不得修改当前树；参数无效时返回 false 并设置 errno。
+ */
+C_API bool c_tree_visit (CTree* tree, CTreeVisitFunc visit, void* userData);
 
 C_END_EXTERN_C
 

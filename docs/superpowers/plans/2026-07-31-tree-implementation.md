@@ -119,7 +119,7 @@ C_API bool c_tree_steal (CTree* tree, const void* lookupKey,
 C_API bool c_tree_visit (CTree* tree, CTreeVisitFunc visit, void* userData);
 ```
 
-- [ ] **Step 1: Write failing deletion and ordered-query tests**
+- [x] **Step 1: Write failing deletion and ordered-query tests**
 
 Cover leaf, one-child, two-child, and root deletion; remove versus steal ownership; absent output preservation; ascending early-stop visit; lower/upper helper behavior through public operations used by the forthcoming iterator; and repeated random insert/replace/remove/lookup against a sorted reference array.
 
@@ -130,11 +130,11 @@ CHECK (c_tree_steal (tree, &other, &key, &value));
 CHECK (destroyedKeys == expectedDestroyedKeys);
 ```
 
-- [ ] **Step 2: Run RED for missing removal symbols**
+- [x] **Step 2: Run RED for missing removal symbols**
 
 Build and run `tree_static` and `tree_shared`. Expected: link failure for `c_tree_remove`, `c_tree_steal`, or `c_tree_visit`.
 
-- [ ] **Step 3: Implement physical-node deletion and private navigation**
+- [x] **Step 3: Implement physical-node deletion and private navigation**
 
 When deleting a two-child node, transplant its successor node rather than swapping public payloads. Preserve every nonremoved node address, repair parent links, update cached heights, and rebalance from every affected ancestor. Commit structural state and version before invoking destroy callbacks.
 
@@ -144,11 +144,11 @@ CTreeNode* c_tree_node_next_internal (const CTreeNode* node);
 CTreeNode* c_tree_node_lower_bound_internal (const CTree* tree, const void* key);
 ```
 
-- [ ] **Step 4: Verify invariants and deterministic model**
+- [x] **Step 4: Verify invariants and deterministic model**
 
 After every random operation recursively verify ordering, parent links, cached height, balance factor in `[-1, 1]`, count, and in-order cardinality. Run static/shared dev and ASan tests.
 
-- [ ] **Step 5: Update exact exports and commit**
+- [x] **Step 5: Update exact exports and commit**
 
 Add only public Task 1/2 symbols to the export whitelist. Run export, install-consumer, format, clang-tidy, cppcheck, and `git diff --check`; commit with subject `[core] 完成 AVL 树有序操作`.
 
