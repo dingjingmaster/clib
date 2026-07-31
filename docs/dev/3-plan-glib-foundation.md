@@ -151,7 +151,7 @@ M12 + M13 + M14 ─→ M15 事件循环
 
 | 里程碑 | 交付内容 | 关键验证 | 状态 |
 |--------|----------|----------|------|
-| M1 | 类型、checked math、Quark、CError、内部原子适配 | 溢出、错误传播、并发 intern、ABI/导出 | 进行中 |
+| M1 | 类型、checked math、Quark、CError、内部原子适配 | 溢出、错误传播、并发 intern、ABI/导出 | 已完成 |
 | M2 | 内存工具、CBytes、引用字符串、普通/原子引用块 | 失败注入、引用压力、ASan/TSan | 待开始 |
 | M3 | 字符串视图、动态字符串、字符串数组、格式化 | 自引用、边界、locale 无关数值转换 | 待开始 |
 | M4 | 数组、指针数组、字节数组、链表、队列 | 析构恰好一次、失败原子性、随机操作 | 待开始 |
@@ -643,19 +643,19 @@ Expected: 当前 dev 全量测试通过，导出列表与公共 API 精确一致
 
 **Produces:** 可复制的双层错误示例、稳定契约文档和 M1 完成证据。
 
-- [ ] **Step 1: 添加静态/动态 error 示例**
+- [x] **Step 1: 添加静态/动态 error 示例**
 
 示例构造一个可选 `CError**` 失败路径，先检查 `-1`，再读取 `errno` 和
 `c_error_message()`，最后调用 `c_error_clear()`。
 
-- [ ] **Step 2: 更新长期文档和计划状态**
+- [x] **Step 2: 更新长期文档和计划状态**
 
 - `core.md` 记录 checked math、Quark、CError 的所有权和线程契约。
 - 总开发概览记录双层错误模型与内部 portability 边界。
 - 索引把 research 标记为已确认、plan 标记为进行中。
 - M1 每项任务只按实际验证结果标记完成。
 
-- [ ] **Step 3: 执行 Linux 全量验证**
+- [x] **Step 3: 执行 Linux 全量验证**
 
 Run:
 
@@ -673,7 +673,7 @@ ctest --preset asan --output-on-failure
 
 Expected: 构建和测试零失败；格式、静态分析和 sanitizer 零错误。
 
-- [ ] **Step 4: 执行可用的内存与并发验证**
+- [x] **Step 4: 执行可用的内存与并发验证**
 
 Run:
 
@@ -685,13 +685,13 @@ Expected: Valgrind 可用时零 definite leak；缺失时记录工具不可用�
 编译器支持 TSan，增加独立 `tsan` preset 后运行 Quark 并发测试；否则记录
 未执行原因，不能声称 TSan 已通过。
 
-- [ ] **Step 5: 记录正式平台验证状态**
+- [x] **Step 5: 记录正式平台验证状态**
 
 - 当前环境能运行的平台执行构建与测试。
 - Windows、macOS、Android 缺少工具链或设备时记录为未验证，不用代码审查
   替代运行证据。
 
-- [ ] **Step 6: 审视 M1 风险并提交**
+- [x] **Step 6: 审视 M1 风险并提交**
 
 按 `50-review-checklist.md` 审视 memory、lifecycle、concurrency、
 public-contract、system、release、performance-critical。暂存仅 M1 文件和
@@ -754,3 +754,4 @@ M2–M15 开始前执行：
 | 日期 | 变更 | 原因 |
 |------|------|------|
 | 2026-07-31 | 创建总体路线并细化 M1 | 用户确认总体设计并要求当前 session 持续迭代 |
+| 2026-07-31 | 完成 M1 基础契约 | Linux dev/ASan 各 29/29、TSan 并发 3/3；Valgrind 与非 Linux 平台保持未验证 |

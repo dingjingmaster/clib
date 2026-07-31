@@ -3,15 +3,16 @@
 > 文档元数据
 > - 文档类型：module
 > - 文件路径：docs/dev/modules/core.md
-> - 文档版本：v1.5.0
+> - 文档版本：v1.6.0
 > - 最后更新：2026-07-31
 > - 维护范围：clib-core 的 C99 代码规范、公共 ABI、内存、错误、所有权、线程与验证契约
 
 ## 1. 模块边界
 
 - 职责：基础类型、分配器、字符串、字节、容器、错误和日志。
-- 当前里程碑：先实现公共声明宏、基础内存函数、版本查询、静态/动态库、
-  安装消费测试、开发检查和简单示例。
+- 当前里程碑：已实现基础类型、checked arithmetic、Quark、`CError`、
+  公共声明宏、基础内存函数、版本查询、静态/动态库、安装消费测试、开发
+  检查和示例。
 - 非职责：平台服务、事件循环、文件与网络 I/O、对象系统、窗口输入和图形
   API；这些能力由上层模块提供。
 - 相关代码路径：
@@ -19,21 +20,27 @@
   - `src/core/macro.h`
   - `src/core/memory.h`
   - `src/core/memory.c`
+  - `src/core/checked-math.h`
+  - `src/core/quark.h`
+  - `src/core/error.h`
+  - `src/internal/portability/`
   - `src/core/version.c`
   - `build/include/clib/version.h`（生成）
   - `cmake/`
   - `tests/`
   - `examples/memory.c`
+  - `examples/error.c`
 - 相关长期文档：[clib 开发概览](../../overview-product-dev.md)。
 
-首个实现里程碑不包含运行时全局分配器、公共 `CAllocator`、按对象分配器、
+基础契约里程碑不包含运行时全局分配器、公共 `CAllocator`、按对象分配器、
 fatal-on-OOM API、`c_malloc_n`/`c_realloc_n`，也不包含字符串、字节和
 容器的具体实现。
 
 ## 2. 当前行为
 
-首个 core foundation 里程碑已经实现版本、内存、双产物、安装消费、示例
-和开发检查。以下规则同时描述当前行为与后续实现必须遵守的稳定契约。
+core foundation 和基础契约里程碑已经实现版本、内存、基础类型、checked
+arithmetic、Quark、`CError`、双产物、安装消费、示例和开发检查。以下规则
+同时描述当前行为与后续实现必须遵守的稳定契约。
 
 ### 2.1 语言、命名与头文件
 
@@ -62,10 +69,10 @@ fatal-on-OOM API、`c_malloc_n`/`c_realloc_n`，也不包含字符串、字节�
 - 公共对象默认不透明：
 
 ```c
-typedef struct CArray CArray;
-typedef struct CString CString;
-typedef struct CBytes CBytes;
-typedef struct CHashTable CHashTable;
+typedef struct _CArray CArray;
+typedef struct _CString CString;
+typedef struct _CBytes CBytes;
+typedef struct _CHashTable CHashTable;
 ```
 
 源码树中，头文件与对应源码放在一起，模块使用 `src/` 下的内部目录组织：
@@ -168,7 +175,17 @@ C_API const char* c_version_string (void);
 字符串，调用方不得修改或释放。版本信息不使用公共全局变量，避免增加
 数据符号 ABI。
 
-### 2.4 返回值与错误
+### 2.4 Checked arithmetic
+
+`<clib/checked-math.h>` 为 `uint32_t`、`uint64_t` 和 `size_t` 分别提供加法
+与乘法检查。成功返回 `0` 并写入结果；溢出返回 `-1` 并设置
+`errno = EOVERFLOW`；结果指针为 `NULL` 时返回 `-1` 并设置
+`errno = EINVAL`。所有失败路径保持输出值不变。
+
+这些函数是容量、字节数和索引计算的统一入口。内部实现不得先执行可能溢出
+的表达式再检查结果。
+
+### 2.5 返回值与错误
 
 | 返回类型 | 成功 | 失败 |
 |----------|------|------|
@@ -193,7 +210,30 @@ C_API const char* c_version_string (void);
 所有 `c_xxx_free(NULL)` 是空操作。要求有效对象的查询和引用操作不得把
 `NULL` 静默解释为正常对象。
 
-### 2.5 所有权词汇
+### 2.6 Quark 与 CError
+
+`CQuark` 是进程内稳定的非零字符串 ID。`c_quark_from_string()` 复制输入，
+`c_quark_from_static_string()` 长期借用调用方保证进程生命周期有效的输入；
+相同字节串始终得到相同 ID。`c_quark_try_string()` 只查询不创建。
+`c_quark_to_string()` 返回进程生命周期有效的只读借用字符串。Quark 表允许
+多线程并发 intern；内部表和保存的字符串故意保留到进程退出。
+
+`CError` 是单一所有者的不透明错误链，错误域使用 `CErrorDomain`（即
+`CQuark`），错误代码使用 `int32_t`。消息由对象复制持有，getter 返回的
+消息和 cause 都是借用值。`c_error_copy()` 深拷贝整条原因链；
+`c_error_free()` 和 `c_error_clear()` 迭代释放，深链不会递归耗尽栈。
+
+双层错误模型约定：
+
+- 业务函数先以 `0/-1` 报告结果，失败时设置 `errno`。
+- 调用方需要详情时传入空的 `CError**`；不需要时传入 `NULL`。
+- `c_error_set()` 只写入空位置，`c_error_wrap()` 成功后接管原错误并把它
+  作为 cause，`c_error_propagate()` 成功后接管 source。
+- 创建或包装详情本身失败时返回 `-1`，保持已有错误位置和所有权不变。
+- `CError` 对象本身不提供并发修改；只读访问可由调用方在生命周期同步后
+  跨线程进行。
+
+### 2.7 所有权词汇
 
 | 形式 | 所有权语义 |
 |------|------------|
@@ -228,7 +268,7 @@ int c_array_steal (CArray* array, void** data, size_t* length);
 每个公共函数文档必须明确指针是否可空、仅在调用期间借用、被对象长期
 借用、成功后被接管，或作为调用者拥有的资源返回。
 
-### 2.6 对象与析构
+### 2.8 对象与析构
 
 - `CArray`、`CPtrArray`、`CString`、`CHashTable` 等可变对象使用
   `new/free`，由单一所有者管理。
@@ -249,7 +289,7 @@ typedef void (*CDestroyNotify)(void* data);
 - `NULL` 析构函数表示容器不负责销毁元素。
 - 析构函数不可失败，且不得修改正在执行析构的同一容器。
 
-### 2.7 修改操作与失败原子性
+### 2.9 修改操作与失败原子性
 
 所有可能分配内存或因参数失败的修改操作返回 `int`：
 
@@ -281,13 +321,14 @@ const void* c_bytes_data (const CBytes* bytes);
 字符串操作支持将自身内部字符串作为 append 或 insert 的输入。通用数组的
 批量输入默认不得与自身内部存储重叠；需要重叠复制时以后定义显式范围操作。
 
-### 2.8 线程与平台能力
+### 2.10 线程与平台能力
 
 - 不同可变对象实例可由不同线程同时使用。
 - 同一个可变对象不保证线程安全，需要调用方同步。
 - `CBytes` 的读取和 `ref/unref` 在启用线程的平台上保证线程安全。
 - 公共 ABI 不暴露 C11 或编译器原子类型；内部原子实现按 GCC/Clang、
-  MSVC、Web 和具体裸机端口适配。
+  MSVC 和后续具体端口适配。适配声明只位于 `src/internal/portability/`，
+  不安装、不导出，也不允许上层模块绕过该边界直接使用编译器原子。
 - 未启用线程能力的端口不声明跨线程保证。
 - 托管平台直接使用当前 C Runtime。
 - 裸机端口若提供 `malloc` 家族，clib 使用同一实现；无堆配置在构建期
@@ -296,7 +337,7 @@ const void* c_bytes_data (const CBytes* bytes);
 - 正式支持必须有对应持续集成验证。首批目标为 Windows、Linux、macOS 和
   Android；iOS、Web 与裸机不进入首个里程碑。
 
-### 2.9 公共 ABI
+### 2.11 公共 ABI
 
 - 静态库定义 `CLIB_STATIC`，`C_API` 不应用 DLL import/export 属性。
 - Windows 动态库构建定义 `CLIB_BUILD_SHARED`，此时 `C_API` 展开为
@@ -310,7 +351,7 @@ const void* c_bytes_data (const CBytes* bytes);
 - 公共参数只使用标准 C 类型、不透明 clib 类型和精确签名的函数指针。
 - 不暴露平台句柄、对象布局、内部容量或内部原子类型。
 
-### 2.10 构建与产物
+### 2.12 构建与产物
 
 根构建文件使用：
 
@@ -371,10 +412,10 @@ project(clib VERSION "${CLIB_VERSION}" LANGUAGES C)
 | 失败原子性 | 注入溢出、无效参数和分配失败 | 对象及输出参数保持不变 |
 | 所有权 | 验证 take 失败、steal 成功、析构次数及返回缓冲区释放 | 失败注入仅为内部测试能力 |
 | 内存安全 | ASan、UBSan、LSan、Linux Valgrind；MSVC ASan | 检测结果导致对应 CI 失败 |
-| 并发 | `CBytes` 多线程 ref/unref 压力测试；后续 TSan | 仅在线程 capability 启用时 |
+| 并发 | Quark 并发 intern 与内部原子压力测试；TSan | 仅在线程 capability 启用时 |
 | 静态扫描 | GCC/Clang 警告即错误、MSVC `/W4 /WX`、clang-tidy、cppcheck | 警告选项只作用于 clib 目标 |
 | 格式 | clang-format 只读检查 | CI 不自动改写源码 |
-| 示例 | 将 `examples/memory.c` 分别链接静态库和动态库并执行 smoke test | 由 `CLIB_BUILD_EXAMPLES` 控制 |
+| 示例 | 将 `examples/memory.c` 和 `examples/error.c` 分别链接静态库和动态库并执行 smoke test | 由 `CLIB_BUILD_EXAMPLES` 控制 |
 
 `CLIB_BUILD_EXAMPLES` 在 clib 作为顶层项目时默认启用，作为子项目时默认
 关闭。开发工具是可选依赖：缺少工具不影响普通用户配置和构建，显式运行
@@ -383,10 +424,11 @@ project(clib VERSION "${CLIB_VERSION}" LANGUAGES C)
 当前 Linux x86_64 主机验证结果：
 
 - CMake 4.3.4、GCC/G++ 15.3.0、Ninja 1.13.2 的 `dev` preset 构建成功，
-  CTest 14/14 通过。
-- Clang/Clang++ 22.1.8 的严格警告构建和 CTest 14/14 通过。
-- ASan、UBSan 和 LSan 组合验证 14/14 通过，包含安装后的静态与动态库
-  消费者。
+  CTest 29/29 通过。
+- ASan、UBSan 和 LSan 组合验证 29/29 通过，包含安装后的静态与动态库
+  消费者及两个示例。
+- GCC 15.3.0 ThreadSanitizer 下，Quark 静态/动态并发测试与内部原子压力
+  测试 3/3 通过。
 - clang-tidy 22.1.8、cppcheck 2.18.2 和 clang-format 22.1.8 的只读检查
   通过。
 - Valgrind 未安装；`memcheck` 目标的缺失工具错误路径已验证，真实
@@ -394,11 +436,24 @@ project(clib VERSION "${CLIB_VERSION}" LANGUAGES C)
 - Windows、macOS 和 Android NDK 工具链在当前环境不可用，相关命令已写入
   README，但这些平台尚未完成正式验证。
 
+M1 风险审视证据与结论：
+
+- memory/lifecycle：checked math 失败保持输出不变；`CError` 深链采用迭代
+  copy/free；ASan/UBSan/LSan 全量通过。Valgrind 缺失是未覆盖风险。
+- concurrency/performance-critical：私有原子压力与 Quark 并发测试在 TSan
+  下通过；Quark 当前使用全局自旋锁，极端争用性能尚无基准，是后续优化风险。
+- public-contract/release：C99 单头、聚合头、C++、安装消费者和共享库精确
+  导出测试通过；私有 portability 符号未导出。回滚点为 M1 前已验证提交，
+  任一 ABI、内存或正式平台门禁失败即停止发布。
+- system：当前只取得 Linux 运行证据；MSVC 原子后端经过代码和静态格式
+  审视，但 Windows、macOS、Android 未用真实工具链验证。
+
 ## 5. 故障模式与修复记录
 
 | 日期 | 类型 | 现象/需求 | 处理结果 | 验证 |
 |------|------|-----------|----------|------|
 | 2026-07-31 | task | 实现首个 core foundation 构建切片 | 完成双产物、版本/内存 API、安装消费、示例和开发检查 | Linux dev 与 sanitizer 各 14/14；分析和格式检查通过 |
+| 2026-07-31 | task | 完成 M1 基础契约 | 完成 checked math、Quark、CError、私有原子适配、双层错误示例及公共契约审计 | Linux dev 与 ASan 各 29/29；TSan 并发 3/3；分析和格式检查通过 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |
 | 2026-07-31 | task | 将已确认的规范纳入当前工作流并迁移旧设计文档 | 建立长期开发事实、core 模块文档与索引；旧独立规格不再作为事实源 | 文档结构、引用、占位符和 Git 范围检查 |
@@ -408,6 +463,7 @@ project(clib VERSION "${CLIB_VERSION}" LANGUAGES C)
 | 日期 | 关联提交/文档 | 变更 | 影响 |
 |------|---------------|------|------|
 | 2026-07-31 | [实施计划](../1-plan-core-foundation.md) | 完成首个 core foundation 实现和 Linux 主机验证 | 可构建、安装并消费 0.1.0 静态库与动态库 |
+| 2026-07-31 | [基础层实施计划](../3-plan-glib-foundation.md) | 完成 M1 基础契约和 Linux 发布门禁 | M2 可在稳定类型、错误、Quark 和内部原子边界上继续实现 |
 | 2026-07-31 | [编码规范](../../../.dj-agent/guide/30-code.md) | 统一新建文件名使用小写字母与中划线，并保留工具链固定文件名 | core 源码、测试和构建辅助文件后续按该规则命名 |
 | 2026-07-31 | [开发概览](../../overview-product-dev.md) | 确认 CMake 3.20、双产物、安装头布局、版本 API 和首批平台 | 首个实现计划以该构建切片为边界 |
 | 2026-07-31 | [开发概览](../../overview-product-dev.md) | 固化 C99 命名、内存、错误、所有权、ABI、平台和验证契约 | 后续 core 及上层模块实现必须遵守 |

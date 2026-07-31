@@ -10,6 +10,9 @@ function(clib_apply_sanitizers target)
     endif()
 
     if(MSVC)
+        if(CLIB_ENABLE_TSAN)
+            message(FATAL_ERROR "TSan is not supported by the MSVC configuration")
+        endif()
         if(CLIB_ENABLE_UBSAN)
             message(FATAL_ERROR "UBSan is not supported by the MSVC configuration")
         endif()
@@ -21,7 +24,7 @@ function(clib_apply_sanitizers target)
     endif()
 
     if(NOT CMAKE_C_COMPILER_ID MATCHES "GNU|Clang|AppleClang")
-        if(CLIB_ENABLE_ASAN OR CLIB_ENABLE_UBSAN)
+        if(CLIB_ENABLE_ASAN OR CLIB_ENABLE_TSAN OR CLIB_ENABLE_UBSAN)
             message(
                 FATAL_ERROR
                 "Selected compiler does not have a configured sanitizer backend"
@@ -31,8 +34,14 @@ function(clib_apply_sanitizers target)
     endif()
 
     set(sanitizers)
+    if(CLIB_ENABLE_ASAN AND CLIB_ENABLE_TSAN)
+        message(FATAL_ERROR "ASan and TSan cannot be enabled together")
+    endif()
     if(CLIB_ENABLE_ASAN)
         list(APPEND sanitizers address)
+    endif()
+    if(CLIB_ENABLE_TSAN)
+        list(APPEND sanitizers thread)
     endif()
     if(CLIB_ENABLE_UBSAN)
         list(APPEND sanitizers undefined)

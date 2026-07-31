@@ -1,7 +1,7 @@
 # clib 开发概览
 
 > 文档元数据
-> - 文档版本：v1.2.0
+> - 文档版本：v1.3.0
 > - 最后更新：2026-07-31
 > - 更新来源：docs/dev/modules/core.md
 > - 关联产品文档：不适用（当前尚未建立产品概览）
@@ -46,6 +46,9 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | `<clib/macro.h>` | 所有公共模块头 | core | 提供 `C_API`、`C_BEGIN_EXTERN_C`、`C_END_EXTERN_C` | 隐藏编译器和动态库声明差异 |
 | `<clib/memory.h>` | 全部模块及调用方 | core | 与当前 C Runtime 的 `malloc` 家族兼容 | 允许系统函数与 `c_` 包装交叉释放 |
 | `<clib/version.h>` | 全部模块及调用方 | core | 由 CMake 三个版本分量直接生成，编译期宏与运行时函数使用同一版本 | 不使用模板文件，不导出版本全局变量 |
+| `<clib/checked-math.h>` | 全部模块及调用方 | core | 溢出或无效输出返回 `-1`，失败时不修改输出 | 内部容量计算的统一入口 |
+| `<clib/quark.h>` | 错误域及字符串 ID 调用方 | core | ID 仅在当前进程有效，字符串保留至进程结束 | 并发 intern 由内部原子适配保护 |
+| `<clib/error.h>` | 可恢复失败的调用方 | core | `0/-1 + errno + 可选 CError**`，错误链为单一所有权 | API/ABI 独立于 GLib |
 | CMake package | 外部 CMake 工程 | 构建系统 | 同时安装 `clib::static` 和 `clib::shared` | 不提供含义模糊的默认链接目标 |
 
 公共接口的详细命名、错误、内存和所有权契约见
@@ -53,7 +56,7 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 
 ## 4. 数据与配置
 
-- 核心数据结构：可演进对象默认使用 `typedef struct CArray CArray;` 形式的
+- 核心数据结构：可演进对象默认使用 `typedef struct _CArray CArray;` 形式的
   不透明类型。
 - 配置文件/参数：当前无运行时配置文件；共享库导出和开发工具通过 CMake
   确定。首个里程碑始终同时构建静态库与动态库；主、次、小三个 CMake
@@ -69,7 +72,7 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | 风险区域 | 关注点 | 验证方式 | 关联文档 |
 |----------|--------|----------|----------|
 | 内存/生命周期 | 交叉释放、所有权转移、析构次数、失败原子性 | CTest、ASan/LSan、Valgrind、失败注入 | [core 模块文档](dev/modules/core.md) |
-| 并发/锁 | 共享引用计数与同一可变对象并发访问 | 线程压力测试，后续加入 TSan | [core 模块文档](dev/modules/core.md) |
+| 并发/锁 | Quark intern、后续共享引用计数与同一可变对象并发访问 | 线程压力测试与 TSan | [core 模块文档](dev/modules/core.md) |
 | ABI/API | C99/C++ 头文件兼容、符号可见性、静态/动态库边界 | 头文件消费测试、安装消费测试、导出符号检查 | [core 模块文档](dev/modules/core.md) |
 | 平台能力 | CRT 一致性、系统错误码、无堆与无线程配置 | 平台 CI 和端口 capability 测试 | [core 模块文档](dev/modules/core.md) |
 | 构建发布 | 检查选项污染调用方、静态/动态产物不一致 | 独立消费工程和 package 验证 | [core 模块文档](dev/modules/core.md) |
@@ -86,12 +89,14 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 - `analyze` 聚合 clang-tidy 与 cppcheck，`format-check` 执行只读
   clang-format 检查，`memcheck` 在检测到 Valgrind 时运行带 `memory`
   标签的测试。
+- `src/internal/portability/` 封装编译器和平台原子操作，不进入安装头或
+  动态库导出；后续 platform/loop 只能通过这一私有边界扩展适配。
 - 缺少可选工具不会阻塞普通配置和构建；显式运行对应目标时返回清晰错误。
 
-当前 Linux x86_64 主机上，dev 与 sanitizer CTest 各 14/14 通过，
-clang-tidy、cppcheck 和 clang-format 通过。Valgrind、Windows、macOS 和
-Android NDK 当前不可用，不能据此声明这些验证已经完成；复现命令见
-[README](../README.md)。
+当前 Linux x86_64 主机上，dev 与 ASan/UBSan/LSan CTest 各 29/29 通过，
+Quark 与内部原子 TSan 测试 3/3 通过，clang-tidy、cppcheck 和 clang-format
+通过。Valgrind、Windows、macOS 和 Android NDK 当前不可用，不能据此声明
+这些验证已经完成；复现命令见 [README](../README.md)。
 
 ## 7. 发布与回滚
 
@@ -129,5 +134,6 @@ Android NDK 当前不可用，不能据此声明这些验证已经完成；复�
 | 日期 | 变更 | 影响 | 关联文档 |
 |------|------|------|----------|
 | 2026-07-31 | 完成首个 core foundation 工程 | 建立双产物、安装消费、示例、sanitizer、分析和格式验证入口 | [core 模块文档](dev/modules/core.md) |
+| 2026-07-31 | 完成 M1 基础契约 | 建立 checked arithmetic、Quark、CError、私有原子适配和双层错误模型 | [core 模块文档](dev/modules/core.md) |
 | 2026-07-31 | 确认首个构建切片 | 固化源码布局、双产物、符号可见性、版本 API、首批平台和验证范围 | [core 模块文档](dev/modules/core.md) |
 | 2026-07-31 | 建立 clib 长期开发事实 | 固化模块边界、公共 ABI、平台和验证策略 | [core 模块文档](dev/modules/core.md) |

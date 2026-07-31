@@ -41,7 +41,13 @@ set_target_properties(
         C_EXTENSIONS OFF
 )
 add_test(NAME internal_atomic COMMAND internal_atomic)
-set_tests_properties(memory_static memory_shared PROPERTIES LABELS memory)
+set_tests_properties(
+    error_static
+    error_shared
+    memory_static
+    memory_shared
+    PROPERTIES LABELS memory
+)
 
 foreach(header IN ITEMS checked-math clib error macro memory quark types version)
     set(target_name "header_${header}")

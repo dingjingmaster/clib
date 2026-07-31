@@ -36,6 +36,7 @@ option(
 include(cmake/warnings.cmake)
 
 option(CLIB_ENABLE_ASAN "Enable AddressSanitizer" OFF)
+option(CLIB_ENABLE_TSAN "Enable ThreadSanitizer" OFF)
 option(CLIB_ENABLE_UBSAN "Enable UndefinedBehaviorSanitizer" OFF)
 include(cmake/sanitizers.cmake)
 
@@ -243,10 +244,18 @@ if(CLIB_VALGRIND)
         VERBATIM
     )
     if(BUILD_TESTING)
-        add_dependencies(memcheck memory_static memory_shared)
+        add_dependencies(
+            memcheck
+            error_static
+            error_shared
+            memory_static
+            memory_shared
+        )
         if(CLIB_BUILD_EXAMPLES)
             add_dependencies(
                 memcheck
+                example_error_static
+                example_error_shared
                 example_memory_static
                 example_memory_shared
             )
@@ -311,6 +320,7 @@ set(
     tests/headers/version.c
     tests/consumer/main.c
     tests/consumer/main.cpp
+    examples/error.c
     examples/memory.c
 )
 include(cmake/analysis.cmake)

@@ -1,7 +1,8 @@
 # clib
 
 clib 是一个使用 ISO C99 实现、面向 C ABI 的基础库。当前版本同时构建
-静态库和动态库，并提供版本查询与 libc 兼容的基础内存 API。
+静态库和动态库，并提供版本查询、libc 兼容内存、checked arithmetic、
+Quark 和双层错误模型。
 
 ## 构建与测试
 
@@ -40,14 +41,14 @@ target_link_libraries(app PRIVATE clib::shared)
 
 #include <stdlib.h>
 
-int main(void)
+int main (void)
 {
-    void *data = c_malloc(16);
+    void* data = c_malloc (16);
 
     if (data == NULL) {
         return 1;
     }
-    free(data);
+    free (data);
     return 0;
 }
 ```
@@ -56,6 +57,11 @@ int main(void)
 因此可以与同一 Runtime 的 `malloc`、`calloc`、`realloc` 和 `free`
 交叉配对。Windows 上进行交叉释放时，库和调用方必须使用同一个动态 CRT；
 clib 的 MSVC 构建默认使用动态 CRT。
+
+需要同时返回稳定的机器错误和可选详情时，函数应返回 `0/-1`，失败时设置
+`errno`，并通过可空的 `CError**` 返回错误链。完整调用方式见
+[`examples/error.c`](examples/error.c)；调用方读取详情后使用
+`c_error_clear()` 释放。
 
 ## 开发检查
 
@@ -69,11 +75,18 @@ ctest --preset dev
 cmake --preset asan
 cmake --build --preset asan
 ctest --preset asan
+
+cmake --preset tsan
+cmake --build --preset tsan
+ctest --preset tsan -R quark_thread
 ```
 
 `asan` 在 GCC/Clang 系列编译器上同时启用 AddressSanitizer 和
 UndefinedBehaviorSanitizer，并在测试时启用泄漏检测。MSVC 应单独配置
 `CLIB_ENABLE_ASAN=ON` 和 `CLIB_ENABLE_UBSAN=OFF`。
+
+`tsan` 在支持 ThreadSanitizer 的 GCC/Clang 工具链上检测并发数据竞争；
+它与 ASan 不能在同一次配置中启用。
 
 安装 Valgrind 后可以运行直接内存测试和示例的 MemCheck：
 
