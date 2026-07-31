@@ -155,7 +155,7 @@ M12 + M13 + M14 ─→ M15 事件循环
 | M2 | 内存工具、CBytes、引用字符串、普通/原子引用块 | 失败注入、引用压力、ASan/TSan | 已完成 |
 | M3 | 字符串视图、动态字符串、字符串数组、字符串池、格式化、ASCII 数值转换 | 自引用、边界、locale 无关数值转换 | 已完成 |
 | M4 | 数组、指针数组、字节数组、链表、队列 | 析构恰好一次、失败原子性、随机操作 | 进行中 |
-| M5 | 哈希表、平衡树、序列、节点树、关联数据、Hook | 冲突、重平衡、迭代失效、复杂度 | 待开始 |
+| M5 | 哈希表、平衡树、序列、节点树、关联数据、Hook | 冲突、重平衡、迭代失效、复杂度 | 设计中 |
 | M6 | 随机数、Base64、摘要、HMAC、UUID、排序搜索 | 标准向量、流式输入、统计 smoke test | 待开始 |
 | M7 | UTF、Unicode 属性/正规化/分词、字符集转换 | Unicode 数据测试、非法序列、fuzz | 待开始 |
 | M8 | 简单模式、PCRE2 正则、URI、主机名、IDN | 第三方门禁、正则/URI fuzz、资源上限 | 待开始 |
@@ -1341,7 +1341,7 @@ M5–M15 开始前执行：
 - M1–M4 每个任务都有失败测试、最小实现、定向验证和提交检查点。
 - M1–M4 未引入第三方，未提前创建 `src/3thrd/` 空目录。
 - 没有把非 Linux 平台的代码审查写成运行验证。
-- 没有把尚未细化的 M5–M15 伪装成可直接实施的逐接口计划。
+- M5 只细化当前获准推进的 CHashTable 子项目；M6–M15 仍保持路线级边界。
 - 当前无已知删除、覆盖或整体替换。
 
 ## 14. 变更记录
@@ -1356,3 +1356,135 @@ M5–M15 开始前执行：
 | 2026-07-31 | 完成 M3 字符串基础 | Linux dev 68/68、ASan/UBSan/LSan 68/68；非 Linux 平台保持未验证 |
 | 2026-07-31 | 细化 M4 线性容器 | 采用拥有型容器和不透明节点，固化析构、steal、失败原子性和 Task 21–27 |
 | 2026-07-31 | 完成 M4 线性容器 | Linux dev 88/88、ASan/UBSan/LSan 88/88；格式、静态分析、安装消费和精确导出通过，非 Linux 平台保持未验证 |
+| 2026-07-31 | 细化 M5 CHashTable 子项目 | 对照 GLib 开放寻址实现，固化独立 API、所有权、迭代失效、复杂度和 Task 28–31 |
+
+## 15. M5 高级容器设计：CHashTable 子项目
+
+M5 按 `CHashTable`、`CTree`、`CSequence`、`CNode`、关联数据与 Hook 的顺序
+拆分为独立可发布子项目。本节只固化第一个子项目；哈希表完成全部发布门禁
+后，再以同样流程细化平衡树，避免一次性冻结互不依赖的公共 API。
+
+### 15.1 GLib 对照与取舍
+
+`/data/source/glib/glib/ghash.c` 使用开放寻址、缓存哈希、空槽/墓碑状态、按
+负载伸缩及结构版本号，并区分 insert 保留旧键和 replace 接管新键。clib
+保留这些经过验证的语义，但不复制 GLib API/ABI、原子引用计数、公开定长
+迭代器占位布局和小整数指针压缩。
+
+首版采用 libc 兼容分配的开放寻址表，容量为二的幂，槽位缓存非零归一化
+哈希并用独立状态区分空槽、占用和墓碑。插入前完成必要扩容，因此分配失败
+不接管 key/value、不改变表或迭代版本。删除可以留下墓碑，墓碑或低负载达到
+阈值后以一次事务式重建清理。平均查找、插入和删除为 `O(1)`，最坏为
+`O(n)`；在 platform 提供安全随机源前，不承诺抵抗攻击者构造的哈希碰撞。
+
+### 15.2 公共类型与回调
+
+```c
+typedef struct _CHashTable CHashTable;
+typedef struct _CHashIterator CHashIterator;
+
+typedef void (*CHashVisitFunc) (void* key, void* value, void* userData);
+typedef bool (*CHashPredicateFunc) (const void* key, const void* value, void* userData);
+```
+
+表和迭代器均为 ABI 不透明对象。回调同步运行；访问、谓词或析构回调可以
+操作其他对象，但不得重入读取或修改当前表。普通表不自动加锁，不同实例可
+由不同线程独立使用，同一实例的全部访问由调用方同步。
+
+### 15.3 构造、查询与修改接口
+
+```c
+C_API CHashTable* c_hash_table_new (CHashFunc hash, CEqualFunc equal,
+                                    CDestroyNotify keyDestroy, CDestroyNotify valueDestroy);
+C_API void        c_hash_table_free (CHashTable* table);
+C_API size_t      c_hash_table_size (const CHashTable* table);
+C_API bool        c_hash_table_is_empty (const CHashTable* table);
+C_API void        c_hash_table_clear (CHashTable* table);
+
+C_API int  c_hash_table_insert (CHashTable* table, void* key, void* value, bool* inserted);
+C_API int  c_hash_table_replace (CHashTable* table, void* key, void* value, bool* inserted);
+C_API int  c_hash_table_add (CHashTable* table, void* key, bool* inserted);
+C_API bool c_hash_table_lookup (const CHashTable* table, const void* lookupKey,
+                                void** storedKey, void** value);
+C_API bool c_hash_table_contains (const CHashTable* table, const void* lookupKey);
+C_API bool c_hash_table_remove (CHashTable* table, const void* lookupKey);
+C_API bool c_hash_table_steal (CHashTable* table, const void* lookupKey,
+                               void** key, void** value);
+C_API void c_hash_table_remove_all (CHashTable* table);
+C_API void c_hash_table_steal_all (CHashTable* table);
+```
+
+`hash` 和 `equal` 必须非 NULL。键和值能否为 NULL 由回调及调用方契约决定；
+表本身使用槽状态而非 NULL 表示空槽。`lookup` 返回是否找到，并可选写入两个
+借用输出，因此能够区分“不存在”和“存在且 value 为 NULL”；未找到时输出
+保持不变。
+
+`insert` 在等价键已存在时保留表内原键、销毁传入新键并替换旧值；`replace`
+销毁旧键和值并保存传入的新键和值。`inserted` 可为 NULL，非空时仅在成功后
+写入是否新增槽位。新增需要扩容而分配失败时返回 `-1/ENOMEM` 且不接管；
+成功返回 0。替换已有项不分配。被销毁指针与最终保留指针地址相同时跳过对应
+析构，避免自替换产生悬空引用。
+
+`add` 将表作为集合使用，内部 value 为 NULL，并要求构造时
+`valueDestroy == NULL`；不满足时返回 `-1/EINVAL` 且不接管 key。remove 执行
+析构，steal 转移键和值且不析构；未找到都返回 false 且不改输出。clear/free
+执行析构，steal_all 仅清空槽位。析构调用发生在表状态提交后。
+
+### 15.4 遍历、复制和内置哈希
+
+```c
+C_API void   c_hash_table_visit (CHashTable* table, CHashVisitFunc visit, void* userData);
+C_API bool   c_hash_table_find (CHashTable* table, CHashPredicateFunc predicate,
+                                void* userData, void** key, void** value);
+C_API size_t c_hash_table_remove_if (CHashTable* table, CHashPredicateFunc predicate,
+                                     void* userData);
+C_API size_t c_hash_table_steal_if (CHashTable* table, CHashPredicateFunc predicate,
+                                    void* userData);
+C_API CHashTable* c_hash_table_copy (const CHashTable* table,
+                                     CCopyFunc keyCopy, CCopyFunc valueCopy,
+                                     void* userData,
+                                     CDestroyNotify keyDestroy, CDestroyNotify valueDestroy);
+
+C_API size_t c_direct_hash (const void* value);
+C_API bool   c_direct_equal (const void* left, const void* right);
+C_API size_t c_string_hash (const void* value);
+C_API bool   c_string_equal (const void* left, const void* right);
+```
+
+visit/find 期间禁止结构性修改。remove_if/steal_if 是唯一允许由遍历本身删除
+当前项的批量入口；谓词返回后再提交删除并执行析构。copy 深复制完整表，任一
+复制或分配失败时回滚所有已复制项并保留 errno；拥有型来源要求相应 copy
+回调非 NULL。字符串工具按完整 NUL 结尾字节串工作，不依赖 locale；direct
+工具按指针值工作且不解引用。
+
+### 15.5 堆分配迭代器
+
+```c
+C_API CHashIterator* c_hash_iterator_new (CHashTable* table);
+C_API void           c_hash_iterator_free (CHashIterator* iterator);
+C_API int            c_hash_iterator_next (CHashIterator* iterator,
+                                            void** key, void** value, bool* hasEntry);
+C_API int            c_hash_iterator_remove (CHashIterator* iterator);
+C_API int            c_hash_iterator_steal (CHashIterator* iterator,
+                                             void** key, void** value);
+C_API int            c_hash_iterator_replace (CHashIterator* iterator, void* value);
+```
+
+迭代器借用 table，table 必须比迭代器存活更久。next 以 `hasEntry` 区分元素和
+结束；到达结束仍返回 0。表被迭代器外部结构性修改后，后续操作返回
+`-1/EINVAL`。迭代器自己的 remove/steal 更新双方版本并允许继续；每个元素
+最多删除一次。replace 只替换值，不改变键或结构，并在提交后析构旧值。
+
+### 15.6 文件职责与 TDD 检查点
+
+| Task | 文件 | 交付与验证 |
+|------|------|------------|
+| 28 | `src/core/hash-table.h/.c`、`src/core/types.h`、`tests/test-hash-table.c` | 先测冲突、NULL 键值、insert/replace、自替换、扩缩容、remove/steal、析构和失败原子性；实现基础表并跑确定性随机 map 模型后提交 |
+| 29 | `src/core/hash-table.c`、`tests/test-hash-table.c` | 先测 visit/find、批量 remove/steal、深复制回滚和内置哈希；实现后跑 ASan/UBSan/LSan 并提交 |
+| 30 | `src/core/hash-iterator.h/.c`、`tests/test-hash-iterator.c` | 先测空表、结束、外部失效、迭代删除/转移/替换和生命周期；实现堆分配迭代器并提交 |
+| 31 | 聚合头、安装、导出、C++ 消费、README、模块文档和 `examples/hash-table.c` | 完成静态/动态示例及全部发布门禁，记录非 Linux 状态并提交哈希表子项目 |
+
+每个 Task 都必须先观察因接口缺失或行为缺失产生的 RED，再做最小实现；每次
+提交前运行对应静态/动态测试、独立头、聚合头、安装消费、精确导出、格式及
+静态分析。Task 31 运行完整 dev 与 ASan/UBSan/LSan。Windows、macOS 和
+Android 在真实工具链执行前继续标记未验证，Valgrind 缺失时不得写成通过。
