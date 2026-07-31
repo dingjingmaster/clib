@@ -34,6 +34,7 @@ clib_add_dual_test(string_array test-string-array.c)
 clib_add_dual_test(string_pool test-string-pool.c)
 clib_add_dual_test(format test-format.c)
 clib_add_dual_test(ascii test-ascii.c)
+clib_add_dual_test(array test-array.c)
 find_package(Threads REQUIRED)
 foreach(linkage IN ITEMS static shared)
     target_link_libraries(quark_thread_${linkage} PRIVATE Threads::Threads)
@@ -72,6 +73,7 @@ set_tests_properties(
 
 foreach(header IN ITEMS
         ascii
+        array
         checked-math
         bytes
         clib

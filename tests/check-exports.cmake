@@ -18,6 +18,27 @@ set(
     c_ascii_to_double
     c_ascii_to_int64
     c_ascii_to_uint64
+    c_array_append
+    c_array_clear
+    c_array_copy
+    c_array_data
+    c_array_data_mutable
+    c_array_element_size
+    c_array_free
+    c_array_get
+    c_array_get_mutable
+    c_array_insert
+    c_array_new
+    c_array_new_capacity
+    c_array_new_take
+    c_array_prepend
+    c_array_remove
+    c_array_remove_fast
+    c_array_remove_range
+    c_array_reserve
+    c_array_resize
+    c_array_size
+    c_array_to_data
     c_bytes_data
     c_bytes_compare
     c_bytes_equal

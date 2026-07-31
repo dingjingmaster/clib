@@ -37,6 +37,33 @@ typedef bool (*CEqualFunc) (const void* left, const void* right);
  */
 typedef size_t (*CHashFunc) (const void* value);
 
+/**
+ * @brief 深复制指针值的回调函数。
+ * @param source: 来源值。
+ * @param result: 接收拥有型复制结果的位置。
+ * @param userData: 调用方数据。
+ * @return 成功返回 0；失败返回 -1 并设置 errno。
+ */
+typedef int (*CCopyFunc) (const void* source, void** result, void* userData);
+
+/**
+ * @brief 初始化固定大小目标元素的复制回调函数。
+ * @param source: 来源元素地址。
+ * @param destination: 已清零的目标元素地址。
+ * @param userData: 调用方数据。
+ * @return 成功返回 0；失败返回 -1 并设置 errno。
+ * @note 失败时回调必须自行清理已写入 destination 的资源。
+ */
+typedef int (*CElementCopyFunc) (const void* source, void* destination, void* userData);
+
+/**
+ * @brief 同步访问容器元素的回调函数。
+ * @param value: 当前元素值。
+ * @param userData: 调用方数据。
+ * @note 回调期间不得结构性修改正在遍历的容器。
+ */
+typedef void (*CVisitFunc) (void* value, void* userData);
+
 C_END_EXTERN_C
 
 #endif

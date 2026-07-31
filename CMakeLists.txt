@@ -42,6 +42,7 @@ include(cmake/sanitizers.cmake)
 
 file(MAKE_DIRECTORY "${PROJECT_BINARY_DIR}/include/clib")
 configure_file(src/clib.h "${PROJECT_BINARY_DIR}/include/clib/clib.h" COPYONLY)
+configure_file(src/core/array.h "${PROJECT_BINARY_DIR}/include/clib/array.h" COPYONLY)
 configure_file(src/core/ascii.h "${PROJECT_BINARY_DIR}/include/clib/ascii.h" COPYONLY)
 configure_file(src/core/format.h "${PROJECT_BINARY_DIR}/include/clib/format.h" COPYONLY)
 configure_file(
@@ -168,6 +169,7 @@ file(
 )
 
 set(CLIB_SOURCES
+    src/core/array.c
     src/core/ascii.c
     src/core/bytes.c
     src/core/checked-math.c
@@ -345,6 +347,7 @@ endif()
 
 set(
     CLIB_ANALYSIS_SOURCES
+    src/core/array.c
     src/core/ascii.c
     src/core/bytes.c
     src/core/checked-math.c
@@ -374,6 +377,8 @@ else()
 endif()
 set(
     CLIB_FORMAT_FILES
+    src/core/array.h
+    src/core/array.c
     src/core/ascii.h
     src/core/ascii.c
     src/clib.h
@@ -415,6 +420,7 @@ set(
     src/internal/portability/locale-posix.c
     src/internal/portability/locale-windows.c
     tests/test-ascii.c
+    tests/test-array.c
     tests/test-checked-math.c
     tests/test-bytes.c
     tests/test-error.c
@@ -435,6 +441,7 @@ set(
     tests/consumer-cpp.cpp
     tests/headers/checked-math.c
     tests/headers/ascii.c
+    tests/headers/array.c
     tests/headers/bytes.c
     tests/headers/clib.c
     tests/headers/error.c

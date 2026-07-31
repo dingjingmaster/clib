@@ -1,6 +1,7 @@
 #ifndef CLIB_CLIB_H
 #define CLIB_CLIB_H
 
+#include <clib/array.h>
 #include <clib/ascii.h>
 #include <clib/bytes.h>
 #include <clib/checked-math.h>
