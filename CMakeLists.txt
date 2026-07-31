@@ -47,6 +47,7 @@ configure_file(src/core/byte-array.h "${PROJECT_BINARY_DIR}/include/clib/byte-ar
 configure_file(src/core/forward-list.h "${PROJECT_BINARY_DIR}/include/clib/forward-list.h" COPYONLY)
 configure_file(src/core/hash-table.h "${PROJECT_BINARY_DIR}/include/clib/hash-table.h" COPYONLY)
 configure_file(src/core/hash-iterator.h "${PROJECT_BINARY_DIR}/include/clib/hash-iterator.h" COPYONLY)
+configure_file(src/core/tree.h "${PROJECT_BINARY_DIR}/include/clib/tree.h" COPYONLY)
 configure_file(src/core/list.h "${PROJECT_BINARY_DIR}/include/clib/list.h" COPYONLY)
 configure_file(src/core/queue.h "${PROJECT_BINARY_DIR}/include/clib/queue.h" COPYONLY)
 configure_file(
@@ -185,6 +186,7 @@ set(CLIB_SOURCES
     src/core/forward-list.c
     src/core/hash-table.c
     src/core/hash-iterator.c
+    src/core/tree.c
     src/core/list.c
     src/core/queue.c
     src/core/pointer-array.c
@@ -372,6 +374,7 @@ set(
     src/core/forward-list.c
     src/core/hash-table.c
     src/core/hash-iterator.c
+    src/core/tree.c
     src/core/list.c
     src/core/queue.c
     src/core/pointer-array.c
@@ -415,6 +418,9 @@ set(
     src/core/hash-table-private.h
     src/core/hash-iterator.h
     src/core/hash-iterator.c
+    src/core/tree.h
+    src/core/tree.c
+    src/core/tree-private.h
     src/core/list.h
     src/core/list.c
     src/core/queue.h
@@ -468,6 +474,7 @@ set(
     tests/test-list.c
     tests/test-queue.c
     tests/test-pointer-array.c
+    tests/test-tree.c
     tests/test-checked-math.c
     tests/test-bytes.c
     tests/test-error.c
@@ -511,6 +518,7 @@ set(
     tests/headers/rc-box.c
     tests/headers/types.c
     tests/headers/version.c
+    tests/headers/tree.c
     tests/consumer/main.c
     tests/consumer/main.cpp
     examples/error.c

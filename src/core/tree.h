@@ -1,0 +1,101 @@
+#ifndef CLIB_TREE_H
+#define CLIB_TREE_H
+
+#include <clib/macro.h>
+#include <clib/types.h>
+
+#include <stdbool.h>
+#include <stddef.h>
+
+C_BEGIN_EXTERN_C
+
+/* NOLINTBEGIN(bugprone-reserved-identifier): project-required C struct tag format. */
+typedef struct _CTree CTree;
+/* NOLINTEND(bugprone-reserved-identifier) */
+
+/**
+ * @brief 创建拥有型有序树。
+ * @param compare: 非空键比较回调。
+ * @param keyDestroy: 可选键析构回调。
+ * @param valueDestroy: 可选值析构回调。
+ * @return 新树；失败返回 NULL 并设置 errno。
+ */
+C_API CTree* c_tree_new (CCompareFunc compare, CDestroyNotify keyDestroy, CDestroyNotify valueDestroy);
+
+/**
+ * @brief 释放树及其全部键值。
+ * @param tree: 树，可以为 NULL。
+ */
+C_API void c_tree_free (CTree* tree);
+
+/**
+ * @brief 获取树中的条目数。
+ * @param tree: 有效树。
+ * @return 条目数；参数无效时返回 0 并设置 errno。
+ */
+C_API size_t c_tree_size (const CTree* tree);
+
+/**
+ * @brief 判断树是否为空。
+ * @param tree: 有效树。
+ * @return 空树返回 true，否则返回 false；参数无效时返回 false 并设置 errno。
+ */
+C_API bool c_tree_is_empty (const CTree* tree);
+
+/**
+ * @brief 获取 AVL 树高度。
+ * @param tree: 有效树。
+ * @return 空树返回 0，否则返回根节点高度；参数无效时返回 0 并设置 errno。
+ */
+C_API size_t c_tree_height (const CTree* tree);
+
+/**
+ * @brief 清空树并析构全部键值。
+ * @param tree: 有效树。
+ */
+C_API void c_tree_clear (CTree* tree);
+
+/**
+ * @brief 插入键值；等价键存在时保留原键并替换值。
+ * @param tree: 有效树。
+ * @param key: 成功时接管的键；等价键存在时析构该传入键。
+ * @param value: 成功时接管的值。
+ * @param inserted: 可选输出，接收是否新增条目。
+ * @return 成功返回 0；失败返回 -1 并设置 errno。
+ * @note 分配失败时不接管 key 或 value，并保持树不变。
+ */
+C_API int c_tree_insert (CTree* tree, void* key, void* value, bool* inserted);
+
+/**
+ * @brief 插入键值；等价键存在时替换原键和值。
+ * @param tree: 有效树。
+ * @param key: 成功时接管的键。
+ * @param value: 成功时接管的值。
+ * @param inserted: 可选输出，接收是否新增条目。
+ * @return 成功返回 0；失败返回 -1 并设置 errno。
+ * @note 分配失败时不接管 key 或 value，并保持树不变。
+ */
+C_API int c_tree_replace (CTree* tree, void* key, void* value, bool* inserted);
+
+/**
+ * @brief 查找键并取得树内原键和值。
+ * @param tree: 有效树。
+ * @param lookupKey: 查询键。
+ * @param storedKey: 可选输出，接收借用的树内键。
+ * @param value: 可选输出，接收借用的值。
+ * @return 找到返回 true，否则返回 false。
+ * @note 未找到或参数无效时不修改输出参数；参数无效时设置 errno。
+ */
+C_API bool c_tree_lookup (const CTree* tree, const void* lookupKey, void** storedKey, void** value);
+
+/**
+ * @brief 判断键是否存在。
+ * @param tree: 有效树。
+ * @param lookupKey: 查询键。
+ * @return 存在返回 true，否则返回 false；参数无效时返回 false 并设置 errno。
+ */
+C_API bool c_tree_contains (const CTree* tree, const void* lookupKey);
+
+C_END_EXTERN_C
+
+#endif

@@ -51,7 +51,7 @@ C_API bool   c_tree_lookup (const CTree* tree, const void* lookupKey,
 C_API bool   c_tree_contains (const CTree* tree, const void* lookupKey);
 ```
 
-- [ ] **Step 1: Write the failing public-header and behavior tests**
+- [x] **Step 1: Write the failing public-header and behavior tests**
 
 Add tests that include `<clib/tree.h>` and exercise an empty tree, insertion, lookup with NULL values, duplicate insert/replace ownership, self-replacement, size, clear, and destructor counts. Add deterministic insertion orders that require LL, RR, LR, and RL rotations and assert sorted lookup plus logarithmic height.
 
@@ -64,7 +64,7 @@ CHECK (c_tree_lookup (tree, &query, &storedKey, &storedValue));
 CHECK (c_tree_height (tree) <= 2u);
 ```
 
-- [ ] **Step 2: Run RED and record the missing interface failure**
+- [x] **Step 2: Run RED and record the missing interface failure**
 
 Run:
 
@@ -74,7 +74,7 @@ cmake --build --preset dev --target tree_static tree_shared header_tree
 
 Expected: compilation fails because `<clib/tree.h>` or the tree symbols do not exist.
 
-- [ ] **Step 3: Implement the minimal AVL insertion foundation**
+- [x] **Step 3: Implement the minimal AVL insertion foundation**
 
 Define private nodes with key, value, parent, left, right, and `size_t height`; define the tree with root, count, version, comparator, and destroy callbacks. Implement height updates, balance factors, four rotations, upward rebalancing, transactional node allocation, duplicate insert/replace semantics, lookup, clear, and free.
 
@@ -89,11 +89,11 @@ typedef struct _CTreeNode {
 } CTreeNode;
 ```
 
-- [ ] **Step 4: Run GREEN and targeted sanitizers**
+- [x] **Step 4: Run GREEN and targeted sanitizers**
 
 Run the three dev targets, then their CTest static/shared/header cases under dev and ASan. Expected: all selected tests pass with no sanitizer report.
 
-- [ ] **Step 5: Run format/static checks and commit**
+- [x] **Step 5: Run format/static checks and commit**
 
 Run `format-check`, `clang-tidy-check`, `cppcheck-check`, and `git diff --check`. Commit only Task 1 files with subject `[core] 实现 AVL 树基础`.
 

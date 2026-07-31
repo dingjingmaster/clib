@@ -39,6 +39,7 @@ clib_add_dual_test(byte_array test-byte-array.c)
 clib_add_dual_test(forward_list test-forward-list.c)
 clib_add_dual_test(hash_table test-hash-table.c)
 clib_add_dual_test(hash_iterator test-hash-iterator.c)
+clib_add_dual_test(tree test-tree.c)
 clib_add_dual_test(list test-list.c)
 clib_add_dual_test(queue test-queue.c)
 clib_add_dual_test(pointer_array test-pointer-array.c)
@@ -90,6 +91,7 @@ foreach(header IN ITEMS
         forward-list
         hash-table
         hash-iterator
+        tree
         list
         macro
         memory
