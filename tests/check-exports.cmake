@@ -110,6 +110,33 @@ set(
     c_forward_list_size
     c_forward_list_steal_node
     c_forward_list_visit
+    c_list_back
+    c_list_back_node
+    c_list_clear
+    c_list_copy
+    c_list_find
+    c_list_find_with
+    c_list_free
+    c_list_front
+    c_list_front_node
+    c_list_insert_after
+    c_list_insert_before
+    c_list_is_empty
+    c_list_new
+    c_list_node_data
+    c_list_node_next
+    c_list_node_previous
+    c_list_pop_back
+    c_list_pop_front
+    c_list_push_back
+    c_list_push_front
+    c_list_remove
+    c_list_remove_all
+    c_list_remove_node
+    c_list_reverse
+    c_list_size
+    c_list_steal_node
+    c_list_visit
     c_strdup_printf
     c_strdup_vprintf
     c_malloc
