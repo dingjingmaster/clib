@@ -18,8 +18,9 @@
 
 | 日期 | 级别 | 风险标签 | 模块 | 类型 | 关联文档 | 状态 | 摘要 |
 |------|------|----------|------|------|----------|------|------|
+| 2026-07-31 | L3 | memory, public-contract, release | core | summary | [1-summary-core-foundation.md](1-summary-core-foundation.md) | 已完成 | 记录双产物、API、安装、Linux 验证结果和未执行平台风险 |
 | 2026-07-31 | L2 | external-effect | workflow | plan | [2-plan-project-workflow.md](2-plan-project-workflow.md) | 已完成 | 创建并验证 `AGENTS.project.md`，使原地开发和阶段提交规则生效 |
 | 2026-07-31 | L2 | external-effect | workflow | task | [2-task-project-workflow.md](2-task-project-workflow.md) | 已完成 | 固定当前检出目录开发、阶段开始前提交和异常工作区保护规则 |
-| 2026-07-31 | L3 | memory, public-contract, release | core | plan | [1-plan-core-foundation.md](1-plan-core-foundation.md) | 待实施 | 拆解双产物、版本/内存 API、安装消费、示例、内存检查和代码扫描 |
-| 2026-07-31 | L2 | public-contract, release | core | module | [modules/core.md](modules/core.md) | 设计完成 | 确认 CMake 3.20、静态/动态双产物、安装头布局、单一版本源、符号可见性与首批平台 |
+| 2026-07-31 | L3 | memory, public-contract, release | core | plan | [1-plan-core-foundation.md](1-plan-core-foundation.md) | 已完成 | 拆解并完成双产物、版本/内存 API、安装消费、示例、内存检查和代码扫描 |
+| 2026-07-31 | L2 | public-contract, release | core | module | [modules/core.md](modules/core.md) | 已实现 | 确认并实现 CMake 3.20、静态/动态双产物、安装头布局、单一版本源、符号可见性与首批平台命令 |
 | 2026-07-31 | L2 | memory, lifecycle, public-contract | core | module | [modules/core.md](modules/core.md) | 已完成 | 固化 C99 命名、公共 ABI、内存、错误、所有权与验证契约 |

@@ -11,6 +11,9 @@ cmake --build build/dev
 ctest --test-dir build/dev --output-on-failure
 ```
 
+同一次配置会生成 `clib_static` 和 `clib_shared`。项目内及安装后的 CMake
+调用方分别使用 `clib::static`、`clib::shared`，不提供隐式默认目标。
+
 顶层构建默认编译 `examples/`。作为其他 CMake 项目的子目录使用时，示例
 默认关闭；可以通过 `-DCLIB_BUILD_EXAMPLES=ON` 显式启用。
 
@@ -80,3 +83,49 @@ cmake --build build/dev --target memcheck
 
 Valgrind 缺失不会影响普通配置、构建或测试；显式运行 `memcheck` 时会报告
 需要安装该工具。
+
+静态分析和只读格式检查入口为：
+
+```bash
+cmake --build build/dev --target clang-tidy-check
+cmake --build build/dev --target cppcheck-check
+cmake --build build/dev --target analyze
+cmake --build build/dev --target format-check
+```
+
+缺失的分析工具不会阻止普通配置和构建；显式运行对应目标时会报告需要安装
+的工具。
+
+## 平台验证命令
+
+Windows/MSVC x64：
+
+```powershell
+cmake -S . -B build\msvc -A x64 -DBUILD_TESTING=ON
+cmake --build build\msvc --config Debug
+ctest --test-dir build\msvc -C Debug --output-on-failure
+```
+
+macOS：
+
+```bash
+cmake -S . -B build/macos -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON
+cmake --build build/macos
+ctest --test-dir build/macos --output-on-failure
+```
+
+Android NDK `arm64-v8a`：
+
+```bash
+cmake -S . -B build/android-arm64 \
+    -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK_ROOT/build/cmake/android.toolchain.cmake" \
+    -DANDROID_ABI=arm64-v8a \
+    -DANDROID_PLATFORM=android-24 \
+    -DBUILD_TESTING=OFF \
+    -DCLIB_BUILD_EXAMPLES=OFF
+cmake --build build/android-arm64
+```
+
+当前提交已在 Linux x86_64 上完成构建、测试、安装消费、sanitizer、静态
+分析和格式验证。Windows、macOS 和 Android 命令需要在对应工具链环境中
+执行后，才能声明这些平台经过正式验证。

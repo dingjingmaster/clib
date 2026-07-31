@@ -1,7 +1,7 @@
 # clib 开发概览
 
 > 文档元数据
-> - 文档版本：v1.1.0
+> - 文档版本：v1.2.0
 > - 最后更新：2026-07-31
 > - 更新来源：docs/dev/modules/core.md
 > - 关联产品文档：不适用（当前尚未建立产品概览）
@@ -76,25 +76,22 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 
 ## 6. 构建与验证
 
-当前仓库处于设计落地阶段，尚未建立可执行的 CMake 工程。首个实现里程碑
-必须提供以下统一入口，具体命令在构建系统落地后补充：
+首个 core foundation CMake 工程已经落地：
 
-- 构建：最低 CMake 3.20；一次 configure/build 同时生成 `clib_static`
-  和 `clib_shared`，二者分别编译同一份源码列表。
-- 单元测试：CTest，不引入第三方测试框架。
-- 集成验证：C99/C++11+ 分别验证单个模块头和 `<clib/clib.h>`，安装后
-  通过 `find_package()` 消费 `clib::static`、`clib::shared`，并执行示例
-  smoke test。
-- 静态检查：GCC/Clang 严格警告、MSVC `/W4 /WX`、clang-tidy、cppcheck
-  和只读 clang-format 检查。
-- 高风险验证：ASan、UBSan、LSan、Linux Valgrind；MSVC ASan；线程模块
-  落地后加入 TSan。
-- 最小人工验证：检查公共头文件可单独包含，导出符号只有公开的 `c_`
-  函数，系统分配函数与 clib 分配函数可交叉释放。
+- `cmake --preset dev` 同时构建 `clib_static`、`clib_shared` 和示例；
+  `ctest --preset dev` 执行版本、内存、头文件、C++ ABI、导出符号和安装
+  消费验证。
+- `cmake --preset asan` 在 GCC/Clang 系列工具链启用 ASan、UBSan 和
+  LSan；插桩库向安装消费者传播所需的链接选项。
+- `analyze` 聚合 clang-tidy 与 cppcheck，`format-check` 执行只读
+  clang-format 检查，`memcheck` 在检测到 Valgrind 时运行带 `memory`
+  标签的测试。
+- 缺少可选工具不会阻塞普通配置和构建；显式运行对应目标时返回清晰错误。
 
-概念上的开发入口统一为 `build`、`test`、`memcheck`、`analyze`、
-`format-check` 和 `examples`。缺少可选分析工具不能阻塞普通配置和构建；
-显式运行相应检查时必须给出清晰错误。
+当前 Linux x86_64 主机上，dev 与 sanitizer CTest 各 14/14 通过，
+clang-tidy、cppcheck 和 clang-format 通过。Valgrind、Windows、macOS 和
+Android NDK 当前不可用，不能据此声明这些验证已经完成；复现命令见
+[README](../README.md)。
 
 ## 7. 发布与回滚
 
@@ -131,5 +128,6 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 
 | 日期 | 变更 | 影响 | 关联文档 |
 |------|------|------|----------|
+| 2026-07-31 | 完成首个 core foundation 工程 | 建立双产物、安装消费、示例、sanitizer、分析和格式验证入口 | [core 模块文档](dev/modules/core.md) |
 | 2026-07-31 | 确认首个构建切片 | 固化源码布局、双产物、符号可见性、版本 API、首批平台和验证范围 | [core 模块文档](dev/modules/core.md) |
 | 2026-07-31 | 建立 clib 长期开发事实 | 固化模块边界、公共 ABI、平台和验证策略 | [core 模块文档](dev/modules/core.md) |

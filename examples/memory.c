@@ -8,14 +8,14 @@ int main(void)
     unsigned char *bytes;
     unsigned char *resized;
 
-    bytes = (unsigned char *) c_calloc(16, sizeof(*bytes));
+    bytes = (unsigned char *)c_calloc(16, sizeof(*bytes));
     if (bytes == NULL) {
         perror("c_calloc");
         return 1;
     }
 
     bytes[0] = 42;
-    resized = (unsigned char *) c_realloc(bytes, 32);
+    resized = (unsigned char *)c_realloc(bytes, 32);
     if (resized == NULL) {
         c_free(bytes);
         perror("c_realloc");
@@ -24,7 +24,7 @@ int main(void)
     bytes = resized;
     free(bytes);
 
-    bytes = (unsigned char *) malloc(16);
+    bytes = (unsigned char *)malloc(16);
     if (bytes == NULL) {
         perror("malloc");
         return 1;

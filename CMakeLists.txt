@@ -9,6 +9,8 @@ set(CLIB_VERSION
 
 project(clib VERSION "${CLIB_VERSION}" LANGUAGES C)
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 find_program(CLIB_VALGRIND valgrind)
 if(CLIB_VALGRIND)
     set(MEMORYCHECK_COMMAND "${CLIB_VALGRIND}")
@@ -205,3 +207,28 @@ else()
         VERBATIM
     )
 endif()
+
+set(
+    CLIB_ANALYSIS_SOURCES
+    src/core/memory.c
+    src/core/version.c
+)
+set(
+    CLIB_FORMAT_FILES
+    src/clib.h
+    src/core/macro.h
+    src/core/memory.h
+    src/core/memory.c
+    src/core/version.c
+    tests/test-version.c
+    tests/test-memory.c
+    tests/consumer-cpp.cpp
+    tests/headers/clib.c
+    tests/headers/macro.c
+    tests/headers/memory.c
+    tests/headers/version.c
+    tests/consumer/main.c
+    tests/consumer/main.cpp
+    examples/memory.c
+)
+include(cmake/analysis.cmake)

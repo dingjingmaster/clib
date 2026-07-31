@@ -55,9 +55,9 @@ cppcheck 和 clang-format。
   给出清晰错误。
 - 不实现全局可替换 allocator、`CAllocator`、fatal-on-OOM API、容器、
   字符串或字节对象。
-- 本计划中的构建、测试、安装到 build-tree 临时前缀属于 C1。所有
-  `git add`、`git commit` 步骤属于 C2，只有用户再次明确授权后才可执行；
-  未获授权时跳过提交步骤，不影响技术验证继续。
+- 本计划中的构建、测试、安装到 build-tree 临时前缀属于 C1。项目覆盖层
+  已启用默认自动提交；每个检查点验证通过并确认暂存范围后执行 C2 提交，
+  但不自动推送或改写历史。
 
 ---
 
@@ -138,10 +138,10 @@ cppcheck 和 clang-format。
 | 风险标签 | `memory`, `public-contract`, `release` |
 | 验证范围 | 模块或关键链路 |
 | 记录级别 | 独立文档 |
-| 命令权限 | C0/C1；提交检查点为 C2，需再次明确授权 |
+| 命令权限 | C0/C1；提交检查点为 C2，按项目覆盖层的默认自动提交规则执行 |
 | 高风险开发门禁 | 是：C 逻辑、内存、公共 ABI、构建链接和发布产物 |
 | 破坏性操作 | 否；测试仅重建 build-tree 中命名明确的临时目录 |
-| 用户确认事项 | 仅执行阶段的 git add/commit；系统安装、外部发布均不在计划内 |
+| 用户确认事项 | 已确认阶段自动提交；系统安装、外部发布均不在计划内 |
 | 止损/回滚方案 | 停止在首个失败任务；仅撤销该任务新增文件或最小补丁，不使用 reset/checkout 覆盖工作树 |
 
 ## 4. 执行计划
@@ -475,7 +475,7 @@ Expected: 2/2 tests pass.
 
 - [x] **Step 9: C2 提交检查点**
 
-Only after explicit user authorization:
+Under the active project auto-submit rule, after verification:
 
 ```bash
 git add CMakeLists.txt .gitignore src/clib.h src/core/macro.h \
@@ -655,7 +655,7 @@ Expected: 2/2 tests pass, including both cross-free directions.
 
 - [x] **Step 6: C2 提交检查点**
 
-Only after explicit user authorization:
+Under the active project auto-submit rule, after verification:
 
 ```bash
 git add CMakeLists.txt src/clib.h src/core/memory.h src/core/memory.c \
@@ -801,7 +801,7 @@ and no clib-internal symbol.
 
 - [x] **Step 5: C2 提交检查点**
 
-Only after explicit user authorization:
+Under the active project auto-submit rule, after verification:
 
 ```bash
 git add CMakeLists.txt tests/CMakeLists.txt tests/headers \
@@ -1090,7 +1090,7 @@ targets build, and both consumers exit 0.
 
 - [x] **Step 6: C2 提交检查点**
 
-Only after explicit user authorization:
+Under the active project auto-submit rule, after verification:
 
 ```bash
 git add CMakeLists.txt cmake/install.cmake \
@@ -1219,7 +1219,7 @@ cross-free requirement on Windows.
 
 - [x] **Step 5: C2 提交检查点**
 
-Only after explicit user authorization:
+Under the active project auto-submit rule, after verification:
 
 ```bash
 git add CMakeLists.txt examples README.md
@@ -1526,7 +1526,7 @@ GCC/Clang host.
 
 - [x] **Step 8: C2 提交检查点**
 
-Only after explicit user authorization:
+Under the active project auto-submit rule, after verification:
 
 ```bash
 git add CMakeLists.txt CMakePresets.json .gitignore \
@@ -1554,7 +1554,7 @@ git commit -m "build: add warnings sanitizers and leak checks"
 - Produces targets: `clang-tidy-check`, `cppcheck-check`, `analyze`,
   `format-check`.
 
-- [ ] **Step 1: 定义格式规则**
+- [x] **Step 1: 定义格式规则**
 
 Create `.clang-format`:
 
@@ -1590,7 +1590,7 @@ HeaderFilterRegex: '(^|/)(src|include)/'
 FormatStyle: file
 ```
 
-- [ ] **Step 2: 添加只读分析目标**
+- [x] **Step 2: 添加只读分析目标**
 
 Create `cmake/analysis.cmake` with an explicit list of project-owned
 source/header/test/example files supplied as `CLIB_ANALYSIS_SOURCES` and
@@ -1684,7 +1684,7 @@ examples/memory.c
 
 Exclude the generated `version.h`.
 
-- [ ] **Step 3: 运行扫描和格式检查**
+- [x] **Step 3: 运行扫描和格式检查**
 
 When the three tools are installed:
 
@@ -1697,7 +1697,7 @@ Expected: both targets exit 0 and do not modify source files. If a tool is
 missing, record its explicit failure and run the remaining available
 targets separately.
 
-- [ ] **Step 4: 运行完整 Linux 主机验证**
+- [x] **Step 4: 运行完整 Linux 主机验证**
 
 Run:
 
@@ -1715,7 +1715,7 @@ git diff --check
 
 Expected: all available commands exit 0; CTest reports zero failures.
 
-- [ ] **Step 5: 验证 Windows、macOS 和 Android 命令**
+- [x] **Step 5: 验证 Windows、macOS 和 Android 命令**
 
 On Windows with MSVC:
 
@@ -1750,7 +1750,7 @@ builds both libraries for `arm64-v8a`. If a platform environment is not
 available, mark that command unexecuted with the missing toolchain as
 residual release risk; do not claim formal platform validation.
 
-- [ ] **Step 6: 更新 README 和持久计划状态**
+- [x] **Step 6: 更新 README 和持久计划状态**
 
 Document the final target names, installed include form, platform commands,
 analysis targets, optional tool behavior, and same-CRT Windows rule.
@@ -1761,9 +1761,9 @@ implementation status only after the implementation and required host
 validation pass. Update the matching `docs/dev/README.md` row to
 “已完成” only when no required in-scope work remains.
 
-- [ ] **Step 7: C2 最终提交检查点**
+- [x] **Step 7: C2 最终提交检查点**
 
-Only after explicit user authorization:
+Under the active project auto-submit rule, after verification:
 
 ```bash
 git add .clang-format .clang-tidy CMakeLists.txt \
@@ -1785,10 +1785,13 @@ git commit -m "build: complete core validation workflow"
   package target、临时前缀安装消费。
 - 静态质量：目标级严格警告、clang-tidy、cppcheck、clang-format 只读
   检查、`git diff --check`。
-- 验证环境：当前可用环境为 Linux、CMake 4.3.4、GCC/G++ 15.3.0；实施时
-  重新记录实际版本。
-- 不可执行验证项：当前环境未证明具备 Windows、macOS、Android NDK、
-  MSVC ASan 或 Valgrind；执行阶段按实际工具状态记录。
+- 验证环境：Linux 7.1.4 x86_64、CMake 4.3.4、GCC/G++ 15.3.0、
+  Ninja 1.13.2、clang-format/clang-tidy 22.1.8、cppcheck 2.18.2。
+- 实际结果：dev 与 ASan/UBSan/LSan CTest 各 14/14 通过；安装消费者、
+  Clang 主机构建与 CTest 14/14、八符号导出白名单、clang-tidy、
+  cppcheck、clang-format 和 `git diff --check` 通过。
+- 不可执行验证项：Valgrind、Windows/MSVC、macOS 和 Android NDK 当前
+  不可用；已验证 `memcheck` 的缺失工具错误，平台构建命令已写入 README。
 - 残余风险：未实际运行的平台不能声明正式支持；Android 只完成交叉编译时
   不声明设备运行行为已验证。
 
@@ -1811,5 +1814,6 @@ git commit -m "build: complete core validation workflow"
 
 | 日期 | 变更 | 原因 |
 |------|------|------|
+| 2026-07-31 | 完成 core foundation 实现与 Linux 主机验证 | 七个实施任务均已执行并记录不可用平台风险 |
 | 2026-07-31 | 统一新建文件名为小写字母与中划线 | 用户补充项目命名规范 |
 | 2026-07-31 | 创建首个 core foundation 实施计划 | 已完成构建、API、平台和验证设计确认 |
