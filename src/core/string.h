@@ -79,16 +79,32 @@ C_API int c_string_free_to_data (CString* string, char** data, size_t* size);
  */
 C_API CBytes* c_string_free_to_bytes (CString* string);
 
-/** @brief 获取只读正文。 @param string: 有效字符串。 @return 借用的 NUL 终止缓冲区。 */
+/**
+ * @brief 获取只读正文。
+ * @param string: 有效字符串。
+ * @return 借用的 NUL 终止缓冲区。
+ */
 C_API const char* c_string_data (const CString* string);
 
-/** @brief 获取正文字节数。 @param string: 有效字符串。 @return 不包含结尾 NUL 的字节数。 */
+/**
+ * @brief 获取正文字节数。
+ * @param string: 有效字符串。
+ * @return 不包含结尾 NUL 的字节数。
+ */
 C_API size_t c_string_size (const CString* string);
 
-/** @brief 获取正文容量。 @param string: 有效字符串。 @return 不包含结尾 NUL 的容量。 */
+/**
+ * @brief 获取正文容量。
+ * @param string: 有效字符串。
+ * @return 不包含结尾 NUL 的容量。
+ */
 C_API size_t c_string_capacity (const CString* string);
 
-/** @brief 获取正文借用视图。 @param string: 有效字符串。 @return 不包含结尾 NUL 的视图。 */
+/**
+ * @brief 获取正文借用视图。
+ * @param string: 有效字符串。
+ * @return 不包含结尾 NUL 的视图。
+ */
 C_API CStringView c_string_view (const CString* string);
 
 /**
@@ -109,35 +125,78 @@ C_API int c_string_reserve (CString* string, size_t capacity);
  */
 C_API int c_string_resize (CString* string, size_t size);
 
-/** @brief 清空字符串但保留容量。 @param string: 有效字符串。 */
+/**
+ * @brief 清空字符串但保留容量。
+ * @param string: 有效字符串。
+ */
 C_API void c_string_clear (CString* string);
 
-/** @brief 赋值 NUL 终止文本。 @param string: 有效字符串。 @param text: 来源文本。 @return 成功返回 0，失败返回 -1。 */
+/**
+ * @brief 赋值 NUL 终止文本。
+ * @param string: 有效字符串。
+ * @param text: 来源文本。
+ * @return 成功返回 0，失败返回 -1。
+ */
 C_API int c_string_assign (CString* string, const char* text);
 
-/** @brief 赋值指定字节。 @param string: 有效字符串。 @param data: 来源字节。 @param size: 字节数。 @return 成功返回
- * 0，失败返回 -1。 */
+/**
+ * @brief 赋值指定字节。
+ * @param string: 有效字符串。
+ * @param data: 来源字节。
+ * @param size: 字节数。
+ * @return 成功返回 0，失败返回 -1。
+ */
 C_API int c_string_assign_length (CString* string, const char* data, size_t size);
 
-/** @brief 追加文本。 @param string: 有效字符串。 @param text: 来源文本。 @return 成功返回 0，失败返回 -1。 */
+/**
+ * @brief 追加文本。
+ * @param string: 有效字符串。
+ * @param text: 来源文本。
+ * @return 成功返回 0，失败返回 -1。
+ */
 C_API int c_string_append (CString* string, const char* text);
 
-/** @brief 追加指定字节。 @param string: 有效字符串。 @param data: 来源字节。 @param size: 字节数。 @return 成功返回
- * 0，失败返回 -1。 */
+/**
+ * @brief 追加指定字节。
+ * @param string: 有效字符串。
+ * @param data: 来源字节。
+ * @param size: 字节数。
+ * @return 成功返回 0，失败返回 -1。
+ */
 C_API int c_string_append_length (CString* string, const char* data, size_t size);
 
-/** @brief 追加一个字节。 @param string: 有效字符串。 @param value: 字节值。 @return 成功返回 0，失败返回 -1。 */
+/**
+ * @brief 追加一个字节。
+ * @param string: 有效字符串。
+ * @param value: 字节值。
+ * @return 成功返回 0，失败返回 -1。
+ */
 C_API int c_string_append_char (CString* string, char value);
 
-/** @brief 前置文本。 @param string: 有效字符串。 @param text: 来源文本。 @return 成功返回 0，失败返回 -1。 */
+/**
+ * @brief 前置文本。
+ * @param string: 有效字符串。
+ * @param text: 来源文本。
+ * @return 成功返回 0，失败返回 -1。
+ */
 C_API int c_string_prepend (CString* string, const char* text);
 
-/** @brief 前置指定字节。 @param string: 有效字符串。 @param data: 来源字节。 @param size: 字节数。 @return 成功返回
- * 0，失败返回 -1。 */
+/**
+ * @brief 前置指定字节。
+ * @param string: 有效字符串。
+ * @param data: 来源字节。
+ * @param size: 字节数。
+ * @return 成功返回 0，失败返回 -1。
+ */
 C_API int c_string_prepend_length (CString* string, const char* data, size_t size);
 
-/** @brief 插入文本。 @param string: 有效字符串。 @param offset: 字节偏移。 @param text: 来源文本。 @return 成功返回
- * 0，失败返回 -1。 */
+/**
+ * @brief 插入文本。
+ * @param string: 有效字符串。
+ * @param offset: 字节偏移。
+ * @param text: 来源文本。
+ * @return 成功返回 0，失败返回 -1。
+ */
 C_API int c_string_insert (CString* string, size_t offset, const char* text);
 
 /**
@@ -151,8 +210,13 @@ C_API int c_string_insert (CString* string, size_t offset, const char* text);
  */
 C_API int c_string_insert_length (CString* string, size_t offset, const char* data, size_t size);
 
-/** @brief 插入一个字节。 @param string: 有效字符串。 @param offset: 字节偏移。 @param value: 字节值。 @return 成功返回
- * 0，失败返回 -1。 */
+/**
+ * @brief 插入一个字节。
+ * @param string: 有效字符串。
+ * @param offset: 字节偏移。
+ * @param value: 字节值。
+ * @return 成功返回 0，失败返回 -1。
+ */
 C_API int c_string_insert_char (CString* string, size_t offset, char value);
 
 /**
@@ -164,8 +228,13 @@ C_API int c_string_insert_char (CString* string, size_t offset, char value);
  */
 C_API int c_string_erase (CString* string, size_t offset, size_t size);
 
-/** @brief 从指定位置覆盖文本。 @param string: 有效字符串。 @param offset: 字节偏移。 @param text: 来源文本。 @return
- * 成功返回 0，失败返回 -1。 */
+/**
+ * @brief 从指定位置覆盖文本。
+ * @param string: 有效字符串。
+ * @param offset: 字节偏移。
+ * @param text: 来源文本。
+ * @return 成功返回 0，失败返回 -1。
+ */
 C_API int c_string_overwrite (CString* string, size_t offset, const char* text);
 
 /**
@@ -191,19 +260,41 @@ C_API int c_string_overwrite_length (CString* string, size_t offset, const char*
 C_API int c_string_replace (CString* string, CStringView find, CStringView replacement, size_t limit,
                             size_t* replacements);
 
-/** @brief 判断两个动态字符串内容是否相同。 @param left: 左值。 @param right: 右值。 @return 相同返回 true。 */
+/**
+ * @brief 判断两个动态字符串内容是否相同。
+ * @param left: 左值。
+ * @param right: 右值。
+ * @return 相同返回 true。
+ */
 C_API bool c_string_equal (const CString* left, const CString* right);
 
-/** @brief 比较两个动态字符串。 @param left: 左值。 @param right: 右值。 @return 负数、0 或正数。 */
+/**
+ * @brief 比较两个动态字符串。
+ * @param left: 左值。
+ * @param right: 右值。
+ * @return 负数、0 或正数。
+ */
 C_API int c_string_compare (const CString* left, const CString* right);
 
-/** @brief 计算动态字符串哈希。 @param string: 有效字符串。 @return 基于全部正文的哈希码。 */
+/**
+ * @brief 计算动态字符串哈希。
+ * @param string: 有效字符串。
+ * @return 基于全部正文的哈希码。
+ */
 C_API size_t c_string_hash (const CString* string);
 
-/** @brief 将 ASCII 字母转为小写。 @param string: 有效字符串。 @return 成功返回 0，参数无效返回 -1。 */
+/**
+ * @brief 将 ASCII 字母转为小写。
+ * @param string: 有效字符串。
+ * @return 成功返回 0，参数无效返回 -1。
+ */
 C_API int c_string_ascii_lower (CString* string);
 
-/** @brief 将 ASCII 字母转为大写。 @param string: 有效字符串。 @return 成功返回 0，参数无效返回 -1。 */
+/**
+ * @brief 将 ASCII 字母转为大写。
+ * @param string: 有效字符串。
+ * @return 成功返回 0，参数无效返回 -1。
+ */
 C_API int c_string_ascii_upper (CString* string);
 
 C_END_EXTERN_C
