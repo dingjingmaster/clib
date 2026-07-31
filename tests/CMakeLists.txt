@@ -19,9 +19,10 @@ endfunction()
 
 clib_add_dual_test(version test-version.c)
 clib_add_dual_test(memory test-memory.c)
+clib_add_dual_test(checked_math test-checked-math.c)
 set_tests_properties(memory_static memory_shared PROPERTIES LABELS memory)
 
-foreach(header IN ITEMS clib macro memory version)
+foreach(header IN ITEMS checked-math clib macro memory types version)
     set(target_name "header_${header}")
     add_executable(${target_name} "headers/${header}.c")
     target_link_libraries(${target_name} PRIVATE clib::static)

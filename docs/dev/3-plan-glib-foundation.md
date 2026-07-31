@@ -305,11 +305,14 @@ C_API void         c_error_clear (CError** error);
 - Create: `tests/headers/types.c`
 - Create: `tests/headers/checked-math.c`
 - Modify: `CMakeLists.txt`
+- Modify: `cmake/install.cmake`
+- Modify: `src/clib.h`
 - Modify: `tests/CMakeLists.txt`
+- Modify: `tests/check-exports.cmake`
 
 **Produces:** 第 6.1、6.2 节的全部接口。
 
-- [ ] **Step 1: 写 checked arithmetic 失败测试**
+- [x] **Step 1: 写 checked arithmetic 失败测试**
 
 测试必须用哨兵值证明溢出和空输出不会提交结果：
 
@@ -325,7 +328,7 @@ assert (c_size_multiply_checked (SIZE_MAX, 2, NULL) == -1);
 assert (errno == EINVAL);
 ```
 
-- [ ] **Step 2: 配置并运行定向测试，确认因接口缺失而失败**
+- [x] **Step 2: 配置并运行定向测试，确认因接口缺失而失败**
 
 Run:
 
@@ -336,35 +339,41 @@ cmake --build --preset dev --target checked_math_static
 
 Expected: 编译失败，报告 checked math 声明或定义缺失。
 
-- [ ] **Step 3: 实现无编译器扩展的加法和乘法检查**
+- [x] **Step 3: 实现无编译器扩展的加法和乘法检查**
 
 加法使用 `right > MAX - left`，乘法使用
 `left != 0 && right > MAX / left`；只在检查通过后写输出参数。
 
-- [ ] **Step 4: 接入双链接测试和单头测试**
+- [x] **Step 4: 接入双链接测试和单头测试**
 
 Run:
 
 ```bash
 cmake --build --preset dev --target checked_math_static checked_math_shared \
-    header_types header_checked_math
-ctest --test-dir build/dev -R 'checked_math|header_(types|checked_math)' --output-on-failure
+    header_types header_checked-math
+ctest --test-dir build/dev -R 'checked_math|header_(types|checked-math)' --output-on-failure
 ```
 
 Expected: 4 个定向测试全部通过。
 
-- [ ] **Step 5: 执行格式和静态检查**
+- [x] **Step 5: 接入聚合头、安装头和导出白名单**
+
+每个新增公共 API 必须在同一任务完成聚合、显式安装和符号白名单更新，
+确保中间提交仍能通过现有全量套件。
+
+- [x] **Step 6: 执行格式、静态检查和现有全量测试**
 
 Run:
 
 ```bash
 cmake --build build/dev --target format-check
 cmake --build build/dev --target analyze
+ctest --preset dev --output-on-failure
 ```
 
-Expected: 新文件无格式、clang-tidy 或 cppcheck 错误。
+Expected: 新文件无格式、clang-tidy 或 cppcheck 错误，现有全量测试通过。
 
-- [ ] **Step 6: 更新计划状态并提交 Task 1**
+- [x] **Step 7: 更新计划状态并提交 Task 1**
 
 Stage only Task 1 files and this plan. Commit message:
 
@@ -436,8 +445,11 @@ Expected: 原子测试通过，动态库不新增任何导出符号。
 - Create: `tests/test-quark.c`
 - Create: `tests/test-quark-thread.c`
 - Create: `tests/headers/quark.c`
+- Modify: `src/clib.h`
 - Modify: `CMakeLists.txt`
+- Modify: `cmake/install.cmake`
 - Modify: `tests/CMakeLists.txt`
+- Modify: `tests/check-exports.cmake`
 
 **Consumes:** Task 1 checked math、Task 2 私有原子。
 
@@ -499,8 +511,11 @@ Expected: 全部通过，无泄漏、越界、重复 ID 或死锁。
 - Create: `src/core/error.c`
 - Create: `tests/test-error.c`
 - Create: `tests/headers/error.c`
+- Modify: `src/clib.h`
 - Modify: `CMakeLists.txt`
+- Modify: `cmake/install.cmake`
 - Modify: `tests/CMakeLists.txt`
+- Modify: `tests/check-exports.cmake`
 
 **Consumes:** Task 1 checked math、Task 3 `CErrorDomain`/Quark。
 
@@ -553,7 +568,7 @@ Expected: 全部通过，原因链没有泄漏、递归栈风险或双重释放�
 [feat] 添加 CError 双层错误模型
 ```
 
-### Task 5: 公共头、安装、C++ 和导出集成
+### Task 5: 公共头、安装、C++ 和导出审计
 
 **Files:**
 
@@ -567,9 +582,9 @@ Expected: 全部通过，原因链没有泄漏、递归栈风险或双重释放�
 - Modify: `tests/consumer/main.c`
 - Modify: `tests/consumer/main.cpp`
 
-**Consumes:** Tasks 1–4 的稳定公共 API。
+**Consumes:** Tasks 1–4 已分别集成的稳定公共 API。
 
-**Produces:** build-tree、install-tree、C99/C++ 和符号可见性完整集成。
+**Produces:** build-tree、install-tree、C99/C++ 和符号可见性的端到端审计。
 
 - [ ] **Step 1: 先扩展消费与导出期望**
 
@@ -577,7 +592,7 @@ Expected: 全部通过，原因链没有泄漏、递归栈风险或双重释放�
 - 导出白名单逐项加入所有 `C_API` 函数。
 - 安装消费必须同时验证静态和动态目标。
 
-- [ ] **Step 2: 运行消费测试，确认尚未集成而失败**
+- [ ] **Step 2: 运行扩展后的消费测试，确认新调用路径尚未覆盖**
 
 Run:
 
@@ -586,12 +601,13 @@ cmake --build --preset dev
 ctest --test-dir build/dev -R 'consumer|exports|header_clib' --output-on-failure
 ```
 
-Expected: 至少一个测试因聚合头、安装头或导出白名单未更新而失败。
+Expected: 至少一个测试因新增调用断言尚未满足而失败；不得通过故意破坏已经
+由 Tasks 1–4 集成的头文件或导出白名单制造失败。
 
-- [ ] **Step 3: 显式复制和安装 M1 公共头**
+- [ ] **Step 3: 审计显式复制和安装的 M1 公共头**
 
-不得使用 `*.h` glob；聚合头按依赖顺序包含 `types.h`、`checked-math.h`、
-`quark.h`、`error.h`。
+确认没有使用 `*.h` glob；聚合头按依赖顺序包含 `types.h`、
+`checked-math.h`、`quark.h`、`error.h`，安装视图不包含私有头。
 
 - [ ] **Step 4: 运行完整消费和符号验证**
 

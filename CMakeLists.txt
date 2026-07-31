@@ -51,6 +51,16 @@ configure_file(
     "${PROJECT_BINARY_DIR}/include/clib/memory.h"
     COPYONLY
 )
+configure_file(
+    src/core/types.h
+    "${PROJECT_BINARY_DIR}/include/clib/types.h"
+    COPYONLY
+)
+configure_file(
+    src/core/checked-math.h
+    "${PROJECT_BINARY_DIR}/include/clib/checked-math.h"
+    COPYONLY
+)
 
 set(CLIB_VERSION_HEADER [=[
 #ifndef CLIB_VERSION_H
@@ -104,6 +114,7 @@ file(
 )
 
 set(CLIB_SOURCES
+    src/core/checked-math.c
     src/core/memory.c
     src/core/version.c
 )
@@ -230,22 +241,29 @@ endif()
 
 set(
     CLIB_ANALYSIS_SOURCES
+    src/core/checked-math.c
     src/core/memory.c
     src/core/version.c
 )
 set(
     CLIB_FORMAT_FILES
     src/clib.h
+    src/core/checked-math.h
+    src/core/checked-math.c
     src/core/macro.h
     src/core/memory.h
     src/core/memory.c
+    src/core/types.h
     src/core/version.c
+    tests/test-checked-math.c
     tests/test-version.c
     tests/test-memory.c
     tests/consumer-cpp.cpp
+    tests/headers/checked-math.c
     tests/headers/clib.c
     tests/headers/macro.c
     tests/headers/memory.c
+    tests/headers/types.c
     tests/headers/version.c
     tests/consumer/main.c
     tests/consumer/main.cpp

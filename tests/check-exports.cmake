@@ -16,6 +16,12 @@ set(
     c_free
     c_malloc
     c_realloc
+    c_size_add_checked
+    c_size_multiply_checked
+    c_uint32_add_checked
+    c_uint32_multiply_checked
+    c_uint64_add_checked
+    c_uint64_multiply_checked
     c_version_major
     c_version_minor
     c_version_patch
