@@ -4,15 +4,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+typedef volatile uint32_t CInternalAtomicUint32;
 /* NOLINTBEGIN(bugprone-reserved-identifier): project-required C struct tag format. */
-typedef struct _CInternalAtomicUint32  CInternalAtomicUint32;
 typedef struct _CInternalAtomicPointer CInternalAtomicPointer;
 /* NOLINTEND(bugprone-reserved-identifier) */
-
-struct _CInternalAtomicUint32
-{
-    volatile uint32_t value;
-};
 
 struct _CInternalAtomicPointer
 {

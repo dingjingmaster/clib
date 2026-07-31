@@ -35,8 +35,16 @@ set(
     c_quark_from_string
     c_quark_to_string
     c_quark_try_string
+    c_ref_count_compare
+    c_ref_count_dec
+    c_ref_count_inc
+    c_ref_count_init
     c_realloc
     c_realloc_array
+    c_atomic_ref_count_compare
+    c_atomic_ref_count_dec
+    c_atomic_ref_count_inc
+    c_atomic_ref_count_init
     c_size_add_checked
     c_size_multiply_checked
     c_uint32_add_checked

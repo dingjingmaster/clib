@@ -27,7 +27,7 @@ struct _CQuarkEntry
     const char* text;
 };
 
-static CInternalAtomicUint32 gsQuarkLock = {0};
+static CInternalAtomicUint32 gsQuarkLock = 0;
 static CQuarkEntry*          gsQuarkEntries = NULL;
 static const char**          gsQuarkStrings = NULL;
 static size_t                gsQuarkCapacity = 0;

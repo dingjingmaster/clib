@@ -4,24 +4,24 @@
 
 void c_internal_atomic_uint32_init (CInternalAtomicUint32* atomic, uint32_t value)
 {
-    atomic->value = value;
+    *atomic = value;
 }
 
 uint32_t c_internal_atomic_uint32_load (const CInternalAtomicUint32* atomic)
 {
-    LONG value = InterlockedCompareExchange ((volatile LONG*)&atomic->value, 0, 0);
+    LONG value = InterlockedCompareExchange ((volatile LONG*)atomic, 0, 0);
 
     return (uint32_t)value;
 }
 
 void c_internal_atomic_uint32_store (CInternalAtomicUint32* atomic, uint32_t value)
 {
-    InterlockedExchange ((volatile LONG*)&atomic->value, (LONG)value);
+    InterlockedExchange ((volatile LONG*)atomic, (LONG)value);
 }
 
 bool c_internal_atomic_uint32_compare_exchange (CInternalAtomicUint32* atomic, uint32_t* expected, uint32_t desired)
 {
-    LONG previous = InterlockedCompareExchange ((volatile LONG*)&atomic->value, (LONG)desired, (LONG)*expected);
+    LONG previous = InterlockedCompareExchange ((volatile LONG*)atomic, (LONG)desired, (LONG)*expected);
 
     if ((uint32_t)previous == *expected) {
         return true;
@@ -33,7 +33,7 @@ bool c_internal_atomic_uint32_compare_exchange (CInternalAtomicUint32* atomic, u
 
 uint32_t c_internal_atomic_uint32_fetch_add (CInternalAtomicUint32* atomic, uint32_t value)
 {
-    LONG previous = InterlockedExchangeAdd ((volatile LONG*)&atomic->value, (LONG)value);
+    LONG previous = InterlockedExchangeAdd ((volatile LONG*)atomic, (LONG)value);
 
     return (uint32_t)previous;
 }

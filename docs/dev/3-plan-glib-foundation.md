@@ -851,9 +851,9 @@ typedef struct _CRefString CRefString;
 
 #### Task 8: 普通与原子引用计数
 
-1. 先写生命周期、饱和策略和多线程失败测试。
-2. 扩展私有原子适配后实现固定 `uint32_t` ABI。
-3. dev、ASan 与 TSan 定向通过，审计 MSVC 后端并提交。
+- [x] 先写生命周期、饱和策略和多线程失败测试。
+- [x] 扩展私有原子适配后实现固定 `uint32_t` ABI。
+- [x] dev、ASan 与 TSan 定向通过，审计 MSVC 后端并提交。
 
 #### Task 9: 普通与原子引用块
 

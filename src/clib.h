@@ -6,6 +6,7 @@
 #include <clib/macro.h>
 #include <clib/memory.h>
 #include <clib/quark.h>
+#include <clib/ref-count.h>
 #include <clib/types.h>
 #include <clib/version.h>
 

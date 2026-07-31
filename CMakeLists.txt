@@ -68,6 +68,11 @@ configure_file(
     COPYONLY
 )
 configure_file(
+    src/core/ref-count.h
+    "${PROJECT_BINARY_DIR}/include/clib/ref-count.h"
+    COPYONLY
+)
+configure_file(
     src/core/error.h
     "${PROJECT_BINARY_DIR}/include/clib/error.h"
     COPYONLY
@@ -129,6 +134,7 @@ set(CLIB_SOURCES
     src/core/error.c
     src/core/memory.c
     src/core/quark.c
+    src/core/ref-count.c
     src/core/version.c
 )
 if(MSVC)
@@ -278,6 +284,7 @@ set(
     src/core/error.c
     src/core/memory.c
     src/core/quark.c
+    src/core/ref-count.c
     src/core/version.c
 )
 if(MSVC)
@@ -297,6 +304,8 @@ set(
     src/core/memory.c
     src/core/quark.h
     src/core/quark.c
+    src/core/ref-count.h
+    src/core/ref-count.c
     src/core/types.h
     src/core/version.c
     src/internal/portability/atomic.h
@@ -307,6 +316,7 @@ set(
     tests/test-internal-atomic.c
     tests/test-quark.c
     tests/test-quark-thread.c
+    tests/test-ref-count.c
     tests/test-version.c
     tests/test-memory.c
     tests/consumer-cpp.cpp
@@ -316,6 +326,7 @@ set(
     tests/headers/macro.c
     tests/headers/memory.c
     tests/headers/quark.c
+    tests/headers/ref-count.c
     tests/headers/types.c
     tests/headers/version.c
     tests/consumer/main.c
