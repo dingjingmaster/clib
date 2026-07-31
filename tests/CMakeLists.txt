@@ -18,6 +18,7 @@ function(clib_add_dual_test test_name source)
 endfunction()
 
 clib_add_dual_test(version test-version.c)
+clib_add_dual_test(bytes test-bytes.c)
 clib_add_dual_test(memory test-memory.c)
 clib_add_dual_test(checked_math test-checked-math.c)
 clib_add_dual_test(error test-error.c)
@@ -30,6 +31,7 @@ foreach(linkage IN ITEMS static shared)
     target_link_libraries(quark_thread_${linkage} PRIVATE Threads::Threads)
     target_link_libraries(ref_count_${linkage} PRIVATE Threads::Threads)
     target_link_libraries(rc_box_${linkage} PRIVATE Threads::Threads)
+    target_link_libraries(bytes_${linkage} PRIVATE Threads::Threads)
 endforeach()
 add_executable(internal_atomic test-internal-atomic.c)
 target_include_directories(internal_atomic PRIVATE "${PROJECT_SOURCE_DIR}/src")
@@ -55,6 +57,7 @@ set_tests_properties(
 
 foreach(header IN ITEMS
         checked-math
+        bytes
         clib
         error
         macro

@@ -12,6 +12,14 @@ endif()
 
 set(
     expected_symbols
+    c_bytes_data
+    c_bytes_new
+    c_bytes_new_static
+    c_bytes_new_take
+    c_bytes_new_with_destroy
+    c_bytes_ref
+    c_bytes_size
+    c_bytes_unref
     c_calloc
     c_error_cause
     c_error_clear

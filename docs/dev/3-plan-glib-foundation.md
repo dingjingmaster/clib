@@ -863,9 +863,9 @@ typedef struct _CRefString CRefString;
 
 #### Task 10: CBytes 构造与生命周期
 
-1. 先覆盖 copy/take/static/custom destroy、空值、失败所有权和并发引用。
-2. 实现不透明对象、原子引用和恰好一次销毁。
-3. 双产物、sanitizer 和生命周期审计通过后提交。
+- [x] 先覆盖 copy/take/static/custom destroy、空值、失败所有权和并发引用。
+- [x] 实现不透明对象、原子引用和恰好一次销毁。
+- [x] 双产物、sanitizer 和生命周期审计通过后提交。
 
 #### Task 11: CBytes slice、region 与值语义
 

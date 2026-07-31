@@ -43,6 +43,11 @@ include(cmake/sanitizers.cmake)
 file(MAKE_DIRECTORY "${PROJECT_BINARY_DIR}/include/clib")
 configure_file(src/clib.h "${PROJECT_BINARY_DIR}/include/clib/clib.h" COPYONLY)
 configure_file(
+    src/core/bytes.h
+    "${PROJECT_BINARY_DIR}/include/clib/bytes.h"
+    COPYONLY
+)
+configure_file(
     src/core/macro.h
     "${PROJECT_BINARY_DIR}/include/clib/macro.h"
     COPYONLY
@@ -135,6 +140,7 @@ file(
 )
 
 set(CLIB_SOURCES
+    src/core/bytes.c
     src/core/checked-math.c
     src/core/error.c
     src/core/memory.c
@@ -286,6 +292,7 @@ endif()
 
 set(
     CLIB_ANALYSIS_SOURCES
+    src/core/bytes.c
     src/core/checked-math.c
     src/core/error.c
     src/core/memory.c
@@ -302,6 +309,8 @@ endif()
 set(
     CLIB_FORMAT_FILES
     src/clib.h
+    src/core/bytes.h
+    src/core/bytes.c
     src/core/checked-math.h
     src/core/checked-math.c
     src/core/error.h
@@ -321,6 +330,7 @@ set(
     src/internal/portability/atomic-gnu.c
     src/internal/portability/atomic-msvc.c
     tests/test-checked-math.c
+    tests/test-bytes.c
     tests/test-error.c
     tests/test-internal-atomic.c
     tests/test-quark.c
@@ -331,6 +341,7 @@ set(
     tests/test-memory.c
     tests/consumer-cpp.cpp
     tests/headers/checked-math.c
+    tests/headers/bytes.c
     tests/headers/clib.c
     tests/headers/error.c
     tests/headers/macro.c

@@ -237,7 +237,19 @@ ABI；请求为 0 设置 `EINVAL`，头与 payload 总大小溢出设置 `EOVERF
 payload，回调返回后 clib 释放整块内存。普通与原子引用块不得混用；原子
 版本只保证引用生命周期并发安全，不自动同步调用方对 payload 内容的读写。
 
-### 2.7 Quark 与 CError
+### 2.7 CBytes
+
+`<clib/bytes.h>` 提供原子引用计数的不可变 `CBytes`。`new` 复制数据；
+`new_take` 仅成功时接管 libc 兼容缓冲区；`new_static` 长期借用静态数据；
+`new_with_destroy` 仅成功时接管 data/userData 生命周期，并在最后一个引用
+释放的线程调用一次自定义回调。非零大小要求非空数据，空 bytes 允许数据为
+`NULL`。
+
+`c_bytes_data()` 返回只读借用指针，`c_bytes_size()` 返回固定字节数。引用
+操作跨线程安全，数据内容在对象发布后不得修改；引用安全不自动同步调用方
+对外部 custom/static 数据的违规写入。
+
+### 2.8 Quark 与 CError
 
 `CQuark` 是进程内稳定的非零字符串 ID。`c_quark_from_string()` 复制输入，
 `c_quark_from_static_string()` 长期借用调用方保证进程生命周期有效的输入；
@@ -260,7 +272,7 @@ payload，回调返回后 clib 释放整块内存。普通与原子引用块不�
 - `CError` 对象本身不提供并发修改；只读访问可由调用方在生命周期同步后
   跨线程进行。
 
-### 2.8 所有权词汇
+### 2.9 所有权词汇
 
 | 形式 | 所有权语义 |
 |------|------------|
@@ -295,7 +307,7 @@ int c_array_steal (CArray* array, void** data, size_t* length);
 每个公共函数文档必须明确指针是否可空、仅在调用期间借用、被对象长期
 借用、成功后被接管，或作为调用者拥有的资源返回。
 
-### 2.9 对象与析构
+### 2.10 对象与析构
 
 - `CArray`、`CPtrArray`、`CString`、`CHashTable` 等可变对象使用
   `new/free`，由单一所有者管理。
@@ -316,7 +328,7 @@ typedef void (*CDestroyNotify)(void* data);
 - `NULL` 析构函数表示容器不负责销毁元素。
 - 析构函数不可失败，且不得修改正在执行析构的同一容器。
 
-### 2.10 修改操作与失败原子性
+### 2.11 修改操作与失败原子性
 
 所有可能分配内存或因参数失败的修改操作返回 `int`：
 
@@ -348,7 +360,7 @@ const void* c_bytes_data (const CBytes* bytes);
 字符串操作支持将自身内部字符串作为 append 或 insert 的输入。通用数组的
 批量输入默认不得与自身内部存储重叠；需要重叠复制时以后定义显式范围操作。
 
-### 2.11 线程与平台能力
+### 2.12 线程与平台能力
 
 - 不同可变对象实例可由不同线程同时使用。
 - 同一个可变对象不保证线程安全，需要调用方同步。
@@ -364,7 +376,7 @@ const void* c_bytes_data (const CBytes* bytes);
 - 正式支持必须有对应持续集成验证。首批目标为 Windows、Linux、macOS 和
   Android；iOS、Web 与裸机不进入首个里程碑。
 
-### 2.12 公共 ABI
+### 2.13 公共 ABI
 
 - 静态库定义 `CLIB_STATIC`，`C_API` 不应用 DLL import/export 属性。
 - Windows 动态库构建定义 `CLIB_BUILD_SHARED`，此时 `C_API` 展开为
@@ -378,7 +390,7 @@ const void* c_bytes_data (const CBytes* bytes);
 - 公共参数只使用标准 C 类型、不透明 clib 类型和精确签名的函数指针。
 - 不暴露平台句柄、对象布局、内部容量或内部原子类型。
 
-### 2.13 构建与产物
+### 2.14 构建与产物
 
 根构建文件使用：
 
