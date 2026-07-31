@@ -1278,9 +1278,9 @@ NULL 元素；若析构回调不接受 NULL，调用方不得直接增长。`ext
 
 #### Task 22: CPointerArray
 
-- [ ] 先写 NULL 元素、尾部 NULL、接管、steal、extend、查找和析构测试。
-- [ ] 实现失败不接管、深复制回滚和消费导出。
-- [ ] 运行定向测试、ASan/LSan、随机指针模型后提交。
+- [x] 先写 NULL 元素、尾部 NULL、接管、steal、extend、查找和析构测试。
+- [x] 实现失败不接管、深复制回滚和消费导出。
+- [x] 运行定向测试、ASan/LSan、随机指针模型后提交。
 
 #### Task 23: CByteArray
 

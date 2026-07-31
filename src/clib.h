@@ -9,6 +9,7 @@
 #include <clib/format.h>
 #include <clib/macro.h>
 #include <clib/memory.h>
+#include <clib/pointer-array.h>
 #include <clib/quark.h>
 #include <clib/rc-box.h>
 #include <clib/ref-count.h>

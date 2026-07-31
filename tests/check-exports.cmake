@@ -74,6 +74,30 @@ set(
     c_calloc_array
     c_memdup
     c_memzero
+    c_pointer_array_append
+    c_pointer_array_clear
+    c_pointer_array_copy
+    c_pointer_array_data
+    c_pointer_array_extend
+    c_pointer_array_extend_take
+    c_pointer_array_find
+    c_pointer_array_find_with
+    c_pointer_array_free
+    c_pointer_array_get
+    c_pointer_array_insert
+    c_pointer_array_new
+    c_pointer_array_new_capacity
+    c_pointer_array_new_take
+    c_pointer_array_remove
+    c_pointer_array_remove_fast
+    c_pointer_array_remove_range
+    c_pointer_array_reserve
+    c_pointer_array_resize
+    c_pointer_array_size
+    c_pointer_array_steal
+    c_pointer_array_steal_fast
+    c_pointer_array_to_data
+    c_pointer_array_visit
     c_quark_from_static_string
     c_quark_from_string
     c_quark_to_string
