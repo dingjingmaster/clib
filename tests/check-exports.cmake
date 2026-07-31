@@ -104,6 +104,18 @@ set(
     c_string_append
     c_string_append_char
     c_string_append_length
+    c_string_array_append
+    c_string_array_append_many
+    c_string_array_append_take
+    c_string_array_clear
+    c_string_array_copy
+    c_string_array_free
+    c_string_array_get
+    c_string_array_join
+    c_string_array_new
+    c_string_array_reserve
+    c_string_array_size
+    c_string_array_to_strv
     c_string_ascii_lower
     c_string_ascii_upper
     c_string_assign

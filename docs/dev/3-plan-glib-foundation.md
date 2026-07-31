@@ -1084,9 +1084,9 @@ c_string_append_printf`。动态字符串版本返回 `0/-1` 并保留失败原�
 
 #### Task 16: CStringArray
 
-- [ ] 先写复制/接管、增长、clear、copy、join、消费导出和失败回滚测试。
-- [ ] 实现拥有型数组，验证每个元素析构恰好一次。
-- [ ] 运行定向测试、ASan/LSan 和 C++ 消费后提交。
+- [x] 先写复制/接管、增长、clear、copy、join、消费导出和失败回滚测试。
+- [x] 实现拥有型数组，验证每个元素析构恰好一次。
+- [x] 运行定向测试、ASan/LSan 和 C++ 消费后提交。
 
 #### Task 17: CStringPool
 
