@@ -28,3 +28,8 @@
 | 2026-07-31 | L2 | memory, lifecycle, public-contract | core | module | [modules/core.md](modules/core.md) | 已完成 | 固化 C99 命名、公共 ABI、内存、错误、所有权与验证契约 |
 | 2026-07-31 | L1 | public-contract | core | module | [modules/core.md](modules/core.md) | 已完成 | 统一左侧指针星号、函数名后空格、连续声明对齐和公共 API Doxygen 注释 |
 | 2026-07-31 | L1 | none | core | module | [modules/core.md](modules/core.md) | 已完成 | 固化变量 lowerCamelCase、全局 g、文件静态 gs、类型 UpperCamelCase 和函数 snake_case 规则 |
+| 2026-07-31 | L2 | public-contract | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 C_STMT_START/C_STMT_END 多语句宏封装及 MSVC C4127 局部告警兼容 |
+| 2026-07-31 | L2 | public-contract | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 C_HEX_DIGIT 十六进制字符转换和 C_N_ELEMENTS 数组长度辅助宏 |
+| 2026-07-31 | L2 | public-contract | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 C_ASCII_* 字符判断与大小写转换辅助宏 |
+| 2026-07-31 | L2 | public-contract | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加仅限循环或 switch 使用的 C_BREAK_* 控制流辅助宏族 |
+| 2026-07-31 | L2 | public-contract | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 C_RETURN_IF_* 和 C_RETURN_VAL_IF_* 函数返回辅助宏 |

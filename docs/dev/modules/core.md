@@ -115,7 +115,17 @@ include/
 头文件。include guard 从安装路径生成且不带尾随下划线，例如
 `CLIB_ARRAY_H` 和 `CLIB_CLIB_H`。
 
-`<clib/macro.h>` 提供 `C_BEGIN_EXTERN_C`、`C_END_EXTERN_C` 和 `C_API`。
+`<clib/macro.h>` 提供 `C_BEGIN_EXTERN_C`、`C_END_EXTERN_C`、`C_API`、
+`C_STMT_START`/`C_STMT_END` 语句宏、`C_HEX_DIGIT`、`C_N_ELEMENTS`、
+ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。语句宏使用 `do { ... } while (0)` 封装多语句宏；MSVC
+下局部抑制 C4127 并恢复调用方原有告警状态。
+`C_HEX_DIGIT` 的输入必须是 `0..15`，`C_N_ELEMENTS` 只能用于直接数组
+表达式，不能用于指针。ASCII 宏只接受无副作用参数，并按固定 ASCII 字符
+范围判断，不受 locale 影响。
+`C_BREAK_*` 只能在循环或 `switch` 中使用，退出最近一层控制结构，且不得
+使用 `C_STMT_START` 包装；`C_BREAK_IF_NULL` 依赖 `macro.h` 提供的 `NULL`。
+`C_RETURN_IF_*` 只能在无返回值函数中使用，`C_RETURN_VAL_IF_*` 只能在有
+兼容返回值的函数中使用。
 每个导出函数使用 `C_API` 并放在 extern C 宏之间，各模块头不得重复展开
 `#ifdef __cplusplus`。
 
