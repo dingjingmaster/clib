@@ -15,6 +15,10 @@ set(
     c_calloc
     c_free
     c_malloc
+    c_quark_from_static_string
+    c_quark_from_string
+    c_quark_to_string
+    c_quark_try_string
     c_realloc
     c_size_add_checked
     c_size_multiply_checked

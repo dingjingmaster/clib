@@ -61,6 +61,11 @@ configure_file(
     "${PROJECT_BINARY_DIR}/include/clib/checked-math.h"
     COPYONLY
 )
+configure_file(
+    src/core/quark.h
+    "${PROJECT_BINARY_DIR}/include/clib/quark.h"
+    COPYONLY
+)
 
 set(CLIB_VERSION_HEADER [=[
 #ifndef CLIB_VERSION_H
@@ -116,6 +121,7 @@ file(
 set(CLIB_SOURCES
     src/core/checked-math.c
     src/core/memory.c
+    src/core/quark.c
     src/core/version.c
 )
 if(MSVC)
@@ -150,6 +156,8 @@ function(clib_configure_library target)
         PUBLIC
             "$<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/include>"
             "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
+        PRIVATE
+            "${PROJECT_SOURCE_DIR}/src"
     )
     target_compile_definitions(
         ${target}
@@ -253,6 +261,7 @@ set(
     CLIB_ANALYSIS_SOURCES
     src/core/checked-math.c
     src/core/memory.c
+    src/core/quark.c
     src/core/version.c
 )
 if(MSVC)
@@ -268,6 +277,8 @@ set(
     src/core/macro.h
     src/core/memory.h
     src/core/memory.c
+    src/core/quark.h
+    src/core/quark.c
     src/core/types.h
     src/core/version.c
     src/internal/portability/atomic.h
@@ -275,6 +286,8 @@ set(
     src/internal/portability/atomic-msvc.c
     tests/test-checked-math.c
     tests/test-internal-atomic.c
+    tests/test-quark.c
+    tests/test-quark-thread.c
     tests/test-version.c
     tests/test-memory.c
     tests/consumer-cpp.cpp
@@ -282,6 +295,7 @@ set(
     tests/headers/clib.c
     tests/headers/macro.c
     tests/headers/memory.c
+    tests/headers/quark.c
     tests/headers/types.c
     tests/headers/version.c
     tests/consumer/main.c

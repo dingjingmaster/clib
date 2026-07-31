@@ -32,6 +32,7 @@ if(CLIB_CPPCHECK)
             "${CLIB_CPPCHECK}"
             --std=c99
             --enable=warning,style,performance,portability
+            --check-level=exhaustive
             --error-exitcode=1
             "-I${PROJECT_BINARY_DIR}/include"
             ${CLIB_ANALYSIS_SOURCES}

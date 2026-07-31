@@ -456,17 +456,17 @@ Expected: 原子测试通过，动态库不新增任何导出符号。
 
 **Produces:** 第 6.3 节的完整 Quark API。
 
-- [ ] **Step 1: 写单线程 Quark 失败测试**
+- [x] **Step 1: 写单线程 Quark 失败测试**
 
 覆盖复制输入后修改原缓冲区、static 字符串、空字符串、重复 intern、
 `try` 不创建、非法 ID 和 `NULL` 参数。
 
-- [ ] **Step 2: 写并发一致性测试**
+- [x] **Step 2: 写并发一致性测试**
 
 至少 8 个线程各自重复 intern 同一组 256 个字符串，最终断言每个字符串只
 对应一个 ID，并能反查原文本。
 
-- [ ] **Step 3: 运行测试，确认 API 缺失**
+- [x] **Step 3: 运行测试，确认 API 缺失**
 
 Run:
 
@@ -476,7 +476,7 @@ cmake --build --preset dev --target quark_static quark_thread_static
 
 Expected: 编译或链接失败，报告 Quark 函数缺失。
 
-- [ ] **Step 4: 实现开放寻址 intern 表**
+- [x] **Step 4: 实现开放寻址 intern 表**
 
 - 表项保存 hash、ID、文本和是否拥有文本。
 - 扩容使用 checked math，准备完成后一次性替换表。
@@ -484,7 +484,7 @@ Expected: 编译或链接失败，报告 Quark 函数缺失。
 - 私有短临界区保护表和 ID 分配；不得在发布锁之后返回未提交状态。
 - 失败时不消耗 ID、不留下半初始化表项。
 
-- [ ] **Step 5: 运行 Quark 定向、sanitizer 和压力测试**
+- [x] **Step 5: 运行 Quark 定向、sanitizer 和压力测试**
 
 Run:
 
@@ -498,7 +498,7 @@ ctest --preset asan -R 'quark' --output-on-failure
 
 Expected: 全部通过，无泄漏、越界、重复 ID 或死锁。
 
-- [ ] **Step 6: 更新计划状态并提交 Task 3**
+- [x] **Step 6: 更新计划状态并提交 Task 3**
 
 ```text
 [feat] 添加线程安全 Quark

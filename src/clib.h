@@ -4,6 +4,7 @@
 #include <clib/checked-math.h>
 #include <clib/macro.h>
 #include <clib/memory.h>
+#include <clib/quark.h>
 #include <clib/types.h>
 #include <clib/version.h>
 
