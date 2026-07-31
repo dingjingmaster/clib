@@ -13,6 +13,18 @@ endif()
 set(
     expected_symbols
     c_calloc
+    c_error_cause
+    c_error_clear
+    c_error_code
+    c_error_copy
+    c_error_domain
+    c_error_free
+    c_error_matches
+    c_error_message
+    c_error_new
+    c_error_propagate
+    c_error_set
+    c_error_wrap
     c_free
     c_malloc
     c_quark_from_static_string

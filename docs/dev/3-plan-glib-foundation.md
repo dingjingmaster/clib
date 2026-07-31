@@ -522,17 +522,17 @@ Expected: 全部通过，无泄漏、越界、重复 ID 或死锁。
 
 **Produces:** 第 6.4 节的完整 CError API。
 
-- [ ] **Step 1: 写构造、复制、匹配和 getter 测试**
+- [x] **Step 1: 写构造、复制、匹配和 getter 测试**
 
 使用动态源消息证明 `new` 会复制；构造三层 cause 后验证 `copy` 深拷贝且
 释放副本不影响原链。
 
-- [ ] **Step 2: 写 set、wrap、propagate 和 clear 测试**
+- [x] **Step 2: 写 set、wrap、propagate 和 clear 测试**
 
 覆盖 `error == NULL`、空 destination、已有 cause、destination 非空的契约
 检查，以及失败时原链不变。
 
-- [ ] **Step 3: 运行定向构建，确认 CError 实现缺失**
+- [x] **Step 3: 运行定向构建，确认 CError 实现缺失**
 
 Run:
 
@@ -542,7 +542,7 @@ cmake --build --preset dev --target error_static
 
 Expected: 编译或链接失败，报告 CError 函数缺失。
 
-- [ ] **Step 4: 实现迭代复制和释放**
+- [x] **Step 4: 实现迭代复制和释放**
 
 - 对象布局保持在 `error.c`。
 - 消息使用现有 `c_malloc()`/`c_free()` 兼容分配。
@@ -550,7 +550,7 @@ Expected: 编译或链接失败，报告 CError 函数缺失。
 - copy 使用显式链表构造，任一节点失败时释放临时副本并保留源对象。
 - free 迭代释放原因链。
 
-- [ ] **Step 5: 运行定向、sanitizer 和内存测试**
+- [x] **Step 5: 运行定向、sanitizer 和内存测试**
 
 Run:
 
@@ -563,7 +563,7 @@ ctest --preset asan -R 'error' --output-on-failure
 
 Expected: 全部通过，原因链没有泄漏、递归栈风险或双重释放。
 
-- [ ] **Step 6: 更新计划状态并提交 Task 4**
+- [x] **Step 6: 更新计划状态并提交 Task 4**
 
 ```text
 [feat] 添加 CError 双层错误模型

@@ -66,6 +66,11 @@ configure_file(
     "${PROJECT_BINARY_DIR}/include/clib/quark.h"
     COPYONLY
 )
+configure_file(
+    src/core/error.h
+    "${PROJECT_BINARY_DIR}/include/clib/error.h"
+    COPYONLY
+)
 
 set(CLIB_VERSION_HEADER [=[
 #ifndef CLIB_VERSION_H
@@ -120,6 +125,7 @@ file(
 
 set(CLIB_SOURCES
     src/core/checked-math.c
+    src/core/error.c
     src/core/memory.c
     src/core/quark.c
     src/core/version.c
@@ -260,6 +266,7 @@ endif()
 set(
     CLIB_ANALYSIS_SOURCES
     src/core/checked-math.c
+    src/core/error.c
     src/core/memory.c
     src/core/quark.c
     src/core/version.c
@@ -274,6 +281,8 @@ set(
     src/clib.h
     src/core/checked-math.h
     src/core/checked-math.c
+    src/core/error.h
+    src/core/error.c
     src/core/macro.h
     src/core/memory.h
     src/core/memory.c
@@ -285,6 +294,7 @@ set(
     src/internal/portability/atomic-gnu.c
     src/internal/portability/atomic-msvc.c
     tests/test-checked-math.c
+    tests/test-error.c
     tests/test-internal-atomic.c
     tests/test-quark.c
     tests/test-quark-thread.c
@@ -293,6 +303,7 @@ set(
     tests/consumer-cpp.cpp
     tests/headers/checked-math.c
     tests/headers/clib.c
+    tests/headers/error.c
     tests/headers/macro.c
     tests/headers/memory.c
     tests/headers/quark.c
