@@ -24,10 +24,12 @@ clib_add_dual_test(error test-error.c)
 clib_add_dual_test(quark test-quark.c)
 clib_add_dual_test(quark_thread test-quark-thread.c)
 clib_add_dual_test(ref_count test-ref-count.c)
+clib_add_dual_test(rc_box test-rc-box.c)
 find_package(Threads REQUIRED)
 foreach(linkage IN ITEMS static shared)
     target_link_libraries(quark_thread_${linkage} PRIVATE Threads::Threads)
     target_link_libraries(ref_count_${linkage} PRIVATE Threads::Threads)
+    target_link_libraries(rc_box_${linkage} PRIVATE Threads::Threads)
 endforeach()
 add_executable(internal_atomic test-internal-atomic.c)
 target_include_directories(internal_atomic PRIVATE "${PROJECT_SOURCE_DIR}/src")
@@ -58,6 +60,7 @@ foreach(header IN ITEMS
         macro
         memory
         quark
+        rc-box
         ref-count
         types
         version)

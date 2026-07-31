@@ -73,6 +73,11 @@ configure_file(
     COPYONLY
 )
 configure_file(
+    src/core/rc-box.h
+    "${PROJECT_BINARY_DIR}/include/clib/rc-box.h"
+    COPYONLY
+)
+configure_file(
     src/core/error.h
     "${PROJECT_BINARY_DIR}/include/clib/error.h"
     COPYONLY
@@ -134,6 +139,7 @@ set(CLIB_SOURCES
     src/core/error.c
     src/core/memory.c
     src/core/quark.c
+    src/core/rc-box.c
     src/core/ref-count.c
     src/core/version.c
 )
@@ -284,6 +290,7 @@ set(
     src/core/error.c
     src/core/memory.c
     src/core/quark.c
+    src/core/rc-box.c
     src/core/ref-count.c
     src/core/version.c
 )
@@ -304,6 +311,8 @@ set(
     src/core/memory.c
     src/core/quark.h
     src/core/quark.c
+    src/core/rc-box.h
+    src/core/rc-box.c
     src/core/ref-count.h
     src/core/ref-count.c
     src/core/types.h
@@ -317,6 +326,7 @@ set(
     tests/test-quark.c
     tests/test-quark-thread.c
     tests/test-ref-count.c
+    tests/test-rc-box.c
     tests/test-version.c
     tests/test-memory.c
     tests/consumer-cpp.cpp
@@ -327,6 +337,7 @@ set(
     tests/headers/memory.c
     tests/headers/quark.c
     tests/headers/ref-count.c
+    tests/headers/rc-box.c
     tests/headers/types.c
     tests/headers/version.c
     tests/consumer/main.c

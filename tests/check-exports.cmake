@@ -45,6 +45,20 @@ set(
     c_atomic_ref_count_dec
     c_atomic_ref_count_inc
     c_atomic_ref_count_init
+    c_atomic_rc_box_alloc
+    c_atomic_rc_box_alloc_zero
+    c_atomic_rc_box_duplicate
+    c_atomic_rc_box_ref
+    c_atomic_rc_box_size
+    c_atomic_rc_box_unref
+    c_atomic_rc_box_unref_full
+    c_rc_box_alloc
+    c_rc_box_alloc_zero
+    c_rc_box_duplicate
+    c_rc_box_ref
+    c_rc_box_size
+    c_rc_box_unref
+    c_rc_box_unref_full
     c_size_add_checked
     c_size_multiply_checked
     c_uint32_add_checked

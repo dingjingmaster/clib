@@ -217,7 +217,7 @@ C_API const char* c_version_string (void);
 所有 `c_xxx_free(NULL)` 是空操作。要求有效对象的查询和引用操作不得把
 `NULL` 静默解释为正常对象。
 
-### 2.6 引用计数
+### 2.6 引用计数与引用块
 
 `<clib/ref-count.h>` 定义 `CRefCount` 和 `CAtomicRefCount`，两者都是固定
 4 字节的 `uint32_t` ABI 存储。初始化值为 1；递减最后一个引用时返回
@@ -227,6 +227,15 @@ C_API const char* c_version_string (void);
 `src/internal/portability/` 实现顺序一致的跨线程操作，不在公共 ABI 暴露
 C11 或编译器原子类型。初始化期间不得并发访问；计数归零后再次操作、直接
 篡改活跃计数或混用普通/原子 API 属于契约外错误。
+
+`<clib/rc-box.h>` 在调用方可直接使用的 payload 前保存私有引用头，分别
+提供普通和原子的 allocate、zero、duplicate、ref、unref、unref-full 与
+size 操作。payload 对 C99 基础类型保持适当对齐，头大小和布局不进入公共
+ABI；请求为 0 设置 `EINVAL`，头与 payload 总大小溢出设置 `EOVERFLOW`。
+
+`unref_full` 的 `CDestroyNotify` 仅在最后一个引用上调用一次，回调接收
+payload，回调返回后 clib 释放整块内存。普通与原子引用块不得混用；原子
+版本只保证引用生命周期并发安全，不自动同步调用方对 payload 内容的读写。
 
 ### 2.7 Quark 与 CError
 
