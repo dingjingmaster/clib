@@ -138,6 +138,13 @@ C_API void  c_free (void* ptr);
 同一个 C Runtime。MSVC 动态库正式支持动态 CRT；不承诺两个独立静态 CRT
 实例之间可以交叉释放。
 
+M2 增加 `c_malloc_array()`、`c_calloc_array()` 和
+`c_realloc_array()`，在调用 libc 前检查 `count * elementSize`；溢出返回
+`NULL` 并设置 `EOVERFLOW`，realloc 失败时原指针保持有效。
+`c_memdup()` 复制非空内存并返回 libc 兼容缓冲区；零长度复制返回 `NULL`
+表示有效空副本，非零长度的空输入设置 `EINVAL`。`c_memzero()` 对普通内存
+清零，但不提供不可被编译器消除的密钥安全擦除保证。
+
 ### 2.3 版本 API
 
 首个版本为 `0.1.0`。版本号只在 CMake 中分别定义主版本号、次版本号和

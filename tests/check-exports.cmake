@@ -27,11 +27,16 @@ set(
     c_error_wrap
     c_free
     c_malloc
+    c_malloc_array
+    c_calloc_array
+    c_memdup
+    c_memzero
     c_quark_from_static_string
     c_quark_from_string
     c_quark_to_string
     c_quark_try_string
     c_realloc
+    c_realloc_array
     c_size_add_checked
     c_size_multiply_checked
     c_uint32_add_checked

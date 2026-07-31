@@ -752,8 +752,8 @@ C_API int   c_memzero (void* data, size_t size);
   `NULL` 并设置 `EOVERFLOW`。
 - `c_realloc_array()` 失败时原指针仍有效；零总大小继续继承 libc
   `realloc()` 行为。
-- `c_memdup(NULL, 0)` 是有效空复制；`data == NULL && size > 0` 失败并设置
-  `EINVAL`。
+- `c_memdup(NULL, 0)` 是有效空复制并返回 `NULL`；`data == NULL &&
+  size > 0` 失败并设置 `EINVAL`。
 - `c_memzero(NULL, 0)` 成功；非零大小要求有效指针。该函数只用于普通内存
   清零，不承诺编译器不可消除的密钥擦除语义。
 
@@ -845,9 +845,9 @@ typedef struct _CRefString CRefString;
 
 #### Task 7: 内存工具
 
-1. 先扩展 `test-memory.c`，覆盖正常数组、乘法溢出、零大小、复制和清零。
-2. 定向构建确认新增符号缺失，再实现最小 API。
-3. 静态/动态测试、头文件、导出和 sanitizer 通过后提交。
+- [x] 先扩展 `test-memory.c`，覆盖正常数组、乘法溢出、零大小、复制和清零。
+- [x] 定向构建确认新增符号缺失，再实现最小 API。
+- [x] 静态/动态测试、头文件、导出和 sanitizer 通过后提交。
 
 #### Task 8: 普通与原子引用计数
 
