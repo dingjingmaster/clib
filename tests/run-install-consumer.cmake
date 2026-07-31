@@ -12,9 +12,17 @@ foreach(required_var IN ITEMS
 endforeach()
 
 file(REAL_PATH "${CLIB_BINARY_DIR}" binary_root)
-file(REAL_PATH "${CLIB_TEST_ROOT}" test_root BASE_DIRECTORY "${binary_root}")
+cmake_path(
+    ABSOLUTE_PATH CLIB_TEST_ROOT
+    BASE_DIRECTORY "${binary_root}"
+    NORMALIZE
+    OUTPUT_VARIABLE test_root
+)
+if(EXISTS "${test_root}")
+    file(REAL_PATH "${test_root}" test_root)
+endif()
 string(FIND "${test_root}/" "${binary_root}/" root_position)
-if(NOT root_position EQUAL 0)
+if(NOT root_position EQUAL 0 OR test_root STREQUAL binary_root)
     message(FATAL_ERROR "Install consumer root must be inside the build tree")
 endif()
 

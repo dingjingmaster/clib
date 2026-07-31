@@ -9,8 +9,33 @@ set(CLIB_VERSION
 
 project(clib VERSION "${CLIB_VERSION}" LANGUAGES C)
 
+find_program(CLIB_VALGRIND valgrind)
+if(CLIB_VALGRIND)
+    set(MEMORYCHECK_COMMAND "${CLIB_VALGRIND}")
+    set(
+        MEMORYCHECK_COMMAND_OPTIONS
+        "--leak-check=full --show-leak-kinds=definite --errors-for-leak-kinds=definite --error-exitcode=1"
+    )
+endif()
+
 include(CTest)
 include(GNUInstallDirs)
+
+if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
+    set(CLIB_WARNINGS_AS_ERRORS_DEFAULT ON)
+else()
+    set(CLIB_WARNINGS_AS_ERRORS_DEFAULT OFF)
+endif()
+option(
+    CLIB_WARNINGS_AS_ERRORS
+    "Treat clib warnings as errors"
+    ${CLIB_WARNINGS_AS_ERRORS_DEFAULT}
+)
+include(cmake/warnings.cmake)
+
+option(CLIB_ENABLE_ASAN "Enable AddressSanitizer" OFF)
+option(CLIB_ENABLE_UBSAN "Enable UndefinedBehaviorSanitizer" OFF)
+include(cmake/sanitizers.cmake)
 
 file(MAKE_DIRECTORY "${PROJECT_BINARY_DIR}/include/clib")
 configure_file(src/clib.h "${PROJECT_BINARY_DIR}/include/clib/clib.h" COPYONLY)
@@ -99,6 +124,8 @@ function(clib_configure_library target)
             C_VISIBILITY_PRESET hidden
     )
     clib_apply_runtime(${target})
+    clib_apply_warnings(${target})
+    clib_apply_sanitizers(${target})
 endfunction()
 
 clib_configure_library(clib_static)
@@ -145,4 +172,36 @@ endif()
 if(BUILD_TESTING)
     enable_language(CXX)
     add_subdirectory(tests)
+endif()
+
+if(CLIB_VALGRIND)
+    add_custom_target(
+        memcheck
+        COMMAND
+            "${CMAKE_COMMAND}"
+            "-DCLIB_VALGRIND=${CLIB_VALGRIND}"
+            "-DCLIB_BINARY_DIR=${PROJECT_BINARY_DIR}"
+            "-DCLIB_CTEST_COMMAND=${CMAKE_CTEST_COMMAND}"
+            -P "${PROJECT_SOURCE_DIR}/cmake/run-memcheck.cmake"
+        VERBATIM
+    )
+    if(BUILD_TESTING)
+        add_dependencies(memcheck memory_static memory_shared)
+        if(CLIB_BUILD_EXAMPLES)
+            add_dependencies(
+                memcheck
+                example_memory_static
+                example_memory_shared
+            )
+        endif()
+    endif()
+else()
+    add_custom_target(
+        memcheck
+        COMMAND
+            "${CMAKE_COMMAND}"
+            -DCLIB_TOOL_NAME=Valgrind
+            -P "${PROJECT_SOURCE_DIR}/cmake/require-tool.cmake"
+        VERBATIM
+    )
 endif()

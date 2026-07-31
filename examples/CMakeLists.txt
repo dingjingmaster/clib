@@ -3,6 +3,8 @@ foreach(linkage IN ITEMS static shared)
     add_executable(${target_name} memory.c)
     target_link_libraries(${target_name} PRIVATE "clib::${linkage}")
     clib_apply_runtime(${target_name})
+    clib_apply_warnings(${target_name})
+    clib_apply_sanitizers(${target_name})
     set_target_properties(
         ${target_name}
         PROPERTIES
@@ -12,5 +14,6 @@ foreach(linkage IN ITEMS static shared)
     )
     if(BUILD_TESTING)
         add_test(NAME "${target_name}" COMMAND ${target_name})
+        set_tests_properties("${target_name}" PROPERTIES LABELS memory)
     endif()
 endforeach()

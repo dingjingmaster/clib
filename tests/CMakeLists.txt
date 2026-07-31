@@ -4,6 +4,8 @@ function(clib_add_dual_test test_name source)
         add_executable(${target_name} "${source}")
         target_link_libraries(${target_name} PRIVATE "clib::${linkage}")
         clib_apply_runtime(${target_name})
+        clib_apply_warnings(${target_name})
+        clib_apply_sanitizers(${target_name})
         set_target_properties(
             ${target_name}
             PROPERTIES
@@ -17,11 +19,14 @@ endfunction()
 
 clib_add_dual_test(version test-version.c)
 clib_add_dual_test(memory test-memory.c)
+set_tests_properties(memory_static memory_shared PROPERTIES LABELS memory)
 
 foreach(header IN ITEMS clib macro memory version)
     set(target_name "header_${header}")
     add_executable(${target_name} "headers/${header}.c")
     target_link_libraries(${target_name} PRIVATE clib::static)
+    clib_apply_warnings(${target_name})
+    clib_apply_sanitizers(${target_name})
     set_target_properties(
         ${target_name}
         PROPERTIES
@@ -37,6 +42,8 @@ foreach(linkage IN ITEMS static shared)
     add_executable(${target_name} consumer-cpp.cpp)
     target_link_libraries(${target_name} PRIVATE "clib::${linkage}")
     clib_apply_runtime(${target_name})
+    clib_apply_warnings(${target_name})
+    clib_apply_sanitizers(${target_name})
     set_target_properties(
         ${target_name}
         PROPERTIES

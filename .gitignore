@@ -1,5 +1,12 @@
-.zig-cache/
-zig-out/
 *.o
+*.a
+*.so
+
+
+.idea/
+build/
+zig-out/
 /build/
+.zig-cache/
+cmake-build*/
 CMakeUserPresets.json

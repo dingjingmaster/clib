@@ -1248,7 +1248,7 @@ git commit -m "docs: add dual-link memory example"
 - Produces target: `memcheck`.
 - Produces presets: `dev`, `asan`.
 
-- [ ] **Step 1: 添加目标级警告函数**
+- [x] **Step 1: 添加目标级警告函数**
 
 Create `cmake/warnings.cmake` with:
 
@@ -1296,7 +1296,7 @@ option(
 )
 ```
 
-- [ ] **Step 2: 先运行严格警告构建**
+- [x] **Step 2: 先运行严格警告构建**
 
 Run:
 
@@ -1310,7 +1310,7 @@ ctest --test-dir build/warnings --output-on-failure
 
 Expected: build and tests pass with warnings treated as errors.
 
-- [ ] **Step 3: 添加 sanitizer 函数**
+- [x] **Step 3: 添加 sanitizer 函数**
 
 Create `cmake/sanitizers.cmake`:
 
@@ -1360,9 +1360,10 @@ function(clib_apply_sanitizers target)
 endfunction()
 ```
 
-Apply this function privately to both libraries and every clib-owned
-executable so static instrumentation links its runtime. Normal builds
-receive no sanitizer option.
+Apply sanitizer compile options privately. Apply sanitizer link options
+publicly to instrumented static and shared libraries so build-tree and
+installed consumers link the required runtime; apply them privately to
+clib-owned executables. Normal builds receive no sanitizer option.
 
 In the root:
 
@@ -1371,7 +1372,7 @@ option(CLIB_ENABLE_ASAN "Enable AddressSanitizer" OFF)
 option(CLIB_ENABLE_UBSAN "Enable UndefinedBehaviorSanitizer" OFF)
 ```
 
-- [ ] **Step 4: 添加 dev 和 asan presets**
+- [x] **Step 4: 添加 dev 和 asan presets**
 
 Create `CMakePresets.json`:
 
@@ -1387,6 +1388,7 @@ Create `CMakePresets.json`:
     {
       "name": "dev",
       "displayName": "Development",
+      "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/dev",
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
@@ -1446,7 +1448,7 @@ Create `CMakePresets.json`:
 The `asan` preset is for GCC/Clang-family hosts. On MSVC, configure a
 separate build with `CLIB_ENABLE_ASAN=ON` and `CLIB_ENABLE_UBSAN=OFF`.
 
-- [ ] **Step 5: 运行 sanitizer 验证**
+- [x] **Step 5: 运行 sanitizer 验证**
 
 Run:
 
@@ -1460,7 +1462,7 @@ Expected on GCC/Clang host: all tests pass without ASan, leak, or UBSan
 diagnostics. On MSVC, run ASan without UBSan and record UBSan as unsupported
 by the selected compiler.
 
-- [ ] **Step 6: 添加 Valgrind memcheck 入口**
+- [x] **Step 6: 添加 Valgrind memcheck 入口**
 
 Create `cmake/require-tool.cmake`:
 
@@ -1509,7 +1511,7 @@ Create `memcheck` as an always-present custom target. Missing Valgrind must
 not affect normal configure/build; running `cmake --build build/dev --target
 memcheck` must fail with the explicit tool message.
 
-- [ ] **Step 7: 运行泄漏检查**
+- [x] **Step 7: 运行泄漏检查**
 
 When Valgrind is installed:
 
@@ -1522,7 +1524,7 @@ invalid memory accesses. If Valgrind is unavailable, record the exact
 missing-tool result; the ASan/LSan preset remains mandatory on a supported
 GCC/Clang host.
 
-- [ ] **Step 8: C2 提交检查点**
+- [x] **Step 8: C2 提交检查点**
 
 Only after explicit user authorization:
 
