@@ -573,13 +573,13 @@ Expected: 全部通过，原因链没有泄漏、递归栈风险或双重释放�
 
 **Files:**
 
-- Modify: `src/clib.h`
-- Modify: `CMakeLists.txt`
-- Modify: `cmake/install.cmake`
-- Modify: `tests/CMakeLists.txt`
-- Modify: `tests/headers/clib.c`
+- Inspect: `src/clib.h`
+- Inspect: `CMakeLists.txt`
+- Inspect: `cmake/install.cmake`
+- Inspect: `tests/CMakeLists.txt`
+- Inspect: `tests/headers/clib.c`
 - Modify: `tests/consumer-cpp.cpp`
-- Modify: `tests/check-exports.cmake`
+- Inspect: `tests/check-exports.cmake`
 - Modify: `tests/consumer/main.c`
 - Modify: `tests/consumer/main.cpp`
 
@@ -587,13 +587,13 @@ Expected: 全部通过，原因链没有泄漏、递归栈风险或双重释放�
 
 **Produces:** build-tree、install-tree、C99/C++ 和符号可见性的端到端审计。
 
-- [ ] **Step 1: 先扩展消费与导出期望**
+- [x] **Step 1: 扩展消费断言**
 
 - C/C++ 消费程序调用 checked math、Quark 和 Error 的无副作用路径。
-- 导出白名单逐项加入所有 `C_API` 函数。
-- 安装消费必须同时验证静态和动态目标。
+- Tasks 1–4 已逐项更新导出白名单，本任务只审计是否完整。
+- 保持安装消费同时验证静态和动态目标。
 
-- [ ] **Step 2: 运行扩展后的消费测试，确认新调用路径尚未覆盖**
+- [x] **Step 2: 运行扩展后的消费测试**
 
 Run:
 
@@ -602,15 +602,15 @@ cmake --build --preset dev
 ctest --test-dir build/dev -R 'consumer|exports|header_clib' --output-on-failure
 ```
 
-Expected: 至少一个测试因新增调用断言尚未满足而失败；不得通过故意破坏已经
-由 Tasks 1–4 集成的头文件或导出白名单制造失败。
+Expected: 全部通过。运行时行为已经在 Tasks 1–4 分别完成 RED/GREEN；
+本任务是只读集成审计，不通过故意破坏头文件或白名单制造失败。
 
-- [ ] **Step 3: 审计显式复制和安装的 M1 公共头**
+- [x] **Step 3: 审计显式复制和安装的 M1 公共头**
 
 确认没有使用 `*.h` glob；聚合头按依赖顺序包含 `types.h`、
 `checked-math.h`、`quark.h`、`error.h`，安装视图不包含私有头。
 
-- [ ] **Step 4: 运行完整消费和符号验证**
+- [x] **Step 4: 运行完整消费和符号验证**
 
 Run:
 
@@ -621,7 +621,7 @@ ctest --preset dev --output-on-failure
 
 Expected: 当前 dev 全量测试通过，导出列表与公共 API 精确一致。
 
-- [ ] **Step 5: 更新计划状态并提交 Task 5**
+- [x] **Step 5: 更新计划状态并提交 Task 5**
 
 ```text
 [build] 集成基础契约公共头与安装消费

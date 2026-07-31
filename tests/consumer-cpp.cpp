@@ -1,13 +1,38 @@
 #include <clib/clib.h>
 
 #include <cstdlib>
+#include <cstring>
 
 int main ()
 {
-    void* data = c_malloc (16);
+    static const char domainText[] = "consumer-cpp";
+    std::size_t       result = 0;
+    CError*           error = nullptr;
+    CErrorDomain      domain = C_QUARK_INVALID;
+    void*             data = c_malloc (16);
+
     if (data == nullptr) {
         return 1;
     }
     std::free (data);
-    return c_version_major () == C_VERSION_MAJOR ? 0 : 2;
+
+    if (c_size_add_checked (20, 22, &result) != 0 || result != 42) {
+        return 2;
+    }
+
+    domain = c_quark_from_static_string (domainText);
+    if (domain == C_QUARK_INVALID || std::strcmp (c_quark_to_string (domain), domainText) != 0) {
+        return 3;
+    }
+
+    if (c_error_set (&error, domain, 7, "consumer error") != 0) {
+        return 4;
+    }
+    if (!c_error_matches (error, domain, 7) || std::strcmp (c_error_message (error), "consumer error") != 0) {
+        c_error_clear (&error);
+        return 5;
+    }
+    c_error_clear (&error);
+
+    return c_version_major () == C_VERSION_MAJOR ? 0 : 6;
 }
