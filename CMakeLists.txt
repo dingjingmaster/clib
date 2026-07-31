@@ -67,10 +67,30 @@ set(CLIB_VERSION_HEADER [=[
 
 C_BEGIN_EXTERN_C
 
-C_API uint32_t c_version_major(void);
-C_API uint32_t c_version_minor(void);
-C_API uint32_t c_version_patch(void);
-C_API const char *c_version_string(void);
+/**
+ * @brief 获取 clib 的主版本号。
+ * @return 编译库时使用的主版本号。
+ */
+C_API uint32_t c_version_major (void);
+
+/**
+ * @brief 获取 clib 的次版本号。
+ * @return 编译库时使用的次版本号。
+ */
+C_API uint32_t c_version_minor (void);
+
+/**
+ * @brief 获取 clib 的修订版本号。
+ * @return 编译库时使用的修订版本号。
+ */
+C_API uint32_t c_version_patch (void);
+
+/**
+ * @brief 获取 clib 的完整版本字符串。
+ * @return 指向静态只读版本字符串的指针。
+ * @note 返回值由 clib 持有，调用方不得修改或释放。
+ */
+C_API const char* c_version_string (void);
 
 C_END_EXTERN_C
 

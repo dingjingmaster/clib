@@ -10,11 +10,11 @@
         }                                                                                                              \
     } while (0)
 
-int main(void)
+int main (void)
 {
-    CHECK(c_version_major() == (uint32_t)C_VERSION_MAJOR);
-    CHECK(c_version_minor() == (uint32_t)C_VERSION_MINOR);
-    CHECK(c_version_patch() == (uint32_t)C_VERSION_PATCH);
-    CHECK(strcmp(c_version_string(), C_VERSION_STRING) == 0);
+    CHECK (c_version_major () == (uint32_t)C_VERSION_MAJOR);
+    CHECK (c_version_minor () == (uint32_t)C_VERSION_MINOR);
+    CHECK (c_version_patch () == (uint32_t)C_VERSION_PATCH);
+    CHECK (strcmp (c_version_string (), C_VERSION_STRING) == 0);
     return 0;
 }

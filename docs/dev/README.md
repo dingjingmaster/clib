@@ -24,3 +24,5 @@
 | 2026-07-31 | L3 | memory, public-contract, release | core | plan | [1-plan-core-foundation.md](1-plan-core-foundation.md) | 已完成 | 拆解并完成双产物、版本/内存 API、安装消费、示例、内存检查和代码扫描 |
 | 2026-07-31 | L2 | public-contract, release | core | module | [modules/core.md](modules/core.md) | 已实现 | 确认并实现 CMake 3.20、静态/动态双产物、安装头布局、单一版本源、符号可见性与首批平台命令 |
 | 2026-07-31 | L2 | memory, lifecycle, public-contract | core | module | [modules/core.md](modules/core.md) | 已完成 | 固化 C99 命名、公共 ABI、内存、错误、所有权与验证契约 |
+| 2026-07-31 | L1 | public-contract | core | module | [modules/core.md](modules/core.md) | 已完成 | 统一左侧指针星号、函数名后空格、连续声明对齐和公共 API Doxygen 注释 |
+| 2026-07-31 | L1 | none | core | module | [modules/core.md](modules/core.md) | 已完成 | 固化变量 lowerCamelCase、全局 g、文件静态 gs、类型 UpperCamelCase 和函数 snake_case 规则 |

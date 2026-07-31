@@ -71,7 +71,11 @@ clib 项目规则为准。未被项目规则覆盖的通用规则继续生效。
 - 公共类型使用 `C` 前缀和大驼峰命名，例如 `CArray`、`CString`、
   `CDestroyNotify`。
 - 公共宏、枚举值和编译期开关使用 `C_` 前缀和全大写下划线命名。
-- 参数、局部变量、结构体字段和内部静态函数使用小写下划线命名。
+- C/C++ 变量统一使用首字母小写的驼峰命名。参数和局部变量不加前缀，
+  例如 `versionText`；全局变量使用 `g` 前缀，例如 `gVersionText`；
+  文件作用域静态变量使用 `gs` 前缀，例如 `gsVersionText`。
+- C/C++ 类型统一使用首字母大写的驼峰命名；函数统一使用小写单词加
+  下划线命名。导出函数仍须额外使用 `c_` 前缀。
 - 新建文件名尽量只使用小写字母，并用中划线分隔单词；不添加 `c` 或
   `c_` 前缀，例如 `array.c`、`hash-table.h`。
 - 工具链规定的固定文件名（如 `CMakeLists.txt`、`CMakePresets.json`、
@@ -100,7 +104,9 @@ clib 项目规则为准。未被项目规则覆盖的通用规则继续生效。
 - include 顺序固定为：本文件对应头文件、项目内头文件、系统头文件；
   未来确需第三方依赖时放在项目内头文件与系统头文件之间。
 - 使用 4 空格缩进，不使用 tab；单行建议不超过 120 列。
-- 指针声明写成 `Type *name`；同一行只声明一个变量。
+- 指针和引用声明写成 `Type* name`、`Type& name`；同一行只声明一个变量。
+- 连续声明尽可能按标识符对齐；函数名与左括号之间必须保留一个空格，
+  统一写成 `name (`。
 - 函数定义的返回值和函数名放在同一行，函数体左花括号另起一行。
 - 条件、循环等代码块必须显式使用花括号，块左花括号放在起始语句行尾。
 - 公共功能优先使用真实函数；宏仅用于声明控制、常量和无副作用的编译期
@@ -121,10 +127,10 @@ C_BEGIN_EXTERN_C
 
 typedef struct CArray CArray;
 
-C_API CArray *c_array_new(size_t element_size);
-C_API void c_array_free(CArray *array);
-C_API int c_array_append(CArray *array, const void *elements, size_t count);
-C_API bool c_array_is_empty(const CArray *array);
+C_API CArray* c_array_new (size_t elementSize);
+C_API void    c_array_free (CArray* array);
+C_API int     c_array_append (CArray* array, const void* elements, size_t count);
+C_API bool    c_array_is_empty (const CArray* array);
 
 C_END_EXTERN_C
 
@@ -143,18 +149,28 @@ C_END_EXTERN_C
 - Rust、Go、Python 代码优先遵守语言官方格式工具和社区命名习惯；不要把 C/C++ 的函数名、文件名、变量名前缀规则强行套用到这些语言。
 - 不要为了满足格式规则重命名公共 API、ABI、序列化字段、配置字段、数据库字段、协议字段、第三方接口或框架约定入口；遇到冲突时先说明冲突。
 - C/C++ 默认使用 4 空格缩进，不使用 tab；单行建议不超过 120 列，项目已有更严格限制时按项目限制执行。
-- C/C++ 局部变量和函数签名中的形参变量统一使用首字母小写的驼峰命名，例如 `itemCount`、`configPath`。
-- C 语言自定义结构体类型必须先使用 `typedef struct _StructType StructType;` 声明，再在后续使用 `struct _StructType { ... };` 定义；`StructType` 必须使用首字母大写的驼峰命名。
+- C/C++ 所有变量统一使用首字母小写的驼峰命名。局部变量和函数形参不加
+  前缀，例如 `versionText`、`itemCount`、`configPath`。
+- C 语言自定义结构体类型必须先使用 `typedef struct StructType StructType;`
+  声明，再在后续使用 `struct StructType { ... };` 定义；结构体标签和
+  `typedef` 类型名都必须使用首字母大写的驼峰命名。
 - C++ 类名必须使用首字母大写的驼峰命名，例如 `TaskRunner`。
-- C/C++ 全局变量必须使用驼峰命名，并以 `g` 开头，例如 `gInstance`。
-- C/C++ 静态变量必须使用驼峰命名，并以 `gs` 开头，例如 `gsInstance`；C++ 静态成员变量也使用 `gs` 前缀。
-- C/C++ 函数名必须使用下划线分割单词，例如 `load_config`、`create_task_runner`。
-- C++ 类成员方法必须使用首字母小写的驼峰命名，例如 `setX()`、`getY()`。
+- C/C++ 全局变量必须使用首字母小写的驼峰命名，并以 `g` 开头，例如
+  `gVersionText`。
+- C/C++ 文件作用域静态变量必须使用首字母小写的驼峰命名，并以 `gs`
+  开头，例如 `gsVersionText`；C++ 静态成员变量也使用 `gs` 前缀。
+- C/C++ 函数名必须使用小写单词加下划线命名，例如 `load_config`、
+  `create_task_runner`。
+- C++ 类成员方法也使用小写单词加下划线命名，例如 `set_x ()`、
+  `get_y ()`。
 - C++ 类非静态成员变量必须使用首字母小写的驼峰命名，并以 `m` 开头，例如 `mParam`、`mTaskCount`。
 - C/C++ 宏名和枚举值必须使用全大写下划线命名，例如 `MAX_TASK_COUNT`、`TASK_STATE_RUNNING`。
-- C/C++ 常量必须使用 `k` 前缀加首字母大写的驼峰命名，例如 `kMaxTaskCount`。
+- C/C++ `const` 对象仍按所在作用域的变量规则命名；编译期宏常量和枚举值
+  使用全大写下划线命名。
 - C/C++ 枚举类型名必须使用首字母大写的驼峰命名，例如 `TaskState`。
-- C/C++ 指针和引用声明统一写成 `Type *name`、`Type &name`；不要在同一行声明多个变量。
+- C/C++ 指针和引用声明统一写成 `Type* name`、`Type& name`；同一行只声明一个变量。
+- C/C++ 连续声明尽可能按标识符对齐；函数名与左括号之间必须保留一个空格，
+  统一写成 `name (`。
 - C/C++ 新建文件名必须使用中划线分割单词，例如 `task-runner.cpp`、`config-loader.h`。
 - Rust 文件名、模块名、函数名和变量名使用 `snake_case`，类型和 trait 使用 `UpperCamelCase`，常量使用 `UPPER_SNAKE_CASE`，格式化交给 `rustfmt`。
 - Go 文件名使用小写或 `snake_case`，包名小写，导出标识符使用 `UpperCamelCase`，非导出标识符使用 `lowerCamelCase`，格式化交给 `gofmt`。
@@ -174,7 +190,7 @@ C_END_EXTERN_C
 
 #include <stddef.h>
 
-typedef struct _TaskConfig TaskConfig;
+typedef struct TaskConfig TaskConfig;
 
 enum TaskState
 {
@@ -182,14 +198,14 @@ enum TaskState
     TASK_STATE_RUNNING
 };
 
-struct _TaskConfig
+struct TaskConfig
 {
     int itemCount;
 };
 
-static const int kMaxTaskCount = 16;
+static const int gsMaxTaskCount = 16;
 
-int load_config(const char *configPath)
+int load_config (const char* configPath)
 {
     if (configPath == NULL) {
         return -1;
@@ -210,10 +226,10 @@ int load_config(const char *configPath)
 class TaskRunner
 {
 public:
-    void setTaskCount(int taskCount);
+    void set_task_count (int taskCount);
 
 private:
-    static TaskRunner *gsInstance;
+    static TaskRunner* gsInstance;
     int mTaskCount;
 };
 ```

@@ -2,12 +2,12 @@
 
 #include <cstdlib>
 
-int main()
+int main ()
 {
-    void *data = c_malloc(16);
+    void* data = c_malloc (16);
     if (data == nullptr) {
         return 1;
     }
-    std::free(data);
-    return c_version_major() == C_VERSION_MAJOR ? 0 : 2;
+    std::free (data);
+    return c_version_major () == C_VERSION_MAJOR ? 0 : 2;
 }

@@ -3,7 +3,7 @@
 > 文档元数据
 > - 文档类型：module
 > - 文件路径：docs/dev/modules/core.md
-> - 文档版本：v1.3.0
+> - 文档版本：v1.5.0
 > - 最后更新：2026-07-31
 > - 维护范围：clib-core 的 C99 代码规范、公共 ABI、内存、错误、所有权、线程与验证契约
 
@@ -46,7 +46,15 @@ fatal-on-OOM API、`c_malloc_n`/`c_realloc_n`，也不包含字符串、字节�
   `c_` 前缀，例如 `array.c` 和 `hash-table.h`。
 - 工具链规定的固定文件名（如 `CMakeLists.txt`、`CMakePresets.json`、
   `.clang-format`）以及第三方或平台约定的文件名不受此规则限制。
-- 参数、局部变量、字段和内部静态函数使用小写下划线命名。
+- C/C++ 变量统一使用首字母小写的驼峰命名。参数和局部变量不加前缀，
+  例如 `versionText`；全局变量使用 `g` 前缀，例如 `gVersionText`；
+  文件作用域静态变量使用 `gs` 前缀，例如 `gsVersionText`。
+- C/C++ 类型统一使用首字母大写的驼峰命名；函数统一使用小写单词加
+  下划线命名。导出函数仍须额外使用 `c_` 前缀。
+- 指针和引用声明写成 `Type* name`、`Type& name`；同一行只声明一个变量。
+- 连续声明尽可能按标识符对齐；函数名与左括号之间必须保留一个空格，
+  统一写成 `name (`。
+- 公开函数声明必须提供 Doxygen 注释。
 - 公共头文件使用标准 `<stdbool.h>` 的 `bool`、`true` 和 `false`，不定义
   `CBool`、`C_TRUE` 或 `C_FALSE`。
 - 表示大小、数量和索引时使用 `size_t`；位宽属于接口契约时使用
@@ -103,10 +111,10 @@ include/
 `<clib/memory.h>` 导出：
 
 ```c
-C_API void *c_malloc(size_t size);
-C_API void *c_calloc(size_t count, size_t size);
-C_API void *c_realloc(void *ptr, size_t size);
-C_API void c_free(void *ptr);
+C_API void* c_malloc (size_t size);
+C_API void* c_calloc (size_t count, size_t size);
+C_API void* c_realloc (void* ptr, size_t size);
+C_API void  c_free (void* ptr);
 ```
 
 四个函数直接调用当前平台的 `malloc`、`calloc`、`realloc` 和 `free`：
@@ -139,10 +147,10 @@ C_API void c_free(void *ptr);
 #define C_VERSION_PATCH 0
 #define C_VERSION_STRING "0.1.0"
 
-C_API uint32_t c_version_major(void);
-C_API uint32_t c_version_minor(void);
-C_API uint32_t c_version_patch(void);
-C_API const char *c_version_string(void);
+C_API uint32_t    c_version_major (void);
+C_API uint32_t    c_version_minor (void);
+C_API uint32_t    c_version_patch (void);
+C_API const char* c_version_string (void);
 ```
 
 三个 CMake 版本变量同时用于：
@@ -211,7 +219,7 @@ C_API const char *c_version_string(void);
 为区分空缓冲区的 `NULL` 与失败，`_steal` 返回状态并使用输出参数：
 
 ```c
-int c_array_steal(CArray *array, void **data, size_t *length);
+int c_array_steal (CArray* array, void** data, size_t* length);
 ```
 
 `_take` 接受的普通缓冲区必须由兼容的系统 `malloc` 家族分配；`_steal`
@@ -229,10 +237,10 @@ int c_array_steal(CArray *array, void **data, size_t *length);
 通用析构回调为：
 
 ```c
-typedef void (*CDestroyNotify)(void *data);
+typedef void (*CDestroyNotify)(void* data);
 ```
 
-该签名允许直接传入 `free` 或 `c_free`，首版不增加 `user_data` 参数。
+该签名允许直接传入 `free` 或 `c_free`，首版不增加 `userData` 参数。
 
 - `CArray` 的析构函数接收元素存储地址。
 - `CPtrArray` 和 `CHashTable` 的析构函数接收所保存的指针值。
@@ -246,9 +254,9 @@ typedef void (*CDestroyNotify)(void *data);
 所有可能分配内存或因参数失败的修改操作返回 `int`：
 
 ```c
-int c_array_reserve(CArray *array, size_t capacity);
-int c_array_append(CArray *array, const void *elements, size_t count);
-int c_string_append(CString *string, const char *text);
+int c_array_reserve (CArray* array, size_t capacity);
+int c_array_append (CArray* array, const void* elements, size_t count);
+int c_string_append (CString* string, const char* text);
 ```
 
 这些操作提供强失败保证：
@@ -265,9 +273,9 @@ int c_string_append(CString *string, const char *text);
 不会失败的查询使用自然返回类型：
 
 ```c
-size_t c_array_size(const CArray *array);
-bool c_array_is_empty(const CArray *array);
-const void *c_bytes_data(const CBytes *bytes);
+size_t      c_array_size (const CArray* array);
+bool        c_array_is_empty (const CArray* array);
+const void* c_bytes_data (const CBytes* bytes);
 ```
 
 字符串操作支持将自身内部字符串作为 append 或 insert 的输入。通用数组的

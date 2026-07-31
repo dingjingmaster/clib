@@ -168,10 +168,10 @@ cppcheck 和 clang-format。
 - Produces functions:
 
 ```c
-C_API uint32_t c_version_major(void);
-C_API uint32_t c_version_minor(void);
-C_API uint32_t c_version_patch(void);
-C_API const char *c_version_string(void);
+C_API uint32_t    c_version_major (void);
+C_API uint32_t    c_version_minor (void);
+C_API uint32_t    c_version_patch (void);
+C_API const char* c_version_string (void);
 ```
 
 - [x] **Step 1: 先写版本一致性测试**
@@ -186,12 +186,12 @@ Create `tests/test-version.c`:
 
 #define CHECK(condition) do { if (!(condition)) return __LINE__; } while (0)
 
-int main(void)
+int main (void)
 {
-    CHECK(c_version_major() == (uint32_t) C_VERSION_MAJOR);
-    CHECK(c_version_minor() == (uint32_t) C_VERSION_MINOR);
-    CHECK(c_version_patch() == (uint32_t) C_VERSION_PATCH);
-    CHECK(strcmp(c_version_string(), C_VERSION_STRING) == 0);
+    CHECK (c_version_major () == (uint32_t)C_VERSION_MAJOR);
+    CHECK (c_version_minor () == (uint32_t)C_VERSION_MINOR);
+    CHECK (c_version_patch () == (uint32_t)C_VERSION_PATCH);
+    CHECK (strcmp (c_version_string (), C_VERSION_STRING) == 0);
     return 0;
 }
 ```
@@ -302,10 +302,10 @@ set(CLIB_VERSION_HEADER [=[
 
 C_BEGIN_EXTERN_C
 
-C_API uint32_t c_version_major(void);
-C_API uint32_t c_version_minor(void);
-C_API uint32_t c_version_patch(void);
-C_API const char *c_version_string(void);
+C_API uint32_t    c_version_major (void);
+C_API uint32_t    c_version_minor (void);
+C_API uint32_t    c_version_patch (void);
+C_API const char* c_version_string (void);
 
 C_END_EXTERN_C
 
@@ -391,31 +391,31 @@ Create `src/core/version.c`:
 #include <clib/version.h>
 
 #define C_STRINGIFY_RAW(value) #value
-#define C_STRINGIFY(value) C_STRINGIFY_RAW(value)
+#define C_STRINGIFY(value) C_STRINGIFY_RAW (value)
 
-static const char c_version_text[] =
-    C_STRINGIFY(C_BUILD_VERSION_MAJOR) "."
-    C_STRINGIFY(C_BUILD_VERSION_MINOR) "."
-    C_STRINGIFY(C_BUILD_VERSION_PATCH);
+static const char gsVersionText[] =
+    C_STRINGIFY (C_BUILD_VERSION_MAJOR) "."
+    C_STRINGIFY (C_BUILD_VERSION_MINOR) "."
+    C_STRINGIFY (C_BUILD_VERSION_PATCH);
 
-uint32_t c_version_major(void)
+uint32_t c_version_major (void)
 {
-    return (uint32_t) C_BUILD_VERSION_MAJOR;
+    return (uint32_t)C_BUILD_VERSION_MAJOR;
 }
 
-uint32_t c_version_minor(void)
+uint32_t c_version_minor (void)
 {
-    return (uint32_t) C_BUILD_VERSION_MINOR;
+    return (uint32_t)C_BUILD_VERSION_MINOR;
 }
 
-uint32_t c_version_patch(void)
+uint32_t c_version_patch (void)
 {
-    return (uint32_t) C_BUILD_VERSION_PATCH;
+    return (uint32_t)C_BUILD_VERSION_PATCH;
 }
 
-const char *c_version_string(void)
+const char* c_version_string (void)
 {
-    return c_version_text;
+    return gsVersionText;
 }
 ```
 
@@ -497,10 +497,10 @@ git commit -m "feat(core): add dual-library version foundation"
 **Interfaces:**
 
 ```c
-C_API void *c_malloc(size_t size);
-C_API void *c_calloc(size_t count, size_t size);
-C_API void *c_realloc(void *ptr, size_t size);
-C_API void c_free(void *ptr);
+C_API void* c_malloc (size_t size);
+C_API void* c_calloc (size_t count, size_t size);
+C_API void* c_realloc (void* ptr, size_t size);
+C_API void  c_free (void* ptr);
 ```
 
 - [x] **Step 1: 写分配器行为测试**
@@ -515,57 +515,57 @@ Create `tests/test-memory.c`:
 
 #define CHECK(condition) do { if (!(condition)) return __LINE__; } while (0)
 
-int main(void)
+int main (void)
 {
-    unsigned char *data;
-    unsigned char *grown;
-    unsigned char *shrunk;
+    unsigned char* data;
+    unsigned char* grown;
+    unsigned char* shrunk;
     size_t index;
-    void *zero;
+    void* zero;
 
-    data = (unsigned char *) c_malloc(4);
-    CHECK(data != NULL);
+    data = (unsigned char*)c_malloc (4);
+    CHECK (data != NULL);
     for (index = 0; index < 4; ++index) {
         data[index] = (unsigned char) (index + 1);
     }
 
-    grown = (unsigned char *) c_realloc(data, 8);
+    grown = (unsigned char*)c_realloc (data, 8);
     if (grown == NULL) {
-        c_free(data);
+        c_free (data);
         return __LINE__;
     }
     for (index = 0; index < 4; ++index) {
-        CHECK(grown[index] == (unsigned char) (index + 1));
+        CHECK (grown[index] == (unsigned char)(index + 1));
     }
 
-    shrunk = (unsigned char *) c_realloc(grown, 2);
+    shrunk = (unsigned char*)c_realloc (grown, 2);
     if (shrunk == NULL) {
-        c_free(grown);
+        c_free (grown);
         return __LINE__;
     }
-    CHECK(shrunk[0] == 1);
-    CHECK(shrunk[1] == 2);
-    free(shrunk);
+    CHECK (shrunk[0] == 1);
+    CHECK (shrunk[1] == 2);
+    free (shrunk);
 
-    data = (unsigned char *) c_calloc(8, sizeof(*data));
-    CHECK(data != NULL);
+    data = (unsigned char*)c_calloc (8, sizeof (*data));
+    CHECK (data != NULL);
     for (index = 0; index < 8; ++index) {
-        CHECK(data[index] == 0);
+        CHECK (data[index] == 0);
     }
-    free(data);
+    free (data);
 
-    data = (unsigned char *) malloc(8);
-    CHECK(data != NULL);
-    c_free(data);
+    data = (unsigned char*)malloc (8);
+    CHECK (data != NULL);
+    c_free (data);
 
-    c_free(NULL);
+    c_free (NULL);
 
-    zero = c_malloc(0);
-    c_free(zero);
-    zero = c_calloc(0, sizeof(unsigned char));
-    c_free(zero);
-    zero = c_realloc(NULL, 0);
-    c_free(zero);
+    zero = c_malloc (0);
+    c_free (zero);
+    zero = c_calloc (0, sizeof (unsigned char));
+    c_free (zero);
+    zero = c_realloc (NULL, 0);
+    c_free (zero);
 
     return 0;
 }
@@ -597,10 +597,10 @@ Create `src/core/memory.h`:
 
 C_BEGIN_EXTERN_C
 
-C_API void *c_malloc(size_t size);
-C_API void *c_calloc(size_t count, size_t size);
-C_API void *c_realloc(void *ptr, size_t size);
-C_API void c_free(void *ptr);
+C_API void* c_malloc (size_t size);
+C_API void* c_calloc (size_t count, size_t size);
+C_API void* c_realloc (void* ptr, size_t size);
+C_API void  c_free (void* ptr);
 
 C_END_EXTERN_C
 
@@ -616,24 +616,24 @@ Create `src/core/memory.c`:
 
 #include <stdlib.h>
 
-void *c_malloc(size_t size)
+void* c_malloc (size_t size)
 {
-    return malloc(size);
+    return malloc (size);
 }
 
-void *c_calloc(size_t count, size_t size)
+void* c_calloc (size_t count, size_t size)
 {
-    return calloc(count, size);
+    return calloc (count, size);
 }
 
-void *c_realloc(void *ptr, size_t size)
+void* c_realloc (void* ptr, size_t size)
 {
-    return realloc(ptr, size);
+    return realloc (ptr, size);
 }
 
-void c_free(void *ptr)
+void c_free (void* ptr)
 {
-    free(ptr);
+    free (ptr);
 }
 ```
 
@@ -691,7 +691,7 @@ C99 `main`:
 ```c
 #include <clib/memory.h>
 
-int main(void)
+int main (void)
 {
     return 0;
 }
@@ -705,14 +705,14 @@ Use the corresponding include in `clib.c`, `macro.c`, `memory.c`,
 
 #include <cstdlib>
 
-int main()
+int main ()
 {
-    void *data = c_malloc(16);
+    void* data = c_malloc (16);
     if (data == nullptr) {
         return 1;
     }
-    std::free(data);
-    return c_version_major() == C_VERSION_MAJOR ? 0 : 2;
+    std::free (data);
+    return c_version_major () == C_VERSION_MAJOR ? 0 : 2;
 }
 ```
 
@@ -874,15 +874,15 @@ Create `tests/consumer/main.c`:
 #include <stdlib.h>
 #include <string.h>
 
-int main(void)
+int main (void)
 {
-    void *data = c_malloc(16);
+    void* data = c_malloc (16);
 
     if (data == NULL) {
         return 1;
     }
-    free(data);
-    return strcmp(c_version_string(), C_VERSION_STRING) == 0 ? 0 : 2;
+    free (data);
+    return strcmp (c_version_string (), C_VERSION_STRING) == 0 ? 0 : 2;
 }
 ```
 
@@ -894,15 +894,15 @@ Create `tests/consumer/main.cpp`:
 #include <cstdlib>
 #include <cstring>
 
-int main()
+int main ()
 {
-    void *data = c_malloc(16);
+    void* data = c_malloc (16);
 
     if (data == nullptr) {
         return 1;
     }
-    std::free(data);
-    return std::strcmp(c_version_string(), C_VERSION_STRING) == 0 ? 0 : 2;
+    std::free (data);
+    return std::strcmp (c_version_string (), C_VERSION_STRING) == 0 ? 0 : 2;
 }
 ```
 
@@ -1124,35 +1124,35 @@ Create `examples/memory.c`:
 #include <stdio.h>
 #include <stdlib.h>
 
-int main(void)
+int main (void)
 {
-    unsigned char *bytes;
-    unsigned char *resized;
+    unsigned char* bytes;
+    unsigned char* resized;
 
-    bytes = (unsigned char *) c_calloc(16, sizeof(*bytes));
+    bytes = (unsigned char*)c_calloc (16, sizeof (*bytes));
     if (bytes == NULL) {
-        perror("c_calloc");
+        perror ("c_calloc");
         return 1;
     }
 
     bytes[0] = 42;
-    resized = (unsigned char *) c_realloc(bytes, 32);
+    resized = (unsigned char*)c_realloc (bytes, 32);
     if (resized == NULL) {
-        c_free(bytes);
-        perror("c_realloc");
+        c_free (bytes);
+        perror ("c_realloc");
         return 1;
     }
     bytes = resized;
-    free(bytes);
+    free (bytes);
 
-    bytes = (unsigned char *) malloc(16);
+    bytes = (unsigned char*)malloc (16);
     if (bytes == NULL) {
-        perror("malloc");
+        perror ("malloc");
         return 1;
     }
-    c_free(bytes);
+    c_free (bytes);
 
-    printf("clib %s memory example passed\n", c_version_string());
+    printf ("clib %s memory example passed\n", c_version_string ());
     return 0;
 }
 ```

@@ -3,13 +3,13 @@
 #include <cstdlib>
 #include <cstring>
 
-int main()
+int main ()
 {
-    void *data = c_malloc(16);
+    void* data = c_malloc (16);
 
     if (data == nullptr) {
         return 1;
     }
-    std::free(data);
-    return std::strcmp(c_version_string(), C_VERSION_STRING) == 0 ? 0 : 2;
+    std::free (data);
+    return std::strcmp (c_version_string (), C_VERSION_STRING) == 0 ? 0 : 2;
 }
