@@ -231,6 +231,27 @@ static bool c_hash_table_remove_internal (CHashTable* table, const void* lookupK
     return true;
 }
 
+static void c_hash_table_remove_slot (CHashTable* table, CHashSlot* slot, bool destroy)
+{
+    void* oldKey = slot->key;
+    void* oldValue = slot->value;
+
+    slot->state = C_HASH_SLOT_TOMBSTONE;
+    slot->key = NULL;
+    slot->value = NULL;
+    --table->size;
+    ++table->tombstones;
+    ++table->version;
+    if (destroy) {
+        if (table->keyDestroy != NULL) {
+            table->keyDestroy (oldKey);
+        }
+        if (table->valueDestroy != NULL) {
+            table->valueDestroy (oldValue);
+        }
+    }
+}
+
 /* NOLINTNEXTLINE(bugprone-easily-swappable-parameters): stable public key/value destructor order. */
 CHashTable* c_hash_table_new (CHashFunc hash, CEqualFunc equal, CDestroyNotify keyDestroy, CDestroyNotify valueDestroy)
 {
@@ -393,4 +414,145 @@ void c_hash_table_steal_all (CHashTable* table)
         table->tombstones = 0;
         ++table->version;
     }
+}
+
+void c_hash_table_visit (CHashTable* table, CHashVisitFunc visit, void* userData)
+{
+    size_t index;
+
+    if (table == NULL || visit == NULL) {
+        errno = EINVAL;
+        return;
+    }
+    for (index = 0; index < table->capacity; ++index) {
+        CHashSlot* slot = &table->slots[index];
+
+        if (slot->state == C_HASH_SLOT_OCCUPIED) {
+            visit (slot->key, slot->value, userData);
+        }
+    }
+}
+
+/* NOLINTNEXTLINE(bugprone-easily-swappable-parameters): key and value are paired lookup outputs. */
+bool c_hash_table_find (CHashTable* table, CHashPredicateFunc predicate, void* userData, void** key, void** value)
+{
+    size_t index;
+
+    if (table == NULL || predicate == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    for (index = 0; index < table->capacity; ++index) {
+        CHashSlot* slot = &table->slots[index];
+
+        if (slot->state == C_HASH_SLOT_OCCUPIED && predicate (slot->key, slot->value, userData)) {
+            if (key != NULL) {
+                *key = slot->key;
+            }
+            if (value != NULL) {
+                *value = slot->value;
+            }
+            return true;
+        }
+    }
+    return false;
+}
+
+static size_t c_hash_table_filter (CHashTable* table, CHashPredicateFunc predicate, void* userData, bool destroy)
+{
+    size_t index;
+    size_t removed = 0;
+
+    if (table == NULL || predicate == NULL) {
+        errno = EINVAL;
+        return 0;
+    }
+    for (index = 0; index < table->capacity; ++index) {
+        CHashSlot* slot = &table->slots[index];
+
+        if (slot->state == C_HASH_SLOT_OCCUPIED && predicate (slot->key, slot->value, userData)) {
+            c_hash_table_remove_slot (table, slot, destroy);
+            ++removed;
+        }
+    }
+    return removed;
+}
+
+size_t c_hash_table_remove_if (CHashTable* table, CHashPredicateFunc predicate, void* userData)
+{
+    return c_hash_table_filter (table, predicate, userData, true);
+}
+
+size_t c_hash_table_steal_if (CHashTable* table, CHashPredicateFunc predicate, void* userData)
+{
+    return c_hash_table_filter (table, predicate, userData, false);
+}
+
+/* NOLINTNEXTLINE(bugprone-easily-swappable-parameters): key/value callbacks mirror the public entry tuple. */
+CHashTable* c_hash_table_copy (const CHashTable* table, CCopyFunc keyCopy, CCopyFunc valueCopy, void* userData,
+                               CDestroyNotify keyDestroy, CDestroyNotify valueDestroy)
+{
+    CHashTable* copy;
+    size_t      index;
+
+    if (table == NULL || (table->keyDestroy != NULL && keyCopy == NULL) ||
+        (table->valueDestroy != NULL && valueCopy == NULL) || ((keyCopy == NULL) != (keyDestroy == NULL)) ||
+        ((valueCopy == NULL) != (valueDestroy == NULL))) {
+        errno = EINVAL;
+        return NULL;
+    }
+    copy = c_hash_table_new (table->hash, table->equal, keyDestroy, valueDestroy);
+    if (copy == NULL) {
+        return NULL;
+    }
+    for (index = 0; index < table->capacity; ++index) {
+        const CHashSlot* slot = &table->slots[index];
+        void*            key = slot->key;
+        void*            value = slot->value;
+
+        if (slot->state != C_HASH_SLOT_OCCUPIED) {
+            continue;
+        }
+        if (keyCopy != NULL && keyCopy (slot->key, &key, userData) != 0) {
+            int savedErrno = errno;
+
+            c_hash_table_free (copy);
+            errno = savedErrno;
+            return NULL;
+        }
+        if (valueCopy != NULL && valueCopy (slot->value, &value, userData) != 0) {
+            int savedErrno = errno;
+
+            if (keyCopy != NULL && keyDestroy != NULL) {
+                keyDestroy (key);
+            }
+            c_hash_table_free (copy);
+            errno = savedErrno;
+            return NULL;
+        }
+        if (c_hash_table_insert (copy, key, value, NULL) != 0) {
+            int savedErrno = errno;
+
+            if (keyCopy != NULL && keyDestroy != NULL) {
+                keyDestroy (key);
+            }
+            if (valueCopy != NULL && valueDestroy != NULL) {
+                valueDestroy (value);
+            }
+            c_hash_table_free (copy);
+            errno = savedErrno;
+            return NULL;
+        }
+    }
+    return copy;
+}
+
+size_t c_direct_hash (const void* value)
+{
+    return (size_t)(uintptr_t)value;
+}
+
+bool c_direct_equal (const void* left, const void* right)
+{
+    return left == right;
 }

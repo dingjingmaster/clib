@@ -1447,15 +1447,14 @@ C_API CHashTable* c_hash_table_copy (const CHashTable* table,
 
 C_API size_t c_direct_hash (const void* value);
 C_API bool   c_direct_equal (const void* left, const void* right);
-C_API size_t c_string_hash (const void* value);
-C_API bool   c_string_equal (const void* left, const void* right);
 ```
 
 visit/find 期间禁止结构性修改。remove_if/steal_if 是唯一允许由遍历本身删除
 当前项的批量入口；谓词返回后再提交删除并执行析构。copy 深复制完整表，任一
 复制或分配失败时回滚所有已复制项并保留 errno；拥有型来源要求相应 copy
-回调非 NULL。字符串工具按完整 NUL 结尾字节串工作，不依赖 locale；direct
-工具按指针值工作且不解引用。
+回调非 NULL。字符串键复用 `<clib/string-util.h>` 已有的
+`c_str_hash/c_str_equal`，按完整 NUL 结尾字节串工作且不依赖 locale；
+direct 工具按指针值工作且不解引用。
 
 ### 15.5 堆分配迭代器
 
@@ -1480,7 +1479,7 @@ C_API int            c_hash_iterator_replace (CHashIterator* iterator, void* val
 | Task | 文件 | 交付与验证 |
 |------|------|------------|
 | 28（完成） | `src/core/hash-table.h/.c`、`src/core/types.h`、`tests/test-hash-table.c` | 冲突、NULL 键值、insert/replace、自替换、扩缩容、remove/steal、析构和失败原子性已验证；确定性随机 map 模型与发布门禁通过 |
-| 29 | `src/core/hash-table.c`、`tests/test-hash-table.c` | 先测 visit/find、批量 remove/steal、深复制回滚和内置哈希；实现后跑 ASan/UBSan/LSan 并提交 |
+| 29（完成） | `src/core/hash-table.c`、`tests/test-hash-table.c` | visit/find、批量 remove/steal、深复制回滚及 direct 哈希已验证；字符串键复用现有 `c_str_hash/c_str_equal`，ASan/UBSan/LSan 与发布门禁通过 |
 | 30 | `src/core/hash-iterator.h/.c`、`tests/test-hash-iterator.c` | 先测空表、结束、外部失效、迭代删除/转移/替换和生命周期；实现堆分配迭代器并提交 |
 | 31 | 聚合头、安装、导出、C++ 消费、README、模块文档和 `examples/hash-table.c` | 完成静态/动态示例及全部发布门禁，记录非 Linux 状态并提交哈希表子项目 |
 

@@ -1,4 +1,5 @@
 #include <clib/hash-table.h>
+#include <clib/string-util.h>
 
 #include <errno.h>
 #include <stdint.h>
@@ -19,6 +20,9 @@ typedef struct _TestItem
 
 static size_t gsKeyDestroyCount;
 static size_t gsValueDestroyCount;
+static size_t gsVisitCount;
+static size_t gsCopyCount;
+static size_t gsCopyFailAt = SIZE_MAX;
 
 static TestItem* item_new (int key, int serial)
 {
@@ -65,6 +69,54 @@ static bool nullable_equal (const void* left, const void* right)
         return left == right;
     }
     return *(const int*)left == *(const int*)right;
+}
+
+static void visit_entry (void* key, void* value, void* userData)
+{
+    int* sum = (int*)userData;
+
+    ++gsVisitCount;
+    *sum += ((TestItem*)key)->key + ((TestItem*)value)->key;
+}
+
+static bool match_even_key (const void* key, const void* value, void* userData)
+{
+    (void)value;
+    (void)userData;
+    return ((const TestItem*)key)->key % 2 == 0;
+}
+
+static bool match_key (const void* key, const void* value, void* userData)
+{
+    (void)value;
+    return ((const TestItem*)key)->key == *(const int*)userData;
+}
+
+static bool take_entry (const void* key, const void* value, void* userData)
+{
+    size_t* count = (size_t*)userData;
+
+    ++*count;
+    free ((void*)key);
+    free ((void*)value);
+    return true;
+}
+
+static int copy_item (const void* source, void** result, void* userData)
+{
+    const TestItem* item = (const TestItem*)source;
+
+    (void)userData;
+    if (gsCopyCount++ == gsCopyFailAt) {
+        errno = EIO;
+        return -1;
+    }
+    *result = item_new (item->key, item->serial);
+    if (*result == NULL) {
+        errno = ENOMEM;
+        return -1;
+    }
+    return 0;
 }
 
 static int test_null_entry (void)
@@ -227,6 +279,55 @@ static int test_bulk_and_set (void)
     return 0;
 }
 
+static int test_traversal_and_copy (void)
+{
+    CHashTable* table = c_hash_table_new (collision_hash, item_equal, key_destroy, value_destroy);
+    CHashTable* copy;
+    void*       foundKey = NULL;
+    void*       foundValue = NULL;
+    int         sum = 0;
+    int         wanted = 3;
+    size_t      destroyBefore;
+    size_t      index;
+    size_t      stolen = 0;
+
+    CHECK (table != NULL);
+    for (index = 0; index < 6; ++index) {
+        CHECK (c_hash_table_insert (table, item_new ((int)index, (int)index), item_new ((int)index + 10, (int)index),
+                                    NULL) == 0);
+    }
+    gsVisitCount = 0;
+    c_hash_table_visit (table, visit_entry, &sum);
+    CHECK (gsVisitCount == 6 && sum == 90);
+    CHECK (c_hash_table_find (table, match_key, &wanted, &foundKey, &foundValue));
+    CHECK (((TestItem*)foundKey)->key == 3 && ((TestItem*)foundValue)->key == 13);
+    gsCopyCount = 0;
+    gsCopyFailAt = 2;
+    destroyBefore = gsKeyDestroyCount;
+    errno = 0;
+    copy = c_hash_table_copy (table, copy_item, copy_item, NULL, key_destroy, value_destroy);
+    CHECK (copy == NULL && errno == EIO);
+    CHECK (gsKeyDestroyCount == destroyBefore + 1);
+    gsCopyCount = 0;
+    gsCopyFailAt = SIZE_MAX;
+    copy = c_hash_table_copy (table, copy_item, copy_item, NULL, key_destroy, value_destroy);
+    CHECK (copy != NULL && c_hash_table_size (copy) == c_hash_table_size (table));
+    c_hash_table_free (copy);
+    destroyBefore = gsKeyDestroyCount;
+    CHECK (c_hash_table_remove_if (table, match_even_key, NULL) == 3);
+    CHECK (gsKeyDestroyCount == destroyBefore + 3 && c_hash_table_size (table) == 3);
+    CHECK (c_hash_table_steal_if (table, take_entry, &stolen) == 3);
+    CHECK (stolen == 3 && c_hash_table_is_empty (table));
+    c_hash_table_free (table);
+    CHECK (c_direct_equal ((const void*)(uintptr_t)7, (const void*)(uintptr_t)7));
+    CHECK (!c_direct_equal ((const void*)(uintptr_t)7, (const void*)(uintptr_t)8));
+    CHECK (c_direct_hash ((const void*)(uintptr_t)7) == 7);
+    CHECK (c_str_equal ("alpha", "alpha"));
+    CHECK (!c_str_equal ("alpha", "beta"));
+    CHECK (c_str_hash ("alpha") == c_str_hash ("alpha"));
+    return 0;
+}
+
 int main (void)
 {
     CHashTable* invalidSet;
@@ -237,6 +338,7 @@ int main (void)
     CHECK (test_null_entry () == 0);
     CHECK (test_ownership () == 0);
     CHECK (test_bulk_and_set () == 0);
+    CHECK (test_traversal_and_copy () == 0);
     invalidSet = c_hash_table_new (collision_hash, item_equal, key_destroy, value_destroy);
     CHECK (invalidSet != NULL);
     key = item_new (1, 1);

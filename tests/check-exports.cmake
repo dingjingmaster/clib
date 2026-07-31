@@ -87,6 +87,8 @@ set(
     c_error_propagate
     c_error_set
     c_error_wrap
+    c_direct_equal
+    c_direct_hash
     c_free
     c_forward_list_clear
     c_forward_list_copy
@@ -113,6 +115,8 @@ set(
     c_hash_table_add
     c_hash_table_clear
     c_hash_table_contains
+    c_hash_table_copy
+    c_hash_table_find
     c_hash_table_free
     c_hash_table_insert
     c_hash_table_is_empty
@@ -120,10 +124,13 @@ set(
     c_hash_table_new
     c_hash_table_remove
     c_hash_table_remove_all
+    c_hash_table_remove_if
     c_hash_table_replace
     c_hash_table_size
     c_hash_table_steal
     c_hash_table_steal_all
+    c_hash_table_steal_if
+    c_hash_table_visit
     c_list_back
     c_list_back_node
     c_list_clear
