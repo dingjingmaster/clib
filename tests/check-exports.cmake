@@ -116,6 +116,13 @@ set(
     c_string_array_reserve
     c_string_array_size
     c_string_array_to_strv
+    c_string_pool_clear
+    c_string_pool_free
+    c_string_pool_insert
+    c_string_pool_insert_length
+    c_string_pool_intern
+    c_string_pool_intern_length
+    c_string_pool_new
     c_string_ascii_lower
     c_string_ascii_upper
     c_string_assign

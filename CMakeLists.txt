@@ -102,6 +102,7 @@ configure_file(
     "${PROJECT_BINARY_DIR}/include/clib/string-array.h"
     COPYONLY
 )
+configure_file(src/core/string-pool.h "${PROJECT_BINARY_DIR}/include/clib/string-pool.h" COPYONLY)
 configure_file(
     src/core/rc-box.h
     "${PROJECT_BINARY_DIR}/include/clib/rc-box.h"
@@ -177,6 +178,7 @@ set(CLIB_SOURCES
     src/core/string-util.c
     src/core/string.c
     src/core/string-array.c
+    src/core/string-pool.c
     src/core/version.c
 )
 if(MSVC)
@@ -344,6 +346,7 @@ set(
     src/core/string-util.c
     src/core/string.c
     src/core/string-array.c
+    src/core/string-pool.c
     src/core/version.c
 )
 if(MSVC)
@@ -379,6 +382,8 @@ set(
     src/core/string.c
     src/core/string-array.h
     src/core/string-array.c
+    src/core/string-pool.h
+    src/core/string-pool.c
     src/core/types.h
     src/core/version.c
     src/internal/portability/atomic.h
@@ -396,6 +401,7 @@ set(
     tests/test-string-util.c
     tests/test-string.c
     tests/test-string-array.c
+    tests/test-string-pool.c
     tests/test-rc-box.c
     tests/test-version.c
     tests/test-memory.c
@@ -413,6 +419,7 @@ set(
     tests/headers/string-util.c
     tests/headers/string.c
     tests/headers/string-array.c
+    tests/headers/string-pool.c
     tests/headers/rc-box.c
     tests/headers/types.c
     tests/headers/version.c

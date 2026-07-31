@@ -28,6 +28,7 @@ install(
         "${PROJECT_BINARY_DIR}/include/clib/string-view.h"
         "${PROJECT_BINARY_DIR}/include/clib/string.h"
         "${PROJECT_BINARY_DIR}/include/clib/string-array.h"
+        "${PROJECT_BINARY_DIR}/include/clib/string-pool.h"
         "${PROJECT_BINARY_DIR}/include/clib/types.h"
         "${PROJECT_BINARY_DIR}/include/clib/version.h"
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/clib"
