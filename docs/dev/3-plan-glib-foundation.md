@@ -154,7 +154,7 @@ M12 + M13 + M14 ─→ M15 事件循环
 | M1 | 类型、checked math、Quark、CError、内部原子适配 | 溢出、错误传播、并发 intern、ABI/导出 | 已完成 |
 | M2 | 内存工具、CBytes、引用字符串、普通/原子引用块 | 失败注入、引用压力、ASan/TSan | 已完成 |
 | M3 | 字符串视图、动态字符串、字符串数组、字符串池、格式化、ASCII 数值转换 | 自引用、边界、locale 无关数值转换 | 已完成 |
-| M4 | 数组、指针数组、字节数组、链表、队列 | 析构恰好一次、失败原子性、随机操作 | 待开始 |
+| M4 | 数组、指针数组、字节数组、链表、队列 | 析构恰好一次、失败原子性、随机操作 | 进行中 |
 | M5 | 哈希表、平衡树、序列、节点树、关联数据、Hook | 冲突、重平衡、迭代失效、复杂度 | 待开始 |
 | M6 | 随机数、Base64、摘要、HMAC、UUID、排序搜索 | 标准向量、流式输入、统计 smoke test | 待开始 |
 | M7 | UTF、Unicode 属性/正规化/分词、字符集转换 | Unicode 数据测试、非法序列、fuzz | 待开始 |
@@ -1118,9 +1118,208 @@ c_string_append_printf`。动态字符串版本返回 `0/-1` 并保留失败原�
 round-trip 而不是绑定某个 libc 的全部文本表现。当前主机无法提供的 Windows、
 macOS 和 Android 运行结果保持未验证，不得用源码审查替代。
 
-## 11. 后续里程碑细化规则
+## 11. M4 线性容器
 
-M4–M15 开始前执行：
+### 11.1 功能映射与方案
+
+M4 对照 `garray`、`glist`、`gslist` 和 `gqueue`，但不复制公开可变字段、
+返回新链表头的易错调用方式和失败时中止进程的行为。
+
+| GLib 功能 | clib 设计 | 边界 |
+|-----------|-----------|------|
+| `GArray` | 不透明 `CArray`，固定元素大小、可选元素析构 | 排序和二分搜索在 M6 |
+| `GPtrArray` | 不透明 `CPointerArray`，始终额外维护尾部 NULL | 值排序和高级算法在 M6 |
+| `GByteArray` | 不透明 `CByteArray`，可与 `CBytes` 互转 | 不把正文解释为字符串 |
+| `GSList` | 拥有型 `CForwardList` 和不透明迭代节点 | 不暴露可破坏不变量的 next 字段 |
+| `GList` | 拥有型 `CList` 和不透明双向迭代节点 | 不支持调用方拼接裸节点 |
+| `GQueue` | 拥有型双端 `CQueue` | 内部复用私有双链节点实现 |
+
+采用拥有型容器对象，而不是裸节点头或侵入式节点。每个容器都保存长度和可选
+析构回调，能够明确区分“删除并销毁”和“移除并转移所有权”。普通可变容器
+不自动加锁；同一实例的并发访问由调用方同步。本里程碑不引入第三方依赖。
+
+### 11.2 公共回调
+
+`<clib/types.h>` 增加：
+
+```c
+typedef int (*CCopyFunc) (const void* source, void** result, void* userData);
+typedef int (*CElementCopyFunc) (const void* source, void* destination, void* userData);
+typedef void (*CVisitFunc) (void* value, void* userData);
+```
+
+`CCopyFunc` 成功返回 0 并写入拥有型结果，失败返回 -1 并设置 errno；
+`CElementCopyFunc` 把固定大小来源元素初始化到已分配的目标元素；
+容器深复制在任一元素失败时销毁已复制元素并保持来源不变。`CVisitFunc` 在
+调用线程同步执行；回调期间不得结构性修改同一容器。
+
+### 11.3 CArray
+
+`<clib/array.h>` 使用不透明 `CArray`，接口组为：
+
+- `c_array_new/new_capacity/new_take/free`；
+- `c_array_size/element_size/data/data_mutable/get/get_mutable`；
+- `c_array_reserve/resize/append/prepend/insert`；
+- `c_array_remove/remove_fast/remove_range/clear`；
+- `c_array_copy/c_array_to_data`。
+
+构造时固定非零 `elementSize` 和可选 `CDestroyNotify`。析构回调接收元素在
+数组内的地址，在删除、缩小、清空或释放前恰好执行一次；增长区域清零。
+`remove_fast` 用末元素覆盖被删位置，不保持顺序。插入支持来源指向数组自身，
+所有乘加经过 checked math。带析构器的数组执行 copy 时必须提供
+`CElementCopyFunc`，避免浅复制导致双重析构。`new_take` 仅成功时接管 libc
+缓冲区；`to_data` 成功时消费数组并转移原缓冲区，不执行元素析构。
+
+### 11.4 CPointerArray
+
+`<clib/pointer-array.h>` 使用不透明 `CPointerArray`，接口组为：
+
+- `new/new_capacity/new_take/free/size/data/get`；
+- `reserve/resize/append/insert/extend/extend_take`；
+- `find/find_with/remove/remove_fast/remove_range`；
+- `steal/steal_fast/clear/copy/to_data/visit`。
+
+内部始终分配 `capacity + 1` 个指针并维护 `data[size] == NULL`，但 size 是
+权威长度，因此正文允许 NULL 元素。追加或插入成功即把指针生命周期交给数组；
+失败不接管。普通 remove 调用析构，steal 返回元素且不调用析构。增长产生
+NULL 元素；若析构回调不接受 NULL，调用方不得直接增长。`extend_take`
+成功消费来源数组，来源和目标相同为 `EINVAL`。
+
+### 11.5 CByteArray
+
+`<clib/byte-array.h>` 使用不透明 `CByteArray`，接口组为：
+
+- `new/new_capacity/new_take/free/copy`；
+- `size/capacity/data/data_mutable/get`；
+- `reserve/resize/append/prepend/insert`；
+- `remove/remove_fast/remove_range/clear`；
+- `to_data/to_bytes`。
+
+增长区域清零；编辑支持自引用。`to_data` 成功消费对象并返回 libc 兼容
+缓冲区；`to_bytes` 在成功时消费对象并零拷贝转移缓冲区。空数组仍允许 data
+为 NULL，所有长度由显式 size 表达。
+
+### 11.6 CForwardList
+
+`<clib/forward-list.h>` 使用不透明 `CForwardList` 和
+`CForwardListNode`。接口组为：
+
+- `new/free/size/is_empty/front/front_node`；
+- `node_next/node_data`；
+- `push_front/push_back/insert_after`；
+- `pop_front/remove_node/steal_node/remove/remove_all`；
+- `find/find_with/reverse/clear/copy/visit`。
+
+列表拥有成功插入的指针。`pop_front` 和 `steal_node` 转移元素所有权；
+`remove*` 调用析构。传入不属于该列表的节点返回 `-1/EINVAL`。节点在任何
+结构性修改后都可能失效，只有未被移除节点的地址保持稳定。
+
+### 11.7 CList
+
+`<clib/list.h>` 使用不透明 `CList` 和 `CListNode`。除双向访问外与
+`CForwardList` 保持同一所有权模型：
+
+- `front/back/front_node/back_node/node_next/node_previous/node_data`；
+- `push_front/push_back/insert_before/insert_after`；
+- `pop_front/pop_back/remove_node/steal_node/remove/remove_all`；
+- `find/find_with/reverse/clear/copy/visit`。
+
+头尾插入删除为 `O(1)`；已知节点的前后插入、删除为 `O(1)`；按值查找为
+`O(n)`。节点归属在运行时验证，避免跨列表误操作破坏链。
+
+### 11.8 CQueue
+
+`<clib/queue.h>` 使用不透明 `CQueue`，接口组为：
+
+- `new/free/size/is_empty/clear/copy/visit`；
+- `push_front/push_back/push_at`；
+- `peek_front/peek_back/peek_at`；
+- `pop_front/pop_back/pop_at`；
+- `drop_front/drop_back/drop_at`；
+- `find/find_with/remove/remove_all/reverse`。
+
+`pop*` 转移所有权而不析构，`drop*` 和 `remove*` 调用析构。两端操作为
+`O(1)`；按位置操作从较近端遍历。空队列 pop/peek 返回 NULL 且不视为错误，
+因此允许存储 NULL 时调用方必须结合 `is_empty` 判断。
+
+### 11.9 错误、失败原子性与 ABI
+
+- 参数错误为 `EINVAL`，索引越界为 `ERANGE`，乘加溢出为 `EOVERFLOW`，
+  分配失败为 `ENOMEM`。
+- 所有可能分配的修改接口返回 `0/-1`；失败时内容、长度、所有权和既有节点
+  均不变化。
+- 销毁回调同步执行且允许操作其他对象，不允许重入修改当前容器。
+- 所有容器和节点在 ABI 中不透明；只有回调 typedef 进入公开布局。
+- 容量按几何增长，动态数组尾部操作摊销 `O(1)`；链表/队列节点逐个使用
+  libc 兼容分配，后续可在不改变 ABI 的前提下加入私有节点池。
+
+### 11.10 文件职责
+
+| 文件 | 动作 | 职责 |
+|------|------|------|
+| `src/core/types.h` | 修改 | 复制和遍历回调 |
+| `src/core/array.h/.c` | 新建 | 固定元素大小动态数组 |
+| `src/core/pointer-array.h/.c` | 新建 | 拥有型指针数组 |
+| `src/core/byte-array.h/.c` | 新建 | 字节数组和 CBytes 转换 |
+| `src/core/forward-list.h/.c` | 新建 | 拥有型单链表 |
+| `src/core/list.h/.c` | 新建 | 拥有型双链表 |
+| `src/core/queue.h/.c` | 新建 | 双端队列 |
+| `src/internal/linear-node.h` | 新建 | 双链节点私有共享实现 |
+| `tests/test-*.c` | 新建 | 单元、随机模型和析构测试 |
+| `examples/containers.c` | 新建 | 数组、列表和队列所有权示例 |
+
+### 11.11 TDD 任务与提交检查点
+
+#### Task 21: 回调契约与 CArray
+
+- [ ] 先写元素大小、增长清零、自引用插入、稳定/快速删除、析构和溢出测试。
+- [ ] 实现回调类型、CArray、公共头、构建、安装和导出门禁。
+- [ ] 运行定向测试、ASan/UBSan、随机 vector 模型后提交。
+
+#### Task 22: CPointerArray
+
+- [ ] 先写 NULL 元素、尾部 NULL、接管、steal、extend、查找和析构测试。
+- [ ] 实现失败不接管、深复制回滚和消费导出。
+- [ ] 运行定向测试、ASan/LSan、随机指针模型后提交。
+
+#### Task 23: CByteArray
+
+- [ ] 先写自引用、增长清零、稳定/快速删除、接管和转换测试。
+- [ ] 实现字节数组、零拷贝 `to_data/to_bytes`。
+- [ ] 运行定向测试、ASan/UBSan、随机字节 vector 模型后提交。
+
+#### Task 24: CForwardList
+
+- [ ] 先写空表、头尾、节点归属、转移/销毁、反转、复制回滚和遍历测试。
+- [ ] 实现拥有型单链表和不透明节点访问。
+- [ ] 运行定向测试、ASan/LSan、随机链表模型后提交。
+
+#### Task 25: CList
+
+- [ ] 先写双向不变量、头尾、跨列表节点拒绝、转移/销毁和反转测试。
+- [ ] 实现拥有型双链表及深复制。
+- [ ] 运行定向测试、ASan/LSan、随机双向模型后提交。
+
+#### Task 26: CQueue
+
+- [ ] 先写双端、按位置、NULL 元素、pop/drop、查找、反转和析构测试。
+- [ ] 实现队列并复用私有双链节点。
+- [ ] 运行定向测试、ASan/LSan、随机 deque 模型后提交。
+
+#### Task 27: M4 集成与发布门禁
+
+- [ ] 更新聚合头、示例、README、安装和精确导出清单。
+- [ ] dev、ASan/UBSan/LSan、格式、静态分析和安装消费全部通过。
+- [ ] 记录非 Linux 平台状态，标记 M4 完成并提交。
+
+### 11.12 M4 残余风险
+
+容器回调重入当前实例属于调用方错误；本里程碑不为普通容器增加锁或运行时
+重入检测。Windows、macOS 和 Android 在对应工具链运行前继续标记未验证。
+
+## 12. 后续里程碑细化规则
+
+M5–M15 开始前执行：
 
 1. 重新读取本计划、调研文档和相关模块文档。
 2. 检查工作区，并提交上一里程碑已验证改动。
@@ -1135,17 +1334,17 @@ M4–M15 开始前执行：
 记录证据和替代方案；只有大型依赖、公共契约无法确定、实质范围变化或高风险
 操作才暂停向用户确认。
 
-## 12. 计划自审
+## 13. 计划自审
 
 - 调研第 7 节所有功能组均映射到 M1–M15。
-- M1–M3 每个公共接口组都有产生它的任务和消费它的后续任务。
-- M1–M3 每个任务都有失败测试、最小实现、定向验证和提交检查点。
-- M1–M3 未引入第三方，未提前创建 `src/3thrd/` 空目录。
+- M1–M4 每个公共接口组都有产生它的任务和消费它的后续任务。
+- M1–M4 每个任务都有失败测试、最小实现、定向验证和提交检查点。
+- M1–M4 未引入第三方，未提前创建 `src/3thrd/` 空目录。
 - 没有把非 Linux 平台的代码审查写成运行验证。
-- 没有把尚未细化的 M4–M15 伪装成可直接实施的逐接口计划。
+- 没有把尚未细化的 M5–M15 伪装成可直接实施的逐接口计划。
 - 当前无已知删除、覆盖或整体替换。
 
-## 13. 变更记录
+## 14. 变更记录
 
 | 日期 | 变更 | 原因 |
 |------|------|------|
@@ -1155,3 +1354,4 @@ M4–M15 开始前执行：
 | 2026-07-31 | 完成 M2 内存与引用数据 | Linux dev/ASan 各 45/45、TSan 并发 11/11；Valgrind 与非 Linux 平台保持未验证 |
 | 2026-07-31 | 细化 M3 字符串基础 | 固化无第三方的视图、动态字符串、数组、池、格式化和 ASCII 转换契约 |
 | 2026-07-31 | 完成 M3 字符串基础 | Linux dev 68/68、ASan/UBSan/LSan 68/68；非 Linux 平台保持未验证 |
+| 2026-07-31 | 细化 M4 线性容器 | 采用拥有型容器和不透明节点，固化析构、steal、失败原子性和 Task 21–27 |
