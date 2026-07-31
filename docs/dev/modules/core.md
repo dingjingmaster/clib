@@ -3,7 +3,7 @@
 > 文档元数据
 > - 文档类型：module
 > - 文件路径：docs/dev/modules/core.md
-> - 文档版本：v1.0.0
+> - 文档版本：v1.2.0
 > - 最后更新：2026-07-31
 > - 维护范围：clib-core 的 C99 代码规范、公共 ABI、内存、错误、所有权、线程与验证契约
 
@@ -15,10 +15,13 @@
 - 非职责：平台服务、事件循环、文件与网络 I/O、对象系统、窗口输入和图形
   API；这些能力由上层模块提供。
 - 相关代码路径（规划）：
-  - `include/clib.h`
-  - `include/clib/macro.h`
-  - `include/clib/memory.h`
-  - `src/core/`
+  - `src/clib.h`
+  - `src/core/macro.h`
+  - `src/core/memory.h`
+  - `src/core/memory.c`
+  - `src/core/version.c`
+  - `build/include/clib/version.h`（生成）
+  - `cmake/`
   - `tests/`
   - `examples/memory.c`
 - 相关长期文档：[clib 开发概览](../../overview-product-dev.md)。
@@ -39,8 +42,10 @@ fatal-on-OOM API、`c_malloc_n`/`c_realloc_n`，也不包含字符串、字节�
   C ABI，不提供独立 C++ API。
 - 导出函数使用 `c_` 前缀和小写下划线命名；公共类型使用 `C` 前缀和
   大驼峰命名；公共宏、枚举值和构建开关使用 `C_` 前缀。
-- 文件名使用小写下划线命名，不添加 `c` 或 `c_` 前缀，例如 `array.c`
-  和 `hash_table.h`。
+- 新建文件名尽量只使用小写字母，并用中划线分隔单词；不添加 `c` 或
+  `c_` 前缀，例如 `array.c` 和 `hash-table.h`。
+- 工具链规定的固定文件名（如 `CMakeLists.txt`、`CMakePresets.json`、
+  `.clang-format`）以及第三方或平台约定的文件名不受此规则限制。
 - 参数、局部变量、字段和内部静态函数使用小写下划线命名。
 - 公共头文件使用标准 `<stdbool.h>` 的 `bool`、`true` 和 `false`，不定义
   `CBool`、`C_TRUE` 或 `C_FALSE`。
@@ -55,19 +60,39 @@ typedef struct CBytes CBytes;
 typedef struct CHashTable CHashTable;
 ```
 
-公共文件布局从以下结构开始：
+源码树中，头文件与对应源码放在一起，模块使用 `src/` 下的内部目录组织：
+
+```text
+src/
+  clib.h
+  core/
+    macro.h
+    memory.h
+    memory.c
+    version.c
+cmake/
+tests/
+examples/
+```
+
+安装时使用显式公共头文件列表重组为：
 
 ```text
 include/
-  clib.h
   clib/
+    clib.h
     macro.h
     memory.h
+    version.h
 ```
 
+不得使用 `*.h` 通配安装，避免把内部头文件公开。构建目录生成相同的
+`include/clib/` 视图供测试、示例和 build-tree 消费者使用。
+
 后续模块分别增加 `array.h`、`bytes.h`、`string.h` 等头文件。模块头可按
-`<clib/array.h>` 单独包含，`<clib.h>` 是总入口。include guard 从安装路径
-生成且不带尾随下划线，例如 `CLIB_ARRAY_H` 和 `CLIB_H`。
+`<clib/array.h>` 单独包含，`<clib/clib.h>` 聚合当前版本全部稳定公共
+头文件。include guard 从安装路径生成且不带尾随下划线，例如
+`CLIB_ARRAY_H` 和 `CLIB_CLIB_H`。
 
 `<clib/macro.h>` 提供 `C_BEGIN_EXTERN_C`、`C_END_EXTERN_C` 和 `C_API`。
 每个导出函数使用 `C_API` 并放在 extern C 宏之间，各模块头不得重复展开
@@ -98,7 +123,44 @@ C_API void c_free(void *ptr);
 同一个 C Runtime。MSVC 动态库正式支持动态 CRT；不承诺两个独立静态 CRT
 实例之间可以交叉释放。
 
-### 2.3 返回值与错误
+### 2.3 版本 API
+
+首个版本为 `0.1.0`。版本号只在 CMake 中分别定义主版本号、次版本号和
+小版本号，再拼接后传给 `project()`。CMake 不使用 `version.h.in`，而是
+通过 `file(GENERATE)` 直接生成自包含的
+`${PROJECT_BINARY_DIR}/include/clib/version.h`；使用常规 `build/` 目录时
+即为 `build/include/clib/version.h`。安装时使用该生成文件。
+
+`<clib/version.h>` 同时提供编译期版本宏和运行时查询函数：
+
+```c
+#define C_VERSION_MAJOR 0
+#define C_VERSION_MINOR 1
+#define C_VERSION_PATCH 0
+#define C_VERSION_STRING "0.1.0"
+
+C_API uint32_t c_version_major(void);
+C_API uint32_t c_version_minor(void);
+C_API uint32_t c_version_patch(void);
+C_API const char *c_version_string(void);
+```
+
+三个 CMake 版本变量同时用于：
+
+- 组成传给 `project()` 的 `0.1.0`。
+- 作为私有编译宏 `C_BUILD_VERSION_MAJOR`、`C_BUILD_VERSION_MINOR` 和
+  `C_BUILD_VERSION_PATCH` 传给 `clib_static`、`clib_shared`，供
+  `version.c` 实现运行时查询。
+- 生成 `C_VERSION_MAJOR`、`C_VERSION_MINOR`、`C_VERSION_PATCH` 和
+  `C_VERSION_STRING`。
+- 设置库文件版本和 CMake package version。
+
+安装后的 `version.h` 不依赖 target 编译宏，直接使用编译器的调用方也能
+获得完整版本信息。版本函数不会失败；`c_version_string()` 返回静态只读
+字符串，调用方不得修改或释放。版本信息不使用公共全局变量，避免增加
+数据符号 ABI。
+
+### 2.4 返回值与错误
 
 | 返回类型 | 成功 | 失败 |
 |----------|------|------|
@@ -123,7 +185,7 @@ C_API void c_free(void *ptr);
 所有 `c_xxx_free(NULL)` 是空操作。要求有效对象的查询和引用操作不得把
 `NULL` 静默解释为正常对象。
 
-### 2.4 所有权词汇
+### 2.5 所有权词汇
 
 | 形式 | 所有权语义 |
 |------|------------|
@@ -158,7 +220,7 @@ int c_array_steal(CArray *array, void **data, size_t *length);
 每个公共函数文档必须明确指针是否可空、仅在调用期间借用、被对象长期
 借用、成功后被接管，或作为调用者拥有的资源返回。
 
-### 2.5 对象与析构
+### 2.6 对象与析构
 
 - `CArray`、`CPtrArray`、`CString`、`CHashTable` 等可变对象使用
   `new/free`，由单一所有者管理。
@@ -179,7 +241,7 @@ typedef void (*CDestroyNotify)(void *data);
 - `NULL` 析构函数表示容器不负责销毁元素。
 - 析构函数不可失败，且不得修改正在执行析构的同一容器。
 
-### 2.6 修改操作与失败原子性
+### 2.7 修改操作与失败原子性
 
 所有可能分配内存或因参数失败的修改操作返回 `int`：
 
@@ -211,7 +273,7 @@ const void *c_bytes_data(const CBytes *bytes);
 字符串操作支持将自身内部字符串作为 append 或 insert 的输入。通用数组的
 批量输入默认不得与自身内部存储重叠；需要重叠复制时以后定义显式范围操作。
 
-### 2.7 线程与平台能力
+### 2.8 线程与平台能力
 
 - 不同可变对象实例可由不同线程同时使用。
 - 同一个可变对象不保证线程安全，需要调用方同步。
@@ -223,19 +285,56 @@ const void *c_bytes_data(const CBytes *bytes);
 - 裸机端口若提供 `malloc` 家族，clib 使用同一实现；无堆配置在构建期
   关闭需要动态分配的组件。
 - 功能裁剪在构建期完成，不让已声明可用的函数在运行时返回“不支持”。
-- 正式支持必须有对应持续集成验证。首批目标为 Linux、Windows 和 macOS；
-  Android、iOS、Web 及裸机按端口验证后升级支持状态。
+- 正式支持必须有对应持续集成验证。首批目标为 Windows、Linux、macOS 和
+  Android；iOS、Web 与裸机不进入首个里程碑。
 
-### 2.8 公共 ABI
+### 2.9 公共 ABI
 
-- 静态库不应用 DLL import/export 属性。
-- Windows 动态库区分构建和使用状态。
-- GCC/Clang 使用默认可见性属性，不支持时安全退化为空。
-- 默认隐藏非公共符号。
+- 静态库定义 `CLIB_STATIC`，`C_API` 不应用 DLL import/export 属性。
+- Windows 动态库构建定义 `CLIB_BUILD_SHARED`，此时 `C_API` 展开为
+  `__declspec(dllexport)`；动态库调用方展开为 `__declspec(dllimport)`。
+- GCC/Clang 默认使用隐藏可见性，`C_API` 为公共符号恢复默认可见性；
+  不支持可见性属性的编译器安全退化为空。
+- 动态库只导出使用 `C_API` 声明的公共 `c_` 函数，其他符号全部隐藏。
+- 禁止公共可写全局变量；版本等公共数据通过函数查询。
 - 公共功能使用真实导出函数；宏只用于声明控制、常量和无副作用的编译期
   操作。
 - 公共参数只使用标准 C 类型、不透明 clib 类型和精确签名的函数指针。
 - 不暴露平台句柄、对象布局、内部容量或内部原子类型。
+
+### 2.10 构建与产物
+
+根构建文件使用：
+
+```cmake
+cmake_minimum_required(VERSION 3.20)
+
+set(CLIB_VERSION_MAJOR 0)
+set(CLIB_VERSION_MINOR 1)
+set(CLIB_VERSION_PATCH 0)
+set(CLIB_VERSION
+    "${CLIB_VERSION_MAJOR}.${CLIB_VERSION_MINOR}.${CLIB_VERSION_PATCH}"
+)
+
+project(clib VERSION "${CLIB_VERSION}" LANGUAGES C)
+```
+
+- 一次配置始终同时生成 `clib_static` 和 `clib_shared`。
+- 两个目标直接分别编译同一份显式源码列表，不共享 object library。
+- 两个目标都强制 `C_STANDARD 99`、`C_STANDARD_REQUIRED ON` 和
+  `C_EXTENSIONS OFF`。
+- 两个目标共享公共头文件、版本号、包含目录和只作用于 clib 自身的警告
+  配置。
+- CMake 把三个版本分量作为私有编译宏传给两个库目标，并直接生成
+  `build/include/clib/version.h`；源码树不保留 `version.h` 或
+  `version.h.in`。
+- build-tree 和 install-tree 分别提供 `clib::static`、`clib::shared`；
+  不提供含义不明确的 `clib::clib`。
+- Linux、macOS 和 Android 的静态库与动态库使用相同基础名 `clib`，由
+  文件扩展名区分。
+- Windows 生成 `clib.dll`、DLL 导入库 `clib.lib` 和静态库
+  `clib-static.lib`。
+- 首个里程碑不提供关闭静态库或动态库的构建选项。
 
 ## 3. 关键约束
 
@@ -254,16 +353,19 @@ const void *c_bytes_data(const CBytes *bytes);
 
 | 场景 | 验证命令/步骤 | 备注 |
 |------|---------------|------|
-| 分配器兼容 | `c_malloc`/`free`、`malloc`/`c_free` 交叉释放；检查 calloc 清零、realloc 保留内容、`c_free(NULL)` | 零长度结果不假设必须为 NULL 或非 NULL |
-| 头文件与 ABI | 每个公共头及 `<clib.h>` 分别由 C99、C++11+ 消费程序编译链接 | C++ 仍链接 C ABI |
-| 构建消费 | 静态库、动态库分别安装，再由外部工程 `find_package()` | 检查导出符号只有公共 `c_` 函数 |
+| 分配器兼容 | 同一测试源码分别链接 `clib::static`、`clib::shared`；验证 `c_malloc`/`free`、`malloc`/`c_free`，并检查 calloc 清零、realloc 保留内容、`c_free(NULL)` | 零长度结果不假设必须为 NULL 或非 NULL |
+| 版本一致性 | 对比四个 `C_VERSION_*` 宏、各运行时查询函数和 `c_version_string()` | 生成头、静态库、动态库和 package version 必须一致 |
+| 头文件与 ABI | 每个公共模块头由 C99 单独编译；`<clib/clib.h>` 分别由 C99、C++11+ 消费程序编译链接 | C++ 仍链接 C ABI |
+| 构建消费 | 同一次构建生成并安装两种库，再由外部工程 `find_package()` 使用 `clib::static` 和 `clib::shared` | 不提供隐式默认目标 |
+| 符号可见性 | 检查动态库导出符号列表 | 只允许使用 `C_API` 声明的公共 `c_` 符号 |
+| 首批平台 | Windows、Linux、macOS 执行构建和运行测试；Android 使用 NDK 交叉编译 | Android 运行测试在接入设备或模拟器后补齐 |
 | 失败原子性 | 注入溢出、无效参数和分配失败 | 对象及输出参数保持不变 |
 | 所有权 | 验证 take 失败、steal 成功、析构次数及返回缓冲区释放 | 失败注入仅为内部测试能力 |
 | 内存安全 | ASan、UBSan、LSan、Linux Valgrind；MSVC ASan | 检测结果导致对应 CI 失败 |
 | 并发 | `CBytes` 多线程 ref/unref 压力测试；后续 TSan | 仅在线程 capability 启用时 |
 | 静态扫描 | GCC/Clang 警告即错误、MSVC `/W4 /WX`、clang-tidy、cppcheck | 警告选项只作用于 clib 目标 |
 | 格式 | clang-format 只读检查 | CI 不自动改写源码 |
-| 示例 | 编译并运行 `examples/memory.c` smoke test | 由 `CLIB_BUILD_EXAMPLES` 控制 |
+| 示例 | 将 `examples/memory.c` 分别链接静态库和动态库并执行 smoke test | 由 `CLIB_BUILD_EXAMPLES` 控制 |
 
 `CLIB_BUILD_EXAMPLES` 在 clib 作为顶层项目时默认启用，作为子项目时默认
 关闭。开发工具是可选依赖：缺少工具不影响普通用户配置和构建，显式运行
@@ -273,10 +375,13 @@ const void *c_bytes_data(const CBytes *bytes);
 
 | 日期 | 类型 | 现象/需求 | 处理结果 | 验证 |
 |------|------|-----------|----------|------|
+| 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |
 | 2026-07-31 | task | 将已确认的规范纳入当前工作流并迁移旧设计文档 | 建立长期开发事实、core 模块文档与索引；旧独立规格不再作为事实源 | 文档结构、引用、占位符和 Git 范围检查 |
 
 ## 6. 变更记录
 
 | 日期 | 关联提交/文档 | 变更 | 影响 |
 |------|---------------|------|------|
+| 2026-07-31 | [编码规范](../../../.dj-agent/guide/30-code.md) | 统一新建文件名使用小写字母与中划线，并保留工具链固定文件名 | core 源码、测试和构建辅助文件后续按该规则命名 |
+| 2026-07-31 | [开发概览](../../overview-product-dev.md) | 确认 CMake 3.20、双产物、安装头布局、版本 API 和首批平台 | 首个实现计划以该构建切片为边界 |
 | 2026-07-31 | [开发概览](../../overview-product-dev.md) | 固化 C99 命名、内存、错误、所有权、ABI、平台和验证契约 | 后续 core 及上层模块实现必须遵守 |

@@ -59,6 +59,10 @@ clib 项目规则为准。未被项目规则覆盖的通用规则继续生效。
 - 每个公共函数声明使用 `C_API`，并放在 `C_BEGIN_EXTERN_C` 和
   `C_END_EXTERN_C` 之间；不得在各头文件重复手写 `#ifdef __cplusplus`
   与 `extern "C"`。
+- 动态库默认隐藏所有符号，只允许使用 `C_API` 声明的公共 `c_` 函数导出；
+  禁止导出可写全局变量。
+- 静态库目标定义并向调用方传递 `CLIB_STATIC`；动态库构建目标私有定义
+  `CLIB_BUILD_SHARED`。
 
 ### 4.2 clib：命名
 
@@ -68,8 +72,10 @@ clib 项目规则为准。未被项目规则覆盖的通用规则继续生效。
   `CDestroyNotify`。
 - 公共宏、枚举值和编译期开关使用 `C_` 前缀和全大写下划线命名。
 - 参数、局部变量、结构体字段和内部静态函数使用小写下划线命名。
-- 文件名使用小写下划线命名，且不添加 `c` 或 `c_` 前缀，例如
-  `array.c`、`hash_table.h`。
+- 新建文件名尽量只使用小写字母，并用中划线分隔单词；不添加 `c` 或
+  `c_` 前缀，例如 `array.c`、`hash-table.h`。
+- 工具链规定的固定文件名（如 `CMakeLists.txt`、`CMakePresets.json`、
+  `.clang-format`）以及第三方或平台约定的文件名不受此规则限制。
 - 创建和释放单一所有者对象使用 `new/free`；共享引用使用 `ref/unref`；
   所有权转移使用 `take/steal`。不得机械改写为 `create/destroy`。
 - 普通 getter 返回借用数据时不添加 `_borrow`；只有长期借用外部存储的
@@ -77,10 +83,18 @@ clib 项目规则为准。未被项目规则覆盖的通用规则继续生效。
 
 ### 4.3 clib：头文件与排版
 
+- 头文件与对应源码一起放在 `src/` 下，并按模块使用内部目录组织，例如
+  `src/core/memory.h` 和 `src/core/memory.c`；根目录保留 `cmake/`、
+  `tests/` 和 `examples/`。
+- 构建生成的公共头文件是例外；生成规则必须有唯一事实源，输出到
+  `build/include/clib/`，不得在源码树保留需要人工同步的副本。
+- 安装时使用显式公共头文件列表重新组织目录；不得通过 `*.h` 通配安装，
+  以免把内部头文件公开。
 - 公共模块头文件安装在 `include/clib/`，使用方式为 `<clib/array.h>`；
-  总入口为 `include/clib.h`，使用方式为 `<clib.h>`。
+  `src/clib.h` 安装为 `include/clib/clib.h`，总入口使用
+  `<clib/clib.h>`。
 - 禁止使用 `#pragma once`。include guard 从安装路径生成且不带尾随下划线，
-  例如 `CLIB_ARRAY_H`、`CLIB_HASH_TABLE_H` 和 `CLIB_H`。
+  例如 `CLIB_ARRAY_H`、`CLIB_HASH_TABLE_H` 和 `CLIB_CLIB_H`。
 - 公共模块头文件按需包含 `<clib/macro.h>`，使用
   `C_BEGIN_EXTERN_C`、`C_END_EXTERN_C` 和 `C_API` 保持声明整洁。
 - include 顺序固定为：本文件对应头文件、项目内头文件、系统头文件；

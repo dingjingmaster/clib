@@ -1,7 +1,7 @@
 # clib 开发概览
 
 > 文档元数据
-> - 文档版本：v1.0.0
+> - 文档版本：v1.1.0
 > - 最后更新：2026-07-31
 > - 更新来源：docs/dev/modules/core.md
 > - 关联产品文档：不适用（当前尚未建立产品概览）
@@ -11,9 +11,9 @@
 | 类别 | 技术/版本 | 用途 | 备注 |
 |------|-----------|------|------|
 | 语言 | ISO C99 | 全部库实现与公共 C ABI | 不使用 C++ 实现或 C11 语言特性 |
-| 构建系统 | CMake、CTest | 静态库、动态库、安装、测试和开发检查 | 面向顶层开发和 `add_subdirectory()` 两种使用方式 |
-| 托管平台 | Windows、Linux、macOS | 首批正式支持目标 | 正式支持以对应 CI 持续通过为准 |
-| 扩展平台 | Android、iOS、Web、裸机 | 后续端口 | 按工具链、运行时和能力单独声明支持范围 |
+| 构建系统 | CMake 3.20+、CTest | 同时生成静态库和动态库，提供安装、测试和开发检查 | 面向顶层开发和 `add_subdirectory()` 两种使用方式 |
+| 首批平台 | Windows、Linux、macOS、Android | 首个实现里程碑 | 桌面平台执行构建和运行测试；Android 先执行 NDK 交叉编译 |
+| 后续平台 | iOS、Web、裸机 | 后续端口 | 当前里程碑不设计适配，后续按工具链和能力单独声明 |
 | 运行时依赖 | 平台 C Runtime | 分配、错误码及基础系统能力 | 核心库不依赖 GLib 或其他第三方运行时 |
 
 ## 2. 架构边界
@@ -42,9 +42,11 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | 接口/协议/ABI | 调用方 | 提供方 | 兼容约束 | 说明 |
 |---------------|--------|--------|----------|------|
 | 公共 C ABI | C99、C++11+ 调用方 | 全部 clib 模块 | 导出函数统一为 `c_` 前缀；不暴露内部布局 | C++ 只直接包含 C 头文件，不提供独立 C++ API |
+| `<clib/clib.h>` | 全部调用方 | core | 聚合当前版本全部稳定公共头文件 | 同时保留按模块包含方式 |
 | `<clib/macro.h>` | 所有公共模块头 | core | 提供 `C_API`、`C_BEGIN_EXTERN_C`、`C_END_EXTERN_C` | 隐藏编译器和动态库声明差异 |
 | `<clib/memory.h>` | 全部模块及调用方 | core | 与当前 C Runtime 的 `malloc` 家族兼容 | 允许系统函数与 `c_` 包装交叉释放 |
-| CMake package | 外部 CMake 工程 | 构建系统 | 静态库和动态库都可安装、发现和链接 | 首个实现里程碑建立 |
+| `<clib/version.h>` | 全部模块及调用方 | core | 由 CMake 三个版本分量直接生成，编译期宏与运行时函数使用同一版本 | 不使用模板文件，不导出版本全局变量 |
+| CMake package | 外部 CMake 工程 | 构建系统 | 同时安装 `clib::static` 和 `clib::shared` | 不提供含义模糊的默认链接目标 |
 
 公共接口的详细命名、错误、内存和所有权契约见
 [core 模块文档](dev/modules/core.md)。
@@ -53,8 +55,9 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 
 - 核心数据结构：可演进对象默认使用 `typedef struct CArray CArray;` 形式的
   不透明类型。
-- 配置文件/参数：当前无运行时配置文件；能力、共享库导出和开发工具通过
-  CMake 构建选项确定。
+- 配置文件/参数：当前无运行时配置文件；共享库导出和开发工具通过 CMake
+  确定。首个里程碑始终同时构建静态库与动态库；主、次、小三个 CMake
+  变量是版本信息的唯一事实源。
 - 持久化数据：不适用，基础库本身不持久化业务数据。
 - 迁移/兼容规则：公共 ABI 不包含对象布局、平台句柄、内部容量或内部原子
   类型；新增能力优先增加函数，不改变已发布对象布局。
@@ -76,9 +79,11 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 当前仓库处于设计落地阶段，尚未建立可执行的 CMake 工程。首个实现里程碑
 必须提供以下统一入口，具体命令在构建系统落地后补充：
 
-- 构建：CMake configure/build，分别覆盖静态库和动态库。
+- 构建：最低 CMake 3.20；一次 configure/build 同时生成 `clib_static`
+  和 `clib_shared`，二者分别编译同一份源码列表。
 - 单元测试：CTest，不引入第三方测试框架。
-- 集成验证：C99/C++11+ 头文件消费、安装后 `find_package()` 消费及示例
+- 集成验证：C99/C++11+ 分别验证单个模块头和 `<clib/clib.h>`，安装后
+  通过 `find_package()` 消费 `clib::static`、`clib::shared`，并执行示例
   smoke test。
 - 静态检查：GCC/Clang 严格警告、MSVC `/W4 /WX`、clang-tidy、cppcheck
   和只读 clang-format 检查。
@@ -93,8 +98,10 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 
 ## 7. 发布与回滚
 
-- 产物：C99 静态库、动态库、公共头文件和 CMake package metadata。
-- 安装/部署方式：由 CMake install/export 提供；当前尚未实现。
+- 产物：Linux、macOS 和 Android 生成同基础名的静态库与动态库；Windows
+  生成 `clib.dll`、导入库 `clib.lib` 和静态库 `clib-static.lib`。
+- 安装/部署方式：显式安装公共头文件到 `include/clib/`，其中总入口为
+  `include/clib/clib.h`；CMake install/export 提供两个显式消费目标。
 - 配置变更：构建期 capability 与共享库导出选项必须进入构建记录。
 - 升级步骤：遵循公共 C ABI 兼容策略；破坏性变更必须在发布前显式评审。
 - 回滚步骤：回退到上一兼容版本的库与头文件；不得混用不同版本的私有
@@ -124,4 +131,5 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 
 | 日期 | 变更 | 影响 | 关联文档 |
 |------|------|------|----------|
+| 2026-07-31 | 确认首个构建切片 | 固化源码布局、双产物、符号可见性、版本 API、首批平台和验证范围 | [core 模块文档](dev/modules/core.md) |
 | 2026-07-31 | 建立 clib 长期开发事实 | 固化模块边界、公共 ABI、平台和验证策略 | [core 模块文档](dev/modules/core.md) |
