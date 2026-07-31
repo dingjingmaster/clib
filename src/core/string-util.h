@@ -27,18 +27,20 @@ C_API char* c_strndup (const char* text, size_t maxLength);
 
 /**
  * @brief 计算字符串哈希。
- * @param text: 有效字符串。
+ * @param text: 指向有效 NUL 终止字符串的指针。
  * @return 基于全部正文的哈希码。
+ * @note 参数使用 const void*，因此可直接作为 CHashFunc 使用。
  */
-C_API size_t c_str_hash (const char* text);
+C_API size_t c_str_hash (const void* text);
 
 /**
  * @brief 判断字符串值是否相同。
- * @param left: 左值。
- * @param right: 右值。
+ * @param left: 指向有效 NUL 终止字符串的左值指针。
+ * @param right: 指向有效 NUL 终止字符串的右值指针。
  * @return 相同返回 true，否则返回 false。
+ * @note 参数使用 const void*，因此可直接作为 CEqualFunc 使用。
  */
-C_API bool c_str_equal (const char* left, const char* right);
+C_API bool c_str_equal (const void* left, const void* right);
 
 /**
  * @brief 按无符号字节比较字符串。

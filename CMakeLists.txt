@@ -517,6 +517,7 @@ set(
     examples/memory.c
     examples/bytes.c
     examples/containers.c
+    examples/hash-table.c
     examples/ref-string.c
     examples/string-builder.c
 )

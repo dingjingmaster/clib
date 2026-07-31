@@ -953,8 +953,8 @@ typedef struct _CStringView
 ```c
 C_API char*   c_strdup (const char* text);
 C_API char*   c_strndup (const char* text, size_t maxLength);
-C_API size_t  c_str_hash (const char* text);
-C_API bool    c_str_equal (const char* left, const char* right);
+C_API size_t  c_str_hash (const void* text);
+C_API bool    c_str_equal (const void* left, const void* right);
 C_API int     c_str_compare (const char* left, const char* right);
 C_API char**  c_str_split (const char* text, const char* delimiter, size_t maxParts, size_t* count);
 C_API char*   c_str_join (const char* separator, const char* const* values, size_t count);
@@ -1481,7 +1481,7 @@ C_API int            c_hash_iterator_replace (CHashIterator* iterator, void* val
 | 28（完成） | `src/core/hash-table.h/.c`、`src/core/types.h`、`tests/test-hash-table.c` | 冲突、NULL 键值、insert/replace、自替换、扩缩容、remove/steal、析构和失败原子性已验证；确定性随机 map 模型与发布门禁通过 |
 | 29（完成） | `src/core/hash-table.c`、`tests/test-hash-table.c` | visit/find、批量 remove/steal、深复制回滚及 direct 哈希已验证；字符串键复用现有 `c_str_hash/c_str_equal`，ASan/UBSan/LSan 与发布门禁通过 |
 | 30（完成） | `src/core/hash-iterator.h/.c`、`tests/test-hash-iterator.c` | 已验证空表、结束、外部失效、迭代删除/转移/替换和生命周期；已实现堆分配迭代器并提交 |
-| 31 | 聚合头、安装、导出、C++ 消费、README、模块文档和 `examples/hash-table.c` | 完成静态/动态示例及全部发布门禁，记录非 Linux 状态并提交哈希表子项目 |
+| 31（完成） | 聚合头、安装、导出、C++ 消费、README、模块文档和 `examples/hash-table.c` | 已完成静态/动态示例及全部发布门禁；Windows、macOS 和 Android 仍待真实工具链验证 |
 
 每个 Task 都必须先观察因接口缺失或行为缺失产生的 RED，再做最小实现；每次
 提交前运行对应静态/动态测试、独立头、聚合头、安装消费、精确导出、格式及

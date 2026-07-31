@@ -43,28 +43,29 @@ char* c_strndup (const char* text, size_t maxLength)
     return copy;
 }
 
-size_t c_str_hash (const char* text)
+size_t c_str_hash (const void* text)
 {
-    size_t hash = (size_t)2166136261u;
+    const unsigned char* cursor = (const unsigned char*)text;
+    size_t               hash = (size_t)2166136261u;
 
     if (text == NULL) {
         errno = EINVAL;
         return 0;
     }
-    while (*text != '\0') {
-        hash ^= (unsigned char)*text++;
+    while (*cursor != '\0') {
+        hash ^= *cursor++;
         hash *= (size_t)16777619u;
     }
     return hash;
 }
 
-bool c_str_equal (const char* left, const char* right)
+bool c_str_equal (const void* left, const void* right)
 {
     if (left == NULL || right == NULL) {
         errno = EINVAL;
         return false;
     }
-    return strcmp (left, right) == 0;
+    return strcmp ((const char*)left, (const char*)right) == 0;
 }
 
 int c_str_compare (const char* left, const char* right)
