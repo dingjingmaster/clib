@@ -1284,9 +1284,9 @@ NULL 元素；若析构回调不接受 NULL，调用方不得直接增长。`ext
 
 #### Task 23: CByteArray
 
-- [ ] 先写自引用、增长清零、稳定/快速删除、接管和转换测试。
-- [ ] 实现字节数组、零拷贝 `to_data/to_bytes`。
-- [ ] 运行定向测试、ASan/UBSan、随机字节 vector 模型后提交。
+- [x] 先写自引用、增长清零、稳定/快速删除、接管和转换测试。
+- [x] 实现字节数组、零拷贝 `to_data/to_bytes`。
+- [x] 运行定向测试、ASan/UBSan、随机字节 vector 模型后提交。
 
 #### Task 24: CForwardList
 

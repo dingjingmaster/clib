@@ -35,6 +35,7 @@ clib_add_dual_test(string_pool test-string-pool.c)
 clib_add_dual_test(format test-format.c)
 clib_add_dual_test(ascii test-ascii.c)
 clib_add_dual_test(array test-array.c)
+clib_add_dual_test(byte_array test-byte-array.c)
 clib_add_dual_test(pointer_array test-pointer-array.c)
 find_package(Threads REQUIRED)
 foreach(linkage IN ITEMS static shared)
@@ -75,6 +76,7 @@ set_tests_properties(
 foreach(header IN ITEMS
         ascii
         array
+        byte-array
         checked-math
         bytes
         clib

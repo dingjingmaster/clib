@@ -39,6 +39,27 @@ set(
     c_array_resize
     c_array_size
     c_array_to_data
+    c_byte_array_append
+    c_byte_array_capacity
+    c_byte_array_clear
+    c_byte_array_copy
+    c_byte_array_data
+    c_byte_array_data_mutable
+    c_byte_array_free
+    c_byte_array_get
+    c_byte_array_insert
+    c_byte_array_new
+    c_byte_array_new_capacity
+    c_byte_array_new_take
+    c_byte_array_prepend
+    c_byte_array_remove
+    c_byte_array_remove_fast
+    c_byte_array_remove_range
+    c_byte_array_reserve
+    c_byte_array_resize
+    c_byte_array_size
+    c_byte_array_to_bytes
+    c_byte_array_to_data
     c_bytes_data
     c_bytes_compare
     c_bytes_equal

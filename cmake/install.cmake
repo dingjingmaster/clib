@@ -16,6 +16,7 @@ install(
     FILES
         "${PROJECT_BINARY_DIR}/include/clib/ascii.h"
         "${PROJECT_BINARY_DIR}/include/clib/array.h"
+        "${PROJECT_BINARY_DIR}/include/clib/byte-array.h"
         "${PROJECT_BINARY_DIR}/include/clib/bytes.h"
         "${PROJECT_BINARY_DIR}/include/clib/checked-math.h"
         "${PROJECT_BINARY_DIR}/include/clib/clib.h"

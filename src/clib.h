@@ -3,6 +3,7 @@
 
 #include <clib/array.h>
 #include <clib/ascii.h>
+#include <clib/byte-array.h>
 #include <clib/bytes.h>
 #include <clib/checked-math.h>
 #include <clib/error.h>
