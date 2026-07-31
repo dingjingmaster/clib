@@ -53,6 +53,14 @@ set(
     c_ref_count_dec
     c_ref_count_inc
     c_ref_count_init
+    c_ref_string_data
+    c_ref_string_equal
+    c_ref_string_intern
+    c_ref_string_length
+    c_ref_string_new
+    c_ref_string_new_length
+    c_ref_string_ref
+    c_ref_string_unref
     c_realloc
     c_realloc_array
     c_atomic_ref_count_compare

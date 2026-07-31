@@ -9,6 +9,7 @@
 #include <clib/quark.h>
 #include <clib/rc-box.h>
 #include <clib/ref-count.h>
+#include <clib/ref-string.h>
 #include <clib/types.h>
 #include <clib/version.h>
 

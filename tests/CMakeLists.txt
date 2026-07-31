@@ -25,11 +25,13 @@ clib_add_dual_test(error test-error.c)
 clib_add_dual_test(quark test-quark.c)
 clib_add_dual_test(quark_thread test-quark-thread.c)
 clib_add_dual_test(ref_count test-ref-count.c)
+clib_add_dual_test(ref_string test-ref-string.c)
 clib_add_dual_test(rc_box test-rc-box.c)
 find_package(Threads REQUIRED)
 foreach(linkage IN ITEMS static shared)
     target_link_libraries(quark_thread_${linkage} PRIVATE Threads::Threads)
     target_link_libraries(ref_count_${linkage} PRIVATE Threads::Threads)
+    target_link_libraries(ref_string_${linkage} PRIVATE Threads::Threads)
     target_link_libraries(rc_box_${linkage} PRIVATE Threads::Threads)
     target_link_libraries(bytes_${linkage} PRIVATE Threads::Threads)
 endforeach()
@@ -65,6 +67,7 @@ foreach(header IN ITEMS
         quark
         rc-box
         ref-count
+        ref-string
         types
         version)
     set(target_name "header_${header}")

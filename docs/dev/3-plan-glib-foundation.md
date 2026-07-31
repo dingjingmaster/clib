@@ -875,9 +875,9 @@ typedef struct _CRefString CRefString;
 
 #### Task 12: CRefString
 
-1. 先覆盖普通/显式长度/内嵌 NUL、intern 身份、最后引用移除和并发。
-2. 实现对象内连续存储、原子引用及受锁保护的活跃 intern 表。
-3. ASan/LSan、TSan、压力和失败原子性通过后提交。
+- [x] 先覆盖普通/显式长度/内嵌 NUL、intern 身份、最后引用移除和并发。
+- [x] 实现对象内连续存储、原子引用及受锁保护的活跃 intern 表。
+- [x] ASan/LSan、TSan、压力和失败原子性通过后提交。
 
 #### Task 13: M2 集成与发布门禁
 
