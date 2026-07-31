@@ -23,4 +23,10 @@
 #define C_API
 #endif
 
+#if defined(__GNUC__) || defined(__clang__)
+#define C_PRINTF(formatIndex, firstArgument) __attribute__ ((format (printf, formatIndex, firstArgument)))
+#else
+#define C_PRINTF(formatIndex, firstArgument)
+#endif
+
 #endif

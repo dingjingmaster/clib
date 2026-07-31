@@ -1,0 +1,66 @@
+#ifndef CLIB_FORMAT_H
+#define CLIB_FORMAT_H
+
+#include <clib/macro.h>
+#include <clib/string.h>
+
+#include <stdarg.h>
+
+C_BEGIN_EXTERN_C
+
+/**
+ * @brief 使用 va_list 分配格式化字符串。
+ * @param format: printf 风格格式字符串。
+ * @param args: 格式参数列表。
+ * @return 拥有型字符串；失败时返回 NULL 并设置 errno。
+ * @note 不遍历 args 本身；返回值使用 c_free() 或 free() 释放。
+ */
+C_API char* c_strdup_vprintf (const char* format, va_list args) C_PRINTF (1, 0);
+
+/**
+ * @brief 分配 printf 风格格式化字符串。
+ * @param format: printf 风格格式字符串。
+ * @return 拥有型字符串；失败时返回 NULL 并设置 errno。
+ * @note 使用 c_free() 或 free() 释放返回值。
+ */
+C_API char* c_strdup_printf (const char* format, ...) C_PRINTF (1, 2);
+
+/**
+ * @brief 使用 va_list 替换动态字符串内容。
+ * @param string: 有效动态字符串。
+ * @param format: printf 风格格式字符串。
+ * @param args: 格式参数列表。
+ * @return 成功返回 0；失败返回 -1 并设置 errno。
+ * @note 失败时 string 保持原内容。
+ */
+C_API int c_string_vprintf (CString* string, const char* format, va_list args) C_PRINTF (2, 0);
+
+/**
+ * @brief 使用格式化结果替换动态字符串内容。
+ * @param string: 有效动态字符串。
+ * @param format: printf 风格格式字符串。
+ * @return 成功返回 0；失败返回 -1 并设置 errno。
+ */
+C_API int c_string_printf (CString* string, const char* format, ...) C_PRINTF (2, 3);
+
+/**
+ * @brief 使用 va_list 追加格式化结果。
+ * @param string: 有效动态字符串。
+ * @param format: printf 风格格式字符串。
+ * @param args: 格式参数列表。
+ * @return 成功返回 0；失败返回 -1 并设置 errno。
+ * @note 失败时 string 保持原内容。
+ */
+C_API int c_string_append_vprintf (CString* string, const char* format, va_list args) C_PRINTF (2, 0);
+
+/**
+ * @brief 追加格式化结果。
+ * @param string: 有效动态字符串。
+ * @param format: printf 风格格式字符串。
+ * @return 成功返回 0；失败返回 -1 并设置 errno。
+ */
+C_API int c_string_append_printf (CString* string, const char* format, ...) C_PRINTF (2, 3);
+
+C_END_EXTERN_C
+
+#endif

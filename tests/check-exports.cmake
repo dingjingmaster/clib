@@ -40,6 +40,8 @@ set(
     c_error_set
     c_error_wrap
     c_free
+    c_strdup_printf
+    c_strdup_vprintf
     c_malloc
     c_malloc_array
     c_calloc_array
@@ -104,6 +106,8 @@ set(
     c_string_append
     c_string_append_char
     c_string_append_length
+    c_string_append_printf
+    c_string_append_vprintf
     c_string_array_append
     c_string_array_append_many
     c_string_array_append_take
@@ -149,11 +153,13 @@ set(
     c_string_overwrite_length
     c_string_prepend
     c_string_prepend_length
+    c_string_printf
     c_string_replace
     c_string_reserve
     c_string_resize
     c_string_size
     c_string_view
+    c_string_vprintf
     c_strv_copy
     c_strv_free
     c_uint32_add_checked

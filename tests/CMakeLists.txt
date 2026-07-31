@@ -32,6 +32,7 @@ clib_add_dual_test(string_util test-string-util.c)
 clib_add_dual_test(string test-string.c)
 clib_add_dual_test(string_array test-string-array.c)
 clib_add_dual_test(string_pool test-string-pool.c)
+clib_add_dual_test(format test-format.c)
 find_package(Threads REQUIRED)
 foreach(linkage IN ITEMS static shared)
     target_link_libraries(quark_thread_${linkage} PRIVATE Threads::Threads)
@@ -73,6 +74,7 @@ foreach(header IN ITEMS
         bytes
         clib
         error
+        format
         macro
         memory
         quark
