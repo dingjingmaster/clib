@@ -337,6 +337,8 @@ if(CLIB_VALGRIND)
                 memcheck
                 example_bytes_static
                 example_bytes_shared
+                example_containers_static
+                example_containers_shared
                 example_error_static
                 example_error_shared
                 example_memory_static
@@ -503,6 +505,7 @@ set(
     examples/error.c
     examples/memory.c
     examples/bytes.c
+    examples/containers.c
     examples/ref-string.c
     examples/string-builder.c
 )

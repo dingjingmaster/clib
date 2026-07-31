@@ -4,6 +4,7 @@ clib 是一个使用 ISO C99 实现、面向 C ABI 的基础库。当前版本�
 静态库和动态库，并提供版本查询、libc 兼容内存、checked arithmetic、
 Quark、双层错误模型、不可变共享字节、引用数据、字符串视图、动态字符串、
 字符串数组、字符串池、安全格式化及 locale 无关数值转换。
+此外已提供固定元素数组、指针数组、字节数组、单链表、双链表和双端队列。
 
 ## 构建与测试
 
@@ -72,6 +73,8 @@ clib 的 MSVC 构建默认使用动态 CRT。
   字节串执行线程安全 intern。
 - [`examples/string-builder.c`](examples/string-builder.c)：组合动态字符串、
   拥有型字符串数组和安全格式化接口。
+- [`examples/containers.c`](examples/containers.c)：展示数组以及从拥有型链表
+  向拥有型队列转移元素所有权。
 
 字符串 API 的正文长度均以字节计；`CStringView` 和 `CString` 可以包含
 嵌入 NUL。`CString` 始终额外维护结尾 NUL。返回拥有型 `char*` 的接口使用

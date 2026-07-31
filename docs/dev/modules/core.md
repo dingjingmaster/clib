@@ -3,16 +3,16 @@
 > 文档元数据
 > - 文档类型：module
 > - 文件路径：docs/dev/modules/core.md
-> - 文档版本：v1.6.0
+> - 文档版本：v1.8.0
 > - 最后更新：2026-07-31
 > - 维护范围：clib-core 的 C99 代码规范、公共 ABI、内存、错误、所有权、线程与验证契约
 
 ## 1. 模块边界
 
 - 职责：基础类型、分配器、字符串、字节、容器、错误和日志。
-- 当前里程碑：已实现基础类型、checked arithmetic、Quark、`CError`、
-  公共声明宏、基础内存函数、版本查询、静态/动态库、安装消费测试、开发
-  检查和示例。
+- 当前里程碑：已实现基础类型、内存与引用数据、字符串基础、线性容器、
+  checked arithmetic、Quark、`CError`、公共声明宏、版本查询、静态/
+  动态库、安装消费测试、开发检查和示例。
 - 非职责：平台服务、事件循环、文件与网络 I/O、对象系统、窗口输入和图形
   API；这些能力由上层模块提供。
 - 相关代码路径：
@@ -23,6 +23,12 @@
   - `src/core/checked-math.h`
   - `src/core/quark.h`
   - `src/core/error.h`
+  - `src/core/array.h`
+  - `src/core/pointer-array.h`
+  - `src/core/byte-array.h`
+  - `src/core/forward-list.h`
+  - `src/core/list.h`
+  - `src/core/queue.h`
   - `src/internal/portability/`
   - `src/core/version.c`
   - `build/include/clib/version.h`（生成）
@@ -30,11 +36,11 @@
   - `tests/`
   - `examples/memory.c`
   - `examples/error.c`
+  - `examples/containers.c`
 - 相关长期文档：[clib 开发概览](../../overview-product-dev.md)。
 
-基础契约里程碑不包含运行时全局分配器、公共 `CAllocator`、按对象分配器、
-fatal-on-OOM API、`c_malloc_n`/`c_realloc_n`，也不包含字符串、字节和
-容器的具体实现。
+当前 core 不包含运行时全局分配器、公共 `CAllocator`、按对象分配器、
+fatal-on-OOM API 或 `c_malloc_n`/`c_realloc_n`。
 
 ## 2. 当前行为
 
@@ -445,6 +451,21 @@ project(clib VERSION "${CLIB_VERSION}" LANGUAGES C)
   `clib-static.lib`。
 - 首个里程碑不提供关闭静态库或动态库的构建选项。
 
+### 2.16 线性容器
+
+`CArray`、`CPointerArray`、`CByteArray`、`CForwardList`、`CList` 和
+`CQueue` 均为 ABI 不透明的可变对象。数组按几何策略增长；链表节点也保持
+不透明，调用方只能通过访问函数遍历。容器实例本身不保证线程安全。
+
+固定元素数组的析构回调接收元素存储地址；指针容器和链式容器的析构回调
+接收元素指针。普通删除、清空和释放会执行析构，`pop`、`steal` 和
+`to_data` 则明确转移所有权。允许存储 `NULL` 的指针容器仍以显式 size 或
+`is_empty` 判断是否为空，不能仅凭 `peek`/`pop` 的返回值判断。
+
+所有分配型修改都提供强失败保证：失败不改变容器内容，也不接管新元素。
+越界使用 `ERANGE`，无效对象、回调或跨列表节点使用 `EINVAL`，容量计算
+溢出使用 `EOVERFLOW`。回调可以操作其他对象，但不得重入修改当前容器。
+
 ## 3. 关键约束
 
 - 安全边界：所有权转移、析构调用和可失败修改必须遵守强失败保证；所有
@@ -475,7 +496,7 @@ project(clib VERSION "${CLIB_VERSION}" LANGUAGES C)
 | 并发 | Quark 并发 intern 与内部原子压力测试；TSan | 仅在线程 capability 启用时 |
 | 静态扫描 | GCC/Clang 警告即错误、MSVC `/W4 /WX`、clang-tidy、cppcheck | 警告选项只作用于 clib 目标 |
 | 格式 | clang-format 只读检查 | CI 不自动改写源码 |
-| 示例 | 将 `examples/memory.c` 和 `examples/error.c` 分别链接静态库和动态库并执行 smoke test | 由 `CLIB_BUILD_EXAMPLES` 控制 |
+| 示例 | 将 `examples/` 中各示例分别链接静态库和动态库并执行 smoke test | 由 `CLIB_BUILD_EXAMPLES` 控制 |
 
 `CLIB_BUILD_EXAMPLES` 在 clib 作为顶层项目时默认启用，作为子项目时默认
 关闭。开发工具是可选依赖：缺少工具不影响普通用户配置和构建，显式运行
@@ -484,9 +505,9 @@ project(clib VERSION "${CLIB_VERSION}" LANGUAGES C)
 当前 Linux x86_64 主机验证结果：
 
 - CMake 4.3.4、GCC/G++ 15.3.0、Ninja 1.13.2 的 `dev` preset 构建成功，
-  CTest 45/45 通过。
-- ASan、UBSan 和 LSan 组合验证 45/45 通过，包含安装后的静态与动态库
-  消费者及四类示例。
+  CTest 88/88 通过。
+- ASan、UBSan 和 LSan 组合验证 88/88 通过，包含安装后的静态与动态库
+  消费者及六类示例。
 - GCC 15.3.0 ThreadSanitizer 下，Quark、引用计数、引用块、`CBytes`、
   `CRefString` 静态/动态并发测试和内部原子压力测试 11/11 通过。
 - clang-tidy 22.1.8、cppcheck 2.18.2 和 clang-format 22.1.8 的只读检查
@@ -521,6 +542,17 @@ M2 风险审视证据与结论：
   折叠到根对象；RefString intern 使用开放寻址，但全局自旋锁尚无独立性能
   基准，极端争用是 M2 的残余风险。
 
+M4 风险审视证据与结论：
+
+- memory/lifecycle：六类线性容器均覆盖所有权转移、析构次数、失败回滚及
+  随机模型；ASan、UBSan 和 LSan 全量通过。
+- public-contract/release：新增容器头均通过 C99 单头、C++ 聚合头、
+  install-tree 和精确导出检查；容器综合示例同时消费静态库和动态库。
+- performance-critical：动态数组采用几何增长，队列两端和已知链表节点
+  操作为 `O(1)`；尚未建立大型数据基准。
+- system：Linux 已完成运行验证；Windows、macOS 和 Android 尚无当前
+  工具链实测结果，继续标记为未验证。
+
 ## 5. 故障模式与修复记录
 
 | 日期 | 类型 | 现象/需求 | 处理结果 | 验证 |
@@ -528,6 +560,7 @@ M2 风险审视证据与结论：
 | 2026-07-31 | task | 实现首个 core foundation 构建切片 | 完成双产物、版本/内存 API、安装消费、示例和开发检查 | Linux dev 与 sanitizer 各 14/14；分析和格式检查通过 |
 | 2026-07-31 | task | 完成 M1 基础契约 | 完成 checked math、Quark、CError、私有原子适配、双层错误示例及公共契约审计 | Linux dev 与 ASan 各 29/29；TSan 并发 3/3；分析和格式检查通过 |
 | 2026-07-31 | task | 完成 M2 内存与引用数据 | 完成安全数组内存、引用计数、引用块、CBytes、CRefString、示例及消费审计 | Linux dev 与 ASan 各 45/45；TSan 并发 11/11；分析和格式检查通过 |
+| 2026-07-31 | task | 完成 M4 线性容器 | 完成六类线性容器、所有权示例、随机模型与公共消费审计 | Linux dev 与 ASan 各 88/88；分析、格式、安装和导出检查通过 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |
 | 2026-07-31 | task | 将已确认的规范纳入当前工作流并迁移旧设计文档 | 建立长期开发事实、core 模块文档与索引；旧独立规格不再作为事实源 | 文档结构、引用、占位符和 Git 范围检查 |
@@ -539,6 +572,7 @@ M2 风险审视证据与结论：
 | 2026-07-31 | [实施计划](../1-plan-core-foundation.md) | 完成首个 core foundation 实现和 Linux 主机验证 | 可构建、安装并消费 0.1.0 静态库与动态库 |
 | 2026-07-31 | [基础层实施计划](../3-plan-glib-foundation.md) | 完成 M1 基础契约和 Linux 发布门禁 | M2 可在稳定类型、错误、Quark 和内部原子边界上继续实现 |
 | 2026-07-31 | [基础层实施计划](../3-plan-glib-foundation.md) | 完成 M2 内存与引用数据和 Linux 发布门禁 | M3 可复用稳定内存、共享字节和引用字符串能力 |
+| 2026-07-31 | [基础层实施计划](../3-plan-glib-foundation.md) | 完成 M4 线性容器和 Linux 发布门禁 | M5 可复用稳定的数组、链表与队列能力 |
 | 2026-07-31 | [编码规范](../../../.dj-agent/guide/30-code.md) | 统一新建文件名使用小写字母与中划线，并保留工具链固定文件名 | core 源码、测试和构建辅助文件后续按该规则命名 |
 | 2026-07-31 | [开发概览](../../overview-product-dev.md) | 确认 CMake 3.20、双产物、安装头布局、版本 API 和首批平台 | 首个实现计划以该构建切片为边界 |
 | 2026-07-31 | [开发概览](../../overview-product-dev.md) | 固化 C99 命名、内存、错误、所有权、ABI、平台和验证契约 | 后续 core 及上层模块实现必须遵守 |
