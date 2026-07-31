@@ -36,6 +36,7 @@ clib_add_dual_test(format test-format.c)
 clib_add_dual_test(ascii test-ascii.c)
 clib_add_dual_test(array test-array.c)
 clib_add_dual_test(byte_array test-byte-array.c)
+clib_add_dual_test(forward_list test-forward-list.c)
 clib_add_dual_test(pointer_array test-pointer-array.c)
 find_package(Threads REQUIRED)
 foreach(linkage IN ITEMS static shared)
@@ -82,6 +83,7 @@ foreach(header IN ITEMS
         clib
         error
         format
+        forward-list
         macro
         memory
         pointer-array

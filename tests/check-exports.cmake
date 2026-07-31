@@ -88,6 +88,28 @@ set(
     c_error_set
     c_error_wrap
     c_free
+    c_forward_list_clear
+    c_forward_list_copy
+    c_forward_list_find
+    c_forward_list_find_with
+    c_forward_list_free
+    c_forward_list_front
+    c_forward_list_front_node
+    c_forward_list_insert_after
+    c_forward_list_is_empty
+    c_forward_list_new
+    c_forward_list_node_data
+    c_forward_list_node_next
+    c_forward_list_pop_front
+    c_forward_list_push_back
+    c_forward_list_push_front
+    c_forward_list_remove
+    c_forward_list_remove_all
+    c_forward_list_remove_node
+    c_forward_list_reverse
+    c_forward_list_size
+    c_forward_list_steal_node
+    c_forward_list_visit
     c_strdup_printf
     c_strdup_vprintf
     c_malloc

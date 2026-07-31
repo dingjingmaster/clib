@@ -22,6 +22,7 @@ install(
         "${PROJECT_BINARY_DIR}/include/clib/clib.h"
         "${PROJECT_BINARY_DIR}/include/clib/error.h"
         "${PROJECT_BINARY_DIR}/include/clib/format.h"
+        "${PROJECT_BINARY_DIR}/include/clib/forward-list.h"
         "${PROJECT_BINARY_DIR}/include/clib/macro.h"
         "${PROJECT_BINARY_DIR}/include/clib/memory.h"
         "${PROJECT_BINARY_DIR}/include/clib/pointer-array.h"

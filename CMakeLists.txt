@@ -44,6 +44,7 @@ file(MAKE_DIRECTORY "${PROJECT_BINARY_DIR}/include/clib")
 configure_file(src/clib.h "${PROJECT_BINARY_DIR}/include/clib/clib.h" COPYONLY)
 configure_file(src/core/array.h "${PROJECT_BINARY_DIR}/include/clib/array.h" COPYONLY)
 configure_file(src/core/byte-array.h "${PROJECT_BINARY_DIR}/include/clib/byte-array.h" COPYONLY)
+configure_file(src/core/forward-list.h "${PROJECT_BINARY_DIR}/include/clib/forward-list.h" COPYONLY)
 configure_file(
     src/core/pointer-array.h
     "${PROJECT_BINARY_DIR}/include/clib/pointer-array.h"
@@ -177,6 +178,7 @@ file(
 set(CLIB_SOURCES
     src/core/array.c
     src/core/byte-array.c
+    src/core/forward-list.c
     src/core/pointer-array.c
     src/core/ascii.c
     src/core/bytes.c
@@ -357,6 +359,7 @@ set(
     CLIB_ANALYSIS_SOURCES
     src/core/array.c
     src/core/byte-array.c
+    src/core/forward-list.c
     src/core/pointer-array.c
     src/core/ascii.c
     src/core/bytes.c
@@ -391,6 +394,8 @@ set(
     src/core/array.c
     src/core/byte-array.h
     src/core/byte-array.c
+    src/core/forward-list.h
+    src/core/forward-list.c
     src/core/pointer-array.h
     src/core/pointer-array.c
     src/core/ascii.h
@@ -436,6 +441,7 @@ set(
     tests/test-ascii.c
     tests/test-array.c
     tests/test-byte-array.c
+    tests/test-forward-list.c
     tests/test-pointer-array.c
     tests/test-checked-math.c
     tests/test-bytes.c
@@ -459,6 +465,7 @@ set(
     tests/headers/ascii.c
     tests/headers/array.c
     tests/headers/byte-array.c
+    tests/headers/forward-list.c
     tests/headers/pointer-array.c
     tests/headers/bytes.c
     tests/headers/clib.c
