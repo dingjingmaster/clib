@@ -42,6 +42,7 @@ include(cmake/sanitizers.cmake)
 
 file(MAKE_DIRECTORY "${PROJECT_BINARY_DIR}/include/clib")
 configure_file(src/clib.h "${PROJECT_BINARY_DIR}/include/clib/clib.h" COPYONLY)
+configure_file(src/core/ascii.h "${PROJECT_BINARY_DIR}/include/clib/ascii.h" COPYONLY)
 configure_file(src/core/format.h "${PROJECT_BINARY_DIR}/include/clib/format.h" COPYONLY)
 configure_file(
     src/core/bytes.h
@@ -167,6 +168,7 @@ file(
 )
 
 set(CLIB_SOURCES
+    src/core/ascii.c
     src/core/bytes.c
     src/core/checked-math.c
     src/core/error.c
@@ -183,6 +185,11 @@ set(CLIB_SOURCES
     src/core/string-pool.c
     src/core/version.c
 )
+if(WIN32)
+    list(APPEND CLIB_SOURCES src/internal/portability/locale-windows.c)
+else()
+    list(APPEND CLIB_SOURCES src/internal/portability/locale-posix.c)
+endif()
 if(MSVC)
     list(APPEND CLIB_SOURCES src/internal/portability/atomic-msvc.c)
 elseif(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang|AppleClang")
@@ -336,6 +343,7 @@ endif()
 
 set(
     CLIB_ANALYSIS_SOURCES
+    src/core/ascii.c
     src/core/bytes.c
     src/core/checked-math.c
     src/core/error.c
@@ -352,6 +360,11 @@ set(
     src/core/string-pool.c
     src/core/version.c
 )
+if(WIN32)
+    list(APPEND CLIB_ANALYSIS_SOURCES src/internal/portability/locale-windows.c)
+else()
+    list(APPEND CLIB_ANALYSIS_SOURCES src/internal/portability/locale-posix.c)
+endif()
 if(MSVC)
     list(APPEND CLIB_ANALYSIS_SOURCES src/internal/portability/atomic-msvc.c)
 else()
@@ -359,6 +372,8 @@ else()
 endif()
 set(
     CLIB_FORMAT_FILES
+    src/core/ascii.h
+    src/core/ascii.c
     src/clib.h
     src/core/bytes.h
     src/core/bytes.c
@@ -394,6 +409,10 @@ set(
     src/internal/portability/atomic.h
     src/internal/portability/atomic-gnu.c
     src/internal/portability/atomic-msvc.c
+    src/internal/portability/locale.h
+    src/internal/portability/locale-posix.c
+    src/internal/portability/locale-windows.c
+    tests/test-ascii.c
     tests/test-checked-math.c
     tests/test-bytes.c
     tests/test-error.c
@@ -413,6 +432,7 @@ set(
     tests/test-memory.c
     tests/consumer-cpp.cpp
     tests/headers/checked-math.c
+    tests/headers/ascii.c
     tests/headers/bytes.c
     tests/headers/clib.c
     tests/headers/error.c

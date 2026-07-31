@@ -1102,9 +1102,9 @@ c_string_append_printf`。动态字符串版本返回 `0/-1` 并保留失败原�
 
 #### Task 19: ASCII 数值转换
 
-- [ ] 先写各进制、边界、消费位置、溢出、浮点特殊值和非 C locale 测试。
-- [ ] 实现整数转换和私有 locale 浮点后端，不修改进程 locale。
-- [ ] 运行定向测试、round-trip 随机测试和可用 locale 矩阵后提交。
+- [x] 先写各进制、边界、消费位置、溢出、浮点特殊值和非 C locale 测试。
+- [x] 实现整数转换和私有 locale 浮点后端，不修改进程 locale。
+- [x] 运行定向测试、round-trip 随机测试和可用 locale 矩阵后提交。
 
 #### Task 20: M3 集成与发布门禁
 

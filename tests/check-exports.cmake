@@ -12,6 +12,12 @@ endif()
 
 set(
     expected_symbols
+    c_ascii_from_double
+    c_ascii_from_int64
+    c_ascii_from_uint64
+    c_ascii_to_double
+    c_ascii_to_int64
+    c_ascii_to_uint64
     c_bytes_data
     c_bytes_compare
     c_bytes_equal
