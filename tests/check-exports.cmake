@@ -110,6 +110,20 @@ set(
     c_forward_list_size
     c_forward_list_steal_node
     c_forward_list_visit
+    c_hash_table_add
+    c_hash_table_clear
+    c_hash_table_contains
+    c_hash_table_free
+    c_hash_table_insert
+    c_hash_table_is_empty
+    c_hash_table_lookup
+    c_hash_table_new
+    c_hash_table_remove
+    c_hash_table_remove_all
+    c_hash_table_replace
+    c_hash_table_size
+    c_hash_table_steal
+    c_hash_table_steal_all
     c_list_back
     c_list_back_node
     c_list_clear

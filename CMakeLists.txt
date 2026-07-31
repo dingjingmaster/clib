@@ -45,6 +45,7 @@ configure_file(src/clib.h "${PROJECT_BINARY_DIR}/include/clib/clib.h" COPYONLY)
 configure_file(src/core/array.h "${PROJECT_BINARY_DIR}/include/clib/array.h" COPYONLY)
 configure_file(src/core/byte-array.h "${PROJECT_BINARY_DIR}/include/clib/byte-array.h" COPYONLY)
 configure_file(src/core/forward-list.h "${PROJECT_BINARY_DIR}/include/clib/forward-list.h" COPYONLY)
+configure_file(src/core/hash-table.h "${PROJECT_BINARY_DIR}/include/clib/hash-table.h" COPYONLY)
 configure_file(src/core/list.h "${PROJECT_BINARY_DIR}/include/clib/list.h" COPYONLY)
 configure_file(src/core/queue.h "${PROJECT_BINARY_DIR}/include/clib/queue.h" COPYONLY)
 configure_file(
@@ -181,6 +182,7 @@ set(CLIB_SOURCES
     src/core/array.c
     src/core/byte-array.c
     src/core/forward-list.c
+    src/core/hash-table.c
     src/core/list.c
     src/core/queue.c
     src/core/pointer-array.c
@@ -366,6 +368,7 @@ set(
     src/core/array.c
     src/core/byte-array.c
     src/core/forward-list.c
+    src/core/hash-table.c
     src/core/list.c
     src/core/queue.c
     src/core/pointer-array.c
@@ -404,6 +407,8 @@ set(
     src/core/byte-array.c
     src/core/forward-list.h
     src/core/forward-list.c
+    src/core/hash-table.h
+    src/core/hash-table.c
     src/core/list.h
     src/core/list.c
     src/core/queue.h
