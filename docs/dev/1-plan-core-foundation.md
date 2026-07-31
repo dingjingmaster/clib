@@ -1110,11 +1110,11 @@ git commit -m "build: add installable static and shared packages"
 
 **Interfaces:**
 
-- Produces executables: `memory_static`, `memory_shared`.
+- Produces executables: `example_memory_static`, `example_memory_shared`.
 - Produces option: `CLIB_BUILD_EXAMPLES`, default ON only when clib is the
   top-level project.
 
-- [ ] **Step 1: 写示例源码**
+- [x] **Step 1: 写示例源码**
 
 Create `examples/memory.c`:
 
@@ -1157,7 +1157,7 @@ int main(void)
 }
 ```
 
-- [ ] **Step 2: 注册两种链接方式和 smoke test**
+- [x] **Step 2: 注册两种链接方式和 smoke test**
 
 In `examples/CMakeLists.txt`, create both executables from the same source,
 link `clib::static` and `clib::shared`, apply C99 and MSVC dynamic CRT
@@ -1182,7 +1182,7 @@ if(CLIB_BUILD_EXAMPLES)
 endif()
 ```
 
-- [ ] **Step 3: 构建并运行示例**
+- [x] **Step 3: 构建并运行示例**
 
 Run:
 
@@ -1195,7 +1195,7 @@ ctest --test-dir build/dev --output-on-failure \
 
 Expected: 2/2 example smoke tests print the 0.1.0 success line and exit 0.
 
-- [ ] **Step 4: 更新 README 基础入口**
+- [x] **Step 4: 更新 README 基础入口**
 
 Document:
 
@@ -1217,7 +1217,7 @@ target_link_libraries(app PRIVATE clib::shared)
 Use `#include <clib/clib.h>` in the C example and state the same-CRT
 cross-free requirement on Windows.
 
-- [ ] **Step 5: C2 提交检查点**
+- [x] **Step 5: C2 提交检查点**
 
 Only after explicit user authorization:
 

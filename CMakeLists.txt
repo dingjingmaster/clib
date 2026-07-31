@@ -128,6 +128,20 @@ endif()
 
 include(cmake/install.cmake)
 
+if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
+    set(CLIB_BUILD_EXAMPLES_DEFAULT ON)
+else()
+    set(CLIB_BUILD_EXAMPLES_DEFAULT OFF)
+endif()
+option(
+    CLIB_BUILD_EXAMPLES
+    "Build clib examples"
+    ${CLIB_BUILD_EXAMPLES_DEFAULT}
+)
+if(CLIB_BUILD_EXAMPLES)
+    add_subdirectory(examples)
+endif()
+
 if(BUILD_TESTING)
     enable_language(CXX)
     add_subdirectory(tests)
