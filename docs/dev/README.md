@@ -34,3 +34,4 @@
 | 2026-07-31 | L2 | public-contract | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加仅限循环或 switch 使用的 C_BREAK_* 控制流辅助宏族 |
 | 2026-07-31 | L2 | public-contract | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 C_RETURN_IF_* 和 C_RETURN_VAL_IF_* 函数返回辅助宏 |
 | 2026-07-31 | L3 | memory, lifecycle, public-contract, performance-critical | core | design | [CTree 与 CTreeIterator 设计](../superpowers/specs/2026-07-31-tree-design.md) | 已确认 | 采用私有 AVL 节点和不透明堆迭代器，统一有序定位、失效检测及迭代中修改语义 |
+| 2026-07-31 | L3 | memory, lifecycle, public-contract, performance-critical | core | module | [modules/core.md](modules/core.md) | 已完成 | 完成 CTree、CTreeIterator、静态/动态示例和 Linux 发布门禁；dev 与 ASan/UBSan/LSan 各 104/104 通过 |

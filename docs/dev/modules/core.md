@@ -3,7 +3,7 @@
 > 文档元数据
 > - 文档类型：module
 > - 文件路径：docs/dev/modules/core.md
-> - 文档版本：v1.8.0
+> - 文档版本：v1.9.0
 > - 最后更新：2026-07-31
 > - 维护范围：clib-core 的 C99 代码规范、公共 ABI、内存、错误、所有权、线程与验证契约
 
@@ -11,7 +11,7 @@
 
 - 职责：基础类型、分配器、字符串、字节、容器、错误和日志。
 - 当前里程碑：已实现基础类型、内存与引用数据、字符串基础、线性容器、
-  checked arithmetic、Quark、`CError`、公共声明宏、版本查询、静态/
+  哈希表、AVL 有序树、checked arithmetic、Quark、`CError`、公共声明宏、版本查询、静态/
   动态库、安装消费测试、开发检查和示例。
 - 非职责：平台服务、事件循环、文件与网络 I/O、对象系统、窗口输入和图形
   API；这些能力由上层模块提供。
@@ -29,6 +29,10 @@
   - `src/core/forward-list.h`
   - `src/core/list.h`
   - `src/core/queue.h`
+  - `src/core/hash-table.h`
+  - `src/core/hash-iterator.h`
+  - `src/core/tree.h`
+  - `src/core/tree-iterator.h`
   - `src/internal/portability/`
   - `src/core/version.c`
   - `build/include/clib/version.h`（生成）
@@ -37,6 +41,8 @@
   - `examples/memory.c`
   - `examples/error.c`
   - `examples/containers.c`
+  - `examples/hash-table.c`
+  - `examples/tree.c`
 - 相关长期文档：[clib 开发概览](../../overview-product-dev.md)。
 
 当前 core 不包含运行时全局分配器、公共 `CAllocator`、按对象分配器、
@@ -476,6 +482,19 @@ project(clib VERSION "${CLIB_VERSION}" LANGUAGES C)
 越界使用 `ERANGE`，无效对象、回调或跨列表节点使用 `EINVAL`，容量计算
 溢出使用 `EOVERFLOW`。回调可以操作其他对象，但不得重入修改当前容器。
 
+### 2.17 关联容器
+
+`CHashTable` 是拥有型开放寻址表，`CTree` 是拥有型 AVL 有序映射。两者均为
+ABI 不透明对象，成功插入后接管键值；insert 命中等价键时保留原键，replace
+替换原键。remove 执行析构，steal 将键值所有权交还调用方。分配失败不接管
+输入并保持容器不变。
+
+`CHashIterator` 和 `CTreeIterator` 都是堆分配、借用容器的不透明对象。外部
+结构性修改或键值替换会使迭代器失效；迭代器自身的 remove、steal 和 replace
+同步版本后可以继续。树迭代器提供首尾、双向移动、精确查找以及 lower/upper
+bound；越过边界后不自动环回。内部 AVL 节点不安装、不导出，也不进入公共
+ABI。普通关联容器不自动加锁，回调不得重入当前容器。
+
 ## 3. 关键约束
 
 - 安全边界：所有权转移、析构调用和可失败修改必须遵守强失败保证；所有
@@ -515,9 +534,9 @@ project(clib VERSION "${CLIB_VERSION}" LANGUAGES C)
 当前 Linux x86_64 主机验证结果：
 
 - CMake 4.3.4、GCC/G++ 15.3.0、Ninja 1.13.2 的 `dev` preset 构建成功，
-  CTest 88/88 通过。
-- ASan、UBSan 和 LSan 组合验证 88/88 通过，包含安装后的静态与动态库
-  消费者及六类示例。
+  CTest 104/104 通过。
+- ASan、UBSan 和 LSan 组合验证 104/104 通过，包含安装后的静态与动态库
+  消费者及八类示例。
 - GCC 15.3.0 ThreadSanitizer 下，Quark、引用计数、引用块、`CBytes`、
   `CRefString` 静态/动态并发测试和内部原子压力测试 11/11 通过。
 - clang-tidy 22.1.8、cppcheck 2.18.2 和 clang-format 22.1.8 的只读检查
@@ -563,6 +582,17 @@ M4 风险审视证据与结论：
 - system：Linux 已完成运行验证；Windows、macOS 和 Android 尚无当前
   工具链实测结果，继续标记为未验证。
 
+M5 哈希表与 AVL 树子项目风险审视证据与结论：
+
+- memory/lifecycle：哈希表和 AVL 树均覆盖 insert/replace、remove/steal、
+  自替换、析构次数和迭代中修改；完整 ASan/UBSan/LSan 104/104 通过。
+- public-contract：关联容器和迭代器保持 ABI 不透明；单头、聚合头、C++、
+  install-tree 和精确导出通过，私有槽位与 AVL 节点助手未导出。
+- performance-critical：哈希表使用开放寻址；AVL 树在 5000 步确定性模型中
+  持续满足有序性、条目数和高度上界。尚未建立大型数据吞吐基准。
+- system：Linux 已完成运行验证；Windows、macOS 和 Android 尚无当前
+  工具链实测结果，继续标记为未验证；Valgrind 仍未安装。
+
 ## 5. 故障模式与修复记录
 
 | 日期 | 类型 | 现象/需求 | 处理结果 | 验证 |
@@ -571,6 +601,7 @@ M4 风险审视证据与结论：
 | 2026-07-31 | task | 完成 M1 基础契约 | 完成 checked math、Quark、CError、私有原子适配、双层错误示例及公共契约审计 | Linux dev 与 ASan 各 29/29；TSan 并发 3/3；分析和格式检查通过 |
 | 2026-07-31 | task | 完成 M2 内存与引用数据 | 完成安全数组内存、引用计数、引用块、CBytes、CRefString、示例及消费审计 | Linux dev 与 ASan 各 45/45；TSan 并发 11/11；分析和格式检查通过 |
 | 2026-07-31 | task | 完成 M4 线性容器 | 完成六类线性容器、所有权示例、随机模型与公共消费审计 | Linux dev 与 ASan 各 88/88；分析、格式、安装和导出检查通过 |
+| 2026-07-31 | task | 完成 M5 哈希表与 AVL 树子项目 | 完成拥有型关联容器、不透明迭代器、随机模型、范围示例与公共消费接线 | Linux 全量结果见本次 M5 变更记录；非 Linux 平台仍待验证 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |
 | 2026-07-31 | task | 将已确认的规范纳入当前工作流并迁移旧设计文档 | 建立长期开发事实、core 模块文档与索引；旧独立规格不再作为事实源 | 文档结构、引用、占位符和 Git 范围检查 |
@@ -583,6 +614,7 @@ M4 风险审视证据与结论：
 | 2026-07-31 | [基础层实施计划](../3-plan-glib-foundation.md) | 完成 M1 基础契约和 Linux 发布门禁 | M2 可在稳定类型、错误、Quark 和内部原子边界上继续实现 |
 | 2026-07-31 | [基础层实施计划](../3-plan-glib-foundation.md) | 完成 M2 内存与引用数据和 Linux 发布门禁 | M3 可复用稳定内存、共享字节和引用字符串能力 |
 | 2026-07-31 | [基础层实施计划](../3-plan-glib-foundation.md) | 完成 M4 线性容器和 Linux 发布门禁 | M5 可复用稳定的数组、链表与队列能力 |
+| 2026-07-31 | [CTree 实施计划](../../superpowers/plans/2026-07-31-tree-implementation.md) | 完成私有 AVL 节点与不透明有序迭代器 | M5 后续高级容器可复用稳定的有序映射能力 |
 | 2026-07-31 | [编码规范](../../../.dj-agent/guide/30-code.md) | 统一新建文件名使用小写字母与中划线，并保留工具链固定文件名 | core 源码、测试和构建辅助文件后续按该规则命名 |
 | 2026-07-31 | [开发概览](../../overview-product-dev.md) | 确认 CMake 3.20、双产物、安装头布局、版本 API 和首批平台 | 首个实现计划以该构建切片为边界 |
 | 2026-07-31 | [开发概览](../../overview-product-dev.md) | 固化 C99 命名、内存、错误、所有权、ABI、平台和验证契约 | 后续 core 及上层模块实现必须遵守 |

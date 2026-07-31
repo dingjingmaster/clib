@@ -535,5 +535,6 @@ set(
     examples/hash-table.c
     examples/ref-string.c
     examples/string-builder.c
+    examples/tree.c
 )
 include(cmake/analysis.cmake)

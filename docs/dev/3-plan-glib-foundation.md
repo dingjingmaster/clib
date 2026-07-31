@@ -1493,3 +1493,12 @@ CTree 子项目采用私有 AVL 节点和不透明 `CTreeIterator`，不公开�
 迭代器统一承担首尾定位、双向遍历、精确查找、上下界以及当前项修改，并以
 结构版本检测外部修改。完整公共契约、所有权、错误模型与验证要求见
 [`docs/superpowers/specs/2026-07-31-tree-design.md`](../superpowers/specs/2026-07-31-tree-design.md)。
+
+### 15.7 CTree 文件职责与 TDD 检查点
+
+| Task | 文件 | 交付与验证 |
+|------|------|------------|
+| 32（完成） | `src/core/tree.h/.c`、`src/core/tree-private.h`、`tests/test-tree.c` | 已验证空树、重复键所有权、自替换和四类 AVL 旋转；完成构造、插入、替换、查询和清空 |
+| 33（完成） | `src/core/tree.h/.c`、`tests/test-tree.c` | 已验证叶/单子树/双子树删除、remove/steal、有序访问和 5000 步确定性模型；私有节点导航未导出 |
+| 34（完成） | `src/core/tree-iterator.h/.c`、`tests/test-tree-iterator.c` | 已验证首尾、双向移动、精确/上下界定位、外部失效及迭代 remove/steal/replace |
+| 35（完成） | 聚合头、安装、导出、C++ 消费、README、模块文档和 `examples/tree.c` | 静态/动态示例及完整 dev、ASan/UBSan/LSan 104/104 通过；格式、静态分析、安装和精确导出通过，非 Linux 平台待验证 |

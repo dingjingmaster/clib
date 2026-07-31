@@ -104,9 +104,10 @@ C_API int c_tree_iterator_replace (CTreeIterator* iterator, void* value);
 定位第一个大于查询键的条目。
 
 新迭代器没有当前项。`first`、`last`、`seek` 和上下界定位会建立当前位置；
-`next` 在无当前位置时从首项开始，`previous` 在无当前位置时从末项开始。
-越过边界后当前位置失效；可再次调用定位操作恢复。`get`、`remove`、`steal`
-和 `replace` 要求存在当前项，否则返回 `-1/EINVAL`。
+仅在新建且尚未定位时，`next` 从首项开始，`previous` 从末项开始。越过边界
+后当前位置失效，继续同向或反向移动均不会自动环回；调用 first、last、seek
+或上下界操作可重新定位。`get`、`remove`、`steal` 和 `replace` 要求存在
+当前项，否则返回 `-1/EINVAL`。
 
 树的每次成功插入、替换、删除或清空都增加结构版本，包括命中已有键且只
 改变键值生命周期的 insert/replace。外部修改后，迭代器的所有操作返回

@@ -77,11 +77,18 @@ clib 的 MSVC 构建默认使用动态 CRT。
   向拥有型队列转移元素所有权。
 - [`examples/hash-table.c`](examples/hash-table.c)：展示拥有型字符串键值、
   字符串哈希以及借用表的迭代器。
+- [`examples/tree.c`](examples/tree.c)：展示拥有型有序映射，以及从下界开始的
+  升序范围遍历。
 
 `CHashTable` 通过调用方提供的哈希、相等和可选析构回调管理键值。插入成功
 后表接管键值；`remove` 会析构，`steal` 会把所有权交还调用方。迭代器借用
 表，迭代期间不能从外部对表做结构性修改；需要删除或转移当前条目时，应使用
 迭代器自身的 `remove` 或 `steal`。
+
+`CTree` 使用调用方比较器维护 AVL 有序映射，成功插入后接管键值；`remove`
+会析构，`steal` 会转移所有权。`CTreeIterator` 借用树，支持首尾、双向移动、
+精确查找及上下界定位。树被外部修改后迭代器失效；需要修改当前项时，应使用
+迭代器自身的 `remove`、`steal` 或 `replace`。
 
 字符串 API 的正文长度均以字节计；`CStringView` 和 `CString` 可以包含
 嵌入 NUL。`CString` 始终额外维护结尾 NUL。返回拥有型 `char*` 的接口使用

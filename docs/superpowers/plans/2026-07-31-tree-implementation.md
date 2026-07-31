@@ -251,22 +251,22 @@ Run format, clang-tidy, cppcheck, Doxygen single-line scan, and `git diff --chec
 - Consumes: complete tree and iterator API from Tasks 1–3.
 - Produces: installed public headers, aggregate inclusion, static/shared example, stable module documentation, and completed M5 CTree progress record.
 
-- [ ] **Step 1: Add the example as a failing integration target**
+- [x] **Step 1: Add the example as a failing integration target**
 
 Create a string-key score map that inserts owned keys/values, prints a lower-bound range in sorted order through `CTreeIterator`, and frees all resources. Register both static and shared example targets before completing install/aggregate wiring; observe the expected missing integration failure.
 
-- [ ] **Step 2: Complete build, install, aggregate, and export wiring**
+- [x] **Step 2: Complete build, install, aggregate, and export wiring**
 
 Install `tree.h` and `tree-iterator.h` but never `tree-private.h`; include both from `<clib/clib.h>`; add all and only public `C_API` symbols to the exact export whitelist; include new sources in analysis and format target lists.
 
-- [ ] **Step 3: Document stable ownership and iterator rules**
+- [x] **Step 3: Document stable ownership and iterator rules**
 
 Update README and core module documentation with insert/replace ownership, remove/steal behavior, iterator borrowing and invalidation, bounds semantics, nonthread-safe status, and Linux-only verified platform status. Mark Tasks 32–35 complete in the M5 plan and update the development index.
 
-- [ ] **Step 4: Run complete release gates**
+- [x] **Step 4: Run complete release gates**
 
 Run complete dev and ASan/UBSan/LSan builds and all CTest cases; run format, clang-tidy, cppcheck, exact exports, install consumer, C++ consumers, standalone headers, aggregate header, and `git diff --check`. Expected: 100% pass with no sanitizer report or unapproved export.
 
-- [ ] **Step 5: Review scope and commit**
+- [x] **Step 5: Review scope and commit**
 
 Execute the core, `memory`, `lifecycle`, `public-contract`, and `performance-critical` review checks. Record non-Linux platforms as unverified, stage exact Task 4 files, and commit with subject `[core] 完成 CTree 集成`.
