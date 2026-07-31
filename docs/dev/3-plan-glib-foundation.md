@@ -153,7 +153,7 @@ M12 + M13 + M14 ─→ M15 事件循环
 |--------|----------|----------|------|
 | M1 | 类型、checked math、Quark、CError、内部原子适配 | 溢出、错误传播、并发 intern、ABI/导出 | 已完成 |
 | M2 | 内存工具、CBytes、引用字符串、普通/原子引用块 | 失败注入、引用压力、ASan/TSan | 已完成 |
-| M3 | 字符串视图、动态字符串、字符串数组、格式化 | 自引用、边界、locale 无关数值转换 | 待开始 |
+| M3 | 字符串视图、动态字符串、字符串数组、字符串池、格式化、ASCII 数值转换 | 自引用、边界、locale 无关数值转换 | 进行中 |
 | M4 | 数组、指针数组、字节数组、链表、队列 | 析构恰好一次、失败原子性、随机操作 | 待开始 |
 | M5 | 哈希表、平衡树、序列、节点树、关联数据、Hook | 冲突、重平衡、迭代失效、复杂度 | 待开始 |
 | M6 | 随机数、Base64、摘要、HMAC、UUID、排序搜索 | 标准向量、流式输入、统计 smoke test | 待开始 |
@@ -901,9 +901,226 @@ typedef struct _CRefString CRefString;
 Windows/MSVC 原子后端、macOS 和 Android 在当前主机仍缺少运行证据；每个
 涉及原子的新任务都必须保持这些状态可见。M2 不引入第三方许可证风险。
 
-## 10. 后续里程碑细化规则
+## 10. M3 字符串基础
 
-M3–M15 开始前执行：
+### 10.1 GLib 功能对照与范围
+
+M3 对照 `gstring`、`gstrfuncs`、`gprintf`、`gstringchunk` 和
+`gstrvbuilder`。独立 API 不复制 GLib 的公开结构布局、负长度约定、隐式终止
+参数或失败时中止进程的行为。
+
+| GLib 功能组 | clib 设计 | 本里程碑 |
+|-------------|-----------|------------|
+| `GString` | 不透明 `CString`，显式访问器，修改操作报告失败 | 完整基础编辑、格式化、转换 |
+| `g_str*` | 定长 `CStringView` 和拥有型字符串工具 | 比较、查找、复制、分割、连接 |
+| `GStrvBuilder` | 不透明 `CStringArray`，支持复制和接管 | 构建、访问、导出、连接 |
+| `GStringChunk` | 不透明 `CStringPool` | 批量存储、去重、清空 |
+| `g_printf*` | C99 `vsnprintf` 后端 | 分配型格式化和动态字符串格式化 |
+| `g_ascii_*` | 显式范围、结束位置和输出参数 | 有符号/无符号整数、浮点解析与格式化 |
+| Unicode 字符操作 | M7 | 本里程碑只处理 ASCII 字节 |
+| URI 转义 | M8 | 不提前制造重复接口 |
+
+本里程碑不引入第三方库。实现仅依赖 C99 libc；Windows 上 locale 无关浮点
+转换通过内部平台适配层封装，其他平台优先使用可用的线程局部 locale API，
+缺少该能力的平台使用不修改进程 locale 的内部十进制解析器。
+
+### 10.2 公共契约
+
+#### 10.2.1 CStringView
+
+`<clib/string-view.h>` 暴露只读值类型：
+
+```c
+typedef struct _CStringView
+{
+    const char* data;
+    size_t      size;
+} CStringView;
+```
+
+- `{NULL, 0}` 是有效空视图；`data == NULL && size != 0` 无效。
+- 视图不拥有数据、不保证尾部 NUL，也不延长来源生命周期。
+- `c_string_view_from_cstr`、`c_string_view_subview`、
+  `c_string_view_compare/equal`、`c_string_view_find/rfind`、
+  `c_string_view_starts_with/ends_with`、`c_string_view_trim_ascii` 和
+  `c_string_view_to_cstr` 构成基础接口。
+- 查找失败返回 `SIZE_MAX`；越界或无效输入设置 `errno`。查询函数不分配。
+
+#### 10.2.2 拥有型字符串工具
+
+`<clib/string-util.h>` 提供：
+
+```c
+C_API char*   c_strdup (const char* text);
+C_API char*   c_strndup (const char* text, size_t maxLength);
+C_API size_t  c_str_hash (const char* text);
+C_API bool    c_str_equal (const char* left, const char* right);
+C_API int     c_str_compare (const char* left, const char* right);
+C_API char**  c_str_split (const char* text, const char* delimiter, size_t maxParts, size_t* count);
+C_API char*   c_str_join (const char* separator, const char* const* values, size_t count);
+C_API void    c_strv_free (char** values, size_t count);
+C_API char**  c_strv_copy (const char* const* values, size_t count);
+```
+
+所有返回字符串都由 `c_malloc` 分配，可用 `c_free` 或 `free` 释放。`split`
+返回 `count + 1` 个指针并以 `NULL` 结尾；`count` 仍是权威长度，因而允许输入
+和结果包含空字段。`maxParts == 0` 表示不限制。分配失败时不泄漏部分结果。
+
+#### 10.2.3 CString
+
+`<clib/string.h>` 使用 `typedef struct _CString CString;`。公共接口覆盖：
+
+- 创建和销毁：`c_string_new`、`c_string_new_length`、
+  `c_string_new_take`、`c_string_new_capacity`、`c_string_copy`、
+  `c_string_free`、`c_string_free_to_data`、`c_string_free_to_bytes`；
+- 访问：`c_string_data`、`c_string_size`、`c_string_capacity`、
+  `c_string_view`；
+- 容量和值：`c_string_reserve`、`c_string_resize`、`c_string_clear`、
+  `c_string_assign`、`c_string_assign_length`；
+- 编辑：`c_string_append/prepend/insert` 及其 `_length` 版本、
+  `c_string_append_char`、`c_string_insert_char`、`c_string_erase`、
+  `c_string_overwrite`、`c_string_replace`；
+- 值操作：`c_string_equal`、`c_string_compare`、`c_string_hash`、
+  `c_string_ascii_lower`、`c_string_ascii_upper`。
+
+`CString` 始终维护 `data[size] == '\0'`，但允许正文包含 NUL。接管构造只在
+成功时接管 libc 兼容缓冲区。修改操作返回 `0/-1`；需要扩容、处理自引用或
+发生溢出时先准备完整新状态，失败后指针、长度、容量和内容均不变。
+`replace` 的空查找串语义为在字符边界（本里程碑即字节边界）插入，`limit ==
+0` 表示全部替换，并通过输出参数报告替换次数。
+
+#### 10.2.4 CStringArray 与传统字符串向量
+
+`<clib/string-array.h>` 使用不透明、非线程安全的 `CStringArray`：
+
+```c
+typedef struct _CStringArray CStringArray;
+```
+
+接口包括 `new/free/size/get/append/append_take/append_many/reserve/clear/copy`，
+以及 `c_string_array_to_strv` 和 `c_string_array_join`。数组拥有每个字符串；
+`append` 复制，`append_take` 仅成功时接管。`to_strv` 成功时消费数组并返回
+NUL 终止 `char**`，失败时数组仍有效。空数组也返回可释放的单元素 NULL
+向量。元素可以是空字符串，不允许为 `NULL`。
+
+#### 10.2.5 CStringPool
+
+`<clib/string-pool.h>` 使用不透明、非线程安全的 `CStringPool`。接口包括
+`c_string_pool_new/free/clear/insert/insert_length/intern/intern_length`。
+普通插入返回在池清空或销毁前有效的借用字符串；`intern` 系列在同一池内按
+字节值去重并返回同一地址。池按块增长，单个超大字符串使用独立块，避免后续
+扩容移动既有地址。
+
+#### 10.2.6 格式化
+
+`<clib/format.h>` 提供 `c_strdup_vprintf/c_strdup_printf` 和
+`c_string_vprintf/c_string_printf/c_string_append_vprintf/
+c_string_append_printf`。动态字符串版本返回 `0/-1` 并保留失败原子性；
+分配版本返回拥有型字符串或 `NULL`。所有 `va_list` 接口使用 `va_copy`，
+不消费调用方继续使用原列表的能力。格式字符串无效、长度无法表示或 libc
+格式化失败时设置 `errno`。
+
+#### 10.2.7 ASCII 数值转换
+
+`<clib/ascii.h>` 提供以下能力，均不读取或修改全局 locale：
+
+- `c_ascii_to_int64`、`c_ascii_to_uint64`：显式 `CStringView`、`base`
+  （0 或 2–36）、输出值和可选消费字节数；
+- `c_ascii_to_double`：接受十进制、科学计数、`inf/infinity/nan`，输出值和
+  可选消费字节数；
+- `c_ascii_from_int64`、`c_ascii_from_uint64`：写入调用方缓冲区并报告所需
+  长度，支持 2–36 进制；
+- `c_ascii_from_double`：用足以 round-trip 的 locale 无关表示写入调用方
+  缓冲区并报告所需长度。
+
+解析成功必须至少消费一个有效字符；允许尾随文本并通过消费长度暴露。符号、
+进制前缀、边界值、下溢、上溢、NaN 和无穷都有定向测试。格式化缓冲区不足
+返回 `-1/ERANGE`，但仍写出所需长度；若容量非零则保持有效 NUL 终止。
+
+### 10.3 错误、线程、复杂度与 ABI
+
+- 参数错误使用 `EINVAL`，范围/容量使用 `ERANGE`，整数溢出使用
+  `ERANGE`，分配失败使用 `ENOMEM`；M3 没有需要附加领域上下文的操作，
+  因此不新增 `CError**` 参数。
+- 只读值函数可并发；不同拥有对象可并发；同一 `CString`、`CStringArray`
+  或 `CStringPool` 的访问与修改需要调用方同步。
+- 追加摊销 `O(1)`，插入/删除 `O(n)`，池插入摊销 `O(1)`，intern 平均
+  `O(1)`；split/join/format 先 checked 计长，避免反复重分配。
+- ABI 只暴露固定的 `CStringView` 两字段；其余对象不透明。公共头仅用 C99
+  类型并由 `C_BEGIN_EXTERN_C/C_END_EXTERN_C` 包裹。
+
+### 10.4 文件职责
+
+| 文件 | 动作 | 职责 |
+|------|------|------|
+| `src/core/string-view.h/.c` | 新建 | 无所有权定长视图 |
+| `src/core/string-util.h/.c` | 新建 | C 字符串和 `char**` 工具 |
+| `src/core/string.h/.c` | 新建 | 动态字符串和值编辑 |
+| `src/core/string-array.h/.c` | 新建 | 拥有型字符串数组和导出 |
+| `src/core/string-pool.h/.c` | 新建 | 块存储和池内去重 |
+| `src/core/format.h/.c` | 新建 | 分配型和动态字符串格式化 |
+| `src/core/ascii.h/.c` | 新建 | locale 无关数值转换 |
+| `src/internal/portability/locale.h` | 新建 | 私有 locale 能力契约 |
+| `src/internal/portability/locale-posix.c` | 新建 | POSIX locale 后端 |
+| `src/internal/portability/locale-windows.c` | 新建 | Windows locale 后端 |
+| `tests/test-string-*.c` | 新建 | 各字符串单元和失败测试 |
+| `tests/test-format.c` | 新建 | 格式化、`va_list`、失败原子性 |
+| `tests/test-ascii.c` | 新建 | 数值边界和 locale 隔离 |
+| `examples/string-builder.c` | 新建 | 动态字符串和数组示例 |
+
+### 10.5 TDD 任务与提交检查点
+
+#### Task 14: CStringView 与字符串工具
+
+- [ ] 先写空值、嵌入 NUL、子视图、查找、trim、split/join 和分配失败测试。
+- [ ] 实现视图、复制、比较、哈希、字符串向量工具及公共头门禁。
+- [ ] 运行定向测试、格式/扫描、C99/C++ 头测试后提交。
+
+#### Task 15: CString
+
+- [ ] 先写构造、接管、容量、全部编辑、自引用、嵌入 NUL 和溢出测试。
+- [ ] 实现不透明动态字符串和 `CBytes` 转换，所有失败保持原值。
+- [ ] 运行定向测试、ASan/UBSan 和失败注入后提交。
+
+#### Task 16: CStringArray
+
+- [ ] 先写复制/接管、增长、clear、copy、join、消费导出和失败回滚测试。
+- [ ] 实现拥有型数组，验证每个元素析构恰好一次。
+- [ ] 运行定向测试、ASan/LSan 和 C++ 消费后提交。
+
+#### Task 17: CStringPool
+
+- [ ] 先写多块增长、超大输入、清空复用、嵌入 NUL intern 和碰撞测试。
+- [ ] 实现稳定地址块池和开放寻址去重索引。
+- [ ] 运行定向测试、ASan/LSan 和压力测试后提交。
+
+#### Task 18: 格式化
+
+- [ ] 先写短/长输出、零长度探测、`va_list`、失败原子性和 libc 错误测试。
+- [ ] 实现分配型格式化及 CString 替换/追加格式化。
+- [ ] 运行定向测试、ASan/UBSan、编译器格式属性检查后提交。
+
+#### Task 19: ASCII 数值转换
+
+- [ ] 先写各进制、边界、消费位置、溢出、浮点特殊值和非 C locale 测试。
+- [ ] 实现整数转换和私有 locale 浮点后端，不修改进程 locale。
+- [ ] 运行定向测试、round-trip 随机测试和可用 locale 矩阵后提交。
+
+#### Task 20: M3 集成与发布门禁
+
+- [ ] 更新聚合头、CMake 源码、安装清单、精确导出、示例和长期文档。
+- [ ] dev、ASan/UBSan/LSan、格式、clang-tidy、cppcheck、安装消费通过。
+- [ ] 记录 Windows/macOS/Android 证据状态，标记 M3 完成并提交。
+
+### 10.6 M3 残余风险
+
+不同 libc 的 `vsnprintf` 错误细节和浮点格式最后一位可能不同，必须用值
+round-trip 而不是绑定某个 libc 的全部文本表现。当前主机无法提供的 Windows、
+macOS 和 Android 运行结果保持未验证，不得用源码审查替代。
+
+## 11. 后续里程碑细化规则
+
+M4–M15 开始前执行：
 
 1. 重新读取本计划、调研文档和相关模块文档。
 2. 检查工作区，并提交上一里程碑已验证改动。
@@ -918,17 +1135,17 @@ M3–M15 开始前执行：
 记录证据和替代方案；只有大型依赖、公共契约无法确定、实质范围变化或高风险
 操作才暂停向用户确认。
 
-## 11. 计划自审
+## 12. 计划自审
 
 - 调研第 7 节所有功能组均映射到 M1–M15。
-- M1–M2 每个公共接口都有产生它的任务和消费它的后续任务。
-- M1–M2 每个任务都有失败测试、最小实现、定向验证和提交检查点。
-- M1–M2 未引入第三方，未提前创建 `src/3thrd/` 空目录。
+- M1–M3 每个公共接口组都有产生它的任务和消费它的后续任务。
+- M1–M3 每个任务都有失败测试、最小实现、定向验证和提交检查点。
+- M1–M3 未引入第三方，未提前创建 `src/3thrd/` 空目录。
 - 没有把非 Linux 平台的代码审查写成运行验证。
-- 没有把尚未细化的 M3–M15 伪装成可直接实施的逐接口计划。
+- 没有把尚未细化的 M4–M15 伪装成可直接实施的逐接口计划。
 - 当前无已知删除、覆盖或整体替换。
 
-## 12. 变更记录
+## 13. 变更记录
 
 | 日期 | 变更 | 原因 |
 |------|------|------|
@@ -936,3 +1153,4 @@ M3–M15 开始前执行：
 | 2026-07-31 | 完成 M1 基础契约 | Linux dev/ASan 各 29/29、TSan 并发 3/3；Valgrind 与非 Linux 平台保持未验证 |
 | 2026-07-31 | 细化 M2 内存与引用数据 | 固化无第三方的 API、所有权、线程、ABI、文件职责和 Task 7–13 |
 | 2026-07-31 | 完成 M2 内存与引用数据 | Linux dev/ASan 各 45/45、TSan 并发 11/11；Valgrind 与非 Linux 平台保持未验证 |
+| 2026-07-31 | 细化 M3 字符串基础 | 固化无第三方的视图、动态字符串、数组、池、格式化和 ASCII 转换契约 |
