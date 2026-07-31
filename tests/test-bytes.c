@@ -152,9 +152,122 @@ static void test_threaded_references (void)
     c_bytes_unref (data.bytes);
 }
 
+static void test_slice_and_values (void)
+{
+    static const unsigned char source[] = {0, 1, 2, 3, 4, 5, 6, 7};
+    static const unsigned char equalSource[] = {2, 3, 4, 5};
+    CBytes*                    root = NULL;
+    CBytes*                    slice = NULL;
+    CBytes*                    nested = NULL;
+    CBytes*                    equal = NULL;
+    const unsigned char*       region = NULL;
+    size_t                     index = 0;
+
+    root = c_bytes_new (source, sizeof (source));
+    assert (root != NULL);
+    slice = c_bytes_slice (root, 2, 4);
+    assert (slice != NULL);
+    nested = c_bytes_slice (slice, 1, 2);
+    assert (nested != NULL);
+    equal = c_bytes_new (equalSource, sizeof (equalSource));
+    assert (equal != NULL);
+
+    assert (c_bytes_equal (slice, equal));
+    assert (c_bytes_hash (slice) == c_bytes_hash (equal));
+    assert (c_bytes_compare (nested, slice) > 0);
+    assert (c_bytes_compare (slice, nested) < 0);
+
+    region = (const unsigned char*)c_bytes_region (slice, 2, 1, 1);
+    assert (region != NULL);
+    assert (region[0] == 3);
+    assert (region[1] == 4);
+    region = (const unsigned char*)c_bytes_region (slice, 1, 4, 0);
+    assert (region == (const unsigned char*)c_bytes_data (slice) + 4);
+
+    errno = 0;
+    assert (c_bytes_region (slice, 0, 0, 1) == NULL);
+    assert (errno == EINVAL);
+    errno = 0;
+    assert (c_bytes_region (slice, SIZE_MAX, 0, 2) == NULL);
+    assert (errno == ERANGE);
+    errno = 0;
+    assert (c_bytes_slice (slice, 4, 1) == NULL);
+    assert (errno == ERANGE);
+
+    for (index = 0; index <= sizeof (source); ++index) {
+        size_t  length = sizeof (source) - index;
+        CBytes* randomSlice = c_bytes_slice (root, index, length);
+
+        assert (randomSlice != NULL);
+        assert (c_bytes_size (randomSlice) == length);
+        if (length != 0) {
+            assert (memcmp (c_bytes_data (randomSlice), source + index, length) == 0);
+        }
+        c_bytes_unref (randomSlice);
+    }
+
+    c_bytes_unref (root);
+    assert (((const unsigned char*)c_bytes_data (nested))[0] == 3);
+    c_bytes_unref (slice);
+    c_bytes_unref (nested);
+    c_bytes_unref (equal);
+}
+
+static void test_unref_to_data (void)
+{
+    static const unsigned char source[] = {1, 2, 3, 4};
+    unsigned char*             taken = NULL;
+    void*                      result = (void*)(uintptr_t)1;
+    size_t                     size = SIZE_MAX;
+    CBytes*                    bytes = NULL;
+    CBytes*                    retained = NULL;
+
+    taken = (unsigned char*)c_memdup (source, sizeof (source));
+    assert (taken != NULL);
+    bytes = c_bytes_new_take (taken, sizeof (source));
+    assert (bytes != NULL);
+    assert (c_bytes_unref_to_data (bytes, &result, &size) == 0);
+    assert (result == taken);
+    assert (size == sizeof (source));
+    c_free (result);
+
+    bytes = c_bytes_new_static (source, sizeof (source));
+    assert (bytes != NULL);
+    retained = c_bytes_ref (bytes);
+    result = (void*)(uintptr_t)1;
+    size = SIZE_MAX;
+    assert (c_bytes_unref_to_data (bytes, &result, &size) == 0);
+    assert (result != source);
+    assert (memcmp (result, source, sizeof (source)) == 0);
+    assert (size == sizeof (source));
+    assert (c_bytes_size (retained) == sizeof (source));
+    c_free (result);
+    c_bytes_unref (retained);
+
+    bytes = c_bytes_new (NULL, 0);
+    assert (bytes != NULL);
+    result = (void*)(uintptr_t)1;
+    size = SIZE_MAX;
+    assert (c_bytes_unref_to_data (bytes, &result, &size) == 0);
+    assert (result == NULL);
+    assert (size == 0);
+
+    bytes = c_bytes_new (source, sizeof (source));
+    assert (bytes != NULL);
+    size = SIZE_MAX;
+    errno = 0;
+    assert (c_bytes_unref_to_data (bytes, NULL, &size) == -1);
+    assert (errno == EINVAL);
+    assert (size == SIZE_MAX);
+    assert (c_bytes_size (bytes) == sizeof (source));
+    c_bytes_unref (bytes);
+}
+
 int main (void)
 {
     test_constructors ();
     test_threaded_references ();
+    test_slice_and_values ();
+    test_unref_to_data ();
     return 0;
 }

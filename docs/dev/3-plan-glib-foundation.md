@@ -869,9 +869,9 @@ typedef struct _CRefString CRefString;
 
 #### Task 11: CBytes slice、region 与值语义
 
-1. 先覆盖边界、溢出、嵌套 slice、hash/equal/compare 和 unref-to-data。
-2. 实现根引用折叠及事务式数据转移。
-3. fuzz 风格随机 slice/compare 测试和全量验证通过后提交。
+- [x] 先覆盖边界、溢出、嵌套 slice、hash/equal/compare 和 unref-to-data。
+- [x] 实现根引用折叠及事务式数据转移。
+- [x] fuzz 风格随机 slice/compare 测试和全量验证通过后提交。
 
 #### Task 12: CRefString
 

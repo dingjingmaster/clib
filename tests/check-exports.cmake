@@ -13,13 +13,19 @@ endif()
 set(
     expected_symbols
     c_bytes_data
+    c_bytes_compare
+    c_bytes_equal
+    c_bytes_hash
     c_bytes_new
     c_bytes_new_static
     c_bytes_new_take
     c_bytes_new_with_destroy
     c_bytes_ref
+    c_bytes_region
     c_bytes_size
+    c_bytes_slice
     c_bytes_unref
+    c_bytes_unref_to_data
     c_calloc
     c_error_cause
     c_error_clear

@@ -249,6 +249,15 @@ payload，回调返回后 clib 释放整块内存。普通与原子引用块不�
 操作跨线程安全，数据内容在对象发布后不得修改；引用安全不自动同步调用方
 对外部 custom/static 数据的违规写入。
 
+`c_bytes_slice()` 不复制数据，并把嵌套 slice 折叠为对根对象的直接引用；
+越界设置 `ERANGE`。`c_bytes_region()` 同时检查元素乘法、结束偏移和边界，
+参数无效设置 `EINVAL`，溢出或越界设置 `ERANGE`。hash、equal 和 compare
+都按完整无符号字节序列工作。
+
+`c_bytes_unref_to_data()` 以状态和两个输出参数区分空数据与失败。唯一且由
+libc 兼容分配器持有的数据直接零拷贝转移；其他来源先复制。只有成功时才
+消费传入引用并写输出，返回缓冲区使用 `free()` 或 `c_free()` 释放。
+
 ### 2.8 Quark 与 CError
 
 `CQuark` 是进程内稳定的非零字符串 ID。`c_quark_from_string()` 复制输入，
