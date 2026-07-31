@@ -270,18 +270,28 @@ if(CLIB_VALGRIND)
     if(BUILD_TESTING)
         add_dependencies(
             memcheck
+            bytes_static
+            bytes_shared
             error_static
             error_shared
             memory_static
             memory_shared
+            rc_box_static
+            rc_box_shared
+            ref_string_static
+            ref_string_shared
         )
         if(CLIB_BUILD_EXAMPLES)
             add_dependencies(
                 memcheck
+                example_bytes_static
+                example_bytes_shared
                 example_error_static
                 example_error_shared
                 example_memory_static
                 example_memory_shared
+                example_ref-string_static
+                example_ref-string_shared
             )
         endif()
     endif()
@@ -366,5 +376,7 @@ set(
     tests/consumer/main.cpp
     examples/error.c
     examples/memory.c
+    examples/bytes.c
+    examples/ref-string.c
 )
 include(cmake/analysis.cmake)

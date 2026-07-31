@@ -8,6 +8,8 @@ int main (void)
     static const char domainText[] = "installed-consumer-c";
     size_t            result = 0;
     CError*           error = NULL;
+    CBytes*           bytes = NULL;
+    CRefString*       string = NULL;
     CErrorDomain      domain = C_QUARK_INVALID;
     void*             data = c_malloc (16);
 
@@ -34,5 +36,19 @@ int main (void)
     }
     c_error_clear (&error);
 
-    return strcmp (c_version_string (), C_VERSION_STRING) == 0 ? 0 : 6;
+    bytes = c_bytes_new (domainText, sizeof (domainText) - 1);
+    string = c_ref_string_intern (domainText, sizeof (domainText) - 1);
+    if (bytes == NULL || string == NULL || c_bytes_size (bytes) != c_ref_string_length (string)) {
+        if (bytes != NULL) {
+            c_bytes_unref (bytes);
+        }
+        if (string != NULL) {
+            c_ref_string_unref (string);
+        }
+        return 6;
+    }
+    c_bytes_unref (bytes);
+    c_ref_string_unref (string);
+
+    return strcmp (c_version_string (), C_VERSION_STRING) == 0 ? 0 : 7;
 }

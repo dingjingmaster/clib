@@ -2,7 +2,7 @@
 
 clib 是一个使用 ISO C99 实现、面向 C ABI 的基础库。当前版本同时构建
 静态库和动态库，并提供版本查询、libc 兼容内存、checked arithmetic、
-Quark 和双层错误模型。
+Quark、双层错误模型、不可变共享字节、引用字符串及普通/原子引用块。
 
 ## 构建与测试
 
@@ -62,6 +62,13 @@ clib 的 MSVC 构建默认使用动态 CRT。
 `errno`，并通过可空的 `CError**` 返回错误链。完整调用方式见
 [`examples/error.c`](examples/error.c)；调用方读取详情后使用
 `c_error_clear()` 释放。
+
+引用数据示例：
+
+- [`examples/bytes.c`](examples/bytes.c)：创建和切分不可变 `CBytes`，再把
+  一个引用事务式转换为调用方拥有的 libc 缓冲区。
+- [`examples/ref-string.c`](examples/ref-string.c)：按包含内嵌 NUL 的完整
+  字节串执行线程安全 intern。
 
 ## 开发检查
 

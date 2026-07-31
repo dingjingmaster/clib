@@ -1,7 +1,7 @@
 # clib 开发概览
 
 > 文档元数据
-> - 文档版本：v1.3.0
+> - 文档版本：v1.4.0
 > - 最后更新：2026-07-31
 > - 更新来源：docs/dev/modules/core.md
 > - 关联产品文档：不适用（当前尚未建立产品概览）
@@ -49,6 +49,10 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | `<clib/checked-math.h>` | 全部模块及调用方 | core | 溢出或无效输出返回 `-1`，失败时不修改输出 | 内部容量计算的统一入口 |
 | `<clib/quark.h>` | 错误域及字符串 ID 调用方 | core | ID 仅在当前进程有效，字符串保留至进程结束 | 并发 intern 由内部原子适配保护 |
 | `<clib/error.h>` | 可恢复失败的调用方 | core | `0/-1 + errno + 可选 CError**`，错误链为单一所有权 | API/ABI 独立于 GLib |
+| `<clib/bytes.h>` | 不可变二进制数据调用方 | core | 原子 ref/unref、共享 slice、事务式数据转移 | copy/take/static/custom destroy 所有权明确 |
+| `<clib/ref-count.h>` | 内部及自定义共享对象 | core | 普通/原子计数均为固定 4 字节 ABI | 不暴露 C11 原子类型 |
+| `<clib/rc-box.h>` | 需要共享任意 payload 的调用方 | core | payload 前置头不进入 ABI，普通/原子 API 不混用 | 最后引用执行一次析构 |
+| `<clib/ref-string.h>` | 共享或 intern 字节字符串调用方 | core | 不透明对象，完整字节长度允许内嵌 NUL | 活跃期 intern，空表释放 |
 | CMake package | 外部 CMake 工程 | 构建系统 | 同时安装 `clib::static` 和 `clib::shared` | 不提供含义模糊的默认链接目标 |
 
 公共接口的详细命名、错误、内存和所有权契约见
@@ -93,8 +97,8 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
   动态库导出；后续 platform/loop 只能通过这一私有边界扩展适配。
 - 缺少可选工具不会阻塞普通配置和构建；显式运行对应目标时返回清晰错误。
 
-当前 Linux x86_64 主机上，dev 与 ASan/UBSan/LSan CTest 各 29/29 通过，
-Quark 与内部原子 TSan 测试 3/3 通过，clang-tidy、cppcheck 和 clang-format
+当前 Linux x86_64 主机上，dev 与 ASan/UBSan/LSan CTest 各 45/45 通过，
+共享引用与内部原子 TSan 测试 11/11 通过，clang-tidy、cppcheck 和 clang-format
 通过。Valgrind、Windows、macOS 和 Android NDK 当前不可用，不能据此声明
 这些验证已经完成；复现命令见 [README](../README.md)。
 
@@ -135,5 +139,6 @@ Quark 与内部原子 TSan 测试 3/3 通过，clang-tidy、cppcheck 和 clang-f
 |------|------|------|----------|
 | 2026-07-31 | 完成首个 core foundation 工程 | 建立双产物、安装消费、示例、sanitizer、分析和格式验证入口 | [core 模块文档](dev/modules/core.md) |
 | 2026-07-31 | 完成 M1 基础契约 | 建立 checked arithmetic、Quark、CError、私有原子适配和双层错误模型 | [core 模块文档](dev/modules/core.md) |
+| 2026-07-31 | 完成 M2 内存与引用数据 | 建立安全数组内存、引用计数、引用块、不可变 Bytes 和活跃期引用字符串 | [core 模块文档](dev/modules/core.md) |
 | 2026-07-31 | 确认首个构建切片 | 固化源码布局、双产物、符号可见性、版本 API、首批平台和验证范围 | [core 模块文档](dev/modules/core.md) |
 | 2026-07-31 | 建立 clib 长期开发事实 | 固化模块边界、公共 ABI、平台和验证策略 | [core 模块文档](dev/modules/core.md) |

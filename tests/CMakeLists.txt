@@ -50,10 +50,16 @@ set_target_properties(
 )
 add_test(NAME internal_atomic COMMAND internal_atomic)
 set_tests_properties(
+    bytes_static
+    bytes_shared
     error_static
     error_shared
     memory_static
     memory_shared
+    rc_box_static
+    rc_box_shared
+    ref_string_static
+    ref_string_shared
     PROPERTIES LABELS memory
 )
 

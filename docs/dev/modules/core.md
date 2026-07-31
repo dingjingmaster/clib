@@ -484,11 +484,11 @@ project(clib VERSION "${CLIB_VERSION}" LANGUAGES C)
 当前 Linux x86_64 主机验证结果：
 
 - CMake 4.3.4、GCC/G++ 15.3.0、Ninja 1.13.2 的 `dev` preset 构建成功，
-  CTest 29/29 通过。
-- ASan、UBSan 和 LSan 组合验证 29/29 通过，包含安装后的静态与动态库
-  消费者及两个示例。
-- GCC 15.3.0 ThreadSanitizer 下，Quark 静态/动态并发测试与内部原子压力
-  测试 3/3 通过。
+  CTest 45/45 通过。
+- ASan、UBSan 和 LSan 组合验证 45/45 通过，包含安装后的静态与动态库
+  消费者及四类示例。
+- GCC 15.3.0 ThreadSanitizer 下，Quark、引用计数、引用块、`CBytes`、
+  `CRefString` 静态/动态并发测试和内部原子压力测试 11/11 通过。
 - clang-tidy 22.1.8、cppcheck 2.18.2 和 clang-format 22.1.8 的只读检查
   通过。
 - Valgrind 未安装；`memcheck` 目标的缺失工具错误路径已验证，真实
@@ -508,12 +508,26 @@ M1 风险审视证据与结论：
 - system：当前只取得 Linux 运行证据；MSVC 原子后端经过代码和静态格式
   审视，但 Windows、macOS、Android 未用真实工具链验证。
 
+M2 风险审视证据与结论：
+
+- memory/lifecycle：数组溢出、引用块对齐和析构一次、Bytes take/slice/
+  unref-to-data、RefString intern 移除均有静态/动态行为测试；ASan/LSan
+  全量通过。Valgrind 仍缺失。
+- concurrency：五组共享引用能力和私有原子在 TSan 下通过；payload 内容
+  与外部 static/custom bytes 的写入仍由调用方同步。
+- public-contract/release：新增四个显式安装头通过 C99 单头、C++ 聚合头、
+  install-tree 和精确导出检查；回滚点为 M1 完成提交。
+- performance-critical：唯一 libc-owned Bytes 的数据转移是零拷贝，slice
+  折叠到根对象；RefString intern 使用开放寻址，但全局自旋锁尚无独立性能
+  基准，极端争用是 M2 的残余风险。
+
 ## 5. 故障模式与修复记录
 
 | 日期 | 类型 | 现象/需求 | 处理结果 | 验证 |
 |------|------|-----------|----------|------|
 | 2026-07-31 | task | 实现首个 core foundation 构建切片 | 完成双产物、版本/内存 API、安装消费、示例和开发检查 | Linux dev 与 sanitizer 各 14/14；分析和格式检查通过 |
 | 2026-07-31 | task | 完成 M1 基础契约 | 完成 checked math、Quark、CError、私有原子适配、双层错误示例及公共契约审计 | Linux dev 与 ASan 各 29/29；TSan 并发 3/3；分析和格式检查通过 |
+| 2026-07-31 | task | 完成 M2 内存与引用数据 | 完成安全数组内存、引用计数、引用块、CBytes、CRefString、示例及消费审计 | Linux dev 与 ASan 各 45/45；TSan 并发 11/11；分析和格式检查通过 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |
 | 2026-07-31 | task | 将已确认的规范纳入当前工作流并迁移旧设计文档 | 建立长期开发事实、core 模块文档与索引；旧独立规格不再作为事实源 | 文档结构、引用、占位符和 Git 范围检查 |
@@ -524,6 +538,7 @@ M1 风险审视证据与结论：
 |------|---------------|------|------|
 | 2026-07-31 | [实施计划](../1-plan-core-foundation.md) | 完成首个 core foundation 实现和 Linux 主机验证 | 可构建、安装并消费 0.1.0 静态库与动态库 |
 | 2026-07-31 | [基础层实施计划](../3-plan-glib-foundation.md) | 完成 M1 基础契约和 Linux 发布门禁 | M2 可在稳定类型、错误、Quark 和内部原子边界上继续实现 |
+| 2026-07-31 | [基础层实施计划](../3-plan-glib-foundation.md) | 完成 M2 内存与引用数据和 Linux 发布门禁 | M3 可复用稳定内存、共享字节和引用字符串能力 |
 | 2026-07-31 | [编码规范](../../../.dj-agent/guide/30-code.md) | 统一新建文件名使用小写字母与中划线，并保留工具链固定文件名 | core 源码、测试和构建辅助文件后续按该规则命名 |
 | 2026-07-31 | [开发概览](../../overview-product-dev.md) | 确认 CMake 3.20、双产物、安装头布局、版本 API 和首批平台 | 首个实现计划以该构建切片为边界 |
 | 2026-07-31 | [开发概览](../../overview-product-dev.md) | 固化 C99 命名、内存、错误、所有权、ABI、平台和验证契约 | 后续 core 及上层模块实现必须遵守 |
