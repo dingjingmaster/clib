@@ -327,6 +327,8 @@ if(CLIB_VALGRIND)
                 example_memory_shared
                 example_ref-string_static
                 example_ref-string_shared
+                example_string-builder_static
+                example_string-builder_shared
             )
         endif()
     endif()
@@ -456,5 +458,6 @@ set(
     examples/memory.c
     examples/bytes.c
     examples/ref-string.c
+    examples/string-builder.c
 )
 include(cmake/analysis.cmake)

@@ -1,4 +1,4 @@
-foreach(example IN ITEMS bytes error memory ref-string)
+foreach(example IN ITEMS bytes error memory ref-string string-builder)
     foreach(linkage IN ITEMS static shared)
         set(target_name "example_${example}_${linkage}")
         add_executable(${target_name} "${example}.c")
