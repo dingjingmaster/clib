@@ -683,7 +683,7 @@ git commit -m "feat(core): add libc-compatible memory API"
   `header_version`, `consumer_cpp_static`, `consumer_cpp_shared`,
   `exports_shared`.
 
-- [ ] **Step 1: 添加单头和 C++ 消费源码**
+- [x] **Step 1: 添加单头和 C++ 消费源码**
 
 Each file under `tests/headers/` contains only its target include and a valid
 C99 `main`:
@@ -716,7 +716,7 @@ int main()
 }
 ```
 
-- [ ] **Step 2: 注册目标并确认 C++ 链接约束**
+- [x] **Step 2: 注册目标并确认 C++ 链接约束**
 
 In the root `CMakeLists.txt`, call `enable_language(CXX)` only inside
 `if(BUILD_TESTING)`. In `tests/CMakeLists.txt`:
@@ -739,7 +739,7 @@ ctest --test-dir build/dev --output-on-failure \
 
 Expected: all header and C++ consumer tests pass.
 
-- [ ] **Step 3: 编写平台导出表检查**
+- [x] **Step 3: 编写平台导出表检查**
 
 Create `tests/check-exports.cmake` with these rules:
 
@@ -786,7 +786,7 @@ Use `find_program(CLIB_DUMPBIN dumpbin)` for MSVC and fail configuration with
 a clear message if the required platform symbol tool cannot be found while
 `BUILD_TESTING=ON`.
 
-- [ ] **Step 4: 运行 ABI 与导出验证**
+- [x] **Step 4: 运行 ABI 与导出验证**
 
 Run:
 
@@ -799,7 +799,7 @@ ctest --test-dir build/dev --output-on-failure \
 Expected: all tests pass; the export test reports the eight public functions
 and no clib-internal symbol.
 
-- [ ] **Step 5: C2 提交检查点**
+- [x] **Step 5: C2 提交检查点**
 
 Only after explicit user authorization:
 

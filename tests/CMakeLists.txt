@@ -17,3 +17,50 @@ endfunction()
 
 clib_add_dual_test(version test-version.c)
 clib_add_dual_test(memory test-memory.c)
+
+foreach(header IN ITEMS clib macro memory version)
+    set(target_name "header_${header}")
+    add_executable(${target_name} "headers/${header}.c")
+    target_link_libraries(${target_name} PRIVATE clib::static)
+    set_target_properties(
+        ${target_name}
+        PROPERTIES
+            C_STANDARD 99
+            C_STANDARD_REQUIRED ON
+            C_EXTENSIONS OFF
+    )
+    add_test(NAME "${target_name}" COMMAND ${target_name})
+endforeach()
+
+foreach(linkage IN ITEMS static shared)
+    set(target_name "consumer_cpp_${linkage}")
+    add_executable(${target_name} consumer-cpp.cpp)
+    target_link_libraries(${target_name} PRIVATE "clib::${linkage}")
+    clib_apply_runtime(${target_name})
+    set_target_properties(
+        ${target_name}
+        PROPERTIES
+            CXX_STANDARD 11
+            CXX_STANDARD_REQUIRED ON
+            CXX_EXTENSIONS OFF
+    )
+    add_test(NAME "${target_name}" COMMAND ${target_name})
+endforeach()
+
+if(MSVC)
+    find_program(CLIB_DUMPBIN dumpbin)
+    if(NOT CLIB_DUMPBIN)
+        message(FATAL_ERROR "dumpbin is required when BUILD_TESTING=ON")
+    endif()
+endif()
+
+add_test(
+    NAME exports_shared
+    COMMAND
+        "${CMAKE_COMMAND}"
+        "-DCLIB_LIBRARY=$<TARGET_FILE:clib_shared>"
+        "-DCLIB_PLATFORM=${CMAKE_SYSTEM_NAME}"
+        "-DCLIB_NM=${CMAKE_NM}"
+        "-DCLIB_DUMPBIN=${CLIB_DUMPBIN}"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/check-exports.cmake"
+)

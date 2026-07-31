@@ -127,5 +127,6 @@ if(WIN32)
 endif()
 
 if(BUILD_TESTING)
+    enable_language(CXX)
     add_subdirectory(tests)
 endif()

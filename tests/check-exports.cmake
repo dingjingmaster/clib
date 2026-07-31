@@ -1,0 +1,127 @@
+cmake_minimum_required(VERSION 3.20)
+
+if(NOT DEFINED CLIB_LIBRARY OR CLIB_LIBRARY STREQUAL "")
+    message(FATAL_ERROR "CLIB_LIBRARY is required")
+endif()
+if(NOT EXISTS "${CLIB_LIBRARY}")
+    message(FATAL_ERROR "CLIB_LIBRARY does not exist: ${CLIB_LIBRARY}")
+endif()
+if(NOT DEFINED CLIB_PLATFORM OR CLIB_PLATFORM STREQUAL "")
+    message(FATAL_ERROR "CLIB_PLATFORM is required")
+endif()
+
+set(
+    expected_symbols
+    c_calloc
+    c_free
+    c_malloc
+    c_realloc
+    c_version_major
+    c_version_minor
+    c_version_patch
+    c_version_string
+)
+list(SORT expected_symbols)
+
+if(CLIB_PLATFORM STREQUAL "Windows")
+    if(NOT DEFINED CLIB_DUMPBIN OR CLIB_DUMPBIN STREQUAL "")
+        message(FATAL_ERROR "CLIB_DUMPBIN is required on Windows")
+    endif()
+    execute_process(
+        COMMAND "${CLIB_DUMPBIN}" /nologo /exports "${CLIB_LIBRARY}"
+        RESULT_VARIABLE tool_result
+        OUTPUT_VARIABLE tool_output
+        ERROR_VARIABLE tool_error
+    )
+elseif(CLIB_PLATFORM STREQUAL "Darwin")
+    if(NOT DEFINED CLIB_NM OR CLIB_NM STREQUAL "")
+        message(FATAL_ERROR "CLIB_NM is required on macOS")
+    endif()
+    execute_process(
+        COMMAND "${CLIB_NM}" -gU "${CLIB_LIBRARY}"
+        RESULT_VARIABLE tool_result
+        OUTPUT_VARIABLE tool_output
+        ERROR_VARIABLE tool_error
+    )
+else()
+    if(NOT DEFINED CLIB_NM OR CLIB_NM STREQUAL "")
+        message(FATAL_ERROR "CLIB_NM is required on Linux and Android")
+    endif()
+    execute_process(
+        COMMAND "${CLIB_NM}" -D --defined-only "${CLIB_LIBRARY}"
+        RESULT_VARIABLE tool_result
+        OUTPUT_VARIABLE tool_output
+        ERROR_VARIABLE tool_error
+    )
+endif()
+
+if(NOT tool_result EQUAL 0)
+    message(
+        FATAL_ERROR
+        "Export inspection failed with ${tool_result}:\n${tool_error}"
+    )
+endif()
+
+string(REPLACE "\r\n" "\n" tool_output "${tool_output}")
+string(REPLACE "\r" "\n" tool_output "${tool_output}")
+string(REPLACE "\n" ";" output_lines "${tool_output}")
+
+set(actual_symbols)
+foreach(line IN LISTS output_lines)
+    set(symbol "")
+    if(CLIB_PLATFORM STREQUAL "Windows")
+        if(
+            line MATCHES
+            "^[ \t]*[0-9]+[ \t]+[0-9A-Fa-f]+[ \t]+[0-9A-Fa-f]+[ \t]+([^ \t=]+)"
+        )
+            set(symbol "${CMAKE_MATCH_1}")
+        endif()
+    elseif(line MATCHES "[ \t]([^ \t]+)$")
+        set(symbol "${CMAKE_MATCH_1}")
+    endif()
+
+    if(NOT symbol STREQUAL "")
+        string(REGEX REPLACE "@.*$" "" symbol "${symbol}")
+        if(CLIB_PLATFORM STREQUAL "Darwin")
+            string(REGEX REPLACE "^_" "" symbol "${symbol}")
+        endif()
+        list(APPEND actual_symbols "${symbol}")
+    endif()
+endforeach()
+
+list(REMOVE_DUPLICATES actual_symbols)
+list(SORT actual_symbols)
+
+set(allowed_elf_symbols __bss_start _edata _end _init _fini)
+set(filtered_symbols)
+set(unexpected_symbols)
+foreach(symbol IN LISTS actual_symbols)
+    list(FIND expected_symbols "${symbol}" expected_index)
+    if(NOT expected_index EQUAL -1)
+        list(APPEND filtered_symbols "${symbol}")
+    elseif(CLIB_PLATFORM STREQUAL "Linux" OR CLIB_PLATFORM STREQUAL "Android")
+        list(FIND allowed_elf_symbols "${symbol}" allowed_index)
+        if(allowed_index EQUAL -1)
+            list(APPEND unexpected_symbols "${symbol}")
+        endif()
+    else()
+        list(APPEND unexpected_symbols "${symbol}")
+    endif()
+endforeach()
+list(SORT filtered_symbols)
+list(SORT unexpected_symbols)
+
+if(NOT filtered_symbols STREQUAL expected_symbols OR unexpected_symbols)
+    string(REPLACE ";" "\n  " expected_text "${expected_symbols}")
+    string(REPLACE ";" "\n  " actual_text "${actual_symbols}")
+    string(REPLACE ";" "\n  " unexpected_text "${unexpected_symbols}")
+    message(
+        FATAL_ERROR
+        "Exported symbols do not match.\n"
+        "Expected:\n  ${expected_text}\n"
+        "Actual:\n  ${actual_text}\n"
+        "Unexpected:\n  ${unexpected_text}"
+    )
+endif()
+
+message(STATUS "Verified exported symbols: ${filtered_symbols}")
