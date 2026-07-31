@@ -193,7 +193,7 @@ C_API int c_tree_iterator_steal (CTreeIterator* iterator,
 C_API int c_tree_iterator_replace (CTreeIterator* iterator, void* value);
 ```
 
-- [ ] **Step 1: Write failing iterator tests**
+- [x] **Step 1: Write failing iterator tests**
 
 Test empty boundaries with unchanged outputs, default next/previous direction, first/last, exact seek, lower/upper bounds, ascending and descending order, get without current, external invalidation, internal replace/remove/steal, destructor counts, repeated current mutation rejection, and continuation on both sides of a removed item.
 
@@ -205,11 +205,11 @@ CHECK (c_tree_iterator_remove (iterator) == 0);
 CHECK (c_tree_iterator_next (iterator, &key, &value, &hasEntry) == 0);
 ```
 
-- [ ] **Step 2: Run RED for the missing iterator header**
+- [x] **Step 2: Run RED for the missing iterator header**
 
 Build `tree_iterator_static`, `tree_iterator_shared`, and `header_tree-iterator`. Expected: compilation fails because the iterator API is absent.
 
-- [ ] **Step 3: Implement versioned cursor state**
+- [x] **Step 3: Implement versioned cursor state**
 
 Store borrowed tree, expected version, current node, predecessor recovery node, successor recovery node, and current-valid state. Positioning resets recovery; external version mismatch returns `-1/EINVAL`; iterator mutation calls private tree helpers and updates the expected version.
 
@@ -224,11 +224,11 @@ struct _CTreeIterator {
 };
 ```
 
-- [ ] **Step 4: Run GREEN, sanitizers, and C++ header checks**
+- [x] **Step 4: Run GREEN, sanitizers, and C++ header checks**
 
 Run iterator static/shared, both new standalone headers, aggregate header, C++ static/shared consumers, export, and install-consumer tests under dev and ASan.
 
-- [ ] **Step 5: Run static gates and commit**
+- [x] **Step 5: Run static gates and commit**
 
 Run format, clang-tidy, cppcheck, Doxygen single-line scan, and `git diff --check`; commit with subject `[core] 实现有序树迭代器`.
 

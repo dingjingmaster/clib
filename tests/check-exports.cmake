@@ -288,6 +288,19 @@ set(
     c_tree_size
     c_tree_steal
     c_tree_visit
+    c_tree_iterator_first
+    c_tree_iterator_free
+    c_tree_iterator_get
+    c_tree_iterator_last
+    c_tree_iterator_lower_bound
+    c_tree_iterator_new
+    c_tree_iterator_next
+    c_tree_iterator_previous
+    c_tree_iterator_remove
+    c_tree_iterator_replace
+    c_tree_iterator_seek
+    c_tree_iterator_steal
+    c_tree_iterator_upper_bound
     c_string_append
     c_string_append_char
     c_string_append_length

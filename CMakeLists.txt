@@ -48,6 +48,7 @@ configure_file(src/core/forward-list.h "${PROJECT_BINARY_DIR}/include/clib/forwa
 configure_file(src/core/hash-table.h "${PROJECT_BINARY_DIR}/include/clib/hash-table.h" COPYONLY)
 configure_file(src/core/hash-iterator.h "${PROJECT_BINARY_DIR}/include/clib/hash-iterator.h" COPYONLY)
 configure_file(src/core/tree.h "${PROJECT_BINARY_DIR}/include/clib/tree.h" COPYONLY)
+configure_file(src/core/tree-iterator.h "${PROJECT_BINARY_DIR}/include/clib/tree-iterator.h" COPYONLY)
 configure_file(src/core/list.h "${PROJECT_BINARY_DIR}/include/clib/list.h" COPYONLY)
 configure_file(src/core/queue.h "${PROJECT_BINARY_DIR}/include/clib/queue.h" COPYONLY)
 configure_file(
@@ -187,6 +188,7 @@ set(CLIB_SOURCES
     src/core/hash-table.c
     src/core/hash-iterator.c
     src/core/tree.c
+    src/core/tree-iterator.c
     src/core/list.c
     src/core/queue.c
     src/core/pointer-array.c
@@ -375,6 +377,7 @@ set(
     src/core/hash-table.c
     src/core/hash-iterator.c
     src/core/tree.c
+    src/core/tree-iterator.c
     src/core/list.c
     src/core/queue.c
     src/core/pointer-array.c
@@ -421,6 +424,8 @@ set(
     src/core/tree.h
     src/core/tree.c
     src/core/tree-private.h
+    src/core/tree-iterator.h
+    src/core/tree-iterator.c
     src/core/list.h
     src/core/list.c
     src/core/queue.h
@@ -475,6 +480,7 @@ set(
     tests/test-queue.c
     tests/test-pointer-array.c
     tests/test-tree.c
+    tests/test-tree-iterator.c
     tests/test-checked-math.c
     tests/test-bytes.c
     tests/test-error.c
@@ -519,6 +525,7 @@ set(
     tests/headers/types.c
     tests/headers/version.c
     tests/headers/tree.c
+    tests/headers/tree-iterator.c
     tests/consumer/main.c
     tests/consumer/main.cpp
     examples/error.c
