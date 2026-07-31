@@ -1357,6 +1357,7 @@ M5–M15 开始前执行：
 | 2026-07-31 | 细化 M4 线性容器 | 采用拥有型容器和不透明节点，固化析构、steal、失败原子性和 Task 21–27 |
 | 2026-07-31 | 完成 M4 线性容器 | Linux dev 88/88、ASan/UBSan/LSan 88/88；格式、静态分析、安装消费和精确导出通过，非 Linux 平台保持未验证 |
 | 2026-07-31 | 细化 M5 CHashTable 子项目 | 对照 GLib 开放寻址实现，固化独立 API、所有权、迭代失效、复杂度和 Task 28–31 |
+| 2026-07-31 | 确认 M5 CTree 设计 | 采用私有 AVL 节点与不透明堆迭代器，不公开节点句柄，统一定位、遍历、失效和迭代修改语义 |
 
 ## 15. M5 高级容器设计：CHashTable 子项目
 
@@ -1487,3 +1488,8 @@ C_API int            c_hash_iterator_replace (CHashIterator* iterator, void* val
 提交前运行对应静态/动态测试、独立头、聚合头、安装消费、精确导出、格式及
 静态分析。Task 31 运行完整 dev 与 ASan/UBSan/LSan。Windows、macOS 和
 Android 在真实工具链执行前继续标记未验证，Valgrind 缺失时不得写成通过。
+
+CTree 子项目采用私有 AVL 节点和不透明 `CTreeIterator`，不公开节点句柄。
+迭代器统一承担首尾定位、双向遍历、精确查找、上下界以及当前项修改，并以
+结构版本检测外部修改。完整公共契约、所有权、错误模型与验证要求见
+[`docs/superpowers/specs/2026-07-31-tree-design.md`](../superpowers/specs/2026-07-31-tree-design.md)。
