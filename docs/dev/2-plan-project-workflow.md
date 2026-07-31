@@ -56,7 +56,7 @@
 - Consumes: 根 `AGENTS.md` 的项目覆盖层加载与安全门禁规则。
 - Produces: clib 后续 Agent 任务默认遵守的原地开发和阶段提交规则。
 
-- [ ] **Step 1: 验证覆盖文件尚不存在**
+- [x] **Step 1: 验证覆盖文件尚不存在**
 
 Run:
 
@@ -66,7 +66,7 @@ test ! -e AGENTS.project.md
 
 Expected: PASS，证明本任务创建的是新的项目覆盖层。
 
-- [ ] **Step 2: 创建最小项目覆盖文件**
+- [x] **Step 2: 创建最小项目覆盖文件**
 
 Create `AGENTS.project.md`:
 
@@ -115,7 +115,7 @@ Create `AGENTS.project.md`:
 | 2026-07-31 | 初始化项目覆盖层 | 固定 clib 工作目录与提交节奏 | 用户确认 |
 ```
 
-- [ ] **Step 3: 验证规则内容**
+- [x] **Step 3: 验证规则内容**
 
 Run:
 
@@ -127,7 +127,7 @@ rg -n '当前 clib 检出目录|新需求或实施阶段|默认自动提交：�
 
 Expected: 文件存在，且五类关键规则全部匹配。
 
-- [ ] **Step 4: 更新任务状态与索引**
+- [x] **Step 4: 更新任务状态与索引**
 
 Update `docs/dev/2-task-project-workflow.md`:
 
@@ -141,7 +141,7 @@ Update the two number-2 rows in `docs/dev/README.md`:
 - Task row status: `已完成`.
 - Plan row status: `已完成`.
 
-- [ ] **Step 5: 运行文档与工作区验证**
+- [x] **Step 5: 运行文档与工作区验证**
 
 Run:
 
