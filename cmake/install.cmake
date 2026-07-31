@@ -1,0 +1,46 @@
+include(CMakePackageConfigHelpers)
+include(GNUInstallDirs)
+
+set(CLIB_INSTALL_CMAKEDIR "${CMAKE_INSTALL_LIBDIR}/cmake/clib")
+
+install(
+    TARGETS clib_static clib_shared
+    EXPORT clib-targets
+    RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
+    LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+    ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+    INCLUDES DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
+)
+
+install(
+    FILES
+        "${PROJECT_BINARY_DIR}/include/clib/clib.h"
+        "${PROJECT_BINARY_DIR}/include/clib/macro.h"
+        "${PROJECT_BINARY_DIR}/include/clib/memory.h"
+        "${PROJECT_BINARY_DIR}/include/clib/version.h"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/clib"
+)
+
+configure_package_config_file(
+    "${CMAKE_CURRENT_LIST_DIR}/config.cmake.in"
+    "${PROJECT_BINARY_DIR}/clib-config.cmake"
+    INSTALL_DESTINATION "${CLIB_INSTALL_CMAKEDIR}"
+)
+write_basic_package_version_file(
+    "${PROJECT_BINARY_DIR}/clib-config-version.cmake"
+    VERSION "${PROJECT_VERSION}"
+    COMPATIBILITY SameMajorVersion
+)
+
+install(
+    EXPORT clib-targets
+    FILE clib-targets.cmake
+    NAMESPACE clib::
+    DESTINATION "${CLIB_INSTALL_CMAKEDIR}"
+)
+install(
+    FILES
+        "${PROJECT_BINARY_DIR}/clib-config.cmake"
+        "${PROJECT_BINARY_DIR}/clib-config-version.cmake"
+    DESTINATION "${CLIB_INSTALL_CMAKEDIR}"
+)

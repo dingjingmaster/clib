@@ -64,3 +64,16 @@ add_test(
         "-DCLIB_DUMPBIN=${CLIB_DUMPBIN}"
         -P "${CMAKE_CURRENT_SOURCE_DIR}/check-exports.cmake"
 )
+
+add_test(
+    NAME install_consumer
+    COMMAND
+        "${CMAKE_COMMAND}"
+        "-DCLIB_SOURCE_DIR=${PROJECT_SOURCE_DIR}"
+        "-DCLIB_BINARY_DIR=${PROJECT_BINARY_DIR}"
+        "-DCLIB_TEST_ROOT=${PROJECT_BINARY_DIR}/install-consumer"
+        "-DCLIB_GENERATOR=${CMAKE_GENERATOR}"
+        "-DCLIB_CONFIG=$<CONFIG>"
+        "-DCLIB_SHARED_DIR=$<TARGET_FILE_DIR:clib_shared>"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/run-install-consumer.cmake"
+)

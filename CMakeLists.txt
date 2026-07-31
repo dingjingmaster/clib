@@ -126,6 +126,8 @@ if(WIN32)
     set_target_properties(clib_static PROPERTIES OUTPUT_NAME clib-static)
 endif()
 
+include(cmake/install.cmake)
+
 if(BUILD_TESTING)
     enable_language(CXX)
     add_subdirectory(tests)

@@ -829,7 +829,7 @@ git commit -m "test(core): verify headers ABI and exported symbols"
   `clib-config-version.cmake`, `clib-targets.cmake`.
 - Installs public headers under `${CMAKE_INSTALL_INCLUDEDIR}/clib/`.
 
-- [ ] **Step 1: 先写独立消费工程**
+- [x] **Step 1: 先写独立消费工程**
 
 Create `tests/consumer/CMakeLists.txt`:
 
@@ -906,7 +906,7 @@ int main()
 }
 ```
 
-- [ ] **Step 2: 运行消费配置，确认 package 尚不存在**
+- [x] **Step 2: 运行消费配置，确认 package 尚不存在**
 
 Run:
 
@@ -917,7 +917,7 @@ cmake -S tests/consumer -B build/consumer-red \
 
 Expected: FAIL at `find_package(clib)` because no package has been installed.
 
-- [ ] **Step 3: 实现显式安装与 package export**
+- [x] **Step 3: 实现显式安装与 package export**
 
 Create `cmake/config.cmake.in`:
 
@@ -982,7 +982,7 @@ install(
 Include `cmake/install.cmake` from the root only after both targets and
 all four build-tree public headers are defined.
 
-- [ ] **Step 4: 自动执行安装消费验证**
+- [x] **Step 4: 自动执行安装消费验证**
 
 Create `tests/run-install-consumer.cmake` that:
 
@@ -1075,7 +1075,7 @@ argument.
 Register one `install_consumer` CTest test and pass source directory, binary
 directory, generator, configuration and `$<TARGET_FILE_DIR:clib_shared>`.
 
-- [ ] **Step 5: 运行安装消费测试**
+- [x] **Step 5: 运行安装消费测试**
 
 Run:
 
@@ -1088,7 +1088,7 @@ ctest --test-dir build/dev --output-on-failure -R '^install_consumer$'
 Expected: the package installs into the build-tree prefix, both external
 targets build, and both consumers exit 0.
 
-- [ ] **Step 6: C2 提交检查点**
+- [x] **Step 6: C2 提交检查点**
 
 Only after explicit user authorization:
 
