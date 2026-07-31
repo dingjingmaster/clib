@@ -174,7 +174,7 @@ C_API uint32_t c_version_patch(void);
 C_API const char *c_version_string(void);
 ```
 
-- [ ] **Step 1: 先写版本一致性测试**
+- [x] **Step 1: 先写版本一致性测试**
 
 Create `tests/test-version.c`:
 
@@ -196,7 +196,7 @@ int main(void)
 }
 ```
 
-- [ ] **Step 2: 运行配置，确认测试先失败**
+- [x] **Step 2: 运行配置，确认测试先失败**
 
 Run:
 
@@ -206,7 +206,7 @@ cmake -S . -B build/dev -DBUILD_TESTING=ON
 
 Expected: FAIL，因为根 `CMakeLists.txt`、公共头和目标尚不存在。
 
-- [ ] **Step 3: 实现 extern C 和导出宏**
+- [x] **Step 3: 实现 extern C 和导出宏**
 
 Create `src/core/macro.h`:
 
@@ -251,7 +251,7 @@ Create the initial `src/clib.h`:
 #endif
 ```
 
-- [ ] **Step 4: 增加 build-tree 忽略规则**
+- [x] **Step 4: 增加 build-tree 忽略规则**
 
 Keep the existing entries in `.gitignore` and append:
 
@@ -260,7 +260,7 @@ Keep the existing entries in `.gitignore` and append:
 CMakeUserPresets.json
 ```
 
-- [ ] **Step 5: 建立 CMake 版本事实源、build-tree 头文件和双库目标**
+- [x] **Step 5: 建立 CMake 版本事实源、build-tree 头文件和双库目标**
 
 Create `CMakeLists.txt` with these exact decisions:
 
@@ -383,7 +383,7 @@ endif()
 
 Keep the generated header inline in CMake; do not add `version.h.in`.
 
-- [ ] **Step 6: 实现运行时版本函数**
+- [x] **Step 6: 实现运行时版本函数**
 
 Create `src/core/version.c`:
 
@@ -419,7 +419,7 @@ const char *c_version_string(void)
 }
 ```
 
-- [ ] **Step 7: 同一测试源码分别链接两种库**
+- [x] **Step 7: 同一测试源码分别链接两种库**
 
 Create `tests/CMakeLists.txt`:
 
@@ -461,7 +461,7 @@ endfunction()
 Do not set a global runtime property that changes parent or sibling
 projects.
 
-- [ ] **Step 8: 构建并验证版本测试**
+- [x] **Step 8: 构建并验证版本测试**
 
 Run:
 
@@ -473,7 +473,7 @@ ctest --test-dir build/dev --output-on-failure -R '^version_(static|shared)$'
 
 Expected: 2/2 tests pass.
 
-- [ ] **Step 9: C2 提交检查点**
+- [x] **Step 9: C2 提交检查点**
 
 Only after explicit user authorization:
 

@@ -1,0 +1,125 @@
+cmake_minimum_required(VERSION 3.20)
+
+set(CLIB_VERSION_MAJOR 0)
+set(CLIB_VERSION_MINOR 1)
+set(CLIB_VERSION_PATCH 0)
+set(CLIB_VERSION
+    "${CLIB_VERSION_MAJOR}.${CLIB_VERSION_MINOR}.${CLIB_VERSION_PATCH}"
+)
+
+project(clib VERSION "${CLIB_VERSION}" LANGUAGES C)
+
+include(CTest)
+include(GNUInstallDirs)
+
+file(MAKE_DIRECTORY "${PROJECT_BINARY_DIR}/include/clib")
+configure_file(src/clib.h "${PROJECT_BINARY_DIR}/include/clib/clib.h" COPYONLY)
+configure_file(
+    src/core/macro.h
+    "${PROJECT_BINARY_DIR}/include/clib/macro.h"
+    COPYONLY
+)
+
+set(CLIB_VERSION_HEADER [=[
+#ifndef CLIB_VERSION_H
+#define CLIB_VERSION_H
+
+#include <clib/macro.h>
+
+#include <stdint.h>
+
+#define C_VERSION_MAJOR @CLIB_VERSION_MAJOR@
+#define C_VERSION_MINOR @CLIB_VERSION_MINOR@
+#define C_VERSION_PATCH @CLIB_VERSION_PATCH@
+#define C_VERSION_STRING "@CLIB_VERSION@"
+
+C_BEGIN_EXTERN_C
+
+C_API uint32_t c_version_major(void);
+C_API uint32_t c_version_minor(void);
+C_API uint32_t c_version_patch(void);
+C_API const char *c_version_string(void);
+
+C_END_EXTERN_C
+
+#endif
+]=])
+string(CONFIGURE "${CLIB_VERSION_HEADER}" CLIB_VERSION_HEADER @ONLY)
+file(
+    GENERATE
+    OUTPUT "${PROJECT_BINARY_DIR}/include/clib/version.h"
+    CONTENT "${CLIB_VERSION_HEADER}"
+)
+
+set(CLIB_SOURCES
+    src/core/version.c
+)
+
+add_library(clib_static STATIC ${CLIB_SOURCES})
+add_library(clib_shared SHARED ${CLIB_SOURCES})
+add_library(clib::static ALIAS clib_static)
+add_library(clib::shared ALIAS clib_shared)
+
+function(clib_apply_runtime target)
+    if(MSVC)
+        set_property(
+            TARGET ${target}
+            PROPERTY MSVC_RUNTIME_LIBRARY
+            "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL"
+        )
+    endif()
+endfunction()
+
+function(clib_configure_library target)
+    target_include_directories(
+        ${target}
+        PUBLIC
+            "$<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/include>"
+            "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
+    )
+    target_compile_definitions(
+        ${target}
+        PRIVATE
+            C_BUILD_VERSION_MAJOR=${CLIB_VERSION_MAJOR}
+            C_BUILD_VERSION_MINOR=${CLIB_VERSION_MINOR}
+            C_BUILD_VERSION_PATCH=${CLIB_VERSION_PATCH}
+    )
+    set_target_properties(
+        ${target}
+        PROPERTIES
+            C_STANDARD 99
+            C_STANDARD_REQUIRED ON
+            C_EXTENSIONS OFF
+            C_VISIBILITY_PRESET hidden
+    )
+    clib_apply_runtime(${target})
+endfunction()
+
+clib_configure_library(clib_static)
+clib_configure_library(clib_shared)
+
+target_compile_definitions(clib_static PUBLIC CLIB_STATIC)
+target_compile_definitions(clib_shared PRIVATE CLIB_BUILD_SHARED)
+
+set_target_properties(
+    clib_static
+    PROPERTIES
+        EXPORT_NAME static
+        OUTPUT_NAME clib
+)
+set_target_properties(
+    clib_shared
+    PROPERTIES
+        EXPORT_NAME shared
+        OUTPUT_NAME clib
+        VERSION "${PROJECT_VERSION}"
+        SOVERSION "${PROJECT_VERSION_MAJOR}"
+)
+
+if(WIN32)
+    set_target_properties(clib_static PROPERTIES OUTPUT_NAME clib-static)
+endif()
+
+if(BUILD_TESTING)
+    add_subdirectory(tests)
+endif()
