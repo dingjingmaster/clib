@@ -172,6 +172,30 @@ set(
     c_quark_from_string
     c_quark_to_string
     c_quark_try_string
+    c_queue_clear
+    c_queue_copy
+    c_queue_drop_at
+    c_queue_drop_back
+    c_queue_drop_front
+    c_queue_find
+    c_queue_find_with
+    c_queue_free
+    c_queue_is_empty
+    c_queue_new
+    c_queue_peek_at
+    c_queue_peek_back
+    c_queue_peek_front
+    c_queue_pop_at
+    c_queue_pop_back
+    c_queue_pop_front
+    c_queue_push_at
+    c_queue_push_back
+    c_queue_push_front
+    c_queue_remove
+    c_queue_remove_all
+    c_queue_reverse
+    c_queue_size
+    c_queue_visit
     c_ref_count_compare
     c_ref_count_dec
     c_ref_count_inc
