@@ -41,6 +41,9 @@ clib_add_dual_test(hash_table test-hash-table.c)
 clib_add_dual_test(hash_iterator test-hash-iterator.c)
 clib_add_dual_test(tree test-tree.c)
 clib_add_dual_test(tree_iterator test-tree-iterator.c)
+clib_add_dual_test(sequence test-sequence.c)
+target_include_directories(sequence_static PRIVATE "${PROJECT_SOURCE_DIR}/src")
+target_include_directories(sequence_shared PRIVATE "${PROJECT_SOURCE_DIR}/src")
 clib_add_dual_test(list test-list.c)
 clib_add_dual_test(queue test-queue.c)
 clib_add_dual_test(pointer_array test-pointer-array.c)
@@ -94,6 +97,7 @@ foreach(header IN ITEMS
         hash-iterator
         tree
         tree-iterator
+        sequence
         list
         macro
         memory

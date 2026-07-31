@@ -41,7 +41,8 @@ C_API bool c_sequence_get (const CSequence* sequence, size_t index, void** value
 C_API int  c_sequence_replace (CSequence* sequence, size_t index, void* value);
 C_API bool c_sequence_remove (CSequence* sequence, size_t index);
 C_API bool c_sequence_steal (CSequence* sequence, size_t index, void** value);
-C_API bool c_sequence_visit (CSequence* sequence, CVisitFunc visit, void* userData);
+C_API bool c_sequence_visit (const CSequence* sequence, CVisitFunc visit,
+                             void* userData);
 ```
 
 `insert` 允许 `index == size`。成功插入或替换后序列接管 value；节点分配失败

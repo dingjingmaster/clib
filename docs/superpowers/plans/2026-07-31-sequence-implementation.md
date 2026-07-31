@@ -30,14 +30,14 @@ ASan/UBSan/LSan.
 `src/core/sequence.c`, `tests/test-sequence.c`, `tests/headers/sequence.c`; modify
 the necessary root and test CMake lists.
 
-- [ ] Write failing tests for construction, append/prepend/insert, indexed get,
+- [x] Write failing tests for construction, append/prepend/insert, indexed get,
   replace, remove/steal, clear, ownership and four AVL rotation shapes.
-- [ ] Build the new targets and record the missing-interface RED result.
-- [ ] Implement nodes with parent, left, right, height and subtree size; implement
+- [x] Build the new targets and record the missing-interface RED result.
+- [x] Implement nodes with parent, left, right, height and subtree size; implement
   rank lookup, rotations, upward rebalancing and transactional insertion.
-- [ ] Verify deterministic reference-array operations and all AVL invariants under
+- [x] Verify deterministic reference-array operations and all AVL invariants under
   dev and sanitizer builds.
-- [ ] Run format/static checks and commit `[core] 实现 CSequence 基础`.
+- [x] Run format/static checks and commit `[core] 实现 CSequence 基础`.
 
 ## Task 2: Opaque iterator
 
