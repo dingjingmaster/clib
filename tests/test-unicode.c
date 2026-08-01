@@ -205,12 +205,17 @@ int main (void)
     {
         const CStringView decomposed = {"e\xcc\x81", 3};
         const CStringView composed = {"\xc3\xa9", 2};
+        const CStringView hangulDecomposed = {"\xe1\x84\x89\xe1\x85\xa9\xe1\x86\xbe", 9};
+        const CStringView hangulComposed = {"\xec\x86\xa3", 3};
         const CStringView compatibility = {"\xc2\xa0", 2};
         char              buffer[8];
         size_t            required = 0;
 
         assert (c_unicode_normalize (decomposed, C_UNICODE_NORMALIZATION_NFC, buffer, sizeof (buffer), &required) == 0);
         assert (required == composed.size && memcmp (buffer, composed.data, required) == 0);
+        assert (c_unicode_normalize (hangulDecomposed, C_UNICODE_NORMALIZATION_NFC, buffer, sizeof (buffer),
+                                     &required) == 0);
+        assert (required == hangulComposed.size && memcmp (buffer, hangulComposed.data, required) == 0);
         assert (c_unicode_normalize (composed, C_UNICODE_NORMALIZATION_NFD, buffer, sizeof (buffer), &required) == 0);
         assert (required == decomposed.size && memcmp (buffer, decomposed.data, required) == 0);
         assert (c_unicode_normalize (compatibility, C_UNICODE_NORMALIZATION_NFKC, buffer, sizeof (buffer), &required) ==

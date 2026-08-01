@@ -32,7 +32,7 @@
 | 3 | 实现 IDNA2008 标签类别、NFC、连字符、前导组合标记和上下文规则 | RFC 5891/5892、Join Control、Middle Dot、Greek Keraia、Katakana Middle Dot 向量 | 进行中；ToASCII 已接线，完整数据向量待补 |
 | 4 | 实现 RFC 5893 RTL Bidi 标签规则及 A-label/ U-label 往返 | RTL、数字混合、非法 A-label 和大小写边界 | 完成；ToASCII/ToUnicode 往返已接入 |
 | 5 | 接入域名分隔、输出容量、聚合头、安装、导出和 CMake | 静态/共享、安装消费者、精确导出 | 完成；全量发布链路通过 |
-| 6 | 扫描 `IdnaTestV2.txt` 的严格适用向量并执行全量发布验证 | IDNA 定向、ASan/UBSan、全量 CTest | 进行中；UTS #46 非过渡 ToASCII 已接入，发布向量扫描待后续 |
+| 6 | 扫描 `IdnaTestV2.txt` 的严格适用向量并执行全量发布验证 | IDNA 定向、ASan/UBSan、全量 CTest | 进行中；非过渡 ToASCII 成功向量 5841 条全通过，550 条错误向量待补断言 |
 
 ## 4. 明确非目标
 

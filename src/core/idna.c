@@ -456,7 +456,8 @@ static bool c_idna_context_valid (const uint32_t* codePoints, size_t count, size
     return false;
 }
 
-static int c_idna_validate_label (const uint32_t* codePoints, size_t count, size_t offset, size_t* errorOffset)
+static int c_idna_validate_label (const uint32_t* codePoints, size_t count, size_t offset, size_t* errorOffset,
+                                  bool strict)
 {
     CUnicodeBidiClass firstBidi;
     CUnicodeBidiClass lastBidi;
@@ -469,21 +470,21 @@ static int c_idna_validate_label (const uint32_t* codePoints, size_t count, size
     if (count == 0) {
         return c_idna_error (offset, errorOffset, EILSEQ);
     }
-    if (c_unicode_category (codePoints[0]) == C_UNICODE_CATEGORY_Mn ||
-        c_unicode_category (codePoints[0]) == C_UNICODE_CATEGORY_Mc ||
-        c_unicode_category (codePoints[0]) == C_UNICODE_CATEGORY_Me) {
+    if (strict && (c_unicode_category (codePoints[0]) == C_UNICODE_CATEGORY_Mn ||
+                   c_unicode_category (codePoints[0]) == C_UNICODE_CATEGORY_Mc ||
+                   c_unicode_category (codePoints[0]) == C_UNICODE_CATEGORY_Me)) {
         return c_idna_error (offset, errorOffset, EILSEQ);
     }
-    if (codePoints[0] == '-' || codePoints[count - 1] == '-' ||
-        (count >= 4 && codePoints[2] == '-' && codePoints[3] == '-')) {
+    if (strict && (codePoints[0] == '-' || codePoints[count - 1] == '-' ||
+                   (count >= 4 && codePoints[2] == '-' && codePoints[3] == '-'))) {
         return c_idna_error (offset, errorOffset, EILSEQ);
     }
     for (index = 0; index < count; index++) {
         CIdnaCategory     category = c_idna_category (codePoints[index]);
         CUnicodeBidiClass bidi = c_unicode_bidi_class (codePoints[index]);
 
-        if (category == C_IDNA_DISALLOWED || category == C_IDNA_UNASSIGNED ||
-            ((category == C_IDNA_CONTEXTJ || category == C_IDNA_CONTEXTO) &&
+        if ((strict && (category == C_IDNA_DISALLOWED || category == C_IDNA_UNASSIGNED)) ||
+            (strict && (category == C_IDNA_CONTEXTJ || category == C_IDNA_CONTEXTO) &&
              !c_idna_context_valid (codePoints, count, index))) {
             return c_idna_error (offset, errorOffset, EILSEQ);
         }
@@ -497,6 +498,9 @@ static int c_idna_validate_label (const uint32_t* codePoints, size_t count, size
         europeanNumber = europeanNumber || bidi == C_UNICODE_BIDI_EN;
     }
     (void)japanese;
+    if (!strict) {
+        return 0;
+    }
     firstBidi = c_unicode_bidi_class (codePoints[0]);
     lastBidi = c_unicode_bidi_class (codePoints[count - 1]);
     if (rtl) {
@@ -516,17 +520,20 @@ static int c_idna_validate_label (const uint32_t* codePoints, size_t count, size
     return 0;
 }
 
-static int c_idna_append_label (CIdnaBuilder* builder, CStringView label, size_t offset, size_t* errorOffset)
+static int c_idna_append_label (CIdnaBuilder* builder, CStringView label, size_t offset, size_t* errorOffset,
+                                bool strict)
 {
     char*     normalized = NULL;
     char*     punycode = NULL;
     uint32_t* codePoints = NULL;
+    uint32_t* aceCodePoints = NULL;
     size_t    normalizedSize;
     size_t    count = 0;
     size_t    inputOffset = 0;
     size_t    index;
     size_t    required;
     size_t    width;
+    size_t    aceCount = 0;
     int       result = -1;
 
     if (c_unicode_normalize (label, C_UNICODE_NORMALIZATION_NFC, NULL, 0, &normalizedSize) != -1 && errno != ERANGE) {
@@ -562,7 +569,7 @@ static int c_idna_append_label (CIdnaBuilder* builder, CStringView label, size_t
         inputOffset += width;
         index++;
     }
-    if (c_idna_validate_label (codePoints, count, offset, errorOffset) != 0) {
+    if (c_idna_validate_label (codePoints, count, offset, errorOffset, strict) != 0) {
         goto cleanup;
     }
     if (count > 63) {
@@ -578,7 +585,35 @@ static int c_idna_append_label (CIdnaBuilder* builder, CStringView label, size_t
                 goto cleanup;
             }
         }
-        if (c_idna_builder_append (builder, normalized, normalizedSize) != 0) {
+        if (!strict && normalizedSize >= 4 && normalized[0] == 'x' && normalized[1] == 'n' && normalized[2] == '-' &&
+            normalized[3] == '-') {
+            bool basic = true;
+
+            if (normalizedSize == 4) {
+                c_idna_error (offset, errorOffset, EILSEQ);
+                goto cleanup;
+            }
+            (void)c_idna_punycode_decode (normalized + 4, normalizedSize - 4, &aceCodePoints, &aceCount);
+            if (aceCodePoints != NULL && aceCount != 0) {
+                for (index = 0; index < aceCount; index++) {
+                    if (aceCodePoints[index] >= 0x80) {
+                        basic = false;
+                        break;
+                    }
+                }
+            }
+            if (aceCodePoints != NULL && aceCount != 0 && basic) {
+                for (index = 0; index < aceCount; index++) {
+                    char value = (char)aceCodePoints[index];
+
+                    if (c_idna_builder_append (builder, &value, 1) != 0) {
+                        goto cleanup;
+                    }
+                }
+            } else if (c_idna_builder_append (builder, normalized, normalizedSize) != 0) {
+                goto cleanup;
+            }
+        } else if (c_idna_builder_append (builder, normalized, normalizedSize) != 0) {
             goto cleanup;
         }
     } else {
@@ -598,11 +633,13 @@ static int c_idna_append_label (CIdnaBuilder* builder, CStringView label, size_t
 cleanup:
     c_free (punycode);
     c_free (codePoints);
+    c_free (aceCodePoints);
     c_free (normalized);
     return result;
 }
 
-int c_idna_to_ascii (CStringView domain, char* buffer, size_t capacity, size_t* required, size_t* errorOffset)
+static int c_idna_to_ascii_internal (CStringView domain, char* buffer, size_t capacity, size_t* required,
+                                     size_t* errorOffset, bool strict)
 {
     CIdnaBuilder builder = {NULL, 0, 0};
     size_t       labelStart = 0;
@@ -626,7 +663,7 @@ int c_idna_to_ascii (CStringView domain, char* buffer, size_t capacity, size_t* 
         if (c_idna_separator (codePoint)) {
             if (offset == labelStart ||
                 c_idna_append_label (&builder, (CStringView){domain.data + labelStart, offset - labelStart}, labelStart,
-                                     errorOffset) != 0) {
+                                     errorOffset, strict) != 0) {
                 c_free (builder.data);
                 return -1;
             }
@@ -641,7 +678,7 @@ int c_idna_to_ascii (CStringView domain, char* buffer, size_t capacity, size_t* 
     }
     if (labelStart != domain.size) {
         if (c_idna_append_label (&builder, (CStringView){domain.data + labelStart, domain.size - labelStart},
-                                 labelStart, errorOffset) != 0) {
+                                 labelStart, errorOffset, strict) != 0) {
             c_free (builder.data);
             return -1;
         }
@@ -649,9 +686,9 @@ int c_idna_to_ascii (CStringView domain, char* buffer, size_t capacity, size_t* 
         c_free (builder.data);
         return c_idna_error (domain.size, errorOffset, EILSEQ);
     }
-    if (builder.size == 0 || builder.size > 255) {
+    if (builder.size == 0 || builder.size > (strict ? 255 : 253) || (!strict && trailingRoot)) {
         c_free (builder.data);
-        return c_idna_error (builder.size > 255 ? 255 : 0, errorOffset, ERANGE);
+        return c_idna_error (builder.size > (strict ? 255 : 253) ? (strict ? 255 : 253) : 0, errorOffset, ERANGE);
     }
     *required = builder.size;
     if (capacity < builder.size) {
@@ -664,6 +701,11 @@ int c_idna_to_ascii (CStringView domain, char* buffer, size_t capacity, size_t* 
     }
     c_free (builder.data);
     return 0;
+}
+
+int c_idna_to_ascii (CStringView domain, char* buffer, size_t capacity, size_t* required, size_t* errorOffset)
+{
+    return c_idna_to_ascii_internal (domain, buffer, capacity, required, errorOffset, true);
 }
 
 static bool c_idna_ace_prefix (const char* label, size_t size)
@@ -693,7 +735,7 @@ static int c_idna_append_unicode_label (CIdnaBuilder* builder, const char* label
             c_idna_error (offset, errorOffset, errno == ENOMEM || errno == EOVERFLOW ? errno : EILSEQ);
             goto cleanup;
         }
-        if (c_idna_validate_label (codePoints, count, offset, errorOffset) != 0) {
+        if (c_idna_validate_label (codePoints, count, offset, errorOffset, true) != 0) {
             goto cleanup;
         }
         encoded = c_malloc (count * 4 + 1);
@@ -735,7 +777,7 @@ static int c_idna_append_unicode_label (CIdnaBuilder* builder, const char* label
             codePoints[index] = (unsigned char)label[index];
         }
         count = size;
-        if (c_idna_validate_label (codePoints, count, offset, errorOffset) != 0 ||
+        if (c_idna_validate_label (codePoints, count, offset, errorOffset, true) != 0 ||
             c_idna_builder_append (builder, label, size) != 0) {
             goto cleanup;
         }
@@ -833,7 +875,7 @@ int c_idna_uts46_to_ascii (CStringView domain, char* buffer, size_t capacity, si
 
         (void)c_utf8_decode ((CStringView){domain.data + offset, domain.size - offset}, &codePoint, &inputWidth);
         range = c_idna_uts46_range (codePoint);
-        if (range == NULL || range->kind == C_IDNA_UTS46_DISALLOWED) {
+        if (range == NULL) {
             c_free (mapped.data);
             return c_idna_error (offset, errorOffset, EILSEQ);
         }
@@ -864,7 +906,8 @@ int c_idna_uts46_to_ascii (CStringView domain, char* buffer, size_t capacity, si
         }
         offset += inputWidth;
     }
-    result = c_idna_to_ascii ((CStringView){mapped.data, mapped.size}, buffer, capacity, required, errorOffset);
+    result = c_idna_to_ascii_internal ((CStringView){mapped.data, mapped.size}, buffer, capacity, required, errorOffset,
+                                       false);
     c_free (mapped.data);
     return result;
 }

@@ -557,7 +557,8 @@ int c_unicode_normalize (CStringView text, CUnicodeNormalizationForm form, char*
             uint8_t  combiningClass = c_unicode_combining_class (codePoint);
             uint32_t composed;
 
-            if (starterIndex != SIZE_MAX && combiningClass != 0 && lastClass < combiningClass &&
+            if (starterIndex != SIZE_MAX &&
+                ((combiningClass != 0 && lastClass < combiningClass) || (codePoint >= 0x1161 && codePoint <= 0x11c2)) &&
                 c_unicode_compose (codePoints[starterIndex], codePoint, &composed)) {
                 codePoints[starterIndex] = composed;
                 continue;
