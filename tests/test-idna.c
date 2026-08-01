@@ -16,6 +16,16 @@ static void test_idna (void)
     assert (c_idna_to_ascii (c_string_view_from_cstr ("例え.テスト"), output, sizeof (output), &required,
                              &errorOffset) == 0);
     assert (required == strlen ("xn--r8jz45g.xn--zckzah") && memcmp (output, "xn--r8jz45g.xn--zckzah", required) == 0);
+    assert (c_idna_to_unicode (c_string_view_from_cstr ("xn--bcher-kva.de"), output, sizeof (output), &required,
+                               &errorOffset) == 0);
+    assert (required == strlen ("bücher.de") && memcmp (output, "bücher.de", required) == 0);
+    assert (c_idna_to_unicode (c_string_view_from_cstr ("xn--r8jz45g.xn--zckzah"), output, sizeof (output), &required,
+                               &errorOffset) == 0);
+    assert (required == strlen ("例え.テスト") && memcmp (output, "例え.テスト", required) == 0);
+    errno = 0;
+    assert (c_idna_to_unicode (c_string_view_from_cstr ("xn--"), output, sizeof (output), &required, &errorOffset) ==
+                -1 &&
+            errno == EILSEQ);
     errno = 0;
     assert (c_idna_to_ascii (c_string_view_from_cstr ("BÜCHER.DE"), output, sizeof (output), &required, &errorOffset) ==
                 -1 &&

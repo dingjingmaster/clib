@@ -30,9 +30,9 @@
 | 1 | 导入 Unicode 17.0.0 IDNA 数据、生成范围表和元数据审计 | 哈希、许可证、生成结果和数据覆盖检查 | 完成 |
 | 2 | 实现无分配上限的 Punycode 编码核心，覆盖整数溢出和标签容量 | RFC 3492 向量、边界和 Sanitizer | 完成；中文/日文标签向量通过 |
 | 3 | 实现 IDNA2008 标签类别、NFC、连字符、前导组合标记和上下文规则 | RFC 5891/5892、Join Control、Middle Dot、Greek Keraia、Katakana Middle Dot 向量 | 进行中；ToASCII 已接线，完整数据向量待补 |
-| 4 | 实现 RFC 5893 RTL Bidi 标签规则及 A-label/ U-label 往返 | RTL、数字混合、非法 A-label 和大小写边界 | 部分完成；ToASCII Bidi 校验已接入，ToUnicode 待执行 |
+| 4 | 实现 RFC 5893 RTL Bidi 标签规则及 A-label/ U-label 往返 | RTL、数字混合、非法 A-label 和大小写边界 | 完成；ToASCII/ToUnicode 往返已接入 |
 | 5 | 接入域名分隔、输出容量、聚合头、安装、导出和 CMake | 静态/共享、安装消费者、精确导出 | 完成；全量发布链路通过 |
-| 6 | 扫描 `IdnaTestV2.txt` 的严格适用向量并执行全量发布验证 | IDNA 定向、ASan/UBSan、全量 CTest | 部分完成；发布 165/165、Sanitizer 1/1，通过向量扫描待 ToUnicode 完成 |
+| 6 | 扫描 `IdnaTestV2.txt` 的严格适用向量并执行全量发布验证 | IDNA 定向、ASan/UBSan、全量 CTest | 部分完成；发布 165/165、Sanitizer 1/1，通过完整向量扫描待后续 |
 
 ## 4. 明确非目标
 

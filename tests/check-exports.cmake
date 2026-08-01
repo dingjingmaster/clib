@@ -114,6 +114,7 @@ set(
     c_hook_unref
     c_hostname_validate
     c_idna_to_ascii
+    c_idna_to_unicode
     c_sort
     c_binary_search
     c_node_append

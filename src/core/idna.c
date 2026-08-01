@@ -154,6 +154,20 @@ static char c_idna_digit (unsigned value)
     return (char)(value < 26 ? 'a' + value : '0' + value - 26);
 }
 
+static int c_idna_decode_digit (unsigned char value)
+{
+    if (value >= 'a' && value <= 'z') {
+        return value - 'a';
+    }
+    if (value >= 'A' && value <= 'Z') {
+        return value - 'A';
+    }
+    if (value >= '0' && value <= '9') {
+        return value - '0' + 26;
+    }
+    return -1;
+}
+
 static int c_idna_punycode (const uint32_t* codePoints, size_t count, char** result, size_t* resultSize)
 {
     char*    output;
@@ -246,6 +260,106 @@ static int c_idna_punycode (const uint32_t* codePoints, size_t count, char** res
     }
     *result = output;
     *resultSize = outputSize;
+    return 0;
+}
+
+static int c_idna_punycode_decode (const char* input, size_t inputSize, uint32_t** result, size_t* resultCount)
+{
+    uint32_t* codePoints;
+    size_t    capacity;
+    size_t    count = 0;
+    size_t    delimiter = SIZE_MAX;
+    size_t    index;
+    uint32_t  n = 128;
+    uint64_t  i = 0;
+    unsigned  bias = 72;
+
+    if (inputSize > SIZE_MAX - 1) {
+        errno = EOVERFLOW;
+        return -1;
+    }
+    capacity = inputSize + 1;
+    codePoints = c_malloc_array (capacity, sizeof (*codePoints));
+    if (codePoints == NULL) {
+        return -1;
+    }
+    for (index = 0; index < inputSize; index++) {
+        if (input[index] == '-') {
+            delimiter = index;
+        }
+    }
+    if (delimiter != SIZE_MAX) {
+        for (index = 0; index < delimiter; index++) {
+            unsigned char value = (unsigned char)input[index];
+
+            if (value >= 0x80) {
+                c_free (codePoints);
+                errno = EILSEQ;
+                return -1;
+            }
+            codePoints[count++] = value;
+        }
+        index = delimiter + 1;
+    } else {
+        index = 0;
+    }
+    while (index < inputSize) {
+        uint64_t oldI = i;
+        uint64_t weight = 1;
+        unsigned k = 36;
+        int      digit;
+
+        do {
+            uint64_t threshold;
+
+            if (index >= inputSize || (digit = c_idna_decode_digit ((unsigned char)input[index++])) < 0) {
+                c_free (codePoints);
+                errno = EILSEQ;
+                return -1;
+            }
+            if ((uint64_t)digit > (UINT64_MAX - i) / weight) {
+                c_free (codePoints);
+                errno = EOVERFLOW;
+                return -1;
+            }
+            i += (uint64_t)digit * weight;
+            threshold = k <= bias ? 1 : k >= bias + 26 ? 26 : k - bias;
+            if ((unsigned)digit < threshold) {
+                break;
+            }
+            if (weight > UINT64_MAX / (36 - threshold)) {
+                c_free (codePoints);
+                errno = EOVERFLOW;
+                return -1;
+            }
+            weight *= 36 - threshold;
+            k += 36;
+        } while (true);
+        bias = c_idna_adapt (i - oldI, count + 1, count == 0);
+        if (i / (count + 1) > UINT32_MAX - n) {
+            c_free (codePoints);
+            errno = EOVERFLOW;
+            return -1;
+        }
+        n += (uint32_t)(i / (count + 1));
+        i %= count + 1;
+        if (n > 0x10ffff || (n >= 0xd800 && n <= 0xdfff)) {
+            c_free (codePoints);
+            errno = EILSEQ;
+            return -1;
+        }
+        if (count >= capacity - 1) {
+            c_free (codePoints);
+            errno = EOVERFLOW;
+            return -1;
+        }
+        memmove (&codePoints[i + 1], &codePoints[i], (count - (size_t)i) * sizeof (*codePoints));
+        codePoints[i] = n;
+        count++;
+        i++;
+    }
+    *result = codePoints;
+    *resultCount = count;
     return 0;
 }
 
@@ -509,6 +623,147 @@ int c_idna_to_ascii (CStringView domain, char* buffer, size_t capacity, size_t* 
     if (builder.size != 0) {
         memcpy (buffer, builder.data, builder.size);
     }
+    c_free (builder.data);
+    return 0;
+}
+
+static bool c_idna_ace_prefix (const char* label, size_t size)
+{
+    return size >= 4 && (label[0] == 'x' || label[0] == 'X') && (label[1] == 'n' || label[1] == 'N') &&
+           label[2] == '-' && label[3] == '-';
+}
+
+static int c_idna_append_unicode_label (CIdnaBuilder* builder, const char* label, size_t size, size_t offset,
+                                        size_t* errorOffset)
+{
+    uint32_t* codePoints = NULL;
+    char*     encoded = NULL;
+    char*     roundtrip = NULL;
+    size_t    count = 0;
+    size_t    index;
+    size_t    width;
+    size_t    encodedSize = 0;
+    size_t    roundtripSize;
+    int       result = -1;
+
+    if (size > 63) {
+        return c_idna_error (offset + 63, errorOffset, ERANGE);
+    }
+    if (c_idna_ace_prefix (label, size)) {
+        if (size == 4 || c_idna_punycode_decode (label + 4, size - 4, &codePoints, &count) != 0 || count == 0) {
+            c_idna_error (offset, errorOffset, errno == ENOMEM || errno == EOVERFLOW ? errno : EILSEQ);
+            goto cleanup;
+        }
+        if (c_idna_validate_label (codePoints, count, offset, errorOffset) != 0) {
+            goto cleanup;
+        }
+        encoded = c_malloc (count * 4 + 1);
+        if (encoded == NULL) {
+            goto cleanup;
+        }
+        for (index = 0; index < count; index++) {
+            if (c_utf8_encode (codePoints[index], encoded + encodedSize, count * 4 + 1 - encodedSize, &width) != 0) {
+                c_idna_error (offset, errorOffset, EILSEQ);
+                goto cleanup;
+            }
+            encodedSize += width;
+        }
+        if (c_idna_punycode (codePoints, count, &roundtrip, &roundtripSize) != 0 || roundtripSize + 4 != size) {
+            c_idna_error (offset, errorOffset, errno == ENOMEM || errno == EOVERFLOW ? errno : EILSEQ);
+            goto cleanup;
+        }
+        for (index = 0; index < roundtripSize; index++) {
+            char expected = label[index + 4];
+            char actual = roundtrip[index];
+
+            if (expected >= 'A' && expected <= 'Z') {
+                expected = (char)(expected - 'A' + 'a');
+            }
+            if (expected != actual) {
+                c_idna_error (offset, errorOffset, EILSEQ);
+                goto cleanup;
+            }
+        }
+        if (c_idna_builder_append (builder, encoded, encodedSize) != 0) {
+            goto cleanup;
+        }
+    } else {
+        codePoints = c_malloc_array (size == 0 ? 1 : size, sizeof (*codePoints));
+        if (codePoints == NULL) {
+            goto cleanup;
+        }
+        for (index = 0; index < size; index++) {
+            codePoints[index] = (unsigned char)label[index];
+        }
+        count = size;
+        if (c_idna_validate_label (codePoints, count, offset, errorOffset) != 0 ||
+            c_idna_builder_append (builder, label, size) != 0) {
+            goto cleanup;
+        }
+    }
+    result = 0;
+cleanup:
+    c_free (roundtrip);
+    c_free (encoded);
+    c_free (codePoints);
+    return result;
+}
+
+int c_idna_to_unicode (CStringView domain, char* buffer, size_t capacity, size_t* required, size_t* errorOffset)
+{
+    CIdnaBuilder builder = {NULL, 0, 0};
+    size_t       labelStart = 0;
+    size_t       index;
+    bool         trailingRoot = false;
+
+    if ((domain.data == NULL && domain.size != 0) || (buffer == NULL && capacity != 0) || required == NULL ||
+        errorOffset == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *required = 0;
+    *errorOffset = domain.size;
+    for (index = 0; index < domain.size; index++) {
+        unsigned char value = (unsigned char)domain.data[index];
+
+        if (value >= 0x80) {
+            return c_idna_error (index, errorOffset, EILSEQ);
+        }
+        if (value == '.') {
+            if (index == labelStart || c_idna_append_unicode_label (&builder, domain.data + labelStart,
+                                                                    index - labelStart, labelStart, errorOffset) != 0) {
+                c_free (builder.data);
+                return -1;
+            }
+            if (c_idna_builder_append (&builder, ".", 1) != 0) {
+                c_free (builder.data);
+                return -1;
+            }
+            labelStart = index + 1;
+            trailingRoot = labelStart == domain.size;
+        }
+    }
+    if (labelStart != domain.size) {
+        if (c_idna_append_unicode_label (&builder, domain.data + labelStart, domain.size - labelStart, labelStart,
+                                         errorOffset) != 0) {
+            c_free (builder.data);
+            return -1;
+        }
+    } else if (!trailingRoot) {
+        c_free (builder.data);
+        return c_idna_error (domain.size, errorOffset, EILSEQ);
+    }
+    if (builder.size == 0 || builder.size > 255) {
+        c_free (builder.data);
+        return c_idna_error (builder.size > 255 ? 255 : 0, errorOffset, ERANGE);
+    }
+    *required = builder.size;
+    if (capacity < builder.size) {
+        c_free (builder.data);
+        errno = ERANGE;
+        return -1;
+    }
+    memcpy (buffer, builder.data, builder.size);
     c_free (builder.data);
     return 0;
 }

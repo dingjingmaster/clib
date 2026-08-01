@@ -20,6 +20,17 @@ C_BEGIN_EXTERN_C
  */
 C_API int c_idna_to_ascii (CStringView domain, char* buffer, size_t capacity, size_t* required, size_t* errorOffset);
 
+/**
+ * @brief 将 ASCII A-label 域名按严格 IDNA2008 规则转换为 UTF-8 U-label 域名。
+ * @param domain: ASCII 域名视图。
+ * @param buffer: 接收 UTF-8 结果的位置；容量查询时可以为 NULL。
+ * @param capacity: buffer 容量。
+ * @param required: 接收所需字节数的位置，不可为 NULL。
+ * @param errorOffset: 接收首个错误字节偏移的位置，不可为 NULL。
+ * @return 成功返回 0；输入、A-label、IDNA 规则、容量或内存错误返回 -1 并设置 errno。
+ */
+C_API int c_idna_to_unicode (CStringView domain, char* buffer, size_t capacity, size_t* required, size_t* errorOffset);
+
 C_END_EXTERN_C
 
 #endif
