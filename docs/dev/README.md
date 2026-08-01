@@ -102,3 +102,4 @@
 | 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode Sentence_Terminal 属性判断 |
 | 2026-08-01 | L3 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode 17.0.0 General_Category 范围数据查询 |
 | 2026-08-01 | L3 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode 17.0.0 简单大小写映射 |
+| 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode Pattern_Syntax 属性判断 |

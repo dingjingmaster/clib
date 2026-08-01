@@ -150,6 +150,10 @@ int main (void)
     assert (c_unicode_to_titlecase (0x01c6) == 0x01c5);
     assert (c_unicode_to_uppercase (0x00df) == 0x00df);
     assert (c_unicode_to_lowercase (0x0378) == 0x0378);
+    assert (c_unicode_is_pattern_syntax ('!'));
+    assert (c_unicode_is_pattern_syntax (0xfe46));
+    assert (!c_unicode_is_pattern_syntax ('A'));
+    assert (!c_unicode_is_pattern_syntax (0x00a0));
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));

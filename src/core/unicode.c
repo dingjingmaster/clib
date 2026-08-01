@@ -8,6 +8,29 @@ typedef struct
     uint32_t end;
 } CUnicodeRange;
 
+static const CUnicodeRange gsUnicodePatternSyntaxRanges[] = {
+#include "unicode-pattern-syntax-ranges.inc"
+};
+
+static bool c_unicode_range_contains (uint32_t codePoint, const CUnicodeRange* ranges, size_t rangeCount)
+{
+    size_t low = 0;
+    size_t high = rangeCount;
+
+    while (low < high) {
+        size_t middle = low + (high - low) / 2;
+
+        if (codePoint < ranges[middle].start) {
+            high = middle;
+        } else if (codePoint > ranges[middle].end) {
+            low = middle + 1;
+        } else {
+            return true;
+        }
+    }
+    return false;
+}
+
 typedef struct
 {
     uint32_t         start;
@@ -75,6 +98,12 @@ uint32_t c_unicode_to_titlecase (uint32_t codePoint)
 {
     return c_unicode_map (codePoint, gsUnicodeTitlecaseMappings,
                           sizeof (gsUnicodeTitlecaseMappings) / sizeof (gsUnicodeTitlecaseMappings[0]));
+}
+
+bool c_unicode_is_pattern_syntax (uint32_t codePoint)
+{
+    return c_unicode_range_contains (codePoint, gsUnicodePatternSyntaxRanges,
+                                     sizeof (gsUnicodePatternSyntaxRanges) / sizeof (gsUnicodePatternSyntaxRanges[0]));
 }
 
 CUnicodeCategory c_unicode_category (uint32_t codePoint)
