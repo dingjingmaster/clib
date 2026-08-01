@@ -63,6 +63,13 @@ bool c_unicode_is_bidi_control (uint32_t codePoint)
            (codePoint >= 0x202a && codePoint <= 0x202e) || (codePoint >= 0x2066 && codePoint <= 0x2069);
 }
 
+bool c_unicode_is_deprecated (uint32_t codePoint)
+{
+    return codePoint == 0x0149 || codePoint == 0x0673 || codePoint == 0x0f77 || codePoint == 0x0f79 ||
+           (codePoint >= 0x17a3 && codePoint <= 0x17a4) || (codePoint >= 0x206a && codePoint <= 0x206f) ||
+           codePoint == 0x2329 || codePoint == 0x232a || codePoint == 0xe0001;
+}
+
 bool c_unicode_is_control (uint32_t codePoint)
 {
     return codePoint <= 0x001f || (codePoint >= 0x007f && codePoint <= 0x009f);

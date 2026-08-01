@@ -26,6 +26,10 @@ int main (void)
     assert (c_unicode_is_bidi_control (0x2069));
     assert (!c_unicode_is_bidi_control (0x206a));
     assert (!c_unicode_is_bidi_control (0x200b));
+    assert (c_unicode_is_deprecated (0x0149));
+    assert (c_unicode_is_deprecated (0x206f));
+    assert (!c_unicode_is_deprecated (0x2070));
+    assert (!c_unicode_is_deprecated (0x0148));
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));

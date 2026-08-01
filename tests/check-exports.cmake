@@ -322,6 +322,7 @@ set(
     c_unicode_is_whitespace
     c_unicode_is_pattern_whitespace
     c_unicode_is_bidi_control
+    c_unicode_is_deprecated
     c_unicode_is_control
     c_unicode_is_format
     c_unicode_is_private_use
