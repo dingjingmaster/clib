@@ -148,5 +148,5 @@
 | 2026-08-01 | L4 | public-contract, security, performance-critical, release | core | summary | [14-summary-m8-regex-uri.md](14-summary-m8-regex-uri.md) | 部分完成 | M8 glob、URI、ASCII hostname 与 PCRE2 编译/匹配/捕获适配已实现；IDN 留待后续任务 |
 | 2026-08-01 | L4 | public-contract, security, performance-critical, release | core | research | [15-research-idna.md](15-research-idna.md) | 已确认 | IDN 不采用仅 Punycode 或系统 ICU/libidn；推荐固定 Unicode 17.0.0 数据，先实现严格 IDNA2008 ToASCII/ToUnicode，UTS #46 非过渡映射后置 |
 | 2026-08-01 | L4 | public-contract, security, performance-critical, release | core | plan | [15-plan-idna.md](15-plan-idna.md) | 进行中 | 固定严格 IDNA2008 与 Unicode 17.0.0 UTS #46 数据快照；严格双向转换和非过渡 ToASCII 已接入，6391 条 ToASCII 向量全部通过 |
-| 2026-08-01 | L4 | public-contract, security, performance-critical, release | core | summary | [15-summary-idna.md](15-summary-idna.md) | 部分完成 | 严格 IDNA2008 双向转换和非过渡 UTS #46 ToASCII 已接入；IdnaTestV2 6391 条 ToASCII 向量全部通过 |
+| 2026-08-01 | L4 | public-contract, security, performance-critical, release | core | summary | [15-summary-idna.md](15-summary-idna.md) | 部分完成 | 严格 IDNA2008 双向转换和非过渡 UTS #46 双向接口已接入；ToASCII 6391 条向量全部通过 |
 | 2026-08-01 | L4 | security, public-contract, performance-critical | core | fix | [modules/core.md](modules/core.md) | 已完成 | 修正 glob 字符类预校验的未初始化匹配状态，并通过静态/共享及 ASan/UBSan 定向验证 |

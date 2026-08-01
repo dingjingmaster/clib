@@ -451,7 +451,7 @@ Default_Ignorable_Code_Point 范围。
 
 ### 2.23 严格 IDNA2008 ToASCII
 
-`c_idna_to_ascii()` 和 `c_idna_to_unicode()` 按 Unicode 17.0.0 IDNA2008 派生属性执行 UTF-8 U-label 与 ASCII A-label 转换，包含 NFC、PVALID/上下文类别、连字符、前导组合标记、RFC 5893 Bidi、Punycode、标签/域名长度和 UTS #46 四种分隔符识别。ToUnicode 会验证 A-label 的 Punycode 往返一致性。`c_idna_uts46_to_ascii()` 提供基于内置 Unicode 17.0.0 `IdnaMappingTable.txt` 的非过渡映射兼容接口。输出使用调用方缓冲区，容量不足返回 `ERANGE` 并报告所需长度；接口不执行 DNS，不依赖 ICU/libidn/locale。
+`c_idna_to_ascii()` 和 `c_idna_to_unicode()` 按 Unicode 17.0.0 IDNA2008 派生属性执行 UTF-8 U-label 与 ASCII A-label 转换，包含 NFC、PVALID/上下文类别、连字符、前导组合标记、RFC 5893 Bidi、Punycode、标签/域名长度和 UTS #46 四种分隔符识别。ToUnicode 会验证 A-label 的 Punycode 往返一致性。`c_idna_uts46_to_ascii()` 和 `c_idna_uts46_to_unicode()` 提供基于内置 Unicode 17.0.0 `IdnaMappingTable.txt` 的非过渡映射兼容接口；ToUnicode 映射后复用严格 IDNA2008 校验。输出使用调用方缓冲区，容量不足返回 `ERANGE` 并报告所需长度；接口不执行 DNS，不依赖 ICU/libidn/locale。
 
 ### 2.24 所有权词汇
 

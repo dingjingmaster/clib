@@ -42,6 +42,12 @@ static void test_idna (void)
     assert (c_idna_uts46_to_ascii (c_string_view_from_cstr ("a\uFE0Fb.de"), output, sizeof (output), &required,
                                    &errorOffset) == 0);
     assert (required == strlen ("ab.de") && memcmp (output, "ab.de", required) == 0);
+    assert (c_idna_uts46_to_unicode (c_string_view_from_cstr ("BÜCHER.DE"), output, sizeof (output), &required,
+                                     &errorOffset) == 0);
+    assert (required == strlen ("bücher.de") && memcmp (output, "bücher.de", required) == 0);
+    assert (c_idna_uts46_to_unicode (c_string_view_from_cstr ("faß.de"), output, sizeof (output), &required,
+                                     &errorOffset) == 0);
+    assert (required == strlen ("faß.de") && memcmp (output, "faß.de", required) == 0);
 }
 
 int main (void)

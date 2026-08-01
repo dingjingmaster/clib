@@ -18,7 +18,7 @@
 
 ## 2. 目标与契约
 
-- 默认实现严格 IDNA2008 ToASCII/ToUnicode；另提供显式非过渡 UTS #46 ToASCII 映射接口，不改变严格 API；输入和错误偏移均按 UTF-8 字节视图处理。
+- 默认实现严格 IDNA2008 ToASCII/ToUnicode；另提供显式非过渡 UTS #46 映射接口，ToUnicode 映射后复用严格 IDNA2008；输入和错误偏移均按 UTF-8 字节视图处理。
 - 增加独立 `idna.h`，不改变 `c_hostname_validate()` 的 ASCII 行为；输出由调用方提供缓冲区，容量不足返回 `ERANGE` 并写入所需字节数。
 - 固定 Unicode 17.0.0 IDNA2008 派生属性和 `IdnaMappingTable.txt`；普通构建只使用生成的静态 C 表，不联网、不依赖 ICU/libidn/locale。
 - 支持 U+002E、U+FF0E、U+3002、U+FF61 标签分隔符；严格执行 NFC、IDNA 类别、CONTEXTO/CONTEXTJ、RFC 5893 Bidi、A-label 往返和 63/255 字节限制。

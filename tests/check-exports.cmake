@@ -116,6 +116,7 @@ set(
     c_idna_to_ascii
     c_idna_to_unicode
     c_idna_uts46_to_ascii
+    c_idna_uts46_to_unicode
     c_sort
     c_binary_search
     c_node_append

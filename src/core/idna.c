@@ -911,3 +911,34 @@ int c_idna_uts46_to_ascii (CStringView domain, char* buffer, size_t capacity, si
     c_free (mapped.data);
     return result;
 }
+
+int c_idna_uts46_to_unicode (CStringView domain, char* buffer, size_t capacity, size_t* required, size_t* errorOffset)
+{
+    char*  ascii = NULL;
+    size_t asciiSize = 0;
+    size_t asciiErrorOffset;
+    int    result;
+
+    if (required == NULL || errorOffset == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_idna_uts46_to_ascii (domain, NULL, 0, &asciiSize, &asciiErrorOffset) != 0 && errno != ERANGE) {
+        *required = 0;
+        *errorOffset = asciiErrorOffset;
+        return -1;
+    }
+    ascii = c_malloc (asciiSize == 0 ? 1 : asciiSize);
+    if (ascii == NULL) {
+        return -1;
+    }
+    if (c_idna_uts46_to_ascii (domain, ascii, asciiSize, &asciiSize, &asciiErrorOffset) != 0) {
+        c_free (ascii);
+        *required = 0;
+        *errorOffset = asciiErrorOffset;
+        return -1;
+    }
+    result = c_idna_to_unicode ((CStringView){ascii, asciiSize}, buffer, capacity, required, errorOffset);
+    c_free (ascii);
+    return result;
+}

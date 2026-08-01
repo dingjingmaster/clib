@@ -14,6 +14,7 @@
 - 实现 NFC、PVALID/CONTEXTJ/CONTEXTO/DISALLOWED/UNASSIGNED、常见上下文规则、前导组合标记、连字符规则、RFC 5893 Bidi、Punycode、标签/域名长度和四种 UTS #46 分隔符。
 - 保持无系统 ICU/libidn/locale 依赖；ASCII hostname 原有 API 行为不变。
 - 新增 `c_idna_uts46_to_ascii()`，使用随源码发布的 Unicode 17.0.0 `IdnaMappingTable.txt` 生成静态映射表，采用非过渡映射后复用严格 IDNA2008 校验。
+- 新增 `c_idna_uts46_to_unicode()`，采用非过渡 ToASCII 映射后复用严格 IDNA2008 ToUnicode；任一错误均失败，不引入带警告成功的隐式状态。
 
 ## 2. 未完成边界
 
@@ -32,4 +33,4 @@
 
 - 实现 Punycode 解码、A-label 往返验证和 `c_idna_to_unicode()`。
 - 导入并执行适用于严格 IDNA2008 的完整 Unicode 17.0.0 规范向量。
-- 评估是否需要补充独立的非过渡 UTS #46 ToUnicode 映射接口。
+- 当前 UTS #46 ToUnicode 采用“映射后严格 IDNA2008”契约；若未来需要完整警告状态，需要另行设计状态输出 API。

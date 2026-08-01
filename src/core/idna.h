@@ -38,6 +38,13 @@ C_API int c_idna_to_unicode (CStringView domain, char* buffer, size_t capacity, 
 C_API int c_idna_uts46_to_ascii (CStringView domain, char* buffer, size_t capacity, size_t* required,
                                  size_t* errorOffset);
 
+/**
+ * @brief 按非过渡 UTS #46 映射后执行严格 IDNA2008 ToUnicode。
+ * @note 任一映射或严格 IDNA 错误均返回失败；不提供“带警告成功”的状态语义。
+ */
+C_API int c_idna_uts46_to_unicode (CStringView domain, char* buffer, size_t capacity, size_t* required,
+                                   size_t* errorOffset);
+
 C_END_EXTERN_C
 
 #endif
