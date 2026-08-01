@@ -26,6 +26,7 @@ clib_add_dual_test(error test-error.c)
 clib_add_dual_test(quark test-quark.c)
 clib_add_dual_test(quark_thread test-quark-thread.c)
 clib_add_dual_test(random test-random.c)
+clib_add_dual_test(uuid test-uuid.c)
 clib_add_dual_test(ref_count test-ref-count.c)
 clib_add_dual_test(ref_string test-ref-string.c)
 clib_add_dual_test(rc_box test-rc-box.c)
@@ -122,6 +123,7 @@ foreach(header IN ITEMS
         quark
         queue
         random
+        uuid
         rc-box
         ref-count
         ref-string

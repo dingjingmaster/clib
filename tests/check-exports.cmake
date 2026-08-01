@@ -307,6 +307,9 @@ set(
     c_random_new
     c_random_next_uint32
     c_random_next_uint64
+    c_uuid_format
+    c_uuid_generate_v4
+    c_uuid_parse
     c_ref_count_compare
     c_ref_count_dec
     c_ref_count_inc

@@ -11,7 +11,7 @@
 
 - 职责：基础类型、分配器、字符串、字节、容器、错误和日志。
 - 当前里程碑：已实现基础类型、内存与引用数据、字符串基础、线性容器、
-  哈希表、AVL 有序树、checked arithmetic、Quark、`CError`、CDataSet、CHook、CAlgorithm、CBase64、CSHA256、CRandom、公共声明宏、版本查询、静态/
+  哈希表、AVL 有序树、checked arithmetic、Quark、`CError`、CDataSet、CHook、CAlgorithm、CBase64、CSHA256、CRandom、CUuid、公共声明宏、版本查询、静态/
   动态库、安装消费测试、开发检查和示例。
 - 非职责：平台服务、事件循环、文件与网络 I/O、对象系统、窗口输入和图形
   API；这些能力由上层模块提供。
@@ -27,6 +27,7 @@
   - `src/core/base64.h`
   - `src/core/checksum.h`
   - `src/core/random.h`
+  - `src/core/uuid.h`
   - `src/core/pointer-array.h`
   - `src/core/byte-array.h`
   - `src/core/forward-list.h`
@@ -373,7 +374,13 @@ Hook，返回 false 的检查型 Hook 会被摘除。调用中追加的新 Hook 
 函数不分配内存。`c_checksum_hmac_sha256()` 使用同一 SHA-256 核心计算一次性 HMAC，
 支持任意长度密钥和输入。当前公共边界不承诺流式上下文、密码学随机源或其他摘要算法。
 
-### 2.15 所有权词汇
+### 2.15 CUuid UUID
+
+`c_uuid_parse()` 严格解析 36 字节的 `8-4-4-4-12` UUID 文本，接受大小写十六进制并将结果
+保存为固定 16 字节值；`c_uuid_format()` 输出小写规范文本。`c_uuid_generate_v4()` 使用
+调用方提供的 `CRandom` 填充 UUID v4 的版本和变体位，不维护全局随机状态，也不承诺密码学安全。
+
+### 2.16 所有权词汇
 
 | 形式 | 所有权语义 |
 |------|------------|
@@ -524,6 +531,8 @@ project(clib VERSION "${CLIB_VERSION}" LANGUAGES C)
 - Windows 生成 `clib.dll`、DLL 导入库 `clib.lib` 和静态库
   `clib-static.lib`。
 - 首个里程碑不提供关闭静态库或动态库的构建选项。
+- 根目录 `Makefile` 提供独立的 `static`、`shared` 和 `docs` target；CMake
+  构建目录统一为 `build/`，Doxygen HTML 输出到 `build/docs/html/`。
 
 ### 2.16 线性容器
 
@@ -729,6 +738,13 @@ M6 CRandom 子项目风险审视证据与结论：
 - performance-critical：生成和区间采样为常数级期望时间；拒绝采样在极端区间仍保持无偏，未建立统计基准。
 - system：明确不提供密码学安全性；当前仅 Linux dev/ASan/UBSan 验证，安全随机后端留待 platform。
 
+M6 CUuid 子项目风险审视证据与结论：
+
+- memory：固定 16 字节值类型，不分配内部内存；格式化在容量检查后写入 37 字节缓冲区，解析只写入完整有效值。
+- public-contract/release：解析、格式化、UUID v4、独立头、聚合头、安装消费者和精确导出均通过。
+- performance-critical：解析/格式化/生成均为固定规模线性操作，无内部动态分配；未建立批量 UUID 基准。
+- system：UUID v4 的安全性取决于调用方随机源；当前使用的 `CRandom` 明确不是密码学安全源，当前仅 Linux dev/ASan/UBSan 验证。
+
 ## 5. 故障模式与修复记录
 
 | 日期 | 类型 | 现象/需求 | 处理结果 | 验证 |
@@ -747,6 +763,7 @@ M6 CRandom 子项目风险审视证据与结论：
 | 2026-08-01 | task | 完成 M6 CSHA256 子项目 | 完成 SHA-256 单次摘要、标准向量、长度边界与发布接线 | Linux dev 与 ASan/UBSan 138/138；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 完成 M6 HMAC-SHA256 子项目 | 完成一次性 HMAC、RFC 4231 向量、长密钥边界与发布接线 | Linux dev 与 ASan/UBSan 138/138；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 完成 M6 CRandom 子项目 | 完成可复现伪随机、无偏区间采样、生命周期测试与发布接线 | Linux dev 与 ASan/UBSan 141/141；非 Linux 平台仍待验证 |
+| 2026-08-01 | task | 完成 M6 CUuid 子项目 | 完成规范 UUID 解析、格式化、UUID v4 生成和发布接线 | Linux dev 与 ASan/UBSan 144/144；非 Linux 平台仍待验证 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |
 | 2026-07-31 | task | 将已确认的规范纳入当前工作流并迁移旧设计文档 | 建立长期开发事实、core 模块文档与索引；旧独立规格不再作为事实源 | 文档结构、引用、占位符和 Git 范围检查 |
@@ -763,3 +780,4 @@ M6 CRandom 子项目风险审视证据与结论：
 | 2026-07-31 | [编码规范](../../../.dj-agent/guide/30-code.md) | 统一新建文件名使用小写字母与中划线，并保留工具链固定文件名 | core 源码、测试和构建辅助文件后续按该规则命名 |
 | 2026-07-31 | [开发概览](../../overview-product-dev.md) | 确认 CMake 3.20、双产物、安装头布局、版本 API 和首批平台 | 首个实现计划以该构建切片为边界 |
 | 2026-07-31 | [开发概览](../../overview-product-dev.md) | 固化 C99 命名、内存、错误、所有权、ABI、平台和验证契约 | 后续 core 及上层模块实现必须遵守 |
+| 2026-08-01 | 本次 Makefile/Doxyfile 变更 | 增加 `build/` 构建入口和受限 API 文档输入 | 可独立构建静态库、动态库并生成 HTML API 文档 |
