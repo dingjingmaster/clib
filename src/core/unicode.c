@@ -80,6 +80,13 @@ typedef struct
     uint32_t values[18];
 } CUnicodeDecomposition;
 
+typedef struct
+{
+    uint32_t first;
+    uint32_t second;
+    uint32_t composed;
+} CUnicodeComposition;
+
 static const CUnicodeCategoryRange gsUnicodeCategoryRanges[] = {
 #include "unicode-category-ranges.inc"
 };
@@ -103,6 +110,10 @@ static const CUnicodeDecomposition gsUnicodeDecompositions[] = {
 #include "unicode-decomposition-mappings.inc"
 };
 
+static const CUnicodeComposition gsUnicodeCompositions[] = {
+#include "unicode-composition-mappings.inc"
+};
+
 static const CUnicodeDecomposition* c_unicode_find_decomposition (uint32_t codePoint)
 {
     size_t low = 0;
@@ -120,6 +131,50 @@ static const CUnicodeDecomposition* c_unicode_find_decomposition (uint32_t codeP
         }
     }
     return NULL;
+}
+
+bool c_unicode_compose (uint32_t starter, uint32_t combining, uint32_t* composed)
+{
+    const uint32_t sBase = 0xac00;
+    const uint32_t lBase = 0x1100;
+    const uint32_t vBase = 0x1161;
+    const uint32_t tBase = 0x11a7;
+    const uint32_t lCount = 19;
+    const uint32_t vCount = 21;
+    const uint32_t tCount = 28;
+    const uint32_t nCount = vCount * tCount;
+    const uint32_t sCount = lCount * nCount;
+    size_t         low;
+    size_t         high;
+
+    if (composed == NULL || !c_unicode_is_scalar (starter) || !c_unicode_is_scalar (combining)) {
+        return false;
+    }
+    if (starter >= lBase && starter < lBase + lCount && combining >= vBase && combining < vBase + vCount) {
+        *composed = sBase + (starter - lBase) * nCount + (combining - vBase) * tCount;
+        return true;
+    }
+    if (starter >= sBase && starter < sBase + sCount && (starter - sBase) % tCount == 0 && combining > tBase &&
+        combining <= tBase + tCount - 1) {
+        *composed = starter + combining - tBase;
+        return true;
+    }
+    low = 0;
+    high = sizeof (gsUnicodeCompositions) / sizeof (gsUnicodeCompositions[0]);
+    while (low < high) {
+        size_t                     middle = low + (high - low) / 2;
+        const CUnicodeComposition* mapping = &gsUnicodeCompositions[middle];
+
+        if (starter < mapping->first || (starter == mapping->first && combining < mapping->second)) {
+            high = middle;
+        } else if (starter > mapping->first || combining > mapping->second) {
+            low = middle + 1;
+        } else {
+            *composed = mapping->composed;
+            return true;
+        }
+    }
+    return false;
 }
 
 static size_t c_unicode_decomposition_length (uint32_t codePoint, bool compatibility)

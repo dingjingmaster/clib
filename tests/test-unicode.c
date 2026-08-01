@@ -188,6 +188,15 @@ int main (void)
         assert (required == 3 && decomposition[0] == 0x1100 && decomposition[1] == 0x1161 &&
                 decomposition[2] == 0x11a8);
     }
+    {
+        uint32_t composed = 0;
+
+        assert (c_unicode_compose ('A', 0x0301, &composed) && composed == 0x00c1);
+        assert (c_unicode_compose (0x1100, 0x1161, &composed) && composed == 0xac00);
+        assert (c_unicode_compose (0xac00, 0x11a8, &composed) && composed == 0xac01);
+        assert (!c_unicode_compose ('A', 0x0301, NULL));
+        assert (!c_unicode_compose ('A', 'B', &composed));
+    }
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));

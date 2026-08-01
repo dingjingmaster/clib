@@ -132,6 +132,16 @@ C_API int c_unicode_decompose (uint32_t codePoint, bool compatibility, uint32_t*
                                size_t* required);
 
 /**
+ * @brief 尝试组合两个 Unicode 码点。
+ * @param starter: 组合起始码点。
+ * @param combining: 待组合码点。
+ * @param composed: 接收组合结果的位置，不可为 NULL。
+ * @return 存在规范组合映射并写入结果时返回 true，否则返回 false。
+ * @note 数据固定对应 Unicode 17.0.0，并包含 Hangul 算法组合。
+ */
+C_API bool c_unicode_compose (uint32_t starter, uint32_t combining, uint32_t* composed);
+
+/**
  * @brief 判断数值是否为 Unicode 标量值。
  * @param codePoint: 待检查的数值。
  * @return 小于等于 U+10FFFF 且不属于 UTF-16 代理项范围时返回 true。
