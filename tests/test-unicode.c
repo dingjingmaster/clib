@@ -37,5 +37,10 @@ int main (void)
         assert (c_unicode_get_digit_value (0x1d7cf, &value) && value == 1);
         assert (!c_unicode_get_digit_value ('A', &value) && value == 1);
     }
+    assert (c_unicode_is_line_break (0x000a));
+    assert (c_unicode_is_line_break (0x0085));
+    assert (c_unicode_is_line_break (0x2029));
+    assert (!c_unicode_is_line_break (0x0020));
+    assert (!c_unicode_is_line_break (0x0009));
     return 0;
 }

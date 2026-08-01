@@ -59,6 +59,13 @@ C_API bool c_unicode_is_private_use (uint32_t codePoint);
  */
 C_API bool c_unicode_get_digit_value (uint32_t codePoint, uint32_t* value);
 
+/**
+ * @brief 判断码点是否为硬换行码点。
+ * @param codePoint: 待检查的码点。
+ * @return 为 LF、VT、FF、CR、NEL、LINE SEPARATOR 或 PARAGRAPH SEPARATOR 时返回 true。
+ */
+C_API bool c_unicode_is_line_break (uint32_t codePoint);
+
 C_END_EXTERN_C
 
 #endif

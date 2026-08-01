@@ -66,3 +66,4 @@
 | 2026-08-01 | L2 | memory, public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 完成 M7 Unicode Nd 十进制数字值查询（Unicode 17.0.0） |
 | 2026-08-01 | L2 | memory, public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 扩展 M7 UTF-8 反向安全迭代 |
 | 2026-08-01 | L2 | memory, public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 扩展 M7 UTF-8 首个错误偏移报告 |
+| 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 完成 M7 硬换行码点判断 |

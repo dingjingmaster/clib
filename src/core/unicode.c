@@ -79,3 +79,9 @@ bool c_unicode_get_digit_value (uint32_t codePoint, uint32_t* value)
     }
     return false;
 }
+
+bool c_unicode_is_line_break (uint32_t codePoint)
+{
+    return (codePoint >= 0x000a && codePoint <= 0x000d) || codePoint == 0x0085 || codePoint == 0x2028 ||
+           codePoint == 0x2029;
+}
