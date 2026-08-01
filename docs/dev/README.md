@@ -145,3 +145,4 @@
 | 2026-08-01 | L4 | public-contract, security, performance-critical, release | core | task | [modules/core.md](modules/core.md) | 进行中 | 完成 M8 第一切片中的无分配原始字节 glob 匹配；URI、ASCII 主机名、PCRE2 和 IDN 仍待后续步骤 |
 | 2026-08-01 | L4 | public-contract, security, performance-critical, release | core | task | [modules/core.md](modules/core.md) | 进行中 | 完成 M8 第一切片中的无分配 glob 与 RFC 3986 通用 URI/percent 编解码；ASCII 主机名、PCRE2 和 IDN 仍待后续步骤 |
 | 2026-08-01 | L4 | public-contract, security, performance-critical, release | core | task | [modules/core.md](modules/core.md) | 进行中 | 完成 M8 第一切片的 glob、RFC 3986 通用 URI/percent 编解码和 ASCII hostname；PCRE2 与 IDN 仍待后续步骤 |
+| 2026-08-01 | L4 | public-contract, security, performance-critical, release | core | summary | [14-summary-m8-regex-uri.md](14-summary-m8-regex-uri.md) | 部分完成 | M8 第一切片 glob、URI、ASCII hostname 已完成并通过 Linux 全量 159/159；PCRE2 与 IDN 留待后续门禁任务 |
