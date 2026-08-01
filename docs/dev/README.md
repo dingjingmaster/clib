@@ -119,3 +119,4 @@
 | 2026-08-01 | L3 | public-contract, performance-critical, release | core | plan | [8-plan-unicode-grapheme.md](8-plan-unicode-grapheme.md) | 已完成 | 增加 Grapheme_Cluster_Break 公共查询、静态范围表、Hangul 算法分类和发布验证 |
 | 2026-08-01 | L3 | public-contract, performance-critical, release | core | task | [modules/core.md](modules/core.md) | 已完成 | 增加 Unicode 17.0.0 Grapheme_Cluster_Break 属性查询 |
 | 2026-08-01 | L3 | public-contract, performance-critical, release | core | summary | [8-summary-unicode-grapheme.md](8-summary-unicode-grapheme.md) | 已完成 | 完成 Grapheme_Cluster_Break 查询、Unicode 17.0.0 数据接线和全量 Linux 验证 |
+| 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode 17.0.0 Extended_Pictographic 属性查询，为后续 UAX #29 字素簇算法提供数据 |

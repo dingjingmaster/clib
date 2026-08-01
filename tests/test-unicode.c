@@ -119,6 +119,10 @@ int main (void)
     assert (c_unicode_is_soft_dotted (0x1e068));
     assert (c_unicode_is_soft_dotted ('j'));
     assert (!c_unicode_is_soft_dotted (0x1e069));
+    assert (c_unicode_is_extended_pictographic (0x1f600));
+    assert (c_unicode_is_extended_pictographic (0x1fc00));
+    assert (!c_unicode_is_extended_pictographic ('A'));
+    assert (!c_unicode_is_extended_pictographic (0x1f700));
     assert (c_unicode_is_id_compat_math_start (0x2202));
     assert (c_unicode_is_id_compat_math_start (0x1d7c3));
     assert (!c_unicode_is_id_compat_math_start (0x2070));

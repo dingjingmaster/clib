@@ -39,6 +39,10 @@ static const CUnicodeRange gsUnicodeDiacriticRanges[] = {
 #include "unicode-diacritic-ranges.inc"
 };
 
+static const CUnicodeRange gsUnicodeExtendedPictographicRanges[] = {
+#include "unicode-extended-pictographic-ranges.inc"
+};
+
 static const CUnicodeCombiningClassRange gsUnicodeCombiningClassRanges[] = {
 #include "unicode-combining-class-ranges.inc"
 };
@@ -934,6 +938,13 @@ bool c_unicode_is_soft_dotted (uint32_t codePoint)
            (codePoint >= 0x1d62a && codePoint <= 0x1d62b) || (codePoint >= 0x1d65e && codePoint <= 0x1d65f) ||
            (codePoint >= 0x1d692 && codePoint <= 0x1d693) || codePoint == 0x1df1a ||
            (codePoint >= 0x1e04c && codePoint <= 0x1e04d) || codePoint == 0x1e068;
+}
+
+bool c_unicode_is_extended_pictographic (uint32_t codePoint)
+{
+    return c_unicode_range_contains (codePoint, gsUnicodeExtendedPictographicRanges,
+                                     sizeof (gsUnicodeExtendedPictographicRanges) /
+                                         sizeof (gsUnicodeExtendedPictographicRanges[0]));
 }
 
 bool c_unicode_is_id_compat_math_start (uint32_t codePoint)

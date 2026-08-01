@@ -518,6 +518,13 @@ C_API bool c_unicode_is_other_lowercase (uint32_t codePoint);
 C_API bool c_unicode_is_soft_dotted (uint32_t codePoint);
 
 /**
+ * @brief 判断码点是否属于 Unicode Extended_Pictographic 属性。
+ * @param codePoint: 待检查的码点。
+ * @return 属于 Unicode 17.0.0 Extended_Pictographic 集合时返回 true。
+ */
+C_API bool c_unicode_is_extended_pictographic (uint32_t codePoint);
+
+/**
  * @brief 判断码点是否属于 Unicode ID_Compat_Math_Start 属性。
  * @param codePoint: 待检查的码点。
  * @return 属于 Unicode 17.0.0 ID_Compat_Math_Start 集合时返回 true。

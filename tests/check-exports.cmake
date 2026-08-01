@@ -344,6 +344,7 @@ set(
     c_unicode_is_other_uppercase
     c_unicode_is_other_lowercase
     c_unicode_is_soft_dotted
+    c_unicode_is_extended_pictographic
     c_unicode_is_id_compat_math_start
     c_unicode_is_id_compat_math_continue
     c_unicode_is_extender
