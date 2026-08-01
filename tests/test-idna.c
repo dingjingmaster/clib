@@ -33,6 +33,15 @@ static void test_idna (void)
     errno = 0;
     assert (c_idna_to_ascii (c_string_view_from_cstr ("bücher.de"), output, 4, &required, &errorOffset) == -1 &&
             errno == ERANGE && required == strlen ("xn--bcher-kva.de"));
+    assert (c_idna_uts46_to_ascii (c_string_view_from_cstr ("BÜCHER.DE"), output, sizeof (output), &required,
+                                   &errorOffset) == 0);
+    assert (required == strlen ("xn--bcher-kva.de") && memcmp (output, "xn--bcher-kva.de", required) == 0);
+    assert (c_idna_uts46_to_ascii (c_string_view_from_cstr ("faß.de"), output, sizeof (output), &required,
+                                   &errorOffset) == 0);
+    assert (required == strlen ("xn--fa-hia.de") && memcmp (output, "xn--fa-hia.de", required) == 0);
+    assert (c_idna_uts46_to_ascii (c_string_view_from_cstr ("a\uFE0Fb.de"), output, sizeof (output), &required,
+                                   &errorOffset) == 0);
+    assert (required == strlen ("ab.de") && memcmp (output, "ab.de", required) == 0);
 }
 
 int main (void)

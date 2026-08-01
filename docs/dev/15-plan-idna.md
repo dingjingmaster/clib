@@ -18,9 +18,9 @@
 
 ## 2. 目标与契约
 
-- 默认实现严格 IDNA2008 ToASCII/ToUnicode，不默认启用 UTS #46 映射；输入和错误偏移均按 UTF-8 字节视图处理。
+- 默认实现严格 IDNA2008 ToASCII/ToUnicode；另提供显式非过渡 UTS #46 ToASCII 映射接口，不改变严格 API；输入和错误偏移均按 UTF-8 字节视图处理。
 - 增加独立 `idna.h`，不改变 `c_hostname_validate()` 的 ASCII 行为；输出由调用方提供缓冲区，容量不足返回 `ERANGE` 并写入所需字节数。
-- 固定 Unicode 17.0.0 IDNA2008 派生属性；普通构建只使用生成的静态 C 范围表，不联网、不依赖 ICU/libidn/locale。
+- 固定 Unicode 17.0.0 IDNA2008 派生属性和 `IdnaMappingTable.txt`；普通构建只使用生成的静态 C 表，不联网、不依赖 ICU/libidn/locale。
 - 支持 U+002E、U+FF0E、U+3002、U+FF61 标签分隔符；严格执行 NFC、IDNA 类别、CONTEXTO/CONTEXTJ、RFC 5893 Bidi、A-label 往返和 63/255 字节限制。
 
 ## 3. 执行步骤
@@ -32,12 +32,12 @@
 | 3 | 实现 IDNA2008 标签类别、NFC、连字符、前导组合标记和上下文规则 | RFC 5891/5892、Join Control、Middle Dot、Greek Keraia、Katakana Middle Dot 向量 | 进行中；ToASCII 已接线，完整数据向量待补 |
 | 4 | 实现 RFC 5893 RTL Bidi 标签规则及 A-label/ U-label 往返 | RTL、数字混合、非法 A-label 和大小写边界 | 完成；ToASCII/ToUnicode 往返已接入 |
 | 5 | 接入域名分隔、输出容量、聚合头、安装、导出和 CMake | 静态/共享、安装消费者、精确导出 | 完成；全量发布链路通过 |
-| 6 | 扫描 `IdnaTestV2.txt` 的严格适用向量并执行全量发布验证 | IDNA 定向、ASan/UBSan、全量 CTest | 部分完成；发布 165/165、Sanitizer 1/1，通过完整向量扫描待后续 |
+| 6 | 扫描 `IdnaTestV2.txt` 的严格适用向量并执行全量发布验证 | IDNA 定向、ASan/UBSan、全量 CTest | 进行中；UTS #46 非过渡 ToASCII 已接入，发布向量扫描待后续 |
 
 ## 4. 明确非目标
 
 - 不执行 DNS 查询，不实现注册表策略、脚本混合策略、同形异义词检测和 UI 安全显示。
-- 不把 UTS #46 Transitional Processing 混入严格 API；非过渡 UTS #46 另行设计映射 API。
+- 不把 UTS #46 Transitional Processing 混入严格 API；当前只提供显式非过渡 ToASCII 映射，不承诺过渡行为。
 - 不在普通构建时解析原始 Unicode 文本，不引入系统 ICU、libidn、IDN libc 扩展或网络下载。
 
 ## 5. 风险与止损

@@ -13,7 +13,7 @@
 
 - 原始需求：启动 M8 简单模式、PCRE2 正则、URI、主机名和 IDN 能力。
 - 最终方案：交付原始字节 glob、PCRE2 UTF-8 正则、严格 IDNA2008 ToASCII、RFC 3986 通用 URI/percent 编解码和 ASCII hostname 校验；PCRE2 与 Unicode IDNA 数据固定源码私有内置。
-- 完成状态：部分完成（glob/URI/hostname/PCRE2/IDNA ToASCII 首批能力完成，ToUnicode 与 UTS #46 映射未实现）。
+- 完成状态：部分完成（glob/URI/hostname/PCRE2/严格 IDNA 双向转换和非过渡 UTS #46 ToASCII 已实现，完整规范向量扫描仍待完成）。
 - 需求变更：用户明确授权 PCRE2 10.47 源码放入 `src/3thrd/pcre2`，不引入系统依赖。
 
 ## 2. 关键改动
@@ -48,7 +48,7 @@
 - 执行验证：`format-check`、完整静态/共享构建、导出/安装消费、独立头、C++ 消费和全量 CTest 162/162 均通过。
 - 高风险验证：已有 `/tmp/clib-pcre2-sanitize` 的 glob/hostname/URI/regex 静态定向测试 4/4 通过；捕获 API 增量 regex 静态/共享/独立头 3/3 通过，完整发布验证待增量完成。
 - 未执行验证项：Windows、macOS、Android 工具链；IDNA2008 规范测试。
-- 残余风险：PCRE2/Unicode 数据升级和跨平台行为仍待后续任务；IDNA ToUnicode 与 UTS #46 映射仍未实现。
+- 残余风险：PCRE2/Unicode 数据升级和跨平台行为仍待后续任务；IDNA 完整规范向量扫描和 UTS #46 ToUnicode 兼容性仍待评估。
 
 ## 5. 后续事项
 

@@ -31,6 +31,13 @@ C_API int c_idna_to_ascii (CStringView domain, char* buffer, size_t capacity, si
  */
 C_API int c_idna_to_unicode (CStringView domain, char* buffer, size_t capacity, size_t* required, size_t* errorOffset);
 
+/**
+ * @brief 按 Unicode 17.0.0 的非过渡 UTS #46 映射后执行严格 IDNA2008 ToASCII。
+ * @note 这是显式兼容接口，不改变 c_idna_to_ascii() 的严格输入语义；不使用 ICU/libidn。
+ */
+C_API int c_idna_uts46_to_ascii (CStringView domain, char* buffer, size_t capacity, size_t* required,
+                                 size_t* errorOffset);
+
 C_END_EXTERN_C
 
 #endif

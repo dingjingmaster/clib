@@ -13,10 +13,10 @@
 - 固定 Unicode 17.0.0 `Idna2008.txt` 派生属性，构建时使用生成的静态范围表，不读取原始数据、不联网。
 - 实现 NFC、PVALID/CONTEXTJ/CONTEXTO/DISALLOWED/UNASSIGNED、常见上下文规则、前导组合标记、连字符规则、RFC 5893 Bidi、Punycode、标签/域名长度和四种 UTS #46 分隔符。
 - 保持无系统 ICU/libidn/locale 依赖；ASCII hostname 原有 API 行为不变。
+- 新增 `c_idna_uts46_to_ascii()`，使用随源码发布的 Unicode 17.0.0 `IdnaMappingTable.txt` 生成静态映射表，采用非过渡映射后复用严格 IDNA2008 校验。
 
 ## 2. 未完成边界
 
-- UTS #46 非过渡映射尚未实现。
 - 尚未扫描完整 `IdnaTestV2.txt`，当前测试覆盖中文、日文、A-label 往返、非法 A-label、非法大写和容量不足。
 - DNS、注册策略、同形异义词检测和 UI 安全显示不属于本 API。
 
@@ -31,4 +31,4 @@
 
 - 实现 Punycode 解码、A-label 往返验证和 `c_idna_to_unicode()`。
 - 导入并执行适用于严格 IDNA2008 的完整 Unicode 17.0.0 规范向量。
-- 完成后再评估是否增加独立的非过渡 UTS #46 映射 API。
+- 扫描完整 UTS #46 非过渡规范向量，并评估是否需要补充 ToUnicode 映射接口。

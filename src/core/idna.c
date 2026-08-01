@@ -32,8 +32,28 @@ typedef struct
     size_t capacity;
 } CIdnaBuilder;
 
+typedef struct
+{
+    uint32_t start;
+    uint32_t end;
+    unsigned kind;
+    size_t   mappingOffset;
+    size_t   mappingCount;
+} CIdnaUts46Range;
+
 static const CIdnaRange gsIdnaRanges[] = {
 #include "idna2008-ranges.inc"
+};
+
+#include "idna-uts46-mapping.inc"
+
+enum
+{
+    C_IDNA_UTS46_VALID,
+    C_IDNA_UTS46_IGNORED,
+    C_IDNA_UTS46_MAPPED,
+    C_IDNA_UTS46_DEVIATION,
+    C_IDNA_UTS46_DISALLOWED
 };
 
 static CIdnaCategory c_idna_category (uint32_t codePoint)
@@ -53,6 +73,25 @@ static CIdnaCategory c_idna_category (uint32_t codePoint)
         }
     }
     return C_IDNA_UNASSIGNED;
+}
+
+static const CIdnaUts46Range* c_idna_uts46_range (uint32_t codePoint)
+{
+    size_t low = 0;
+    size_t high = sizeof (gsIdnaUts46Ranges) / sizeof (gsIdnaUts46Ranges[0]);
+
+    while (low < high) {
+        size_t middle = low + (high - low) / 2;
+
+        if (codePoint < gsIdnaUts46Ranges[middle].start) {
+            high = middle;
+        } else if (codePoint > gsIdnaUts46Ranges[middle].end) {
+            low = middle + 1;
+        } else {
+            return &gsIdnaUts46Ranges[middle];
+        }
+    }
+    return NULL;
 }
 
 static int c_idna_error (size_t offset, size_t* errorOffset, int error)
@@ -766,4 +805,66 @@ int c_idna_to_unicode (CStringView domain, char* buffer, size_t capacity, size_t
     memcpy (buffer, builder.data, builder.size);
     c_free (builder.data);
     return 0;
+}
+
+int c_idna_uts46_to_ascii (CStringView domain, char* buffer, size_t capacity, size_t* required, size_t* errorOffset)
+{
+    CIdnaBuilder mapped = {NULL, 0, 0};
+    size_t       offset = 0;
+    size_t       width;
+    uint32_t     codePoint;
+    int          result;
+
+    if ((domain.data == NULL && domain.size != 0) || (buffer == NULL && capacity != 0) || required == NULL ||
+        errorOffset == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *required = 0;
+    *errorOffset = domain.size;
+    if (c_utf8_validate_with_error (domain, errorOffset) != 0) {
+        return -1;
+    }
+    while (offset < domain.size) {
+        const CIdnaUts46Range* range;
+        size_t                 index;
+        size_t                 count;
+        size_t                 inputWidth;
+
+        (void)c_utf8_decode ((CStringView){domain.data + offset, domain.size - offset}, &codePoint, &inputWidth);
+        range = c_idna_uts46_range (codePoint);
+        if (range == NULL || range->kind == C_IDNA_UTS46_DISALLOWED) {
+            c_free (mapped.data);
+            return c_idna_error (offset, errorOffset, EILSEQ);
+        }
+        if (range->kind == C_IDNA_UTS46_IGNORED) {
+            offset += inputWidth;
+            continue;
+        }
+        if (range->kind == C_IDNA_UTS46_MAPPED) {
+            count = range->mappingCount;
+            for (index = 0; index < count; index++) {
+                char encoded[4];
+
+                if (c_utf8_encode (gsIdnaUts46Map[range->mappingOffset + index], encoded, sizeof (encoded), &width) !=
+                        0 ||
+                    c_idna_builder_append (&mapped, encoded, width) != 0) {
+                    c_free (mapped.data);
+                    return -1;
+                }
+            }
+        } else {
+            char encoded[4];
+
+            if (c_utf8_encode (codePoint, encoded, sizeof (encoded), &width) != 0 ||
+                c_idna_builder_append (&mapped, encoded, width) != 0) {
+                c_free (mapped.data);
+                return -1;
+            }
+        }
+        offset += inputWidth;
+    }
+    result = c_idna_to_ascii ((CStringView){mapped.data, mapped.size}, buffer, capacity, required, errorOffset);
+    c_free (mapped.data);
+    return result;
 }

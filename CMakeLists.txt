@@ -572,6 +572,7 @@ set(
     src/core/hostname.c
     src/core/idna.h
     src/core/idna.c
+    src/core/idna-uts46-mapping.inc
     src/core/regex.h
     src/core/regex.c
     src/core/uri.h
