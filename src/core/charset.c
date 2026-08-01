@@ -8,7 +8,7 @@
 
 static bool c_charset_valid (CCharsetEncoding encoding)
 {
-    return encoding <= C_CHARSET_UTF32BE;
+    return encoding <= C_CHARSET_WINDOWS_1252;
 }
 
 static bool c_charset_utf16 (CCharsetEncoding encoding)
@@ -19,6 +19,33 @@ static bool c_charset_utf16 (CCharsetEncoding encoding)
 static bool c_charset_utf32 (CCharsetEncoding encoding)
 {
     return encoding == C_CHARSET_UTF32LE || encoding == C_CHARSET_UTF32BE;
+}
+
+static const uint16_t gsCharsetWindows1252[32] = {0x20ac, 0,      0x201a, 0x192,  0x201e, 0x2026, 0x2020, 0x2021,
+                                                  0x2c6,  0x2030, 0x160,  0x2039, 0x152,  0,      0x17d,  0,
+                                                  0,      0x2018, 0x2019, 0x201c, 0x201d, 0x2022, 0x2013, 0x2014,
+                                                  0x2dc,  0x2122, 0x161,  0x203a, 0x153,  0,      0x17e,  0x178};
+
+static bool c_charset_windows1252 (CCharsetEncoding encoding)
+{
+    return encoding == C_CHARSET_WINDOWS_1252;
+}
+
+static bool c_charset_windows1252_encode (uint32_t codePoint, unsigned char* byte)
+{
+    size_t index;
+
+    if (codePoint <= 0x7f || (codePoint >= 0xa0 && codePoint <= 0xff)) {
+        *byte = (unsigned char)codePoint;
+        return true;
+    }
+    for (index = 0; index < sizeof (gsCharsetWindows1252) / sizeof (gsCharsetWindows1252[0]); ++index) {
+        if (gsCharsetWindows1252[index] == codePoint) {
+            *byte = (unsigned char)(0x80 + index);
+            return true;
+        }
+    }
+    return false;
 }
 
 static uint16_t c_charset_read16 (const unsigned char* data, bool bigEndian)
@@ -124,6 +151,19 @@ static int c_charset_decode (CStringView text, CCharsetEncoding encoding, size_t
         return -1;
     }
     byte = (unsigned char)text.data[offset];
+    if (c_charset_windows1252 (encoding)) {
+        if (byte >= 0x80 && byte <= 0x9f) {
+            *codePoint = gsCharsetWindows1252[byte - 0x80];
+            if (*codePoint == 0) {
+                errno = EILSEQ;
+                return -1;
+            }
+        } else {
+            *codePoint = byte;
+        }
+        *nextOffset = offset + 1;
+        return 0;
+    }
     if (encoding == C_CHARSET_ASCII && byte > 0x7f) {
         errno = EILSEQ;
         return -1;
@@ -146,6 +186,16 @@ static int c_charset_width (uint32_t codePoint, CCharsetEncoding encoding, size_
     }
     if (c_charset_utf32 (encoding)) {
         *width = 4;
+        return 0;
+    }
+    if (c_charset_windows1252 (encoding)) {
+        unsigned char byte;
+
+        if (!c_charset_windows1252_encode (codePoint, &byte)) {
+            errno = EILSEQ;
+            return -1;
+        }
+        *width = 1;
         return 0;
     }
     if ((encoding == C_CHARSET_ASCII && codePoint > 0x7f) || (encoding == C_CHARSET_ISO_8859_1 && codePoint > 0xff)) {
@@ -186,6 +236,21 @@ static int c_charset_encode (uint32_t codePoint, CCharsetEncoding encoding, char
         }
         c_charset_write32 (buffer, codePoint, encoding == C_CHARSET_UTF32BE);
         *width = 4;
+        return 0;
+    }
+    if (c_charset_windows1252 (encoding)) {
+        unsigned char byte;
+
+        if (!c_charset_windows1252_encode (codePoint, &byte)) {
+            errno = EILSEQ;
+            return -1;
+        }
+        if (capacity < 1) {
+            errno = ERANGE;
+            return -1;
+        }
+        buffer[0] = (char)byte;
+        *width = 1;
         return 0;
     }
     if (c_charset_width (codePoint, encoding, width) != 0) {

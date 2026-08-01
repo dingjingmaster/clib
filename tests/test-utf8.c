@@ -142,6 +142,7 @@ static void test_charset_convert (void)
     static const char euro[] = "\xe2\x82\xac";
     static const char utf16[] = {'A', 0, (char)0x3d, (char)0xd8, 0, (char)0xde};
     static const char utf32[] = {0, 0, 0, 'A', 0, 0, 0, (char)0xe9};
+    static const char windows1252[] = {(char)0x80, (char)0x82};
     char              buffer[8];
     size_t            required;
 
@@ -174,6 +175,13 @@ static void test_charset_convert (void)
             required == 8 && memcmp (buffer, utf32, required) == 0);
     errno = 0;
     assert (c_charset_convert (c_string_view_from_data ("\x00\xd8", 2), C_CHARSET_UTF16LE, C_CHARSET_UTF8, buffer,
+                               sizeof (buffer), &required) == -1 &&
+            errno == EILSEQ);
+    assert (c_charset_convert (c_string_view_from_data (windows1252, sizeof (windows1252)), C_CHARSET_WINDOWS_1252,
+                               C_CHARSET_UTF8, buffer, sizeof (buffer), &required) == 0 &&
+            required == 6 && memcmp (buffer, "\xe2\x82\xac\xe2\x80\x9a", required) == 0);
+    errno = 0;
+    assert (c_charset_convert (c_string_view_from_data ("\x81", 1), C_CHARSET_WINDOWS_1252, C_CHARSET_UTF8, buffer,
                                sizeof (buffer), &required) == -1 &&
             errno == EILSEQ);
 }

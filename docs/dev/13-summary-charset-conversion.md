@@ -2,7 +2,7 @@
 
 ## 已完成
 
-- 增加 `CCharsetEncoding`，支持 ASCII、ISO-8859-1、UTF-8、UTF-16LE/BE 和 UTF-32LE/BE。
+- 增加 `CCharsetEncoding`，支持 ASCII、ISO-8859-1、UTF-8、UTF-16LE/BE、UTF-32LE/BE 和 Windows-1252。
 - 增加 `c_charset_convert()`，支持容量查询、严格错误语义和无 locale 转换。
 - 接入安装头、聚合头、构建目标、格式检查和公共符号导出。
 
