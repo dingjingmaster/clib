@@ -110,6 +110,10 @@ int main (void)
     assert (c_unicode_is_other_uppercase (0x1f189));
     assert (!c_unicode_is_other_uppercase (0x2170));
     assert (!c_unicode_is_other_uppercase (0x1f18a));
+    assert (c_unicode_is_other_lowercase (0x00aa));
+    assert (c_unicode_is_other_lowercase (0x1e06d));
+    assert (!c_unicode_is_other_lowercase (0x00ab));
+    assert (!c_unicode_is_other_lowercase (0x1e06e));
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));

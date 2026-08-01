@@ -216,6 +216,22 @@ bool c_unicode_is_other_uppercase (uint32_t codePoint)
            (codePoint >= 0x1f170 && codePoint <= 0x1f189);
 }
 
+bool c_unicode_is_other_lowercase (uint32_t codePoint)
+{
+    return codePoint == 0x00aa || codePoint == 0x00ba || (codePoint >= 0x02b0 && codePoint <= 0x02b8) ||
+           (codePoint >= 0x02c0 && codePoint <= 0x02c1) || (codePoint >= 0x02e0 && codePoint <= 0x02e4) ||
+           codePoint == 0x0345 || codePoint == 0x037a || codePoint == 0x10fc ||
+           (codePoint >= 0x1d2c && codePoint <= 0x1d6a) || codePoint == 0x1d78 ||
+           (codePoint >= 0x1d9b && codePoint <= 0x1dbf) || codePoint == 0x2071 || codePoint == 0x207f ||
+           (codePoint >= 0x2090 && codePoint <= 0x209c) || (codePoint >= 0x2170 && codePoint <= 0x217f) ||
+           (codePoint >= 0x24d0 && codePoint <= 0x24e9) || (codePoint >= 0x2c7c && codePoint <= 0x2c7d) ||
+           (codePoint >= 0xa69c && codePoint <= 0xa69d) || codePoint == 0xa770 ||
+           (codePoint >= 0xa7f1 && codePoint <= 0xa7f4) || (codePoint >= 0xa7f8 && codePoint <= 0xa7f9) ||
+           (codePoint >= 0xab5c && codePoint <= 0xab5f) || codePoint == 0xab69 || codePoint == 0x10780 ||
+           (codePoint >= 0x10783 && codePoint <= 0x10785) || (codePoint >= 0x10787 && codePoint <= 0x107b0) ||
+           (codePoint >= 0x107b2 && codePoint <= 0x107ba) || (codePoint >= 0x1e030 && codePoint <= 0x1e06d);
+}
+
 bool c_unicode_is_control (uint32_t codePoint)
 {
     return codePoint <= 0x001f || (codePoint >= 0x007f && codePoint <= 0x009f);
