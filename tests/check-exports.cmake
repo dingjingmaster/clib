@@ -330,6 +330,16 @@ set(
     c_key_file_new
     c_key_file_set_string
     c_key_file_to_data
+    c_bookmark_file_add_item
+    c_bookmark_file_free
+    c_bookmark_file_get_description
+    c_bookmark_file_get_title
+    c_bookmark_file_has_item
+    c_bookmark_file_load
+    c_bookmark_file_new
+    c_bookmark_file_set_description
+    c_bookmark_file_set_title
+    c_bookmark_file_to_data
     c_random_free
     c_random_int_range
     c_random_new

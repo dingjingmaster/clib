@@ -5,6 +5,7 @@
 #include <clib/array.h>
 #include <clib/ascii.h>
 #include <clib/base64.h>
+#include <clib/bookmark-file.h>
 #include <clib/byte-array.h>
 #include <clib/bytes.h>
 #include <clib/charset.h>

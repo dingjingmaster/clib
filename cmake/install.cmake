@@ -42,6 +42,7 @@ install(
         "${PROJECT_BINARY_DIR}/include/clib/shell.h"
         "${PROJECT_BINARY_DIR}/include/clib/markup.h"
         "${PROJECT_BINARY_DIR}/include/clib/key-file.h"
+        "${PROJECT_BINARY_DIR}/include/clib/bookmark-file.h"
         "${PROJECT_BINARY_DIR}/include/clib/forward-list.h"
         "${PROJECT_BINARY_DIR}/include/clib/hash-table.h"
         "${PROJECT_BINARY_DIR}/include/clib/hash-iterator.h"

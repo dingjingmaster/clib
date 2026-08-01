@@ -477,6 +477,8 @@ Default_Ignorable_Code_Point 范围。
 `c_markup_parse()` 对有效 UTF-8 输入执行 XML-like 元素、属性、文本、注释、CDATA 和处理指令解析，回调收到输入视图内借用切片；结构错误报告首个字节偏移。`c_markup_escape_text()` 将 `&`、`<`、`>`、引号和撇号编码为预定义实体，容量不足返回 `ERANGE`。该模块不访问文件/网络，不处理 DTD 或外部实体。
 
 `CKeyFile` 在内存中解析 UTF-8 的组/键值文本，支持注释、空行、CRLF、重复键替换、查询、修改和确定性序列化；加载失败保持原对象不变。该切片不执行文件系统读写，不保留注释，不实现类型转换或转义语法。
+
+`CBookmarkFile` 在内存中处理 XBEL 子集，支持 URI 项、标题、描述、预定义 XML 实体、加载和序列化；加载失败保持原对象不变。当前不提供文件读写、应用、分组、图标或时间字段。
 | `ref` | 获得新的共享引用 |
 | `unref` | 释放一个共享引用 |
 | `free` | 销毁单一所有者对象 |
@@ -922,6 +924,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-02 | task | 完成 M9 Shell 参数处理 | 增加纯文本 quote/unquote/argv 分词、坏引号错误和公共发布接线 | Shell 定向 5/5、ASan/UBSan 1/1、全量 CTest 171/171、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M9 Markup 回调解析 | 增加 UTF-8 XML-like 嵌套解析、属性/注释/CDATA 回调、转义和公共发布接线 | Markup 定向、ASan/UBSan、全量 CTest 173/173、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M9 Key File 内存解析 | 增加 UTF-8 组/键值解析、查询、修改、确定性序列化和失败原子性 | Key File 静态/共享、ASan/UBSan、全量 CTest 177/177、格式与安装导出通过 |
+| 2026-08-02 | task | 完成 M9 Bookmark 内存 XBEL 子集 | 增加 URI 项、标题/描述、实体编码、加载和序列化 | Bookmark 静态/共享、ASan/UBSan、全量 CTest 180/180、格式与安装导出通过 |
 | 2026-08-01 | task | 增加严格 IDNA2008 ToASCII/ToUnicode | 接入 Unicode 17.0.0 IDNA 派生属性范围表、NFC、上下文/Bidi 校验和 Punycode 双向转换，提供容量/错误偏移 API | 全量 CTest 165/165；ASan/UBSan 定向 1/1 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |

@@ -162,3 +162,6 @@
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | research | [19-research-m9-key-file.md](19-research-m9-key-file.md) | 已确认 | 明确 Key File 仅做 UTF-8 内存文本解析，不引入系统文件/配置依赖 |
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | plan | [19-plan-m9-key-file.md](19-plan-m9-key-file.md) | 已完成 | 固化组、键值、错误原子性、序列化和发布验证契约 |
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | summary | [19-summary-m9-key-file.md](19-summary-m9-key-file.md) | 已完成 | 完成无系统依赖的 Key File 内存解析、查询、修改和序列化 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | research | [20-research-m9-bookmark.md](20-research-m9-bookmark.md) | 已确认 | 明确 Bookmark 仅做无系统依赖的内存 XBEL 子集 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | plan | [20-plan-m9-bookmark.md](20-plan-m9-bookmark.md) | 已完成 | 固化 URI、标题、描述、实体、失败原子性和发布验证契约 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | summary | [20-summary-m9-bookmark.md](20-summary-m9-bookmark.md) | 已完成 | 完成无系统依赖的 Bookmark 内存 XBEL 子集 |
