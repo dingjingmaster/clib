@@ -921,6 +921,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-02 | task | 完成 M9 CScanner 首切片 | 增加 UTF-8 视图扫描、token 位置、注释/数值/转义错误和公共发布接线 | Scanner 定向 5/5、ASan/UBSan 1/1、全量 CTest 168/168、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M9 Shell 参数处理 | 增加纯文本 quote/unquote/argv 分词、坏引号错误和公共发布接线 | Shell 定向 5/5、ASan/UBSan 1/1、全量 CTest 171/171、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M9 Markup 回调解析 | 增加 UTF-8 XML-like 嵌套解析、属性/注释/CDATA 回调、转义和公共发布接线 | Markup 定向、ASan/UBSan、全量 CTest 173/173、格式与安装导出通过 |
+| 2026-08-02 | task | 完成 M9 Key File 内存解析 | 增加 UTF-8 组/键值解析、查询、修改、确定性序列化和失败原子性 | Key File 静态/共享、ASan/UBSan、全量 CTest 177/177、格式与安装导出通过 |
 | 2026-08-01 | task | 增加严格 IDNA2008 ToASCII/ToUnicode | 接入 Unicode 17.0.0 IDNA 派生属性范围表、NFC、上下文/Bidi 校验和 Punycode 双向转换，提供容量/错误偏移 API | 全量 CTest 165/165；ASan/UBSan 定向 1/1 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |

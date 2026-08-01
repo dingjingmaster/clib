@@ -159,7 +159,7 @@ M12 + M13 + M14 ─→ M15 事件循环
 | M6 | 随机数、Base64、摘要、HMAC、UUID、排序搜索 | 标准向量、流式输入、统计 smoke test | 已完成 |
 | M7 | UTF、Unicode 属性/正规化/分词、字符集转换 | Unicode 数据测试、非法序列、fuzz | 已完成 |
 | M8 | 简单模式、PCRE2 正则、URI、主机名、IDN | 第三方门禁、正则/URI fuzz、资源上限 | 已完成 |
-| M9 | Markup、Scanner、Shell、Key File、Bookmark、Option | 语法位置、round-trip、fuzz | 待开始 |
+| M9 | Markup、Scanner、Shell、Key File、Bookmark、Option | 语法位置、round-trip、fuzz | 进行中（Scanner、Shell、Markup、Key File 已完成；Bookmark、Option 待实现） |
 | M10 | locale、`.mo`、plural、domain、结构化日志、断言 | locale 矩阵、低内存、重入、并发 | 待开始 |
 | M11 | Variant 类型、值、Builder、Iterator、文本/二进制 | 规范向量、canonical、深度限制、fuzz | 待开始 |
 | M12 | 原子、锁、线程、TLS、once、异步队列、线程池 | TSan、压力、死锁/取消/析构 | 待开始 |
