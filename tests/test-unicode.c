@@ -1,6 +1,7 @@
 #include <clib/unicode.h>
 
 #include <assert.h>
+#include <string.h>
 
 int main (void)
 {
@@ -196,6 +197,21 @@ int main (void)
         assert (c_unicode_compose (0xac00, 0x11a8, &composed) && composed == 0xac01);
         assert (!c_unicode_compose ('A', 0x0301, NULL));
         assert (!c_unicode_compose ('A', 'B', &composed));
+    }
+    {
+        const CStringView decomposed = {"e\xcc\x81", 3};
+        const CStringView composed = {"\xc3\xa9", 2};
+        const CStringView compatibility = {"\xc2\xa0", 2};
+        char              buffer[8];
+        size_t            required = 0;
+
+        assert (c_unicode_normalize (decomposed, C_UNICODE_NORMALIZATION_NFC, buffer, sizeof (buffer), &required) == 0);
+        assert (required == composed.size && memcmp (buffer, composed.data, required) == 0);
+        assert (c_unicode_normalize (composed, C_UNICODE_NORMALIZATION_NFD, buffer, sizeof (buffer), &required) == 0);
+        assert (required == decomposed.size && memcmp (buffer, decomposed.data, required) == 0);
+        assert (c_unicode_normalize (compatibility, C_UNICODE_NORMALIZATION_NFKC, buffer, sizeof (buffer), &required) ==
+                0);
+        assert (required == 1 && buffer[0] == ' ');
     }
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));

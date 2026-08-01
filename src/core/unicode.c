@@ -1,5 +1,8 @@
 #include "unicode.h"
 
+#include "memory.h"
+#include "utf8.h"
+
 #include <errno.h>
 #include <stddef.h>
 
@@ -175,6 +178,155 @@ bool c_unicode_compose (uint32_t starter, uint32_t combining, uint32_t* composed
         }
     }
     return false;
+}
+
+static bool c_unicode_normalization_compatibility (CUnicodeNormalizationForm form)
+{
+    return form == C_UNICODE_NORMALIZATION_NFKD || form == C_UNICODE_NORMALIZATION_NFKC;
+}
+
+static bool c_unicode_normalization_composition (CUnicodeNormalizationForm form)
+{
+    return form == C_UNICODE_NORMALIZATION_NFC || form == C_UNICODE_NORMALIZATION_NFKC;
+}
+
+int c_unicode_normalize (CStringView text, CUnicodeNormalizationForm form, char* buffer, size_t capacity,
+                         size_t* required)
+{
+    uint32_t* codePoints = NULL;
+    size_t    codePointCount = 0;
+    size_t    normalizedCount = 0;
+    size_t    decomposedCount = 0;
+    size_t    inputOffset = 0;
+    size_t    inputIndex;
+    size_t    outputIndex;
+    size_t    allocatedCount;
+    size_t    requiredBytes = 0;
+    size_t    starterIndex = SIZE_MAX;
+    uint8_t   lastClass = 0;
+    bool      compatibility;
+    bool      composition;
+    int       result = -1;
+
+    if (required == NULL || (buffer == NULL && capacity != 0) || form > C_UNICODE_NORMALIZATION_NFKC ||
+        (text.data == NULL && text.size != 0)) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_utf8_validate_with_error (text, &inputOffset) != 0) {
+        return -1;
+    }
+    inputOffset = 0;
+    while (inputOffset < text.size) {
+        uint32_t codePoint;
+        size_t   width;
+
+        if (c_utf8_decode ((CStringView){text.data + inputOffset, text.size - inputOffset}, &codePoint, &width) != 0) {
+            errno = EILSEQ;
+            return -1;
+        }
+        ++codePointCount;
+        inputOffset += width;
+    }
+    if (codePointCount > SIZE_MAX / 18) {
+        errno = EOVERFLOW;
+        return -1;
+    }
+    allocatedCount = codePointCount * 18;
+    if (allocatedCount != 0) {
+        codePoints = c_malloc_array (allocatedCount, sizeof (*codePoints));
+        if (codePoints == NULL) {
+            return -1;
+        }
+    }
+    compatibility = c_unicode_normalization_compatibility (form);
+    composition = c_unicode_normalization_composition (form);
+    inputOffset = 0;
+    while (inputOffset < text.size) {
+        uint32_t codePoint;
+        size_t   width;
+        size_t   decompositionLength;
+
+        (void)c_utf8_decode ((CStringView){text.data + inputOffset, text.size - inputOffset}, &codePoint, &width);
+        decompositionLength = allocatedCount - normalizedCount;
+        if (c_unicode_decompose (codePoint, compatibility, codePoints + normalizedCount, decompositionLength,
+                                 &decompositionLength) != 0) {
+            goto cleanup;
+        }
+        for (outputIndex = 0; outputIndex < decompositionLength; ++outputIndex) {
+            size_t  position = normalizedCount++;
+            uint8_t combiningClass;
+
+            (void)outputIndex;
+            combiningClass = c_unicode_combining_class (codePoints[position]);
+            while (combiningClass != 0 && position > 0 &&
+                   c_unicode_combining_class (codePoints[position - 1]) > combiningClass &&
+                   c_unicode_combining_class (codePoints[position - 1]) != 0) {
+                uint32_t previous = codePoints[position - 1];
+
+                codePoints[position - 1] = codePoints[position];
+                codePoints[position] = previous;
+                --position;
+            }
+        }
+        inputOffset += width;
+    }
+    decomposedCount = normalizedCount;
+    if (composition) {
+        normalizedCount = 0;
+        starterIndex = SIZE_MAX;
+        lastClass = 0;
+        for (inputIndex = 0; inputIndex < decomposedCount; ++inputIndex) {
+            uint32_t codePoint = codePoints[inputIndex];
+            uint8_t  combiningClass = c_unicode_combining_class (codePoint);
+            uint32_t composed;
+
+            if (starterIndex != SIZE_MAX && combiningClass != 0 && lastClass < combiningClass &&
+                c_unicode_compose (codePoints[starterIndex], codePoint, &composed)) {
+                codePoints[starterIndex] = composed;
+                continue;
+            }
+            if (combiningClass == 0) {
+                starterIndex = normalizedCount;
+                lastClass = 0;
+            } else {
+                lastClass = combiningClass;
+            }
+            codePoints[normalizedCount++] = codePoint;
+        }
+    }
+    for (inputIndex = 0; inputIndex < normalizedCount; ++inputIndex) {
+        char     encoded[4];
+        size_t   width;
+        uint32_t codePoint = codePoints[inputIndex];
+
+        if (c_utf8_encode (codePoint, encoded, sizeof (encoded), &width) != 0 || requiredBytes > SIZE_MAX - width) {
+            errno = EOVERFLOW;
+            goto cleanup;
+        }
+        requiredBytes += width;
+    }
+    *required = requiredBytes;
+    if (capacity < requiredBytes) {
+        errno = ERANGE;
+        goto cleanup;
+    }
+    if (requiredBytes != 0 && buffer == NULL) {
+        errno = EINVAL;
+        goto cleanup;
+    }
+    outputIndex = 0;
+    for (inputIndex = 0; inputIndex < normalizedCount; ++inputIndex) {
+        size_t   width;
+        uint32_t codePoint = codePoints[inputIndex];
+
+        (void)c_utf8_encode (codePoint, buffer + outputIndex, capacity - outputIndex, &width);
+        outputIndex += width;
+    }
+    result = 0;
+cleanup:
+    c_free (codePoints);
+    return result;
 }
 
 static size_t c_unicode_decomposition_length (uint32_t codePoint, bool compatibility)

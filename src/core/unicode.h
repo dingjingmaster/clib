@@ -49,6 +49,17 @@ typedef enum
 } CUnicodeCategory;
 
 /**
+ * @brief Unicode 正规化形式。
+ */
+typedef enum
+{
+    C_UNICODE_NORMALIZATION_NFD,
+    C_UNICODE_NORMALIZATION_NFC,
+    C_UNICODE_NORMALIZATION_NFKD,
+    C_UNICODE_NORMALIZATION_NFKC
+} CUnicodeNormalizationForm;
+
+/**
  * @brief 获取 Unicode General_Category 类别。
  * @param codePoint: 待查询的码点。
  * @return Unicode 17.0.0 General_Category；未分配码点返回 C_UNICODE_CATEGORY_Cn。
@@ -140,6 +151,19 @@ C_API int c_unicode_decompose (uint32_t codePoint, bool compatibility, uint32_t*
  * @note 数据固定对应 Unicode 17.0.0，并包含 Hangul 算法组合。
  */
 C_API bool c_unicode_compose (uint32_t starter, uint32_t combining, uint32_t* composed);
+
+/**
+ * @brief 将 UTF-8 文本转换为指定 Unicode 正规化形式。
+ * @param text: 输入 UTF-8 字节视图。
+ * @param form: NFD、NFC、NFKD 或 NFKC。
+ * @param buffer: 接收正规化 UTF-8 字节的缓冲区；capacity 为 0 时可以为 NULL。
+ * @param capacity: 缓冲区容量，单位为字节。
+ * @param required: 接收所需字节数的位置。
+ * @return 成功返回 0；编码无效、容量不足、溢出或参数无效返回 -1 并设置 errno。
+ * @note 输出不包含隐含 NUL，数据固定对应 Unicode 17.0.0。
+ */
+C_API int c_unicode_normalize (CStringView text, CUnicodeNormalizationForm form, char* buffer, size_t capacity,
+                               size_t* required);
 
 /**
  * @brief 判断数值是否为 Unicode 标量值。

@@ -361,6 +361,7 @@ set(
     c_unicode_combining_class
     c_unicode_decompose
     c_unicode_compose
+    c_unicode_normalize
     c_unicode_is_control
     c_unicode_is_format
     c_unicode_is_private_use
