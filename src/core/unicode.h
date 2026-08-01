@@ -82,6 +82,13 @@ C_API uint32_t c_unicode_to_titlecase (uint32_t codePoint);
 C_API bool c_unicode_is_pattern_syntax (uint32_t codePoint);
 
 /**
+ * @brief 判断码点是否属于 Unicode Terminal_Punctuation 属性。
+ * @param codePoint: 待检查的码点。
+ * @return 属于 Unicode 17.0.0 Terminal_Punctuation 集合时返回 true。
+ */
+C_API bool c_unicode_is_terminal_punctuation (uint32_t codePoint);
+
+/**
  * @brief 判断数值是否为 Unicode 标量值。
  * @param codePoint: 待检查的数值。
  * @return 小于等于 U+10FFFF 且不属于 UTF-16 代理项范围时返回 true。

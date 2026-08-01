@@ -154,6 +154,10 @@ int main (void)
     assert (c_unicode_is_pattern_syntax (0xfe46));
     assert (!c_unicode_is_pattern_syntax ('A'));
     assert (!c_unicode_is_pattern_syntax (0x00a0));
+    assert (c_unicode_is_terminal_punctuation ('.'));
+    assert (c_unicode_is_terminal_punctuation (0xff01));
+    assert (!c_unicode_is_terminal_punctuation ('A'));
+    assert (!c_unicode_is_terminal_punctuation (0x2026));
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));
