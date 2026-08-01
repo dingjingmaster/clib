@@ -48,7 +48,7 @@
 - 执行验证：`format-check`、完整静态/共享构建、导出/安装消费、独立头、C++ 消费和全量 CTest 162/162 均通过。
 - 高风险验证：已有 `/tmp/clib-pcre2-sanitize` 的 glob/hostname/URI/regex 静态定向测试 4/4 通过；捕获 API 增量 regex 静态/共享/独立头 3/3 通过，完整发布验证待增量完成。
 - 未执行验证项：Windows、macOS、Android 工具链；IDNA2008 规范测试。
-- 残余风险：PCRE2/Unicode 数据升级和跨平台行为仍待后续任务；IDNA 完整规范向量扫描和 UTS #46 ToUnicode 兼容性仍待评估。
+- 残余风险：PCRE2/Unicode 数据升级和跨平台行为仍待后续任务；UTS #46 ToUnicode 兼容性仍待评估。
 
 ## 5. 后续事项
 
