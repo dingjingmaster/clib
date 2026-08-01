@@ -193,6 +193,12 @@ bool c_unicode_is_other_default_ignorable (uint32_t codePoint)
            (codePoint >= 0xe01f0 && codePoint <= 0xe0fff);
 }
 
+bool c_unicode_is_ids_binary_operator (uint32_t codePoint)
+{
+    return (codePoint >= 0x2ff0 && codePoint <= 0x2ff1) || (codePoint >= 0x2ff4 && codePoint <= 0x2ffd) ||
+           codePoint == 0x31ef;
+}
+
 bool c_unicode_is_control (uint32_t codePoint)
 {
     return codePoint <= 0x001f || (codePoint >= 0x007f && codePoint <= 0x009f);
