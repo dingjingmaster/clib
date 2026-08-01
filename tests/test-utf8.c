@@ -145,6 +145,7 @@ static void test_charset_convert (void)
     static const char windows1252[] = {(char)0x80, (char)0x82};
     static const char windows1251[] = {(char)0xcf, (char)0xf0, (char)0xe8, (char)0xe2, (char)0xe5, (char)0xf2};
     static const char iso885915[] = {(char)0xa4, (char)0xbc};
+    static const char iso88592[] = {(char)0xa1, (char)0xb9};
     char              buffer[16];
     size_t            required;
 
@@ -200,6 +201,9 @@ static void test_charset_convert (void)
     assert (c_charset_convert (c_string_view_from_data ("\xa4", 1), C_CHARSET_ISO_8859_1, C_CHARSET_ISO_8859_15, buffer,
                                sizeof (buffer), &required) == -1 &&
             errno == EILSEQ);
+    assert (c_charset_convert (c_string_view_from_data (iso88592, sizeof (iso88592)), C_CHARSET_ISO_8859_2,
+                               C_CHARSET_UTF8, buffer, sizeof (buffer), &required) == 0 &&
+            required == 4 && memcmp (buffer, "\xc4\x84\xc5\xa1", required) == 0);
 }
 
 int main (void)

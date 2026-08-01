@@ -138,5 +138,5 @@
 | 2026-08-01 | L3 | public-contract, performance-critical, release | core | summary | [12-summary-unicode-sentence-boundary.md](12-summary-unicode-sentence-boundary.md) | 已完成 | 完成 SentenceBreakTest 规范扫描、句子边界回归测试和全量 Linux 验证 |
 | 2026-08-01 | L3 | public-contract, performance-critical, release | core | research | [13-research-charset-conversion.md](13-research-charset-conversion.md) | 已确认 | 确定 ASCII、ISO-8859-1、UTF-8 的内置无 locale 转换边界和错误语义 |
 | 2026-08-01 | L3 | public-contract, performance-critical, release | core | plan | [13-plan-charset-conversion.md](13-plan-charset-conversion.md) | 已完成 | 完成基础字符集转换 API、构建接线、测试和文档计划 |
-| 2026-08-01 | L3 | public-contract, performance-critical, release | core | task | [modules/core.md](modules/core.md) | 已完成 | 完成 ASCII、ISO-8859-1、ISO-8859-15、UTF-8、UTF-16LE/BE、UTF-32LE/BE、Windows-1252 和 Windows-1251 内置编码转换 |
+| 2026-08-01 | L3 | public-contract, performance-critical, release | core | task | [modules/core.md](modules/core.md) | 已完成 | 完成 ASCII、ISO-8859-1、ISO-8859-2、ISO-8859-15、UTF-8、UTF-16LE/BE、UTF-32LE/BE、Windows-1252 和 Windows-1251 内置编码转换 |
 | 2026-08-01 | L3 | public-contract, performance-critical, release | core | summary | [13-summary-charset-conversion.md](13-summary-charset-conversion.md) | 已完成 | 完成基础字符集转换边界测试、导出检查和全量 Linux 验证 |
