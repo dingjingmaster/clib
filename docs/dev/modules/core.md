@@ -394,7 +394,8 @@ Hook，返回 false 的检查型 Hook 会被摘除。调用中追加的新 Hook 
 
 `c_unicode_is_scalar()` 判断码点是否位于 U+0000..U+10FFFF 且不属于 UTF-16 代理项范围；
 `c_unicode_is_noncharacter()` 判断 U+FDD0..U+FDEF 和各平面末尾两个保留非字符；
-`c_unicode_is_whitespace()` 覆盖规范 White_Space 集合。该切片只实现算法定义或小型稳定集合，
+`c_unicode_is_whitespace()` 覆盖规范 White_Space 集合，`c_unicode_is_control()` 覆盖 Cc 控制字符
+范围。该切片只实现算法定义或小型稳定集合，
 不提供完整 Unicode General Category、大小写、正规化或分词数据。
 
 ### 2.18 所有权词汇
@@ -772,7 +773,7 @@ M7 UTF-8 子项目风险审视证据与结论：
 M7 Unicode 标量值子项目风险审视证据与结论：
 
 - memory：仅执行定宽整数比较和位运算，不读取外部内存，不分配资源。
-- public-contract/release：标量值/非字符/White_Space 判断、UTF-8 编码复用、独立头、聚合头、安装消费者和精确导出均通过。
+- public-contract/release：标量值/非字符/White_Space/Cc 判断、UTF-8 编码复用、独立头、聚合头、安装消费者和精确导出均通过。
 - performance-critical：判断为常数时间；完整 Unicode 分类和数据表体积尚未纳入本切片。
 - system：规则不依赖平台 locale 或外部 Unicode 数据；后续固定 Unicode 版本的数据生成与许可证审计仍待完成。
 
@@ -800,6 +801,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-01 | task | 扩展 M7 UTF-8 基础子项目 | 增加按字节偏移的安全码点迭代和越界边界 | Linux dev 与 ASan/UBSan 147/147；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 完成 M7 Unicode 标量值子项目 | 增加标量值、非字符判断并统一 UTF-8 编码边界 | Linux dev 与 ASan/UBSan 150/150；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 完成 M7 Unicode White_Space 子项目 | 增加规范 White_Space 集合判断和边界测试 | Linux dev 与 ASan/UBSan 150/150；非 Linux 平台仍待验证 |
+| 2026-08-01 | task | 完成 M7 Unicode Cc 子项目 | 增加控制字符范围判断和边界测试 | Linux dev 与 ASan/UBSan 150/150；非 Linux 平台仍待验证 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |
 | 2026-07-31 | task | 将已确认的规范纳入当前工作流并迁移旧设计文档 | 建立长期开发事实、core 模块文档与索引；旧独立规格不再作为事实源 | 文档结构、引用、占位符和 Git 范围检查 |

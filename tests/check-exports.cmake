@@ -318,6 +318,7 @@ set(
     c_unicode_is_noncharacter
     c_unicode_is_scalar
     c_unicode_is_whitespace
+    c_unicode_is_control
     c_ref_count_compare
     c_ref_count_dec
     c_ref_count_inc

@@ -16,5 +16,9 @@ int main (void)
     assert (c_unicode_is_whitespace (0x3000));
     assert (!c_unicode_is_whitespace ('A'));
     assert (!c_unicode_is_whitespace (0x200b));
+    assert (c_unicode_is_control (0x0000));
+    assert (c_unicode_is_control (0x009f));
+    assert (!c_unicode_is_control (0x0020));
+    assert (!c_unicode_is_control (0x00a0));
     return 0;
 }

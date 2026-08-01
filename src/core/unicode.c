@@ -17,3 +17,8 @@ bool c_unicode_is_whitespace (uint32_t codePoint)
            codePoint == 0x2028 || codePoint == 0x2029 || codePoint == 0x202f || codePoint == 0x205f ||
            codePoint == 0x3000;
 }
+
+bool c_unicode_is_control (uint32_t codePoint)
+{
+    return codePoint <= 0x001f || (codePoint >= 0x007f && codePoint <= 0x009f);
+}
