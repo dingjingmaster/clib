@@ -140,6 +140,8 @@ static void test_charset_convert (void)
     static const char latin[] = {'A', (char)0xe9};
     static const char utf8[] = "A\xc3\xa9";
     static const char euro[] = "\xe2\x82\xac";
+    static const char utf16[] = {'A', 0, (char)0x3d, (char)0xd8, 0, (char)0xde};
+    static const char utf32[] = {0, 0, 0, 'A', 0, 0, 0, (char)0xe9};
     char              buffer[8];
     size_t            required;
 
@@ -164,6 +166,16 @@ static void test_charset_convert (void)
     assert (c_charset_convert (c_string_view_from_data (NULL, 0), C_CHARSET_ASCII, C_CHARSET_UTF8, NULL, 0,
                                &required) == 0 &&
             required == 0);
+    assert (c_charset_convert (c_string_view_from_data (utf16, sizeof (utf16)), C_CHARSET_UTF16LE, C_CHARSET_UTF8,
+                               buffer, sizeof (buffer), &required) == 0 &&
+            required == 5 && memcmp (buffer, "A\xf0\x9f\x98\x80", required) == 0);
+    assert (c_charset_convert (c_string_view_from_data (utf8, sizeof (utf8) - 1), C_CHARSET_UTF8, C_CHARSET_UTF32BE,
+                               buffer, sizeof (buffer), &required) == 0 &&
+            required == 8 && memcmp (buffer, utf32, required) == 0);
+    errno = 0;
+    assert (c_charset_convert (c_string_view_from_data ("\x00\xd8", 2), C_CHARSET_UTF16LE, C_CHARSET_UTF8, buffer,
+                               sizeof (buffer), &required) == -1 &&
+            errno == EILSEQ);
 }
 
 int main (void)

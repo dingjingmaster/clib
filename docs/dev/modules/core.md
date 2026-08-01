@@ -431,7 +431,7 @@ Default_Ignorable_Code_Point 范围。
 
 ### 2.18 基础字符集转换
 
-`c_charset_convert()` 在 ASCII、ISO-8859-1 和 UTF-8 之间转换完整字节视图。ASCII 和 ISO-8859-1 使用单字节映射，UTF-8 使用严格的 Unicode 标量值编码；目标无法表示码点返回 `EILSEQ`，容量不足返回 `ERANGE` 并写入所需字节数。接口不依赖 locale，不支持 UTF-16、UTF-32 或其他平台代码页。
+`c_charset_convert()` 在 ASCII、ISO-8859-1、UTF-8、UTF-16LE/BE 和 UTF-32LE/BE 之间转换完整字节视图。ASCII 和 ISO-8859-1 使用单字节映射，UTF-8/UTF-16/UTF-32 使用严格的 Unicode 标量值编码；UTF-16/UTF-32 使用显式固定端序且不自动处理 BOM。目标无法表示码点返回 `EILSEQ`，容量不足返回 `ERANGE` 并写入所需字节数。接口不依赖 locale，不支持其他平台代码页。
 
 ### 2.19 所有权词汇
 

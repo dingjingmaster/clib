@@ -15,14 +15,18 @@ typedef enum
 {
     C_CHARSET_ASCII,
     C_CHARSET_ISO_8859_1,
-    C_CHARSET_UTF8
+    C_CHARSET_UTF8,
+    C_CHARSET_UTF16LE,
+    C_CHARSET_UTF16BE,
+    C_CHARSET_UTF32LE,
+    C_CHARSET_UTF32BE
 } CCharsetEncoding;
 
 /**
  * @brief 在内置字符集之间转换字节视图。
  * @param text: 完整的源字节视图。
- * @param from: 源字符集；支持 ASCII、ISO-8859-1 和 UTF-8。
- * @param to: 目标字符集；支持 ASCII、ISO-8859-1 和 UTF-8。
+ * @param from: 源字符集；支持 ASCII、ISO-8859-1、UTF-8、UTF-16LE/BE 和 UTF-32LE/BE。
+ * @param to: 目标字符集；支持 ASCII、ISO-8859-1、UTF-8、UTF-16LE/BE 和 UTF-32LE/BE。
  * @param buffer: 接收目标字节的位置；required 为 0 时可以为 NULL。
  * @param capacity: 目标缓冲区容量。
  * @param required: 接收所需目标字节数的位置，不可为 NULL。
