@@ -26,10 +26,10 @@
 - 完整静态/共享构建、导出检查、安装消费者和 C++ 消费：CTest 165/165 通过。
 - ASan/UBSan 严格定向 `idna_static`：1/1 通过。
 - Unicode 数据范围表由 `generate-ranges.awk` 重新生成后与提交版本完全一致。
-- `tests/check-idna-uts46.py` 扫描 `IdnaTestV2-17.0.0.txt` 的非过渡 ToASCII 成功向量：5841 条通过，550 条带错误状态的向量暂跳过。
+- `tests/check-idna-uts46.py` 扫描 `IdnaTestV2-17.0.0.txt` 的非过渡 ToASCII 全部 6391 条向量：成功结果和错误状态均通过。
 
 ## 4. 后续
 
 - 实现 Punycode 解码、A-label 往返验证和 `c_idna_to_unicode()`。
 - 导入并执行适用于严格 IDNA2008 的完整 Unicode 17.0.0 规范向量。
-- 补齐 550 条错误状态向量的断言，并评估是否需要补充 ToUnicode 映射接口。
+- 评估是否需要补充独立的非过渡 UTS #46 ToUnicode 映射接口。

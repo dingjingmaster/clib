@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Scan the successful non-transitional UTS #46 ToASCII vectors."""
+"""Scan the non-transitional UTS #46 ToASCII conformance vectors."""
 
 import argparse
 import ctypes
@@ -58,9 +58,7 @@ def main() -> int:
         if not raw_line.strip() or len(fields) < 7:
             continue
         source, to_unicode, _, to_ascii, status = (decode_field(field) for field in fields[:5])
-        if status not in ("", "[]"):
-            skipped += 1
-            continue
+        expect_success = status in ("", "[]")
         expected = to_ascii or to_unicode or source
         try:
             source_bytes = source.encode("utf-8", "surrogatepass")
@@ -80,11 +78,12 @@ def main() -> int:
         )
         checked += 1
         actual = output.raw[:required.value] if result == 0 else None
-        if result != 0 or actual != expected_bytes:
+        valid = (result == 0 and actual == expected_bytes) if expect_success else result != 0
+        if not valid:
             if len(failures) < 10:
-                failures.append((source, expected, result, actual, error_offset.value))
+                failures.append((source, status, expected, result, actual, error_offset.value))
 
-    print(f"checked={checked} skipped_error_vectors={skipped} failures={len(failures)}")
+    print(f"checked={checked} skipped_ill_formed={skipped} failures={len(failures)}")
     for failure in failures:
         print(f"failure={failure!r}")
     return 1 if failures else 0
