@@ -96,6 +96,16 @@ set(
     c_dataset_set_data
     c_dataset_set_data_full
     c_free
+    c_hook_append
+    c_hook_append_check
+    c_hook_destroy
+    c_hook_id
+    c_hook_list_free
+    c_hook_list_invoke
+    c_hook_list_invoke_check
+    c_hook_list_new
+    c_hook_ref
+    c_hook_unref
     c_node_append
     c_node_child_position
     c_node_copy

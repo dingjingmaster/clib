@@ -11,7 +11,7 @@
 
 - 职责：基础类型、分配器、字符串、字节、容器、错误和日志。
 - 当前里程碑：已实现基础类型、内存与引用数据、字符串基础、线性容器、
-  哈希表、AVL 有序树、checked arithmetic、Quark、`CError`、公共声明宏、版本查询、静态/
+  哈希表、AVL 有序树、checked arithmetic、Quark、`CError`、CDataSet、CHook、公共声明宏、版本查询、静态/
   动态库、安装消费测试、开发检查和示例。
 - 非职责：平台服务、事件循环、文件与网络 I/O、对象系统、窗口输入和图形
   API；这些能力由上层模块提供。
@@ -37,6 +37,7 @@
   - `src/core/sequence-iterator.h`
   - `src/core/node.h`
   - `src/core/dataset.h`
+  - `src/core/hook.h`
   - `src/internal/portability/`
   - `src/core/version.c`
   - `build/include/clib/version.h`（生成）
@@ -50,6 +51,7 @@
   - `examples/sequence.c`
   - `examples/node.c`
   - `examples/dataset.c`
+  - `examples/hook.c`
 - 相关长期文档：[clib 开发概览](../../overview-product-dev.md)。
 
 当前 core 不包含运行时全局分配器、公共 `CAllocator`、按对象分配器、
@@ -334,7 +336,19 @@ NUL 结尾字符串；显式长度构造按完整字节复制、允许内嵌 NUL
 是关联项析构的公共生命周期入口；进程退出时未显式清理的表内存由运行时回收，库不承诺
 执行其用户析构回调。
 
-### 2.11 所有权词汇
+### 2.11 CHook 回调链
+
+`CHookList` 和 `CHook` 都是不透明对象。列表拥有 Hook 的一份引用；调用方如需跨越
+列表修改或调用生命周期保存节点，必须显式 `c_hook_ref()`，并以 `c_hook_unref()` 配对。
+`c_hook_destroy()` 只摘除 active Hook，调用栈临时引用和外部引用释放后才执行数据析构，
+因此回调可以销毁自身或后续 Hook。
+
+普通 Hook 和检查型 Hook 可共存：普通 invoke 只调用普通 Hook，check invoke 只调用检查型
+Hook，返回 false 的检查型 Hook 会被摘除。调用中追加的新 Hook 不进入当前调用；
+`mayRecurse=false` 屏蔽同列表嵌套 invoke，`true` 才允许递归。HookList 不提供线程安全，
+列表释放不得与回调并发或在回调中执行。
+
+### 2.12 所有权词汇
 
 | 形式 | 所有权语义 |
 |------|------------|
@@ -646,6 +660,15 @@ M5 CDataSet 子项目风险审视证据与结论：
   大型数据基准。
 - system：当前仅 Linux 代码和测试路径，Windows、macOS、Android 仍未验证。
 
+M5 CHook 子项目风险审视证据与结论：
+
+- memory/lifecycle：列表引用、调用临时引用、自销毁、销毁后续、列表释放和检查回调
+  自动摘除均由静态/动态测试及 ASan/UBSan 覆盖；数据析构延迟到最后引用。
+- public-contract/release：普通/检查型回调、不透明 Hook 句柄、聚合头、安装消费者和
+  精确导出均通过；列表不承诺线程安全，回调中释放列表是明确禁止场景。
+- performance-critical：Hook 追加/摘除为 O(1)，调用沿链遍历为 O(n)，未建立大型回调链基准。
+- system：当前仅 Linux 代码和测试路径，Windows、macOS、Android、LSan/Valgrind 未验证。
+
 ## 5. 故障模式与修复记录
 
 | 日期 | 类型 | 现象/需求 | 处理结果 | 验证 |
@@ -658,6 +681,7 @@ M5 CDataSet 子项目风险审视证据与结论：
 | 2026-08-01 | task | 完成 M5 CSequence 子项目 | 完成隐式 AVL 序列、迭代器、区间操作、稳定排序、示例与发布接线 | Linux dev 110/110；格式、静态分析、导出和安装消费通过；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 完成 M5 CNode 子项目 | 完成多叉节点树、所有权、摘链、遍历、深复制、示例与发布接线 | Linux dev 与 ASan/UBSan 定向通过；格式、静态分析和导出通过；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 开始 M5 CDataSet 子项目 | 完成关联数据 Research/Plan、公共契约、位置记录和 TDD 基础实现 | 定向 dataset、并发 smoke、独立头、示例和导出通过；完整发布门禁进行中 |
+| 2026-08-01 | task | 完成 M5 CHook 子项目 | 完成不透明 Hook 列表、引用保护、may-recurse、检查回调、示例与发布接线 | Linux dev/ASan/UBSan 各 129/129；TSan 不适用；格式、cppcheck、Hook clang-tidy、安装和导出通过 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |
 | 2026-07-31 | task | 将已确认的规范纳入当前工作流并迁移旧设计文档 | 建立长期开发事实、core 模块文档与索引；旧独立规格不再作为事实源 | 文档结构、引用、占位符和 Git 范围检查 |

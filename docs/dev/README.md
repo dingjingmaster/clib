@@ -43,3 +43,6 @@
 | 2026-08-01 | L3 | memory, lifecycle, concurrency, public-contract, performance-critical | core | plan | [5-plan-associated-data.md](5-plan-associated-data.md) | 已完成 | 细化并完成 CDataSet 的 TDD、实现、发布接线和 Linux 关键链路验证 |
 | 2026-08-01 | L3 | memory, lifecycle, concurrency, public-contract, performance-critical, release | core | summary | [5-summary-associated-data.md](5-summary-associated-data.md) | 已完成 | 完成位置关联数据、回调生命周期、并发测试和发布接线；LSan/非 Linux 平台未验证 |
 | 2026-08-01 | L3 | memory, lifecycle, concurrency, public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 完成 CDataSet 关联数据、示例、安装/聚合头、精确导出和 Linux 关键链路验证 |
+| 2026-08-01 | L3 | memory, lifecycle, public-contract, performance-critical | core | research | [6-research-hook.md](6-research-hook.md) | 已确认 | 确认 CHook 的引用保护、may-recurse、检查停止和延迟销毁语义 |
+| 2026-08-01 | L3 | memory, lifecycle, public-contract, performance-critical, release | core | plan | [6-plan-hook.md](6-plan-hook.md) | 已完成 | 完成 CHook 回调链的 TDD、实现、发布接线和 Linux 关键链路验证 |
+| 2026-08-01 | L3 | memory, lifecycle, public-contract, performance-critical, release | core | summary | [6-summary-hook.md](6-summary-hook.md) | 已完成 | 完成 CHook 回调链、引用保护、重入/延迟销毁和 Linux 发布门禁 |

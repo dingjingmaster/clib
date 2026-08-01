@@ -46,6 +46,7 @@ clib_add_dual_test(sequence_iterator test-sequence-iterator.c)
 clib_add_dual_test(node test-node.c)
 clib_add_dual_test(dataset test-dataset.c)
 clib_add_dual_test(dataset_thread test-dataset-thread.c)
+clib_add_dual_test(hook test-hook.c)
 target_include_directories(sequence_static PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_include_directories(sequence_shared PRIVATE "${PROJECT_SOURCE_DIR}/src")
 clib_add_dual_test(list test-list.c)
@@ -106,6 +107,7 @@ foreach(header IN ITEMS
         sequence-iterator
         node
         dataset
+        hook
         list
         macro
         memory

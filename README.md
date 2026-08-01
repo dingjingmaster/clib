@@ -83,6 +83,7 @@ clib 的 MSVC 构建默认使用动态 CRT。
   跨序列区间移动。
 - [`examples/node.c`](examples/node.c)：展示拥有型多叉节点树和先序遍历。
 - [`examples/dataset.c`](examples/dataset.c)：展示以 `CQuark` 为键的位置关联数据和显式清理。
+- [`examples/hook.c`](examples/hook.c)：展示普通 Hook 回调、引用生命周期和列表清理。
 
 `CHashTable` 通过调用方提供的哈希、相等和可选析构回调管理键值。插入成功
 后表接管键值；`remove` 会析构，`steal` 会把所有权交还调用方。迭代器借用
@@ -92,6 +93,9 @@ clib 的 MSVC 构建默认使用动态 CRT。
 `CDataSet` 以稳定位置和 `CQuark` 关联借用数据。替换、移除和显式销毁会在锁外执行
 析构回调；关联表不注册进程退出清理，调用方应在位置生命周期结束前显式调用
 `c_dataset_destroy()`。
+
+`CHookList` 提供不透明 Hook 回调链，支持显式引用、调用中延迟销毁、嵌套调用控制和
+检查回调自动摘除。HookList 不提供线程安全，调用方需要自行同步跨线程访问。
 
 `CTree` 使用调用方比较器维护 AVL 有序映射，成功插入后接管键值；`remove`
 会析构，`steal` 会转移所有权。`CTreeIterator` 借用树，支持首尾、双向移动、

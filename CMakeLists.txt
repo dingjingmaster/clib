@@ -53,6 +53,7 @@ configure_file(src/core/sequence.h "${PROJECT_BINARY_DIR}/include/clib/sequence.
 configure_file(src/core/sequence-iterator.h "${PROJECT_BINARY_DIR}/include/clib/sequence-iterator.h" COPYONLY)
 configure_file(src/core/node.h "${PROJECT_BINARY_DIR}/include/clib/node.h" COPYONLY)
 configure_file(src/core/dataset.h "${PROJECT_BINARY_DIR}/include/clib/dataset.h" COPYONLY)
+configure_file(src/core/hook.h "${PROJECT_BINARY_DIR}/include/clib/hook.h" COPYONLY)
 configure_file(src/core/list.h "${PROJECT_BINARY_DIR}/include/clib/list.h" COPYONLY)
 configure_file(src/core/queue.h "${PROJECT_BINARY_DIR}/include/clib/queue.h" COPYONLY)
 configure_file(
@@ -197,6 +198,7 @@ set(CLIB_SOURCES
     src/core/sequence-iterator.c
     src/core/node.c
     src/core/dataset.c
+    src/core/hook.c
     src/core/list.c
     src/core/queue.c
     src/core/pointer-array.c
@@ -390,6 +392,7 @@ set(
     src/core/sequence-iterator.c
     src/core/node.c
     src/core/dataset.c
+    src/core/hook.c
     src/core/list.c
     src/core/queue.c
     src/core/pointer-array.c
@@ -448,6 +451,8 @@ set(
     src/core/node-private.h
     src/core/dataset.h
     src/core/dataset.c
+    src/core/hook.h
+    src/core/hook.c
     src/core/list.h
     src/core/list.c
     src/core/queue.h
@@ -508,6 +513,7 @@ set(
     tests/test-node.c
     tests/test-dataset.c
     tests/test-dataset-thread.c
+    tests/test-hook.c
     tests/test-checked-math.c
     tests/test-bytes.c
     tests/test-error.c
@@ -531,6 +537,7 @@ set(
     tests/headers/sequence-iterator.c
     tests/headers/node.c
     tests/headers/dataset.c
+    tests/headers/hook.c
     tests/headers/ascii.c
     tests/headers/array.c
     tests/headers/byte-array.c
@@ -563,6 +570,7 @@ set(
     examples/memory.c
     examples/node.c
     examples/dataset.c
+    examples/hook.c
     examples/bytes.c
     examples/containers.c
     examples/hash-table.c
