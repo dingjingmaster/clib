@@ -134,6 +134,10 @@ int main (void)
     assert (c_unicode_is_other_grapheme_extend (0xe007f));
     assert (!c_unicode_is_other_grapheme_extend (0x09bf));
     assert (!c_unicode_is_other_grapheme_extend (0xe0080));
+    assert (c_unicode_is_sentence_terminal ('.'));
+    assert (c_unicode_is_sentence_terminal (0x1da88));
+    assert (!c_unicode_is_sentence_terminal (','));
+    assert (!c_unicode_is_sentence_terminal (0x2026));
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));

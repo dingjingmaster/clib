@@ -306,6 +306,48 @@ bool c_unicode_is_other_grapheme_extend (uint32_t codePoint)
            (codePoint >= 0x1d16d && codePoint <= 0x1d172) || (codePoint >= 0xe0020 && codePoint <= 0xe007f);
 }
 
+bool c_unicode_is_sentence_terminal (uint32_t codePoint)
+{
+    return codePoint == 0x0021 || codePoint == 0x002e || codePoint == 0x003f || codePoint == 0x0589 ||
+           (codePoint >= 0x061d && codePoint <= 0x061f) || codePoint == 0x06d4 ||
+           (codePoint >= 0x0700 && codePoint <= 0x0702) || codePoint == 0x07f9 || codePoint == 0x0837 ||
+           codePoint == 0x0839 || (codePoint >= 0x083d && codePoint <= 0x083e) ||
+           (codePoint >= 0x0964 && codePoint <= 0x0965) || (codePoint >= 0x104a && codePoint <= 0x104b) ||
+           codePoint == 0x1362 || (codePoint >= 0x1367 && codePoint <= 0x1368) || codePoint == 0x166e ||
+           (codePoint >= 0x1735 && codePoint <= 0x1736) || (codePoint >= 0x17d4 && codePoint <= 0x17d5) ||
+           codePoint == 0x1803 || codePoint == 0x1809 || (codePoint >= 0x1944 && codePoint <= 0x1945) ||
+           (codePoint >= 0x1aa8 && codePoint <= 0x1aab) || (codePoint >= 0x1b4e && codePoint <= 0x1b4f) ||
+           (codePoint >= 0x1b5a && codePoint <= 0x1b5b) || (codePoint >= 0x1b5e && codePoint <= 0x1b5f) ||
+           (codePoint >= 0x1b7d && codePoint <= 0x1b7f) || (codePoint >= 0x1c3b && codePoint <= 0x1c3c) ||
+           (codePoint >= 0x1c7e && codePoint <= 0x1c7f) || codePoint == 0x2024 ||
+           (codePoint >= 0x203c && codePoint <= 0x203d) || (codePoint >= 0x2047 && codePoint <= 0x2049) ||
+           (codePoint >= 0x2cf9 && codePoint <= 0x2cfb) || codePoint == 0x2e2e || codePoint == 0x2e3c ||
+           (codePoint >= 0x2e53 && codePoint <= 0x2e54) || codePoint == 0x3002 || codePoint == 0xa4ff ||
+           (codePoint >= 0xa60e && codePoint <= 0xa60f) || codePoint == 0xa6f3 || codePoint == 0xa6f7 ||
+           (codePoint >= 0xa876 && codePoint <= 0xa877) || (codePoint >= 0xa8ce && codePoint <= 0xa8cf) ||
+           codePoint == 0xa92f || (codePoint >= 0xa9c8 && codePoint <= 0xa9c9) ||
+           (codePoint >= 0xaa5d && codePoint <= 0xaa5f) || (codePoint >= 0xaaf0 && codePoint <= 0xaaf1) ||
+           codePoint == 0xabeb || codePoint == 0xfe12 || (codePoint >= 0xfe15 && codePoint <= 0xfe16) ||
+           codePoint == 0xfe52 || (codePoint >= 0xfe56 && codePoint <= 0xfe57) || codePoint == 0xff01 ||
+           codePoint == 0xff0e || codePoint == 0xff1f || codePoint == 0xff61 ||
+           (codePoint >= 0x10a56 && codePoint <= 0x10a57) || (codePoint >= 0x10f55 && codePoint <= 0x10f59) ||
+           (codePoint >= 0x10f86 && codePoint <= 0x10f89) || (codePoint >= 0x11047 && codePoint <= 0x11048) ||
+           (codePoint >= 0x110be && codePoint <= 0x110c1) || (codePoint >= 0x11141 && codePoint <= 0x11143) ||
+           (codePoint >= 0x111c5 && codePoint <= 0x111c6) || codePoint == 0x111cd ||
+           (codePoint >= 0x111de && codePoint <= 0x111df) || (codePoint >= 0x11238 && codePoint <= 0x11239) ||
+           (codePoint >= 0x1123b && codePoint <= 0x1123c) || codePoint == 0x112a9 ||
+           (codePoint >= 0x113d4 && codePoint <= 0x113d5) || (codePoint >= 0x1144b && codePoint <= 0x1144c) ||
+           (codePoint >= 0x115c2 && codePoint <= 0x115c3) || (codePoint >= 0x115c9 && codePoint <= 0x115d7) ||
+           (codePoint >= 0x11641 && codePoint <= 0x11642) || (codePoint >= 0x1173c && codePoint <= 0x1173e) ||
+           codePoint == 0x11944 || codePoint == 0x11946 || (codePoint >= 0x11a42 && codePoint <= 0x11a43) ||
+           (codePoint >= 0x11a9b && codePoint <= 0x11a9c) || (codePoint >= 0x11c41 && codePoint <= 0x11c42) ||
+           (codePoint >= 0x11ef7 && codePoint <= 0x11ef8) || (codePoint >= 0x11f43 && codePoint <= 0x11f44) ||
+           (codePoint >= 0x16a6e && codePoint <= 0x16a6f) || codePoint == 0x16af5 ||
+           (codePoint >= 0x16b37 && codePoint <= 0x16b38) || codePoint == 0x16b44 ||
+           (codePoint >= 0x16d6e && codePoint <= 0x16d6f) || codePoint == 0x16e98 || codePoint == 0x1bc9f ||
+           codePoint == 0x1da88;
+}
+
 bool c_unicode_is_control (uint32_t codePoint)
 {
     return codePoint <= 0x001f || (codePoint >= 0x007f && codePoint <= 0x009f);
