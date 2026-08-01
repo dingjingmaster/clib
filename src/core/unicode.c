@@ -257,6 +257,16 @@ bool c_unicode_is_id_compat_math_start (uint32_t codePoint)
            codePoint == 0x1d7c3;
 }
 
+bool c_unicode_is_id_compat_math_continue (uint32_t codePoint)
+{
+    return (codePoint >= 0x00b2 && codePoint <= 0x00b3) || codePoint == 0x00b9 || codePoint == 0x2070 ||
+           (codePoint >= 0x2074 && codePoint <= 0x2079) || (codePoint >= 0x207a && codePoint <= 0x207e) ||
+           (codePoint >= 0x2080 && codePoint <= 0x208e) || codePoint == 0x2202 || codePoint == 0x2207 ||
+           codePoint == 0x221e || codePoint == 0x1d6c1 || codePoint == 0x1d6db || codePoint == 0x1d6fb ||
+           codePoint == 0x1d715 || codePoint == 0x1d735 || codePoint == 0x1d74f || codePoint == 0x1d76f ||
+           codePoint == 0x1d789 || codePoint == 0x1d7a9 || codePoint == 0x1d7c3;
+}
+
 bool c_unicode_is_control (uint32_t codePoint)
 {
     return codePoint <= 0x001f || (codePoint >= 0x007f && codePoint <= 0x009f);
