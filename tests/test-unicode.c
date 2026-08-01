@@ -11,6 +11,8 @@ int main (void)
     assert (c_unicode_is_noncharacter (0xfdd0));
     assert (c_unicode_is_noncharacter (0x10ffff));
     assert (!c_unicode_is_noncharacter (0x10fffd));
+    assert (!c_unicode_is_noncharacter (0x110000));
+    assert (!c_unicode_is_noncharacter (UINT32_MAX));
     assert (c_unicode_is_whitespace (' '));
     assert (c_unicode_is_whitespace (0x2003));
     assert (c_unicode_is_whitespace (0x3000));

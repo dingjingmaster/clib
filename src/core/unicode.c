@@ -31,7 +31,7 @@ bool c_unicode_is_scalar (uint32_t codePoint)
 
 bool c_unicode_is_noncharacter (uint32_t codePoint)
 {
-    return (codePoint >= 0xfdd0 && codePoint <= 0xfdef) || (codePoint & 0xffff) >= 0xfffe;
+    return codePoint <= 0x10ffff && ((codePoint >= 0xfdd0 && codePoint <= 0xfdef) || (codePoint & 0xffff) >= 0xfffe);
 }
 
 bool c_unicode_is_whitespace (uint32_t codePoint)
