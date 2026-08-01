@@ -147,6 +147,7 @@ static void test_charset_convert (void)
     static const char iso885915[] = {(char)0xa4, (char)0xbc};
     static const char iso88592[] = {(char)0xa1, (char)0xb9};
     static const char iso88595[] = {(char)0xa1, (char)0xb0};
+    static const char iso88597[] = {(char)0xb6, (char)0xc1};
     char              buffer[16];
     size_t            required;
 
@@ -208,6 +209,9 @@ static void test_charset_convert (void)
     assert (c_charset_convert (c_string_view_from_data (iso88595, sizeof (iso88595)), C_CHARSET_ISO_8859_5,
                                C_CHARSET_UTF8, buffer, sizeof (buffer), &required) == 0 &&
             required == 4 && memcmp (buffer, "\xd0\x81\xd0\x90", required) == 0);
+    assert (c_charset_convert (c_string_view_from_data (iso88597, sizeof (iso88597)), C_CHARSET_ISO_8859_7,
+                               C_CHARSET_UTF8, buffer, sizeof (buffer), &required) == 0 &&
+            required == 4 && memcmp (buffer, "\xce\x86\xce\x91", required) == 0);
 }
 
 int main (void)
