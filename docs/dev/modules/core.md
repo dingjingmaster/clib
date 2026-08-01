@@ -418,6 +418,7 @@ Default_Ignorable_Code_Point 范围。该切片不提供完整 Unicode General C
 `c_unicode_compose()` 提供规范二码点组合，并覆盖 Hangul 算法组合。
 `c_unicode_normalize()` 提供 UTF-8 文本的 NFD、NFC、NFKD 和 NFKC 转换，输出使用调用方缓冲区且不附加 NUL。
 `c_unicode_line_break_class()` 查询 Unicode 17.0.0 Line_Break 类别，未覆盖值返回 XX。
+`c_unicode_east_asian_width()` 查询 Unicode 17.0.0 East_Asian_Width 类别，未覆盖值返回 N。
 
 ### 2.18 所有权词汇
 

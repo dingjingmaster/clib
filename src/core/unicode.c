@@ -97,6 +97,13 @@ typedef struct
     CUnicodeLineBreakClass value;
 } CUnicodeLineBreakRange;
 
+typedef struct
+{
+    uint32_t               start;
+    uint32_t               end;
+    CUnicodeEastAsianWidth value;
+} CUnicodeEastAsianWidthRange;
+
 static const CUnicodeCategoryRange gsUnicodeCategoryRanges[] = {
 #include "unicode-category-ranges.inc"
 };
@@ -126,6 +133,10 @@ static const CUnicodeComposition gsUnicodeCompositions[] = {
 
 static const CUnicodeLineBreakRange gsUnicodeLineBreakRanges[] = {
 #include "unicode-line-break-ranges.inc"
+};
+
+static const CUnicodeEastAsianWidthRange gsUnicodeEastAsianWidthRanges[] = {
+#include "unicode-east-asian-width-ranges.inc"
 };
 
 static const CUnicodeDecomposition* c_unicode_find_decomposition (uint32_t codePoint)
@@ -209,6 +220,26 @@ CUnicodeLineBreakClass c_unicode_line_break_class (uint32_t codePoint)
         }
     }
     return C_UNICODE_LINE_BREAK_XX;
+}
+
+CUnicodeEastAsianWidth c_unicode_east_asian_width (uint32_t codePoint)
+{
+    size_t low = 0;
+    size_t high = sizeof (gsUnicodeEastAsianWidthRanges) / sizeof (gsUnicodeEastAsianWidthRanges[0]);
+
+    while (low < high) {
+        size_t                             middle = low + (high - low) / 2;
+        const CUnicodeEastAsianWidthRange* range = &gsUnicodeEastAsianWidthRanges[middle];
+
+        if (codePoint < range->start) {
+            high = middle;
+        } else if (codePoint > range->end) {
+            low = middle + 1;
+        } else {
+            return range->value;
+        }
+    }
+    return C_UNICODE_EAST_ASIAN_WIDTH_N;
 }
 
 static bool c_unicode_normalization_compatibility (CUnicodeNormalizationForm form)

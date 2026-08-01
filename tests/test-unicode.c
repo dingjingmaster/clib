@@ -217,6 +217,10 @@ int main (void)
     assert (c_unicode_line_break_class (' ') == C_UNICODE_LINE_BREAK_SP);
     assert (c_unicode_line_break_class (0x2028) == C_UNICODE_LINE_BREAK_BK);
     assert (c_unicode_line_break_class (0x10ffff) == C_UNICODE_LINE_BREAK_XX);
+    assert (c_unicode_east_asian_width ('A') == C_UNICODE_EAST_ASIAN_WIDTH_Na);
+    assert (c_unicode_east_asian_width (0x3000) == C_UNICODE_EAST_ASIAN_WIDTH_F);
+    assert (c_unicode_east_asian_width (0x4e00) == C_UNICODE_EAST_ASIAN_WIDTH_W);
+    assert (c_unicode_east_asian_width (0x10ffff) == C_UNICODE_EAST_ASIAN_WIDTH_N);
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));

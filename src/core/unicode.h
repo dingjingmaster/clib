@@ -116,6 +116,19 @@ typedef enum
 } CUnicodeLineBreakClass;
 
 /**
+ * @brief Unicode East_Asian_Width 类别。
+ */
+typedef enum
+{
+    C_UNICODE_EAST_ASIAN_WIDTH_A,
+    C_UNICODE_EAST_ASIAN_WIDTH_F,
+    C_UNICODE_EAST_ASIAN_WIDTH_H,
+    C_UNICODE_EAST_ASIAN_WIDTH_N,
+    C_UNICODE_EAST_ASIAN_WIDTH_Na,
+    C_UNICODE_EAST_ASIAN_WIDTH_W
+} CUnicodeEastAsianWidth;
+
+/**
  * @brief 获取 Unicode General_Category 类别。
  * @param codePoint: 待查询的码点。
  * @return Unicode 17.0.0 General_Category；未分配码点返回 C_UNICODE_CATEGORY_Cn。
@@ -227,6 +240,13 @@ C_API int c_unicode_normalize (CStringView text, CUnicodeNormalizationForm form,
  * @return Unicode 17.0.0 Line_Break 类别；未覆盖码点返回 XX。
  */
 C_API CUnicodeLineBreakClass c_unicode_line_break_class (uint32_t codePoint);
+
+/**
+ * @brief 获取 Unicode East_Asian_Width 类别。
+ * @param codePoint: 待查询的码点。
+ * @return Unicode 17.0.0 East_Asian_Width 类别；未覆盖码点返回 N。
+ */
+C_API CUnicodeEastAsianWidth c_unicode_east_asian_width (uint32_t codePoint);
 
 /**
  * @brief 判断数值是否为 Unicode 标量值。
