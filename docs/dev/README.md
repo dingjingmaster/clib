@@ -146,4 +146,6 @@
 | 2026-08-01 | L4 | public-contract, security, performance-critical, release | core | task | [modules/core.md](modules/core.md) | 进行中 | 完成 M8 第一切片中的无分配 glob 与 RFC 3986 通用 URI/percent 编解码；ASCII 主机名、PCRE2 和 IDN 仍待后续步骤 |
 | 2026-08-01 | L4 | public-contract, security, performance-critical, release | core | task | [modules/core.md](modules/core.md) | 进行中 | 完成 M8 第一切片的 glob、RFC 3986 通用 URI/percent 编解码和 ASCII hostname；PCRE2 与 IDN 仍待后续步骤 |
 | 2026-08-01 | L4 | public-contract, security, performance-critical, release | core | summary | [14-summary-m8-regex-uri.md](14-summary-m8-regex-uri.md) | 部分完成 | M8 glob、URI、ASCII hostname 与 PCRE2 编译/匹配/捕获适配已实现；IDN 留待后续任务 |
+| 2026-08-01 | L4 | public-contract, security, performance-critical, release | core | research | [15-research-idna.md](15-research-idna.md) | 已确认 | IDN 不采用仅 Punycode 或系统 ICU/libidn；推荐固定 Unicode 17.0.0 数据，先实现严格 IDNA2008 ToASCII/ToUnicode，UTS #46 非过渡映射后置 |
+| 2026-08-01 | L4 | public-contract, security, performance-critical, release | core | plan | [15-plan-idna.md](15-plan-idna.md) | 进行中 | 固定严格 IDNA2008 契约、Unicode 17.0.0 数据快照和六步实现/验证边界；尚未暴露不完整 IDN API |
 | 2026-08-01 | L4 | security, public-contract, performance-critical | core | fix | [modules/core.md](modules/core.md) | 已完成 | 修正 glob 字符类预校验的未初始化匹配状态，并通过静态/共享及 ASan/UBSan 定向验证 |
