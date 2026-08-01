@@ -109,6 +109,12 @@ bool c_unicode_is_unified_ideograph (uint32_t codePoint)
            (codePoint >= 0x31350 && codePoint <= 0x33479);
 }
 
+bool c_unicode_is_radical (uint32_t codePoint)
+{
+    return (codePoint >= 0x2e80 && codePoint <= 0x2e99) || (codePoint >= 0x2e9b && codePoint <= 0x2ef3) ||
+           (codePoint >= 0x2f00 && codePoint <= 0x2fd5);
+}
+
 bool c_unicode_is_control (uint32_t codePoint)
 {
     return codePoint <= 0x001f || (codePoint >= 0x007f && codePoint <= 0x009f);
