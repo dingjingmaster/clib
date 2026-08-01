@@ -3,8 +3,8 @@
 > 文档元数据
 > - 文档类型：module
 > - 文件路径：docs/dev/modules/core.md
-> - 文档版本：v1.9.0
-> - 最后更新：2026-07-31
+> - 文档版本：v1.10.0
+> - 最后更新：2026-08-01
 > - 维护范围：clib-core 的 C99 代码规范、公共 ABI、内存、错误、所有权、线程与验证契约
 
 ## 1. 模块边界
@@ -36,6 +36,7 @@
   - `src/core/sequence.h`
   - `src/core/sequence-iterator.h`
   - `src/core/node.h`
+  - `src/core/dataset.h`
   - `src/internal/portability/`
   - `src/core/version.c`
   - `build/include/clib/version.h`（生成）
@@ -48,6 +49,7 @@
   - `examples/tree.c`
   - `examples/sequence.c`
   - `examples/node.c`
+  - `examples/dataset.c`
 - 相关长期文档：[clib 开发概览](../../overview-product-dev.md)。
 
 当前 core 不包含运行时全局分配器、公共 `CAllocator`、按对象分配器、
@@ -320,7 +322,19 @@ NUL 结尾字符串；显式长度构造按完整字节复制、允许内嵌 NUL
 - `CError` 对象本身不提供并发修改；只读访问可由调用方在生命周期同步后
   跨线程进行。
 
-### 2.10 所有权词汇
+### 2.10 CDataSet 关联数据
+
+`CDataSet` 使用调用方保证稳定的 `const void*` 位置和 `CQuark` 键关联借用数据。
+`c_dataset_set_data_full()` 支持可选析构回调；同键替换、移除和显式
+`c_dataset_destroy()` 都只在内部锁外执行旧值析构，析构回调可以重入关联 API。
+`c_dataset_foreach()` 先复制键/数据快照再解锁回调，因此回调可重入；快照中的数据仍
+是借用值，调用方必须自行同步其与并发移除之间的生命周期。
+
+关联表使用全局自旋锁保护位置记录和 quark 查找，不注册 `atexit` 清理。显式 destroy
+是关联项析构的公共生命周期入口；进程退出时未显式清理的表内存由运行时回收，库不承诺
+执行其用户析构回调。
+
+### 2.11 所有权词汇
 
 | 形式 | 所有权语义 |
 |------|------------|
@@ -620,6 +634,18 @@ M5 CNode 子项目风险审视证据与结论：
 - system：Linux dev 与 ASan/UBSan 定向验证通过；Windows、macOS 和 Android
   仍未进行真实工具链验证。
 
+M5 CDataSet 子项目风险审视证据与结论：
+
+- memory/lifecycle：替换、移除、显式 destroy 和析构回调重入由静态/动态定向测试覆盖；
+  数据回调不在全局锁内执行，快照数据的并发生命周期仍由调用方同步。
+- concurrency：同一位置的不同 quark 并发 set/get/remove smoke test 通过；TSan
+  dataset/quark/internal-atomic 5/5 通过。
+- public-contract/release：不透明位置关联 API 已接入独立头、聚合头、示例、安装消费和
+  精确导出；dev 全量 124/124 通过。
+- performance-critical：每位置线性查找，单位置关联项数较大时为残余性能风险，尚未建立
+  大型数据基准。
+- system：当前仅 Linux 代码和测试路径，Windows、macOS、Android 仍未验证。
+
 ## 5. 故障模式与修复记录
 
 | 日期 | 类型 | 现象/需求 | 处理结果 | 验证 |
@@ -631,6 +657,7 @@ M5 CNode 子项目风险审视证据与结论：
 | 2026-07-31 | task | 完成 M5 哈希表与 AVL 树子项目 | 完成拥有型关联容器、不透明迭代器、随机模型、范围示例与公共消费接线 | Linux 全量结果见本次 M5 变更记录；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 完成 M5 CSequence 子项目 | 完成隐式 AVL 序列、迭代器、区间操作、稳定排序、示例与发布接线 | Linux dev 110/110；格式、静态分析、导出和安装消费通过；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 完成 M5 CNode 子项目 | 完成多叉节点树、所有权、摘链、遍历、深复制、示例与发布接线 | Linux dev 与 ASan/UBSan 定向通过；格式、静态分析和导出通过；非 Linux 平台仍待验证 |
+| 2026-08-01 | task | 开始 M5 CDataSet 子项目 | 完成关联数据 Research/Plan、公共契约、位置记录和 TDD 基础实现 | 定向 dataset、并发 smoke、独立头、示例和导出通过；完整发布门禁进行中 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |
 | 2026-07-31 | task | 将已确认的规范纳入当前工作流并迁移旧设计文档 | 建立长期开发事实、core 模块文档与索引；旧独立规格不再作为事实源 | 文档结构、引用、占位符和 Git 范围检查 |

@@ -1,4 +1,4 @@
-foreach(example IN ITEMS bytes containers error hash-table memory node ref-string sequence string-builder tree)
+foreach(example IN ITEMS bytes containers dataset error hash-table memory node ref-string sequence string-builder tree)
     foreach(linkage IN ITEMS static shared)
         set(target_name "example_${example}_${linkage}")
         add_executable(${target_name} "${example}.c")

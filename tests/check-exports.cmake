@@ -89,6 +89,12 @@ set(
     c_error_wrap
     c_direct_equal
     c_direct_hash
+    c_dataset_destroy
+    c_dataset_foreach
+    c_dataset_get_data
+    c_dataset_remove_data
+    c_dataset_set_data
+    c_dataset_set_data_full
     c_free
     c_node_append
     c_node_child_position

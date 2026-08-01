@@ -44,6 +44,8 @@ clib_add_dual_test(tree_iterator test-tree-iterator.c)
 clib_add_dual_test(sequence test-sequence.c)
 clib_add_dual_test(sequence_iterator test-sequence-iterator.c)
 clib_add_dual_test(node test-node.c)
+clib_add_dual_test(dataset test-dataset.c)
+clib_add_dual_test(dataset_thread test-dataset-thread.c)
 target_include_directories(sequence_static PRIVATE "${PROJECT_SOURCE_DIR}/src")
 target_include_directories(sequence_shared PRIVATE "${PROJECT_SOURCE_DIR}/src")
 clib_add_dual_test(list test-list.c)
@@ -52,6 +54,7 @@ clib_add_dual_test(pointer_array test-pointer-array.c)
 find_package(Threads REQUIRED)
 foreach(linkage IN ITEMS static shared)
     target_link_libraries(quark_thread_${linkage} PRIVATE Threads::Threads)
+    target_link_libraries(dataset_thread_${linkage} PRIVATE Threads::Threads)
     target_link_libraries(ref_count_${linkage} PRIVATE Threads::Threads)
     target_link_libraries(ref_string_${linkage} PRIVATE Threads::Threads)
     target_link_libraries(rc_box_${linkage} PRIVATE Threads::Threads)
@@ -102,6 +105,7 @@ foreach(header IN ITEMS
         sequence
         sequence-iterator
         node
+        dataset
         list
         macro
         memory
