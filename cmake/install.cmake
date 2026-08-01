@@ -28,6 +28,7 @@ install(
         "${PROJECT_BINARY_DIR}/include/clib/list.h"
         "${PROJECT_BINARY_DIR}/include/clib/macro.h"
         "${PROJECT_BINARY_DIR}/include/clib/memory.h"
+        "${PROJECT_BINARY_DIR}/include/clib/node.h"
         "${PROJECT_BINARY_DIR}/include/clib/pointer-array.h"
         "${PROJECT_BINARY_DIR}/include/clib/quark.h"
         "${PROJECT_BINARY_DIR}/include/clib/queue.h"

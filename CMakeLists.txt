@@ -553,6 +553,7 @@ set(
     tests/consumer/main.cpp
     examples/error.c
     examples/memory.c
+    examples/node.c
     examples/bytes.c
     examples/containers.c
     examples/hash-table.c

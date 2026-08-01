@@ -14,6 +14,7 @@
 #include <clib/list.h>
 #include <clib/macro.h>
 #include <clib/memory.h>
+#include <clib/node.h>
 #include <clib/pointer-array.h>
 #include <clib/quark.h>
 #include <clib/queue.h>

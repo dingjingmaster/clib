@@ -35,6 +35,7 @@
   - `src/core/tree-iterator.h`
   - `src/core/sequence.h`
   - `src/core/sequence-iterator.h`
+  - `src/core/node.h`
   - `src/internal/portability/`
   - `src/core/version.c`
   - `build/include/clib/version.h`（生成）
@@ -46,6 +47,7 @@
   - `examples/hash-table.c`
   - `examples/tree.c`
   - `examples/sequence.c`
+  - `examples/node.c`
 - 相关长期文档：[clib 开发概览](../../overview-product-dev.md)。
 
 当前 core 不包含运行时全局分配器、公共 `CAllocator`、按对象分配器、
@@ -607,6 +609,17 @@ M5 CSequence 子项目风险审视证据与结论：
 - system：Linux dev 与 ASan/UBSan 定向验证通过；Windows、macOS 和 Android
   仍未进行真实工具链验证。
 
+M5 CNode 子项目风险审视证据与结论：
+
+- memory/lifecycle：节点按自身析构回调拥有数据；摘链不析构，递归释放和深复制
+  回滚由定向测试与 ASan/UBSan 覆盖。
+- public-contract/release：节点句柄保持不透明，聚合头、安装消费和精确导出已
+  接线；内部父子/兄弟布局不进入 ABI。
+- performance-critical：父子/兄弟链接和位置插入为 `O(1)`（位置查询为 `O(n)`）；
+  遍历和节点计数为 `O(n)`，尚未建立大型树基准。
+- system：Linux dev 与 ASan/UBSan 定向验证通过；Windows、macOS 和 Android
+  仍未进行真实工具链验证。
+
 ## 5. 故障模式与修复记录
 
 | 日期 | 类型 | 现象/需求 | 处理结果 | 验证 |
@@ -617,6 +630,7 @@ M5 CSequence 子项目风险审视证据与结论：
 | 2026-07-31 | task | 完成 M4 线性容器 | 完成六类线性容器、所有权示例、随机模型与公共消费审计 | Linux dev 与 ASan 各 88/88；分析、格式、安装和导出检查通过 |
 | 2026-07-31 | task | 完成 M5 哈希表与 AVL 树子项目 | 完成拥有型关联容器、不透明迭代器、随机模型、范围示例与公共消费接线 | Linux 全量结果见本次 M5 变更记录；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 完成 M5 CSequence 子项目 | 完成隐式 AVL 序列、迭代器、区间操作、稳定排序、示例与发布接线 | Linux dev 110/110；格式、静态分析、导出和安装消费通过；非 Linux 平台仍待验证 |
+| 2026-08-01 | task | 完成 M5 CNode 子项目 | 完成多叉节点树、所有权、摘链、遍历、深复制、示例与发布接线 | Linux dev 与 ASan/UBSan 定向通过；格式、静态分析和导出通过；非 Linux 平台仍待验证 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |
 | 2026-07-31 | task | 将已确认的规范纳入当前工作流并迁移旧设计文档 | 建立长期开发事实、core 模块文档与索引；旧独立规格不再作为事实源 | 文档结构、引用、占位符和 Git 范围检查 |
