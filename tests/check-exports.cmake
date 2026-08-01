@@ -326,6 +326,7 @@ set(
     c_unicode_is_logical_order_exception
     c_unicode_is_prepended_concatenation_mark
     c_unicode_is_hex_digit
+    c_unicode_is_regional_indicator
     c_unicode_is_control
     c_unicode_is_format
     c_unicode_is_private_use

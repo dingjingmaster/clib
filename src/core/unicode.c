@@ -92,6 +92,11 @@ bool c_unicode_is_hex_digit (uint32_t codePoint)
            (codePoint >= 0xff21 && codePoint <= 0xff26) || (codePoint >= 0xff41 && codePoint <= 0xff46);
 }
 
+bool c_unicode_is_regional_indicator (uint32_t codePoint)
+{
+    return codePoint >= 0x1f1e6 && codePoint <= 0x1f1ff;
+}
+
 bool c_unicode_is_control (uint32_t codePoint)
 {
     return codePoint <= 0x001f || (codePoint >= 0x007f && codePoint <= 0x009f);

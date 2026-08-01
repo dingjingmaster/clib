@@ -43,6 +43,10 @@ int main (void)
     assert (c_unicode_is_hex_digit (0xff26));
     assert (!c_unicode_is_hex_digit ('G'));
     assert (!c_unicode_is_hex_digit (0xff27));
+    assert (c_unicode_is_regional_indicator (0x1f1e6));
+    assert (c_unicode_is_regional_indicator (0x1f1ff));
+    assert (!c_unicode_is_regional_indicator (0x1f200));
+    assert (!c_unicode_is_regional_indicator (0x1f1e5));
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));

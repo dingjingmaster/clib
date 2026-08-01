@@ -72,6 +72,13 @@ C_API bool c_unicode_is_prepended_concatenation_mark (uint32_t codePoint);
 C_API bool c_unicode_is_hex_digit (uint32_t codePoint);
 
 /**
+ * @brief 判断码点是否属于 Unicode Regional_Indicator 属性。
+ * @param codePoint: 待检查的码点。
+ * @return 属于 Unicode 17.0.0 Regional_Indicator 集合时返回 true。
+ */
+C_API bool c_unicode_is_regional_indicator (uint32_t codePoint);
+
+/**
  * @brief 判断码点是否属于 Unicode Cc 控制字符类别。
  * @param codePoint: 待检查的码点。
  * @return 位于 U+0000..U+001F 或 U+007F..U+009F 时返回 true。
