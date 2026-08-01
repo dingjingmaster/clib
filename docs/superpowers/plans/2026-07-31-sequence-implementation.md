@@ -45,27 +45,27 @@ the necessary root and test CMake lists.
 `tests/test-sequence-iterator.c`, `tests/headers/sequence-iterator.c`; modify only
 the required build and export files.
 
-- [ ] Write failing tests for first/last/at, default direction, boundaries,
+- [x] Write failing tests for first/last/at, default direction, boundaries,
   position, external invalidation, local insertion, replace, remove and steal.
-- [ ] Record the missing iterator header/symbol RED result.
-- [ ] Implement a versioned cursor with predecessor/successor recovery after
+- [x] Record the missing iterator header/symbol RED result.
+- [x] Implement a versioned cursor with predecessor/successor recovery after
   removal and version refresh after iterator-owned mutations.
-- [ ] Run static/shared, header, C++, dev and sanitizer tests.
-- [ ] Run exact export and static gates; commit `[core] 实现 CSequence 迭代器`.
+- [x] Run static/shared, header, C++, dev and sanitizer tests.
+- [x] Run exact export and static gates; commit `[core] 实现 CSequence 迭代器`.
 
 ## Task 3: Range and ordered operations
 
 **Files:** modify `src/core/sequence.h`, `src/core/sequence-private.h`,
 `src/core/sequence.c`, `tests/test-sequence.c`, and exact exports.
 
-- [ ] Write failing tests for range removal, same/cross-sequence movement,
+- [x] Write failing tests for range removal, same/cross-sequence movement,
   destructor compatibility, swaps, stable sorting, sorted insertion and bounds.
-- [ ] Record missing-symbol and missing-behavior RED results.
-- [ ] Implement AVL split/join with no node allocation during moves; make same-
+- [x] Record missing-symbol and missing-behavior RED results.
+- [x] Implement AVL split/join with no node allocation during moves; make same-
   sequence destination indexes refer to the post-removal sequence.
-- [ ] Implement stable transactional sort, tree rebuild, lower/upper bounds and
+- [x] Implement stable transactional sort, tree rebuild, lower/upper bounds and
   stable insert-after-equals behavior.
-- [ ] Run deterministic range/model tests, allocation-failure tests, sanitizers,
+- [x] Run deterministic range/model tests, allocation-failure tests, sanitizers,
   static checks and commit `[core] 完成 CSequence 有序与区间操作`.
 
 ## Task 4: Distribution and documentation

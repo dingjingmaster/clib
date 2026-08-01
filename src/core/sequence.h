@@ -123,6 +123,76 @@ C_API bool c_sequence_steal (CSequence* sequence, size_t index, void** value);
  */
 C_API bool c_sequence_visit (const CSequence* sequence, CVisitFunc visit, void* userData);
 
+/**
+ * @brief 删除一个半开位置区间。
+ * @param sequence: 有效序列。
+ * @param index: 区间起点。
+ * @param count: 区间长度。
+ * @return 成功返回 0；参数无效返回 -1 并设置 errno。
+ */
+C_API int c_sequence_remove_range (CSequence* sequence, size_t index, size_t count);
+
+/**
+ * @brief 在序列间移动一个半开位置区间。
+ * @param destination: 目标序列。
+ * @param destinationIndex: 目标位置。
+ * @param source: 源序列。
+ * @param sourceIndex: 源区间起点。
+ * @param count: 区间长度。
+ * @return 成功返回 0；参数无效返回 -1 并设置 errno。
+ */
+C_API int c_sequence_move_range (CSequence* destination, size_t destinationIndex, CSequence* source, size_t sourceIndex,
+                                 size_t count);
+
+/**
+ * @brief 交换两个位置上的元素。
+ * @param sequence: 有效序列。
+ * @param leftIndex: 左侧位置。
+ * @param rightIndex: 右侧位置。
+ * @return 成功返回 0；参数无效返回 -1 并设置 errno。
+ */
+C_API int c_sequence_swap (CSequence* sequence, size_t leftIndex, size_t rightIndex);
+
+/**
+ * @brief 稳定排序序列。
+ * @param sequence: 有效序列。
+ * @param compare: 非空比较回调。
+ * @return 成功返回 0；失败返回 -1 并设置 errno。
+ */
+C_API int c_sequence_sort (CSequence* sequence, CCompareFunc compare);
+
+/**
+ * @brief 将元素插入已有有序序列中相等元素之后。
+ * @param sequence: 有效序列。
+ * @param value: 成功时由序列接管的元素。
+ * @param compare: 非空比较回调。
+ * @param index: 可选位置输出。
+ * @return 成功返回 0；失败返回 -1 并设置 errno。
+ */
+C_API int c_sequence_insert_sorted (CSequence* sequence, void* value, CCompareFunc compare, size_t* index);
+
+/**
+ * @brief 查找首个不小于查询值的位置。
+ * @param sequence: 有效序列。
+ * @param lookupValue: 查询值。
+ * @param compare: 非空比较回调。
+ * @param index: 非空位置输出。
+ * @return 成功返回 0；失败返回 -1 并设置 errno。
+ */
+C_API int c_sequence_lower_bound (const CSequence* sequence, const void* lookupValue, CCompareFunc compare,
+                                  size_t* index);
+
+/**
+ * @brief 查找首个大于查询值的位置。
+ * @param sequence: 有效序列。
+ * @param lookupValue: 查询值。
+ * @param compare: 非空比较回调。
+ * @param index: 非空位置输出。
+ * @return 成功返回 0；失败返回 -1 并设置 errno。
+ */
+C_API int c_sequence_upper_bound (const CSequence* sequence, const void* lookupValue, CCompareFunc compare,
+                                  size_t* index);
+
 C_END_EXTERN_C
 
 #endif

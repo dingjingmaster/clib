@@ -41,6 +41,14 @@ static void sum_int (void* value, void* userData)
     *sum += *(int*)value;
 }
 
+static int compare_int (const void* left, const void* right)
+{
+    int leftValue = *(const int*)left;
+    int rightValue = *(const int*)right;
+
+    return (leftValue > rightValue) - (leftValue < rightValue);
+}
+
 static int check_values (CSequence* sequence, const int* values, size_t count)
 {
     size_t index;
@@ -213,11 +221,46 @@ static int test_deterministic_model (void)
     return 0;
 }
 
+static int test_range_and_ordered_operations (void)
+{
+    const int  expected[] = {1, 3, 4, 5};
+    CSequence* sequence = c_sequence_new (destroy_int);
+    CSequence* other = c_sequence_new (destroy_int);
+    size_t     index = 0;
+    int        query = 3;
+    void*      moved = NULL;
+
+    CHECK (sequence != NULL && other != NULL);
+    for (int value = 0; value < 6; ++value)
+        CHECK (c_sequence_append (sequence, new_int (value)) == 0);
+    CHECK (c_sequence_remove_range (sequence, 2, 2) == 0);
+    CHECK (c_sequence_size (sequence) == 4);
+    CHECK (validate_sequence (sequence) == 0);
+    CHECK (c_sequence_move_range (sequence, 0, sequence, 2, 2) == 0);
+    CHECK (c_sequence_size (sequence) == 4);
+    CHECK (validate_sequence (sequence) == 0);
+    CHECK (c_sequence_swap (sequence, 0, 3) == 0);
+    CHECK (c_sequence_sort (sequence, compare_int) == 0);
+    CHECK (c_sequence_insert_sorted (sequence, new_int (3), compare_int, &index) == 0);
+    CHECK (index == 2);
+    CHECK (c_sequence_lower_bound (sequence, &query, compare_int, &index) == 0 && index == 2);
+    CHECK (c_sequence_upper_bound (sequence, &query, compare_int, &index) == 0 && index == 3);
+    CHECK (c_sequence_move_range (other, 0, sequence, 0, 1) == 0);
+    CHECK (c_sequence_get (other, 0, &moved) && *(int*)moved == 0);
+    CHECK (check_values (sequence, expected, 4) == 0);
+    CHECK (validate_sequence (sequence) == 0);
+    CHECK (validate_sequence (other) == 0);
+    c_sequence_free (sequence);
+    c_sequence_free (other);
+    return 0;
+}
+
 int main (void)
 {
     CHECK (test_basic_operations () == 0);
     CHECK (test_ownership () == 0);
     CHECK (test_invalid_arguments () == 0);
     CHECK (test_deterministic_model () == 0);
+    CHECK (test_range_and_ordered_operations () == 0);
     return 0;
 }

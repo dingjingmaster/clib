@@ -90,6 +90,40 @@ set(
     c_direct_equal
     c_direct_hash
     c_free
+    c_sequence_append
+    c_sequence_clear
+    c_sequence_free
+    c_sequence_get
+    c_sequence_insert
+    c_sequence_insert_sorted
+    c_sequence_is_empty
+    c_sequence_lower_bound
+    c_sequence_move_range
+    c_sequence_new
+    c_sequence_prepend
+    c_sequence_remove
+    c_sequence_remove_range
+    c_sequence_replace
+    c_sequence_size
+    c_sequence_sort
+    c_sequence_steal
+    c_sequence_swap
+    c_sequence_upper_bound
+    c_sequence_visit
+    c_sequence_iterator_at
+    c_sequence_iterator_first
+    c_sequence_iterator_free
+    c_sequence_iterator_get
+    c_sequence_iterator_insert_after
+    c_sequence_iterator_insert_before
+    c_sequence_iterator_last
+    c_sequence_iterator_new
+    c_sequence_iterator_next
+    c_sequence_iterator_position
+    c_sequence_iterator_previous
+    c_sequence_iterator_remove
+    c_sequence_iterator_replace
+    c_sequence_iterator_steal
     c_forward_list_clear
     c_forward_list_copy
     c_forward_list_find

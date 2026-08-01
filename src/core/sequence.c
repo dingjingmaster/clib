@@ -1,5 +1,6 @@
 #include "sequence-private.h"
 
+#include <clib/checked-math.h>
 #include <clib/memory.h>
 
 #include <errno.h>
@@ -135,6 +136,38 @@ static CSequenceNode* c_sequence_join_nodes (CSequenceNode* left, CSequenceNode*
     right = c_sequence_rebalance (right);
     right->parent = parent;
     return right;
+}
+
+static void c_sequence_split_nodes (CSequenceNode* root, size_t index, CSequenceNode** left, CSequenceNode** right)
+{
+    size_t         leftSize;
+    CSequenceNode *partLeft, *partRight, *oldLeft, *oldRight;
+
+    if (root == NULL) {
+        *left = NULL;
+        *right = NULL;
+        return;
+    }
+    leftSize = c_sequence_node_size (root->left);
+    oldLeft = root->left;
+    oldRight = root->right;
+    root->left = NULL;
+    root->right = NULL;
+    root->parent = NULL;
+    c_sequence_node_update (root);
+    if (index <= leftSize) {
+        c_sequence_split_nodes (oldLeft, index, &partLeft, &partRight);
+        *left = partLeft;
+        *right = c_sequence_join_nodes (partRight, c_sequence_join_nodes (root, oldRight, NULL), NULL);
+    } else {
+        c_sequence_split_nodes (oldRight, index - leftSize - 1, &partLeft, &partRight);
+        *left = c_sequence_join_nodes (c_sequence_join_nodes (oldLeft, root, NULL), partLeft, NULL);
+        *right = partRight;
+    }
+    if (*left != NULL)
+        (*left)->parent = NULL;
+    if (*right != NULL)
+        (*right)->parent = NULL;
 }
 
 static CSequenceNode* c_sequence_remove_at (CSequenceNode* root, CSequenceNode* parent, size_t index,
@@ -392,6 +425,213 @@ bool c_sequence_visit (const CSequence* sequence, CVisitFunc visit, void* userDa
         node = c_sequence_node_next_internal (node);
     }
     return true;
+}
+
+static bool c_sequence_valid_range (const CSequence* sequence, size_t index, size_t count)
+{
+    return sequence != NULL && index <= sequence->size && count <= sequence->size - index;
+}
+
+static void c_sequence_destroy_detached (CSequence* sequence, CSequenceNode* root)
+{
+    c_sequence_destroy_nodes (sequence, root);
+}
+
+int c_sequence_remove_range (CSequence* sequence, size_t index, size_t count)
+{
+    CSequenceNode *left, *middle, *right;
+
+    if (!c_sequence_valid_range (sequence, index, count)) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (count == 0)
+        return 0;
+    c_sequence_split_nodes (sequence->root, index, &left, &right);
+    c_sequence_split_nodes (right, count, &middle, &right);
+    sequence->root = c_sequence_join_nodes (left, right, NULL);
+    sequence->size -= count;
+    ++sequence->version;
+    c_sequence_destroy_detached (sequence, middle);
+    return 0;
+}
+
+int c_sequence_move_range (CSequence* destination, size_t destinationIndex, CSequence* source, size_t sourceIndex,
+                           size_t count)
+{
+    CSequenceNode *left, *middle, *right, *before, *after;
+
+    if (!c_sequence_valid_range (source, sourceIndex, count) || destination == NULL ||
+        destinationIndex > destination->size || destination->destroy != source->destroy) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (count == 0)
+        return 0;
+    if (destination == source) {
+        if (destinationIndex > source->size - count) {
+            errno = EINVAL;
+            return -1;
+        }
+        c_sequence_split_nodes (source->root, sourceIndex, &left, &right);
+        c_sequence_split_nodes (right, count, &middle, &right);
+        source->root = c_sequence_join_nodes (left, right, NULL);
+        c_sequence_split_nodes (source->root, destinationIndex, &before, &after);
+        source->root = c_sequence_join_nodes (c_sequence_join_nodes (before, middle, NULL), after, NULL);
+        ++source->version;
+        return 0;
+    }
+    c_sequence_split_nodes (source->root, sourceIndex, &left, &right);
+    c_sequence_split_nodes (right, count, &middle, &right);
+    source->root = c_sequence_join_nodes (left, right, NULL);
+    source->size -= count;
+    ++source->version;
+    c_sequence_split_nodes (destination->root, destinationIndex, &before, &after);
+    destination->root = c_sequence_join_nodes (c_sequence_join_nodes (before, middle, NULL), after, NULL);
+    destination->size += count;
+    ++destination->version;
+    return 0;
+}
+
+int c_sequence_swap (CSequence* sequence, size_t leftIndex, size_t rightIndex)
+{
+    CSequenceNode *left, *right;
+    void*          value;
+
+    if (sequence == NULL || leftIndex >= sequence->size || rightIndex >= sequence->size) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (leftIndex == rightIndex)
+        return 0;
+    left = c_sequence_node_at_internal (sequence, leftIndex);
+    right = c_sequence_node_at_internal (sequence, rightIndex);
+    value = left->value;
+    left->value = right->value;
+    right->value = value;
+    ++sequence->version;
+    return 0;
+}
+
+static void c_sequence_inorder_values (CSequenceNode* node, void** values, size_t* index)
+{
+    if (node == NULL)
+        return;
+    c_sequence_inorder_values (node->left, values, index);
+    values[(*index)++] = node->value;
+    c_sequence_inorder_values (node->right, values, index);
+}
+
+static void c_sequence_assign_inorder (CSequenceNode* node, void** values, size_t* index)
+{
+    if (node == NULL)
+        return;
+    c_sequence_assign_inorder (node->left, values, index);
+    node->value = values[(*index)++];
+    c_sequence_assign_inorder (node->right, values, index);
+}
+
+int c_sequence_sort (CSequence* sequence, CCompareFunc compare)
+{
+    void **source, **work, **swap;
+    size_t bytes, index, width;
+
+    if (sequence == NULL || compare == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (sequence->size < 2)
+        return 0;
+    if (c_size_multiply_checked (sequence->size, sizeof (*source), &bytes) != 0)
+        return -1;
+    source = (void**)c_malloc (bytes);
+    work = (void**)c_malloc (bytes);
+    if (source == NULL || work == NULL) {
+        c_free (source);
+        c_free (work);
+        return -1;
+    }
+    index = 0;
+    c_sequence_inorder_values (sequence->root, source, &index);
+    for (width = 1; width < sequence->size; width *= 2u) {
+        size_t start;
+
+        for (start = 0; start < sequence->size; start += width * 2u) {
+            size_t middle = start + (width < sequence->size - start ? width : sequence->size - start);
+            size_t end = start + (width * 2u < sequence->size - start ? width * 2u : sequence->size - start);
+            size_t left = start, right = middle, output = start;
+
+            while (left < middle && right < end)
+                work[output++] = compare (source[left], source[right]) <= 0 ? source[left++] : source[right++];
+            while (left < middle)
+                work[output++] = source[left++];
+            while (right < end)
+                work[output++] = source[right++];
+        }
+        swap = source;
+        source = work;
+        work = swap;
+        if (width > sequence->size / 2u)
+            break;
+    }
+    index = 0;
+    c_sequence_assign_inorder (sequence->root, source, &index);
+    ++sequence->version;
+    c_free (source);
+    c_free (work);
+    return 0;
+}
+
+static int c_sequence_bound (const CSequence* sequence, const void* lookupValue, CCompareFunc compare, size_t* index,
+                             bool upper)
+{
+    size_t low = 0;
+    size_t high;
+
+    if (sequence == NULL || compare == NULL || index == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    high = sequence->size;
+    while (low < high) {
+        size_t middle = low + (high - low) / 2u;
+        void*  value = NULL;
+
+        (void)c_sequence_get (sequence, middle, &value);
+        if (compare (value, lookupValue) < 0 || (upper && compare (value, lookupValue) == 0))
+            low = middle + 1u;
+        else
+            high = middle;
+    }
+    *index = low;
+    return 0;
+}
+
+int c_sequence_lower_bound (const CSequence* sequence, const void* lookupValue, CCompareFunc compare, size_t* index)
+{
+    return c_sequence_bound (sequence, lookupValue, compare, index, false);
+}
+
+int c_sequence_upper_bound (const CSequence* sequence, const void* lookupValue, CCompareFunc compare, size_t* index)
+{
+    return c_sequence_bound (sequence, lookupValue, compare, index, true);
+}
+
+int c_sequence_insert_sorted (CSequence* sequence, void* value, CCompareFunc compare, size_t* index)
+{
+    size_t position;
+
+    if (sequence == NULL || compare == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_sequence_upper_bound (sequence, value, compare, &position) != 0)
+        return -1;
+    if (c_sequence_insert_internal (sequence, position, value, NULL) != 0)
+        return -1;
+    if (index != NULL)
+        *index = position;
+    return 0;
 }
 
 CSequenceNode* c_sequence_node_first_internal (const CSequence* sequence)
