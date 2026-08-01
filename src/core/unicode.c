@@ -113,6 +113,13 @@ typedef struct
 
 typedef struct
 {
+    uint32_t                   start;
+    uint32_t                   end;
+    CUnicodeGraphemeBreakClass value;
+} CUnicodeGraphemeBreakRange;
+
+typedef struct
+{
     uint32_t       start;
     uint32_t       end;
     CUnicodeScript value;
@@ -155,6 +162,10 @@ static const CUnicodeEastAsianWidthRange gsUnicodeEastAsianWidthRanges[] = {
 
 static const CUnicodeBidiRange gsUnicodeBidiRanges[] = {
 #include "unicode-bidi-ranges.inc"
+};
+
+static const CUnicodeGraphemeBreakRange gsUnicodeGraphemeBreakRanges[] = {
+#include "unicode-grapheme-break-ranges.inc"
 };
 
 static const CUnicodeScriptRange gsUnicodeScriptRanges[] = {
@@ -302,6 +313,50 @@ CUnicodeBidiClass c_unicode_bidi_class (uint32_t codePoint)
         }
     }
     return C_UNICODE_BIDI_L;
+}
+
+CUnicodeGraphemeBreakClass c_unicode_grapheme_break_class (uint32_t codePoint)
+{
+    size_t low;
+    size_t high;
+
+    if (codePoint >= 0x1100 && codePoint <= 0x115f) {
+        return C_UNICODE_GRAPHEME_BREAK_L;
+    }
+    if (codePoint >= 0xa960 && codePoint <= 0xa97c) {
+        return C_UNICODE_GRAPHEME_BREAK_L;
+    }
+    if (codePoint >= 0x1160 && codePoint <= 0x11a7) {
+        return C_UNICODE_GRAPHEME_BREAK_V;
+    }
+    if (codePoint >= 0xd7b0 && codePoint <= 0xd7c6) {
+        return C_UNICODE_GRAPHEME_BREAK_V;
+    }
+    if (codePoint >= 0x11a8 && codePoint <= 0x11ff) {
+        return C_UNICODE_GRAPHEME_BREAK_T;
+    }
+    if (codePoint >= 0xd7cb && codePoint <= 0xd7fb) {
+        return C_UNICODE_GRAPHEME_BREAK_T;
+    }
+    if (codePoint >= 0xac00 && codePoint <= 0xd7a3) {
+        return (codePoint - 0xac00) % 28 == 0 ? C_UNICODE_GRAPHEME_BREAK_LV : C_UNICODE_GRAPHEME_BREAK_LVT;
+    }
+
+    low = 0;
+    high = sizeof (gsUnicodeGraphemeBreakRanges) / sizeof (gsUnicodeGraphemeBreakRanges[0]);
+    while (low < high) {
+        size_t                            middle = low + (high - low) / 2;
+        const CUnicodeGraphemeBreakRange* range = &gsUnicodeGraphemeBreakRanges[middle];
+
+        if (codePoint < range->start) {
+            high = middle;
+        } else if (codePoint > range->end) {
+            low = middle + 1;
+        } else {
+            return range->value;
+        }
+    }
+    return C_UNICODE_GRAPHEME_BREAK_OTHER;
 }
 
 static bool c_unicode_normalization_compatibility (CUnicodeNormalizationForm form)

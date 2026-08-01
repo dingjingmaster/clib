@@ -229,6 +229,16 @@ int main (void)
     assert (c_unicode_script (0x05d0) == C_UNICODE_SCRIPT_HEBREW);
     assert (c_unicode_script (0x4e00) == C_UNICODE_SCRIPT_HAN);
     assert (c_unicode_script (0x0378) == C_UNICODE_SCRIPT_UNKNOWN);
+    assert (c_unicode_grapheme_break_class (0x000d) == C_UNICODE_GRAPHEME_BREAK_CR);
+    assert (c_unicode_grapheme_break_class (0x0301) == C_UNICODE_GRAPHEME_BREAK_EXTEND);
+    assert (c_unicode_grapheme_break_class (0x200d) == C_UNICODE_GRAPHEME_BREAK_ZWJ);
+    assert (c_unicode_grapheme_break_class (0x1f1e6) == C_UNICODE_GRAPHEME_BREAK_REGIONAL_INDICATOR);
+    assert (c_unicode_grapheme_break_class (0x1100) == C_UNICODE_GRAPHEME_BREAK_L);
+    assert (c_unicode_grapheme_break_class (0x1161) == C_UNICODE_GRAPHEME_BREAK_V);
+    assert (c_unicode_grapheme_break_class (0x11a8) == C_UNICODE_GRAPHEME_BREAK_T);
+    assert (c_unicode_grapheme_break_class (0xac00) == C_UNICODE_GRAPHEME_BREAK_LV);
+    assert (c_unicode_grapheme_break_class (0xac01) == C_UNICODE_GRAPHEME_BREAK_LVT);
+    assert (c_unicode_grapheme_break_class (0x0378) == C_UNICODE_GRAPHEME_BREAK_OTHER);
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));

@@ -167,6 +167,27 @@ typedef enum
 } CUnicodeBidiClass;
 
 /**
+ * @brief Unicode Grapheme_Cluster_Break 类别。
+ */
+typedef enum
+{
+    C_UNICODE_GRAPHEME_BREAK_OTHER,
+    C_UNICODE_GRAPHEME_BREAK_CR,
+    C_UNICODE_GRAPHEME_BREAK_LF,
+    C_UNICODE_GRAPHEME_BREAK_CONTROL,
+    C_UNICODE_GRAPHEME_BREAK_EXTEND,
+    C_UNICODE_GRAPHEME_BREAK_ZWJ,
+    C_UNICODE_GRAPHEME_BREAK_REGIONAL_INDICATOR,
+    C_UNICODE_GRAPHEME_BREAK_PREPEND,
+    C_UNICODE_GRAPHEME_BREAK_SPACING_MARK,
+    C_UNICODE_GRAPHEME_BREAK_L,
+    C_UNICODE_GRAPHEME_BREAK_V,
+    C_UNICODE_GRAPHEME_BREAK_T,
+    C_UNICODE_GRAPHEME_BREAK_LV,
+    C_UNICODE_GRAPHEME_BREAK_LVT
+} CUnicodeGraphemeBreakClass;
+
+/**
  * @brief 获取 Unicode General_Category 类别。
  * @param codePoint: 待查询的码点。
  * @return Unicode 17.0.0 General_Category；未分配码点返回 C_UNICODE_CATEGORY_Cn。
@@ -292,6 +313,13 @@ C_API CUnicodeEastAsianWidth c_unicode_east_asian_width (uint32_t codePoint);
  * @return Unicode 17.0.0 Bidi_Class 类别；未覆盖码点返回 L。
  */
 C_API CUnicodeBidiClass c_unicode_bidi_class (uint32_t codePoint);
+
+/**
+ * @brief 获取 Unicode Grapheme_Cluster_Break 类别。
+ * @param codePoint: 待查询的码点。
+ * @return Unicode 17.0.0 Grapheme_Cluster_Break；未覆盖码点返回 OTHER。
+ */
+C_API CUnicodeGraphemeBreakClass c_unicode_grapheme_break_class (uint32_t codePoint);
 
 /**
  * @brief 获取 Unicode Script 类别。

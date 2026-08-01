@@ -115,3 +115,7 @@
 | 2026-08-01 | L3 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 Unicode East_Asian_Width 属性查询 |
 | 2026-08-01 | L3 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 Unicode Bidi_Class 属性查询 |
 | 2026-08-01 | L3 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 Unicode Scripts 属性查询 |
+| 2026-08-01 | L3 | public-contract, performance-critical, release | core | research | [8-research-unicode-grapheme.md](8-research-unicode-grapheme.md) | 已确认 | 以 Unicode 17.0.0 UCD 数据为基础，先实现 Grapheme_Cluster_Break 属性查询，不引入第三方运行时依赖 |
+| 2026-08-01 | L3 | public-contract, performance-critical, release | core | plan | [8-plan-unicode-grapheme.md](8-plan-unicode-grapheme.md) | 已完成 | 增加 Grapheme_Cluster_Break 公共查询、静态范围表、Hangul 算法分类和发布验证 |
+| 2026-08-01 | L3 | public-contract, performance-critical, release | core | task | [modules/core.md](modules/core.md) | 已完成 | 增加 Unicode 17.0.0 Grapheme_Cluster_Break 属性查询 |
+| 2026-08-01 | L3 | public-contract, performance-critical, release | core | summary | [8-summary-unicode-grapheme.md](8-summary-unicode-grapheme.md) | 已完成 | 完成 Grapheme_Cluster_Break 查询、Unicode 17.0.0 数据接线和全量 Linux 验证 |
