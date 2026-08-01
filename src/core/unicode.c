@@ -78,6 +78,13 @@ bool c_unicode_is_logical_order_exception (uint32_t codePoint)
            (codePoint >= 0xaabb && codePoint <= 0xaabc);
 }
 
+bool c_unicode_is_prepended_concatenation_mark (uint32_t codePoint)
+{
+    return (codePoint >= 0x0600 && codePoint <= 0x0605) || codePoint == 0x06dd || codePoint == 0x070f ||
+           (codePoint >= 0x0890 && codePoint <= 0x0891) || codePoint == 0x08e2 || codePoint == 0x110bd ||
+           codePoint == 0x110cd;
+}
+
 bool c_unicode_is_control (uint32_t codePoint)
 {
     return codePoint <= 0x001f || (codePoint >= 0x007f && codePoint <= 0x009f);

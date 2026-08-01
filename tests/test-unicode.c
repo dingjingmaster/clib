@@ -34,6 +34,10 @@ int main (void)
     assert (c_unicode_is_logical_order_exception (0xaabc));
     assert (!c_unicode_is_logical_order_exception (0x0e45));
     assert (!c_unicode_is_logical_order_exception (0xaabd));
+    assert (c_unicode_is_prepended_concatenation_mark (0x0600));
+    assert (c_unicode_is_prepended_concatenation_mark (0x110cd));
+    assert (!c_unicode_is_prepended_concatenation_mark (0x0606));
+    assert (!c_unicode_is_prepended_concatenation_mark (0x110ce));
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));
