@@ -1,5 +1,7 @@
 #include "utf8.h"
 
+#include <clib/unicode.h>
+
 #include <errno.h>
 
 static bool c_utf8_continuation (unsigned char value)
@@ -102,10 +104,10 @@ int c_utf8_encode (uint32_t codePoint, char* buffer, size_t capacity, size_t* wi
         required = 1;
     } else if (codePoint <= 0x7ff) {
         required = 2;
-    } else if (codePoint < 0xd800 || codePoint >= 0xe000) {
-        required = codePoint <= 0xffff ? 3 : (codePoint <= 0x10ffff ? 4 : 0);
-    } else {
+    } else if (!c_unicode_is_scalar (codePoint)) {
         required = 0;
+    } else {
+        required = codePoint <= 0xffff ? 3 : 4;
     }
     if (required == 0) {
         errno = EINVAL;

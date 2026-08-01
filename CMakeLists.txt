@@ -116,6 +116,11 @@ configure_file(
     COPYONLY
 )
 configure_file(
+    src/core/unicode.h
+    "${PROJECT_BINARY_DIR}/include/clib/unicode.h"
+    COPYONLY
+)
+configure_file(
     src/core/ref-count.h
     "${PROJECT_BINARY_DIR}/include/clib/ref-count.h"
     COPYONLY
@@ -237,6 +242,7 @@ set(CLIB_SOURCES
     src/core/random.c
     src/core/uuid.c
     src/core/utf8.c
+    src/core/unicode.c
     src/core/rc-box.c
     src/core/ref-count.c
     src/core/ref-string.c
@@ -437,6 +443,7 @@ set(
     src/core/random.c
     src/core/uuid.c
     src/core/utf8.c
+    src/core/unicode.c
     src/core/rc-box.c
     src/core/ref-count.c
     src/core/ref-string.c
@@ -521,6 +528,8 @@ set(
     src/core/uuid.c
     src/core/utf8.h
     src/core/utf8.c
+    src/core/unicode.h
+    src/core/unicode.c
     src/core/rc-box.h
     src/core/rc-box.c
     src/core/ref-count.h
@@ -573,6 +582,7 @@ set(
     tests/test-random.c
     tests/test-uuid.c
     tests/test-utf8.c
+    tests/test-unicode.c
     tests/test-ref-count.c
     tests/test-ref-string.c
     tests/test-string-view.c
@@ -610,6 +620,7 @@ set(
     tests/headers/random.c
     tests/headers/uuid.c
     tests/headers/utf8.c
+    tests/headers/unicode.c
     tests/headers/ref-count.c
     tests/headers/ref-string.c
     tests/headers/string-view.c
