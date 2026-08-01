@@ -72,6 +72,17 @@ C_API int c_utf8_next (CStringView text, size_t offset, size_t* nextOffset, uint
  */
 C_API int c_utf8_previous (CStringView text, size_t offset, size_t* previousOffset, uint32_t* codePoint);
 
+/**
+ * @brief 获取从指定偏移开始的下一个 UTF-8 Extended Grapheme Cluster 结束偏移。
+ * @param text: 完整 UTF-8 字节视图。
+ * @param offset: 字素簇起始字节偏移，必须小于 text.size。
+ * @param nextOffset: 接收下一个字素簇结束偏移的位置，不可为 NULL。
+ * @return 成功返回 0；偏移越界、编码无效或参数无效返回 -1 并设置 errno。
+ * @note 覆盖 UAX #29 的 CRLF、控制符、Hangul、Extend/ZWJ、SpacingMark、Prepend、
+ *       Extended_Pictographic ZWJ 和 Regional Indicator 规则；GB9c 留待后续数据切片。
+ */
+C_API int c_utf8_grapheme_next (CStringView text, size_t offset, size_t* nextOffset);
+
 C_END_EXTERN_C
 
 #endif

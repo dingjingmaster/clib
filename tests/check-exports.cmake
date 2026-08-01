@@ -316,6 +316,7 @@ set(
     c_utf8_validate
     c_utf8_next
     c_utf8_previous
+    c_utf8_grapheme_next
     c_utf8_validate_with_error
     c_unicode_is_noncharacter
     c_unicode_is_scalar

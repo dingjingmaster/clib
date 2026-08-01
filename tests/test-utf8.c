@@ -86,11 +86,27 @@ static void test_encode_and_count (void)
             errno == ERANGE);
 }
 
+static void test_grapheme_next (void)
+{
+    static const unsigned char text[] = {'a',  0xcc, 0x81, '\r', '\n', 0xf0, 0x9f, 0x91, 0xa9, 0xe2, 0x80, 0x8d,
+                                         0xf0, 0x9f, 0x92, 0xbb, 0xf0, 0x9f, 0x87, 0xba, 0xf0, 0x9f, 0x87, 0xb3};
+    CStringView                textView = c_string_view_from_data ((const char*)text, sizeof (text));
+    size_t                     nextOffset;
+
+    assert (c_utf8_grapheme_next (textView, 0, &nextOffset) == 0 && nextOffset == 3);
+    assert (c_utf8_grapheme_next (textView, 3, &nextOffset) == 0 && nextOffset == 5);
+    assert (c_utf8_grapheme_next (textView, 5, &nextOffset) == 0 && nextOffset == 16);
+    assert (c_utf8_grapheme_next (textView, 16, &nextOffset) == 0 && nextOffset == sizeof (text));
+    errno = 0;
+    assert (c_utf8_grapheme_next (textView, sizeof (text), &nextOffset) == -1 && errno == ERANGE);
+}
+
 int main (void)
 {
     test_valid ();
     test_invalid ();
     test_encode_and_count ();
+    test_grapheme_next ();
     assert (c_utf8_validate (c_string_view_from_data (NULL, 0)));
     return 0;
 }

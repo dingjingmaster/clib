@@ -224,3 +224,97 @@ int c_utf8_previous (CStringView text, size_t offset, size_t* previousOffset, ui
     *codePoint = value;
     return 0;
 }
+
+static bool c_unicode_grapheme_break_control (CUnicodeGraphemeBreakClass value)
+{
+    return value == C_UNICODE_GRAPHEME_BREAK_CR || value == C_UNICODE_GRAPHEME_BREAK_LF ||
+           value == C_UNICODE_GRAPHEME_BREAK_CONTROL;
+}
+
+int c_utf8_grapheme_next (CStringView text, size_t offset, size_t* nextOffset)
+{
+    CUnicodeGraphemeBreakClass previousClass;
+    CUnicodeGraphemeBreakClass currentClass;
+    size_t                     currentOffset;
+    size_t                     followingOffset;
+    uint32_t                   previousCodePoint;
+    uint32_t                   currentCodePoint;
+    size_t                     regionalIndicatorCount = 0;
+    bool                       extendedPictographicSuffix;
+    bool                       extendedPictographicZwj = false;
+    bool                       shouldBreak;
+
+    if ((text.data == NULL && text.size != 0) || nextOffset == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (offset >= text.size) {
+        errno = ERANGE;
+        return -1;
+    }
+    if (c_utf8_next (text, offset, &currentOffset, &previousCodePoint) != 0) {
+        return -1;
+    }
+    previousClass = c_unicode_grapheme_break_class (previousCodePoint);
+    regionalIndicatorCount = previousClass == C_UNICODE_GRAPHEME_BREAK_REGIONAL_INDICATOR ? 1 : 0;
+    extendedPictographicSuffix = c_unicode_is_extended_pictographic (previousCodePoint);
+
+    while (currentOffset < text.size) {
+        if (c_utf8_next (text, currentOffset, &followingOffset, &currentCodePoint) != 0) {
+            return -1;
+        }
+        currentClass = c_unicode_grapheme_break_class (currentCodePoint);
+        shouldBreak = true;
+
+        if (previousClass == C_UNICODE_GRAPHEME_BREAK_CR && currentClass == C_UNICODE_GRAPHEME_BREAK_LF) {
+            shouldBreak = false;
+        } else if (c_unicode_grapheme_break_control (previousClass) ||
+                   c_unicode_grapheme_break_control (currentClass)) {
+            shouldBreak = true;
+        } else if (previousClass == C_UNICODE_GRAPHEME_BREAK_L &&
+                   (currentClass == C_UNICODE_GRAPHEME_BREAK_L || currentClass == C_UNICODE_GRAPHEME_BREAK_V ||
+                    currentClass == C_UNICODE_GRAPHEME_BREAK_LV || currentClass == C_UNICODE_GRAPHEME_BREAK_LVT)) {
+            shouldBreak = false;
+        } else if ((previousClass == C_UNICODE_GRAPHEME_BREAK_LV || previousClass == C_UNICODE_GRAPHEME_BREAK_V) &&
+                   (currentClass == C_UNICODE_GRAPHEME_BREAK_V || currentClass == C_UNICODE_GRAPHEME_BREAK_T)) {
+            shouldBreak = false;
+        } else if ((previousClass == C_UNICODE_GRAPHEME_BREAK_LVT || previousClass == C_UNICODE_GRAPHEME_BREAK_T) &&
+                   currentClass == C_UNICODE_GRAPHEME_BREAK_T) {
+            shouldBreak = false;
+        } else if (currentClass == C_UNICODE_GRAPHEME_BREAK_EXTEND || currentClass == C_UNICODE_GRAPHEME_BREAK_ZWJ ||
+                   currentClass == C_UNICODE_GRAPHEME_BREAK_SPACING_MARK ||
+                   previousClass == C_UNICODE_GRAPHEME_BREAK_PREPEND) {
+            shouldBreak = false;
+        } else if (extendedPictographicZwj && c_unicode_is_extended_pictographic (currentCodePoint)) {
+            shouldBreak = false;
+        } else if (previousClass == C_UNICODE_GRAPHEME_BREAK_REGIONAL_INDICATOR &&
+                   currentClass == C_UNICODE_GRAPHEME_BREAK_REGIONAL_INDICATOR && (regionalIndicatorCount % 2) == 1) {
+            shouldBreak = false;
+        }
+
+        if (shouldBreak) {
+            *nextOffset = currentOffset;
+            return 0;
+        }
+
+        if (currentClass == C_UNICODE_GRAPHEME_BREAK_REGIONAL_INDICATOR) {
+            ++regionalIndicatorCount;
+        } else {
+            regionalIndicatorCount = 0;
+        }
+        if (currentClass == C_UNICODE_GRAPHEME_BREAK_ZWJ) {
+            extendedPictographicZwj = extendedPictographicSuffix;
+            extendedPictographicSuffix = false;
+        } else if (currentClass == C_UNICODE_GRAPHEME_BREAK_EXTEND) {
+            extendedPictographicZwj = false;
+        } else {
+            extendedPictographicZwj = false;
+            extendedPictographicSuffix = c_unicode_is_extended_pictographic (currentCodePoint);
+        }
+        previousClass = currentClass;
+        currentOffset = followingOffset;
+    }
+
+    *nextOffset = text.size;
+    return 0;
+}

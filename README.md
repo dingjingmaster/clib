@@ -104,8 +104,9 @@ clib 的 MSVC 构建默认使用动态 CRT。
 安全性取决于调用方提供的随机源。
 
 `c_utf8_validate()`、`c_utf8_validate_with_error()`、`c_utf8_decode()`、`c_utf8_encode()`、
-`c_utf8_count()`、`c_utf8_next()` 和 `c_utf8_previous()` 提供无分配的 UTF-8 校验、错误定位、
-编解码、码点计数和双向安全迭代，拒绝过长编码、代理项、超出 Unicode 范围和截断序列。
+`c_utf8_count()`、`c_utf8_next()`、`c_utf8_previous()` 和 `c_utf8_grapheme_next()` 提供无分配的
+UTF-8 校验、错误定位、编解码、码点计数、双向码点迭代和 Extended Grapheme Cluster 边界迭代，
+拒绝过长编码、代理项、超出 Unicode 范围和截断序列。
 
 `c_unicode_is_scalar()`、`c_unicode_is_noncharacter()`、`c_unicode_is_whitespace()`、
 `c_unicode_is_pattern_whitespace()`、`c_unicode_is_bidi_control()`、`c_unicode_is_deprecated()`、
@@ -155,7 +156,7 @@ clib 的 MSVC 构建默认使用动态 CRT。
 `c_unicode_get_digit_value()`、`c_unicode_is_line_break()`、`c_unicode_is_variation_selector()`、
 `c_unicode_is_join_control()` 和 `c_unicode_is_default_ignorable()` 提供 Unicode 17.0.0 基础属性判断及 Nd 数字值查询。
 `c_unicode_category()`、简单大小写映射、规范化、Line_Break、East_Asian_Width、Bidi_Class
-和 Scripts、Grapheme_Cluster_Break、Extended_Pictographic 查询也固定使用 Unicode 17.0.0 数据；完整分词边界算法和非 UTF-8 字符集转换仍待后续 M7 切片。
+和 Scripts、Grapheme_Cluster_Break、Extended_Pictographic 查询也固定使用 Unicode 17.0.0 数据；字素簇 GB9c、完整分词边界扩展和非 UTF-8 字符集转换仍待后续 M7 切片。
 
 `CHashTable` 通过调用方提供的哈希、相等和可选析构回调管理键值。插入成功
 后表接管键值；`remove` 会析构，`steal` 会把所有权交还调用方。迭代器借用
