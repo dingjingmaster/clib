@@ -54,6 +54,27 @@ typedef enum
 C_API CUnicodeCategory c_unicode_category (uint32_t codePoint);
 
 /**
+ * @brief 将 Unicode 码点转换为简单大写映射。
+ * @param codePoint: 待转换的码点。
+ * @return Unicode 17.0.0 Simple_Uppercase_Mapping 结果；没有映射时返回原值。
+ */
+C_API uint32_t c_unicode_to_uppercase (uint32_t codePoint);
+
+/**
+ * @brief 将 Unicode 码点转换为简单小写映射。
+ * @param codePoint: 待转换的码点。
+ * @return Unicode 17.0.0 Simple_Lowercase_Mapping 结果；没有映射时返回原值。
+ */
+C_API uint32_t c_unicode_to_lowercase (uint32_t codePoint);
+
+/**
+ * @brief 将 Unicode 码点转换为简单标题大小写映射。
+ * @param codePoint: 待转换的码点。
+ * @return Unicode 17.0.0 Simple_Titlecase_Mapping 结果；没有映射时返回原值。
+ */
+C_API uint32_t c_unicode_to_titlecase (uint32_t codePoint);
+
+/**
  * @brief 判断数值是否为 Unicode 标量值。
  * @param codePoint: 待检查的数值。
  * @return 小于等于 U+10FFFF 且不属于 UTF-16 代理项范围时返回 true。

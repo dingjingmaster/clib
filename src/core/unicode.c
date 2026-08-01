@@ -15,12 +15,67 @@ typedef struct
     CUnicodeCategory category;
 } CUnicodeCategoryRange;
 
+typedef struct
+{
+    uint32_t source;
+    uint32_t target;
+} CUnicodeMapping;
+
 static const CUnicodeCategoryRange gsUnicodeCategoryRanges[] = {
 #include "unicode-category-ranges.inc"
 };
 
 static const size_t gsUnicodeCategoryRangeCount =
     sizeof (gsUnicodeCategoryRanges) / sizeof (gsUnicodeCategoryRanges[0]);
+
+static const CUnicodeMapping gsUnicodeUppercaseMappings[] = {
+#include "unicode-uppercase-mappings.inc"
+};
+
+static const CUnicodeMapping gsUnicodeLowercaseMappings[] = {
+#include "unicode-lowercase-mappings.inc"
+};
+
+static const CUnicodeMapping gsUnicodeTitlecaseMappings[] = {
+#include "unicode-titlecase-mappings.inc"
+};
+
+static uint32_t c_unicode_map (uint32_t codePoint, const CUnicodeMapping* mappings, size_t mappingCount)
+{
+    size_t low = 0;
+    size_t high = mappingCount;
+
+    while (low < high) {
+        size_t middle = low + (high - low) / 2;
+
+        if (codePoint < mappings[middle].source) {
+            high = middle;
+        } else if (codePoint > mappings[middle].source) {
+            low = middle + 1;
+        } else {
+            return mappings[middle].target;
+        }
+    }
+    return codePoint;
+}
+
+uint32_t c_unicode_to_uppercase (uint32_t codePoint)
+{
+    return c_unicode_map (codePoint, gsUnicodeUppercaseMappings,
+                          sizeof (gsUnicodeUppercaseMappings) / sizeof (gsUnicodeUppercaseMappings[0]));
+}
+
+uint32_t c_unicode_to_lowercase (uint32_t codePoint)
+{
+    return c_unicode_map (codePoint, gsUnicodeLowercaseMappings,
+                          sizeof (gsUnicodeLowercaseMappings) / sizeof (gsUnicodeLowercaseMappings[0]));
+}
+
+uint32_t c_unicode_to_titlecase (uint32_t codePoint)
+{
+    return c_unicode_map (codePoint, gsUnicodeTitlecaseMappings,
+                          sizeof (gsUnicodeTitlecaseMappings) / sizeof (gsUnicodeTitlecaseMappings[0]));
+}
 
 CUnicodeCategory c_unicode_category (uint32_t codePoint)
 {

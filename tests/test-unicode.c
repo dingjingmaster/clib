@@ -145,6 +145,11 @@ int main (void)
     assert (c_unicode_category (0x0378) == C_UNICODE_CATEGORY_Cn);
     assert (c_unicode_category (0xd800) == C_UNICODE_CATEGORY_Cs);
     assert (c_unicode_category (0x10ffff) == C_UNICODE_CATEGORY_Cn);
+    assert (c_unicode_to_uppercase ('a') == 'A');
+    assert (c_unicode_to_lowercase ('A') == 'a');
+    assert (c_unicode_to_titlecase (0x01c6) == 0x01c5);
+    assert (c_unicode_to_uppercase (0x00df) == 0x00df);
+    assert (c_unicode_to_lowercase (0x0378) == 0x0378);
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));
