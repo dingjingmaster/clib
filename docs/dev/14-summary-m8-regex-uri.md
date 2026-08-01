@@ -12,7 +12,7 @@
 ## 1. 最终结果
 
 - 原始需求：启动 M8 简单模式、PCRE2 正则、URI、主机名和 IDN 能力。
-- 最终方案：先交付无第三方的原始字节 glob、RFC 3986 通用 URI/percent 编解码和 ASCII hostname 校验；PCRE2 与 IDN 保留后续门禁任务。
+- 最终方案：先交付无第三方的原始字节 glob、RFC 3986 通用 URI/percent 编解码和 ASCII hostname 校验；用户明确拒绝系统依赖，PCRE2 与 IDN 保留后续门禁任务。
 - 完成状态：部分完成（第一切片完成）。
 - 需求变更：未变更；按 Research 结论排除了第三方下载和 IDN 实现。
 
@@ -36,7 +36,7 @@
 | 高风险项 | 有：glob 模式边界、URI 转义和公共导出；已覆盖错误路径、容量和安装消费 |
 | 破坏性操作 | 无 |
 | 用户已有修改 | 无；开始前工作区干净 |
-| 用户确认事项 | 无；PCRE2/IDN 未引入 |
+| 用户确认事项 | 系统依赖方案已拒绝；私有内置 PCRE2 仍需单独授权 |
 | 副作用/风险 | 有：URI 仍不解析 scheme-specific 语义，hostname/URI 不支持 IDN，glob 仅按原始字节匹配 |
 
 ## 4. 验证结果
@@ -45,7 +45,7 @@
 - 执行验证：`format-check`；完整静态/共享构建；CTest 全量 159/159；exports_shared、install_consumer、独立头和 C++ 消费均通过。
 - 高风险验证：`/tmp/clib-m8-sanitize` 使用 ASan/UBSan，glob/hostname/URI 静态定向测试 3/3 通过。
 - 未执行验证项：Windows、macOS、Android 工具链；PCRE2 适配器和第三方依赖策略；IDNA2008 规范测试。
-- 残余风险：本机存在 PCRE2 10.47，但尚未确认跨平台系统依赖策略，因此本次不引入 PCRE2 构建依赖；IDNA 仍未实现。
+- 残余风险：PCRE2 私有内置源码尚未授权和审计；IDNA 仍未实现。
 
 ## 5. 后续事项
 

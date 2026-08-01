@@ -24,6 +24,7 @@
 - 外部事实：RFC 3986 将 URI reference 分为 URI 和 relative-ref，并要求通用解析先区分 scheme、authority、path、query、fragment；percent-encoding 与 reserved/unreserved 字符的处理不能与 scheme 语义混为一谈。
 - 外部事实：RFC 3986 对非 ASCII registered name 建议使用 UTF-8 后 percent-encoding，面向 DNS 的国际化域名则应在查询前转换为 IDNA；因此 URI 通用解析和 IDN 转换必须分层。
 - 当前环境证据：Linux 已提供 PCRE2 10.47 的 `pcre2.h`、`libpcre2-8.so` 和 `pkg-config` 元数据；这只证明本机可探测，不代表 Windows/macOS/Android 的依赖发现或发布策略已经确认。
+- 用户决策：不引入系统依赖库，因此不采用“系统可选 PCRE2”作为发布方案。
 - 证据不足项：可接受的最低 PCRE2 版本、目标平台的 pkg-config/CMake package 名称、是否允许发布时启用系统 PCRE2，均未确认；IDNA2008 所需 Unicode 数据版本、Punycode 与 CONTEXT rules 也未完成实现设计。
 
 ## 3. 安全门禁摘要
@@ -48,7 +49,7 @@
 
 ## 5. 推荐结论
 
-- 推荐方案：采用 A；先实现不依赖第三方的 glob、URI 通用组件和 ASCII hostname 校验，再把 PCRE2 适配器做成显式可选构建目标。未经用户确认，不下载或 vendoring PCRE2。
+- 推荐方案：保留已完成的无第三方 glob、URI 通用组件和 ASCII hostname 校验；PCRE2 若仍需实现，只能在完成许可证、版本、符号审计并获得私有内置源码授权后，以固定版本静态内置方式接入。未经授权，不下载或 vendoring PCRE2。
 - 取舍理由：项目规则要求第三方先完成体积、依赖、许可证、平台、符号和替代方案报告；PCRE2 官方 API 已提供资源限制，适合作为受控适配层，但其依赖策略不能在模糊需求下静默决定。
 - 需要进入 Plan 的关键约束：
   1. 先固定各公共 API 的字节/UTF-8、所有权、错误码和容量语义。
@@ -57,7 +58,7 @@
   4. hostname 首批只做 ASCII LDH、标签长度、总长度和 trailing dot 规则；IDN 单独作为后续任务，依赖固定 Unicode 数据与 Punycode/IDNA 规范测试。
   5. PCRE2 适配层必须暴露编译错误位置、匹配结果/捕获范围和资源限制错误，并保证 PCRE2 符号不泄漏到公共导出表。
   6. 正则、URI 和 IDN 均需加入边界、非法输入、资源上限和 fuzz 验证；第三方导入前增加许可证与版本审计记录。
-- 需要用户确认的问题：是否允许把 PCRE2 作为系统可选依赖；若不允许，是否授权后续下载并审计固定版本源码进行内置。
+- 需要用户确认的问题：是否授权后续下载并审计固定版本 PCRE2 源码，将其私有静态内置；在获得授权前，PCRE2 适配器保持阻塞。
 - 后续验证方向：先做无第三方 glob/URI/hostname 的本地 Plan；确认依赖策略后再做 PCRE2 detection、静态/共享链接、导出隔离、安装消费和正则资源限制测试。
 
 ## 6. 参考资料
