@@ -23,7 +23,8 @@ typedef enum
     C_CHARSET_WINDOWS_1252,
     C_CHARSET_WINDOWS_1251,
     C_CHARSET_ISO_8859_15,
-    C_CHARSET_ISO_8859_2
+    C_CHARSET_ISO_8859_2,
+    C_CHARSET_ISO_8859_5
 } CCharsetEncoding;
 
 /**

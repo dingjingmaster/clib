@@ -8,7 +8,7 @@
 
 static bool c_charset_valid (CCharsetEncoding encoding)
 {
-    return encoding <= C_CHARSET_ISO_8859_2;
+    return encoding <= C_CHARSET_ISO_8859_5;
 }
 
 static bool c_charset_utf16 (CCharsetEncoding encoding)
@@ -139,6 +139,38 @@ static bool c_charset_iso88592_encode (uint32_t codePoint, unsigned char* byte)
     }
     for (index = 0; index < sizeof (gsCharsetIso88592) / sizeof (gsCharsetIso88592[0]); ++index) {
         if (gsCharsetIso88592[index] == codePoint) {
+            *byte = (unsigned char)(0x80 + index);
+            return true;
+        }
+    }
+    return false;
+}
+
+static const uint16_t gsCharsetIso88595[128] = {
+    0x80,   0x81,  0x82,  0x83,  0x84,  0x85,  0x86,  0x87,  0x88,  0x89,  0x8a,  0x8b,  0x8c,  0x8d,  0x8e,  0x8f,
+    0x90,   0x91,  0x92,  0x93,  0x94,  0x95,  0x96,  0x97,  0x98,  0x99,  0x9a,  0x9b,  0x9c,  0x9d,  0x9e,  0x9f,
+    0xa0,   0x401, 0x402, 0x403, 0x404, 0x405, 0x406, 0x407, 0x408, 0x409, 0x40a, 0x40b, 0x40c, 0xad,  0x40e, 0x40f,
+    0x410,  0x411, 0x412, 0x413, 0x414, 0x415, 0x416, 0x417, 0x418, 0x419, 0x41a, 0x41b, 0x41c, 0x41d, 0x41e, 0x41f,
+    0x420,  0x421, 0x422, 0x423, 0x424, 0x425, 0x426, 0x427, 0x428, 0x429, 0x42a, 0x42b, 0x42c, 0x42d, 0x42e, 0x42f,
+    0x430,  0x431, 0x432, 0x433, 0x434, 0x435, 0x436, 0x437, 0x438, 0x439, 0x43a, 0x43b, 0x43c, 0x43d, 0x43e, 0x43f,
+    0x440,  0x441, 0x442, 0x443, 0x444, 0x445, 0x446, 0x447, 0x448, 0x449, 0x44a, 0x44b, 0x44c, 0x44d, 0x44e, 0x44f,
+    0x2116, 0x451, 0x452, 0x453, 0x454, 0x455, 0x456, 0x457, 0x458, 0x459, 0x45a, 0x45b, 0x45c, 0xa7,  0x45e, 0x45f};
+
+static bool c_charset_iso88595 (CCharsetEncoding encoding)
+{
+    return encoding == C_CHARSET_ISO_8859_5;
+}
+
+static bool c_charset_iso88595_encode (uint32_t codePoint, unsigned char* byte)
+{
+    size_t index;
+
+    if (codePoint <= 0x7f) {
+        *byte = (unsigned char)codePoint;
+        return true;
+    }
+    for (index = 0; index < sizeof (gsCharsetIso88595) / sizeof (gsCharsetIso88595[0]); ++index) {
+        if (gsCharsetIso88595[index] == codePoint) {
             *byte = (unsigned char)(0x80 + index);
             return true;
         }
@@ -321,6 +353,13 @@ static int c_charset_decode (CStringView text, CCharsetEncoding encoding, size_t
             return 0;
         }
     }
+    if (c_charset_iso88595 (encoding)) {
+        if (byte >= 0x80) {
+            *codePoint = gsCharsetIso88595[byte - 0x80];
+            *nextOffset = offset + 1;
+            return 0;
+        }
+    }
     if (encoding == C_CHARSET_ASCII && byte > 0x7f) {
         errno = EILSEQ;
         return -1;
@@ -379,6 +418,16 @@ static int c_charset_width (uint32_t codePoint, CCharsetEncoding encoding, size_
         unsigned char byte;
 
         if (!c_charset_iso88592_encode (codePoint, &byte)) {
+            errno = EILSEQ;
+            return -1;
+        }
+        *width = 1;
+        return 0;
+    }
+    if (c_charset_iso88595 (encoding)) {
+        unsigned char byte;
+
+        if (!c_charset_iso88595_encode (codePoint, &byte)) {
             errno = EILSEQ;
             return -1;
         }
@@ -474,6 +523,21 @@ static int c_charset_encode (uint32_t codePoint, CCharsetEncoding encoding, char
         unsigned char byte;
 
         if (!c_charset_iso88592_encode (codePoint, &byte)) {
+            errno = EILSEQ;
+            return -1;
+        }
+        if (capacity < 1) {
+            errno = ERANGE;
+            return -1;
+        }
+        buffer[0] = (char)byte;
+        *width = 1;
+        return 0;
+    }
+    if (c_charset_iso88595 (encoding)) {
+        unsigned char byte;
+
+        if (!c_charset_iso88595_encode (codePoint, &byte)) {
             errno = EILSEQ;
             return -1;
         }

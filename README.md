@@ -156,7 +156,7 @@ UTF-8 校验、错误定位、编解码、码点计数、双向码点迭代、Ex
 `c_unicode_get_digit_value()`、`c_unicode_is_line_break()`、`c_unicode_is_variation_selector()`、
 `c_unicode_is_join_control()` 和 `c_unicode_is_default_ignorable()` 提供 Unicode 17.0.0 基础属性判断及 Nd 数字值查询。
 `c_unicode_category()`、简单大小写映射、规范化、Line_Break、East_Asian_Width、Bidi_Class
-和 Scripts、Grapheme_Cluster_Break、Extended_Pictographic、Word_Break、Sentence_Break 查询也固定使用 Unicode 17.0.0 数据；`c_unicode_indic_conjunct_break_class()` 同样查询 Unicode 17.0.0 Indic_Conjunct_Break 类别，并已用于字素簇 GB9c 连字边界判断；`c_charset_convert()` 提供 ASCII、ISO-8859-1、ISO-8859-2、ISO-8859-15、UTF-8、UTF-16LE/BE、UTF-32LE/BE、Windows-1252 和 Windows-1251 内置编码之间的转换。
+和 Scripts、Grapheme_Cluster_Break、Extended_Pictographic、Word_Break、Sentence_Break 查询也固定使用 Unicode 17.0.0 数据；`c_unicode_indic_conjunct_break_class()` 同样查询 Unicode 17.0.0 Indic_Conjunct_Break 类别，并已用于字素簇 GB9c 连字边界判断；`c_charset_convert()` 提供 ASCII、ISO-8859-1、ISO-8859-2、ISO-8859-5、ISO-8859-15、UTF-8、UTF-16LE/BE、UTF-32LE/BE、Windows-1252 和 Windows-1251 内置编码之间的转换。
 
 `CHashTable` 通过调用方提供的哈希、相等和可选析构回调管理键值。插入成功
 后表接管键值；`remove` 会析构，`steal` 会把所有权交还调用方。迭代器借用
