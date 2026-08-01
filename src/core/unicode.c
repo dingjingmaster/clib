@@ -85,6 +85,13 @@ bool c_unicode_is_prepended_concatenation_mark (uint32_t codePoint)
            codePoint == 0x110cd;
 }
 
+bool c_unicode_is_hex_digit (uint32_t codePoint)
+{
+    return (codePoint >= 0x0030 && codePoint <= 0x0039) || (codePoint >= 0x0041 && codePoint <= 0x0046) ||
+           (codePoint >= 0x0061 && codePoint <= 0x0066) || (codePoint >= 0xff10 && codePoint <= 0xff19) ||
+           (codePoint >= 0xff21 && codePoint <= 0xff26) || (codePoint >= 0xff41 && codePoint <= 0xff46);
+}
+
 bool c_unicode_is_control (uint32_t codePoint)
 {
     return codePoint <= 0x001f || (codePoint >= 0x007f && codePoint <= 0x009f);

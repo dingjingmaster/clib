@@ -38,6 +38,11 @@ int main (void)
     assert (c_unicode_is_prepended_concatenation_mark (0x110cd));
     assert (!c_unicode_is_prepended_concatenation_mark (0x0606));
     assert (!c_unicode_is_prepended_concatenation_mark (0x110ce));
+    assert (c_unicode_is_hex_digit ('A'));
+    assert (c_unicode_is_hex_digit ('f'));
+    assert (c_unicode_is_hex_digit (0xff26));
+    assert (!c_unicode_is_hex_digit ('G'));
+    assert (!c_unicode_is_hex_digit (0xff27));
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));
