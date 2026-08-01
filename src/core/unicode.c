@@ -141,6 +141,12 @@ bool c_unicode_is_dash (uint32_t codePoint)
            codePoint == 0xff0d || codePoint == 0x10d6e || codePoint == 0x10ead;
 }
 
+bool c_unicode_is_ascii_hex_digit (uint32_t codePoint)
+{
+    return (codePoint >= 0x0030 && codePoint <= 0x0039) || (codePoint >= 0x0041 && codePoint <= 0x0046) ||
+           (codePoint >= 0x0061 && codePoint <= 0x0066);
+}
+
 bool c_unicode_is_control (uint32_t codePoint)
 {
     return codePoint <= 0x001f || (codePoint >= 0x007f && codePoint <= 0x009f);

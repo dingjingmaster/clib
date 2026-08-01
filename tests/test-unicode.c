@@ -65,6 +65,11 @@ int main (void)
     assert (c_unicode_is_dash (0x10ead));
     assert (!c_unicode_is_dash (0x002b));
     assert (!c_unicode_is_dash (0x2016));
+    assert (c_unicode_is_ascii_hex_digit ('0'));
+    assert (c_unicode_is_ascii_hex_digit ('F'));
+    assert (c_unicode_is_ascii_hex_digit ('a'));
+    assert (!c_unicode_is_ascii_hex_digit ('G'));
+    assert (!c_unicode_is_ascii_hex_digit (0xff10));
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));

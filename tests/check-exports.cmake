@@ -331,6 +331,7 @@ set(
     c_unicode_is_radical
     c_unicode_is_ideographic
     c_unicode_is_dash
+    c_unicode_is_ascii_hex_digit
     c_unicode_is_control
     c_unicode_is_format
     c_unicode_is_private_use
