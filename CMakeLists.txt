@@ -83,6 +83,7 @@ configure_file(src/core/ascii.h "${PROJECT_BINARY_DIR}/include/clib/ascii.h" COP
 configure_file(src/core/format.h "${PROJECT_BINARY_DIR}/include/clib/format.h" COPYONLY)
 configure_file(src/core/glob.h "${PROJECT_BINARY_DIR}/include/clib/glob.h" COPYONLY)
 configure_file(src/core/hostname.h "${PROJECT_BINARY_DIR}/include/clib/hostname.h" COPYONLY)
+configure_file(src/core/idna.h "${PROJECT_BINARY_DIR}/include/clib/idna.h" COPYONLY)
 configure_file(src/core/regex.h "${PROJECT_BINARY_DIR}/include/clib/regex.h" COPYONLY)
 configure_file(src/core/uri.h "${PROJECT_BINARY_DIR}/include/clib/uri.h" COPYONLY)
 configure_file(
@@ -270,6 +271,7 @@ set(CLIB_SOURCES
     src/core/format.c
     src/core/glob.c
     src/core/hostname.c
+    src/core/idna.c
     src/core/regex.c
     src/core/uri.c
     src/core/memory.c
@@ -568,6 +570,8 @@ set(
     src/core/glob.c
     src/core/hostname.h
     src/core/hostname.c
+    src/core/idna.h
+    src/core/idna.c
     src/core/regex.h
     src/core/regex.c
     src/core/uri.h
@@ -633,6 +637,7 @@ set(
     tests/test-format.c
     tests/test-glob.c
     tests/test-hostname.c
+    tests/test-idna.c
     tests/test-regex.c
     tests/test-uri.c
     tests/test-internal-atomic.c
@@ -675,6 +680,7 @@ set(
     tests/headers/format.c
     tests/headers/glob.c
     tests/headers/hostname.c
+    tests/headers/idna.c
     tests/headers/regex.c
     tests/headers/uri.c
     tests/headers/macro.c

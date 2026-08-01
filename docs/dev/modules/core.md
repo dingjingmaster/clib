@@ -449,7 +449,11 @@ Default_Ignorable_Code_Point 范围。
 
 `c_regex_new()`、`c_regex_match()` 和 `c_regex_match_captures()` 使用仓库内私有静态 PCRE2 10.47 8-bit 库，按 UTF-8/UCP 语义编译并匹配；编译错误返回 `EILSEQ` 和错误偏移，输入 UTF-8 无效同样返回 `EILSEQ`。匹配上下文设置固定 match/depth/heap 上限，资源耗尽返回 `ERANGE`。捕获范围使用文本字节偏移，`captures[0]` 是完整匹配，未参与匹配的可选捕获使用 `SIZE_MAX`；接口不暴露 PCRE2 对象或系统依赖符号。
 
-### 2.23 所有权词汇
+### 2.23 严格 IDNA2008 ToASCII
+
+`c_idna_to_ascii()` 将 UTF-8 域名按 Unicode 17.0.0 IDNA2008 派生属性转换为 ASCII A-label，执行 NFC、PVALID/上下文类别、连字符、前导组合标记、RFC 5893 Bidi、Punycode、标签/域名长度和 UTS #46 四种分隔符识别。输出使用调用方缓冲区，容量不足返回 `ERANGE` 并报告所需长度；接口不执行 DNS，不依赖 ICU/libidn/locale。当前只提供 ToASCII，ToUnicode 和 UTS #46 映射另行实现。
+
+### 2.24 所有权词汇
 
 | 形式 | 所有权语义 |
 |------|------------|
@@ -900,6 +904,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-01 | fix | 修正 M8 glob 字符类预校验状态 | 初始化字符类匹配状态，避免空文本模式预校验读取未初始化值，并增加非匹配字符类回归测试 | glob 静态/共享与 ASan/UBSan 定向通过 |
 | 2026-08-01 | fix | 修正 UTF-16 读取的转换告警 | 显式收窄组合表达式结果，恢复严格 warnings-as-errors 下的 sanitizer 构建 | 全量 CTest 159/159；M8 新模块严格 ASan/UBSan 3/3 |
 | 2026-08-01 | task | 内置 PCRE2 UTF-8 正则适配 | 导入并审计 PCRE2 10.47，私有静态链接 8-bit Unicode 库，增加 `CRegex` 编译/匹配/捕获 API、资源限制和导出/安装接线 | regex 定向 3/3；完整发布链路与 Sanitizer 待本次增量验证 |
+| 2026-08-01 | task | 增加严格 IDNA2008 ToASCII | 接入 Unicode 17.0.0 IDNA 派生属性范围表、NFC、上下文/Bidi 校验和 Punycode 编码，提供容量/错误偏移 API | IDNA 静态/共享与独立头 3/3；完整发布验证待完成 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |
 | 2026-07-31 | task | 将已确认的规范纳入当前工作流并迁移旧设计文档 | 建立长期开发事实、core 模块文档与索引；旧独立规格不再作为事实源 | 文档结构、引用、占位符和 Git 范围检查 |

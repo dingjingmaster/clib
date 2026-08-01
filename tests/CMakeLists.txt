@@ -40,6 +40,7 @@ clib_add_dual_test(string_pool test-string-pool.c)
 clib_add_dual_test(format test-format.c)
 clib_add_dual_test(glob test-glob.c)
 clib_add_dual_test(hostname test-hostname.c)
+clib_add_dual_test(idna test-idna.c)
 clib_add_dual_test(regex test-regex.c)
 clib_add_dual_test(uri test-uri.c)
 clib_add_dual_test(ascii test-ascii.c)
@@ -113,6 +114,7 @@ foreach(header IN ITEMS
         format
         glob
         hostname
+        idna
         regex
         uri
         forward-list

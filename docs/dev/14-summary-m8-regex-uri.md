@@ -12,8 +12,8 @@
 ## 1. 最终结果
 
 - 原始需求：启动 M8 简单模式、PCRE2 正则、URI、主机名和 IDN 能力。
-- 最终方案：交付原始字节 glob、PCRE2 UTF-8 正则、RFC 3986 通用 URI/percent 编解码和 ASCII hostname 校验；PCRE2 固定源码私有内置，IDN 保留后续门禁任务。
-- 完成状态：部分完成（glob/URI/hostname/PCRE2 首批能力完成，IDN 未实现）。
+- 最终方案：交付原始字节 glob、PCRE2 UTF-8 正则、严格 IDNA2008 ToASCII、RFC 3986 通用 URI/percent 编解码和 ASCII hostname 校验；PCRE2 与 Unicode IDNA 数据固定源码私有内置。
+- 完成状态：部分完成（glob/URI/hostname/PCRE2/IDNA ToASCII 首批能力完成，ToUnicode 与 UTS #46 映射未实现）。
 - 需求变更：用户明确授权 PCRE2 10.47 源码放入 `src/3thrd/pcre2`，不引入系统依赖。
 
 ## 2. 关键改动
@@ -21,6 +21,7 @@
 - 新增 `c_glob_match()`：支持 `*`、`?`、字符类、否定类和反斜杠转义，采用迭代式星号回溯，不分配内存。
 - 新增 `CUri`、`c_uri_parse()`、`c_uri_percent_encode()` 和 `c_uri_percent_decode()`：返回输入视图切片，区分未定义/空组件，严格校验 percent 编码。
 - 新增 `c_hostname_validate()`：校验 ASCII LDH、标签长度 63、名称主体长度 253 和可选末尾根点，不执行 DNS/IDN。
+- 新增 `c_idna_to_ascii()`：使用 Unicode 17.0.0 IDNA 派生属性、NFC、上下文/Bidi 校验和 Punycode 转换 UTF-8 域名。
 - 新增 `CRegex`：使用私有 PCRE2 10.47 8-bit Unicode 静态库，提供 UTF-8 编译、布尔匹配和捕获范围查询；配置 match/depth/heap 限制，编译错误报告偏移，PCRE2 符号不进入公共导出表。
 - 第三方记录：官方 release tarball，SHA-256 `47fe8c99461250d42f89e6e8fdaeba9da057855d06eb7fc08d9ca03fd08d7bc7`；启用 Unicode/PIC，关闭 JIT、16/32-bit、工具和上游测试；许可证见 `src/3thrd/pcre2/LICENCE.md`。
 - 完成聚合头、安装头、静态/共享构建、独立头、导出白名单和 C++ 消费接线。
@@ -47,7 +48,7 @@
 - 执行验证：`format-check`、完整静态/共享构建、导出/安装消费、独立头、C++ 消费和全量 CTest 162/162 均通过。
 - 高风险验证：已有 `/tmp/clib-pcre2-sanitize` 的 glob/hostname/URI/regex 静态定向测试 4/4 通过；捕获 API 增量 regex 静态/共享/独立头 3/3 通过，完整发布验证待增量完成。
 - 未执行验证项：Windows、macOS、Android 工具链；IDNA2008 规范测试。
-- 残余风险：PCRE2 上游升级和跨平台行为仍待后续任务；IDNA 仍未实现。
+- 残余风险：PCRE2/Unicode 数据升级和跨平台行为仍待后续任务；IDNA ToUnicode 与 UTS #46 映射仍未实现。
 
 ## 5. 后续事项
 

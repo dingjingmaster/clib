@@ -1,0 +1,514 @@
+#include "idna.h"
+
+#include <clib/memory.h>
+#include <clib/unicode.h>
+
+#include "utf8.h"
+
+#include <errno.h>
+#include <stdint.h>
+#include <string.h>
+
+typedef enum
+{
+    C_IDNA_PVALID,
+    C_IDNA_CONTEXTJ,
+    C_IDNA_CONTEXTO,
+    C_IDNA_DISALLOWED,
+    C_IDNA_UNASSIGNED
+} CIdnaCategory;
+
+typedef struct
+{
+    uint32_t      start;
+    uint32_t      end;
+    CIdnaCategory value;
+} CIdnaRange;
+
+typedef struct
+{
+    char*  data;
+    size_t size;
+    size_t capacity;
+} CIdnaBuilder;
+
+static const CIdnaRange gsIdnaRanges[] = {
+#include "idna2008-ranges.inc"
+};
+
+static CIdnaCategory c_idna_category (uint32_t codePoint)
+{
+    size_t low = 0;
+    size_t high = sizeof (gsIdnaRanges) / sizeof (gsIdnaRanges[0]);
+
+    while (low < high) {
+        size_t middle = low + (high - low) / 2;
+
+        if (codePoint < gsIdnaRanges[middle].start) {
+            high = middle;
+        } else if (codePoint > gsIdnaRanges[middle].end) {
+            low = middle + 1;
+        } else {
+            return gsIdnaRanges[middle].value;
+        }
+    }
+    return C_IDNA_UNASSIGNED;
+}
+
+static int c_idna_error (size_t offset, size_t* errorOffset, int error)
+{
+    *errorOffset = offset;
+    errno = error;
+    return -1;
+}
+
+static bool c_idna_separator (uint32_t codePoint)
+{
+    return codePoint == 0x002e || codePoint == 0xff0e || codePoint == 0x3002 || codePoint == 0xff61;
+}
+
+static bool c_idna_is_virama (uint32_t codePoint)
+{
+    return c_unicode_combining_class (codePoint) == 9;
+}
+
+static bool c_idna_is_greek (uint32_t codePoint)
+{
+    CUnicodeScript script = c_unicode_script (codePoint);
+
+    return script == C_UNICODE_SCRIPT_GREEK;
+}
+
+static bool c_idna_is_hebrew (uint32_t codePoint)
+{
+    CUnicodeScript script = c_unicode_script (codePoint);
+
+    return script == C_UNICODE_SCRIPT_HEBREW;
+}
+
+static bool c_idna_is_japanese (uint32_t codePoint)
+{
+    CUnicodeScript script = c_unicode_script (codePoint);
+
+    return script == C_UNICODE_SCRIPT_HAN || script == C_UNICODE_SCRIPT_HIRAGANA || script == C_UNICODE_SCRIPT_KATAKANA;
+}
+
+static int c_idna_builder_reserve (CIdnaBuilder* builder, size_t extra)
+{
+    size_t required;
+    size_t capacity;
+    char*  data;
+
+    if (extra > SIZE_MAX - builder->size) {
+        errno = EOVERFLOW;
+        return -1;
+    }
+    required = builder->size + extra;
+    if (required <= builder->capacity) {
+        return 0;
+    }
+    capacity = builder->capacity == 0 ? 64 : builder->capacity;
+    while (capacity < required) {
+        if (capacity > SIZE_MAX / 2) {
+            capacity = required;
+            break;
+        }
+        capacity *= 2;
+    }
+    data = c_realloc (builder->data, capacity);
+    if (data == NULL) {
+        return -1;
+    }
+    builder->data = data;
+    builder->capacity = capacity;
+    return 0;
+}
+
+static int c_idna_builder_append (CIdnaBuilder* builder, const char* data, size_t size)
+{
+    if (c_idna_builder_reserve (builder, size) != 0) {
+        return -1;
+    }
+    if (size != 0) {
+        memcpy (builder->data + builder->size, data, size);
+    }
+    builder->size += size;
+    return 0;
+}
+
+static unsigned c_idna_adapt (uint64_t delta, uint64_t points, bool first)
+{
+    uint64_t k = 0;
+
+    delta = first ? delta / 700 : delta / 2;
+    delta += delta / points;
+    while (delta > 455) {
+        delta /= 35;
+        k += 36;
+    }
+    return (unsigned)(k + (36 * delta) / (delta + 38));
+}
+
+static char c_idna_digit (unsigned value)
+{
+    return (char)(value < 26 ? 'a' + value : '0' + value - 26);
+}
+
+static int c_idna_punycode (const uint32_t* codePoints, size_t count, char** result, size_t* resultSize)
+{
+    char*    output;
+    size_t   capacity;
+    size_t   outputSize = 0;
+    size_t   basic = 0;
+    size_t   handled;
+    size_t   index;
+    uint32_t n = 128;
+    uint64_t delta = 0;
+    unsigned bias = 72;
+
+    if (count > (SIZE_MAX - 16) / 6) {
+        errno = EOVERFLOW;
+        return -1;
+    }
+    capacity = count * 6 + 16;
+    output = c_malloc (capacity);
+    if (output == NULL) {
+        return -1;
+    }
+    for (index = 0; index < count; index++) {
+        if (codePoints[index] < 0x80) {
+            output[outputSize++] = (char)codePoints[index];
+            basic++;
+        }
+    }
+    handled = basic;
+    if (basic != 0 && basic != count) {
+        output[outputSize++] = '-';
+    }
+    while (handled < count) {
+        uint32_t minimum = UINT32_MAX;
+
+        for (index = 0; index < count; index++) {
+            if (codePoints[index] >= n && codePoints[index] < minimum) {
+                minimum = codePoints[index];
+            }
+        }
+        if (minimum == UINT32_MAX || minimum < n || (minimum - n) > UINT64_MAX / (handled + 1)) {
+            c_free (output);
+            errno = EOVERFLOW;
+            return -1;
+        }
+        delta += (uint64_t)(minimum - n) * (handled + 1);
+        n = minimum;
+        for (index = 0; index < count; index++) {
+            if (codePoints[index] < n) {
+                if (delta == UINT64_MAX) {
+                    c_free (output);
+                    errno = EOVERFLOW;
+                    return -1;
+                }
+                delta++;
+            }
+            if (codePoints[index] == n) {
+                uint64_t q = delta;
+                unsigned k = 36;
+
+                while (q >= (k <= bias ? 1 : k >= bias + 26 ? 26 : k - bias)) {
+                    unsigned threshold = k <= bias ? 1 : k >= bias + 26 ? 26 : k - bias;
+
+                    if (outputSize >= capacity) {
+                        c_free (output);
+                        errno = EOVERFLOW;
+                        return -1;
+                    }
+                    output[outputSize++] = c_idna_digit (threshold + (unsigned)((q - threshold) % (36 - threshold)));
+                    q = (q - threshold) / (36 - threshold);
+                    k += 36;
+                }
+                if (outputSize >= capacity) {
+                    c_free (output);
+                    errno = EOVERFLOW;
+                    return -1;
+                }
+                output[outputSize++] = c_idna_digit ((unsigned)q);
+                bias = c_idna_adapt (delta, handled + 1, handled == basic);
+                delta = 0;
+                handled++;
+            }
+        }
+        if (n == UINT32_MAX) {
+            c_free (output);
+            errno = EOVERFLOW;
+            return -1;
+        }
+        n++;
+        delta++;
+    }
+    *result = output;
+    *resultSize = outputSize;
+    return 0;
+}
+
+static bool c_idna_context_valid (const uint32_t* codePoints, size_t count, size_t index)
+{
+    uint32_t codePoint = codePoints[index];
+    size_t   previous = index;
+    size_t   next = index + 1;
+
+    while (previous != 0) {
+        --previous;
+        if (c_unicode_combining_class (codePoints[previous]) == 0) {
+            break;
+        }
+    }
+    while (next < count && c_unicode_combining_class (codePoints[next]) != 0) {
+        ++next;
+    }
+    if (codePoint == 0x200c || codePoint == 0x200d) {
+        return index != 0 && c_idna_is_virama (codePoints[index - 1]);
+    }
+    if (codePoint == 0x00b7) {
+        return index != 0 && next < count && codePoints[index - 1] == 'l' && codePoints[next] == 'l';
+    }
+    if (codePoint == 0x0375) {
+        return next < count && c_idna_is_greek (codePoints[next]);
+    }
+    if (codePoint == 0x05f3 || codePoint == 0x05f4) {
+        return index != 0 && c_idna_is_hebrew (codePoints[index - 1]);
+    }
+    if (codePoint == 0x30fb) {
+        for (size_t i = 0; i < count; i++) {
+            if (c_idna_is_japanese (codePoints[i])) {
+                return true;
+            }
+        }
+        return false;
+    }
+    if (codePoint >= 0x0660 && codePoint <= 0x0669) {
+        for (size_t i = 0; i < count; i++) {
+            if (codePoints[i] >= 0x06f0 && codePoints[i] <= 0x06f9) {
+                return false;
+            }
+        }
+        return true;
+    }
+    if (codePoint >= 0x06f0 && codePoint <= 0x06f9) {
+        for (size_t i = 0; i < count; i++) {
+            if (codePoints[i] >= 0x0660 && codePoints[i] <= 0x0669) {
+                return false;
+            }
+        }
+        return true;
+    }
+    return false;
+}
+
+static int c_idna_validate_label (const uint32_t* codePoints, size_t count, size_t offset, size_t* errorOffset)
+{
+    CUnicodeBidiClass firstBidi;
+    CUnicodeBidiClass lastBidi;
+    bool              rtl = false;
+    bool              arabicNumber = false;
+    bool              europeanNumber = false;
+    bool              japanese = false;
+    size_t            index;
+
+    if (count == 0) {
+        return c_idna_error (offset, errorOffset, EILSEQ);
+    }
+    if (c_unicode_category (codePoints[0]) == C_UNICODE_CATEGORY_Mn ||
+        c_unicode_category (codePoints[0]) == C_UNICODE_CATEGORY_Mc ||
+        c_unicode_category (codePoints[0]) == C_UNICODE_CATEGORY_Me) {
+        return c_idna_error (offset, errorOffset, EILSEQ);
+    }
+    if (codePoints[0] == '-' || codePoints[count - 1] == '-' ||
+        (count >= 4 && codePoints[2] == '-' && codePoints[3] == '-')) {
+        return c_idna_error (offset, errorOffset, EILSEQ);
+    }
+    for (index = 0; index < count; index++) {
+        CIdnaCategory     category = c_idna_category (codePoints[index]);
+        CUnicodeBidiClass bidi = c_unicode_bidi_class (codePoints[index]);
+
+        if (category == C_IDNA_DISALLOWED || category == C_IDNA_UNASSIGNED ||
+            ((category == C_IDNA_CONTEXTJ || category == C_IDNA_CONTEXTO) &&
+             !c_idna_context_valid (codePoints, count, index))) {
+            return c_idna_error (offset, errorOffset, EILSEQ);
+        }
+        if (c_idna_is_japanese (codePoints[index])) {
+            japanese = true;
+        }
+        if (bidi == C_UNICODE_BIDI_R || bidi == C_UNICODE_BIDI_AL || bidi == C_UNICODE_BIDI_AN) {
+            rtl = true;
+        }
+        arabicNumber = arabicNumber || bidi == C_UNICODE_BIDI_AN;
+        europeanNumber = europeanNumber || bidi == C_UNICODE_BIDI_EN;
+    }
+    (void)japanese;
+    firstBidi = c_unicode_bidi_class (codePoints[0]);
+    lastBidi = c_unicode_bidi_class (codePoints[count - 1]);
+    if (rtl) {
+        if (firstBidi != C_UNICODE_BIDI_R && firstBidi != C_UNICODE_BIDI_AL) {
+            return c_idna_error (offset, errorOffset, EILSEQ);
+        }
+        if (lastBidi != C_UNICODE_BIDI_R && lastBidi != C_UNICODE_BIDI_AL && lastBidi != C_UNICODE_BIDI_EN &&
+            lastBidi != C_UNICODE_BIDI_AN) {
+            return c_idna_error (offset, errorOffset, EILSEQ);
+        }
+        if (arabicNumber && europeanNumber) {
+            return c_idna_error (offset, errorOffset, EILSEQ);
+        }
+    } else if (firstBidi != C_UNICODE_BIDI_L || (lastBidi != C_UNICODE_BIDI_L && lastBidi != C_UNICODE_BIDI_EN)) {
+        return c_idna_error (offset, errorOffset, EILSEQ);
+    }
+    return 0;
+}
+
+static int c_idna_append_label (CIdnaBuilder* builder, CStringView label, size_t offset, size_t* errorOffset)
+{
+    char*     normalized = NULL;
+    char*     punycode = NULL;
+    uint32_t* codePoints = NULL;
+    size_t    normalizedSize;
+    size_t    count = 0;
+    size_t    inputOffset = 0;
+    size_t    index;
+    size_t    required;
+    size_t    width;
+    int       result = -1;
+
+    if (c_unicode_normalize (label, C_UNICODE_NORMALIZATION_NFC, NULL, 0, &normalizedSize) != -1 && errno != ERANGE) {
+        return c_idna_error (offset, errorOffset, EILSEQ);
+    }
+    normalized = c_malloc (normalizedSize == 0 ? 1 : normalizedSize);
+    if (normalized == NULL) {
+        return -1;
+    }
+    if (c_unicode_normalize (label, C_UNICODE_NORMALIZATION_NFC, normalized, normalizedSize, &normalizedSize) != 0) {
+        goto cleanup;
+    }
+    while (inputOffset < normalizedSize) {
+        uint32_t codePoint;
+
+        if (c_utf8_decode ((CStringView){normalized + inputOffset, normalizedSize - inputOffset}, &codePoint, &width) !=
+            0) {
+            c_idna_error (offset + inputOffset, errorOffset, EILSEQ);
+            goto cleanup;
+        }
+        count++;
+        inputOffset += width;
+    }
+    codePoints = c_malloc_array (count == 0 ? 1 : count, sizeof (*codePoints));
+    if (codePoints == NULL) {
+        goto cleanup;
+    }
+    inputOffset = 0;
+    index = 0;
+    while (inputOffset < normalizedSize) {
+        (void)c_utf8_decode ((CStringView){normalized + inputOffset, normalizedSize - inputOffset}, &codePoints[index],
+                             &width);
+        inputOffset += width;
+        index++;
+    }
+    if (c_idna_validate_label (codePoints, count, offset, errorOffset) != 0) {
+        goto cleanup;
+    }
+    if (count > 63) {
+        c_idna_error (offset + 63, errorOffset, ERANGE);
+        goto cleanup;
+    }
+    if (count != 0 && count == normalizedSize) {
+        for (index = 0; index < count; index++) {
+            char value = (char)codePoints[index];
+
+            if (value >= 'A' && value <= 'Z') {
+                c_idna_error (offset + index, errorOffset, EILSEQ);
+                goto cleanup;
+            }
+        }
+        if (c_idna_builder_append (builder, normalized, normalizedSize) != 0) {
+            goto cleanup;
+        }
+    } else {
+        if (c_idna_punycode (codePoints, count, &punycode, &required) != 0) {
+            goto cleanup;
+        }
+        if (required > SIZE_MAX - 4 || required + 4 > 63) {
+            c_idna_error (offset, errorOffset, ERANGE);
+            goto cleanup;
+        }
+        if (c_idna_builder_append (builder, "xn--", 4) != 0 ||
+            c_idna_builder_append (builder, punycode, required) != 0) {
+            goto cleanup;
+        }
+    }
+    result = 0;
+cleanup:
+    c_free (punycode);
+    c_free (codePoints);
+    c_free (normalized);
+    return result;
+}
+
+int c_idna_to_ascii (CStringView domain, char* buffer, size_t capacity, size_t* required, size_t* errorOffset)
+{
+    CIdnaBuilder builder = {NULL, 0, 0};
+    size_t       labelStart = 0;
+    size_t       offset = 0;
+    size_t       width;
+    uint32_t     codePoint;
+    bool         trailingRoot = false;
+
+    if ((domain.data == NULL && domain.size != 0) || (buffer == NULL && capacity != 0) || required == NULL ||
+        errorOffset == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *required = 0;
+    *errorOffset = domain.size;
+    if (c_utf8_validate_with_error (domain, errorOffset) != 0) {
+        return -1;
+    }
+    while (offset < domain.size) {
+        (void)c_utf8_decode ((CStringView){domain.data + offset, domain.size - offset}, &codePoint, &width);
+        if (c_idna_separator (codePoint)) {
+            if (offset == labelStart ||
+                c_idna_append_label (&builder, (CStringView){domain.data + labelStart, offset - labelStart}, labelStart,
+                                     errorOffset) != 0) {
+                c_free (builder.data);
+                return -1;
+            }
+            if (c_idna_builder_append (&builder, ".", 1) != 0) {
+                c_free (builder.data);
+                return -1;
+            }
+            labelStart = offset + width;
+            trailingRoot = labelStart == domain.size;
+        }
+        offset += width;
+    }
+    if (labelStart != domain.size) {
+        if (c_idna_append_label (&builder, (CStringView){domain.data + labelStart, domain.size - labelStart},
+                                 labelStart, errorOffset) != 0) {
+            c_free (builder.data);
+            return -1;
+        }
+    } else if (!trailingRoot) {
+        c_free (builder.data);
+        return c_idna_error (domain.size, errorOffset, EILSEQ);
+    }
+    if (builder.size == 0 || builder.size > 255) {
+        c_free (builder.data);
+        return c_idna_error (builder.size > 255 ? 255 : 0, errorOffset, ERANGE);
+    }
+    *required = builder.size;
+    if (capacity < builder.size) {
+        c_free (builder.data);
+        errno = ERANGE;
+        return -1;
+    }
+    if (builder.size != 0) {
+        memcpy (buffer, builder.data, builder.size);
+    }
+    c_free (builder.data);
+    return 0;
+}
