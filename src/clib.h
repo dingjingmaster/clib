@@ -40,6 +40,7 @@
 #include <clib/tree.h>
 #include <clib/types.h>
 #include <clib/unicode.h>
+#include <clib/uri.h>
 #include <clib/utf8.h>
 #include <clib/uuid.h>
 #include <clib/version.h>

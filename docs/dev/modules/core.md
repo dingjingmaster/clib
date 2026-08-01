@@ -437,7 +437,11 @@ Default_Ignorable_Code_Point 范围。
 
 `c_glob_match()` 按原始字节视图匹配简单模式：`*` 匹配任意长度字节序列，`?` 匹配单个字节，`[]` 支持字符和范围，`!`/`^` 支持否定字符类，反斜杠用于转义。接口不依赖 locale 或 Unicode，不分配内存；非法转义、空字符类和逆序范围返回 `EILSEQ`。
 
-### 2.20 所有权词汇
+### 2.20 URI 通用解析与 percent 编解码
+
+`c_uri_parse()` 解析 RFC 3986 URI reference 的 scheme、authority、path、query 和 fragment，并通过布尔字段区分组件未定义与空组件。返回值全部借用输入视图，不分配内存、不解析具体 scheme 语义。`c_uri_percent_encode()` 仅保留 unreserved 字节，`c_uri_percent_decode()` 严格校验 `%HH`，容量不足返回 `ERANGE` 并写入所需字节数。
+
+### 2.21 所有权词汇
 
 | 形式 | 所有权语义 |
 |------|------------|

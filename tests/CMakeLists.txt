@@ -39,6 +39,7 @@ clib_add_dual_test(string_array test-string-array.c)
 clib_add_dual_test(string_pool test-string-pool.c)
 clib_add_dual_test(format test-format.c)
 clib_add_dual_test(glob test-glob.c)
+clib_add_dual_test(uri test-uri.c)
 clib_add_dual_test(ascii test-ascii.c)
 clib_add_dual_test(array test-array.c)
 clib_add_dual_test(base64 test-base64.c)
@@ -109,6 +110,7 @@ foreach(header IN ITEMS
         error
         format
         glob
+        uri
         forward-list
         hash-table
         hash-iterator

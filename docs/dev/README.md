@@ -143,3 +143,4 @@
 | 2026-08-01 | L4 | third-party, public-contract, security, performance-critical, release | core | research | [14-research-m8-regex-uri.md](14-research-m8-regex-uri.md) | 已确认 | 明确 M8 的 glob、PCRE2、URI、ASCII 主机名与 IDN 分层边界；PCRE2 引入策略待用户确认 |
 | 2026-08-01 | L4 | public-contract, security, performance-critical, release | core | plan | [14-plan-m8-regex-uri.md](14-plan-m8-regex-uri.md) | 进行中 | 固化无第三方 glob、URI 通用解析/转义和 ASCII 主机名第一切片；PCRE2 与 IDN 暂不纳入 |
 | 2026-08-01 | L4 | public-contract, security, performance-critical, release | core | task | [modules/core.md](modules/core.md) | 进行中 | 完成 M8 第一切片中的无分配原始字节 glob 匹配；URI、ASCII 主机名、PCRE2 和 IDN 仍待后续步骤 |
+| 2026-08-01 | L4 | public-contract, security, performance-critical, release | core | task | [modules/core.md](modules/core.md) | 进行中 | 完成 M8 第一切片中的无分配 glob 与 RFC 3986 通用 URI/percent 编解码；ASCII 主机名、PCRE2 和 IDN 仍待后续步骤 |

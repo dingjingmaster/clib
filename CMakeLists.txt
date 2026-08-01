@@ -66,6 +66,7 @@ configure_file(
 configure_file(src/core/ascii.h "${PROJECT_BINARY_DIR}/include/clib/ascii.h" COPYONLY)
 configure_file(src/core/format.h "${PROJECT_BINARY_DIR}/include/clib/format.h" COPYONLY)
 configure_file(src/core/glob.h "${PROJECT_BINARY_DIR}/include/clib/glob.h" COPYONLY)
+configure_file(src/core/uri.h "${PROJECT_BINARY_DIR}/include/clib/uri.h" COPYONLY)
 configure_file(
     src/core/bytes.h
     "${PROJECT_BINARY_DIR}/include/clib/bytes.h"
@@ -250,6 +251,7 @@ set(CLIB_SOURCES
     src/core/error.c
     src/core/format.c
     src/core/glob.c
+    src/core/uri.c
     src/core/memory.c
     src/core/quark.c
     src/core/random.c
@@ -453,6 +455,7 @@ set(
     src/core/error.c
     src/core/format.c
     src/core/glob.c
+    src/core/uri.c
     src/core/memory.c
     src/core/quark.c
     src/core/random.c
@@ -536,6 +539,8 @@ set(
     src/core/format.c
     src/core/glob.h
     src/core/glob.c
+    src/core/uri.h
+    src/core/uri.c
     src/core/macro.h
     src/core/memory.h
     src/core/memory.c
@@ -596,6 +601,7 @@ set(
     tests/test-error.c
     tests/test-format.c
     tests/test-glob.c
+    tests/test-uri.c
     tests/test-internal-atomic.c
     tests/test-quark.c
     tests/test-quark-thread.c
@@ -635,6 +641,7 @@ set(
     tests/headers/error.c
     tests/headers/format.c
     tests/headers/glob.c
+    tests/headers/uri.c
     tests/headers/macro.c
     tests/headers/memory.c
     tests/headers/quark.c
