@@ -6,6 +6,7 @@
 - 复用现有 UTF-8 解码、`Grapheme_Cluster_Break` 和 `Extended_Pictographic` 查询，不分配内存。
 - 覆盖 UAX #29 的 CRLF、控制符、Hangul、Extend/ZWJ、SpacingMark、Prepend、Extended_Pictographic ZWJ 和 Regional Indicator 规则。
 - GB9c（Indic Conjunct Break）已在后续切片接入；当前 API 仍不包含未来版本可能新增的 UAX #29 规则。
+- Unicode 17.0.0 `GraphemeBreakTest.txt` 规范扫描已在 GB9c 切片完成并通过，当前 Extended Grapheme Cluster 实现覆盖该版本测试规则。
 
 ## 验证
 

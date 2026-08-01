@@ -19,7 +19,7 @@
 
 - 非 Linux 平台尚未验证。
 - Unicode UCD 数据生成流程和许可证审计仍需统一沉淀。
-- 完整 Grapheme_Cluster_Break 边界算法、词/句分词以及非 UTF-8 字符集转换仍属于 M7 后续范围。
+- 完整 Grapheme_Cluster_Break 边界算法已由后续的 UTF-8 字素簇迭代切片完成；词/句分词以及非 UTF-8 字符集转换仍属于 M7 后续范围。
 
 ## 安全审视
 

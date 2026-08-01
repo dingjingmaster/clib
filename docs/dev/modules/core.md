@@ -804,7 +804,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 - memory：仅执行定宽整数比较和位运算，范围表查询不读取外部内存，不分配资源。
 - public-contract/release：上述 Unicode 属性、General_Category、简单大小写映射、分解/组合、NFD/NFC/NFKD/NFKC、Line_Break、East_Asian_Width、Bidi_Class、Scripts、Grapheme_Cluster_Break、Extended_Pictographic 判断与查询，以及 UTF-8 Extended Grapheme Cluster 下一边界 API、独立头、聚合头、安装消费者和精确导出均通过。
 - performance-critical：属性范围表使用静态压缩数据，查询为有界范围搜索；字素簇边界迭代为无分配线性扫描；尚未建立大型文本正规化和批量查询基准。
-- system：算法属性不依赖平台 locale；全部数据固定为 Unicode 17.0.0，非 UTF-8 字符集转换、数据生成流程和许可证审计仍待完成。
+- system：算法属性不依赖平台 locale；全部数据固定为 Unicode 17.0.0，Extended Grapheme Cluster 已通过 Unicode 17.0.0 `GraphemeBreakTest.txt` 规范扫描；词分词、句分词、非 UTF-8 字符集转换、数据生成流程和许可证审计仍待完成。
 
 ## 5. 故障模式与修复记录
 

@@ -231,6 +231,13 @@ static bool c_unicode_grapheme_break_control (CUnicodeGraphemeBreakClass value)
            value == C_UNICODE_GRAPHEME_BREAK_CONTROL;
 }
 
+typedef enum
+{
+    C_UNICODE_INDIC_CONJUNCT_STATE_NONE,
+    C_UNICODE_INDIC_CONJUNCT_STATE_CONSONANT,
+    C_UNICODE_INDIC_CONJUNCT_STATE_LINKER
+} CUnicodeIndicConjunctState;
+
 int c_utf8_grapheme_next (CStringView text, size_t offset, size_t* nextOffset)
 {
     CUnicodeGraphemeBreakClass previousClass;
@@ -243,7 +250,7 @@ int c_utf8_grapheme_next (CStringView text, size_t offset, size_t* nextOffset)
     bool                       extendedPictographicSuffix;
     bool                       extendedPictographicZwj = false;
     bool                       shouldBreak;
-    int                        indicConjunctState = 0;
+    CUnicodeIndicConjunctState indicConjunctState = C_UNICODE_INDIC_CONJUNCT_STATE_NONE;
 
     if ((text.data == NULL && text.size != 0) || nextOffset == NULL) {
         errno = EINVAL;
@@ -260,7 +267,9 @@ int c_utf8_grapheme_next (CStringView text, size_t offset, size_t* nextOffset)
     regionalIndicatorCount = previousClass == C_UNICODE_GRAPHEME_BREAK_REGIONAL_INDICATOR ? 1 : 0;
     extendedPictographicSuffix = c_unicode_is_extended_pictographic (previousCodePoint);
     indicConjunctState =
-        c_unicode_indic_conjunct_break_class (previousCodePoint) == C_UNICODE_INDIC_CONJUNCT_BREAK_CONSONANT ? 1 : 0;
+        c_unicode_indic_conjunct_break_class (previousCodePoint) == C_UNICODE_INDIC_CONJUNCT_BREAK_CONSONANT
+            ? C_UNICODE_INDIC_CONJUNCT_STATE_CONSONANT
+            : C_UNICODE_INDIC_CONJUNCT_STATE_NONE;
 
     while (currentOffset < text.size) {
         if (c_utf8_next (text, currentOffset, &followingOffset, &currentCodePoint) != 0) {
@@ -290,7 +299,7 @@ int c_utf8_grapheme_next (CStringView text, size_t offset, size_t* nextOffset)
             shouldBreak = false;
         } else if (c_unicode_indic_conjunct_break_class (currentCodePoint) ==
                        C_UNICODE_INDIC_CONJUNCT_BREAK_CONSONANT &&
-                   indicConjunctState == 2) {
+                   indicConjunctState == C_UNICODE_INDIC_CONJUNCT_STATE_LINKER) {
             shouldBreak = false;
         } else if (extendedPictographicZwj && c_unicode_is_extended_pictographic (currentCodePoint)) {
             shouldBreak = false;
@@ -321,16 +330,18 @@ int c_utf8_grapheme_next (CStringView text, size_t offset, size_t* nextOffset)
         previousClass = currentClass;
         switch (c_unicode_indic_conjunct_break_class (currentCodePoint)) {
         case C_UNICODE_INDIC_CONJUNCT_BREAK_CONSONANT:
-            indicConjunctState = 1;
+            indicConjunctState = C_UNICODE_INDIC_CONJUNCT_STATE_CONSONANT;
             break;
         case C_UNICODE_INDIC_CONJUNCT_BREAK_EXTEND:
-            indicConjunctState = indicConjunctState == 2 ? 2 : (indicConjunctState == 1 ? 1 : 0);
             break;
         case C_UNICODE_INDIC_CONJUNCT_BREAK_LINKER:
-            indicConjunctState = indicConjunctState == 1 || indicConjunctState == 2 ? 2 : 0;
+            indicConjunctState = indicConjunctState == C_UNICODE_INDIC_CONJUNCT_STATE_CONSONANT ||
+                                         indicConjunctState == C_UNICODE_INDIC_CONJUNCT_STATE_LINKER
+                                     ? C_UNICODE_INDIC_CONJUNCT_STATE_LINKER
+                                     : C_UNICODE_INDIC_CONJUNCT_STATE_NONE;
             break;
         default:
-            indicConjunctState = 0;
+            indicConjunctState = C_UNICODE_INDIC_CONJUNCT_STATE_NONE;
             break;
         }
         currentOffset = followingOffset;
