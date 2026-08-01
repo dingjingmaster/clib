@@ -343,6 +343,7 @@ set(
     c_unicode_is_ids_unary_operator
     c_unicode_is_other_uppercase
     c_unicode_is_other_lowercase
+    c_unicode_is_soft_dotted
     c_unicode_is_control
     c_unicode_is_format
     c_unicode_is_private_use

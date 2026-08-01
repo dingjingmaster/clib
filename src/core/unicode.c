@@ -232,6 +232,23 @@ bool c_unicode_is_other_lowercase (uint32_t codePoint)
            (codePoint >= 0x107b2 && codePoint <= 0x107ba) || (codePoint >= 0x1e030 && codePoint <= 0x1e06d);
 }
 
+bool c_unicode_is_soft_dotted (uint32_t codePoint)
+{
+    return (codePoint >= 0x0069 && codePoint <= 0x006a) || codePoint == 0x012f || codePoint == 0x0249 ||
+           codePoint == 0x0268 || codePoint == 0x029d || codePoint == 0x02b2 || codePoint == 0x03f3 ||
+           codePoint == 0x0456 || codePoint == 0x0458 || codePoint == 0x1d62 || codePoint == 0x1d96 ||
+           codePoint == 0x1da4 || codePoint == 0x1da8 || codePoint == 0x1e2d || codePoint == 0x1ecb ||
+           codePoint == 0x2071 || (codePoint >= 0x2148 && codePoint <= 0x2149) || codePoint == 0x2c7c ||
+           (codePoint >= 0x1d422 && codePoint <= 0x1d423) || (codePoint >= 0x1d456 && codePoint <= 0x1d457) ||
+           (codePoint >= 0x1d48a && codePoint <= 0x1d48b) || (codePoint >= 0x1d4be && codePoint <= 0x1d4bf) ||
+           (codePoint >= 0x1d4f2 && codePoint <= 0x1d4f3) || (codePoint >= 0x1d526 && codePoint <= 0x1d527) ||
+           (codePoint >= 0x1d55a && codePoint <= 0x1d55b) || (codePoint >= 0x1d58e && codePoint <= 0x1d58f) ||
+           (codePoint >= 0x1d5c2 && codePoint <= 0x1d5c3) || (codePoint >= 0x1d5f6 && codePoint <= 0x1d5f7) ||
+           (codePoint >= 0x1d62a && codePoint <= 0x1d62b) || (codePoint >= 0x1d65e && codePoint <= 0x1d65f) ||
+           (codePoint >= 0x1d692 && codePoint <= 0x1d693) || codePoint == 0x1df1a ||
+           (codePoint >= 0x1e04c && codePoint <= 0x1e04d) || codePoint == 0x1e068;
+}
+
 bool c_unicode_is_control (uint32_t codePoint)
 {
     return codePoint <= 0x001f || (codePoint >= 0x007f && codePoint <= 0x009f);
