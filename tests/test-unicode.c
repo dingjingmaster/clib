@@ -100,6 +100,9 @@ int main (void)
     assert (c_unicode_is_ids_binary_operator (0x31ef));
     assert (!c_unicode_is_ids_binary_operator (0x2ff2));
     assert (!c_unicode_is_ids_binary_operator (0x31ee));
+    assert (c_unicode_is_ids_trinary_operator (0x2ff2));
+    assert (c_unicode_is_ids_trinary_operator (0x2ff3));
+    assert (!c_unicode_is_ids_trinary_operator (0x2ff4));
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));
