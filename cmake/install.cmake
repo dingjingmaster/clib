@@ -20,6 +20,7 @@ install(
         "${PROJECT_BINARY_DIR}/include/clib/byte-array.h"
         "${PROJECT_BINARY_DIR}/include/clib/bytes.h"
         "${PROJECT_BINARY_DIR}/include/clib/checked-math.h"
+        "${PROJECT_BINARY_DIR}/include/clib/checksum.h"
         "${PROJECT_BINARY_DIR}/include/clib/dataset.h"
         "${PROJECT_BINARY_DIR}/include/clib/hook.h"
         "${PROJECT_BINARY_DIR}/include/clib/algorithm.h"

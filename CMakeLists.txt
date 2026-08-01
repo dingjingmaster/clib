@@ -71,6 +71,11 @@ configure_file(
     COPYONLY
 )
 configure_file(
+    src/core/checksum.h
+    "${PROJECT_BINARY_DIR}/include/clib/checksum.h"
+    COPYONLY
+)
+configure_file(
     src/core/macro.h
     "${PROJECT_BINARY_DIR}/include/clib/macro.h"
     COPYONLY
@@ -208,6 +213,7 @@ set(CLIB_SOURCES
     src/core/pointer-array.c
     src/core/ascii.c
     src/core/bytes.c
+    src/core/checksum.c
     src/core/checked-math.c
     src/core/error.c
     src/core/format.c
@@ -404,6 +410,7 @@ set(
     src/core/pointer-array.c
     src/core/ascii.c
     src/core/bytes.c
+    src/core/checksum.c
     src/core/checked-math.c
     src/core/error.c
     src/core/format.c
@@ -474,6 +481,8 @@ set(
     src/clib.h
     src/core/bytes.h
     src/core/bytes.c
+    src/core/checksum.h
+    src/core/checksum.c
     src/core/checked-math.h
     src/core/checked-math.c
     src/core/error.h
@@ -528,6 +537,7 @@ set(
     tests/test-algorithm.c
     tests/test-checked-math.c
     tests/test-bytes.c
+    tests/test-checksum.c
     tests/test-error.c
     tests/test-format.c
     tests/test-internal-atomic.c
@@ -560,6 +570,7 @@ set(
     tests/headers/queue.c
     tests/headers/pointer-array.c
     tests/headers/bytes.c
+    tests/headers/checksum.c
     tests/headers/clib.c
     tests/headers/error.c
     tests/headers/format.c

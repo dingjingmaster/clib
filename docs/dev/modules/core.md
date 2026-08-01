@@ -11,7 +11,7 @@
 
 - 职责：基础类型、分配器、字符串、字节、容器、错误和日志。
 - 当前里程碑：已实现基础类型、内存与引用数据、字符串基础、线性容器、
-  哈希表、AVL 有序树、checked arithmetic、Quark、`CError`、CDataSet、CHook、CAlgorithm、CBase64、公共声明宏、版本查询、静态/
+  哈希表、AVL 有序树、checked arithmetic、Quark、`CError`、CDataSet、CHook、CAlgorithm、CBase64、CSHA256、公共声明宏、版本查询、静态/
   动态库、安装消费测试、开发检查和示例。
 - 非职责：平台服务、事件循环、文件与网络 I/O、对象系统、窗口输入和图形
   API；这些能力由上层模块提供。
@@ -25,6 +25,7 @@
   - `src/core/error.h`
   - `src/core/array.h`
   - `src/core/base64.h`
+  - `src/core/checksum.h`
   - `src/core/pointer-array.h`
   - `src/core/byte-array.h`
   - `src/core/forward-list.h`
@@ -364,7 +365,13 @@ Hook，返回 false 的检查型 Hook 会被摘除。调用中追加的新 Hook 
 缓冲区和 `required` 输出长度，容量不足返回 `ERANGE`，整数溢出返回 `EOVERFLOW`。
 解码只接受标准字母表、规范 `=` 填充和无空白文本，不会在格式无效时写入输出。
 
-### 2.14 所有权词汇
+### 2.14 CSHA256 摘要
+
+`c_checksum_sha256()` 使用标准 SHA-256 压缩函数计算一次性摘要，输出固定
+`C_SHA256_DIGEST_SIZE`（32）字节。输入使用显式长度，空输入有效；输出由调用方提供，
+函数不分配内存。当前公共边界不承诺流式上下文、HMAC、密码学随机源或其他摘要算法。
+
+### 2.15 所有权词汇
 
 | 形式 | 所有权语义 |
 |------|------------|
@@ -699,6 +706,13 @@ M6 CBase64 子项目风险审视证据与结论：
 - performance-critical：编解码为线性时间、无内部动态分配；暂未建立大型数据吞吐基准。
 - system：当前仅 Linux dev/ASan/UBSan 验证，其他平台和 Valgrind 未验证。
 
+M6 CSHA256 子项目风险审视证据与结论：
+
+- memory：输入长度位数转换有溢出保护，固定栈工作区不分配外部内存；标准向量覆盖空输入和多轮压缩。
+- public-contract/release：固定摘要长度、独立头、聚合头、C++、安装消费者和精确导出均通过。
+- performance-critical：一次摘要按输入长度线性处理；当前未提供流式 API，超大输入需由调用方分段能力留待后续设计。
+- system：当前仅 Linux dev/ASan/UBSan 验证，其他平台和 Valgrind 未验证。
+
 ## 5. 故障模式与修复记录
 
 | 日期 | 类型 | 现象/需求 | 处理结果 | 验证 |
@@ -714,6 +728,7 @@ M6 CBase64 子项目风险审视证据与结论：
 | 2026-08-01 | task | 完成 M5 CHook 子项目 | 完成不透明 Hook 列表、引用保护、may-recurse、检查回调、示例与发布接线 | Linux dev/ASan/UBSan 各 129/129；TSan 不适用；格式、cppcheck、Hook clang-tidy、安装和导出通过 |
 | 2026-08-01 | task | 完成 M6 CAlgorithm 子项目 | 完成连续数组排序、二分搜索、边界测试与发布接线 | Linux 关键链路验证通过；排序稳定性和非 Linux 平台仍未验证 |
 | 2026-08-01 | task | 完成 M6 CBase64 子项目 | 完成标准 Base64 编解码、规范校验、边界测试与发布接线 | Linux dev 与 ASan/UBSan 135/135；非 Linux 平台仍待验证 |
+| 2026-08-01 | task | 完成 M6 CSHA256 子项目 | 完成 SHA-256 单次摘要、标准向量、长度边界与发布接线 | Linux dev 与 ASan/UBSan 138/138；非 Linux 平台仍待验证 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |
 | 2026-07-31 | task | 将已确认的规范纳入当前工作流并迁移旧设计文档 | 建立长期开发事实、core 模块文档与索引；旧独立规格不再作为事实源 | 文档结构、引用、占位符和 Git 范围检查 |

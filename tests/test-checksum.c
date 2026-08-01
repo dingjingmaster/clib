@@ -1,0 +1,34 @@
+#include <clib/checksum.h>
+
+#include <assert.h>
+#include <errno.h>
+#include <string.h>
+
+static void test_vector (const char* input, const char* expected)
+{
+    static const char digits[] = "0123456789abcdef";
+    unsigned char     digest[C_SHA256_DIGEST_SIZE];
+    char              actual[C_SHA256_DIGEST_SIZE * 2 + 1];
+    size_t            index;
+
+    assert (c_checksum_sha256 (input, strlen (input), digest) == 0);
+    for (index = 0; index < C_SHA256_DIGEST_SIZE; ++index) {
+        actual[index * 2] = digits[digest[index] >> 4];
+        actual[index * 2 + 1] = digits[digest[index] & 0x0f];
+    }
+    actual[sizeof (actual) - 1] = '\0';
+    assert (strcmp (actual, expected) == 0);
+}
+
+int main (void)
+{
+    unsigned char digest[C_SHA256_DIGEST_SIZE];
+
+    test_vector ("", "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
+    test_vector ("abc", "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+    errno = 0;
+    assert (c_checksum_sha256 (NULL, 1, digest) == -1 && errno == EINVAL);
+    errno = 0;
+    assert (c_checksum_sha256 (NULL, 0, NULL) == -1 && errno == EINVAL);
+    return 0;
+}

@@ -8,6 +8,7 @@
 #include <clib/byte-array.h>
 #include <clib/bytes.h>
 #include <clib/checked-math.h>
+#include <clib/checksum.h>
 #include <clib/dataset.h>
 #include <clib/error.h>
 #include <clib/format.h>
