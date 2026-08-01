@@ -403,7 +403,7 @@ Pattern_White_Space 集合，`c_unicode_is_bidi_control()` 覆盖 Bidi_Control �
 判断 U+200C/U+200D，`c_unicode_is_default_ignorable()` 覆盖 Unicode 17.0.0 的
 Default_Ignorable_Code_Point 范围。该切片不提供完整 Unicode General Category、大小写、正规化或分词数据。
 
-本切片同时提供 `c_unicode_is_id_compat_math_start()` 和 `c_unicode_is_id_compat_math_continue()`，分别覆盖 Unicode 17.0.0 的 ID_Compat_Math_Start 与 ID_Compat_Math_Continue 集合。
+本切片同时提供 `c_unicode_is_id_compat_math_start()`、`c_unicode_is_id_compat_math_continue()` 和 `c_unicode_is_extender()`，覆盖 Unicode 17.0.0 的 ID_Compat_Math_Start、ID_Compat_Math_Continue 与 Extender 集合。
 
 ### 2.18 所有权词汇
 

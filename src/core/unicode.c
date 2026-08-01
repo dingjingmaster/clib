@@ -267,6 +267,25 @@ bool c_unicode_is_id_compat_math_continue (uint32_t codePoint)
            codePoint == 0x1d789 || codePoint == 0x1d7a9 || codePoint == 0x1d7c3;
 }
 
+bool c_unicode_is_extender (uint32_t codePoint)
+{
+    return codePoint == 0x00b7 || (codePoint >= 0x02d0 && codePoint <= 0x02d1) || codePoint == 0x0640 ||
+           codePoint == 0x07fa || codePoint == 0x0a71 || codePoint == 0x0afb || codePoint == 0x0b55 ||
+           codePoint == 0x0e46 || codePoint == 0x0ec6 || codePoint == 0x180a || codePoint == 0x1843 ||
+           codePoint == 0x1aa7 || codePoint == 0x1c36 || codePoint == 0x1c7b || codePoint == 0x3005 ||
+           (codePoint >= 0x3031 && codePoint <= 0x3035) || (codePoint >= 0x309d && codePoint <= 0x309e) ||
+           (codePoint >= 0x30fc && codePoint <= 0x30fe) || codePoint == 0xa015 || codePoint == 0xa60c ||
+           codePoint == 0xa9cf || codePoint == 0xa9e6 || codePoint == 0xaa70 || codePoint == 0xaadd ||
+           (codePoint >= 0xaaf3 && codePoint <= 0xaaf4) || codePoint == 0xff70 ||
+           (codePoint >= 0x10781 && codePoint <= 0x10782) || codePoint == 0x10d4e || codePoint == 0x10d6a ||
+           codePoint == 0x10d6f || codePoint == 0x11237 || codePoint == 0x1135d || codePoint == 0x113d2 ||
+           codePoint == 0x113d3 || (codePoint >= 0x115c6 && codePoint <= 0x115c8) || codePoint == 0x11a98 ||
+           codePoint == 0x11dd9 || (codePoint >= 0x16b42 && codePoint <= 0x16b43) ||
+           (codePoint >= 0x16fe0 && codePoint <= 0x16fe1) || codePoint == 0x16fe3 ||
+           (codePoint >= 0x16ff2 && codePoint <= 0x16ff3) || (codePoint >= 0x1e13c && codePoint <= 0x1e13d) ||
+           codePoint == 0x1e5ef || (codePoint >= 0x1e944 && codePoint <= 0x1e946);
+}
+
 bool c_unicode_is_control (uint32_t codePoint)
 {
     return codePoint <= 0x001f || (codePoint >= 0x007f && codePoint <= 0x009f);

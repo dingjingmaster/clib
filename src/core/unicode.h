@@ -212,6 +212,13 @@ C_API bool c_unicode_is_id_compat_math_start (uint32_t codePoint);
 C_API bool c_unicode_is_id_compat_math_continue (uint32_t codePoint);
 
 /**
+ * @brief 判断码点是否属于 Unicode Extender 属性。
+ * @param codePoint: 待检查的码点。
+ * @return 属于 Unicode 17.0.0 Extender 集合时返回 true。
+ */
+C_API bool c_unicode_is_extender (uint32_t codePoint);
+
+/**
  * @brief 判断码点是否属于 Unicode Cc 控制字符类别。
  * @param codePoint: 待检查的码点。
  * @return 位于 U+0000..U+001F 或 U+007F..U+009F 时返回 true。

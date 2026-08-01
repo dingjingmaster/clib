@@ -126,6 +126,10 @@ int main (void)
     assert (c_unicode_is_id_compat_math_continue (0x208e));
     assert (c_unicode_is_id_compat_math_continue (0x1d7c3));
     assert (!c_unicode_is_id_compat_math_continue (0x2071));
+    assert (c_unicode_is_extender (0x00b7));
+    assert (c_unicode_is_extender (0x1e946));
+    assert (!c_unicode_is_extender (0x00b8));
+    assert (!c_unicode_is_extender (0x3004));
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));
