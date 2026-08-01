@@ -46,5 +46,8 @@ int main (void)
     assert (c_unicode_is_variation_selector (0xe01ef));
     assert (!c_unicode_is_variation_selector (0xfdff));
     assert (!c_unicode_is_variation_selector (0xe01f0));
+    assert (c_unicode_is_join_control (0x200c));
+    assert (c_unicode_is_join_control (0x200d));
+    assert (!c_unicode_is_join_control (0x200b));
     return 0;
 }

@@ -90,3 +90,8 @@ bool c_unicode_is_variation_selector (uint32_t codePoint)
 {
     return (codePoint >= 0xfe00 && codePoint <= 0xfe0f) || (codePoint >= 0xe0100 && codePoint <= 0xe01ef);
 }
+
+bool c_unicode_is_join_control (uint32_t codePoint)
+{
+    return codePoint == 0x200c || codePoint == 0x200d;
+}

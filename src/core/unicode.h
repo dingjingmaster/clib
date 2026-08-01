@@ -73,6 +73,13 @@ C_API bool c_unicode_is_line_break (uint32_t codePoint);
  */
 C_API bool c_unicode_is_variation_selector (uint32_t codePoint);
 
+/**
+ * @brief 判断码点是否属于 Unicode Join_Control 属性。
+ * @param codePoint: 待检查的码点。
+ * @return 为 ZERO WIDTH NON-JOINER 或 ZERO WIDTH JOINER 时返回 true。
+ */
+C_API bool c_unicode_is_join_control (uint32_t codePoint);
+
 C_END_EXTERN_C
 
 #endif
