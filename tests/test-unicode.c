@@ -47,6 +47,10 @@ int main (void)
     assert (c_unicode_is_regional_indicator (0x1f1ff));
     assert (!c_unicode_is_regional_indicator (0x1f200));
     assert (!c_unicode_is_regional_indicator (0x1f1e5));
+    assert (c_unicode_is_unified_ideograph (0x3400));
+    assert (c_unicode_is_unified_ideograph (0x31350));
+    assert (!c_unicode_is_unified_ideograph (0x3347a));
+    assert (!c_unicode_is_unified_ideograph (0x3000));
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));

@@ -97,6 +97,18 @@ bool c_unicode_is_regional_indicator (uint32_t codePoint)
     return codePoint >= 0x1f1e6 && codePoint <= 0x1f1ff;
 }
 
+bool c_unicode_is_unified_ideograph (uint32_t codePoint)
+{
+    return (codePoint >= 0x3400 && codePoint <= 0x4dbf) || (codePoint >= 0x4e00 && codePoint <= 0x9fff) ||
+           (codePoint >= 0xfa0e && codePoint <= 0xfa0f) || codePoint == 0xfa11 ||
+           (codePoint >= 0xfa13 && codePoint <= 0xfa14) || codePoint == 0xfa1f || codePoint == 0xfa21 ||
+           (codePoint >= 0xfa23 && codePoint <= 0xfa24) || (codePoint >= 0xfa27 && codePoint <= 0xfa29) ||
+           (codePoint >= 0x20000 && codePoint <= 0x2a6df) || (codePoint >= 0x2a700 && codePoint <= 0x2b81d) ||
+           (codePoint >= 0x2b820 && codePoint <= 0x2cead) || (codePoint >= 0x2ceb0 && codePoint <= 0x2ebe0) ||
+           (codePoint >= 0x2ebf0 && codePoint <= 0x2ee5d) || (codePoint >= 0x30000 && codePoint <= 0x3134a) ||
+           (codePoint >= 0x31350 && codePoint <= 0x33479);
+}
+
 bool c_unicode_is_control (uint32_t codePoint)
 {
     return codePoint <= 0x001f || (codePoint >= 0x007f && codePoint <= 0x009f);
