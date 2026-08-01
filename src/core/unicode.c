@@ -111,6 +111,13 @@ typedef struct
     CUnicodeBidiClass value;
 } CUnicodeBidiRange;
 
+typedef struct
+{
+    uint32_t       start;
+    uint32_t       end;
+    CUnicodeScript value;
+} CUnicodeScriptRange;
+
 static const CUnicodeCategoryRange gsUnicodeCategoryRanges[] = {
 #include "unicode-category-ranges.inc"
 };
@@ -148,6 +155,10 @@ static const CUnicodeEastAsianWidthRange gsUnicodeEastAsianWidthRanges[] = {
 
 static const CUnicodeBidiRange gsUnicodeBidiRanges[] = {
 #include "unicode-bidi-ranges.inc"
+};
+
+static const CUnicodeScriptRange gsUnicodeScriptRanges[] = {
+#include "unicode-script-ranges.inc"
 };
 
 static const CUnicodeDecomposition* c_unicode_find_decomposition (uint32_t codePoint)
@@ -211,6 +222,26 @@ bool c_unicode_compose (uint32_t starter, uint32_t combining, uint32_t* composed
         }
     }
     return false;
+}
+
+CUnicodeScript c_unicode_script (uint32_t codePoint)
+{
+    size_t low = 0;
+    size_t high = sizeof (gsUnicodeScriptRanges) / sizeof (gsUnicodeScriptRanges[0]);
+
+    while (low < high) {
+        size_t                     middle = low + (high - low) / 2;
+        const CUnicodeScriptRange* range = &gsUnicodeScriptRanges[middle];
+
+        if (codePoint < range->start) {
+            high = middle;
+        } else if (codePoint > range->end) {
+            low = middle + 1;
+        } else {
+            return range->value;
+        }
+    }
+    return C_UNICODE_SCRIPT_UNKNOWN;
 }
 
 CUnicodeLineBreakClass c_unicode_line_break_class (uint32_t codePoint)

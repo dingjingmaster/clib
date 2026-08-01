@@ -41,6 +41,7 @@ install(
         "${PROJECT_BINARY_DIR}/include/clib/uuid.h"
         "${PROJECT_BINARY_DIR}/include/clib/utf8.h"
         "${PROJECT_BINARY_DIR}/include/clib/unicode.h"
+        "${PROJECT_BINARY_DIR}/include/clib/unicode-script-enum.inc"
         "${PROJECT_BINARY_DIR}/include/clib/rc-box.h"
         "${PROJECT_BINARY_DIR}/include/clib/ref-count.h"
         "${PROJECT_BINARY_DIR}/include/clib/ref-string.h"

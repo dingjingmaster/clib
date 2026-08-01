@@ -60,6 +60,14 @@ typedef enum
 } CUnicodeNormalizationForm;
 
 /**
+ * @brief Unicode Script 类别。
+ */
+typedef enum
+{
+#include "unicode-script-enum.inc"
+} CUnicodeScript;
+
+/**
  * @brief Unicode Line_Break 类别。
  */
 typedef enum
@@ -284,6 +292,13 @@ C_API CUnicodeEastAsianWidth c_unicode_east_asian_width (uint32_t codePoint);
  * @return Unicode 17.0.0 Bidi_Class 类别；未覆盖码点返回 L。
  */
 C_API CUnicodeBidiClass c_unicode_bidi_class (uint32_t codePoint);
+
+/**
+ * @brief 获取 Unicode Script 类别。
+ * @param codePoint: 待查询的码点。
+ * @return Unicode 17.0.0 Scripts 类别；未覆盖码点返回 UNKNOWN。
+ */
+C_API CUnicodeScript c_unicode_script (uint32_t codePoint);
 
 /**
  * @brief 判断数值是否为 Unicode 标量值。

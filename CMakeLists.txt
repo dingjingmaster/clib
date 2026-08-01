@@ -121,6 +121,11 @@ configure_file(
     COPYONLY
 )
 configure_file(
+    src/core/unicode-script-enum.inc
+    "${PROJECT_BINARY_DIR}/include/clib/unicode-script-enum.inc"
+    COPYONLY
+)
+configure_file(
     src/core/ref-count.h
     "${PROJECT_BINARY_DIR}/include/clib/ref-count.h"
     COPYONLY

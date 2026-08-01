@@ -225,6 +225,10 @@ int main (void)
     assert (c_unicode_bidi_class (0x05d0) == C_UNICODE_BIDI_R);
     assert (c_unicode_bidi_class ('1') == C_UNICODE_BIDI_EN);
     assert (c_unicode_bidi_class (0x10ffff) == C_UNICODE_BIDI_L);
+    assert (c_unicode_script ('A') == C_UNICODE_SCRIPT_LATIN);
+    assert (c_unicode_script (0x05d0) == C_UNICODE_SCRIPT_HEBREW);
+    assert (c_unicode_script (0x4e00) == C_UNICODE_SCRIPT_HAN);
+    assert (c_unicode_script (0x0378) == C_UNICODE_SCRIPT_UNKNOWN);
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));
