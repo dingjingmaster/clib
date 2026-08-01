@@ -1,0 +1,75 @@
+#include "random.h"
+
+#include <clib/memory.h>
+
+#include <errno.h>
+
+struct _CRandom
+{
+    uint64_t state;
+};
+
+static uint64_t c_random_next (CRandom* random)
+{
+    random->state ^= random->state >> 12;
+    random->state ^= random->state << 25;
+    random->state ^= random->state >> 27;
+    return random->state * UINT64_C (2685821657736338717);
+}
+
+CRandom* c_random_new (uint64_t seed)
+{
+    CRandom* random = (CRandom*)c_malloc (sizeof (*random));
+
+    if (random == NULL) {
+        return NULL;
+    }
+    random->state = seed == 0 ? UINT64_C (0x9e3779b97f4a7c15) : seed;
+    return random;
+}
+
+void c_random_free (CRandom* random)
+{
+    c_free (random);
+}
+
+int c_random_next_uint32 (CRandom* random, uint32_t* value)
+{
+    if (random == NULL || value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *value = (uint32_t)(c_random_next (random) >> 32);
+    return 0;
+}
+
+int c_random_next_uint64 (CRandom* random, uint64_t* value)
+{
+    if (random == NULL || value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *value = c_random_next (random);
+    return 0;
+}
+
+int c_random_int_range (CRandom* random, uint32_t begin, uint32_t end, uint32_t* value)
+{
+    uint32_t span;
+    uint32_t threshold;
+    uint32_t sample;
+
+    if (random == NULL || value == NULL || begin >= end) {
+        errno = EINVAL;
+        return -1;
+    }
+    span = end - begin;
+    threshold = (uint32_t)(-span) % span;
+    do {
+        if (c_random_next_uint32 (random, &sample) != 0) {
+            return -1;
+        }
+    } while (sample < threshold);
+    *value = begin + sample % span;
+    return 0;
+}

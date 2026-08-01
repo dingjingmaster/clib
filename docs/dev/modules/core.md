@@ -11,7 +11,7 @@
 
 - 职责：基础类型、分配器、字符串、字节、容器、错误和日志。
 - 当前里程碑：已实现基础类型、内存与引用数据、字符串基础、线性容器、
-  哈希表、AVL 有序树、checked arithmetic、Quark、`CError`、CDataSet、CHook、CAlgorithm、CBase64、CSHA256、公共声明宏、版本查询、静态/
+  哈希表、AVL 有序树、checked arithmetic、Quark、`CError`、CDataSet、CHook、CAlgorithm、CBase64、CSHA256、CRandom、公共声明宏、版本查询、静态/
   动态库、安装消费测试、开发检查和示例。
 - 非职责：平台服务、事件循环、文件与网络 I/O、对象系统、窗口输入和图形
   API；这些能力由上层模块提供。
@@ -26,6 +26,7 @@
   - `src/core/array.h`
   - `src/core/base64.h`
   - `src/core/checksum.h`
+  - `src/core/random.h`
   - `src/core/pointer-array.h`
   - `src/core/byte-array.h`
   - `src/core/forward-list.h`
@@ -721,6 +722,13 @@ M6 HMAC-SHA256 子项目风险审视证据与结论：
 - performance-critical：HMAC 对 key/data 为线性处理；当前只提供一次性接口，未承诺流式性能模型。
 - system：当前仅 Linux dev/ASan/UBSan 验证，其他平台和 Valgrind 未验证。
 
+M6 CRandom 子项目风险审视证据与结论：
+
+- memory/lifecycle：生成器为不透明拥有型对象，new/free 成对；无全局状态，无内部并发承诺。
+- public-contract/release：显式 seed、确定性序列、无偏区间、独立头、聚合头、安装消费者和精确导出通过。
+- performance-critical：生成和区间采样为常数级期望时间；拒绝采样在极端区间仍保持无偏，未建立统计基准。
+- system：明确不提供密码学安全性；当前仅 Linux dev/ASan/UBSan 验证，安全随机后端留待 platform。
+
 ## 5. 故障模式与修复记录
 
 | 日期 | 类型 | 现象/需求 | 处理结果 | 验证 |
@@ -738,6 +746,7 @@ M6 HMAC-SHA256 子项目风险审视证据与结论：
 | 2026-08-01 | task | 完成 M6 CBase64 子项目 | 完成标准 Base64 编解码、规范校验、边界测试与发布接线 | Linux dev 与 ASan/UBSan 135/135；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 完成 M6 CSHA256 子项目 | 完成 SHA-256 单次摘要、标准向量、长度边界与发布接线 | Linux dev 与 ASan/UBSan 138/138；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 完成 M6 HMAC-SHA256 子项目 | 完成一次性 HMAC、RFC 4231 向量、长密钥边界与发布接线 | Linux dev 与 ASan/UBSan 138/138；非 Linux 平台仍待验证 |
+| 2026-08-01 | task | 完成 M6 CRandom 子项目 | 完成可复现伪随机、无偏区间采样、生命周期测试与发布接线 | Linux dev 与 ASan/UBSan 141/141；非 Linux 平台仍待验证 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |
 | 2026-07-31 | task | 将已确认的规范纳入当前工作流并迁移旧设计文档 | 建立长期开发事实、core 模块文档与索引；旧独立规格不再作为事实源 | 文档结构、引用、占位符和 Git 范围检查 |

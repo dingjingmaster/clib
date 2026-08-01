@@ -302,6 +302,11 @@ set(
     c_queue_reverse
     c_queue_size
     c_queue_visit
+    c_random_free
+    c_random_int_range
+    c_random_new
+    c_random_next_uint32
+    c_random_next_uint64
     c_ref_count_compare
     c_ref_count_dec
     c_ref_count_inc

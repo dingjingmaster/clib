@@ -23,6 +23,7 @@
 #include <clib/pointer-array.h>
 #include <clib/quark.h>
 #include <clib/queue.h>
+#include <clib/random.h>
 #include <clib/rc-box.h>
 #include <clib/ref-count.h>
 #include <clib/ref-string.h>

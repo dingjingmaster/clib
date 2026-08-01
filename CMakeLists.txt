@@ -101,6 +101,11 @@ configure_file(
     COPYONLY
 )
 configure_file(
+    src/core/random.h
+    "${PROJECT_BINARY_DIR}/include/clib/random.h"
+    COPYONLY
+)
+configure_file(
     src/core/ref-count.h
     "${PROJECT_BINARY_DIR}/include/clib/ref-count.h"
     COPYONLY
@@ -219,6 +224,7 @@ set(CLIB_SOURCES
     src/core/format.c
     src/core/memory.c
     src/core/quark.c
+    src/core/random.c
     src/core/rc-box.c
     src/core/ref-count.c
     src/core/ref-string.c
@@ -416,6 +422,7 @@ set(
     src/core/format.c
     src/core/memory.c
     src/core/quark.c
+    src/core/random.c
     src/core/rc-box.c
     src/core/ref-count.c
     src/core/ref-string.c
@@ -494,6 +501,8 @@ set(
     src/core/memory.c
     src/core/quark.h
     src/core/quark.c
+    src/core/random.h
+    src/core/random.c
     src/core/rc-box.h
     src/core/rc-box.c
     src/core/ref-count.h
@@ -543,6 +552,7 @@ set(
     tests/test-internal-atomic.c
     tests/test-quark.c
     tests/test-quark-thread.c
+    tests/test-random.c
     tests/test-ref-count.c
     tests/test-ref-string.c
     tests/test-string-view.c
@@ -577,6 +587,7 @@ set(
     tests/headers/macro.c
     tests/headers/memory.c
     tests/headers/quark.c
+    tests/headers/random.c
     tests/headers/ref-count.c
     tests/headers/ref-string.c
     tests/headers/string-view.c
