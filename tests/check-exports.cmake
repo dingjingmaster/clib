@@ -340,6 +340,7 @@ set(
     c_bookmark_file_set_description
     c_bookmark_file_set_title
     c_bookmark_file_to_data
+    c_option_parse
     c_random_free
     c_random_int_range
     c_random_new

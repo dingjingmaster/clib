@@ -165,3 +165,6 @@
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | research | [20-research-m9-bookmark.md](20-research-m9-bookmark.md) | 已确认 | 明确 Bookmark 仅做无系统依赖的内存 XBEL 子集 |
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | plan | [20-plan-m9-bookmark.md](20-plan-m9-bookmark.md) | 已完成 | 固化 URI、标题、描述、实体、失败原子性和发布验证契约 |
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | summary | [20-summary-m9-bookmark.md](20-summary-m9-bookmark.md) | 已完成 | 完成无系统依赖的 Bookmark 内存 XBEL 子集 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | research | [21-research-m9-option.md](21-research-m9-option.md) | 已确认 | 明确 Option 仅做无系统依赖的静态命令行选项解析 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | plan | [21-plan-m9-option.md](21-plan-m9-option.md) | 已完成 | 固化长短选项、类型、剩余参数、错误和所有权契约 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | summary | [21-summary-m9-option.md](21-summary-m9-option.md) | 已完成 | 完成无系统依赖的 Option 命令行解析 |

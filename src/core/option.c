@@ -1,0 +1,153 @@
+#include "option.h"
+
+#include "ascii.h"
+#include "memory.h"
+#include "string-view.h"
+
+#include <errno.h>
+#include <string.h>
+
+static const COptionEntry* c_option_long (const COptionEntry* entries, size_t count, const char* name, size_t size)
+{
+    size_t index;
+    for (index = 0; index < count; ++index)
+        if (entries[index].longName != NULL && strlen (entries[index].longName) == size &&
+            memcmp (entries[index].longName, name, size) == 0)
+            return &entries[index];
+    return NULL;
+}
+
+static const COptionEntry* c_option_short (const COptionEntry* entries, size_t count, char name)
+{
+    size_t index;
+    for (index = 0; index < count; ++index)
+        if (entries[index].shortName == name)
+            return &entries[index];
+    return NULL;
+}
+
+static int c_option_value (const COptionEntry* entry, const char* value)
+{
+    int64_t integerValue;
+    size_t  consumed;
+    char*   stringValue;
+    if (entry->arg == C_OPTION_ARG_NONE) {
+        if (entry->target != NULL)
+            *(bool*)entry->target = true;
+        return 0;
+    }
+    if (value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (entry->arg == C_OPTION_ARG_STRING) {
+        stringValue = c_malloc (strlen (value) + 1);
+        if (stringValue == NULL)
+            return -1;
+        strcpy (stringValue, value);
+        if (entry->target != NULL) {
+            c_free (*(char**)entry->target);
+            *(char**)entry->target = stringValue;
+        } else
+            c_free (stringValue);
+        return 0;
+    }
+    if (c_ascii_to_int64 (c_string_view_from_cstr (value), 0, &integerValue, &consumed) != 0 ||
+        value[consumed] != '\0') {
+        errno = EINVAL;
+        return -1;
+    }
+    if (entry->target != NULL)
+        *(int64_t*)entry->target = integerValue;
+    return 0;
+}
+
+int c_option_parse (int* argc, char*** argv, const COptionEntry* entries, size_t count, bool ignoreUnknown)
+{
+    int                 readIndex;
+    int                 writeIndex = 1;
+    int                 argumentCount;
+    char**              arguments;
+    const COptionEntry* entry;
+    const char*         value;
+    size_t              nameSize;
+    size_t              index;
+    bool                endOptions = false;
+    if (argc == NULL || argv == NULL || *argv == NULL || *argc < 1 || (count != 0 && entries == NULL)) {
+        errno = EINVAL;
+        return -1;
+    }
+    argumentCount = *argc;
+    arguments = *argv;
+    for (readIndex = 1; readIndex < argumentCount; ++readIndex) {
+        const char* argument = arguments[readIndex];
+        if (!endOptions && strcmp (argument, "--") == 0) {
+            endOptions = true;
+            continue;
+        }
+        if (!endOptions && argument[0] == '-' && argument[1] == '-' && argument[2] != '\0') {
+            value = NULL;
+            nameSize = strlen (argument + 2);
+            for (index = 0; index < nameSize; ++index)
+                if (argument[2 + index] == '=') {
+                    value = argument + 3 + index;
+                    nameSize = index;
+                    break;
+                }
+            entry = c_option_long (entries, count, argument + 2, nameSize);
+            if (entry == NULL) {
+                if (!ignoreUnknown) {
+                    errno = EINVAL;
+                    return -1;
+                }
+                arguments[writeIndex++] = arguments[readIndex];
+                continue;
+            }
+            if (entry->arg == C_OPTION_ARG_NONE && value != NULL) {
+                errno = EINVAL;
+                return -1;
+            }
+            if (value == NULL && entry->arg != C_OPTION_ARG_NONE) {
+                if (++readIndex >= argumentCount) {
+                    errno = EINVAL;
+                    return -1;
+                }
+                value = arguments[readIndex];
+            }
+            if (c_option_value (entry, value) != 0)
+                return -1;
+            continue;
+        }
+        if (!endOptions && argument[0] == '-' && argument[1] != '\0' && argument[1] != '-') {
+            for (index = 1; argument[index] != '\0'; ++index) {
+                entry = c_option_short (entries, count, argument[index]);
+                if (entry == NULL) {
+                    if (!ignoreUnknown) {
+                        errno = EINVAL;
+                        return -1;
+                    }
+                    break;
+                }
+                value = NULL;
+                if (entry->arg != C_OPTION_ARG_NONE) {
+                    value = argument[index + 1] == '\0' ? (++readIndex < argumentCount ? arguments[readIndex] : NULL)
+                                                        : argument + index + 1;
+                    if (value == NULL) {
+                        errno = EINVAL;
+                        return -1;
+                    }
+                    if (c_option_value (entry, value) != 0)
+                        return -1;
+                    break;
+                }
+                if (c_option_value (entry, NULL) != 0)
+                    return -1;
+            }
+            continue;
+        }
+        arguments[writeIndex++] = arguments[readIndex];
+    }
+    arguments[writeIndex] = NULL;
+    *argc = writeIndex;
+    return 0;
+}
