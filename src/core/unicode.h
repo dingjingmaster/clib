@@ -66,6 +66,13 @@ C_API bool c_unicode_get_digit_value (uint32_t codePoint, uint32_t* value);
  */
 C_API bool c_unicode_is_line_break (uint32_t codePoint);
 
+/**
+ * @brief 判断码点是否为 Unicode 变体选择符。
+ * @param codePoint: 待检查的码点。
+ * @return 位于 U+FE00..U+FE0F 或 U+E0100..U+E01EF 时返回 true。
+ */
+C_API bool c_unicode_is_variation_selector (uint32_t codePoint);
+
 C_END_EXTERN_C
 
 #endif

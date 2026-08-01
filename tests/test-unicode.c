@@ -42,5 +42,9 @@ int main (void)
     assert (c_unicode_is_line_break (0x2029));
     assert (!c_unicode_is_line_break (0x0020));
     assert (!c_unicode_is_line_break (0x0009));
+    assert (c_unicode_is_variation_selector (0xfe00));
+    assert (c_unicode_is_variation_selector (0xe01ef));
+    assert (!c_unicode_is_variation_selector (0xfdff));
+    assert (!c_unicode_is_variation_selector (0xe01f0));
     return 0;
 }

@@ -85,3 +85,8 @@ bool c_unicode_is_line_break (uint32_t codePoint)
     return (codePoint >= 0x000a && codePoint <= 0x000d) || codePoint == 0x0085 || codePoint == 0x2028 ||
            codePoint == 0x2029;
 }
+
+bool c_unicode_is_variation_selector (uint32_t codePoint)
+{
+    return (codePoint >= 0xfe00 && codePoint <= 0xfe0f) || (codePoint >= 0xe0100 && codePoint <= 0xe01ef);
+}
