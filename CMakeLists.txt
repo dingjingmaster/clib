@@ -71,6 +71,11 @@ configure_file(
     COPYONLY
 )
 configure_file(
+    src/core/charset.h
+    "${PROJECT_BINARY_DIR}/include/clib/charset.h"
+    COPYONLY
+)
+configure_file(
     src/core/checksum.h
     "${PROJECT_BINARY_DIR}/include/clib/checksum.h"
     COPYONLY
@@ -238,6 +243,7 @@ set(CLIB_SOURCES
     src/core/pointer-array.c
     src/core/ascii.c
     src/core/bytes.c
+    src/core/charset.c
     src/core/checksum.c
     src/core/checked-math.c
     src/core/error.c
@@ -439,6 +445,7 @@ set(
     src/core/pointer-array.c
     src/core/ascii.c
     src/core/bytes.c
+    src/core/charset.c
     src/core/checksum.c
     src/core/checked-math.c
     src/core/error.c
@@ -514,6 +521,8 @@ set(
     src/clib.h
     src/core/bytes.h
     src/core/bytes.c
+    src/core/charset.h
+    src/core/charset.c
     src/core/checksum.h
     src/core/checksum.c
     src/core/checked-math.h

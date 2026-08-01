@@ -75,6 +75,7 @@ set(
     c_bytes_size
     c_bytes_slice
     c_bytes_unref
+    c_charset_convert
     c_bytes_unref_to_data
     c_calloc
     c_checksum_hmac_sha256

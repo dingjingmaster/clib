@@ -7,6 +7,7 @@
 #include <clib/base64.h>
 #include <clib/byte-array.h>
 #include <clib/bytes.h>
+#include <clib/charset.h>
 #include <clib/checked-math.h>
 #include <clib/checksum.h>
 #include <clib/dataset.h>

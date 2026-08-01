@@ -1,0 +1,37 @@
+#ifndef CLIB_CHARSET_H
+#define CLIB_CHARSET_H
+
+#include <clib/macro.h>
+#include <clib/string-view.h>
+
+#include <stddef.h>
+
+C_BEGIN_EXTERN_C
+
+/**
+ * @brief 内置字符集编码。
+ */
+typedef enum
+{
+    C_CHARSET_ASCII,
+    C_CHARSET_ISO_8859_1,
+    C_CHARSET_UTF8
+} CCharsetEncoding;
+
+/**
+ * @brief 在内置字符集之间转换字节视图。
+ * @param text: 完整的源字节视图。
+ * @param from: 源字符集；支持 ASCII、ISO-8859-1 和 UTF-8。
+ * @param to: 目标字符集；支持 ASCII、ISO-8859-1 和 UTF-8。
+ * @param buffer: 接收目标字节的位置；required 为 0 时可以为 NULL。
+ * @param capacity: 目标缓冲区容量。
+ * @param required: 接收所需目标字节数的位置，不可为 NULL。
+ * @return 成功返回 0；参数无效、输入序列无效、目标无法表示码点或容量不足时返回 -1 并设置 errno。
+ * @note 容量不足时仍会写入 required；输入和输出不应重叠。
+ */
+C_API int c_charset_convert (CStringView text, CCharsetEncoding from, CCharsetEncoding to, char* buffer,
+                             size_t capacity, size_t* required);
+
+C_END_EXTERN_C
+
+#endif

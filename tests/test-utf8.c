@@ -1,3 +1,4 @@
+#include <clib/charset.h>
 #include <clib/utf8.h>
 
 #include <assert.h>
@@ -134,6 +135,37 @@ static void test_sentence_next (void)
     assert (c_utf8_sentence_next (view, view.size, &nextOffset) == -1 && errno == ERANGE);
 }
 
+static void test_charset_convert (void)
+{
+    static const char latin[] = {'A', (char)0xe9};
+    static const char utf8[] = "A\xc3\xa9";
+    static const char euro[] = "\xe2\x82\xac";
+    char              buffer[8];
+    size_t            required;
+
+    assert (c_charset_convert (c_string_view_from_data (latin, sizeof (latin)), C_CHARSET_ISO_8859_1, C_CHARSET_UTF8,
+                               buffer, sizeof (buffer), &required) == 0 &&
+            required == 3 && memcmp (buffer, utf8, required) == 0);
+    assert (c_charset_convert (c_string_view_from_data (utf8, sizeof (utf8) - 1), C_CHARSET_UTF8, C_CHARSET_ISO_8859_1,
+                               buffer, sizeof (buffer), &required) == 0 &&
+            required == 2 && memcmp (buffer, latin, required) == 0);
+    errno = 0;
+    assert (c_charset_convert (c_string_view_from_data (euro, sizeof (euro) - 1), C_CHARSET_UTF8, C_CHARSET_ISO_8859_1,
+                               buffer, sizeof (buffer), &required) == -1 &&
+            errno == EILSEQ);
+    errno = 0;
+    assert (c_charset_convert (c_string_view_from_data (utf8, sizeof (utf8) - 1), C_CHARSET_UTF8, C_CHARSET_ISO_8859_1,
+                               buffer, 1, &required) == -1 &&
+            errno == ERANGE && required == 2);
+    errno = 0;
+    assert (c_charset_convert (c_string_view_from_data ("\x80", 1), C_CHARSET_ASCII, C_CHARSET_UTF8, buffer,
+                               sizeof (buffer), &required) == -1 &&
+            errno == EILSEQ);
+    assert (c_charset_convert (c_string_view_from_data (NULL, 0), C_CHARSET_ASCII, C_CHARSET_UTF8, NULL, 0,
+                               &required) == 0 &&
+            required == 0);
+}
+
 int main (void)
 {
     test_valid ();
@@ -142,6 +174,7 @@ int main (void)
     test_grapheme_next ();
     test_word_next ();
     test_sentence_next ();
+    test_charset_convert ();
     assert (c_utf8_validate (c_string_view_from_data (NULL, 0)));
     return 0;
 }
