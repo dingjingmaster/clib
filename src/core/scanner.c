@@ -1,0 +1,291 @@
+#include "scanner.h"
+
+#include <clib/ascii.h>
+#include <clib/memory.h>
+#include <clib/utf8.h>
+
+#include <errno.h>
+#include <limits.h>
+#include <string.h>
+
+struct _CScanner
+{
+    CStringView input;
+    size_t      offset;
+    size_t      line;
+    size_t      column;
+    bool        finished;
+};
+
+static bool c_scanner_ascii_identifier_first (unsigned char value)
+{
+    return (value >= 'A' && value <= 'Z') || (value >= 'a' && value <= 'z') || value == '_';
+}
+
+static bool c_scanner_ascii_identifier_nth (unsigned char value)
+{
+    return c_scanner_ascii_identifier_first (value) || (value >= '0' && value <= '9') || value == '-';
+}
+
+static void c_scanner_advance (CScanner* scanner, size_t end)
+{
+    while (scanner->offset < end) {
+        if (scanner->input.data[scanner->offset++] == '\n') {
+            ++scanner->line;
+            scanner->column = 1;
+        } else {
+            ++scanner->column;
+        }
+    }
+}
+
+static void c_scanner_token_clear (CScannerToken* token)
+{
+    memset (token, 0, sizeof (*token));
+    token->type = C_SCANNER_TOKEN_ERROR;
+}
+
+static int c_scanner_set_error (CScanner* scanner, CScannerToken* token, size_t start, CScannerError error)
+{
+    token->type = C_SCANNER_TOKEN_ERROR;
+    token->startOffset = start;
+    token->endOffset = scanner->offset;
+    token->line = scanner->line;
+    token->column = scanner->column;
+    token->error = error;
+    scanner->finished = true;
+    errno = (error == C_SCANNER_ERROR_INVALID_UTF8) ? EILSEQ : EINVAL;
+    return -1;
+}
+
+static bool c_scanner_escape (unsigned char value)
+{
+    return value == 'n' || value == 'r' || value == 't' || value == '\\' || value == '\'' || value == '"' ||
+           value == 'x';
+}
+
+static int c_scanner_skip (CScanner* scanner)
+{
+    for (;;) {
+        while (scanner->offset < scanner->input.size) {
+            unsigned char value = (unsigned char)scanner->input.data[scanner->offset];
+            if (value != ' ' && value != '\t' && value != '\r' && value != '\n') {
+                break;
+            }
+            c_scanner_advance (scanner, scanner->offset + 1);
+        }
+        if (scanner->offset < scanner->input.size && scanner->input.data[scanner->offset] == '#') {
+            while (scanner->offset < scanner->input.size && scanner->input.data[scanner->offset] != '\n') {
+                c_scanner_advance (scanner, scanner->offset + 1);
+            }
+            continue;
+        }
+        if (scanner->offset + 1 < scanner->input.size && scanner->input.data[scanner->offset] == '/' &&
+            scanner->input.data[scanner->offset + 1] == '*') {
+            size_t start = scanner->offset;
+            c_scanner_advance (scanner, scanner->offset + 2);
+            while (scanner->offset + 1 < scanner->input.size &&
+                   !(scanner->input.data[scanner->offset] == '*' && scanner->input.data[scanner->offset + 1] == '/')) {
+                c_scanner_advance (scanner, scanner->offset + 1);
+            }
+            if (scanner->offset + 1 >= scanner->input.size) {
+                errno = EINVAL;
+                (void)start;
+                return -1;
+            }
+            c_scanner_advance (scanner, scanner->offset + 2);
+            continue;
+        }
+        return 0;
+    }
+}
+
+CScanner* c_scanner_new (CStringView input)
+{
+    CScanner* scanner;
+    if (input.data == NULL && input.size != 0) {
+        errno = EINVAL;
+        return NULL;
+    }
+    scanner = c_calloc (1, sizeof (*scanner));
+    if (scanner == NULL) {
+        return NULL;
+    }
+    scanner->input = input;
+    scanner->line = 1;
+    scanner->column = 1;
+    return scanner;
+}
+
+void c_scanner_free (CScanner* scanner)
+{
+    c_free (scanner);
+}
+
+bool c_scanner_is_finished (const CScanner* scanner)
+{
+    return scanner != NULL && scanner->finished;
+}
+
+int c_scanner_next (CScanner* scanner, CScannerToken* token)
+{
+    size_t   start;
+    size_t   end;
+    size_t   consumed;
+    uint32_t codePoint;
+    uint32_t escaped;
+    int64_t  integerValue;
+    double   floatValue;
+    bool     isFloat;
+
+    if (scanner == NULL || token == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    c_scanner_token_clear (token);
+    if (scanner->finished) {
+        token->type = C_SCANNER_TOKEN_EOF;
+        token->startOffset = scanner->offset;
+        token->endOffset = scanner->offset;
+        token->line = scanner->line;
+        token->column = scanner->column;
+        return 0;
+    }
+    if (c_scanner_skip (scanner) != 0) {
+        token->line = scanner->line;
+        token->column = scanner->column;
+        scanner->finished = true;
+        return c_scanner_set_error (scanner, token, scanner->offset, C_SCANNER_ERROR_UNEXPECTED_EOF);
+    }
+    start = scanner->offset;
+    token->line = scanner->line;
+    token->column = scanner->column;
+    if (start == scanner->input.size) {
+        scanner->finished = true;
+        token->type = C_SCANNER_TOKEN_EOF;
+        token->startOffset = start;
+        token->endOffset = start;
+        return 0;
+    }
+    if (c_utf8_next (scanner->input, start, &end, &codePoint) != 0) {
+        return c_scanner_set_error (scanner, token, start, C_SCANNER_ERROR_INVALID_UTF8);
+    }
+    if (c_scanner_ascii_identifier_first ((unsigned char)scanner->input.data[start]) || codePoint >= 0x80) {
+        c_scanner_advance (scanner, end);
+        while (scanner->offset < scanner->input.size) {
+            if (c_utf8_next (scanner->input, scanner->offset, &end, &codePoint) != 0) {
+                return c_scanner_set_error (scanner, token, scanner->offset, C_SCANNER_ERROR_INVALID_UTF8);
+            }
+            if (end - scanner->offset != 1 ||
+                !c_scanner_ascii_identifier_nth ((unsigned char)scanner->input.data[scanner->offset])) {
+                if (codePoint < 0x80) {
+                    break;
+                }
+            }
+            c_scanner_advance (scanner, end);
+        }
+        token->type = C_SCANNER_TOKEN_IDENTIFIER;
+        token->text = (CStringView){scanner->input.data + start, scanner->offset - start};
+        token->startOffset = start;
+        token->endOffset = scanner->offset;
+        return 0;
+    }
+    if ((scanner->input.data[start] >= '0' && scanner->input.data[start] <= '9') || scanner->input.data[start] == '.') {
+        end = start;
+        isFloat = false;
+        while (end < scanner->input.size && scanner->input.data[end] >= '0' && scanner->input.data[end] <= '9') {
+            ++end;
+        }
+        if (end < scanner->input.size && scanner->input.data[end] == '.') {
+            isFloat = true;
+            ++end;
+            while (end < scanner->input.size && scanner->input.data[end] >= '0' && scanner->input.data[end] <= '9') {
+                ++end;
+            }
+        }
+        if (end < scanner->input.size && (scanner->input.data[end] == 'e' || scanner->input.data[end] == 'E')) {
+            isFloat = true;
+            ++end;
+            if (end < scanner->input.size && (scanner->input.data[end] == '+' || scanner->input.data[end] == '-')) {
+                ++end;
+            }
+            while (end < scanner->input.size && scanner->input.data[end] >= '0' && scanner->input.data[end] <= '9') {
+                ++end;
+            }
+        }
+        if (c_ascii_to_int64 ((CStringView){scanner->input.data + start, end - start}, 10, &integerValue, &consumed) ==
+                0 &&
+            consumed == end - start && !isFloat) {
+            c_scanner_advance (scanner, end);
+            token->type = C_SCANNER_TOKEN_INTEGER;
+            token->integerValue = integerValue;
+        } else if (isFloat &&
+                   c_ascii_to_double ((CStringView){scanner->input.data + start, end - start}, &floatValue,
+                                      &consumed) == 0 &&
+                   consumed == end - start) {
+            c_scanner_advance (scanner, end);
+            token->type = C_SCANNER_TOKEN_FLOAT;
+            token->floatValue = floatValue;
+        } else {
+            if (errno == EOVERFLOW || errno == ERANGE) {
+                return c_scanner_set_error (scanner, token, start, C_SCANNER_ERROR_NUMBER_OVERFLOW);
+            }
+            return c_scanner_set_error (scanner, token, start, C_SCANNER_ERROR_INVALID_NUMBER);
+        }
+        token->text = (CStringView){scanner->input.data + start, end - start};
+        token->startOffset = start;
+        token->endOffset = end;
+        return 0;
+    }
+    if (scanner->input.data[start] == '\'' || scanner->input.data[start] == '"') {
+        char   quote = scanner->input.data[start];
+        size_t contentStart = start + 1;
+        size_t contentEnd;
+        c_scanner_advance (scanner, start + 1);
+        while (scanner->offset < scanner->input.size && scanner->input.data[scanner->offset] != quote) {
+            if (scanner->input.data[scanner->offset] == '\\') {
+                c_scanner_advance (scanner, scanner->offset + 1);
+                if (scanner->offset == scanner->input.size) {
+                    return c_scanner_set_error (scanner, token, start, C_SCANNER_ERROR_UNEXPECTED_EOF);
+                }
+                if (!c_scanner_escape ((unsigned char)scanner->input.data[scanner->offset])) {
+                    return c_scanner_set_error (scanner, token, scanner->offset, C_SCANNER_ERROR_INVALID_ESCAPE);
+                }
+            }
+            if (c_utf8_next (scanner->input, scanner->offset, &end, &codePoint) != 0) {
+                return c_scanner_set_error (scanner, token, scanner->offset, C_SCANNER_ERROR_INVALID_UTF8);
+            }
+            c_scanner_advance (scanner, end);
+        }
+        if (scanner->offset == scanner->input.size) {
+            return c_scanner_set_error (scanner, token, start, C_SCANNER_ERROR_UNEXPECTED_EOF);
+        }
+        contentEnd = scanner->offset;
+        c_scanner_advance (scanner, scanner->offset + 1);
+        token->type = C_SCANNER_TOKEN_STRING;
+        token->text = (CStringView){scanner->input.data + contentStart, contentEnd - contentStart};
+        token->startOffset = start;
+        token->endOffset = scanner->offset;
+        return 0;
+    }
+    if (scanner->input.data[start] == '\\') {
+        c_scanner_advance (scanner, start + 1);
+        if (scanner->offset == scanner->input.size ||
+            c_utf8_next (scanner->input, scanner->offset, &end, &escaped) != 0) {
+            return c_scanner_set_error (scanner, token, start, C_SCANNER_ERROR_INVALID_ESCAPE);
+        }
+        c_scanner_advance (scanner, end);
+        token->type = C_SCANNER_TOKEN_CHARACTER;
+        token->characterValue = escaped;
+        token->text = (CStringView){scanner->input.data + start, scanner->offset - start};
+        token->startOffset = start;
+        token->endOffset = scanner->offset;
+        return 0;
+    }
+    c_scanner_advance (scanner, end);
+    token->type = C_SCANNER_TOKEN_SYMBOL;
+    token->text = (CStringView){scanner->input.data + start, end - start};
+    token->startOffset = start;
+    token->endOffset = end;
+    return 0;
+}

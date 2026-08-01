@@ -86,6 +86,7 @@ configure_file(src/core/hostname.h "${PROJECT_BINARY_DIR}/include/clib/hostname.
 configure_file(src/core/idna.h "${PROJECT_BINARY_DIR}/include/clib/idna.h" COPYONLY)
 configure_file(src/core/regex.h "${PROJECT_BINARY_DIR}/include/clib/regex.h" COPYONLY)
 configure_file(src/core/uri.h "${PROJECT_BINARY_DIR}/include/clib/uri.h" COPYONLY)
+configure_file(src/core/scanner.h "${PROJECT_BINARY_DIR}/include/clib/scanner.h" COPYONLY)
 configure_file(
     src/core/bytes.h
     "${PROJECT_BINARY_DIR}/include/clib/bytes.h"
@@ -274,6 +275,7 @@ set(CLIB_SOURCES
     src/core/idna.c
     src/core/regex.c
     src/core/uri.c
+    src/core/scanner.c
     src/core/memory.c
     src/core/quark.c
     src/core/random.c
@@ -485,6 +487,7 @@ set(
     src/core/hostname.c
     src/core/regex.c
     src/core/uri.c
+    src/core/scanner.c
     src/core/memory.c
     src/core/quark.c
     src/core/random.c
@@ -576,6 +579,8 @@ set(
     src/core/regex.c
     src/core/uri.h
     src/core/uri.c
+    src/core/scanner.h
+    src/core/scanner.c
     src/core/macro.h
     src/core/memory.h
     src/core/memory.c

@@ -38,6 +38,7 @@ install(
         "${PROJECT_BINARY_DIR}/include/clib/idna.h"
         "${PROJECT_BINARY_DIR}/include/clib/regex.h"
         "${PROJECT_BINARY_DIR}/include/clib/uri.h"
+        "${PROJECT_BINARY_DIR}/include/clib/scanner.h"
         "${PROJECT_BINARY_DIR}/include/clib/forward-list.h"
         "${PROJECT_BINARY_DIR}/include/clib/hash-table.h"
         "${PROJECT_BINARY_DIR}/include/clib/hash-iterator.h"

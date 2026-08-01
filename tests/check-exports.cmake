@@ -313,6 +313,10 @@ set(
     c_regex_match
     c_regex_match_captures
     c_regex_new
+    c_scanner_free
+    c_scanner_is_finished
+    c_scanner_new
+    c_scanner_next
     c_random_free
     c_random_int_range
     c_random_new

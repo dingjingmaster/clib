@@ -43,6 +43,7 @@ clib_add_dual_test(hostname test-hostname.c)
 clib_add_dual_test(idna test-idna.c)
 clib_add_dual_test(regex test-regex.c)
 clib_add_dual_test(uri test-uri.c)
+clib_add_dual_test(scanner test-scanner.c)
 clib_add_dual_test(ascii test-ascii.c)
 clib_add_dual_test(array test-array.c)
 clib_add_dual_test(base64 test-base64.c)
@@ -117,6 +118,7 @@ foreach(header IN ITEMS
         idna
         regex
         uri
+        scanner
         forward-list
         hash-table
         hash-iterator

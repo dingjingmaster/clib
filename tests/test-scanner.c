@@ -1,0 +1,49 @@
+#include <assert.h>
+#include <errno.h>
+
+#include <clib/scanner.h>
+
+static void test_scanner_tokens (void)
+{
+    CScanner*     scanner = c_scanner_new (c_string_view_from_cstr ("foo 42 1.5 'x' # comment\n/* ok */ +"));
+    CScannerToken token;
+
+    assert (scanner != NULL);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_IDENTIFIER);
+    assert (c_string_view_equal (token.text, c_string_view_from_cstr ("foo")) && token.line == 1 && token.column == 1);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_INTEGER && token.integerValue == 42);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_FLOAT && token.floatValue == 1.5);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_STRING);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_SYMBOL && token.text.data[0] == '+');
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_EOF);
+    c_scanner_free (scanner);
+}
+
+static void test_scanner_errors (void)
+{
+    CScanner*     scanner;
+    CScannerToken token;
+
+    scanner = c_scanner_new (c_string_view_from_cstr ("/*"));
+    assert (scanner != NULL);
+    errno = 0;
+    assert (c_scanner_next (scanner, &token) == -1 && errno == EINVAL && token.type == C_SCANNER_TOKEN_ERROR);
+    c_scanner_free (scanner);
+    scanner = c_scanner_new (c_string_view_from_data ("\xFF", 1));
+    assert (scanner != NULL);
+    errno = 0;
+    assert (c_scanner_next (scanner, &token) == -1 && errno == EILSEQ && token.error == C_SCANNER_ERROR_INVALID_UTF8);
+    c_scanner_free (scanner);
+    scanner = c_scanner_new (c_string_view_from_cstr ("'\\q'"));
+    assert (scanner != NULL);
+    errno = 0;
+    assert (c_scanner_next (scanner, &token) == -1 && errno == EINVAL && token.error == C_SCANNER_ERROR_INVALID_ESCAPE);
+    c_scanner_free (scanner);
+}
+
+int main (void)
+{
+    test_scanner_tokens ();
+    test_scanner_errors ();
+    return 0;
+}
