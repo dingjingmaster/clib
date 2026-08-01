@@ -171,3 +171,6 @@
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | research | [22-research-m10-mo.md](22-research-m10-mo.md) | 已确认 | 明确 GNU MO 仅做内存目录加载与查询，不引入 gettext/locale 依赖 |
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | plan | [22-plan-m10-mo.md](22-plan-m10-mo.md) | 已完成 | 固化 MO 字节序、表校验、单复数查询和所有权契约 |
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | summary | [22-summary-m10-mo.md](22-summary-m10-mo.md) | 已完成 | 完成无系统依赖的 GNU MO 内存目录解析 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | research | [23-research-m10-plural.md](23-research-m10-plural.md) | 已确认 | 明确显式 locale 复数规则，不读取系统 locale |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | plan | [23-plan-m10-plural.md](23-plan-m10-plural.md) | 已完成 | 固化语言规则、形式索引、回退和无分配契约 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | summary | [23-summary-m10-plural.md](23-summary-m10-plural.md) | 已完成 | 完成无系统依赖的显式 locale 复数规则 |

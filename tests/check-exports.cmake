@@ -346,6 +346,7 @@ set(
     c_mo_catalog_new
     c_mo_catalog_translate
     c_mo_catalog_translate_plural
+    c_plural_index
     c_random_free
     c_random_int_range
     c_random_new

@@ -29,6 +29,7 @@
 #include <clib/mo.h>
 #include <clib/node.h>
 #include <clib/option.h>
+#include <clib/plural.h>
 #include <clib/pointer-array.h>
 #include <clib/quark.h>
 #include <clib/queue.h>
