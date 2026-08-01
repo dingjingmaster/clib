@@ -138,6 +138,13 @@ int main (void)
     assert (c_unicode_is_sentence_terminal (0x1da88));
     assert (!c_unicode_is_sentence_terminal (','));
     assert (!c_unicode_is_sentence_terminal (0x2026));
+    assert (c_unicode_category ('A') == C_UNICODE_CATEGORY_Lu);
+    assert (c_unicode_category ('a') == C_UNICODE_CATEGORY_Ll);
+    assert (c_unicode_category ('7') == C_UNICODE_CATEGORY_Nd);
+    assert (c_unicode_category (0x0301) == C_UNICODE_CATEGORY_Mn);
+    assert (c_unicode_category (0x0378) == C_UNICODE_CATEGORY_Cn);
+    assert (c_unicode_category (0xd800) == C_UNICODE_CATEGORY_Cs);
+    assert (c_unicode_category (0x10ffff) == C_UNICODE_CATEGORY_Cn);
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));

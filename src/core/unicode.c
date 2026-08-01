@@ -1,10 +1,46 @@
 #include "unicode.h"
 
+#include <stddef.h>
+
 typedef struct
 {
     uint32_t start;
     uint32_t end;
 } CUnicodeRange;
+
+typedef struct
+{
+    uint32_t         start;
+    uint32_t         end;
+    CUnicodeCategory category;
+} CUnicodeCategoryRange;
+
+static const CUnicodeCategoryRange gsUnicodeCategoryRanges[] = {
+#include "unicode-category-ranges.inc"
+};
+
+static const size_t gsUnicodeCategoryRangeCount =
+    sizeof (gsUnicodeCategoryRanges) / sizeof (gsUnicodeCategoryRanges[0]);
+
+CUnicodeCategory c_unicode_category (uint32_t codePoint)
+{
+    size_t low = 0;
+    size_t high = gsUnicodeCategoryRangeCount;
+
+    while (low < high) {
+        size_t                       middle = low + (high - low) / 2;
+        const CUnicodeCategoryRange* range = &gsUnicodeCategoryRanges[middle];
+
+        if (codePoint < range->start) {
+            high = middle;
+        } else if (codePoint > range->end) {
+            low = middle + 1;
+        } else {
+            return range->category;
+        }
+    }
+    return C_UNICODE_CATEGORY_Cn;
+}
 
 static const CUnicodeRange gsUnicodeDecimalRanges[] = {
     {0x0030, 0x0039},   {0x0660, 0x0669},   {0x06f0, 0x06f9},   {0x07c0, 0x07c9},   {0x0966, 0x096f},

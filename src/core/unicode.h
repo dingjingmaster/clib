@@ -9,6 +9,51 @@
 C_BEGIN_EXTERN_C
 
 /**
+ * @brief Unicode General_Category 类别。
+ */
+typedef enum
+{
+    C_UNICODE_CATEGORY_Cc,
+    C_UNICODE_CATEGORY_Cf,
+    C_UNICODE_CATEGORY_Cn,
+    C_UNICODE_CATEGORY_Co,
+    C_UNICODE_CATEGORY_Cs,
+    C_UNICODE_CATEGORY_Ll,
+    C_UNICODE_CATEGORY_Lm,
+    C_UNICODE_CATEGORY_Lo,
+    C_UNICODE_CATEGORY_Lt,
+    C_UNICODE_CATEGORY_Lu,
+    C_UNICODE_CATEGORY_Mc,
+    C_UNICODE_CATEGORY_Me,
+    C_UNICODE_CATEGORY_Mn,
+    C_UNICODE_CATEGORY_Nd,
+    C_UNICODE_CATEGORY_Nl,
+    C_UNICODE_CATEGORY_No,
+    C_UNICODE_CATEGORY_Pc,
+    C_UNICODE_CATEGORY_Pd,
+    C_UNICODE_CATEGORY_Pe,
+    C_UNICODE_CATEGORY_Pf,
+    C_UNICODE_CATEGORY_Pi,
+    C_UNICODE_CATEGORY_Po,
+    C_UNICODE_CATEGORY_Ps,
+    C_UNICODE_CATEGORY_Pt,
+    C_UNICODE_CATEGORY_Sc,
+    C_UNICODE_CATEGORY_Sk,
+    C_UNICODE_CATEGORY_Sm,
+    C_UNICODE_CATEGORY_So,
+    C_UNICODE_CATEGORY_Zl,
+    C_UNICODE_CATEGORY_Zp,
+    C_UNICODE_CATEGORY_Zs
+} CUnicodeCategory;
+
+/**
+ * @brief 获取 Unicode General_Category 类别。
+ * @param codePoint: 待查询的码点。
+ * @return Unicode 17.0.0 General_Category；未分配码点返回 C_UNICODE_CATEGORY_Cn。
+ */
+C_API CUnicodeCategory c_unicode_category (uint32_t codePoint);
+
+/**
  * @brief 判断数值是否为 Unicode 标量值。
  * @param codePoint: 待检查的数值。
  * @return 小于等于 U+10FFFF 且不属于 UTF-16 代理项范围时返回 true。

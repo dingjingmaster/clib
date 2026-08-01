@@ -349,6 +349,7 @@ set(
     c_unicode_is_extender
     c_unicode_is_other_grapheme_extend
     c_unicode_is_sentence_terminal
+    c_unicode_category
     c_unicode_is_control
     c_unicode_is_format
     c_unicode_is_private_use
