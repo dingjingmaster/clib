@@ -79,6 +79,8 @@ clib 的 MSVC 构建默认使用动态 CRT。
   字符串哈希以及借用表的迭代器。
 - [`examples/tree.c`](examples/tree.c)：展示拥有型有序映射，以及从下界开始的
   升序范围遍历。
+- [`examples/sequence.c`](examples/sequence.c)：展示拥有型位置序列、稳定排序和
+  跨序列区间移动。
 
 `CHashTable` 通过调用方提供的哈希、相等和可选析构回调管理键值。插入成功
 后表接管键值；`remove` 会析构，`steal` 会把所有权交还调用方。迭代器借用
@@ -89,6 +91,10 @@ clib 的 MSVC 构建默认使用动态 CRT。
 会析构，`steal` 会转移所有权。`CTreeIterator` 借用树，支持首尾、双向移动、
 精确查找及上下界定位。树被外部修改后迭代器失效；需要修改当前项时，应使用
 迭代器自身的 `remove`、`steal` 或 `replace`。
+
+`CSequence` 使用隐式 AVL 树提供对数级位置访问、插入、删除和区间移动；序列
+及其迭代器均为拥有型元素容器，外部修改会使迭代器失效。排序保持相等元素的
+稳定顺序，跨序列移动要求两个序列使用相同的析构回调。
 
 字符串 API 的正文长度均以字节计；`CStringView` 和 `CString` 可以包含
 嵌入 NUL。`CString` 始终额外维护结尾 NUL。返回拥有型 `char*` 的接口使用

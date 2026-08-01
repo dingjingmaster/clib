@@ -74,12 +74,12 @@ the required build and export files.
 build/install/aggregate/export files, `README.md`, `docs/dev/modules/core.md`,
 `docs/dev/README.md`, and `docs/dev/3-plan-glib-foundation.md`.
 
-- [ ] Add a failing static/shared integration example.
-- [ ] Install only public sequence headers; add aggregate inclusion and exact
+- [x] Add a failing static/shared integration example.
+- [x] Install only public sequence headers; add aggregate inclusion and exact
   public exports.
-- [ ] Document ownership, iterator invalidation, range semantics, complexity and
+- [x] Document ownership, iterator invalidation, range semantics, complexity and
   verified platform status; update M5 progress.
-- [ ] Run complete dev and ASan/UBSan/LSan suites, examples, standalone/aggregate
+- [x] Run complete dev and ASan/UBSan/LSan suites, examples, standalone/aggregate
   headers, C++ consumers, install consumer, exports, formatting and scans.
-- [ ] Execute memory/lifecycle/public-contract/performance review, inspect exact
+- [x] Execute memory/lifecycle/public-contract/performance review, inspect exact
   diff scope, and commit `[core] 完成 CSequence 集成`.

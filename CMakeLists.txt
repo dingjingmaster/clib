@@ -549,6 +549,7 @@ set(
     examples/containers.c
     examples/hash-table.c
     examples/ref-string.c
+    examples/sequence.c
     examples/string-builder.c
     examples/tree.c
 )

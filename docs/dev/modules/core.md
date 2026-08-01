@@ -33,6 +33,8 @@
   - `src/core/hash-iterator.h`
   - `src/core/tree.h`
   - `src/core/tree-iterator.h`
+  - `src/core/sequence.h`
+  - `src/core/sequence-iterator.h`
   - `src/internal/portability/`
   - `src/core/version.c`
   - `build/include/clib/version.h`（生成）
@@ -43,6 +45,7 @@
   - `examples/containers.c`
   - `examples/hash-table.c`
   - `examples/tree.c`
+  - `examples/sequence.c`
 - 相关长期文档：[clib 开发概览](../../overview-product-dev.md)。
 
 当前 core 不包含运行时全局分配器、公共 `CAllocator`、按对象分配器、
@@ -593,6 +596,17 @@ M5 哈希表与 AVL 树子项目风险审视证据与结论：
 - system：Linux 已完成运行验证；Windows、macOS 和 Android 尚无当前
   工具链实测结果，继续标记为未验证；Valgrind 仍未安装。
 
+M5 CSequence 子项目风险审视证据与结论：
+
+- memory/lifecycle：序列、迭代器和区间移动均保持拥有型元素语义；范围删除、
+  steal、跨序列移动和析构回调兼容性由定向测试覆盖。
+- public-contract/release：基础头、迭代器头、聚合头、安装消费和精确导出均已
+  接线；节点和 AVL 辅助结构保持私有。
+- performance-critical：隐式 AVL 提供对数级位置操作和无节点分配的区间移动；
+  稳定排序使用临时指针空间，尚未建立大型数据吞吐基准。
+- system：Linux dev 与 ASan/UBSan 定向验证通过；Windows、macOS 和 Android
+  仍未进行真实工具链验证。
+
 ## 5. 故障模式与修复记录
 
 | 日期 | 类型 | 现象/需求 | 处理结果 | 验证 |
@@ -602,6 +616,7 @@ M5 哈希表与 AVL 树子项目风险审视证据与结论：
 | 2026-07-31 | task | 完成 M2 内存与引用数据 | 完成安全数组内存、引用计数、引用块、CBytes、CRefString、示例及消费审计 | Linux dev 与 ASan 各 45/45；TSan 并发 11/11；分析和格式检查通过 |
 | 2026-07-31 | task | 完成 M4 线性容器 | 完成六类线性容器、所有权示例、随机模型与公共消费审计 | Linux dev 与 ASan 各 88/88；分析、格式、安装和导出检查通过 |
 | 2026-07-31 | task | 完成 M5 哈希表与 AVL 树子项目 | 完成拥有型关联容器、不透明迭代器、随机模型、范围示例与公共消费接线 | Linux 全量结果见本次 M5 变更记录；非 Linux 平台仍待验证 |
+| 2026-08-01 | task | 完成 M5 CSequence 子项目 | 完成隐式 AVL 序列、迭代器、区间操作、稳定排序、示例与发布接线 | Linux dev 110/110；格式、静态分析、导出和安装消费通过；非 Linux 平台仍待验证 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |
 | 2026-07-31 | task | 将已确认的规范纳入当前工作流并迁移旧设计文档 | 建立长期开发事实、core 模块文档与索引；旧独立规格不再作为事实源 | 文档结构、引用、占位符和 Git 范围检查 |
