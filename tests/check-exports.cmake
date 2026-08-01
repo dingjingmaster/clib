@@ -327,6 +327,7 @@ set(
     c_unicode_is_line_break
     c_unicode_is_variation_selector
     c_unicode_is_join_control
+    c_unicode_is_default_ignorable
     c_ref_count_compare
     c_ref_count_dec
     c_ref_count_inc

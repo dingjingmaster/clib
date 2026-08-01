@@ -399,7 +399,8 @@ Hook，返回 false 的检查型 Hook 会被摘除。调用中追加的新 Hook 
 `c_unicode_get_digit_value()` 覆盖 Unicode 17.0.0 的 Nd 范围并返回 0..9 数值，
 `c_unicode_is_line_break()` 判断 LF、VT、FF、CR、NEL、LS 和 PS 硬换行码点，
 `c_unicode_is_variation_selector()` 判断 BMP 与补充区变体选择符，`c_unicode_is_join_control()`
-判断 U+200C/U+200D。该切片不提供完整 Unicode General Category、大小写、正规化或分词数据。
+判断 U+200C/U+200D，`c_unicode_is_default_ignorable()` 覆盖 Unicode 17.0.0 的
+Default_Ignorable_Code_Point 范围。该切片不提供完整 Unicode General Category、大小写、正规化或分词数据。
 
 ### 2.18 所有权词汇
 
@@ -776,7 +777,7 @@ M7 UTF-8 子项目风险审视证据与结论：
 M7 Unicode 标量值子项目风险审视证据与结论：
 
 - memory：仅执行定宽整数比较和位运算，不读取外部内存，不分配资源。
-- public-contract/release：标量值/非字符（含 U+10FFFF 上界）/White_Space/Cc/Cf/Private Use/Nd/Line_Break/Variation_Selector/Join_Control 判断、UTF-8 编码复用、独立头、聚合头、安装消费者和精确导出均通过。
+- public-contract/release：标量值/非字符（含 U+10FFFF 上界）/White_Space/Cc/Cf/Private Use/Nd/Line_Break/Variation_Selector/Join_Control/Default_Ignorable_Code_Point 判断、UTF-8 编码复用、独立头、聚合头、安装消费者和精确导出均通过。
 - performance-critical：判断为常数时间；完整 Unicode 分类和数据表体积尚未纳入本切片。
 - system：算法属性不依赖平台 locale；Nd 范围固定为 Unicode 17.0.0，数据生成流程、许可证审计和其余属性表仍待完成。
 
@@ -814,6 +815,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-01 | task | 完成 M7 变体选择符子项目 | 增加 BMP 与补充区变体选择符判断和边界测试 | Linux dev 与 ASan/UBSan 150/150；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 完成 M7 Join_Control 子项目 | 增加 U+200C/U+200D 判断和边界测试 | Linux dev 与 ASan/UBSan 150/150；非 Linux 平台仍待验证 |
 | 2026-08-01 | fix | 修正 M7 Unicode 非字符上界 | 超出 U+10FFFF 的数值不再误判为非字符，并增加 uint32_t 上界测试 | Linux dev 与 ASan/UBSan 150/150；非 Linux 平台仍待验证 |
+| 2026-08-01 | task | 完成 M7 Default_Ignorable_Code_Point 子项目 | 增加 Unicode 17.0.0 默认可忽略码点范围表和边界测试 | Linux dev 与 ASan/UBSan 150/150；非 Linux 平台仍待验证 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |
 | 2026-07-31 | task | 将已确认的规范纳入当前工作流并迁移旧设计文档 | 建立长期开发事实、core 模块文档与索引；旧独立规格不再作为事实源 | 文档结构、引用、占位符和 Git 范围检查 |

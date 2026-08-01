@@ -51,5 +51,9 @@ int main (void)
     assert (c_unicode_is_join_control (0x200c));
     assert (c_unicode_is_join_control (0x200d));
     assert (!c_unicode_is_join_control (0x200b));
+    assert (c_unicode_is_default_ignorable (0x00ad));
+    assert (c_unicode_is_default_ignorable (0xe01ef));
+    assert (!c_unicode_is_default_ignorable (0x0041));
+    assert (!c_unicode_is_default_ignorable (0xe0fff + 1));
     return 0;
 }

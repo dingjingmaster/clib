@@ -80,6 +80,13 @@ C_API bool c_unicode_is_variation_selector (uint32_t codePoint);
  */
 C_API bool c_unicode_is_join_control (uint32_t codePoint);
 
+/**
+ * @brief 判断码点是否属于 Unicode Default_Ignorable_Code_Point 属性。
+ * @param codePoint: 待检查的码点。
+ * @return 属于 Unicode 17.0.0 Default_Ignorable_Code_Point 集合时返回 true。
+ */
+C_API bool c_unicode_is_default_ignorable (uint32_t codePoint);
+
 C_END_EXTERN_C
 
 #endif

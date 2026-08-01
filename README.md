@@ -109,8 +109,8 @@ clib 的 MSVC 构建默认使用动态 CRT。
 
 `c_unicode_is_scalar()`、`c_unicode_is_noncharacter()`、`c_unicode_is_whitespace()`、
 `c_unicode_is_control()`、`c_unicode_is_format()`、`c_unicode_is_private_use()`、
-`c_unicode_get_digit_value()`、`c_unicode_is_line_break()`、`c_unicode_is_variation_selector()` 和
-`c_unicode_is_join_control()` 提供基础属性判断及 Nd 数字值查询；
+`c_unicode_get_digit_value()`、`c_unicode_is_line_break()`、`c_unicode_is_variation_selector()`、
+`c_unicode_is_join_control()` 和 `c_unicode_is_default_ignorable()` 提供基础属性判断及 Nd 数字值查询；
 Nd 范围固定对应 Unicode 17.0.0，完整 Unicode 分类、大小写、正规化和分词将在后续数据表切片中实现。
 
 `CHashTable` 通过调用方提供的哈希、相等和可选析构回调管理键值。插入成功

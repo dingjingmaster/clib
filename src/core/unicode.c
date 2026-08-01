@@ -24,6 +24,15 @@ static const CUnicodeRange gsUnicodeDecimalRanges[] = {
     {0x1e950, 0x1e959}, {0x1fbf0, 0x1fbf9},
 };
 
+static const CUnicodeRange gsUnicodeDefaultIgnorableRanges[] = {
+    {0x00ad, 0x00ad},   {0x034f, 0x034f},   {0x061c, 0x061c},   {0x115f, 0x1160},   {0x17b4, 0x17b5},
+    {0x180b, 0x180d},   {0x180e, 0x180e},   {0x180f, 0x180f},   {0x200b, 0x200f},   {0x202a, 0x202e},
+    {0x2060, 0x2064},   {0x2065, 0x2065},   {0x2066, 0x206f},   {0x3164, 0x3164},   {0xfe00, 0xfe0f},
+    {0xfeff, 0xfeff},   {0xffa0, 0xffa0},   {0xfff0, 0xfff8},   {0x1bca0, 0x1bca3}, {0x1d173, 0x1d17a},
+    {0xe0000, 0xe0000}, {0xe0001, 0xe0001}, {0xe0002, 0xe001f}, {0xe0020, 0xe007f}, {0xe0080, 0xe00ff},
+    {0xe0100, 0xe01ef}, {0xe01f0, 0xe0fff},
+};
+
 bool c_unicode_is_scalar (uint32_t codePoint)
 {
     return codePoint <= 0x10ffff && (codePoint < 0xd800 || codePoint > 0xdfff);
@@ -94,4 +103,18 @@ bool c_unicode_is_variation_selector (uint32_t codePoint)
 bool c_unicode_is_join_control (uint32_t codePoint)
 {
     return codePoint == 0x200c || codePoint == 0x200d;
+}
+
+bool c_unicode_is_default_ignorable (uint32_t codePoint)
+{
+    size_t index;
+
+    for (index = 0; index < sizeof (gsUnicodeDefaultIgnorableRanges) / sizeof (gsUnicodeDefaultIgnorableRanges[0]);
+         ++index) {
+        if (codePoint >= gsUnicodeDefaultIgnorableRanges[index].start &&
+            codePoint <= gsUnicodeDefaultIgnorableRanges[index].end) {
+            return true;
+        }
+    }
+    return false;
 }
