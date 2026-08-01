@@ -150,3 +150,5 @@
 | 2026-08-01 | L4 | public-contract, security, performance-critical, release | core | plan | [15-plan-idna.md](15-plan-idna.md) | 已完成 | 固定严格 IDNA2008 与 Unicode 17.0.0 UTS #46 数据快照；严格双向转换和非过渡 UTS #46 双向接口已接入，6391 条 ToASCII 向量全部通过 |
 | 2026-08-01 | L4 | public-contract, security, performance-critical, release | core | summary | [15-summary-idna.md](15-summary-idna.md) | 已完成 | 严格 IDNA2008 双向转换和非过渡 UTS #46 双向接口已接入；ToASCII 6391 条向量全部通过 |
 | 2026-08-01 | L4 | security, public-contract, performance-critical | core | fix | [modules/core.md](modules/core.md) | 已完成 | 修正 glob 字符类预校验的未初始化匹配状态，并通过静态/共享及 ASan/UBSan 定向验证 |
+| 2026-08-02 | L3 | public-contract, memory, performance-critical, release | core | research | [16-research-m9-scanner.md](16-research-m9-scanner.md) | 已确认 | 将 M9 拆分为独立文本/配置切片，推荐先实现无系统依赖的 UTF-8 CScanner |
+| 2026-08-02 | L3 | public-contract, memory, performance-critical, release | core | plan | [16-plan-m9-scanner.md](16-plan-m9-scanner.md) | 进行中 | 固化 CScanner 首切片的 token、位置、错误和发布验证契约 |
