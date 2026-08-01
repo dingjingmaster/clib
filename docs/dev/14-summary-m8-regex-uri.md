@@ -22,7 +22,7 @@
 - 新增 `CUri`、`c_uri_parse()`、`c_uri_percent_encode()` 和 `c_uri_percent_decode()`：返回输入视图切片，区分未定义/空组件，严格校验 percent 编码。
 - 新增 `c_hostname_validate()`：校验 ASCII LDH、标签长度 63、名称主体长度 253 和可选末尾根点，不执行 DNS/IDN。
 - 完成聚合头、安装头、静态/共享构建、独立头、导出白名单和 C++ 消费接线。
-- 计划偏差：无；sanitizer 初次配置受到既有 `charset.c` 转换告警阻止，关闭 warnings-as-errors 后新模块定向验证通过。
+- 计划偏差：无；后续修正了既有 UTF-16 读取表达式的类型转换告警，使 sanitizer 可在严格告警模式下运行。
 - 后续修正：补初始化 glob 字符类预校验状态，消除空文本模式路径的未定义读取风险。
 
 ## 3. 安全门禁结果
@@ -45,7 +45,7 @@
 - 执行验证：`format-check`；完整静态/共享构建；CTest 全量 159/159；exports_shared、install_consumer、独立头和 C++ 消费均通过。
 - 高风险验证：`/tmp/clib-m8-sanitize` 使用 ASan/UBSan，glob/hostname/URI 静态定向测试 3/3 通过。
 - 未执行验证项：Windows、macOS、Android 工具链；PCRE2 第三方依赖审计；IDNA2008 规范测试。
-- 残余风险：sanitizer 构建需关闭 warnings-as-errors 才能绕过既有 `charset.c:305` `-Wconversion` 警告；该历史告警未在本任务中修改。
+- 残余风险：Windows、macOS、Android 工具链以及 PCRE2/IDNA 仍未验证；本次不引入第三方依赖。
 
 ## 5. 后续事项
 

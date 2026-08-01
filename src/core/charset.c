@@ -302,7 +302,7 @@ static bool c_charset_windows1252_encode (uint32_t codePoint, unsigned char* byt
 
 static uint16_t c_charset_read16 (const unsigned char* data, bool bigEndian)
 {
-    return bigEndian ? (uint16_t)data[0] << 8 | data[1] : (uint16_t)data[1] << 8 | data[0];
+    return (uint16_t)(bigEndian ? (uint16_t)data[0] << 8 | data[1] : (uint16_t)data[1] << 8 | data[0]);
 }
 
 static uint32_t c_charset_read32 (const unsigned char* data, bool bigEndian)
