@@ -320,6 +320,8 @@ set(
     c_shell_parse_argv
     c_shell_quote
     c_shell_unquote
+    c_markup_escape_text
+    c_markup_parse
     c_random_free
     c_random_int_range
     c_random_new

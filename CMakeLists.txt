@@ -88,6 +88,7 @@ configure_file(src/core/regex.h "${PROJECT_BINARY_DIR}/include/clib/regex.h" COP
 configure_file(src/core/uri.h "${PROJECT_BINARY_DIR}/include/clib/uri.h" COPYONLY)
 configure_file(src/core/scanner.h "${PROJECT_BINARY_DIR}/include/clib/scanner.h" COPYONLY)
 configure_file(src/core/shell.h "${PROJECT_BINARY_DIR}/include/clib/shell.h" COPYONLY)
+configure_file(src/core/markup.h "${PROJECT_BINARY_DIR}/include/clib/markup.h" COPYONLY)
 configure_file(
     src/core/bytes.h
     "${PROJECT_BINARY_DIR}/include/clib/bytes.h"
@@ -278,6 +279,7 @@ set(CLIB_SOURCES
     src/core/uri.c
     src/core/scanner.c
     src/core/shell.c
+    src/core/markup.c
     src/core/memory.c
     src/core/quark.c
     src/core/random.c
@@ -491,6 +493,7 @@ set(
     src/core/uri.c
     src/core/scanner.c
     src/core/shell.c
+    src/core/markup.c
     src/core/memory.c
     src/core/quark.c
     src/core/random.c
@@ -585,6 +588,7 @@ set(
     src/core/scanner.h
     src/core/scanner.c
     src/core/shell.c
+    src/core/markup.c
     src/core/macro.h
     src/core/memory.h
     src/core/memory.c

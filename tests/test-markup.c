@@ -1,0 +1,82 @@
+#include <assert.h>
+#include <errno.h>
+#include <string.h>
+
+#include <clib/markup.h>
+
+typedef struct
+{
+    size_t starts;
+    size_t ends;
+    size_t texts;
+    size_t passthrough;
+} MarkupState;
+
+static void on_start (CStringView element, const CStringView* names, const CStringView* values, size_t count,
+                      void* userData)
+{
+    MarkupState* state = userData;
+    ++state->starts;
+    if (state->starts == 1) {
+        assert (c_string_view_equal (element, c_string_view_from_cstr ("root")) && count == 1);
+        assert (c_string_view_equal (names[0], c_string_view_from_cstr ("id")) &&
+                c_string_view_equal (values[0], c_string_view_from_cstr ("7")));
+    }
+}
+
+static void on_end (CStringView element, void* userData)
+{
+    MarkupState* state = userData;
+    assert (element.size != 0);
+    ++state->ends;
+}
+
+static void on_text (CStringView text, void* userData)
+{
+    MarkupState* state = userData;
+    if (text.size != 0) {
+        ++state->texts;
+    }
+}
+
+static void on_passthrough (CStringView text, void* userData)
+{
+    MarkupState* state = userData;
+    assert (text.size >= 4);
+    ++state->passthrough;
+}
+
+static void test_markup_parse (void)
+{
+    static const CMarkupParser parser = {on_start, on_end, on_text, on_passthrough};
+    MarkupState                state = {0};
+    size_t                     errorOffset = 0;
+    char                       buffer[32];
+    size_t                     required;
+
+    assert (c_markup_parse (c_string_view_from_cstr ("<root id=\"7\"><child/>hello<!--x--><![CDATA[y]]></root>"),
+                            &parser, &state, &errorOffset) == 0);
+    assert (errorOffset == strlen ("<root id=\"7\"><child/>hello<!--x--><![CDATA[y]]></root>") && state.starts == 2 &&
+            state.ends == 2 && state.texts == 1 && state.passthrough == 2);
+    assert (c_markup_escape_text (c_string_view_from_cstr ("<&\"'"), buffer, sizeof (buffer), &required) == 0 &&
+            required == 21 && memcmp (buffer, "&lt;&amp;&quot;&apos;", required) == 0);
+}
+
+static void test_markup_errors (void)
+{
+    static const CMarkupParser parser = {0};
+    size_t                     errorOffset;
+
+    errno = 0;
+    assert (c_markup_parse (c_string_view_from_cstr ("<a><b></a>"), &parser, NULL, &errorOffset) == -1 &&
+            errno == EINVAL);
+    errno = 0;
+    assert (c_markup_parse (c_string_view_from_cstr ("<a>"), &parser, NULL, &errorOffset) == -1 && errno == EINVAL);
+}
+
+int main (void)
+{
+    test_markup_parse ();
+    test_markup_errors ();
+    return 0;
+}

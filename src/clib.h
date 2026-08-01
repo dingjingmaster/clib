@@ -22,6 +22,7 @@
 #include <clib/idna.h>
 #include <clib/list.h>
 #include <clib/macro.h>
+#include <clib/markup.h>
 #include <clib/memory.h>
 #include <clib/node.h>
 #include <clib/pointer-array.h>
