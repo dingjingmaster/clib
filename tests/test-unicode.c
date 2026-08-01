@@ -84,6 +84,10 @@ int main (void)
     assert (c_unicode_is_modifier_combining_mark (0x08f3));
     assert (!c_unicode_is_modifier_combining_mark (0x0656));
     assert (!c_unicode_is_modifier_combining_mark (0x08f4));
+    assert (c_unicode_is_other_id_start (0x1885));
+    assert (c_unicode_is_other_id_start (0x309c));
+    assert (!c_unicode_is_other_id_start (0x1887));
+    assert (!c_unicode_is_other_id_start (0x309d));
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));

@@ -335,6 +335,7 @@ set(
     c_unicode_is_hyphen
     c_unicode_is_quotation_mark
     c_unicode_is_modifier_combining_mark
+    c_unicode_is_other_id_start
     c_unicode_is_control
     c_unicode_is_format
     c_unicode_is_private_use

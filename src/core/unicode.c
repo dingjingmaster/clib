@@ -171,6 +171,12 @@ bool c_unicode_is_modifier_combining_mark (uint32_t codePoint)
            codePoint == 0x08d3 || codePoint == 0x08f3;
 }
 
+bool c_unicode_is_other_id_start (uint32_t codePoint)
+{
+    return (codePoint >= 0x1885 && codePoint <= 0x1886) || codePoint == 0x2118 || codePoint == 0x212e ||
+           (codePoint >= 0x309b && codePoint <= 0x309c);
+}
+
 bool c_unicode_is_control (uint32_t codePoint)
 {
     return codePoint <= 0x001f || (codePoint >= 0x007f && codePoint <= 0x009f);
