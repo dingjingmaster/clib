@@ -109,12 +109,26 @@ static void test_grapheme_next (void)
     assert (c_utf8_grapheme_next (textView, sizeof (text), &nextOffset) == -1 && errno == ERANGE);
 }
 
+static void test_word_next (void)
+{
+    static const char text[] = "can't 1,2";
+    CStringView       view = c_string_view_from_data (text, sizeof (text) - 1);
+    size_t            nextOffset;
+
+    assert (c_utf8_word_next (view, 0, &nextOffset) == 0 && nextOffset == 5);
+    assert (c_utf8_word_next (view, 5, &nextOffset) == 0 && nextOffset == 6);
+    assert (c_utf8_word_next (view, 6, &nextOffset) == 0 && nextOffset == sizeof (text) - 1);
+    errno = 0;
+    assert (c_utf8_word_next (view, view.size, &nextOffset) == -1 && errno == ERANGE);
+}
+
 int main (void)
 {
     test_valid ();
     test_invalid ();
     test_encode_and_count ();
     test_grapheme_next ();
+    test_word_next ();
     assert (c_utf8_validate (c_string_view_from_data (NULL, 0)));
     return 0;
 }

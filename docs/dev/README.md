@@ -128,3 +128,7 @@
 | 2026-08-01 | L3 | public-contract, performance-critical, release | core | plan | [10-plan-unicode-incb.md](10-plan-unicode-incb.md) | 已完成 | 完成 InCB 查询、GB9c 状态机、导出接线和全量验证 |
 | 2026-08-01 | L3 | public-contract, performance-critical, release | core | task | [modules/core.md](modules/core.md) | 已完成 | 完成 Unicode Indic_Conjunct_Break 查询与 GB9c 字素簇边界 |
 | 2026-08-01 | L3 | public-contract, performance-critical, release | core | summary | [10-summary-unicode-incb.md](10-summary-unicode-incb.md) | 已完成 | 完成 InCB 静态范围表、GB9c 回归测试、GraphemeBreakTest 规范扫描和全量 Linux 验证 |
+| 2026-08-01 | L3 | public-contract, performance-critical, release | core | research | [11-research-unicode-word-boundary.md](11-research-unicode-word-boundary.md) | 已确认 | 接入 Unicode 17.0.0 Word_Break 数据并实现 UAX #29 单词边界下一偏移 |
+| 2026-08-01 | L3 | public-contract, performance-critical, release | core | plan | [11-plan-unicode-word-boundary.md](11-plan-unicode-word-boundary.md) | 已完成 | 完成 Word_Break 查询、单词边界状态机、导出接线和全量验证 |
+| 2026-08-01 | L3 | public-contract, performance-critical, release | core | task | [modules/core.md](modules/core.md) | 已完成 | 完成 Unicode Word_Break 查询与 UTF-8 单词边界迭代 |
+| 2026-08-01 | L3 | public-contract, performance-critical, release | core | summary | [11-summary-unicode-word-boundary.md](11-summary-unicode-word-boundary.md) | 已完成 | 完成 WordBreakTest 规范扫描、单词边界回归测试和全量 Linux 验证 |

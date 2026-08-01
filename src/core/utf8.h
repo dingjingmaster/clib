@@ -79,9 +79,19 @@ C_API int c_utf8_previous (CStringView text, size_t offset, size_t* previousOffs
  * @param nextOffset: 接收下一个字素簇结束偏移的位置，不可为 NULL。
  * @return 成功返回 0；偏移越界、编码无效或参数无效返回 -1 并设置 errno。
  * @note 覆盖 UAX #29 的 CRLF、控制符、Hangul、Extend/ZWJ、SpacingMark、Prepend、
- *       Extended_Pictographic ZWJ 和 Regional Indicator 规则；GB9c 留待后续数据切片。
+ *       Extended_Pictographic ZWJ、Regional Indicator 和 GB9c 规则。
  */
 C_API int c_utf8_grapheme_next (CStringView text, size_t offset, size_t* nextOffset);
+
+/**
+ * @brief 获取从指定偏移开始的下一个 UTF-8 Word Boundary 结束偏移。
+ * @param text: 完整 UTF-8 字节视图。
+ * @param offset: 单词边界段起始字节偏移，必须小于 text.size。
+ * @param nextOffset: 接收下一个 Word Boundary 结束偏移的位置，不可为 NULL。
+ * @return 成功返回 0；偏移越界、编码无效或参数无效返回 -1 并设置 errno。
+ * @note 覆盖 Unicode 17.0.0 UAX #29 WB3-WB3d、WB4-WB5、WB6-WB7c、WB8-WB13b、WB15-WB16 和 WB999 规则。
+ */
+C_API int c_utf8_word_next (CStringView text, size_t offset, size_t* nextOffset);
 
 C_END_EXTERN_C
 

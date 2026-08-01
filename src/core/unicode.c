@@ -131,6 +131,13 @@ typedef struct
 
 typedef struct
 {
+    uint32_t               start;
+    uint32_t               end;
+    CUnicodeWordBreakClass value;
+} CUnicodeWordBreakRange;
+
+typedef struct
+{
     uint32_t       start;
     uint32_t       end;
     CUnicodeScript value;
@@ -181,6 +188,10 @@ static const CUnicodeGraphemeBreakRange gsUnicodeGraphemeBreakRanges[] = {
 
 static const CUnicodeIndicConjunctBreakRange gsUnicodeIndicConjunctBreakRanges[] = {
 #include "unicode-indic-conjunct-break-ranges.inc"
+};
+
+static const CUnicodeWordBreakRange gsUnicodeWordBreakRanges[] = {
+#include "unicode-word-break-ranges.inc"
 };
 
 static const CUnicodeScriptRange gsUnicodeScriptRanges[] = {
@@ -392,6 +403,26 @@ CUnicodeIndicConjunctBreakClass c_unicode_indic_conjunct_break_class (uint32_t c
         }
     }
     return C_UNICODE_INDIC_CONJUNCT_BREAK_NONE;
+}
+
+CUnicodeWordBreakClass c_unicode_word_break_class (uint32_t codePoint)
+{
+    size_t low = 0;
+    size_t high = sizeof (gsUnicodeWordBreakRanges) / sizeof (gsUnicodeWordBreakRanges[0]);
+
+    while (low < high) {
+        size_t                        middle = low + (high - low) / 2;
+        const CUnicodeWordBreakRange* range = &gsUnicodeWordBreakRanges[middle];
+
+        if (codePoint < range->start) {
+            high = middle;
+        } else if (codePoint > range->end) {
+            low = middle + 1;
+        } else {
+            return range->value;
+        }
+    }
+    return C_UNICODE_WORD_BREAK_OTHER;
 }
 
 static bool c_unicode_normalization_compatibility (CUnicodeNormalizationForm form)

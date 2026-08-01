@@ -389,7 +389,7 @@ Hook，返回 false 的检查型 Hook 会被摘除。调用中追加的新 Hook 
 分别完成视图开头的单码点解码与调用方缓冲区编码，`c_utf8_count()` 统计完整视图的码点数量，
 `c_utf8_next()` 和 `c_utf8_previous()` 按边界偏移双向安全遍历码点；`c_utf8_grapheme_next()` 从合法的码点起始偏移返回下一个
 Extended Grapheme Cluster 结束偏移，覆盖 UAX #29 的 CRLF、控制符、Hangul、Extend/ZWJ、SpacingMark、Prepend、
-Extended_Pictographic ZWJ、Regional Indicator 和 GB9c（Indic Conjunct Break）规则。全部接口均不分配内存。
+Extended_Pictographic ZWJ、Regional Indicator 和 GB9c（Indic Conjunct Break）规则；`c_utf8_word_next()` 按 Unicode 17.0.0 Word_Break 规则返回下一个单词边界。全部接口均不分配内存。
 Unicode 属性和正规化已在本模块提供，非 UTF-8 字符集转换仍不在当前切片内。
 
 ### 2.17 Unicode 标量值
@@ -426,6 +426,7 @@ Default_Ignorable_Code_Point 范围。
 `c_unicode_grapheme_break_class()` 查询 Unicode 17.0.0 Grapheme_Cluster_Break 类别，未覆盖值返回 OTHER；Hangul L/V/T/LV/LVT 使用规范算法判定。
 `c_unicode_is_extended_pictographic()` 查询 Unicode 17.0.0 Extended_Pictographic 属性，使用静态范围表判断。
 `c_unicode_indic_conjunct_break_class()` 查询 Unicode 17.0.0 Indic_Conjunct_Break 类别，未覆盖值返回 NONE。
+`c_unicode_word_break_class()` 查询 Unicode 17.0.0 Word_Break 类别，未覆盖值返回 OTHER。
 
 ### 2.18 所有权词汇
 
@@ -802,9 +803,9 @@ M7 UTF-8 子项目风险审视证据与结论：
 M7 Unicode 标量值子项目风险审视证据与结论：
 
 - memory：仅执行定宽整数比较和位运算，范围表查询不读取外部内存，不分配资源。
-- public-contract/release：上述 Unicode 属性、General_Category、简单大小写映射、分解/组合、NFD/NFC/NFKD/NFKC、Line_Break、East_Asian_Width、Bidi_Class、Scripts、Grapheme_Cluster_Break、Extended_Pictographic 判断与查询，以及 UTF-8 Extended Grapheme Cluster 下一边界 API、独立头、聚合头、安装消费者和精确导出均通过。
+- public-contract/release：上述 Unicode 属性、General_Category、简单大小写映射、分解/组合、NFD/NFC/NFKD/NFKC、Line_Break、East_Asian_Width、Bidi_Class、Scripts、Grapheme_Cluster_Break、Extended_Pictographic、Indic_Conjunct_Break、Word_Break 判断与查询，以及 UTF-8 Extended Grapheme Cluster/Word Boundary 下一边界 API、独立头、聚合头、安装消费者和精确导出均通过。
 - performance-critical：属性范围表使用静态压缩数据，查询为有界范围搜索；字素簇边界迭代为无分配线性扫描；尚未建立大型文本正规化和批量查询基准。
-- system：算法属性不依赖平台 locale；全部数据固定为 Unicode 17.0.0，Extended Grapheme Cluster 已通过 Unicode 17.0.0 `GraphemeBreakTest.txt` 规范扫描；词分词、句分词、非 UTF-8 字符集转换、数据生成流程和许可证审计仍待完成。
+- system：算法属性不依赖平台 locale；全部数据固定为 Unicode 17.0.0，Extended Grapheme Cluster 和 Word Boundary 均已通过对应规范扫描；句分词、非 UTF-8 字符集转换、数据生成流程和许可证审计仍待完成。
 
 ## 5. 故障模式与修复记录
 
@@ -870,6 +871,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-01 | task | 增加 M7 Extended_Pictographic 属性查询 | 接入 Unicode 17.0.0 emoji-data 静态范围表，作为 UAX #29 字素簇算法的数据基础 | Linux CMake/CTest 150/150；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 增加 M7 UTF-8 Extended Grapheme Cluster 边界迭代 | 增加无分配下一边界 API，覆盖 UAX #29 GB3、GB4/GB5、GB6-GB9a、GB11 和 GB12/GB13 | Linux CMake/CTest 150/150；GB9c 在后续切片补齐 |
 | 2026-08-01 | task | 完成 M7 Indic_Conjunct_Break 与 GB9c | 接入 Unicode 17.0.0 静态范围表，增加公开查询并覆盖 Consonant Extend* Linker Extend* × Consonant | GraphemeBreakTest 规范用例通过；Linux CMake/CTest 150/150；非 Linux 平台仍待验证 |
+| 2026-08-01 | task | 完成 M7 Word_Break 与 UTF-8 单词边界迭代 | 接入 Unicode 17.0.0 Word_Break 静态范围表，增加查询和 `c_utf8_word_next()` | WordBreakTest 规范用例通过；Linux CMake/CTest 150/150；非 Linux 平台仍待验证 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |
 | 2026-07-31 | task | 将已确认的规范纳入当前工作流并迁移旧设计文档 | 建立长期开发事实、core 模块文档与索引；旧独立规格不再作为事实源 | 文档结构、引用、占位符和 Git 范围检查 |

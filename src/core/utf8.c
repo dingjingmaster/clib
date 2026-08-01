@@ -350,3 +350,195 @@ int c_utf8_grapheme_next (CStringView text, size_t offset, size_t* nextOffset)
     *nextOffset = text.size;
     return 0;
 }
+
+static bool c_unicode_word_break_ignored (CUnicodeWordBreakClass value)
+{
+    return value == C_UNICODE_WORD_BREAK_EXTEND || value == C_UNICODE_WORD_BREAK_FORMAT ||
+           value == C_UNICODE_WORD_BREAK_ZWJ;
+}
+
+static bool c_unicode_word_break_newline (CUnicodeWordBreakClass value)
+{
+    return value == C_UNICODE_WORD_BREAK_CR || value == C_UNICODE_WORD_BREAK_LF ||
+           value == C_UNICODE_WORD_BREAK_NEWLINE;
+}
+
+static bool c_unicode_word_break_ah_letter (CUnicodeWordBreakClass value)
+{
+    return value == C_UNICODE_WORD_BREAK_ALETTER || value == C_UNICODE_WORD_BREAK_HEBREW_LETTER;
+}
+
+static bool c_unicode_word_break_mid_num_let_q (CUnicodeWordBreakClass value)
+{
+    return value == C_UNICODE_WORD_BREAK_MIDNUMLET || value == C_UNICODE_WORD_BREAK_SINGLE_QUOTE;
+}
+
+static int c_utf8_word_peek_significant (CStringView text, size_t offset, CUnicodeWordBreakClass* value,
+                                         uint32_t* codePoint)
+{
+    size_t nextOffset;
+
+    while (offset < text.size) {
+        if (c_utf8_next (text, offset, &nextOffset, codePoint) != 0) {
+            return -1;
+        }
+        *value = c_unicode_word_break_class (*codePoint);
+        if (!c_unicode_word_break_ignored (*value)) {
+            return 0;
+        }
+        offset = nextOffset;
+    }
+    return 1;
+}
+
+int c_utf8_word_next (CStringView text, size_t offset, size_t* nextOffset)
+{
+    CUnicodeWordBreakClass previousClass = C_UNICODE_WORD_BREAK_OTHER;
+    CUnicodeWordBreakClass previousSignificant = C_UNICODE_WORD_BREAK_OTHER;
+    CUnicodeWordBreakClass beforePreviousSignificant = C_UNICODE_WORD_BREAK_OTHER;
+    CUnicodeWordBreakClass currentClass;
+    CUnicodeWordBreakClass followingClass;
+    size_t                 currentOffset;
+    size_t                 followingOffset;
+    uint32_t               previousCodePoint;
+    uint32_t               currentCodePoint;
+    uint32_t               followingCodePoint;
+    size_t                 regionalIndicatorCount = 0;
+    bool                   hasPreviousSignificant = false;
+    bool                   hasBeforePreviousSignificant = false;
+    bool                   previousWasZwj = false;
+    bool                   shouldBreak;
+    bool                   currentIgnored;
+    int                    peekResult;
+
+    if ((text.data == NULL && text.size != 0) || nextOffset == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (offset >= text.size) {
+        errno = ERANGE;
+        return -1;
+    }
+    if (c_utf8_next (text, offset, &currentOffset, &previousCodePoint) != 0) {
+        return -1;
+    }
+    previousClass = c_unicode_word_break_class (previousCodePoint);
+    if (!c_unicode_word_break_ignored (previousClass)) {
+        previousSignificant = previousClass;
+        hasPreviousSignificant = true;
+        regionalIndicatorCount = previousClass == C_UNICODE_WORD_BREAK_REGIONAL_INDICATOR ? 1 : 0;
+    } else if (previousClass == C_UNICODE_WORD_BREAK_ZWJ) {
+        previousWasZwj = true;
+    }
+
+    while (currentOffset < text.size) {
+        if (c_utf8_next (text, currentOffset, &followingOffset, &currentCodePoint) != 0) {
+            return -1;
+        }
+        currentClass = c_unicode_word_break_class (currentCodePoint);
+        currentIgnored = c_unicode_word_break_ignored (currentClass);
+        shouldBreak = true;
+
+        if (previousClass == C_UNICODE_WORD_BREAK_CR && currentClass == C_UNICODE_WORD_BREAK_LF) {
+            shouldBreak = false;
+        } else if (c_unicode_word_break_newline (previousClass) || c_unicode_word_break_newline (currentClass)) {
+            shouldBreak = true;
+        } else if (previousWasZwj && c_unicode_is_extended_pictographic (currentCodePoint)) {
+            shouldBreak = false;
+        } else if (previousClass == C_UNICODE_WORD_BREAK_WSEGSPACE && currentClass == C_UNICODE_WORD_BREAK_WSEGSPACE) {
+            shouldBreak = false;
+        } else if (currentIgnored) {
+            shouldBreak = false;
+        } else if (hasPreviousSignificant) {
+            peekResult = c_utf8_word_peek_significant (text, followingOffset, &followingClass, &followingCodePoint);
+            if (peekResult < 0) {
+                return -1;
+            }
+            if (c_unicode_word_break_ah_letter (previousSignificant) && c_unicode_word_break_ah_letter (currentClass)) {
+                shouldBreak = false;
+            } else if (previousSignificant == C_UNICODE_WORD_BREAK_KATAKANA &&
+                       currentClass == C_UNICODE_WORD_BREAK_KATAKANA) {
+                shouldBreak = false;
+            } else if (previousSignificant == C_UNICODE_WORD_BREAK_NUMERIC &&
+                       currentClass == C_UNICODE_WORD_BREAK_NUMERIC) {
+                shouldBreak = false;
+            } else if (c_unicode_word_break_ah_letter (previousSignificant) &&
+                       currentClass == C_UNICODE_WORD_BREAK_NUMERIC) {
+                shouldBreak = false;
+            } else if (previousSignificant == C_UNICODE_WORD_BREAK_NUMERIC &&
+                       c_unicode_word_break_ah_letter (currentClass)) {
+                shouldBreak = false;
+            } else if (previousSignificant == C_UNICODE_WORD_BREAK_HEBREW_LETTER &&
+                       currentClass == C_UNICODE_WORD_BREAK_SINGLE_QUOTE) {
+                shouldBreak = false;
+            } else if (previousSignificant == C_UNICODE_WORD_BREAK_EXTENDNUMLET &&
+                       (c_unicode_word_break_ah_letter (currentClass) || currentClass == C_UNICODE_WORD_BREAK_NUMERIC ||
+                        currentClass == C_UNICODE_WORD_BREAK_KATAKANA)) {
+                shouldBreak = false;
+            } else if ((c_unicode_word_break_ah_letter (previousSignificant) ||
+                        previousSignificant == C_UNICODE_WORD_BREAK_NUMERIC ||
+                        previousSignificant == C_UNICODE_WORD_BREAK_KATAKANA ||
+                        previousSignificant == C_UNICODE_WORD_BREAK_EXTENDNUMLET) &&
+                       currentClass == C_UNICODE_WORD_BREAK_EXTENDNUMLET) {
+                shouldBreak = false;
+            } else if (previousSignificant == C_UNICODE_WORD_BREAK_REGIONAL_INDICATOR &&
+                       currentClass == C_UNICODE_WORD_BREAK_REGIONAL_INDICATOR && (regionalIndicatorCount % 2) == 1) {
+                shouldBreak = false;
+            } else if (c_unicode_word_break_ah_letter (previousSignificant) &&
+                       (currentClass == C_UNICODE_WORD_BREAK_MIDLETTER ||
+                        c_unicode_word_break_mid_num_let_q (currentClass)) &&
+                       peekResult == 0 && c_unicode_word_break_ah_letter (followingClass)) {
+                shouldBreak = false;
+            } else if (hasBeforePreviousSignificant && c_unicode_word_break_ah_letter (beforePreviousSignificant) &&
+                       (previousSignificant == C_UNICODE_WORD_BREAK_MIDLETTER ||
+                        c_unicode_word_break_mid_num_let_q (previousSignificant)) &&
+                       c_unicode_word_break_ah_letter (currentClass)) {
+                shouldBreak = false;
+            } else if (previousSignificant == C_UNICODE_WORD_BREAK_HEBREW_LETTER &&
+                       currentClass == C_UNICODE_WORD_BREAK_DOUBLE_QUOTE && peekResult == 0 &&
+                       followingClass == C_UNICODE_WORD_BREAK_HEBREW_LETTER) {
+                shouldBreak = false;
+            } else if (hasBeforePreviousSignificant &&
+                       beforePreviousSignificant == C_UNICODE_WORD_BREAK_HEBREW_LETTER &&
+                       previousSignificant == C_UNICODE_WORD_BREAK_DOUBLE_QUOTE &&
+                       currentClass == C_UNICODE_WORD_BREAK_HEBREW_LETTER) {
+                shouldBreak = false;
+            } else if (hasBeforePreviousSignificant && beforePreviousSignificant == C_UNICODE_WORD_BREAK_NUMERIC &&
+                       (previousSignificant == C_UNICODE_WORD_BREAK_MIDNUM ||
+                        c_unicode_word_break_mid_num_let_q (previousSignificant)) &&
+                       currentClass == C_UNICODE_WORD_BREAK_NUMERIC) {
+                shouldBreak = false;
+            } else if (previousSignificant == C_UNICODE_WORD_BREAK_NUMERIC &&
+                       (currentClass == C_UNICODE_WORD_BREAK_MIDNUM ||
+                        c_unicode_word_break_mid_num_let_q (currentClass)) &&
+                       peekResult == 0 && followingClass == C_UNICODE_WORD_BREAK_NUMERIC) {
+                shouldBreak = false;
+            }
+        }
+
+        if (shouldBreak) {
+            *nextOffset = currentOffset;
+            return 0;
+        }
+
+        if (currentIgnored) {
+            previousWasZwj = currentClass == C_UNICODE_WORD_BREAK_ZWJ;
+        } else {
+            beforePreviousSignificant = previousSignificant;
+            hasBeforePreviousSignificant = hasPreviousSignificant;
+            previousSignificant = currentClass;
+            hasPreviousSignificant = true;
+            previousWasZwj = false;
+            if (currentClass == C_UNICODE_WORD_BREAK_REGIONAL_INDICATOR) {
+                ++regionalIndicatorCount;
+            } else {
+                regionalIndicatorCount = 0;
+            }
+        }
+        previousClass = currentClass;
+        currentOffset = followingOffset;
+    }
+
+    *nextOffset = text.size;
+    return 0;
+}
