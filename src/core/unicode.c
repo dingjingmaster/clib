@@ -209,6 +209,13 @@ bool c_unicode_is_ids_unary_operator (uint32_t codePoint)
     return codePoint >= 0x2ffe && codePoint <= 0x2fff;
 }
 
+bool c_unicode_is_other_uppercase (uint32_t codePoint)
+{
+    return (codePoint >= 0x2160 && codePoint <= 0x216f) || (codePoint >= 0x24b6 && codePoint <= 0x24cf) ||
+           (codePoint >= 0x1f130 && codePoint <= 0x1f149) || (codePoint >= 0x1f150 && codePoint <= 0x1f169) ||
+           (codePoint >= 0x1f170 && codePoint <= 0x1f189);
+}
+
 bool c_unicode_is_control (uint32_t codePoint)
 {
     return codePoint <= 0x001f || (codePoint >= 0x007f && codePoint <= 0x009f);
