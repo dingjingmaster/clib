@@ -143,7 +143,8 @@ static void test_charset_convert (void)
     static const char utf16[] = {'A', 0, (char)0x3d, (char)0xd8, 0, (char)0xde};
     static const char utf32[] = {0, 0, 0, 'A', 0, 0, 0, (char)0xe9};
     static const char windows1252[] = {(char)0x80, (char)0x82};
-    char              buffer[8];
+    static const char windows1251[] = {(char)0xcf, (char)0xf0, (char)0xe8, (char)0xe2, (char)0xe5, (char)0xf2};
+    char              buffer[16];
     size_t            required;
 
     assert (c_charset_convert (c_string_view_from_data (latin, sizeof (latin)), C_CHARSET_ISO_8859_1, C_CHARSET_UTF8,
@@ -182,6 +183,13 @@ static void test_charset_convert (void)
             required == 6 && memcmp (buffer, "\xe2\x82\xac\xe2\x80\x9a", required) == 0);
     errno = 0;
     assert (c_charset_convert (c_string_view_from_data ("\x81", 1), C_CHARSET_WINDOWS_1252, C_CHARSET_UTF8, buffer,
+                               sizeof (buffer), &required) == -1 &&
+            errno == EILSEQ);
+    assert (c_charset_convert (c_string_view_from_data (windows1251, sizeof (windows1251)), C_CHARSET_WINDOWS_1251,
+                               C_CHARSET_UTF8, buffer, sizeof (buffer), &required) == 0 &&
+            required == 12 && memcmp (buffer, "\xd0\x9f\xd1\x80\xd0\xb8\xd0\xb2\xd0\xb5\xd1\x82", required) == 0);
+    errno = 0;
+    assert (c_charset_convert (c_string_view_from_data ("\x98", 1), C_CHARSET_WINDOWS_1251, C_CHARSET_UTF8, buffer,
                                sizeof (buffer), &required) == -1 &&
             errno == EILSEQ);
 }
