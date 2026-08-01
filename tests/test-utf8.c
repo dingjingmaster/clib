@@ -144,6 +144,7 @@ static void test_charset_convert (void)
     static const char utf32[] = {0, 0, 0, 'A', 0, 0, 0, (char)0xe9};
     static const char windows1252[] = {(char)0x80, (char)0x82};
     static const char windows1251[] = {(char)0xcf, (char)0xf0, (char)0xe8, (char)0xe2, (char)0xe5, (char)0xf2};
+    static const char iso885915[] = {(char)0xa4, (char)0xbc};
     char              buffer[16];
     size_t            required;
 
@@ -190,6 +191,13 @@ static void test_charset_convert (void)
             required == 12 && memcmp (buffer, "\xd0\x9f\xd1\x80\xd0\xb8\xd0\xb2\xd0\xb5\xd1\x82", required) == 0);
     errno = 0;
     assert (c_charset_convert (c_string_view_from_data ("\x98", 1), C_CHARSET_WINDOWS_1251, C_CHARSET_UTF8, buffer,
+                               sizeof (buffer), &required) == -1 &&
+            errno == EILSEQ);
+    assert (c_charset_convert (c_string_view_from_data (iso885915, sizeof (iso885915)), C_CHARSET_ISO_8859_15,
+                               C_CHARSET_UTF8, buffer, sizeof (buffer), &required) == 0 &&
+            required == 5 && memcmp (buffer, "\xe2\x82\xac\xc5\x92", required) == 0);
+    errno = 0;
+    assert (c_charset_convert (c_string_view_from_data ("\xa4", 1), C_CHARSET_ISO_8859_1, C_CHARSET_ISO_8859_15, buffer,
                                sizeof (buffer), &required) == -1 &&
             errno == EILSEQ);
 }

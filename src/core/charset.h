@@ -21,14 +21,17 @@ typedef enum
     C_CHARSET_UTF32LE,
     C_CHARSET_UTF32BE,
     C_CHARSET_WINDOWS_1252,
-    C_CHARSET_WINDOWS_1251
+    C_CHARSET_WINDOWS_1251,
+    C_CHARSET_ISO_8859_15
 } CCharsetEncoding;
 
 /**
  * @brief 在内置字符集之间转换字节视图。
  * @param text: 完整的源字节视图。
- * @param from: 源字符集；支持 ASCII、ISO-8859-1、UTF-8、UTF-16LE/BE、UTF-32LE/BE、Windows-1252 和 Windows-1251。
- * @param to: 目标字符集；支持 ASCII、ISO-8859-1、UTF-8、UTF-16LE/BE、UTF-32LE/BE、Windows-1252 和 Windows-1251。
+ * @param from: 源字符集；支持 ASCII、ISO-8859-1、ISO-8859-15、UTF-8、UTF-16LE/BE、UTF-32LE/BE、Windows-1252 和
+ * Windows-1251。
+ * @param to: 目标字符集；支持 ASCII、ISO-8859-1、ISO-8859-15、UTF-8、UTF-16LE/BE、UTF-32LE/BE、Windows-1252 和
+ * Windows-1251。
  * @param buffer: 接收目标字节的位置；required 为 0 时可以为 NULL。
  * @param capacity: 目标缓冲区容量。
  * @param required: 接收所需目标字节数的位置，不可为 NULL。
