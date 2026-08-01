@@ -1,0 +1,47 @@
+#include <clib/memory.h>
+#include <clib/mo.h>
+
+#include <assert.h>
+#include <stdint.h>
+#include <string.h>
+
+static void put32 (unsigned char* data, uint32_t value)
+{
+    data[0] = (unsigned char)value;
+    data[1] = (unsigned char)(value >> 8);
+    data[2] = (unsigned char)(value >> 16);
+    data[3] = (unsigned char)(value >> 24);
+}
+
+int main (void)
+{
+    unsigned char mo[110] = {0};
+    CMoCatalog*   catalog = c_mo_catalog_new ();
+    char*         translation;
+    size_t        errorOffset;
+    put32 (mo, 0x950412deu);
+    put32 (mo + 8, 2);
+    put32 (mo + 12, 28);
+    put32 (mo + 16, 44);
+    put32 (mo + 28, 0);
+    put32 (mo + 32, 76);
+    put32 (mo + 36, 5);
+    put32 (mo + 40, 77);
+    put32 (mo + 44, 0);
+    put32 (mo + 48, 83);
+    put32 (mo + 52, 9);
+    put32 (mo + 56, 84);
+    memcpy (mo + 76, "\0hello\0", 7);
+    memcpy (mo + 83, "\0one\0many\0", 11);
+    assert (catalog != NULL);
+    assert (c_mo_catalog_load (catalog, c_string_view_from_data ((const char*)mo, sizeof (mo)), &errorOffset) == 0);
+    assert (c_mo_catalog_translate (catalog, c_string_view_from_cstr ("hello"), &translation) == 0 &&
+            strcmp (translation, "one\0many") == 0);
+    c_free (translation);
+    assert (c_mo_catalog_translate_plural (catalog, c_string_view_from_cstr ("missing"),
+                                           c_string_view_from_cstr ("missings"), 2, &translation) == 0 &&
+            strcmp (translation, "missings") == 0);
+    c_free (translation);
+    c_mo_catalog_free (catalog);
+    return 0;
+}

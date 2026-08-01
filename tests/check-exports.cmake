@@ -341,6 +341,11 @@ set(
     c_bookmark_file_set_title
     c_bookmark_file_to_data
     c_option_parse
+    c_mo_catalog_free
+    c_mo_catalog_load
+    c_mo_catalog_new
+    c_mo_catalog_translate
+    c_mo_catalog_translate_plural
     c_random_free
     c_random_int_range
     c_random_new

@@ -26,6 +26,7 @@
 #include <clib/macro.h>
 #include <clib/markup.h>
 #include <clib/memory.h>
+#include <clib/mo.h>
 #include <clib/node.h>
 #include <clib/option.h>
 #include <clib/pointer-array.h>

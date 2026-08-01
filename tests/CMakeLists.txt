@@ -49,6 +49,7 @@ clib_add_dual_test(markup test-markup.c)
 clib_add_dual_test(key_file test-key-file.c)
 clib_add_dual_test(bookmark_file test-bookmark-file.c)
 clib_add_dual_test(option test-option.c)
+clib_add_dual_test(mo test-mo.c)
 clib_add_dual_test(ascii test-ascii.c)
 clib_add_dual_test(array test-array.c)
 clib_add_dual_test(base64 test-base64.c)
@@ -129,6 +130,7 @@ foreach(header IN ITEMS
         key_file
         bookmark_file
         option
+        mo
         forward-list
         hash-table
         hash-iterator

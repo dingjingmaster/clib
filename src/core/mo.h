@@ -1,0 +1,28 @@
+#ifndef CLIB_MO_H
+#define CLIB_MO_H
+
+#include <clib/macro.h>
+#include <clib/string-view.h>
+
+#include <stddef.h>
+#include <stdint.h>
+
+C_BEGIN_EXTERN_C
+
+typedef struct _CMoCatalog CMoCatalog;
+
+/** @brief 创建空的 GNU MO 目录。 */
+C_API CMoCatalog* c_mo_catalog_new (void);
+/** @brief 释放 MO 目录。 */
+C_API void c_mo_catalog_free (CMoCatalog* catalog);
+/** @brief 从内存中的 GNU MO 字节加载目录；失败时保留原目录。 */
+C_API int c_mo_catalog_load (CMoCatalog* catalog, CStringView data, size_t* errorOffset);
+/** @brief 查询单数翻译；未命中时返回 msgid 副本。 */
+C_API int c_mo_catalog_translate (const CMoCatalog* catalog, CStringView msgid, char** translation);
+/** @brief 按 n 选择 GNU MO 双形式翻译；未命中时返回对应 msgid 副本。 */
+C_API int c_mo_catalog_translate_plural (const CMoCatalog* catalog, CStringView msgid, CStringView msgidPlural,
+                                         uint64_t n, char** translation);
+
+C_END_EXTERN_C
+
+#endif
