@@ -115,6 +115,21 @@ bool c_unicode_is_radical (uint32_t codePoint)
            (codePoint >= 0x2f00 && codePoint <= 0x2fd5);
 }
 
+bool c_unicode_is_ideographic (uint32_t codePoint)
+{
+    return codePoint == 0x3006 || codePoint == 0x3007 || (codePoint >= 0x3021 && codePoint <= 0x3029) ||
+           (codePoint >= 0x3038 && codePoint <= 0x303a) || (codePoint >= 0x3400 && codePoint <= 0x4dbf) ||
+           (codePoint >= 0x4e00 && codePoint <= 0x9fff) || (codePoint >= 0xf900 && codePoint <= 0xfa6d) ||
+           (codePoint >= 0xfa70 && codePoint <= 0xfad9) || codePoint == 0x16fe4 ||
+           (codePoint >= 0x16ff2 && codePoint <= 0x16ff6) || (codePoint >= 0x17000 && codePoint <= 0x18cd5) ||
+           (codePoint >= 0x18cff && codePoint <= 0x18d1e) || (codePoint >= 0x18d80 && codePoint <= 0x18df2) ||
+           (codePoint >= 0x1b170 && codePoint <= 0x1b2fb) || (codePoint >= 0x20000 && codePoint <= 0x2a6df) ||
+           (codePoint >= 0x2a700 && codePoint <= 0x2b81d) || (codePoint >= 0x2b820 && codePoint <= 0x2cead) ||
+           (codePoint >= 0x2ceb0 && codePoint <= 0x2ebe0) || (codePoint >= 0x2ebf0 && codePoint <= 0x2ee5d) ||
+           (codePoint >= 0x2f800 && codePoint <= 0x2fa1d) || (codePoint >= 0x30000 && codePoint <= 0x3134a) ||
+           (codePoint >= 0x31350 && codePoint <= 0x33479);
+}
+
 bool c_unicode_is_control (uint32_t codePoint)
 {
     return codePoint <= 0x001f || (codePoint >= 0x007f && codePoint <= 0x009f);

@@ -55,6 +55,11 @@ int main (void)
     assert (c_unicode_is_radical (0x2fd5));
     assert (!c_unicode_is_radical (0x2e9a));
     assert (!c_unicode_is_radical (0x2fd6));
+    assert (c_unicode_is_ideographic (0x3007));
+    assert (c_unicode_is_ideographic (0x17000));
+    assert (c_unicode_is_ideographic (0x33479));
+    assert (!c_unicode_is_ideographic (0x3008));
+    assert (!c_unicode_is_ideographic (0x3347a));
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));
