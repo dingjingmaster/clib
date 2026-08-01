@@ -16,9 +16,9 @@
 - 新增 `c_idna_uts46_to_ascii()`，使用随源码发布的 Unicode 17.0.0 `IdnaMappingTable.txt` 生成静态映射表，采用非过渡映射后复用严格 IDNA2008 校验。
 - 新增 `c_idna_uts46_to_unicode()`，采用非过渡 ToASCII 映射后复用严格 IDNA2008 ToUnicode；任一错误均失败，不引入带警告成功的隐式状态。
 
-## 2. 未完成边界
+## 2. 已知边界
 
-- 尚未扫描完整 `IdnaTestV2.txt`，当前测试覆盖中文、日文、A-label 往返、非法 A-label、非法大写和容量不足。
+- 当前已扫描 `IdnaTestV2-17.0.0.txt` 中适用于非过渡 UTS #46 ToASCII 的 6391 条向量；严格 IDNA API 仍以显式回归和错误边界测试为契约。
 - DNS、注册策略、同形异义词检测和 UI 安全显示不属于本 API。
 
 ## 3. 验证
@@ -29,8 +29,6 @@
 - Unicode 数据范围表由 `generate-ranges.awk` 重新生成后与提交版本完全一致。
 - `tests/check-idna-uts46.py` 扫描 `IdnaTestV2-17.0.0.txt` 的非过渡 ToASCII 全部 6391 条向量：成功结果和错误状态均通过。
 
-## 4. 后续
+## 4. 后续可选增强
 
-- 实现 Punycode 解码、A-label 往返验证和 `c_idna_to_unicode()`。
-- 导入并执行适用于严格 IDNA2008 的完整 Unicode 17.0.0 规范向量。
 - 当前 UTS #46 ToUnicode 采用“映射后严格 IDNA2008”契约；若未来需要完整警告状态，需要另行设计状态输出 API。
