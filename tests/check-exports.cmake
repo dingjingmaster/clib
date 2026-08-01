@@ -92,20 +92,26 @@ set(
     c_free
     c_node_append
     c_node_child_position
+    c_node_copy
+    c_node_copy_deep
     c_node_data
+    c_node_depth
     c_node_first_child
     c_node_free
     c_node_insert
     c_node_is_ancestor
+    c_node_max_depth
     c_node_new
     c_node_next
     c_node_n_children
     c_node_nth_child
+    c_node_n_nodes
     c_node_parent
     c_node_prepend
     c_node_previous
     c_node_root
     c_node_set_data
+    c_node_traverse
     c_node_unlink
     c_sequence_append
     c_sequence_clear

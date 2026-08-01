@@ -1,6 +1,7 @@
 #include <clib/node.h>
 
 #include <errno.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -54,9 +55,78 @@ static int test_invalid_insertions (void)
     return 0;
 }
 
+static bool count_visit (CNode* node, void* userData)
+{
+    size_t* count = (size_t*)userData;
+
+    (void)node;
+    ++*count;
+    return false;
+}
+
+static int copy_int (const void* source, void** result, void* userData)
+{
+    int* copy;
+
+    (void)userData;
+    copy = (int*)malloc (sizeof (*copy));
+    if (copy == NULL)
+        return -1;
+    *copy = source == NULL ? 0 : *(const int*)source;
+    *result = copy;
+    return 0;
+}
+
+static int test_queries_copy_and_traverse (void)
+{
+    CNode* root = c_node_new (NULL, NULL);
+    CNode* child = c_node_new (NULL, NULL);
+    CNode* leaf = c_node_new (NULL, NULL);
+    CNode* copy;
+    CNode* deepCopy;
+    int*   rootValue = (int*)malloc (sizeof (*rootValue));
+    int*   childValue = (int*)malloc (sizeof (*childValue));
+    void*  data = NULL;
+    size_t count = 0;
+
+    CHECK (root != NULL && child != NULL && leaf != NULL && rootValue != NULL && childValue != NULL);
+    *rootValue = 7;
+    *childValue = 8;
+    CHECK (c_node_set_data (root, rootValue, free) == 0);
+    CHECK (c_node_set_data (child, childValue, free) == 0);
+    CHECK (c_node_append (root, child) == 0);
+    CHECK (c_node_append (child, leaf) == 0);
+    CHECK (c_node_depth (leaf) == 2);
+    CHECK (c_node_max_depth (root) == 2);
+    CHECK (c_node_n_nodes (root, C_NODE_TRAVERSE_ALL) == 3);
+    CHECK (c_node_n_nodes (root, C_NODE_TRAVERSE_LEAVES) == 1);
+    CHECK (c_node_traverse (root, C_NODE_TRAVERSE_PRE_ORDER, C_NODE_TRAVERSE_ALL, SIZE_MAX, count_visit, &count) == 0);
+    CHECK (count == 3);
+    count = 0;
+    CHECK (c_node_traverse (root, C_NODE_TRAVERSE_POST_ORDER, C_NODE_TRAVERSE_ALL, SIZE_MAX, count_visit, &count) ==
+               0 &&
+           count == 3);
+    count = 0;
+    CHECK (c_node_traverse (root, C_NODE_TRAVERSE_IN_ORDER, C_NODE_TRAVERSE_ALL, SIZE_MAX, count_visit, &count) == 0 &&
+           count == 3);
+    count = 0;
+    CHECK (c_node_traverse (root, C_NODE_TRAVERSE_LEVEL_ORDER, C_NODE_TRAVERSE_ALL, 1, count_visit, &count) == 0);
+    CHECK (count == 2);
+    copy = c_node_copy (root);
+    CHECK (copy != NULL && c_node_n_nodes (copy, C_NODE_TRAVERSE_ALL) == 3);
+    CHECK (c_node_data (copy, &data) && data == rootValue);
+    deepCopy = c_node_copy_deep (root, copy_int, NULL);
+    CHECK (deepCopy != NULL && c_node_data (deepCopy, &data) && data != rootValue && *(int*)data == 7);
+    c_node_free (deepCopy);
+    c_node_free (copy);
+    c_node_free (root);
+    return 0;
+}
+
 int main (void)
 {
     CHECK (test_basic_tree () == 0);
     CHECK (test_invalid_insertions () == 0);
+    CHECK (test_queries_copy_and_traverse () == 0);
     return 0;
 }

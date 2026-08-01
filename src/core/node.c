@@ -10,6 +10,13 @@ static bool c_node_is_detached (const CNode* node)
     return node->parent == NULL && node->previous == NULL && node->next == NULL;
 }
 
+static bool c_node_selected (const CNode* node, CNodeTraverseFlags flags)
+{
+    bool isLeaf = node->firstChild == NULL;
+
+    return (isLeaf && (flags & C_NODE_TRAVERSE_LEAVES) != 0) || (!isLeaf && (flags & C_NODE_TRAVERSE_NON_LEAVES) != 0);
+}
+
 static void c_node_destroy_children (CNode* node)
 {
     CNode* child = node->firstChild;
@@ -250,4 +257,190 @@ bool c_node_is_ancestor (const CNode* ancestor, const CNode* node)
         node = node->parent;
     }
     return false;
+}
+
+size_t c_node_depth (const CNode* node)
+{
+    size_t depth = 0;
+
+    if (node == NULL) {
+        errno = EINVAL;
+        return SIZE_MAX;
+    }
+    while (node->parent != NULL) {
+        ++depth;
+        node = node->parent;
+    }
+    return depth;
+}
+
+static size_t c_node_count (const CNode* node, CNodeTraverseFlags flags)
+{
+    const CNode* child;
+    size_t       count = c_node_selected (node, flags) ? 1u : 0u;
+
+    child = node->firstChild;
+    while (child != NULL) {
+        count += c_node_count (child, flags);
+        child = child->next;
+    }
+    return count;
+}
+
+size_t c_node_n_nodes (const CNode* node, CNodeTraverseFlags flags)
+{
+    if (node == NULL || flags == 0 || (flags & (CNodeTraverseFlags) ~(unsigned)C_NODE_TRAVERSE_ALL) != 0) {
+        errno = EINVAL;
+        return 0;
+    }
+    return c_node_count (node, flags);
+}
+
+static size_t c_node_max_depth_internal (const CNode* node)
+{
+    const CNode* child;
+    size_t       maxDepth = 0;
+
+    child = node->firstChild;
+    while (child != NULL) {
+        size_t childDepth = c_node_max_depth_internal (child) + 1u;
+
+        if (childDepth > maxDepth)
+            maxDepth = childDepth;
+        child = child->next;
+    }
+    return maxDepth;
+}
+
+size_t c_node_max_depth (const CNode* node)
+{
+    if (node == NULL) {
+        errno = EINVAL;
+        return SIZE_MAX;
+    }
+    return c_node_max_depth_internal (node);
+}
+
+static bool c_node_visit_recursive (CNode* node, CNodeTraverseType order, CNodeTraverseFlags flags, size_t depth,
+                                    size_t maxDepth, CNodeTraverseFunc visit, void* userData)
+{
+    CNode* child;
+
+    if (order == C_NODE_TRAVERSE_IN_ORDER) {
+        child = node->firstChild;
+        if (depth < maxDepth && child != NULL) {
+            if (c_node_visit_recursive (child, order, flags, depth + 1u, maxDepth, visit, userData))
+                return true;
+            child = child->next;
+        }
+        if (c_node_selected (node, flags) && visit (node, userData))
+            return true;
+        while (depth < maxDepth && child != NULL) {
+            if (c_node_visit_recursive (child, order, flags, depth + 1u, maxDepth, visit, userData))
+                return true;
+            child = child->next;
+        }
+        return false;
+    }
+    if (order == C_NODE_TRAVERSE_PRE_ORDER && c_node_selected (node, flags) && visit (node, userData))
+        return true;
+    if (depth < maxDepth) {
+        child = node->firstChild;
+        while (child != NULL) {
+            if (c_node_visit_recursive (child, order, flags, depth + 1u, maxDepth, visit, userData))
+                return true;
+            child = child->next;
+        }
+    }
+    if (order == C_NODE_TRAVERSE_POST_ORDER && c_node_selected (node, flags) && visit (node, userData))
+        return true;
+    return false;
+}
+
+int c_node_traverse (CNode* root, CNodeTraverseType order, CNodeTraverseFlags flags, size_t maxDepth,
+                     CNodeTraverseFunc visit, void* userData)
+{
+    if (root == NULL || flags == 0 || (flags & (CNodeTraverseFlags) ~(unsigned)C_NODE_TRAVERSE_ALL) != 0 ||
+        order > C_NODE_TRAVERSE_LEVEL_ORDER || visit == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (order == C_NODE_TRAVERSE_LEVEL_ORDER) {
+        CNode** queue;
+        size_t  count = c_node_count (root, C_NODE_TRAVERSE_ALL);
+        size_t  head = 0;
+        size_t  tail = 0;
+
+        queue = (CNode**)c_malloc (count * sizeof (*queue));
+        if (queue == NULL)
+            return -1;
+        queue[tail++] = root;
+        while (head < tail) {
+            CNode* node = queue[head++];
+            size_t depth = c_node_depth (node);
+            CNode* child;
+
+            if (depth <= maxDepth && c_node_selected (node, flags) && visit (node, userData)) {
+                c_free (queue);
+                return 0;
+            }
+            if (depth < maxDepth) {
+                child = node->firstChild;
+                while (child != NULL) {
+                    queue[tail++] = child;
+                    child = child->next;
+                }
+            }
+        }
+        c_free (queue);
+        return 0;
+    }
+    (void)c_node_visit_recursive (root, order, flags, 0, maxDepth, visit, userData);
+    return 0;
+}
+
+static CNode* c_node_copy_internal (const CNode* node, CCopyFunc copy, void* userData)
+{
+    const CNode* child;
+    CNode*       result;
+    void*        data = node->data;
+
+    if (copy != NULL && copy (node->data, &data, userData) != 0)
+        return NULL;
+    result = c_node_new (data, copy == NULL ? NULL : node->destroy);
+    if (result == NULL) {
+        if (copy != NULL && node->destroy != NULL)
+            node->destroy (data);
+        return NULL;
+    }
+    child = node->firstChild;
+    while (child != NULL) {
+        CNode* childCopy = c_node_copy_internal (child, copy, userData);
+
+        if (childCopy == NULL || c_node_append (result, childCopy) != 0) {
+            c_node_free (childCopy);
+            c_node_free (result);
+            return NULL;
+        }
+        child = child->next;
+    }
+    return result;
+}
+
+CNode* c_node_copy (const CNode* node)
+{
+    if (node == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    return c_node_copy_internal (node, NULL, NULL);
+}
+
+CNode* c_node_copy_deep (const CNode* node, CCopyFunc copy, void* userData)
+{
+    if (node == NULL || copy == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    return c_node_copy_internal (node, copy, userData);
 }

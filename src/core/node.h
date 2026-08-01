@@ -65,6 +65,19 @@ C_API CNode* c_node_nth_child (CNode* node, size_t index);
 C_API size_t c_node_child_position (const CNode* node);
 /** @brief 判断 ancestor 是否为 node 的祖先。 */
 C_API bool c_node_is_ancestor (const CNode* ancestor, const CNode* node);
+/** @brief 获取节点深度，根节点深度为 0。 */
+C_API size_t c_node_depth (const CNode* node);
+/** @brief 统计节点及其子树中符合过滤条件的节点数。 */
+C_API size_t c_node_n_nodes (const CNode* node, CNodeTraverseFlags flags);
+/** @brief 获取节点及其子树的最大深度。 */
+C_API size_t c_node_max_depth (const CNode* node);
+/** @brief 按指定顺序遍历节点及其子树。 */
+C_API int c_node_traverse (CNode* root, CNodeTraverseType order, CNodeTraverseFlags flags, size_t maxDepth,
+                           CNodeTraverseFunc visit, void* userData);
+/** @brief 浅复制节点结构并借用原数据。 */
+C_API CNode* c_node_copy (const CNode* node);
+/** @brief 深复制节点结构及其数据。 */
+C_API CNode* c_node_copy_deep (const CNode* node, CCopyFunc copy, void* userData);
 
 C_END_EXTERN_C
 
