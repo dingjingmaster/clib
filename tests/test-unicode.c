@@ -80,6 +80,10 @@ int main (void)
     assert (c_unicode_is_quotation_mark (0xff63));
     assert (!c_unicode_is_quotation_mark ('A'));
     assert (!c_unicode_is_quotation_mark (0x3015));
+    assert (c_unicode_is_modifier_combining_mark (0x0654));
+    assert (c_unicode_is_modifier_combining_mark (0x08f3));
+    assert (!c_unicode_is_modifier_combining_mark (0x0656));
+    assert (!c_unicode_is_modifier_combining_mark (0x08f4));
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));

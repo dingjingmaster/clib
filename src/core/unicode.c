@@ -163,6 +163,14 @@ bool c_unicode_is_quotation_mark (uint32_t codePoint)
            codePoint == 0xff02 || codePoint == 0xff07 || (codePoint >= 0xff62 && codePoint <= 0xff63);
 }
 
+bool c_unicode_is_modifier_combining_mark (uint32_t codePoint)
+{
+    return (codePoint >= 0x0654 && codePoint <= 0x0655) || codePoint == 0x0658 || codePoint == 0x06dc ||
+           codePoint == 0x06e3 || (codePoint >= 0x06e7 && codePoint <= 0x06e8) ||
+           (codePoint >= 0x08ca && codePoint <= 0x08cb) || (codePoint >= 0x08cd && codePoint <= 0x08cf) ||
+           codePoint == 0x08d3 || codePoint == 0x08f3;
+}
+
 bool c_unicode_is_control (uint32_t codePoint)
 {
     return codePoint <= 0x001f || (codePoint >= 0x007f && codePoint <= 0x009f);
