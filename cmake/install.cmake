@@ -28,6 +28,7 @@ install(
         "${PROJECT_BINARY_DIR}/include/clib/clib.h"
         "${PROJECT_BINARY_DIR}/include/clib/error.h"
         "${PROJECT_BINARY_DIR}/include/clib/format.h"
+        "${PROJECT_BINARY_DIR}/include/clib/glob.h"
         "${PROJECT_BINARY_DIR}/include/clib/forward-list.h"
         "${PROJECT_BINARY_DIR}/include/clib/hash-table.h"
         "${PROJECT_BINARY_DIR}/include/clib/hash-iterator.h"

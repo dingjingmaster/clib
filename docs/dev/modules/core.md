@@ -433,7 +433,11 @@ Default_Ignorable_Code_Point 范围。
 
 `c_charset_convert()` 在 ASCII、ISO-8859-1、ISO-8859-2、ISO-8859-5、ISO-8859-7、ISO-8859-9、ISO-8859-15、UTF-8、UTF-16LE/BE、UTF-32LE/BE、Windows-1252 和 Windows-1251 之间转换完整字节视图。ASCII、ISO-8859-1/2/5/7/9/15、Windows-1252 和 Windows-1251 使用单字节映射，UTF-8/UTF-16/UTF-32 使用严格的 Unicode 标量值编码；UTF-16/UTF-32 使用显式固定端序且不自动处理 BOM。目标无法表示码点或代码页输入为未定义字节时返回 `EILSEQ`，容量不足返回 `ERANGE` 并写入所需字节数。接口不依赖 locale，不支持其他平台代码页。
 
-### 2.19 所有权词汇
+### 2.19 简单 glob 匹配
+
+`c_glob_match()` 按原始字节视图匹配简单模式：`*` 匹配任意长度字节序列，`?` 匹配单个字节，`[]` 支持字符和范围，`!`/`^` 支持否定字符类，反斜杠用于转义。接口不依赖 locale 或 Unicode，不分配内存；非法转义、空字符类和逆序范围返回 `EILSEQ`。
+
+### 2.20 所有权词汇
 
 | 形式 | 所有权语义 |
 |------|------------|
@@ -879,6 +883,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-01 | task | 完成 M7 Word_Break 与 UTF-8 单词边界迭代 | 接入 Unicode 17.0.0 Word_Break 静态范围表，增加查询和 `c_utf8_word_next()` | WordBreakTest 规范用例通过；Linux CMake/CTest 150/150；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 完成 M7 Sentence_Break 与 UTF-8 句子边界迭代 | 接入 Unicode 17.0.0 Sentence_Break 静态范围表，增加查询和 `c_utf8_sentence_next()` | SentenceBreakTest 规范用例通过；Linux CMake/CTest 150/150；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 完成 M7 基础字符集转换 | 增加 ASCII、ISO-8859-1/2/5/7/9/15、UTF-8、UTF-16/32、Windows-1251/1252 等内置编码之间的无 locale 转换和容量查询 | 字符集边界测试；Linux CMake/CTest 150/150；非 Linux 平台仍待验证 |
+| 2026-08-01 | task | 启动 M8 简单 glob 匹配 | 增加无分配原始字节 glob 匹配、字符类、转义、独立头、静态/共享构建和导出接线 | 格式检查；glob 静态/共享与独立头 3/3；URI、主机名和全量发布验证待完成 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |
 | 2026-07-31 | task | 将已确认的规范纳入当前工作流并迁移旧设计文档 | 建立长期开发事实、core 模块文档与索引；旧独立规格不再作为事实源 | 文档结构、引用、占位符和 Git 范围检查 |
