@@ -92,6 +92,10 @@ int main (void)
     assert (c_unicode_is_other_id_continue (0x200d));
     assert (!c_unicode_is_other_id_continue (0x00b8));
     assert (!c_unicode_is_other_id_continue (0x200e));
+    assert (c_unicode_is_other_default_ignorable (0x034f));
+    assert (c_unicode_is_other_default_ignorable (0xe0fff));
+    assert (!c_unicode_is_other_default_ignorable (0x00ad));
+    assert (!c_unicode_is_other_default_ignorable (0xe1000));
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));

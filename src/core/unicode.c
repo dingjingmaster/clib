@@ -184,6 +184,15 @@ bool c_unicode_is_other_id_continue (uint32_t codePoint)
            codePoint == 0xff65;
 }
 
+bool c_unicode_is_other_default_ignorable (uint32_t codePoint)
+{
+    return codePoint == 0x034f || (codePoint >= 0x115f && codePoint <= 0x1160) ||
+           (codePoint >= 0x17b4 && codePoint <= 0x17b5) || codePoint == 0x2065 || codePoint == 0x3164 ||
+           codePoint == 0xffa0 || (codePoint >= 0xfff0 && codePoint <= 0xfff8) || codePoint == 0xe0000 ||
+           (codePoint >= 0xe0002 && codePoint <= 0xe001f) || (codePoint >= 0xe0080 && codePoint <= 0xe00ff) ||
+           (codePoint >= 0xe01f0 && codePoint <= 0xe0fff);
+}
+
 bool c_unicode_is_control (uint32_t codePoint)
 {
     return codePoint <= 0x001f || (codePoint >= 0x007f && codePoint <= 0x009f);
