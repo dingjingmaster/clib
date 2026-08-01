@@ -30,6 +30,7 @@
 #include <clib/rc-box.h>
 #include <clib/ref-count.h>
 #include <clib/ref-string.h>
+#include <clib/regex.h>
 #include <clib/sequence-iterator.h>
 #include <clib/sequence.h>
 #include <clib/string-array.h>

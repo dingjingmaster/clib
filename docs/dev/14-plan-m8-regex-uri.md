@@ -1,4 +1,4 @@
-# M8 第一切片开发计划：glob、URI 与 ASCII 主机名
+# M8 基础文本组件开发计划：glob、PCRE2、URI 与 ASCII 主机名
 
 > 文档元数据
 > - 文件编号：14
@@ -10,18 +10,18 @@
 
 ## 1. 目标与成功标准
 
-- 任务目标：在不引入第三方依赖的前提下，增加最小可用的 glob 匹配、RFC 3986 通用 URI 解析/转义和 ASCII 主机名校验能力。
+- 任务目标：增加最小可用的 glob 匹配、PCRE2 UTF-8 正则、RFC 3986 通用 URI 解析/转义和 ASCII 主机名校验能力；第三方源码仅使用已授权的仓库内 PCRE2。
 - 成功标准：公共头、聚合头、CMake、安装、精确导出和静态/共享消费均接线；非法输入、边界长度、容量不足和错误偏移有定向测试；完整 Linux CMake/CTest 通过。
-- 前置条件：现有 `CStringView`、UTF-8/ASCII 工具、错误语义和发布验证入口保持可用；PCRE2 和 IDN 不作为本切片构建依赖。
-- 非目标：不实现 PCRE2 适配器、DNS、具体 URI scheme 语义、URL 自动修复、Unicode IDNA2008、网络访问或 locale 行为。
+- 前置条件：现有 `CStringView`、UTF-8/ASCII 工具、错误语义和发布验证入口保持可用；PCRE2 10.47 已导入并固定为私有静态构建，IDN 不纳入本切片。
+- 非目标：不实现 DNS、具体 URI scheme 语义、URL 自动修复、Unicode IDNA2008、网络访问或 locale 行为；正则首批只提供编译和布尔匹配。
 
 ## 2. 修改边界
 
-- 最大修改范围：新增 `src/core/glob.*`、`src/core/uri.*`、`src/core/hostname.*` 及其测试、构建/安装/导出接线；同步 `docs/dev/modules/core.md`、`docs/dev/README.md` 和本任务 Summary。
+- 最大修改范围：新增 `src/core/glob.*`、`src/core/regex.*`、`src/core/uri.*`、`src/core/hostname.*`、固定第三方源码 `src/3thrd/pcre2` 及其测试、构建/安装/导出接线；同步模块文档、索引和本任务 Summary。
 - 公共契约：glob 以原始字节匹配，支持 `*`、`?`、`[]` 字符类和反斜杠转义；URI 解析返回输入视图内的 component slices，不分配内存；hostname 首批只校验 ASCII LDH 标签、标签/总长度、空标签和可选末尾根点。
 - 错误语义：参数无效返回 `EINVAL`，语法/编码错误返回 `EILSEQ`，输出容量不足返回 `ERANGE` 并报告所需长度，错误偏移使用 `size_t` 输出参数。
-- 禁止触碰范围：不修改既有模块行为，不引入 `src/3thrd/`，不下载或 vendoring PCRE2，不改变 ABI 版本策略，不删除文件或改写历史。
-- 依赖关系：glob 仅依赖 `CStringView`；URI 复用 UTF-8 校验/字节视图但不依赖 hostname；hostname 仅依赖 ASCII/字符串视图；PCRE2 与 IDN 另行立项。
+- 禁止触碰范围：不修改既有模块行为，不引入系统依赖，不改变 ABI 版本策略，不删除文件或改写历史；第三方源码只允许放在已授权的 `src/3thrd/pcre2`。
+- 依赖关系：glob 仅依赖 `CStringView`；URI 复用 UTF-8 校验/字节视图但不依赖 hostname；hostname 仅依赖 ASCII/字符串视图；regex 私有链接 PCRE2 8-bit 静态目标。
 
 ## 3. 安全门禁摘要
 
@@ -34,7 +34,7 @@
 | 命令权限 | C0/C1；不执行第三方下载、push 或历史操作 |
 | 高风险开发门禁 | 是：URI 解析歧义、转义边界、模式匹配资源耗尽和公共 ABI |
 | 破坏性操作 | 否 |
-| 用户确认事项 | 无；PCRE2/IDN 仍明确排除，不触发第三方授权 |
+| 用户确认事项 | 已确认：不引入系统依赖，PCRE2 源码放入 `src/3thrd/pcre2` 私有静态内置；IDN 仍排除 |
 | 止损/回滚方案 | 每个模块独立提交前验证；失败时保留上一个通过提交，不使用 reset/checkout 覆盖工作区 |
 
 ## 4. 执行计划
@@ -47,14 +47,15 @@
 | 4 | 接入聚合头、CMake 源码/头文件、安装清单、精确导出、独立头和 C++ 消费 | `format-check`、静态/共享构建、exports/install consumer | 完成 |
 | 5 | 更新模块文档、任务索引和 Summary，记录已完成范围与残余风险 | `git diff --check`、文档索引检查 | 完成 |
 | 6 | 执行完整发布链路并提交本切片 | 全量 CTest 159/159、ASan/UBSan 新模块定向 3/3、工作区审查 | 完成 |
+| 7 | 固定 PCRE2 10.47，启用 8-bit Unicode/PIC，关闭 JIT、16/32-bit、工具和上游测试；增加 `CRegex` 编译/匹配适配器及错误/UTF-8测试 | regex 定向测试、安装消费、导出检查、全量 CTest、ASan/UBSan | 完成；全量 162/162，Sanitizer 定向 4/4 |
 
 ## 5. 验证计划
 
 - 基础验证：项目约定的 `format-check`、静态/共享构建、定向 glob/URI/hostname 测试、全量 CTest。
 - 高风险验证：ASan/UBSan 覆盖模式递归/回溯边界、URI 百分号解析和长度溢出；导出/安装测试确认无内部符号泄漏。
 - 验证环境：Linux CMake 构建目录 `/tmp/clib-validation`，`BUILD_TESTING=ON`、`CLIB_BUILD_EXAMPLES=ON`。
-- 不可执行验证项：Windows/macOS/Android 工具链；PCRE2 依赖发现和真实第三方许可证审计不属于本切片。
-- 残余风险：glob 的 Unicode 语义、URI scheme-specific 规范、IDNA2008、PCRE2 资源上限和跨平台行为仍待后续任务。
+- 不可执行验证项：Windows/macOS/Android 工具链；IDNA2008 规范测试。
+- 残余风险：glob 的 Unicode 语义、URI scheme-specific 规范、IDNA2008、PCRE2 上游升级和跨平台行为仍待后续任务。
 
 ## 6. 变更记录
 

@@ -1,0 +1,98 @@
+#include "regex.h"
+
+#include <clib/memory.h>
+
+#include "utf8.h"
+
+#define PCRE2_CODE_UNIT_WIDTH 8
+#include <pcre2.h>
+
+#include <errno.h>
+
+#define C_REGEX_MATCH_LIMIT 1000000U
+#define C_REGEX_DEPTH_LIMIT 10000U
+#define C_REGEX_HEAP_LIMIT 8192U
+
+struct _CRegex
+{
+    pcre2_code* code;
+};
+
+CRegex* c_regex_new (CStringView pattern, size_t* errorOffset)
+{
+    CRegex*     regex;
+    pcre2_code* code;
+    PCRE2_SIZE  pcreErrorOffset;
+    int         pcreError;
+
+    if ((pattern.data == NULL && pattern.size != 0) || errorOffset == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    if (c_utf8_validate_with_error (pattern, errorOffset) != 0) {
+        return NULL;
+    }
+    code = pcre2_compile ((PCRE2_SPTR)pattern.data, pattern.size, PCRE2_UTF | PCRE2_UCP, &pcreError, &pcreErrorOffset,
+                          NULL);
+    if (code == NULL) {
+        *errorOffset = (size_t)pcreErrorOffset;
+        errno = pcreError == PCRE2_ERROR_NOMEMORY ? ENOMEM : EILSEQ;
+        return NULL;
+    }
+    regex = c_malloc (sizeof (*regex));
+    if (regex == NULL) {
+        pcre2_code_free (code);
+        return NULL;
+    }
+    regex->code = code;
+    *errorOffset = pattern.size;
+    return regex;
+}
+
+void c_regex_free (CRegex* regex)
+{
+    if (regex != NULL) {
+        pcre2_code_free (regex->code);
+        c_free (regex);
+    }
+}
+
+int c_regex_match (const CRegex* regex, CStringView text, bool* matched)
+{
+    pcre2_match_data*    matchData;
+    pcre2_match_context* matchContext;
+    int                  result;
+    size_t               errorOffset;
+
+    if (regex == NULL || (text.data == NULL && text.size != 0) || matched == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_utf8_validate_with_error (text, &errorOffset) != 0) {
+        return -1;
+    }
+    matchData = pcre2_match_data_create_from_pattern (regex->code, NULL);
+    matchContext = pcre2_match_context_create (NULL);
+    if (matchData == NULL || matchContext == NULL) {
+        pcre2_match_data_free (matchData);
+        pcre2_match_context_free (matchContext);
+        errno = ENOMEM;
+        return -1;
+    }
+    pcre2_set_match_limit (matchContext, C_REGEX_MATCH_LIMIT);
+    pcre2_set_depth_limit (matchContext, C_REGEX_DEPTH_LIMIT);
+    pcre2_set_heap_limit (matchContext, C_REGEX_HEAP_LIMIT);
+    result = pcre2_match (regex->code, (PCRE2_SPTR)text.data, text.size, 0, 0, matchData, matchContext);
+    pcre2_match_data_free (matchData);
+    pcre2_match_context_free (matchContext);
+    if (result >= 0) {
+        *matched = true;
+        return 0;
+    }
+    if (result == PCRE2_ERROR_NOMATCH) {
+        *matched = false;
+        return 0;
+    }
+    errno = result == PCRE2_ERROR_NOMEMORY ? ENOMEM : ERANGE;
+    return -1;
+}

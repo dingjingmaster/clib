@@ -40,6 +40,22 @@ option(CLIB_ENABLE_TSAN "Enable ThreadSanitizer" OFF)
 option(CLIB_ENABLE_UBSAN "Enable UndefinedBehaviorSanitizer" OFF)
 include(cmake/sanitizers.cmake)
 
+set(BUILD_STATIC_LIBS ON CACHE BOOL "Build PCRE2 static libraries" FORCE)
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "Build PCRE2 shared libraries" FORCE)
+set(PCRE2_BUILD_PCRE2_8 ON CACHE BOOL "Build PCRE2 8-bit library" FORCE)
+set(PCRE2_BUILD_PCRE2_16 OFF CACHE BOOL "Build PCRE2 16-bit library" FORCE)
+set(PCRE2_BUILD_PCRE2_32 OFF CACHE BOOL "Build PCRE2 32-bit library" FORCE)
+set(PCRE2_STATIC_PIC ON CACHE BOOL "Build PCRE2 static library with PIC" FORCE)
+set(PCRE2_SUPPORT_JIT OFF CACHE BOOL "Disable PCRE2 JIT" FORCE)
+set(PCRE2_SUPPORT_UNICODE ON CACHE BOOL "Enable PCRE2 Unicode support" FORCE)
+set(PCRE2_BUILD_PCRE2GREP OFF CACHE BOOL "Disable pcre2grep" FORCE)
+set(PCRE2_BUILD_TESTS OFF CACHE BOOL "Disable PCRE2 tests" FORCE)
+set(PCRE2_SHOW_REPORT OFF CACHE BOOL "Disable PCRE2 configuration report" FORCE)
+set(CMAKE_SKIP_INSTALL_RULES TRUE)
+add_subdirectory(src/3thrd/pcre2 "${PROJECT_BINARY_DIR}/thirdparty/pcre2" EXCLUDE_FROM_ALL)
+set(CMAKE_SKIP_INSTALL_RULES FALSE)
+set_target_properties(pcre2-8-static PROPERTIES OUTPUT_NAME clib-pcre2-8)
+
 file(MAKE_DIRECTORY "${PROJECT_BINARY_DIR}/include/clib")
 configure_file(src/clib.h "${PROJECT_BINARY_DIR}/include/clib/clib.h" COPYONLY)
 configure_file(src/core/array.h "${PROJECT_BINARY_DIR}/include/clib/array.h" COPYONLY)
@@ -67,6 +83,7 @@ configure_file(src/core/ascii.h "${PROJECT_BINARY_DIR}/include/clib/ascii.h" COP
 configure_file(src/core/format.h "${PROJECT_BINARY_DIR}/include/clib/format.h" COPYONLY)
 configure_file(src/core/glob.h "${PROJECT_BINARY_DIR}/include/clib/glob.h" COPYONLY)
 configure_file(src/core/hostname.h "${PROJECT_BINARY_DIR}/include/clib/hostname.h" COPYONLY)
+configure_file(src/core/regex.h "${PROJECT_BINARY_DIR}/include/clib/regex.h" COPYONLY)
 configure_file(src/core/uri.h "${PROJECT_BINARY_DIR}/include/clib/uri.h" COPYONLY)
 configure_file(
     src/core/bytes.h
@@ -253,6 +270,7 @@ set(CLIB_SOURCES
     src/core/format.c
     src/core/glob.c
     src/core/hostname.c
+    src/core/regex.c
     src/core/uri.c
     src/core/memory.c
     src/core/quark.c
@@ -332,6 +350,11 @@ endfunction()
 
 clib_configure_library(clib_static)
 clib_configure_library(clib_shared)
+target_link_libraries(clib_static PRIVATE pcre2-8-static)
+target_link_libraries(clib_shared PRIVATE pcre2-8-static)
+if(UNIX)
+    target_link_options(clib_shared PRIVATE "-Wl,--exclude-libs,ALL")
+endif()
 
 target_compile_definitions(clib_static PUBLIC CLIB_STATIC)
 target_compile_definitions(clib_shared PRIVATE CLIB_BUILD_SHARED)
@@ -458,6 +481,7 @@ set(
     src/core/format.c
     src/core/glob.c
     src/core/hostname.c
+    src/core/regex.c
     src/core/uri.c
     src/core/memory.c
     src/core/quark.c
@@ -544,6 +568,8 @@ set(
     src/core/glob.c
     src/core/hostname.h
     src/core/hostname.c
+    src/core/regex.h
+    src/core/regex.c
     src/core/uri.h
     src/core/uri.c
     src/core/macro.h
@@ -607,6 +633,7 @@ set(
     tests/test-format.c
     tests/test-glob.c
     tests/test-hostname.c
+    tests/test-regex.c
     tests/test-uri.c
     tests/test-internal-atomic.c
     tests/test-quark.c
@@ -648,6 +675,7 @@ set(
     tests/headers/format.c
     tests/headers/glob.c
     tests/headers/hostname.c
+    tests/headers/regex.c
     tests/headers/uri.c
     tests/headers/macro.c
     tests/headers/memory.c

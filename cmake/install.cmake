@@ -4,6 +4,11 @@ include(GNUInstallDirs)
 set(CLIB_INSTALL_CMAKEDIR "${CMAKE_INSTALL_LIBDIR}/cmake/clib")
 
 install(
+    TARGETS pcre2-8-static
+    ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+)
+
+install(
     TARGETS clib_static clib_shared
     EXPORT clib-targets
     RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
@@ -30,6 +35,7 @@ install(
         "${PROJECT_BINARY_DIR}/include/clib/format.h"
         "${PROJECT_BINARY_DIR}/include/clib/glob.h"
         "${PROJECT_BINARY_DIR}/include/clib/hostname.h"
+        "${PROJECT_BINARY_DIR}/include/clib/regex.h"
         "${PROJECT_BINARY_DIR}/include/clib/uri.h"
         "${PROJECT_BINARY_DIR}/include/clib/forward-list.h"
         "${PROJECT_BINARY_DIR}/include/clib/hash-table.h"

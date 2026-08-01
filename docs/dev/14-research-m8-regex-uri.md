@@ -13,7 +13,7 @@
 - 调研目的：确定 M8 的首批可交付边界、PCRE2 引入门禁、URI 组件模型以及主机名/IDN 的依赖关系。
 - 包含：简单模式（glob）、PCRE2 8-bit 正则适配、RFC 3986 通用 URI 解析/转义、ASCII 主机名校验，以及后续 IDNA 能力的前置约束。
 - 不包含：具体 URI scheme 语义、DNS 查询、网络访问、TLS、URL 自动修复、locale 驱动行为和完整浏览器级 URL 标准化。
-- 非目标：本阶段不下载或 vendoring 第三方源码，不在 Research 阶段修改构建依赖，不承诺 IDNA2008 的完整 Unicode 映射实现。
+- 非目标：不承诺 IDNA2008 的完整 Unicode 映射实现；PCRE2 私有内置已获授权，但第三方源码仍须固定版本、许可证和构建裁剪审计。
 - 禁止触碰范围：不改写既有公共 API，不删除现有模块，不修改提交历史，不执行 push 或清理工作区。
 
 ## 2. 当前证据
@@ -24,7 +24,8 @@
 - 外部事实：RFC 3986 将 URI reference 分为 URI 和 relative-ref，并要求通用解析先区分 scheme、authority、path、query、fragment；percent-encoding 与 reserved/unreserved 字符的处理不能与 scheme 语义混为一谈。
 - 外部事实：RFC 3986 对非 ASCII registered name 建议使用 UTF-8 后 percent-encoding，面向 DNS 的国际化域名则应在查询前转换为 IDNA；因此 URI 通用解析和 IDN 转换必须分层。
 - 当前环境证据：Linux 已提供 PCRE2 10.47 的 `pcre2.h`、`libpcre2-8.so` 和 `pkg-config` 元数据；这只证明本机可探测，不代表 Windows/macOS/Android 的依赖发现或发布策略已经确认。
-- 用户决策：不引入系统依赖库，因此不采用“系统可选 PCRE2”作为发布方案。
+- 用户决策：不引入系统依赖库；授权将固定版本 PCRE2 源码私有静态内置到 `src/3thrd/pcre2`。
+- 第三方审计：导入 PCRE2 10.47 官方 release tarball，SHA-256 为 `47fe8c99461250d42f89e6e8fdaeba9da057855d06eb7fc08d9ca03fd08d7bc7`；主库采用 BSD-3-Clause with PCRE2 exception，JIT 的 2-Clause BSD 代码保留在源码中但构建关闭。
 - 证据不足项：可接受的最低 PCRE2 版本、目标平台的 pkg-config/CMake package 名称、是否允许发布时启用系统 PCRE2，均未确认；IDNA2008 所需 Unicode 数据版本、Punycode 与 CONTEXT rules 也未完成实现设计。
 
 ## 3. 安全门禁摘要
@@ -33,11 +34,11 @@
 |----|------|
 | 风险矩阵初判 | L4 |
 | 风险标签 | third-party, public-contract, security, performance-critical, release |
-| 命令权限 | C0/C1；第三方下载、引入和 push 仍为 C2 |
+| 命令权限 | C0/C1；本次源码导入由用户明确授权，仍不执行 push |
 | 高风险开发门禁 | 是：第三方依赖、正则资源耗尽、Unicode/IDN 安全边界和公共 ABI |
 | 破坏性操作 | 否；本阶段不删除或覆盖现有实现 |
 | 用户已有修改 | 否；Research 开始前工作区干净 |
-| 用户确认事项 | 引入或下载 PCRE2 前需要确认依赖策略；在确认前只能完成本地 API/方案设计和无第三方模块 |
+| 用户确认事项 | 已确认：不使用系统依赖，固定版本 PCRE2 源码私有静态内置 |
 
 ## 4. 候选方案
 
@@ -49,7 +50,7 @@
 
 ## 5. 推荐结论
 
-- 推荐方案：保留已完成的无第三方 glob、URI 通用组件和 ASCII hostname 校验；PCRE2 若仍需实现，只能在完成许可证、版本、符号审计并获得私有内置源码授权后，以固定版本静态内置方式接入。未经授权，不下载或 vendoring PCRE2。
+- 推荐方案：保留已完成的 glob、URI 通用组件和 ASCII hostname 校验，并将已审计的固定版本 PCRE2 以 8-bit Unicode 静态库私有内置；IDN 继续单独立项。
 - 取舍理由：项目规则要求第三方先完成体积、依赖、许可证、平台、符号和替代方案报告；PCRE2 官方 API 已提供资源限制，适合作为受控适配层，但其依赖策略不能在模糊需求下静默决定。
 - 需要进入 Plan 的关键约束：
   1. 先固定各公共 API 的字节/UTF-8、所有权、错误码和容量语义。
@@ -58,8 +59,8 @@
   4. hostname 首批只做 ASCII LDH、标签长度、总长度和 trailing dot 规则；IDN 单独作为后续任务，依赖固定 Unicode 数据与 Punycode/IDNA 规范测试。
   5. PCRE2 适配层必须暴露编译错误位置、匹配结果/捕获范围和资源限制错误，并保证 PCRE2 符号不泄漏到公共导出表。
   6. 正则、URI 和 IDN 均需加入边界、非法输入、资源上限和 fuzz 验证；第三方导入前增加许可证与版本审计记录。
-- 需要用户确认的问题：是否授权后续下载并审计固定版本 PCRE2 源码，将其私有静态内置；在获得授权前，PCRE2 适配器保持阻塞。
-- 后续验证方向：先做无第三方 glob/URI/hostname 的本地 Plan；确认依赖策略后再做 PCRE2 detection、静态/共享链接、导出隔离、安装消费和正则资源限制测试。
+- 需要用户确认的问题：无；用户已授权固定版本源码私有静态内置。
+- 后续验证方向：完成 PCRE2 静态/共享链接、导出隔离、安装消费和正则资源限制测试；随后再单独设计 IDNA2008。
 
 ## 6. 参考资料
 
