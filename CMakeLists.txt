@@ -43,6 +43,7 @@ include(cmake/sanitizers.cmake)
 file(MAKE_DIRECTORY "${PROJECT_BINARY_DIR}/include/clib")
 configure_file(src/clib.h "${PROJECT_BINARY_DIR}/include/clib/clib.h" COPYONLY)
 configure_file(src/core/array.h "${PROJECT_BINARY_DIR}/include/clib/array.h" COPYONLY)
+configure_file(src/core/base64.h "${PROJECT_BINARY_DIR}/include/clib/base64.h" COPYONLY)
 configure_file(src/core/byte-array.h "${PROJECT_BINARY_DIR}/include/clib/byte-array.h" COPYONLY)
 configure_file(src/core/forward-list.h "${PROJECT_BINARY_DIR}/include/clib/forward-list.h" COPYONLY)
 configure_file(src/core/hash-table.h "${PROJECT_BINARY_DIR}/include/clib/hash-table.h" COPYONLY)
@@ -189,6 +190,7 @@ file(
 
 set(CLIB_SOURCES
     src/core/array.c
+    src/core/base64.c
     src/core/byte-array.c
     src/core/forward-list.c
     src/core/hash-table.c
@@ -384,6 +386,7 @@ endif()
 set(
     CLIB_ANALYSIS_SOURCES
     src/core/array.c
+    src/core/base64.c
     src/core/byte-array.c
     src/core/forward-list.c
     src/core/hash-table.c
@@ -430,6 +433,8 @@ set(
     CLIB_FORMAT_FILES
     src/core/array.h
     src/core/array.c
+    src/core/base64.h
+    src/core/base64.c
     src/core/byte-array.h
     src/core/byte-array.c
     src/core/forward-list.h
@@ -506,6 +511,7 @@ set(
     src/internal/portability/locale-windows.c
     tests/test-ascii.c
     tests/test-array.c
+    tests/test-base64.c
     tests/test-byte-array.c
     tests/test-forward-list.c
     tests/test-list.c
@@ -547,6 +553,7 @@ set(
     tests/headers/algorithm.c
     tests/headers/ascii.c
     tests/headers/array.c
+    tests/headers/base64.c
     tests/headers/byte-array.c
     tests/headers/forward-list.c
     tests/headers/list.c

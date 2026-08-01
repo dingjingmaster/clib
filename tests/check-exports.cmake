@@ -19,6 +19,8 @@ set(
     c_ascii_to_int64
     c_ascii_to_uint64
     c_array_append
+    c_base64_decode
+    c_base64_encode
     c_array_clear
     c_array_copy
     c_array_data

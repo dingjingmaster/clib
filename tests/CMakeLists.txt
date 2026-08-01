@@ -35,6 +35,7 @@ clib_add_dual_test(string_pool test-string-pool.c)
 clib_add_dual_test(format test-format.c)
 clib_add_dual_test(ascii test-ascii.c)
 clib_add_dual_test(array test-array.c)
+clib_add_dual_test(base64 test-base64.c)
 clib_add_dual_test(byte_array test-byte-array.c)
 clib_add_dual_test(forward_list test-forward-list.c)
 clib_add_dual_test(hash_table test-hash-table.c)
@@ -93,6 +94,7 @@ set_tests_properties(
 foreach(header IN ITEMS
         ascii
         array
+        base64
         byte-array
         checked-math
         bytes
