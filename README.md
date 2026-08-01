@@ -104,8 +104,8 @@ clib 的 MSVC 构建默认使用动态 CRT。
 安全性取决于调用方提供的随机源。
 
 `c_utf8_validate()`、`c_utf8_validate_with_error()`、`c_utf8_decode()`、`c_utf8_encode()`、
-`c_utf8_count()`、`c_utf8_next()`、`c_utf8_previous()`、`c_utf8_grapheme_next()` 和 `c_utf8_word_next()` 提供无分配的
-UTF-8 校验、错误定位、编解码、码点计数、双向码点迭代、Extended Grapheme Cluster 和 Word Boundary 边界迭代，
+`c_utf8_count()`、`c_utf8_next()`、`c_utf8_previous()`、`c_utf8_grapheme_next()`、`c_utf8_word_next()` 和 `c_utf8_sentence_next()` 提供无分配的
+UTF-8 校验、错误定位、编解码、码点计数、双向码点迭代、Extended Grapheme Cluster、Word Boundary 和 Sentence Boundary 边界迭代，
 拒绝过长编码、代理项、超出 Unicode 范围和截断序列。
 
 `c_unicode_is_scalar()`、`c_unicode_is_noncharacter()`、`c_unicode_is_whitespace()`、

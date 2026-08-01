@@ -122,6 +122,18 @@ static void test_word_next (void)
     assert (c_utf8_word_next (view, view.size, &nextOffset) == -1 && errno == ERANGE);
 }
 
+static void test_sentence_next (void)
+{
+    static const char text[] = "He said. Next";
+    CStringView       view = c_string_view_from_data (text, sizeof (text) - 1);
+    size_t            nextOffset;
+
+    assert (c_utf8_sentence_next (view, 0, &nextOffset) == 0 && nextOffset == 9);
+    assert (c_utf8_sentence_next (view, 9, &nextOffset) == 0 && nextOffset == sizeof (text) - 1);
+    errno = 0;
+    assert (c_utf8_sentence_next (view, view.size, &nextOffset) == -1 && errno == ERANGE);
+}
+
 int main (void)
 {
     test_valid ();
@@ -129,6 +141,7 @@ int main (void)
     test_encode_and_count ();
     test_grapheme_next ();
     test_word_next ();
+    test_sentence_next ();
     assert (c_utf8_validate (c_string_view_from_data (NULL, 0)));
     return 0;
 }

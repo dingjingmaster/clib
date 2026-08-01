@@ -132,3 +132,7 @@
 | 2026-08-01 | L3 | public-contract, performance-critical, release | core | plan | [11-plan-unicode-word-boundary.md](11-plan-unicode-word-boundary.md) | 已完成 | 完成 Word_Break 查询、单词边界状态机、导出接线和全量验证 |
 | 2026-08-01 | L3 | public-contract, performance-critical, release | core | task | [modules/core.md](modules/core.md) | 已完成 | 完成 Unicode Word_Break 查询与 UTF-8 单词边界迭代 |
 | 2026-08-01 | L3 | public-contract, performance-critical, release | core | summary | [11-summary-unicode-word-boundary.md](11-summary-unicode-word-boundary.md) | 已完成 | 完成 WordBreakTest 规范扫描、单词边界回归测试和全量 Linux 验证 |
+| 2026-08-01 | L3 | public-contract, performance-critical, release | core | research | [12-research-unicode-sentence-boundary.md](12-research-unicode-sentence-boundary.md) | 已确认 | 接入 Unicode 17.0.0 Sentence_Break 数据并实现 UAX #29 句子边界下一偏移 |
+| 2026-08-01 | L3 | public-contract, performance-critical, release | core | plan | [12-plan-unicode-sentence-boundary.md](12-plan-unicode-sentence-boundary.md) | 已完成 | 完成 Sentence_Break 查询、句子边界状态机、导出接线和全量验证 |
+| 2026-08-01 | L3 | public-contract, performance-critical, release | core | task | [modules/core.md](modules/core.md) | 已完成 | 完成 Unicode Sentence_Break 查询与 UTF-8 句子边界迭代 |
+| 2026-08-01 | L3 | public-contract, performance-critical, release | core | summary | [12-summary-unicode-sentence-boundary.md](12-summary-unicode-sentence-boundary.md) | 已完成 | 完成 SentenceBreakTest 规范扫描、句子边界回归测试和全量 Linux 验证 |

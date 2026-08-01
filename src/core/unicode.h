@@ -225,6 +225,28 @@ typedef enum
 } CUnicodeWordBreakClass;
 
 /**
+ * @brief Unicode Sentence_Break 类别。
+ */
+typedef enum
+{
+    C_UNICODE_SENTENCE_BREAK_OTHER,
+    C_UNICODE_SENTENCE_BREAK_ATERM,
+    C_UNICODE_SENTENCE_BREAK_CR,
+    C_UNICODE_SENTENCE_BREAK_CLOSE,
+    C_UNICODE_SENTENCE_BREAK_EXTEND,
+    C_UNICODE_SENTENCE_BREAK_FORMAT,
+    C_UNICODE_SENTENCE_BREAK_LF,
+    C_UNICODE_SENTENCE_BREAK_LOWER,
+    C_UNICODE_SENTENCE_BREAK_NUMERIC,
+    C_UNICODE_SENTENCE_BREAK_OLETTER,
+    C_UNICODE_SENTENCE_BREAK_SCONTINUE,
+    C_UNICODE_SENTENCE_BREAK_SEP,
+    C_UNICODE_SENTENCE_BREAK_SP,
+    C_UNICODE_SENTENCE_BREAK_STERM,
+    C_UNICODE_SENTENCE_BREAK_UPPER
+} CUnicodeSentenceBreakClass;
+
+/**
  * @brief 获取 Unicode General_Category 类别。
  * @param codePoint: 待查询的码点。
  * @return Unicode 17.0.0 General_Category；未分配码点返回 C_UNICODE_CATEGORY_Cn。
@@ -371,6 +393,13 @@ C_API CUnicodeIndicConjunctBreakClass c_unicode_indic_conjunct_break_class (uint
  * @return Unicode 17.0.0 Word_Break；未覆盖码点返回 OTHER。
  */
 C_API CUnicodeWordBreakClass c_unicode_word_break_class (uint32_t codePoint);
+
+/**
+ * @brief 获取 Unicode Sentence_Break 类别。
+ * @param codePoint: 待查询的码点。
+ * @return Unicode 17.0.0 Sentence_Break；未覆盖码点返回 OTHER。
+ */
+C_API CUnicodeSentenceBreakClass c_unicode_sentence_break_class (uint32_t codePoint);
 
 /**
  * @brief 获取 Unicode Script 类别。

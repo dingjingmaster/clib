@@ -251,6 +251,10 @@ int main (void)
     assert (c_unicode_word_break_class ('\'') == C_UNICODE_WORD_BREAK_SINGLE_QUOTE);
     assert (c_unicode_word_break_class (0x0301) == C_UNICODE_WORD_BREAK_EXTEND);
     assert (c_unicode_word_break_class (0x10ffff) == C_UNICODE_WORD_BREAK_OTHER);
+    assert (c_unicode_sentence_break_class ('.') == C_UNICODE_SENTENCE_BREAK_ATERM);
+    assert (c_unicode_sentence_break_class ('!') == C_UNICODE_SENTENCE_BREAK_STERM);
+    assert (c_unicode_sentence_break_class ('A') == C_UNICODE_SENTENCE_BREAK_UPPER);
+    assert (c_unicode_sentence_break_class (0x10ffff) == C_UNICODE_SENTENCE_BREAK_OTHER);
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));

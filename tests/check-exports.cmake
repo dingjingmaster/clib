@@ -318,6 +318,7 @@ set(
     c_utf8_previous
     c_utf8_grapheme_next
     c_utf8_word_next
+    c_utf8_sentence_next
     c_utf8_validate_with_error
     c_unicode_is_noncharacter
     c_unicode_is_scalar
@@ -372,6 +373,7 @@ set(
     c_unicode_grapheme_break_class
     c_unicode_indic_conjunct_break_class
     c_unicode_word_break_class
+    c_unicode_sentence_break_class
     c_unicode_is_control
     c_unicode_is_format
     c_unicode_is_private_use

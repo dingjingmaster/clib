@@ -542,3 +542,157 @@ int c_utf8_word_next (CStringView text, size_t offset, size_t* nextOffset)
     *nextOffset = text.size;
     return 0;
 }
+
+static bool c_unicode_sentence_break_ignored (CUnicodeSentenceBreakClass value)
+{
+    return value == C_UNICODE_SENTENCE_BREAK_EXTEND || value == C_UNICODE_SENTENCE_BREAK_FORMAT;
+}
+
+static bool c_unicode_sentence_break_para_sep (CUnicodeSentenceBreakClass value)
+{
+    return value == C_UNICODE_SENTENCE_BREAK_CR || value == C_UNICODE_SENTENCE_BREAK_LF ||
+           value == C_UNICODE_SENTENCE_BREAK_SEP;
+}
+
+static bool c_unicode_sentence_break_term (CUnicodeSentenceBreakClass value)
+{
+    return value == C_UNICODE_SENTENCE_BREAK_ATERM || value == C_UNICODE_SENTENCE_BREAK_STERM;
+}
+
+int c_utf8_sentence_next (CStringView text, size_t offset, size_t* nextOffset)
+{
+    CUnicodeSentenceBreakClass previousClass = C_UNICODE_SENTENCE_BREAK_OTHER;
+    CUnicodeSentenceBreakClass previousSignificant = C_UNICODE_SENTENCE_BREAK_OTHER;
+    CUnicodeSentenceBreakClass beforePreviousSignificant = C_UNICODE_SENTENCE_BREAK_OTHER;
+    CUnicodeSentenceBreakClass currentClass;
+    size_t                     currentOffset;
+    size_t                     followingOffset;
+    uint32_t                   previousCodePoint;
+    uint32_t                   currentCodePoint;
+    bool                       hasPreviousSignificant = false;
+    bool                       hasBeforePreviousSignificant = false;
+    bool                       pendingTerm = false;
+    bool                       afterATermCandidate = false;
+    size_t                     pendingBoundaryOffset = (size_t)-1;
+    bool                       shouldBreak;
+
+    if ((text.data == NULL && text.size != 0) || nextOffset == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (offset >= text.size) {
+        errno = ERANGE;
+        return -1;
+    }
+    if (c_utf8_next (text, offset, &currentOffset, &previousCodePoint) != 0) {
+        return -1;
+    }
+    previousClass = c_unicode_sentence_break_class (previousCodePoint);
+    if (!c_unicode_sentence_break_ignored (previousClass)) {
+        previousSignificant = previousClass;
+        hasPreviousSignificant = true;
+        pendingTerm = c_unicode_sentence_break_term (previousClass);
+        afterATermCandidate = previousClass == C_UNICODE_SENTENCE_BREAK_ATERM;
+    }
+
+    while (currentOffset < text.size) {
+        if (c_utf8_next (text, currentOffset, &followingOffset, &currentCodePoint) != 0) {
+            return -1;
+        }
+        currentClass = c_unicode_sentence_break_class (currentCodePoint);
+
+        if (pendingBoundaryOffset != (size_t)-1 && !c_unicode_sentence_break_ignored (currentClass)) {
+            if (currentClass == C_UNICODE_SENTENCE_BREAK_LOWER) {
+                pendingBoundaryOffset = (size_t)-1;
+            } else if (currentClass != C_UNICODE_SENTENCE_BREAK_CLOSE && currentClass != C_UNICODE_SENTENCE_BREAK_SP &&
+                       currentClass != C_UNICODE_SENTENCE_BREAK_SCONTINUE &&
+                       !c_unicode_sentence_break_term (currentClass)) {
+                *nextOffset = pendingBoundaryOffset;
+                return 0;
+            }
+        }
+        shouldBreak = true;
+
+        if (previousClass == C_UNICODE_SENTENCE_BREAK_CR && currentClass == C_UNICODE_SENTENCE_BREAK_LF) {
+            shouldBreak = false;
+        } else if (c_unicode_sentence_break_para_sep (previousClass)) {
+            shouldBreak = true;
+        } else if (c_unicode_sentence_break_para_sep (currentClass)) {
+            shouldBreak = false;
+        } else if (c_unicode_sentence_break_ignored (currentClass)) {
+            shouldBreak = previousSignificant == C_UNICODE_SENTENCE_BREAK_CR ||
+                          previousSignificant == C_UNICODE_SENTENCE_BREAK_LF ||
+                          previousSignificant == C_UNICODE_SENTENCE_BREAK_SEP;
+        } else if (pendingTerm) {
+            if (previousSignificant == C_UNICODE_SENTENCE_BREAK_ATERM &&
+                currentClass == C_UNICODE_SENTENCE_BREAK_NUMERIC) {
+                shouldBreak = false;
+            } else if (previousSignificant == C_UNICODE_SENTENCE_BREAK_ATERM &&
+                       (currentClass == C_UNICODE_SENTENCE_BREAK_UPPER) && hasBeforePreviousSignificant &&
+                       (beforePreviousSignificant == C_UNICODE_SENTENCE_BREAK_UPPER ||
+                        beforePreviousSignificant == C_UNICODE_SENTENCE_BREAK_LOWER)) {
+                shouldBreak = false;
+            } else if (afterATermCandidate && currentClass == C_UNICODE_SENTENCE_BREAK_LOWER) {
+                shouldBreak = false;
+            } else if (c_unicode_sentence_break_term (previousSignificant) &&
+                       (currentClass == C_UNICODE_SENTENCE_BREAK_SCONTINUE ||
+                        c_unicode_sentence_break_term (currentClass))) {
+                shouldBreak = false;
+            } else if (previousSignificant == C_UNICODE_SENTENCE_BREAK_CLOSE) {
+                shouldBreak =
+                    currentClass != C_UNICODE_SENTENCE_BREAK_CLOSE && currentClass != C_UNICODE_SENTENCE_BREAK_SP &&
+                    currentClass != C_UNICODE_SENTENCE_BREAK_SCONTINUE && !c_unicode_sentence_break_term (currentClass);
+            } else if (previousSignificant == C_UNICODE_SENTENCE_BREAK_SP) {
+                if (currentClass == C_UNICODE_SENTENCE_BREAK_CLOSE) {
+                    pendingBoundaryOffset = currentOffset;
+                    shouldBreak = false;
+                } else {
+                    shouldBreak = currentClass != C_UNICODE_SENTENCE_BREAK_SP &&
+                                  currentClass != C_UNICODE_SENTENCE_BREAK_SCONTINUE &&
+                                  !c_unicode_sentence_break_term (currentClass);
+                }
+            } else if (currentClass == C_UNICODE_SENTENCE_BREAK_CLOSE || currentClass == C_UNICODE_SENTENCE_BREAK_SP ||
+                       currentClass == C_UNICODE_SENTENCE_BREAK_SCONTINUE) {
+                shouldBreak = currentClass == C_UNICODE_SENTENCE_BREAK_SCONTINUE &&
+                              previousSignificant != C_UNICODE_SENTENCE_BREAK_STERM;
+            } else {
+                shouldBreak = true;
+            }
+        } else {
+            shouldBreak = false;
+        }
+
+        if (shouldBreak) {
+            *nextOffset = currentOffset;
+            return 0;
+        }
+
+        if (!c_unicode_sentence_break_ignored (currentClass)) {
+            beforePreviousSignificant = previousSignificant;
+            hasBeforePreviousSignificant = hasPreviousSignificant;
+            previousSignificant = currentClass;
+            hasPreviousSignificant = true;
+            if (c_unicode_sentence_break_term (currentClass)) {
+                pendingTerm = true;
+                afterATermCandidate = currentClass == C_UNICODE_SENTENCE_BREAK_ATERM;
+            } else if (currentClass == C_UNICODE_SENTENCE_BREAK_CLOSE || currentClass == C_UNICODE_SENTENCE_BREAK_SP) {
+                /* Keep the pending sentence terminator through Close/Sp. */
+            } else if (currentClass == C_UNICODE_SENTENCE_BREAK_SCONTINUE) {
+                pendingTerm = false;
+                afterATermCandidate = false;
+            } else if (pendingTerm && afterATermCandidate && currentClass != C_UNICODE_SENTENCE_BREAK_LOWER &&
+                       currentClass != C_UNICODE_SENTENCE_BREAK_UPPER &&
+                       currentClass != C_UNICODE_SENTENCE_BREAK_OLETTER) {
+                /* Keep the SB8 candidate through neutral characters. */
+            } else {
+                pendingTerm = false;
+                afterATermCandidate = false;
+            }
+        }
+        previousClass = currentClass;
+        currentOffset = followingOffset;
+    }
+
+    *nextOffset = text.size;
+    return 0;
+}
