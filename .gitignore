@@ -3,6 +3,7 @@
 *.so
 
 
+html/
 .idea/
 build/
 build-*/
