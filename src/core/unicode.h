@@ -22,6 +22,13 @@ C_API bool c_unicode_is_scalar (uint32_t codePoint);
  */
 C_API bool c_unicode_is_noncharacter (uint32_t codePoint);
 
+/**
+ * @brief 判断码点是否属于 Unicode White_Space 属性。
+ * @param codePoint: 待检查的码点。
+ * @return 属于规范 White_Space 集合时返回 true，否则返回 false。
+ */
+C_API bool c_unicode_is_whitespace (uint32_t codePoint);
+
 C_END_EXTERN_C
 
 #endif
