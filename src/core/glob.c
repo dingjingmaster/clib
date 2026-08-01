@@ -10,6 +10,7 @@ static int c_glob_class (CStringView pattern, size_t offset, unsigned char value
     unsigned char first;
     unsigned char last;
 
+    *matched = false;
     ++offset;
     if (offset < pattern.size && (pattern.data[offset] == '!' || pattern.data[offset] == '^')) {
         negate = true;

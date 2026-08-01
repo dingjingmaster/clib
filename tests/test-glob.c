@@ -13,6 +13,7 @@ static void test_glob_match (void)
     assert (c_glob_match (c_string_view_from_cstr ("a?b"), c_string_view_from_cstr ("acb"), &matched) == 0 && matched);
     assert (c_glob_match (c_string_view_from_cstr ("[a-c][!x]"), c_string_view_from_cstr ("bz"), &matched) == 0 &&
             matched);
+    assert (c_glob_match (c_string_view_from_cstr ("[a-c]"), c_string_view_from_cstr ("z"), &matched) == 0 && !matched);
     assert (c_glob_match (c_string_view_from_cstr ("\\*"), c_string_view_from_cstr ("*"), &matched) == 0 && matched);
     assert (c_glob_match (c_string_view_from_cstr ("a*b"), c_string_view_from_cstr ("ac"), &matched) == 0 && !matched);
     assert (c_glob_match (c_string_view_from_cstr ("[]a]"), c_string_view_from_cstr ("]"), &matched) == 0 && matched);
