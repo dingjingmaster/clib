@@ -63,20 +63,34 @@ static int c_utf8_decode_at (const unsigned char* data, size_t size, uint32_t* c
 
 bool c_utf8_validate (CStringView text)
 {
+    size_t errorOffset;
+
+    return c_utf8_validate_with_error (text, &errorOffset) == 0;
+}
+
+int c_utf8_validate_with_error (CStringView text, size_t* errorOffset)
+{
     size_t   offset = 0;
     size_t   width;
     uint32_t codePoint;
 
-    if (text.data == NULL && text.size != 0) {
-        return false;
+    if ((text.data == NULL && text.size != 0) || errorOffset == NULL) {
+        if (errorOffset != NULL) {
+            *errorOffset = 0;
+        }
+        errno = EINVAL;
+        return -1;
     }
     while (offset < text.size) {
         if (c_utf8_decode_at ((const unsigned char*)text.data + offset, text.size - offset, &codePoint, &width) != 0) {
-            return false;
+            *errorOffset = offset;
+            errno = EILSEQ;
+            return -1;
         }
         offset += width;
     }
-    return true;
+    *errorOffset = text.size;
+    return 0;
 }
 
 int c_utf8_decode (CStringView text, uint32_t* codePoint, size_t* width)

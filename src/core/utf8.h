@@ -18,6 +18,14 @@ C_BEGIN_EXTERN_C
 C_API bool c_utf8_validate (CStringView text);
 
 /**
+ * @brief 校验 UTF-8 并报告首个错误偏移。
+ * @param text: 待检查的 UTF-8 字节视图。
+ * @param errorOffset: 接收首个非法字节偏移；成功时写入 text.size，不可为 NULL。
+ * @return 全部字节有效时返回 0；参数无效或编码无效返回 -1 并设置 errno。
+ */
+C_API int c_utf8_validate_with_error (CStringView text, size_t* errorOffset);
+
+/**
  * @brief 解码字节视图开头的一个 UTF-8 码点。
  * @param text: 以一个完整 UTF-8 码点开头的字节视图。
  * @param codePoint: 接收 Unicode 码点的位置，不可为 NULL。

@@ -384,7 +384,7 @@ Hook，返回 false 的检查型 Hook 会被摘除。调用中追加的新 Hook 
 
 ### 2.16 UTF-8
 
-`c_utf8_validate()` 按显式长度检查完整字节视图，接受空视图，拒绝无效起始字节、续字节错误、
+`c_utf8_validate()` 和 `c_utf8_validate_with_error()` 按显式长度检查完整字节视图，后者报告首个错误偏移；接受空视图，拒绝无效起始字节、续字节错误、
 过长编码、UTF-16 代理项、超出 U+10FFFF 和截断序列。`c_utf8_decode()` 和 `c_utf8_encode()`
 分别完成视图开头的单码点解码与调用方缓冲区编码，`c_utf8_count()` 统计完整视图的码点数量，
 `c_utf8_next()` 和 `c_utf8_previous()` 按边界偏移双向安全遍历码点；全部接口均不分配内存，当前切片不包含 Unicode 属性、
@@ -807,6 +807,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-01 | task | 完成 M7 Unicode Private Use 子项目 | 增加 BMP 和补充私用区范围判断及边界测试 | Linux dev 与 ASan/UBSan 150/150；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 完成 M7 Unicode Nd 子项目 | 增加 Unicode 17.0.0 十进制数字范围表和值查询 | Linux dev 与 ASan/UBSan 150/150；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 扩展 M7 UTF-8 基础子项目 | 增加从结束偏移向前的安全码点迭代和边界测试 | Linux dev 与 ASan/UBSan 150/150；非 Linux 平台仍待验证 |
+| 2026-08-01 | task | 扩展 M7 UTF-8 基础子项目 | 增加首个非法字节偏移报告和成功终点语义 | Linux dev 与 ASan/UBSan 150/150；非 Linux 平台仍待验证 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |
 | 2026-07-31 | task | 将已确认的规范纳入当前工作流并迁移旧设计文档 | 建立长期开发事实、core 模块文档与索引；旧独立规格不再作为事实源 | 文档结构、引用、占位符和 Git 范围检查 |

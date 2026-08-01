@@ -10,9 +10,11 @@ static void test_valid (void)
     CStringView       view = c_string_view_from_data (text, sizeof (text) - 1);
     CStringView       euroView;
     uint32_t          codePoint = 0;
+    size_t            errorOffset = 0;
     size_t            width = 0;
 
     assert (c_utf8_validate (view));
+    assert (c_utf8_validate_with_error (view, &errorOffset) == 0 && errorOffset == view.size);
     assert (c_utf8_decode (view, &codePoint, &width) == 0 && codePoint == 'A' && width == 1);
     assert (c_string_view_subview (view, 1, view.size - 1, &euroView) == 0);
     assert (c_utf8_decode (euroView, &codePoint, &width) == 0 && codePoint == 0x20ac && width == 3);
@@ -26,6 +28,7 @@ static void test_invalid (void)
     static const unsigned char truncated[] = {0xe2, 0x82};
     CStringView                view;
     uint32_t                   codePoint = 0;
+    size_t                     errorOffset = 0;
     size_t                     width = 0;
 
     view = c_string_view_from_data ((const char*)overlong, sizeof (overlong));
@@ -37,6 +40,8 @@ static void test_invalid (void)
     view = c_string_view_from_data ((const char*)truncated, sizeof (truncated));
     errno = 0;
     assert (c_utf8_decode (view, &codePoint, &width) == -1 && errno == EILSEQ);
+    errno = 0;
+    assert (c_utf8_validate_with_error (view, &errorOffset) == -1 && errorOffset == 0 && errno == EILSEQ);
     errno = 0;
     assert (c_utf8_decode (c_string_view_from_data (NULL, 0), &codePoint, &width) == -1 && errno == EINVAL);
 }
