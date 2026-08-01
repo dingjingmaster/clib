@@ -29,5 +29,13 @@ int main (void)
     assert (c_unicode_is_private_use (0x100000));
     assert (c_unicode_is_private_use (0x10fffd));
     assert (!c_unicode_is_private_use (0xf8ff + 1));
+    {
+        uint32_t value = 99;
+
+        assert (c_unicode_get_digit_value ('7', &value) && value == 7);
+        assert (c_unicode_get_digit_value (0x0665, &value) && value == 5);
+        assert (c_unicode_get_digit_value (0x1d7cf, &value) && value == 1);
+        assert (!c_unicode_get_digit_value ('A', &value) && value == 1);
+    }
     return 0;
 }

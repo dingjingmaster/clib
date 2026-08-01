@@ -50,6 +50,15 @@ C_API bool c_unicode_is_format (uint32_t codePoint);
  */
 C_API bool c_unicode_is_private_use (uint32_t codePoint);
 
+/**
+ * @brief 获取 Unicode Nd 十进制数字的数值。
+ * @param codePoint: 待检查的码点。
+ * @param value: 接收 0..9 数值的位置，不可为 NULL。
+ * @return 属于 Nd 且 value 有效时返回 true，否则返回 false。
+ * @note 范围表固定对应 Unicode 17.0.0。
+ */
+C_API bool c_unicode_get_digit_value (uint32_t codePoint, uint32_t* value);
+
 C_END_EXTERN_C
 
 #endif

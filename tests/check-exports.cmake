@@ -321,6 +321,7 @@ set(
     c_unicode_is_control
     c_unicode_is_format
     c_unicode_is_private_use
+    c_unicode_get_digit_value
     c_ref_count_compare
     c_ref_count_dec
     c_ref_count_inc
