@@ -162,6 +162,10 @@ int main (void)
     assert (c_unicode_is_other_math (0x1ee80));
     assert (!c_unicode_is_other_math ('A'));
     assert (!c_unicode_is_other_math (0x00a0));
+    assert (c_unicode_is_other_alphabetic (0x0345));
+    assert (c_unicode_is_other_alphabetic (0x1e947));
+    assert (!c_unicode_is_other_alphabetic ('A'));
+    assert (!c_unicode_is_other_alphabetic (0x00a0));
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));

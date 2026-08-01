@@ -20,6 +20,10 @@ static const CUnicodeRange gsUnicodeOtherMathRanges[] = {
 #include "unicode-other-math-ranges.inc"
 };
 
+static const CUnicodeRange gsUnicodeOtherAlphabeticRanges[] = {
+#include "unicode-other-alphabetic-ranges.inc"
+};
+
 static bool c_unicode_range_contains (uint32_t codePoint, const CUnicodeRange* ranges, size_t rangeCount)
 {
     size_t low = 0;
@@ -125,6 +129,13 @@ bool c_unicode_is_other_math (uint32_t codePoint)
 {
     return c_unicode_range_contains (codePoint, gsUnicodeOtherMathRanges,
                                      sizeof (gsUnicodeOtherMathRanges) / sizeof (gsUnicodeOtherMathRanges[0]));
+}
+
+bool c_unicode_is_other_alphabetic (uint32_t codePoint)
+{
+    return c_unicode_range_contains (codePoint, gsUnicodeOtherAlphabeticRanges,
+                                     sizeof (gsUnicodeOtherAlphabeticRanges) /
+                                         sizeof (gsUnicodeOtherAlphabeticRanges[0]));
 }
 
 CUnicodeCategory c_unicode_category (uint32_t codePoint)
