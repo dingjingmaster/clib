@@ -36,3 +36,5 @@
 | 2026-07-31 | L3 | memory, lifecycle, public-contract, performance-critical | core | design | [CTree 与 CTreeIterator 设计](../superpowers/specs/2026-07-31-tree-design.md) | 已确认 | 采用私有 AVL 节点和不透明堆迭代器，统一有序定位、失效检测及迭代中修改语义 |
 | 2026-07-31 | L3 | memory, lifecycle, public-contract, performance-critical | core | module | [modules/core.md](modules/core.md) | 已完成 | 完成 CTree、CTreeIterator、静态/动态示例和 Linux 发布门禁；dev 与 ASan/UBSan/LSan 各 104/104 通过 |
 | 2026-08-01 | L3 | memory, lifecycle, public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 完成 CSequence 集成、示例、安装/聚合头、精确导出和 Linux 发布门禁 |
+| 2026-08-01 | L3 | memory, lifecycle, public-contract, performance-critical | core | research | [4-research-node-tree.md](4-research-node-tree.md) | 已确认 | 完成 CNode 节点树边界、所有权、遍历和后续关联数据/Hook 拆分调研 |
+| 2026-08-01 | L3 | memory, lifecycle, public-contract, performance-critical | core | plan | [4-plan-node-tree.md](4-plan-node-tree.md) | 进行中 | 细化 CNode 的 TDD、实现、发布接线和 Linux 验证计划 |
