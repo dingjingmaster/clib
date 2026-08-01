@@ -156,3 +156,27 @@ int c_utf8_count (CStringView text, size_t* count)
     *count = result;
     return 0;
 }
+
+int c_utf8_next (CStringView text, size_t offset, size_t* nextOffset, uint32_t* codePoint)
+{
+    size_t   width;
+    size_t   result;
+    uint32_t value;
+
+    if ((text.data == NULL && text.size != 0) || nextOffset == NULL || codePoint == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (offset >= text.size) {
+        errno = ERANGE;
+        return -1;
+    }
+    if (c_utf8_decode_at ((const unsigned char*)text.data + offset, text.size - offset, &value, &width) != 0) {
+        errno = EILSEQ;
+        return -1;
+    }
+    result = offset + width;
+    *nextOffset = result;
+    *codePoint = value;
+    return 0;
+}

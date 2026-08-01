@@ -57,3 +57,4 @@
 | 2026-08-01 | L2 | memory, lifecycle, public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 完成 CUuid UUID 解析、格式化、v4 生成和发布接线 |
 | 2026-08-01 | L2 | memory, public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 完成 M7 UTF-8 校验、单码点解码和发布接线 |
 | 2026-08-01 | L2 | memory, public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 扩展 M7 UTF-8 单码点编码和码点计数 |
+| 2026-08-01 | L2 | memory, public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 扩展 M7 UTF-8 安全偏移迭代 |

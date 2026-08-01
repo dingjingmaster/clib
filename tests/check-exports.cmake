@@ -314,6 +314,7 @@ set(
     c_utf8_encode
     c_utf8_count
     c_utf8_validate
+    c_utf8_next
     c_ref_count_compare
     c_ref_count_dec
     c_ref_count_inc
