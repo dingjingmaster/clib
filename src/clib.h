@@ -1,6 +1,7 @@
 #ifndef CLIB_CLIB_H
 #define CLIB_CLIB_H
 
+#include <clib/algorithm.h>
 #include <clib/array.h>
 #include <clib/ascii.h>
 #include <clib/byte-array.h>

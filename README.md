@@ -85,6 +85,9 @@ clib 的 MSVC 构建默认使用动态 CRT。
 - [`examples/dataset.c`](examples/dataset.c)：展示以 `CQuark` 为键的位置关联数据和显式清理。
 - [`examples/hook.c`](examples/hook.c)：展示普通 Hook 回调、引用生命周期和列表清理。
 
+`c_sort()` 和 `c_binary_search()` 为连续数组提供通用就地排序与二分搜索，使用现有
+`CCompareFunc`；搜索要求输入已经按同一比较器排序。
+
 `CHashTable` 通过调用方提供的哈希、相等和可选析构回调管理键值。插入成功
 后表接管键值；`remove` 会析构，`steal` 会把所有权交还调用方。迭代器借用
 表，迭代期间不能从外部对表做结构性修改；需要删除或转移当前条目时，应使用

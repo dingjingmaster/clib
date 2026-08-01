@@ -46,3 +46,6 @@
 | 2026-08-01 | L3 | memory, lifecycle, public-contract, performance-critical | core | research | [6-research-hook.md](6-research-hook.md) | 已确认 | 确认 CHook 的引用保护、may-recurse、检查停止和延迟销毁语义 |
 | 2026-08-01 | L3 | memory, lifecycle, public-contract, performance-critical, release | core | plan | [6-plan-hook.md](6-plan-hook.md) | 已完成 | 完成 CHook 回调链的 TDD、实现、发布接线和 Linux 关键链路验证 |
 | 2026-08-01 | L3 | memory, lifecycle, public-contract, performance-critical, release | core | summary | [6-summary-hook.md](6-summary-hook.md) | 已完成 | 完成 CHook 回调链、引用保护、重入/延迟销毁和 Linux 发布门禁 |
+| 2026-08-01 | L2 | memory, public-contract, performance-critical | core | research | [7-research-algorithm.md](7-research-algorithm.md) | 已确认 | 确认连续数组排序与二分搜索的公共边界和溢出验证策略 |
+| 2026-08-01 | L2 | memory, public-contract, performance-critical, release | core | plan | [7-plan-algorithm.md](7-plan-algorithm.md) | 已完成 | 完成 CAlgorithm 的 TDD、实现、发布接线和关键链路验证 |
+| 2026-08-01 | L2 | memory, public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 完成连续数组排序、二分搜索、安装/聚合头和精确导出 |

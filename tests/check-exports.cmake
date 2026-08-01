@@ -106,6 +106,8 @@ set(
     c_hook_list_new
     c_hook_ref
     c_hook_unref
+    c_sort
+    c_binary_search
     c_node_append
     c_node_child_position
     c_node_copy

@@ -38,6 +38,7 @@
   - `src/core/node.h`
   - `src/core/dataset.h`
   - `src/core/hook.h`
+  - `src/core/algorithm.h`
   - `src/internal/portability/`
   - `src/core/version.c`
   - `build/include/clib/version.h`（生成）
@@ -348,7 +349,14 @@ Hook，返回 false 的检查型 Hook 会被摘除。调用中追加的新 Hook 
 `mayRecurse=false` 屏蔽同列表嵌套 invoke，`true` 才允许递归。HookList 不提供线程安全，
 列表释放不得与回调并发或在回调中执行。
 
-### 2.12 所有权词汇
+### 2.12 CAlgorithm 排序与搜索
+
+`c_sort()` 对连续数组执行就地 `qsort()`，`c_binary_search()` 对已排序连续数组执行
+迭代二分查找。两者都复用 `CCompareFunc`，检查元素大小、数组指针、比较器和字节偏移
+溢出；空数组排序允许 base 为 NULL。二分查找命中时写入下标，未命中不修改输出。
+排序稳定性和比较器合法性由调用方/底层 libc 契约决定。
+
+### 2.13 所有权词汇
 
 | 形式 | 所有权语义 |
 |------|------------|
@@ -669,6 +677,13 @@ M5 CHook 子项目风险审视证据与结论：
 - performance-critical：Hook 追加/摘除为 O(1)，调用沿链遍历为 O(n)，未建立大型回调链基准。
 - system：当前仅 Linux 代码和测试路径，Windows、macOS、Android、LSan/Valgrind 未验证。
 
+M6 CAlgorithm 子项目风险审视证据与结论：
+
+- memory：数组指针、元素大小和乘法溢出均在进入 qsort/指针运算前检查；空数组不触碰 base。
+- public-contract/release：公共算法头、聚合头、C++、安装消费者和精确导出均通过。
+- performance-critical：排序委托 libc qsort，搜索为 O(log n)；稳定性和大型数据基准未保证。
+- system：当前仅 Linux dev/ASan/UBSan 验证，其他平台和 Valgrind 未验证。
+
 ## 5. 故障模式与修复记录
 
 | 日期 | 类型 | 现象/需求 | 处理结果 | 验证 |
@@ -682,6 +697,7 @@ M5 CHook 子项目风险审视证据与结论：
 | 2026-08-01 | task | 完成 M5 CNode 子项目 | 完成多叉节点树、所有权、摘链、遍历、深复制、示例与发布接线 | Linux dev 与 ASan/UBSan 定向通过；格式、静态分析和导出通过；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 开始 M5 CDataSet 子项目 | 完成关联数据 Research/Plan、公共契约、位置记录和 TDD 基础实现 | 定向 dataset、并发 smoke、独立头、示例和导出通过；完整发布门禁进行中 |
 | 2026-08-01 | task | 完成 M5 CHook 子项目 | 完成不透明 Hook 列表、引用保护、may-recurse、检查回调、示例与发布接线 | Linux dev/ASan/UBSan 各 129/129；TSan 不适用；格式、cppcheck、Hook clang-tidy、安装和导出通过 |
+| 2026-08-01 | task | 完成 M6 CAlgorithm 子项目 | 完成连续数组排序、二分搜索、边界测试与发布接线 | Linux 关键链路验证通过；排序稳定性和非 Linux 平台仍未验证 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |
 | 2026-07-31 | task | 将已确认的规范纳入当前工作流并迁移旧设计文档 | 建立长期开发事实、core 模块文档与索引；旧独立规格不再作为事实源 | 文档结构、引用、占位符和 Git 范围检查 |
