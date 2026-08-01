@@ -307,6 +307,7 @@ set(
     c_queue_visit
     c_regex_free
     c_regex_match
+    c_regex_match_captures
     c_regex_new
     c_random_free
     c_random_int_range

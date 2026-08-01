@@ -8,6 +8,7 @@
 #include <pcre2.h>
 
 #include <errno.h>
+#include <stdint.h>
 
 #define C_REGEX_MATCH_LIMIT 1000000U
 #define C_REGEX_DEPTH_LIMIT 10000U
@@ -95,4 +96,65 @@ int c_regex_match (const CRegex* regex, CStringView text, bool* matched)
     }
     errno = result == PCRE2_ERROR_NOMEMORY ? ENOMEM : ERANGE;
     return -1;
+}
+
+int c_regex_match_captures (const CRegex* regex, CStringView text, CRegexCapture* captures, size_t capacity,
+                            size_t* count)
+{
+    pcre2_match_data*    matchData;
+    pcre2_match_context* matchContext;
+    PCRE2_SIZE*          ovector;
+    PCRE2_SIZE           captureCount;
+    int                  result;
+    size_t               errorOffset;
+    size_t               index;
+
+    if (regex == NULL || (text.data == NULL && text.size != 0) || count == NULL ||
+        (captures == NULL && capacity != 0)) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_utf8_validate_with_error (text, &errorOffset) != 0) {
+        return -1;
+    }
+    matchData = pcre2_match_data_create_from_pattern (regex->code, NULL);
+    matchContext = pcre2_match_context_create (NULL);
+    if (matchData == NULL || matchContext == NULL) {
+        pcre2_match_data_free (matchData);
+        pcre2_match_context_free (matchContext);
+        errno = ENOMEM;
+        return -1;
+    }
+    pcre2_set_match_limit (matchContext, C_REGEX_MATCH_LIMIT);
+    pcre2_set_depth_limit (matchContext, C_REGEX_DEPTH_LIMIT);
+    pcre2_set_heap_limit (matchContext, C_REGEX_HEAP_LIMIT);
+    result = pcre2_match (regex->code, (PCRE2_SPTR)text.data, text.size, 0, 0, matchData, matchContext);
+    if (result == PCRE2_ERROR_NOMATCH) {
+        *count = 0;
+        pcre2_match_data_free (matchData);
+        pcre2_match_context_free (matchContext);
+        return 0;
+    }
+    if (result < 0) {
+        pcre2_match_data_free (matchData);
+        pcre2_match_context_free (matchContext);
+        errno = result == PCRE2_ERROR_NOMEMORY ? ENOMEM : ERANGE;
+        return -1;
+    }
+    captureCount = pcre2_get_ovector_count (matchData);
+    *count = (size_t)captureCount;
+    if (capacity < (size_t)captureCount) {
+        pcre2_match_data_free (matchData);
+        pcre2_match_context_free (matchContext);
+        errno = ERANGE;
+        return -1;
+    }
+    ovector = pcre2_get_ovector_pointer (matchData);
+    for (index = 0; index < (size_t)captureCount; index++) {
+        captures[index].start = ovector[index * 2] == PCRE2_UNSET ? SIZE_MAX : (size_t)ovector[index * 2];
+        captures[index].end = ovector[index * 2 + 1] == PCRE2_UNSET ? SIZE_MAX : (size_t)ovector[index * 2 + 1];
+    }
+    pcre2_match_data_free (matchData);
+    pcre2_match_context_free (matchContext);
+    return 0;
 }
