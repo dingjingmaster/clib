@@ -2,6 +2,7 @@
 
 #include <assert.h>
 #include <errno.h>
+#include <string.h>
 
 static void test_valid (void)
 {
@@ -40,10 +41,30 @@ static void test_invalid (void)
     assert (c_utf8_decode (c_string_view_from_data (NULL, 0), &codePoint, &width) == -1 && errno == EINVAL);
 }
 
+static void test_encode_and_count (void)
+{
+    static const unsigned char expected[] = {0xf0, 0x9f, 0x98, 0x80};
+    static const char          text[] = "A\xE2\x82\xAC\xF0\x9F\x98\x80";
+    char                       buffer[4] = {0};
+    size_t                     count = 0;
+    size_t                     width = 0;
+
+    assert (c_utf8_encode (0x1f600, buffer, sizeof (buffer), &width) == 0 && width == 4);
+    assert (memcmp (buffer, expected, sizeof (expected)) == 0);
+    assert (c_utf8_encode ('A', buffer, sizeof (buffer), &width) == 0 && width == 1 && buffer[0] == 'A');
+    assert (c_utf8_count (c_string_view_from_data (text, sizeof (text) - 1), &count) == 0 && count == 3);
+    assert (c_utf8_count (c_string_view_from_data (NULL, 0), &count) == 0 && count == 0);
+    errno = 0;
+    assert (c_utf8_encode (0xd800, buffer, sizeof (buffer), &width) == -1 && errno == EINVAL);
+    errno = 0;
+    assert (c_utf8_encode (0x20ac, buffer, 2, &width) == -1 && errno == ERANGE);
+}
+
 int main (void)
 {
     test_valid ();
     test_invalid ();
+    test_encode_and_count ();
     assert (c_utf8_validate (c_string_view_from_data (NULL, 0)));
     return 0;
 }

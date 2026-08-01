@@ -26,6 +26,24 @@ C_API bool c_utf8_validate (CStringView text);
  */
 C_API int c_utf8_decode (CStringView text, uint32_t* codePoint, size_t* width);
 
+/**
+ * @brief 将一个 Unicode 码点编码为 UTF-8。
+ * @param codePoint: 待编码的 Unicode 码点，不得为代理项或大于 U+10FFFF。
+ * @param buffer: 接收 UTF-8 字节的位置，不可为 NULL。
+ * @param capacity: 缓冲区容量，至少为编码结果所需字节数。
+ * @param width: 接收编码结果字节数的位置，不可为 NULL。
+ * @return 成功返回 0；码点无效、参数无效或容量不足返回 -1 并设置 errno。
+ */
+C_API int c_utf8_encode (uint32_t codePoint, char* buffer, size_t capacity, size_t* width);
+
+/**
+ * @brief 统计 UTF-8 字节视图中的 Unicode 码点数量。
+ * @param text: 待检查的完整 UTF-8 字节视图。
+ * @param count: 接收码点数量的位置，不可为 NULL。
+ * @return 成功返回 0；编码或参数无效返回 -1 并设置 errno。
+ */
+C_API int c_utf8_count (CStringView text, size_t* count);
+
 C_END_EXTERN_C
 
 #endif

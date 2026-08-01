@@ -311,6 +311,8 @@ set(
     c_uuid_generate_v4
     c_uuid_parse
     c_utf8_decode
+    c_utf8_encode
+    c_utf8_count
     c_utf8_validate
     c_ref_count_compare
     c_ref_count_dec

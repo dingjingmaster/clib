@@ -103,8 +103,8 @@ clib 的 MSVC 构建默认使用动态 CRT。
 `CUuid` 提供规范 UUID 文本解析、格式化和基于调用方 `CRandom` 的 UUID v4 生成；生成结果的
 安全性取决于调用方提供的随机源。
 
-`c_utf8_validate()` 和 `c_utf8_decode()` 提供无分配的 UTF-8 校验与单码点解码，拒绝过长编码、
-代理项、超出 Unicode 范围和截断序列。
+`c_utf8_validate()`、`c_utf8_decode()`、`c_utf8_encode()` 和 `c_utf8_count()` 提供无分配的
+UTF-8 校验、单码点编解码和码点计数，拒绝过长编码、代理项、超出 Unicode 范围和截断序列。
 
 `CHashTable` 通过调用方提供的哈希、相等和可选析构回调管理键值。插入成功
 后表接管键值；`remove` 会析构，`steal` 会把所有权交还调用方。迭代器借用

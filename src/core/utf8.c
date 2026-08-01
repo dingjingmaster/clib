@@ -89,3 +89,70 @@ int c_utf8_decode (CStringView text, uint32_t* codePoint, size_t* width)
     }
     return 0;
 }
+
+int c_utf8_encode (uint32_t codePoint, char* buffer, size_t capacity, size_t* width)
+{
+    size_t required;
+
+    if (buffer == NULL || width == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (codePoint <= 0x7f) {
+        required = 1;
+    } else if (codePoint <= 0x7ff) {
+        required = 2;
+    } else if (codePoint < 0xd800 || codePoint >= 0xe000) {
+        required = codePoint <= 0xffff ? 3 : (codePoint <= 0x10ffff ? 4 : 0);
+    } else {
+        required = 0;
+    }
+    if (required == 0) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (capacity < required) {
+        errno = ERANGE;
+        return -1;
+    }
+    if (required == 1) {
+        buffer[0] = (char)codePoint;
+    } else if (required == 2) {
+        buffer[0] = (char)(0xc0 | (codePoint >> 6));
+        buffer[1] = (char)(0x80 | (codePoint & 0x3f));
+    } else if (required == 3) {
+        buffer[0] = (char)(0xe0 | (codePoint >> 12));
+        buffer[1] = (char)(0x80 | ((codePoint >> 6) & 0x3f));
+        buffer[2] = (char)(0x80 | (codePoint & 0x3f));
+    } else {
+        buffer[0] = (char)(0xf0 | (codePoint >> 18));
+        buffer[1] = (char)(0x80 | ((codePoint >> 12) & 0x3f));
+        buffer[2] = (char)(0x80 | ((codePoint >> 6) & 0x3f));
+        buffer[3] = (char)(0x80 | (codePoint & 0x3f));
+    }
+    *width = required;
+    return 0;
+}
+
+int c_utf8_count (CStringView text, size_t* count)
+{
+    size_t   offset = 0;
+    size_t   width;
+    size_t   result = 0;
+    uint32_t codePoint;
+
+    if ((text.data == NULL && text.size != 0) || count == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    while (offset < text.size) {
+        if (c_utf8_decode_at ((const unsigned char*)text.data + offset, text.size - offset, &codePoint, &width) != 0) {
+            errno = EILSEQ;
+            return -1;
+        }
+        offset += width;
+        ++result;
+    }
+    *count = result;
+    return 0;
+}
