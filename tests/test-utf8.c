@@ -148,6 +148,8 @@ static void test_charset_convert (void)
     static const char iso88592[] = {(char)0xa1, (char)0xb9};
     static const char iso88595[] = {(char)0xa1, (char)0xb0};
     static const char iso88597[] = {(char)0xb6, (char)0xc1};
+    static const char iso88599[] = {(char)0xd0, (char)0xdd, (char)0xde, (char)0xf0, (char)0xfd, (char)0xfe};
+    static const char iso88599_utf8[] = "\xc4\x9e\xc4\xb0\xc5\x9e\xc4\x9f\xc4\xb1\xc5\x9f";
     char              buffer[16];
     size_t            required;
 
@@ -212,6 +214,16 @@ static void test_charset_convert (void)
     assert (c_charset_convert (c_string_view_from_data (iso88597, sizeof (iso88597)), C_CHARSET_ISO_8859_7,
                                C_CHARSET_UTF8, buffer, sizeof (buffer), &required) == 0 &&
             required == 4 && memcmp (buffer, "\xce\x86\xce\x91", required) == 0);
+    assert (c_charset_convert (c_string_view_from_data (iso88599, sizeof (iso88599)), C_CHARSET_ISO_8859_9,
+                               C_CHARSET_UTF8, buffer, sizeof (buffer), &required) == 0 &&
+            required == sizeof (iso88599_utf8) - 1 && memcmp (buffer, iso88599_utf8, required) == 0);
+    assert (c_charset_convert (c_string_view_from_data (iso88599_utf8, sizeof (iso88599_utf8) - 1), C_CHARSET_UTF8,
+                               C_CHARSET_ISO_8859_9, buffer, sizeof (buffer), &required) == 0 &&
+            required == sizeof (iso88599) && memcmp (buffer, iso88599, required) == 0);
+    errno = 0;
+    assert (c_charset_convert (c_string_view_from_data ("\xc3\x90", 2), C_CHARSET_UTF8, C_CHARSET_ISO_8859_9, buffer,
+                               sizeof (buffer), &required) == -1 &&
+            errno == EILSEQ);
 }
 
 int main (void)

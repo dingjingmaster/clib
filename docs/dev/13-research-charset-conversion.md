@@ -2,7 +2,7 @@
 
 ## 结论
 
-项目总体路线要求字符集转换提供内置基础编码和统一错误语义。当前切片选择不依赖平台 `iconv` 或 locale 的 Windows-1252、Windows-1251、ISO-8859-2、ISO-8859-5、ISO-8859-7、ISO-8859-15 及 Unicode/单字节编码：ASCII、ISO-8859-1、UTF-8、UTF-16LE/BE 和 UTF-32LE/BE。
+项目总体路线要求字符集转换提供内置基础编码和统一错误语义。当前切片选择不依赖平台 `iconv` 或 locale 的 Windows-1252、Windows-1251、ISO-8859-2、ISO-8859-5、ISO-8859-7、ISO-8859-9、ISO-8859-15 及 Unicode/单字节编码：ASCII、ISO-8859-1、UTF-8、UTF-16LE/BE 和 UTF-32LE/BE。
 
 ## 边界
 
