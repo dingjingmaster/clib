@@ -327,7 +327,7 @@ int c_utf8_grapheme_next (CStringView text, size_t offset, size_t* nextOffset)
             indicConjunctState = indicConjunctState == 2 ? 2 : (indicConjunctState == 1 ? 1 : 0);
             break;
         case C_UNICODE_INDIC_CONJUNCT_BREAK_LINKER:
-            indicConjunctState = indicConjunctState == 1 ? 2 : 0;
+            indicConjunctState = indicConjunctState == 1 || indicConjunctState == 2 ? 2 : 0;
             break;
         default:
             indicConjunctState = 0;

@@ -869,7 +869,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-01 | task | 增加 M7 Grapheme_Cluster_Break 查询 | 接入 Unicode 17.0.0 静态范围表与 Hangul 算法分类，增加公共 API 和导出/边界测试 | 格式检查通过；CMake/CTest、独立头、导出和安装消费者 150/150；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 增加 M7 Extended_Pictographic 属性查询 | 接入 Unicode 17.0.0 emoji-data 静态范围表，作为 UAX #29 字素簇算法的数据基础 | Linux CMake/CTest 150/150；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 增加 M7 UTF-8 Extended Grapheme Cluster 边界迭代 | 增加无分配下一边界 API，覆盖 UAX #29 GB3、GB4/GB5、GB6-GB9a、GB11 和 GB12/GB13 | Linux CMake/CTest 150/150；GB9c 在后续切片补齐 |
-| 2026-08-01 | task | 完成 M7 Indic_Conjunct_Break 与 GB9c | 接入 Unicode 17.0.0 静态范围表，增加公开查询并覆盖 Consonant Extend* Linker Extend* × Consonant | Linux CMake/CTest 150/150；非 Linux 平台仍待验证 |
+| 2026-08-01 | task | 完成 M7 Indic_Conjunct_Break 与 GB9c | 接入 Unicode 17.0.0 静态范围表，增加公开查询并覆盖 Consonant Extend* Linker Extend* × Consonant | GraphemeBreakTest 规范用例通过；Linux CMake/CTest 150/150；非 Linux 平台仍待验证 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |
 | 2026-07-31 | task | 将已确认的规范纳入当前工作流并迁移旧设计文档 | 建立长期开发事实、core 模块文档与索引；旧独立规格不再作为事实源 | 文档结构、引用、占位符和 Git 范围检查 |

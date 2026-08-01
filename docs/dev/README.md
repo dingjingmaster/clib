@@ -127,4 +127,4 @@
 | 2026-08-01 | L3 | public-contract, performance-critical, release | core | research | [10-research-unicode-incb.md](10-research-unicode-incb.md) | 已确认 | 接入 Unicode 17.0.0 Indic_Conjunct_Break 数据，补齐 UAX #29 GB9c |
 | 2026-08-01 | L3 | public-contract, performance-critical, release | core | plan | [10-plan-unicode-incb.md](10-plan-unicode-incb.md) | 已完成 | 完成 InCB 查询、GB9c 状态机、导出接线和全量验证 |
 | 2026-08-01 | L3 | public-contract, performance-critical, release | core | task | [modules/core.md](modules/core.md) | 已完成 | 完成 Unicode Indic_Conjunct_Break 查询与 GB9c 字素簇边界 |
-| 2026-08-01 | L3 | public-contract, performance-critical, release | core | summary | [10-summary-unicode-incb.md](10-summary-unicode-incb.md) | 已完成 | 完成 InCB 静态范围表、公开查询、GB9c 回归测试和全量 Linux 验证 |
+| 2026-08-01 | L3 | public-contract, performance-critical, release | core | summary | [10-summary-unicode-incb.md](10-summary-unicode-incb.md) | 已完成 | 完成 InCB 静态范围表、GB9c 回归测试、GraphemeBreakTest 规范扫描和全量 Linux 验证 |
