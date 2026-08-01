@@ -123,4 +123,8 @@
 | 2026-08-01 | L3 | public-contract, performance-critical, release | core | research | [9-research-unicode-grapheme-iterator.md](9-research-unicode-grapheme-iterator.md) | 已确认 | 基于既有 GCB 与 Extended_Pictographic 数据实现无分配 Extended Grapheme Cluster 下一边界，GB9c 留待后续数据切片 |
 | 2026-08-01 | L3 | public-contract, performance-critical, release | core | plan | [9-plan-unicode-grapheme-iterator.md](9-plan-unicode-grapheme-iterator.md) | 已完成 | 完成 UAX #29 边界规则、公共 API、导出接线和发布验证 |
 | 2026-08-01 | L3 | public-contract, performance-critical, release | core | task | [modules/core.md](modules/core.md) | 已完成 | 增加 UTF-8 Extended Grapheme Cluster 下一边界迭代 |
-| 2026-08-01 | L3 | public-contract, performance-critical, release | core | summary | [9-summary-unicode-grapheme-iterator.md](9-summary-unicode-grapheme-iterator.md) | 已完成 | 完成无分配字素簇边界迭代与全量 Linux 验证，GB9c 留待后续 |
+| 2026-08-01 | L3 | public-contract, performance-critical, release | core | summary | [9-summary-unicode-grapheme-iterator.md](9-summary-unicode-grapheme-iterator.md) | 已完成 | 完成无分配字素簇边界迭代与全量 Linux 验证，GB9c 后续补齐 |
+| 2026-08-01 | L3 | public-contract, performance-critical, release | core | research | [10-research-unicode-incb.md](10-research-unicode-incb.md) | 已确认 | 接入 Unicode 17.0.0 Indic_Conjunct_Break 数据，补齐 UAX #29 GB9c |
+| 2026-08-01 | L3 | public-contract, performance-critical, release | core | plan | [10-plan-unicode-incb.md](10-plan-unicode-incb.md) | 已完成 | 完成 InCB 查询、GB9c 状态机、导出接线和全量验证 |
+| 2026-08-01 | L3 | public-contract, performance-critical, release | core | task | [modules/core.md](modules/core.md) | 已完成 | 完成 Unicode Indic_Conjunct_Break 查询与 GB9c 字素簇边界 |
+| 2026-08-01 | L3 | public-contract, performance-critical, release | core | summary | [10-summary-unicode-incb.md](10-summary-unicode-incb.md) | 已完成 | 完成 InCB 静态范围表、公开查询、GB9c 回归测试和全量 Linux 验证 |

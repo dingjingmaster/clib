@@ -124,6 +124,13 @@ typedef struct
 
 typedef struct
 {
+    uint32_t                        start;
+    uint32_t                        end;
+    CUnicodeIndicConjunctBreakClass value;
+} CUnicodeIndicConjunctBreakRange;
+
+typedef struct
+{
     uint32_t       start;
     uint32_t       end;
     CUnicodeScript value;
@@ -170,6 +177,10 @@ static const CUnicodeBidiRange gsUnicodeBidiRanges[] = {
 
 static const CUnicodeGraphemeBreakRange gsUnicodeGraphemeBreakRanges[] = {
 #include "unicode-grapheme-break-ranges.inc"
+};
+
+static const CUnicodeIndicConjunctBreakRange gsUnicodeIndicConjunctBreakRanges[] = {
+#include "unicode-indic-conjunct-break-ranges.inc"
 };
 
 static const CUnicodeScriptRange gsUnicodeScriptRanges[] = {
@@ -361,6 +372,26 @@ CUnicodeGraphemeBreakClass c_unicode_grapheme_break_class (uint32_t codePoint)
         }
     }
     return C_UNICODE_GRAPHEME_BREAK_OTHER;
+}
+
+CUnicodeIndicConjunctBreakClass c_unicode_indic_conjunct_break_class (uint32_t codePoint)
+{
+    size_t low = 0;
+    size_t high = sizeof (gsUnicodeIndicConjunctBreakRanges) / sizeof (gsUnicodeIndicConjunctBreakRanges[0]);
+
+    while (low < high) {
+        size_t                                 middle = low + (high - low) / 2;
+        const CUnicodeIndicConjunctBreakRange* range = &gsUnicodeIndicConjunctBreakRanges[middle];
+
+        if (codePoint < range->start) {
+            high = middle;
+        } else if (codePoint > range->end) {
+            low = middle + 1;
+        } else {
+            return range->value;
+        }
+    }
+    return C_UNICODE_INDIC_CONJUNCT_BREAK_NONE;
 }
 
 static bool c_unicode_normalization_compatibility (CUnicodeNormalizationForm form)

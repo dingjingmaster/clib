@@ -243,6 +243,7 @@ int c_utf8_grapheme_next (CStringView text, size_t offset, size_t* nextOffset)
     bool                       extendedPictographicSuffix;
     bool                       extendedPictographicZwj = false;
     bool                       shouldBreak;
+    int                        indicConjunctState = 0;
 
     if ((text.data == NULL && text.size != 0) || nextOffset == NULL) {
         errno = EINVAL;
@@ -258,6 +259,8 @@ int c_utf8_grapheme_next (CStringView text, size_t offset, size_t* nextOffset)
     previousClass = c_unicode_grapheme_break_class (previousCodePoint);
     regionalIndicatorCount = previousClass == C_UNICODE_GRAPHEME_BREAK_REGIONAL_INDICATOR ? 1 : 0;
     extendedPictographicSuffix = c_unicode_is_extended_pictographic (previousCodePoint);
+    indicConjunctState =
+        c_unicode_indic_conjunct_break_class (previousCodePoint) == C_UNICODE_INDIC_CONJUNCT_BREAK_CONSONANT ? 1 : 0;
 
     while (currentOffset < text.size) {
         if (c_utf8_next (text, currentOffset, &followingOffset, &currentCodePoint) != 0) {
@@ -284,6 +287,10 @@ int c_utf8_grapheme_next (CStringView text, size_t offset, size_t* nextOffset)
         } else if (currentClass == C_UNICODE_GRAPHEME_BREAK_EXTEND || currentClass == C_UNICODE_GRAPHEME_BREAK_ZWJ ||
                    currentClass == C_UNICODE_GRAPHEME_BREAK_SPACING_MARK ||
                    previousClass == C_UNICODE_GRAPHEME_BREAK_PREPEND) {
+            shouldBreak = false;
+        } else if (c_unicode_indic_conjunct_break_class (currentCodePoint) ==
+                       C_UNICODE_INDIC_CONJUNCT_BREAK_CONSONANT &&
+                   indicConjunctState == 2) {
             shouldBreak = false;
         } else if (extendedPictographicZwj && c_unicode_is_extended_pictographic (currentCodePoint)) {
             shouldBreak = false;
@@ -312,6 +319,20 @@ int c_utf8_grapheme_next (CStringView text, size_t offset, size_t* nextOffset)
             extendedPictographicSuffix = c_unicode_is_extended_pictographic (currentCodePoint);
         }
         previousClass = currentClass;
+        switch (c_unicode_indic_conjunct_break_class (currentCodePoint)) {
+        case C_UNICODE_INDIC_CONJUNCT_BREAK_CONSONANT:
+            indicConjunctState = 1;
+            break;
+        case C_UNICODE_INDIC_CONJUNCT_BREAK_EXTEND:
+            indicConjunctState = indicConjunctState == 2 ? 2 : (indicConjunctState == 1 ? 1 : 0);
+            break;
+        case C_UNICODE_INDIC_CONJUNCT_BREAK_LINKER:
+            indicConjunctState = indicConjunctState == 1 ? 2 : 0;
+            break;
+        default:
+            indicConjunctState = 0;
+            break;
+        }
         currentOffset = followingOffset;
     }
 

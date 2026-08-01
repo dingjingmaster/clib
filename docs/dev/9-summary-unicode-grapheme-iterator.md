@@ -5,7 +5,7 @@
 - 新增 `c_utf8_grapheme_next()`，从合法 UTF-8 码点起始偏移返回下一个 Extended Grapheme Cluster 结束偏移。
 - 复用现有 UTF-8 解码、`Grapheme_Cluster_Break` 和 `Extended_Pictographic` 查询，不分配内存。
 - 覆盖 UAX #29 的 CRLF、控制符、Hangul、Extend/ZWJ、SpacingMark、Prepend、Extended_Pictographic ZWJ 和 Regional Indicator 规则。
-- 明确 GB9c（Indic Conjunct Break）需要后续 Unicode 数据切片，当前 API 不宣称完整覆盖 UAX #29。
+- GB9c（Indic Conjunct Break）已在后续切片接入；当前 API 仍不包含未来版本可能新增的 UAX #29 规则。
 
 ## 验证
 

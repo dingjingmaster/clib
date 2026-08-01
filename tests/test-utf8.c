@@ -90,13 +90,17 @@ static void test_grapheme_next (void)
 {
     static const unsigned char text[] = {'a',  0xcc, 0x81, '\r', '\n', 0xf0, 0x9f, 0x91, 0xa9, 0xe2, 0x80, 0x8d,
                                          0xf0, 0x9f, 0x92, 0xbb, 0xf0, 0x9f, 0x87, 0xba, 0xf0, 0x9f, 0x87, 0xb3};
+    static const unsigned char indic[] = {0xe0, 0xa4, 0x95, 0xe0, 0xa5, 0x8d, 0xe0, 0xa4, 0xbc, 0xe0, 0xa4, 0x95, 'x'};
     CStringView                textView = c_string_view_from_data ((const char*)text, sizeof (text));
+    CStringView                indicView = c_string_view_from_data ((const char*)indic, sizeof (indic));
     size_t                     nextOffset;
 
     assert (c_utf8_grapheme_next (textView, 0, &nextOffset) == 0 && nextOffset == 3);
     assert (c_utf8_grapheme_next (textView, 3, &nextOffset) == 0 && nextOffset == 5);
     assert (c_utf8_grapheme_next (textView, 5, &nextOffset) == 0 && nextOffset == 16);
     assert (c_utf8_grapheme_next (textView, 16, &nextOffset) == 0 && nextOffset == sizeof (text));
+    assert (c_utf8_grapheme_next (indicView, 0, &nextOffset) == 0 && nextOffset == 12);
+    assert (c_utf8_grapheme_next (indicView, 12, &nextOffset) == 0 && nextOffset == sizeof (indic));
     errno = 0;
     assert (c_utf8_grapheme_next (textView, sizeof (text), &nextOffset) == -1 && errno == ERANGE);
 }

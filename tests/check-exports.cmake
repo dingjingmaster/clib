@@ -369,6 +369,7 @@ set(
     c_unicode_bidi_class
     c_unicode_script
     c_unicode_grapheme_break_class
+    c_unicode_indic_conjunct_break_class
     c_unicode_is_control
     c_unicode_is_format
     c_unicode_is_private_use

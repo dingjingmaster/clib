@@ -188,6 +188,17 @@ typedef enum
 } CUnicodeGraphemeBreakClass;
 
 /**
+ * @brief Unicode Indic_Conjunct_Break 类别。
+ */
+typedef enum
+{
+    C_UNICODE_INDIC_CONJUNCT_BREAK_NONE,
+    C_UNICODE_INDIC_CONJUNCT_BREAK_LINKER,
+    C_UNICODE_INDIC_CONJUNCT_BREAK_CONSONANT,
+    C_UNICODE_INDIC_CONJUNCT_BREAK_EXTEND
+} CUnicodeIndicConjunctBreakClass;
+
+/**
  * @brief 获取 Unicode General_Category 类别。
  * @param codePoint: 待查询的码点。
  * @return Unicode 17.0.0 General_Category；未分配码点返回 C_UNICODE_CATEGORY_Cn。
@@ -320,6 +331,13 @@ C_API CUnicodeBidiClass c_unicode_bidi_class (uint32_t codePoint);
  * @return Unicode 17.0.0 Grapheme_Cluster_Break；未覆盖码点返回 OTHER。
  */
 C_API CUnicodeGraphemeBreakClass c_unicode_grapheme_break_class (uint32_t codePoint);
+
+/**
+ * @brief 获取 Unicode Indic_Conjunct_Break 类别。
+ * @param codePoint: 待查询的码点。
+ * @return Unicode 17.0.0 Indic_Conjunct_Break；未覆盖码点返回 NONE。
+ */
+C_API CUnicodeIndicConjunctBreakClass c_unicode_indic_conjunct_break_class (uint32_t codePoint);
 
 /**
  * @brief 获取 Unicode Script 类别。

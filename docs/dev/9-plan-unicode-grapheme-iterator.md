@@ -11,7 +11,7 @@
 
 - `src/core/utf8.h/.c`：新增 `c_utf8_grapheme_next()`，复用现有 UTF-8 解码和 Unicode 属性查询。
 - `tests/test-utf8.c`、`tests/check-exports.cmake`：增加边界规则、错误路径和导出测试。
-- `README.md`、`docs/dev/modules/core.md`、`docs/dev/README.md`：记录 API 契约、验证和剩余 GB9c 风险。
+- `README.md`、`docs/dev/modules/core.md`、`docs/dev/README.md`：记录 API 契约、验证和后续 GB9c 数据切片边界。
 
 ## 执行计划
 

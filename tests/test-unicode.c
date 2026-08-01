@@ -243,6 +243,10 @@ int main (void)
     assert (c_unicode_grapheme_break_class (0xac00) == C_UNICODE_GRAPHEME_BREAK_LV);
     assert (c_unicode_grapheme_break_class (0xac01) == C_UNICODE_GRAPHEME_BREAK_LVT);
     assert (c_unicode_grapheme_break_class (0x0378) == C_UNICODE_GRAPHEME_BREAK_OTHER);
+    assert (c_unicode_indic_conjunct_break_class (0x0915) == C_UNICODE_INDIC_CONJUNCT_BREAK_CONSONANT);
+    assert (c_unicode_indic_conjunct_break_class (0x094d) == C_UNICODE_INDIC_CONJUNCT_BREAK_LINKER);
+    assert (c_unicode_indic_conjunct_break_class (0x093c) == C_UNICODE_INDIC_CONJUNCT_BREAK_EXTEND);
+    assert (c_unicode_indic_conjunct_break_class ('A') == C_UNICODE_INDIC_CONJUNCT_BREAK_NONE);
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));
