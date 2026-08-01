@@ -44,8 +44,8 @@
 - 验证环境：Linux，CMake 3.20+，`/tmp/clib-validation`，测试和示例构建开启。
 - 执行验证：`format-check`；完整静态/共享构建；CTest 全量 159/159；exports_shared、install_consumer、独立头和 C++ 消费均通过。
 - 高风险验证：`/tmp/clib-m8-sanitize` 使用 ASan/UBSan，glob/hostname/URI 静态定向测试 3/3 通过。
-- 未执行验证项：Windows、macOS、Android 工具链；PCRE2 第三方依赖审计；IDNA2008 规范测试。
-- 残余风险：Windows、macOS、Android 工具链以及 PCRE2/IDNA 仍未验证；本次不引入第三方依赖。
+- 未执行验证项：Windows、macOS、Android 工具链；PCRE2 适配器和第三方依赖策略；IDNA2008 规范测试。
+- 残余风险：本机存在 PCRE2 10.47，但尚未确认跨平台系统依赖策略，因此本次不引入 PCRE2 构建依赖；IDNA 仍未实现。
 
 ## 5. 后续事项
 

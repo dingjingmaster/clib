@@ -23,7 +23,8 @@
 - 外部事实：PCRE2 原生 API 以 `pcre2_compile()` 和 `pcre2_match()` 为核心，并提供 match/depth/heap limit；其 8-bit 库以字节为 code unit，适合先复用现有 UTF-8 字节视图。PCRE2 本身声明库代码线程安全，但每个匹配上下文仍应由调用方按实例管理。
 - 外部事实：RFC 3986 将 URI reference 分为 URI 和 relative-ref，并要求通用解析先区分 scheme、authority、path、query、fragment；percent-encoding 与 reserved/unreserved 字符的处理不能与 scheme 语义混为一谈。
 - 外部事实：RFC 3986 对非 ASCII registered name 建议使用 UTF-8 后 percent-encoding，面向 DNS 的国际化域名则应在查询前转换为 IDNA；因此 URI 通用解析和 IDN 转换必须分层。
-- 证据不足项：当前环境是否稳定提供 `libpcre2-8`、可接受的最低 PCRE2 版本、目标平台的 pkg-config/CMake package 名称、是否允许发布时强制依赖 PCRE2，均未确认；IDNA2008 所需 Unicode 数据版本、Punycode 与 CONTEXT rules 也未完成实现设计。
+- 当前环境证据：Linux 已提供 PCRE2 10.47 的 `pcre2.h`、`libpcre2-8.so` 和 `pkg-config` 元数据；这只证明本机可探测，不代表 Windows/macOS/Android 的依赖发现或发布策略已经确认。
+- 证据不足项：可接受的最低 PCRE2 版本、目标平台的 pkg-config/CMake package 名称、是否允许发布时启用系统 PCRE2，均未确认；IDNA2008 所需 Unicode 数据版本、Punycode 与 CONTEXT rules 也未完成实现设计。
 
 ## 3. 安全门禁摘要
 
