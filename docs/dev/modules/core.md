@@ -410,6 +410,7 @@ Default_Ignorable_Code_Point 范围。该切片不提供完整 Unicode General C
 `c_unicode_to_uppercase()`、`c_unicode_to_lowercase()` 和 `c_unicode_to_titlecase()` 使用 Unicode 17.0.0 的简单大小写映射；多码点映射保持单码点 API 的原值。
 `c_unicode_is_pattern_syntax()` 覆盖 Unicode 17.0.0 Pattern_Syntax 集合。
 `c_unicode_is_terminal_punctuation()` 覆盖 Unicode 17.0.0 Terminal_Punctuation 集合。
+`c_unicode_is_other_math()` 覆盖 Unicode 17.0.0 Other_Math 集合。
 
 ### 2.18 所有权词汇
 

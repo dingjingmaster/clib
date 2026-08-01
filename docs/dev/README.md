@@ -104,3 +104,4 @@
 | 2026-08-01 | L3 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode 17.0.0 简单大小写映射 |
 | 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode Pattern_Syntax 属性判断 |
 | 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode Terminal_Punctuation 属性判断 |
+| 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode Other_Math 属性判断 |

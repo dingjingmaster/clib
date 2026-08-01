@@ -355,6 +355,7 @@ set(
     c_unicode_to_titlecase
     c_unicode_is_pattern_syntax
     c_unicode_is_terminal_punctuation
+    c_unicode_is_other_math
     c_unicode_is_control
     c_unicode_is_format
     c_unicode_is_private_use
