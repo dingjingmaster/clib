@@ -22,3 +22,14 @@ bool c_unicode_is_control (uint32_t codePoint)
 {
     return codePoint <= 0x001f || (codePoint >= 0x007f && codePoint <= 0x009f);
 }
+
+bool c_unicode_is_format (uint32_t codePoint)
+{
+    return codePoint == 0x00ad || (codePoint >= 0x0600 && codePoint <= 0x0605) || codePoint == 0x061c ||
+           codePoint == 0x06dd || codePoint == 0x070f || (codePoint >= 0x0890 && codePoint <= 0x0891) ||
+           codePoint == 0x08e2 || codePoint == 0x180e || (codePoint >= 0x200b && codePoint <= 0x200f) ||
+           (codePoint >= 0x202a && codePoint <= 0x202e) || (codePoint >= 0x2060 && codePoint <= 0x2064) ||
+           (codePoint >= 0x2066 && codePoint <= 0x206f) || codePoint == 0xfeff ||
+           (codePoint >= 0xfff9 && codePoint <= 0xfffb) || codePoint == 0xe0001 ||
+           (codePoint >= 0xe0020 && codePoint <= 0xe007f) || (codePoint >= 0xe0100 && codePoint <= 0xe01ef);
+}

@@ -20,5 +20,10 @@ int main (void)
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));
     assert (!c_unicode_is_control (0x00a0));
+    assert (c_unicode_is_format (0x00ad));
+    assert (c_unicode_is_format (0x202e));
+    assert (c_unicode_is_format (0xfeff));
+    assert (!c_unicode_is_format (0x0020));
+    assert (!c_unicode_is_format (0x2065));
     return 0;
 }

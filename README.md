@@ -107,9 +107,9 @@ clib 的 MSVC 构建默认使用动态 CRT。
 提供无分配的 UTF-8 校验、编解码、码点计数和安全迭代，拒绝过长编码、代理项、超出 Unicode
 范围和截断序列。
 
-`c_unicode_is_scalar()`、`c_unicode_is_noncharacter()`、`c_unicode_is_whitespace()` 和
-`c_unicode_is_control()` 提供不依赖外部数据表的 Unicode 码点边界及基础属性判断；Unicode 分类、
-大小写、正规化和分词将在后续数据表切片中实现。
+`c_unicode_is_scalar()`、`c_unicode_is_noncharacter()`、`c_unicode_is_whitespace()`、
+`c_unicode_is_control()` 和 `c_unicode_is_format()` 提供不依赖外部数据表的 Unicode 码点边界及
+基础属性判断；Unicode 分类、大小写、正规化和分词将在后续数据表切片中实现。
 
 `CHashTable` 通过调用方提供的哈希、相等和可选析构回调管理键值。插入成功
 后表接管键值；`remove` 会析构，`steal` 会把所有权交还调用方。迭代器借用
