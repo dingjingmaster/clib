@@ -154,6 +154,15 @@ bool c_unicode_is_hyphen (uint32_t codePoint)
            codePoint == 0xfe63 || codePoint == 0xff0d || codePoint == 0xff65;
 }
 
+bool c_unicode_is_quotation_mark (uint32_t codePoint)
+{
+    return codePoint == 0x0022 || codePoint == 0x0027 || codePoint == 0x00ab || codePoint == 0x00bb ||
+           (codePoint >= 0x2018 && codePoint <= 0x201f) || codePoint == 0x2039 || codePoint == 0x203a ||
+           codePoint == 0x2e42 || (codePoint >= 0x300c && codePoint <= 0x300f) || codePoint == 0x301d ||
+           (codePoint >= 0x301e && codePoint <= 0x301f) || (codePoint >= 0xfe41 && codePoint <= 0xfe44) ||
+           codePoint == 0xff02 || codePoint == 0xff07 || (codePoint >= 0xff62 && codePoint <= 0xff63);
+}
+
 bool c_unicode_is_control (uint32_t codePoint)
 {
     return codePoint <= 0x001f || (codePoint >= 0x007f && codePoint <= 0x009f);
