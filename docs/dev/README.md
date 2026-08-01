@@ -74,3 +74,4 @@
 | 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 完成 M7 Unicode Pattern_White_Space 属性判断 |
 | 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 完成 M7 Unicode Bidi_Control 属性判断 |
 | 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 完成 M7 Unicode Deprecated 属性判断 |
+| 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 完成 M7 Unicode Logical_Order_Exception 属性判断 |

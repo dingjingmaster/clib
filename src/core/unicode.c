@@ -70,6 +70,14 @@ bool c_unicode_is_deprecated (uint32_t codePoint)
            codePoint == 0x2329 || codePoint == 0x232a || codePoint == 0xe0001;
 }
 
+bool c_unicode_is_logical_order_exception (uint32_t codePoint)
+{
+    return (codePoint >= 0x0e40 && codePoint <= 0x0e44) || (codePoint >= 0x0ec0 && codePoint <= 0x0ec4) ||
+           (codePoint >= 0x19b5 && codePoint <= 0x19b7) || codePoint == 0x19ba ||
+           (codePoint >= 0xaab5 && codePoint <= 0xaab6) || codePoint == 0xaab9 ||
+           (codePoint >= 0xaabb && codePoint <= 0xaabc);
+}
+
 bool c_unicode_is_control (uint32_t codePoint)
 {
     return codePoint <= 0x001f || (codePoint >= 0x007f && codePoint <= 0x009f);

@@ -30,6 +30,10 @@ int main (void)
     assert (c_unicode_is_deprecated (0x206f));
     assert (!c_unicode_is_deprecated (0x2070));
     assert (!c_unicode_is_deprecated (0x0148));
+    assert (c_unicode_is_logical_order_exception (0x0e40));
+    assert (c_unicode_is_logical_order_exception (0xaabc));
+    assert (!c_unicode_is_logical_order_exception (0x0e45));
+    assert (!c_unicode_is_logical_order_exception (0xaabd));
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));
