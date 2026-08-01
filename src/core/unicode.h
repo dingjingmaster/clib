@@ -60,6 +60,62 @@ typedef enum
 } CUnicodeNormalizationForm;
 
 /**
+ * @brief Unicode Line_Break 类别。
+ */
+typedef enum
+{
+    C_UNICODE_LINE_BREAK_AI,
+    C_UNICODE_LINE_BREAK_AK,
+    C_UNICODE_LINE_BREAK_AL,
+    C_UNICODE_LINE_BREAK_AP,
+    C_UNICODE_LINE_BREAK_AS,
+    C_UNICODE_LINE_BREAK_B2,
+    C_UNICODE_LINE_BREAK_BA,
+    C_UNICODE_LINE_BREAK_BB,
+    C_UNICODE_LINE_BREAK_BK,
+    C_UNICODE_LINE_BREAK_CB,
+    C_UNICODE_LINE_BREAK_CJ,
+    C_UNICODE_LINE_BREAK_CL,
+    C_UNICODE_LINE_BREAK_CM,
+    C_UNICODE_LINE_BREAK_CP,
+    C_UNICODE_LINE_BREAK_CR,
+    C_UNICODE_LINE_BREAK_EB,
+    C_UNICODE_LINE_BREAK_EM,
+    C_UNICODE_LINE_BREAK_EX,
+    C_UNICODE_LINE_BREAK_GL,
+    C_UNICODE_LINE_BREAK_H2,
+    C_UNICODE_LINE_BREAK_H3,
+    C_UNICODE_LINE_BREAK_HH,
+    C_UNICODE_LINE_BREAK_HL,
+    C_UNICODE_LINE_BREAK_HY,
+    C_UNICODE_LINE_BREAK_ID,
+    C_UNICODE_LINE_BREAK_IN,
+    C_UNICODE_LINE_BREAK_IS,
+    C_UNICODE_LINE_BREAK_JL,
+    C_UNICODE_LINE_BREAK_JT,
+    C_UNICODE_LINE_BREAK_JV,
+    C_UNICODE_LINE_BREAK_LF,
+    C_UNICODE_LINE_BREAK_NL,
+    C_UNICODE_LINE_BREAK_NS,
+    C_UNICODE_LINE_BREAK_NU,
+    C_UNICODE_LINE_BREAK_OP,
+    C_UNICODE_LINE_BREAK_PO,
+    C_UNICODE_LINE_BREAK_PR,
+    C_UNICODE_LINE_BREAK_QU,
+    C_UNICODE_LINE_BREAK_RI,
+    C_UNICODE_LINE_BREAK_SA,
+    C_UNICODE_LINE_BREAK_SG,
+    C_UNICODE_LINE_BREAK_SP,
+    C_UNICODE_LINE_BREAK_SY,
+    C_UNICODE_LINE_BREAK_VF,
+    C_UNICODE_LINE_BREAK_VI,
+    C_UNICODE_LINE_BREAK_WJ,
+    C_UNICODE_LINE_BREAK_XX,
+    C_UNICODE_LINE_BREAK_ZW,
+    C_UNICODE_LINE_BREAK_ZWJ
+} CUnicodeLineBreakClass;
+
+/**
  * @brief 获取 Unicode General_Category 类别。
  * @param codePoint: 待查询的码点。
  * @return Unicode 17.0.0 General_Category；未分配码点返回 C_UNICODE_CATEGORY_Cn。
@@ -164,6 +220,13 @@ C_API bool c_unicode_compose (uint32_t starter, uint32_t combining, uint32_t* co
  */
 C_API int c_unicode_normalize (CStringView text, CUnicodeNormalizationForm form, char* buffer, size_t capacity,
                                size_t* required);
+
+/**
+ * @brief 获取 Unicode Line_Break 类别。
+ * @param codePoint: 待查询的码点。
+ * @return Unicode 17.0.0 Line_Break 类别；未覆盖码点返回 XX。
+ */
+C_API CUnicodeLineBreakClass c_unicode_line_break_class (uint32_t codePoint);
 
 /**
  * @brief 判断数值是否为 Unicode 标量值。

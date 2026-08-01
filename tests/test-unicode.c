@@ -213,6 +213,10 @@ int main (void)
                 0);
         assert (required == 1 && buffer[0] == ' ');
     }
+    assert (c_unicode_line_break_class ('A') == C_UNICODE_LINE_BREAK_AL);
+    assert (c_unicode_line_break_class (' ') == C_UNICODE_LINE_BREAK_SP);
+    assert (c_unicode_line_break_class (0x2028) == C_UNICODE_LINE_BREAK_BK);
+    assert (c_unicode_line_break_class (0x10ffff) == C_UNICODE_LINE_BREAK_XX);
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));

@@ -90,6 +90,13 @@ typedef struct
     uint32_t composed;
 } CUnicodeComposition;
 
+typedef struct
+{
+    uint32_t               start;
+    uint32_t               end;
+    CUnicodeLineBreakClass value;
+} CUnicodeLineBreakRange;
+
 static const CUnicodeCategoryRange gsUnicodeCategoryRanges[] = {
 #include "unicode-category-ranges.inc"
 };
@@ -115,6 +122,10 @@ static const CUnicodeDecomposition gsUnicodeDecompositions[] = {
 
 static const CUnicodeComposition gsUnicodeCompositions[] = {
 #include "unicode-composition-mappings.inc"
+};
+
+static const CUnicodeLineBreakRange gsUnicodeLineBreakRanges[] = {
+#include "unicode-line-break-ranges.inc"
 };
 
 static const CUnicodeDecomposition* c_unicode_find_decomposition (uint32_t codePoint)
@@ -178,6 +189,26 @@ bool c_unicode_compose (uint32_t starter, uint32_t combining, uint32_t* composed
         }
     }
     return false;
+}
+
+CUnicodeLineBreakClass c_unicode_line_break_class (uint32_t codePoint)
+{
+    size_t low = 0;
+    size_t high = sizeof (gsUnicodeLineBreakRanges) / sizeof (gsUnicodeLineBreakRanges[0]);
+
+    while (low < high) {
+        size_t                        middle = low + (high - low) / 2;
+        const CUnicodeLineBreakRange* range = &gsUnicodeLineBreakRanges[middle];
+
+        if (codePoint < range->start) {
+            high = middle;
+        } else if (codePoint > range->end) {
+            low = middle + 1;
+        } else {
+            return range->value;
+        }
+    }
+    return C_UNICODE_LINE_BREAK_XX;
 }
 
 static bool c_unicode_normalization_compatibility (CUnicodeNormalizationForm form)
