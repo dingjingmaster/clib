@@ -177,6 +177,13 @@ bool c_unicode_is_other_id_start (uint32_t codePoint)
            (codePoint >= 0x309b && codePoint <= 0x309c);
 }
 
+bool c_unicode_is_other_id_continue (uint32_t codePoint)
+{
+    return codePoint == 0x00b7 || codePoint == 0x0387 || (codePoint >= 0x1369 && codePoint <= 0x1371) ||
+           codePoint == 0x19da || (codePoint >= 0x200c && codePoint <= 0x200d) || codePoint == 0x30fb ||
+           codePoint == 0xff65;
+}
+
 bool c_unicode_is_control (uint32_t codePoint)
 {
     return codePoint <= 0x001f || (codePoint >= 0x007f && codePoint <= 0x009f);
