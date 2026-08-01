@@ -70,6 +70,11 @@ int main (void)
     assert (c_unicode_is_ascii_hex_digit ('a'));
     assert (!c_unicode_is_ascii_hex_digit ('G'));
     assert (!c_unicode_is_ascii_hex_digit (0xff10));
+    assert (c_unicode_is_hyphen ('-'));
+    assert (c_unicode_is_hyphen (0x00ad));
+    assert (c_unicode_is_hyphen (0xff65));
+    assert (!c_unicode_is_hyphen (0x002b));
+    assert (!c_unicode_is_hyphen (0x2012));
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));

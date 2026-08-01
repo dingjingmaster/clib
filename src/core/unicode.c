@@ -147,6 +147,13 @@ bool c_unicode_is_ascii_hex_digit (uint32_t codePoint)
            (codePoint >= 0x0061 && codePoint <= 0x0066);
 }
 
+bool c_unicode_is_hyphen (uint32_t codePoint)
+{
+    return codePoint == 0x002d || codePoint == 0x00ad || codePoint == 0x058a || codePoint == 0x1806 ||
+           (codePoint >= 0x2010 && codePoint <= 0x2011) || codePoint == 0x2e17 || codePoint == 0x30fb ||
+           codePoint == 0xfe63 || codePoint == 0xff0d || codePoint == 0xff65;
+}
+
 bool c_unicode_is_control (uint32_t codePoint)
 {
     return codePoint <= 0x001f || (codePoint >= 0x007f && codePoint <= 0x009f);
