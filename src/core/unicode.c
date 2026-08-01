@@ -1,5 +1,6 @@
 #include "unicode.h"
 
+#include <errno.h>
 #include <stddef.h>
 
 typedef struct
@@ -71,6 +72,14 @@ typedef struct
     uint32_t target;
 } CUnicodeMapping;
 
+typedef struct
+{
+    uint32_t source;
+    uint8_t  compatibility;
+    uint8_t  length;
+    uint32_t values[18];
+} CUnicodeDecomposition;
+
 static const CUnicodeCategoryRange gsUnicodeCategoryRanges[] = {
 #include "unicode-category-ranges.inc"
 };
@@ -89,6 +98,82 @@ static const CUnicodeMapping gsUnicodeLowercaseMappings[] = {
 static const CUnicodeMapping gsUnicodeTitlecaseMappings[] = {
 #include "unicode-titlecase-mappings.inc"
 };
+
+static const CUnicodeDecomposition gsUnicodeDecompositions[] = {
+#include "unicode-decomposition-mappings.inc"
+};
+
+static const CUnicodeDecomposition* c_unicode_find_decomposition (uint32_t codePoint)
+{
+    size_t low = 0;
+    size_t high = sizeof (gsUnicodeDecompositions) / sizeof (gsUnicodeDecompositions[0]);
+
+    while (low < high) {
+        size_t middle = low + (high - low) / 2;
+
+        if (codePoint < gsUnicodeDecompositions[middle].source) {
+            high = middle;
+        } else if (codePoint > gsUnicodeDecompositions[middle].source) {
+            low = middle + 1;
+        } else {
+            return &gsUnicodeDecompositions[middle];
+        }
+    }
+    return NULL;
+}
+
+static size_t c_unicode_decomposition_length (uint32_t codePoint, bool compatibility)
+{
+    const uint32_t               sBase = 0xac00;
+    const uint32_t               sCount = 11172;
+    const uint32_t               tCount = 28;
+    const CUnicodeDecomposition* decomposition;
+    size_t                       length = 0;
+    size_t                       index;
+
+    if (codePoint >= sBase && codePoint < sBase + sCount) {
+        return (codePoint - sBase) % tCount == 0 ? 2 : 3;
+    }
+    decomposition = c_unicode_find_decomposition (codePoint);
+    if (decomposition == NULL || (!compatibility && decomposition->compatibility != 0)) {
+        return 1;
+    }
+    for (index = 0; index < decomposition->length; ++index) {
+        length += c_unicode_decomposition_length (decomposition->values[index], compatibility);
+    }
+    return length;
+}
+
+static void c_unicode_decompose_into (uint32_t codePoint, bool compatibility, uint32_t* buffer, size_t* offset)
+{
+    const uint32_t               sBase = 0xac00;
+    const uint32_t               lBase = 0x1100;
+    const uint32_t               vBase = 0x1161;
+    const uint32_t               tBase = 0x11a7;
+    const uint32_t               vCount = 21;
+    const uint32_t               tCount = 28;
+    const CUnicodeDecomposition* decomposition;
+    size_t                       index;
+
+    if (codePoint >= sBase && codePoint < sBase + 11172) {
+        uint32_t sIndex = codePoint - sBase;
+
+        buffer[(*offset)++] = lBase + sIndex / (vCount * tCount);
+        buffer[(*offset)++] = vBase + (sIndex % (vCount * tCount)) / tCount;
+        if (sIndex % tCount != 0) {
+            buffer[(*offset)++] = tBase + sIndex % tCount;
+        }
+        return;
+    }
+    decomposition = c_unicode_find_decomposition (codePoint);
+    if (decomposition == NULL || (!compatibility && decomposition->compatibility != 0)) {
+        buffer[(*offset)++] = codePoint;
+        return;
+    }
+    for (index = 0; index < decomposition->length; ++index) {
+        c_unicode_decompose_into (decomposition->values[index], compatibility, buffer, offset);
+    }
+}
 
 static uint32_t c_unicode_map (uint32_t codePoint, const CUnicodeMapping* mappings, size_t mappingCount)
 {
@@ -125,6 +210,29 @@ uint32_t c_unicode_to_titlecase (uint32_t codePoint)
 {
     return c_unicode_map (codePoint, gsUnicodeTitlecaseMappings,
                           sizeof (gsUnicodeTitlecaseMappings) / sizeof (gsUnicodeTitlecaseMappings[0]));
+}
+
+int c_unicode_decompose (uint32_t codePoint, bool compatibility, uint32_t* buffer, size_t capacity, size_t* required)
+{
+    size_t length;
+    size_t offset = 0;
+
+    if (!c_unicode_is_scalar (codePoint) || (buffer == NULL && capacity != 0) || required == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    length = c_unicode_decomposition_length (codePoint, compatibility);
+    *required = length;
+    if (capacity < length) {
+        errno = ERANGE;
+        return -1;
+    }
+    if (buffer == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    c_unicode_decompose_into (codePoint, compatibility, buffer, &offset);
+    return 0;
 }
 
 bool c_unicode_is_pattern_syntax (uint32_t codePoint)

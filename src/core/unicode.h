@@ -2,8 +2,10 @@
 #define CLIB_UNICODE_H
 
 #include <clib/macro.h>
+#include <clib/string-view.h>
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 C_BEGIN_EXTERN_C
@@ -115,6 +117,19 @@ C_API bool c_unicode_is_diacritic (uint32_t codePoint);
  * @return Unicode 17.0.0 Canonical_Combining_Class 数值；默认类别返回 0。
  */
 C_API uint8_t c_unicode_combining_class (uint32_t codePoint);
+
+/**
+ * @brief 递归分解一个 Unicode 码点。
+ * @param codePoint: 待分解的标量值。
+ * @param compatibility: 是否启用兼容分解；为 false 时仅使用规范分解。
+ * @param buffer: 接收分解结果的码点缓冲区；capacity 为 0 时可以为 NULL。
+ * @param capacity: 缓冲区可容纳的码点数量。
+ * @param required: 接收所需码点数量的位置。
+ * @return 成功返回 0；码点无效、容量不足或参数无效返回 -1 并设置 errno。
+ * @note 数据固定对应 Unicode 17.0.0，并包含 Hangul 算法分解。
+ */
+C_API int c_unicode_decompose (uint32_t codePoint, bool compatibility, uint32_t* buffer, size_t capacity,
+                               size_t* required);
 
 /**
  * @brief 判断数值是否为 Unicode 标量值。

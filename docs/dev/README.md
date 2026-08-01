@@ -108,3 +108,4 @@
 | 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode Other_Alphabetic 属性判断 |
 | 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode Diacritic 属性判断 |
 | 2026-08-01 | L3 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode Canonical_Combining_Class 查询 |
+| 2026-08-01 | L3 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode 规范/兼容分解 API |

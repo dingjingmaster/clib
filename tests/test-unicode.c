@@ -174,6 +174,20 @@ int main (void)
     assert (c_unicode_combining_class (0x0315) == 232);
     assert (c_unicode_combining_class (0x0041) == 0);
     assert (c_unicode_combining_class (0x10ffff) == 0);
+    {
+        uint32_t decomposition[4];
+        size_t   required = 0;
+
+        assert (c_unicode_decompose (0x00e9, false, decomposition, 4, &required) == 0);
+        assert (required == 2 && decomposition[0] == 0x0065 && decomposition[1] == 0x0301);
+        assert (c_unicode_decompose (0x00a0, false, decomposition, 4, &required) == 0);
+        assert (required == 1 && decomposition[0] == 0x00a0);
+        assert (c_unicode_decompose (0x00a0, true, decomposition, 4, &required) == 0);
+        assert (required == 1 && decomposition[0] == 0x0020);
+        assert (c_unicode_decompose (0xac01, false, decomposition, 4, &required) == 0);
+        assert (required == 3 && decomposition[0] == 0x1100 && decomposition[1] == 0x1161 &&
+                decomposition[2] == 0x11a8);
+    }
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));
