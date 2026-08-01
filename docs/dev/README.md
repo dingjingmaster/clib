@@ -98,3 +98,4 @@
 | 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode ID_Compat_Math_Start 属性判断 |
 | 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode ID_Compat_Math_Continue 属性判断 |
 | 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode Extender 属性判断 |
+| 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode Other_Grapheme_Extend 属性判断 |

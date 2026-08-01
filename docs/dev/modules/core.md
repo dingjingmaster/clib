@@ -404,6 +404,7 @@ Pattern_White_Space 集合，`c_unicode_is_bidi_control()` 覆盖 Bidi_Control �
 Default_Ignorable_Code_Point 范围。该切片不提供完整 Unicode General Category、大小写、正规化或分词数据。
 
 本切片同时提供 `c_unicode_is_id_compat_math_start()`、`c_unicode_is_id_compat_math_continue()` 和 `c_unicode_is_extender()`，覆盖 Unicode 17.0.0 的 ID_Compat_Math_Start、ID_Compat_Math_Continue 与 Extender 集合。
+此外提供 `c_unicode_is_other_grapheme_extend()`，覆盖 Other_Grapheme_Extend 集合。
 
 ### 2.18 所有权词汇
 

@@ -347,6 +347,7 @@ set(
     c_unicode_is_id_compat_math_start
     c_unicode_is_id_compat_math_continue
     c_unicode_is_extender
+    c_unicode_is_other_grapheme_extend
     c_unicode_is_control
     c_unicode_is_format
     c_unicode_is_private_use

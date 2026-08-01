@@ -130,6 +130,10 @@ int main (void)
     assert (c_unicode_is_extender (0x1e946));
     assert (!c_unicode_is_extender (0x00b8));
     assert (!c_unicode_is_extender (0x3004));
+    assert (c_unicode_is_other_grapheme_extend (0x09be));
+    assert (c_unicode_is_other_grapheme_extend (0xe007f));
+    assert (!c_unicode_is_other_grapheme_extend (0x09bf));
+    assert (!c_unicode_is_other_grapheme_extend (0xe0080));
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));

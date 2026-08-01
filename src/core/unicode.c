@@ -286,6 +286,26 @@ bool c_unicode_is_extender (uint32_t codePoint)
            codePoint == 0x1e5ef || (codePoint >= 0x1e944 && codePoint <= 0x1e946);
 }
 
+bool c_unicode_is_other_grapheme_extend (uint32_t codePoint)
+{
+    return codePoint == 0x09be || codePoint == 0x09d7 || codePoint == 0x0b3e || codePoint == 0x0b57 ||
+           codePoint == 0x0bbe || codePoint == 0x0bd7 || codePoint == 0x0cc0 || codePoint == 0x0cc2 ||
+           (codePoint >= 0x0cc7 && codePoint <= 0x0cc8) || (codePoint >= 0x0cca && codePoint <= 0x0ccb) ||
+           (codePoint >= 0x0cd5 && codePoint <= 0x0cd6) || codePoint == 0x0d3e || codePoint == 0x0d57 ||
+           codePoint == 0x0dcf || codePoint == 0x0ddf || codePoint == 0x1715 || codePoint == 0x1734 ||
+           codePoint == 0x1b35 || codePoint == 0x1b3b || codePoint == 0x1b3d ||
+           (codePoint >= 0x1b43 && codePoint <= 0x1b44) || codePoint == 0x1baa ||
+           (codePoint >= 0x1bf2 && codePoint <= 0x1bf3) || codePoint == 0x200c ||
+           (codePoint >= 0x302e && codePoint <= 0x302f) || codePoint == 0xa953 || codePoint == 0xa9c0 ||
+           (codePoint >= 0xff9e && codePoint <= 0xff9f) || codePoint == 0x111c0 || codePoint == 0x11235 ||
+           codePoint == 0x1133e || codePoint == 0x1134d || codePoint == 0x11357 || codePoint == 0x113b8 ||
+           codePoint == 0x113c2 || codePoint == 0x113c5 || (codePoint >= 0x113c7 && codePoint <= 0x113c9) ||
+           codePoint == 0x113cf || codePoint == 0x114b0 || codePoint == 0x114bd || codePoint == 0x115af ||
+           codePoint == 0x116b6 || codePoint == 0x11930 || codePoint == 0x1193d || codePoint == 0x11f41 ||
+           (codePoint >= 0x16ff0 && codePoint <= 0x16ff1) || (codePoint >= 0x1d165 && codePoint <= 0x1d166) ||
+           (codePoint >= 0x1d16d && codePoint <= 0x1d172) || (codePoint >= 0xe0020 && codePoint <= 0xe007f);
+}
+
 bool c_unicode_is_control (uint32_t codePoint)
 {
     return codePoint <= 0x001f || (codePoint >= 0x007f && codePoint <= 0x009f);
