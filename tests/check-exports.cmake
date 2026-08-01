@@ -310,6 +310,8 @@ set(
     c_uuid_format
     c_uuid_generate_v4
     c_uuid_parse
+    c_utf8_decode
+    c_utf8_validate
     c_ref_count_compare
     c_ref_count_dec
     c_ref_count_inc

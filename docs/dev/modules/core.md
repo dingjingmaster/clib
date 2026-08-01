@@ -11,7 +11,7 @@
 
 - 职责：基础类型、分配器、字符串、字节、容器、错误和日志。
 - 当前里程碑：已实现基础类型、内存与引用数据、字符串基础、线性容器、
-  哈希表、AVL 有序树、checked arithmetic、Quark、`CError`、CDataSet、CHook、CAlgorithm、CBase64、CSHA256、CRandom、CUuid、公共声明宏、版本查询、静态/
+  哈希表、AVL 有序树、checked arithmetic、Quark、`CError`、CDataSet、CHook、CAlgorithm、CBase64、CSHA256、CRandom、CUuid、UTF-8、公共声明宏、版本查询、静态/
   动态库、安装消费测试、开发检查和示例。
 - 非职责：平台服务、事件循环、文件与网络 I/O、对象系统、窗口输入和图形
   API；这些能力由上层模块提供。
@@ -28,6 +28,7 @@
   - `src/core/checksum.h`
   - `src/core/random.h`
   - `src/core/uuid.h`
+  - `src/core/utf8.h`
   - `src/core/pointer-array.h`
   - `src/core/byte-array.h`
   - `src/core/forward-list.h`
@@ -380,7 +381,14 @@ Hook，返回 false 的检查型 Hook 会被摘除。调用中追加的新 Hook 
 保存为固定 16 字节值；`c_uuid_format()` 输出小写规范文本。`c_uuid_generate_v4()` 使用
 调用方提供的 `CRandom` 填充 UUID v4 的版本和变体位，不维护全局随机状态，也不承诺密码学安全。
 
-### 2.16 所有权词汇
+### 2.16 UTF-8
+
+`c_utf8_validate()` 按显式长度检查完整字节视图，接受空视图，拒绝无效起始字节、续字节错误、
+过长编码、UTF-16 代理项、超出 U+10FFFF 和截断序列。`c_utf8_decode()` 解码视图开头的一个
+完整码点并返回码点值及其字节宽度；两者均不分配内存，当前切片不包含 Unicode 属性、正规化、
+分词或非 UTF-8 字符集转换。
+
+### 2.17 所有权词汇
 
 | 形式 | 所有权语义 |
 |------|------------|
@@ -745,6 +753,13 @@ M6 CUuid 子项目风险审视证据与结论：
 - performance-critical：解析/格式化/生成均为固定规模线性操作，无内部动态分配；未建立批量 UUID 基准。
 - system：UUID v4 的安全性取决于调用方随机源；当前使用的 `CRandom` 明确不是密码学安全源，当前仅 Linux dev/ASan/UBSan 验证。
 
+M7 UTF-8 子项目风险审视证据与结论：
+
+- memory：仅读取调用方字节视图，固定局部计算，不分配内存；所有读取前均检查剩余长度。
+- public-contract/release：UTF-8 校验、单码点解码、独立头、聚合头、安装消费者和精确导出均通过。
+- performance-critical：校验按字节线性扫描，单码点解码为常数时间；未建立大型文本基准。
+- system：实现仅依赖 C99 整数类型和 libc 无关规则；Unicode 属性、正规化、分词和字符集转换留待后续 M7 子项目。
+
 ## 5. 故障模式与修复记录
 
 | 日期 | 类型 | 现象/需求 | 处理结果 | 验证 |
@@ -764,6 +779,7 @@ M6 CUuid 子项目风险审视证据与结论：
 | 2026-08-01 | task | 完成 M6 HMAC-SHA256 子项目 | 完成一次性 HMAC、RFC 4231 向量、长密钥边界与发布接线 | Linux dev 与 ASan/UBSan 138/138；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 完成 M6 CRandom 子项目 | 完成可复现伪随机、无偏区间采样、生命周期测试与发布接线 | Linux dev 与 ASan/UBSan 141/141；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 完成 M6 CUuid 子项目 | 完成规范 UUID 解析、格式化、UUID v4 生成和发布接线 | Linux dev 与 ASan/UBSan 144/144；非 Linux 平台仍待验证 |
+| 2026-08-01 | task | 完成 M7 UTF-8 首个子项目 | 完成 UTF-8 校验、单码点解码、非法序列边界和发布接线 | Linux dev 与 ASan/UBSan 147/147；非 Linux 平台仍待验证 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |
 | 2026-07-31 | task | 将已确认的规范纳入当前工作流并迁移旧设计文档 | 建立长期开发事实、core 模块文档与索引；旧独立规格不再作为事实源 | 文档结构、引用、占位符和 Git 范围检查 |

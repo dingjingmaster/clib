@@ -156,8 +156,8 @@ M12 + M13 + M14 ─→ M15 事件循环
 | M3 | 字符串视图、动态字符串、字符串数组、字符串池、格式化、ASCII 数值转换 | 自引用、边界、locale 无关数值转换 | 已完成 |
 | M4 | 数组、指针数组、字节数组、链表、队列 | 析构恰好一次、失败原子性、随机操作 | 进行中 |
 | M5 | 哈希表、平衡树、序列、节点树、关联数据、Hook | 冲突、重平衡、迭代失效、复杂度 | 进行中 |
-| M6 | 随机数、Base64、摘要、HMAC、UUID、排序搜索 | 标准向量、流式输入、统计 smoke test | 待开始 |
-| M7 | UTF、Unicode 属性/正规化/分词、字符集转换 | Unicode 数据测试、非法序列、fuzz | 待开始 |
+| M6 | 随机数、Base64、摘要、HMAC、UUID、排序搜索 | 标准向量、流式输入、统计 smoke test | 已完成 |
+| M7 | UTF、Unicode 属性/正规化/分词、字符集转换 | Unicode 数据测试、非法序列、fuzz | 进行中 |
 | M8 | 简单模式、PCRE2 正则、URI、主机名、IDN | 第三方门禁、正则/URI fuzz、资源上限 | 待开始 |
 | M9 | Markup、Scanner、Shell、Key File、Bookmark、Option | 语法位置、round-trip、fuzz | 待开始 |
 | M10 | locale、`.mo`、plural、domain、结构化日志、断言 | locale 矩阵、低内存、重入、并发 | 待开始 |

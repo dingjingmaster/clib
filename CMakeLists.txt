@@ -111,6 +111,11 @@ configure_file(
     COPYONLY
 )
 configure_file(
+    src/core/utf8.h
+    "${PROJECT_BINARY_DIR}/include/clib/utf8.h"
+    COPYONLY
+)
+configure_file(
     src/core/ref-count.h
     "${PROJECT_BINARY_DIR}/include/clib/ref-count.h"
     COPYONLY
@@ -231,6 +236,7 @@ set(CLIB_SOURCES
     src/core/quark.c
     src/core/random.c
     src/core/uuid.c
+    src/core/utf8.c
     src/core/rc-box.c
     src/core/ref-count.c
     src/core/ref-string.c
@@ -430,6 +436,7 @@ set(
     src/core/quark.c
     src/core/random.c
     src/core/uuid.c
+    src/core/utf8.c
     src/core/rc-box.c
     src/core/ref-count.c
     src/core/ref-string.c
@@ -512,6 +519,8 @@ set(
     src/core/random.c
     src/core/uuid.h
     src/core/uuid.c
+    src/core/utf8.h
+    src/core/utf8.c
     src/core/rc-box.h
     src/core/rc-box.c
     src/core/ref-count.h
@@ -563,6 +572,7 @@ set(
     tests/test-quark-thread.c
     tests/test-random.c
     tests/test-uuid.c
+    tests/test-utf8.c
     tests/test-ref-count.c
     tests/test-ref-string.c
     tests/test-string-view.c
@@ -599,6 +609,7 @@ set(
     tests/headers/quark.c
     tests/headers/random.c
     tests/headers/uuid.c
+    tests/headers/utf8.c
     tests/headers/ref-count.c
     tests/headers/ref-string.c
     tests/headers/string-view.c

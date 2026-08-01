@@ -1,0 +1,49 @@
+#include <clib/utf8.h>
+
+#include <assert.h>
+#include <errno.h>
+
+static void test_valid (void)
+{
+    static const char text[] = "A\xE2\x82\xAC\xF0\x9F\x98\x80";
+    CStringView       view = c_string_view_from_data (text, sizeof (text) - 1);
+    CStringView       euroView;
+    uint32_t          codePoint = 0;
+    size_t            width = 0;
+
+    assert (c_utf8_validate (view));
+    assert (c_utf8_decode (view, &codePoint, &width) == 0 && codePoint == 'A' && width == 1);
+    assert (c_string_view_subview (view, 1, view.size - 1, &euroView) == 0);
+    assert (c_utf8_decode (euroView, &codePoint, &width) == 0 && codePoint == 0x20ac && width == 3);
+}
+
+static void test_invalid (void)
+{
+    static const unsigned char overlong[] = {0xc0, 0x80};
+    static const unsigned char surrogate[] = {0xed, 0xa0, 0x80};
+    static const unsigned char tooLarge[] = {0xf4, 0x90, 0x80, 0x80};
+    static const unsigned char truncated[] = {0xe2, 0x82};
+    CStringView                view;
+    uint32_t                   codePoint = 0;
+    size_t                     width = 0;
+
+    view = c_string_view_from_data ((const char*)overlong, sizeof (overlong));
+    assert (!c_utf8_validate (view));
+    view = c_string_view_from_data ((const char*)surrogate, sizeof (surrogate));
+    assert (!c_utf8_validate (view));
+    view = c_string_view_from_data ((const char*)tooLarge, sizeof (tooLarge));
+    assert (!c_utf8_validate (view));
+    view = c_string_view_from_data ((const char*)truncated, sizeof (truncated));
+    errno = 0;
+    assert (c_utf8_decode (view, &codePoint, &width) == -1 && errno == EILSEQ);
+    errno = 0;
+    assert (c_utf8_decode (c_string_view_from_data (NULL, 0), &codePoint, &width) == -1 && errno == EINVAL);
+}
+
+int main (void)
+{
+    test_valid ();
+    test_invalid ();
+    assert (c_utf8_validate (c_string_view_from_data (NULL, 0)));
+    return 0;
+}

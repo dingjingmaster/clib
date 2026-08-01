@@ -55,3 +55,4 @@
 | 2026-08-01 | L2 | memory, public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 完成 HMAC-SHA256、RFC 4231 向量、安装/聚合头和精确导出 |
 | 2026-08-01 | L2 | memory, lifecycle, public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 完成 CRandom 可复现伪随机、无偏区间采样和发布接线 |
 | 2026-08-01 | L2 | memory, lifecycle, public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 完成 CUuid UUID 解析、格式化、v4 生成和发布接线 |
+| 2026-08-01 | L2 | memory, public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 完成 M7 UTF-8 校验、单码点解码和发布接线 |
