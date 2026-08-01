@@ -317,6 +317,9 @@ set(
     c_scanner_is_finished
     c_scanner_new
     c_scanner_next
+    c_shell_parse_argv
+    c_shell_quote
+    c_shell_unquote
     c_random_free
     c_random_int_range
     c_random_new

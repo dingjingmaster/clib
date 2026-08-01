@@ -153,3 +153,6 @@
 | 2026-08-02 | L3 | public-contract, memory, performance-critical, release | core | research | [16-research-m9-scanner.md](16-research-m9-scanner.md) | 已确认 | 将 M9 拆分为独立文本/配置切片，推荐先实现无系统依赖的 UTF-8 CScanner |
 | 2026-08-02 | L3 | public-contract, memory, performance-critical, release | core | plan | [16-plan-m9-scanner.md](16-plan-m9-scanner.md) | 已完成 | 固化并完成 CScanner 首切片的 token、位置、错误和发布验证契约 |
 | 2026-08-02 | L3 | public-contract, memory, performance-critical, release | core | summary | [16-summary-m9-scanner.md](16-summary-m9-scanner.md) | 已完成 | 完成无系统依赖的 UTF-8 CScanner 首切片；Linux 全量 CTest 168/168、Sanitizer 定向 1/1 通过 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | research | [17-research-m9-shell.md](17-research-m9-shell.md) | 已确认 | 明确 Shell 仅做纯文本 quote/unquote/argv 分词，不执行系统 Shell 或展开表达式 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | plan | [17-plan-m9-shell.md](17-plan-m9-shell.md) | 已完成 | 完成 Shell 参数处理 API、错误语义、构建接线和发布验证计划 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | summary | [17-summary-m9-shell.md](17-summary-m9-shell.md) | 已完成 | 完成纯文本 Shell quote/unquote/argv 分词；全量 CTest 171/171、Sanitizer 定向 1/1 通过 |

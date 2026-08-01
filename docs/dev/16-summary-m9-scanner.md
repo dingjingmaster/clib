@@ -30,4 +30,4 @@
 
 ## 4. 后续
 
-- 按 M9 拆分顺序继续评估 Shell、Markup、Key File/Bookmark 和 Option；它们不得扩大 Scanner 首切片的隐式兼容承诺。
+- Shell 已由 17 号子项目完成；Markup、Key File/Bookmark 和 Option 仍保持独立切片边界，不扩大 Scanner 的隐式兼容承诺。

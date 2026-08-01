@@ -467,6 +467,10 @@ Default_Ignorable_Code_Point 范围。
 | `borrow` | 长期借用外部数据，不接管或延长其生命周期 |
 | `static` | 引用保证不会提前失效的静态数据 |
 | `steal` | 把内部资源转交调用方，原对象变为空状态 |
+
+### 2.26 Shell 参数处理
+
+`c_shell_quote()`、`c_shell_unquote()` 和 `c_shell_parse_argv()` 只处理引号、反斜杠和空白，不执行命令、不展开变量/通配符，也不访问系统 Shell。quote 输出使用单引号并安全编码内部单引号；argv 输出为拥有型 NUL 终止向量，使用 `c_strv_free()` 释放；坏引号返回 `EILSEQ`，空命令返回 `EINVAL`。
 | `ref` | 获得新的共享引用 |
 | `unref` | 释放一个共享引用 |
 | `free` | 销毁单一所有者对象 |
@@ -909,6 +913,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-01 | fix | 修正 UTF-16 读取的转换告警 | 显式收窄组合表达式结果，恢复严格 warnings-as-errors 下的 sanitizer 构建 | 全量 CTest 159/159；M8 新模块严格 ASan/UBSan 3/3 |
 | 2026-08-01 | task | 内置 PCRE2 UTF-8 正则适配 | 导入并审计 PCRE2 10.47，私有静态链接 8-bit Unicode 库，增加 `CRegex` 编译/匹配/捕获 API、资源限制和导出/安装接线 | regex 定向 3/3；完整发布链路与 Sanitizer 待本次增量验证 |
 | 2026-08-02 | task | 完成 M9 CScanner 首切片 | 增加 UTF-8 视图扫描、token 位置、注释/数值/转义错误和公共发布接线 | Scanner 定向 5/5、ASan/UBSan 1/1、全量 CTest 168/168、格式与安装导出通过 |
+| 2026-08-02 | task | 完成 M9 Shell 参数处理 | 增加纯文本 quote/unquote/argv 分词、坏引号错误和公共发布接线 | Shell 定向 5/5、ASan/UBSan 1/1、全量 CTest 171/171、格式与安装导出通过 |
 | 2026-08-01 | task | 增加严格 IDNA2008 ToASCII/ToUnicode | 接入 Unicode 17.0.0 IDNA 派生属性范围表、NFC、上下文/Bidi 校验和 Punycode 双向转换，提供容量/错误偏移 API | 全量 CTest 165/165；ASan/UBSan 定向 1/1 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |
