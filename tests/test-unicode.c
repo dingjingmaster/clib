@@ -118,6 +118,10 @@ int main (void)
     assert (c_unicode_is_soft_dotted (0x1e068));
     assert (c_unicode_is_soft_dotted ('j'));
     assert (!c_unicode_is_soft_dotted (0x1e069));
+    assert (c_unicode_is_id_compat_math_start (0x2202));
+    assert (c_unicode_is_id_compat_math_start (0x1d7c3));
+    assert (!c_unicode_is_id_compat_math_start (0x2070));
+    assert (!c_unicode_is_id_compat_math_start (0x2203));
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));
