@@ -182,3 +182,31 @@ int c_utf8_next (CStringView text, size_t offset, size_t* nextOffset, uint32_t* 
     *codePoint = value;
     return 0;
 }
+
+int c_utf8_previous (CStringView text, size_t offset, size_t* previousOffset, uint32_t* codePoint)
+{
+    size_t   candidate;
+    size_t   width;
+    uint32_t value;
+
+    if ((text.data == NULL && text.size != 0) || previousOffset == NULL || codePoint == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (offset == 0 || offset > text.size) {
+        errno = ERANGE;
+        return -1;
+    }
+    candidate = offset - 1;
+    while (candidate > 0 && c_utf8_continuation ((unsigned char)text.data[candidate]) && offset - candidate < 4) {
+        --candidate;
+    }
+    if (c_utf8_decode_at ((const unsigned char*)text.data + candidate, offset - candidate, &value, &width) != 0 ||
+        candidate + width != offset) {
+        errno = EILSEQ;
+        return -1;
+    }
+    *previousOffset = candidate;
+    *codePoint = value;
+    return 0;
+}

@@ -315,6 +315,7 @@ set(
     c_utf8_count
     c_utf8_validate
     c_utf8_next
+    c_utf8_previous
     c_unicode_is_noncharacter
     c_unicode_is_scalar
     c_unicode_is_whitespace

@@ -103,9 +103,9 @@ clib 的 MSVC 构建默认使用动态 CRT。
 `CUuid` 提供规范 UUID 文本解析、格式化和基于调用方 `CRandom` 的 UUID v4 生成；生成结果的
 安全性取决于调用方提供的随机源。
 
-`c_utf8_validate()`、`c_utf8_decode()`、`c_utf8_encode()`、`c_utf8_count()` 和 `c_utf8_next()`
-提供无分配的 UTF-8 校验、编解码、码点计数和安全迭代，拒绝过长编码、代理项、超出 Unicode
-范围和截断序列。
+`c_utf8_validate()`、`c_utf8_decode()`、`c_utf8_encode()`、`c_utf8_count()`、`c_utf8_next()`
+和 `c_utf8_previous()` 提供无分配的 UTF-8 校验、编解码、码点计数和双向安全迭代，拒绝过长编码、
+代理项、超出 Unicode 范围和截断序列。
 
 `c_unicode_is_scalar()`、`c_unicode_is_noncharacter()`、`c_unicode_is_whitespace()`、
 `c_unicode_is_control()`、`c_unicode_is_format()`、`c_unicode_is_private_use()` 和

@@ -54,6 +54,16 @@ C_API int c_utf8_count (CStringView text, size_t* count);
  */
 C_API int c_utf8_next (CStringView text, size_t offset, size_t* nextOffset, uint32_t* codePoint);
 
+/**
+ * @brief 从指定结束偏移向前解码一个 UTF-8 码点。
+ * @param text: 完整 UTF-8 字节视图。
+ * @param offset: 码点之后的结束偏移，必须大于 0 且不超过 text.size。
+ * @param previousOffset: 接收当前码点起始偏移的位置，不可为 NULL。
+ * @param codePoint: 接收当前 Unicode 码点的位置，不可为 NULL。
+ * @return 成功返回 0；偏移越界、编码无效或参数无效返回 -1 并设置 errno。
+ */
+C_API int c_utf8_previous (CStringView text, size_t offset, size_t* previousOffset, uint32_t* codePoint);
+
 C_END_EXTERN_C
 
 #endif

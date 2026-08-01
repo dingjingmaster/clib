@@ -48,6 +48,7 @@ static void test_encode_and_count (void)
     char                       buffer[4] = {0};
     size_t                     count = 0;
     size_t                     nextOffset = 0;
+    size_t                     previousOffset = 0;
     size_t                     width = 0;
     uint32_t                   codePoint = 0;
 
@@ -60,6 +61,13 @@ static void test_encode_and_count (void)
             nextOffset == 4 && codePoint == 0x20ac);
     assert (c_utf8_next (c_string_view_from_data (text, sizeof (text) - 1), 4, &nextOffset, &codePoint) == 0 &&
             nextOffset == sizeof (text) - 1 && codePoint == 0x1f600);
+    assert (c_utf8_previous (c_string_view_from_data (text, sizeof (text) - 1), sizeof (text) - 1, &previousOffset,
+                             &codePoint) == 0 &&
+            previousOffset == 4 && codePoint == 0x1f600);
+    assert (c_utf8_previous (c_string_view_from_data (text, sizeof (text) - 1), 4, &previousOffset, &codePoint) == 0 &&
+            previousOffset == 1 && codePoint == 0x20ac);
+    assert (c_utf8_previous (c_string_view_from_data (text, sizeof (text) - 1), 1, &previousOffset, &codePoint) == 0 &&
+            previousOffset == 0 && codePoint == 'A');
     errno = 0;
     assert (c_utf8_encode (0xd800, buffer, sizeof (buffer), &width) == -1 && errno == EINVAL);
     errno = 0;
@@ -67,6 +75,9 @@ static void test_encode_and_count (void)
     errno = 0;
     assert (c_utf8_next (c_string_view_from_data (text, sizeof (text) - 1), sizeof (text) - 1, &nextOffset,
                          &codePoint) == -1 &&
+            errno == ERANGE);
+    errno = 0;
+    assert (c_utf8_previous (c_string_view_from_data (text, sizeof (text) - 1), 0, &previousOffset, &codePoint) == -1 &&
             errno == ERANGE);
 }
 
