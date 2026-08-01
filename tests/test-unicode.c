@@ -221,6 +221,10 @@ int main (void)
     assert (c_unicode_east_asian_width (0x3000) == C_UNICODE_EAST_ASIAN_WIDTH_F);
     assert (c_unicode_east_asian_width (0x4e00) == C_UNICODE_EAST_ASIAN_WIDTH_W);
     assert (c_unicode_east_asian_width (0x10ffff) == C_UNICODE_EAST_ASIAN_WIDTH_N);
+    assert (c_unicode_bidi_class ('A') == C_UNICODE_BIDI_L);
+    assert (c_unicode_bidi_class (0x05d0) == C_UNICODE_BIDI_R);
+    assert (c_unicode_bidi_class ('1') == C_UNICODE_BIDI_EN);
+    assert (c_unicode_bidi_class (0x10ffff) == C_UNICODE_BIDI_L);
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));

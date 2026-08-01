@@ -129,6 +129,36 @@ typedef enum
 } CUnicodeEastAsianWidth;
 
 /**
+ * @brief Unicode Bidi_Class 类别。
+ */
+typedef enum
+{
+    C_UNICODE_BIDI_AL,
+    C_UNICODE_BIDI_AN,
+    C_UNICODE_BIDI_B,
+    C_UNICODE_BIDI_BN,
+    C_UNICODE_BIDI_CS,
+    C_UNICODE_BIDI_EN,
+    C_UNICODE_BIDI_ES,
+    C_UNICODE_BIDI_ET,
+    C_UNICODE_BIDI_FSI,
+    C_UNICODE_BIDI_L,
+    C_UNICODE_BIDI_LRE,
+    C_UNICODE_BIDI_LRI,
+    C_UNICODE_BIDI_LRO,
+    C_UNICODE_BIDI_NSM,
+    C_UNICODE_BIDI_ON,
+    C_UNICODE_BIDI_PDF,
+    C_UNICODE_BIDI_PDI,
+    C_UNICODE_BIDI_R,
+    C_UNICODE_BIDI_RLE,
+    C_UNICODE_BIDI_RLI,
+    C_UNICODE_BIDI_RLO,
+    C_UNICODE_BIDI_S,
+    C_UNICODE_BIDI_WS
+} CUnicodeBidiClass;
+
+/**
  * @brief 获取 Unicode General_Category 类别。
  * @param codePoint: 待查询的码点。
  * @return Unicode 17.0.0 General_Category；未分配码点返回 C_UNICODE_CATEGORY_Cn。
@@ -247,6 +277,13 @@ C_API CUnicodeLineBreakClass c_unicode_line_break_class (uint32_t codePoint);
  * @return Unicode 17.0.0 East_Asian_Width 类别；未覆盖码点返回 N。
  */
 C_API CUnicodeEastAsianWidth c_unicode_east_asian_width (uint32_t codePoint);
+
+/**
+ * @brief 获取 Unicode Bidi_Class 类别。
+ * @param codePoint: 待查询的码点。
+ * @return Unicode 17.0.0 Bidi_Class 类别；未覆盖码点返回 L。
+ */
+C_API CUnicodeBidiClass c_unicode_bidi_class (uint32_t codePoint);
 
 /**
  * @brief 判断数值是否为 Unicode 标量值。

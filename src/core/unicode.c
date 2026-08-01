@@ -104,6 +104,13 @@ typedef struct
     CUnicodeEastAsianWidth value;
 } CUnicodeEastAsianWidthRange;
 
+typedef struct
+{
+    uint32_t          start;
+    uint32_t          end;
+    CUnicodeBidiClass value;
+} CUnicodeBidiRange;
+
 static const CUnicodeCategoryRange gsUnicodeCategoryRanges[] = {
 #include "unicode-category-ranges.inc"
 };
@@ -137,6 +144,10 @@ static const CUnicodeLineBreakRange gsUnicodeLineBreakRanges[] = {
 
 static const CUnicodeEastAsianWidthRange gsUnicodeEastAsianWidthRanges[] = {
 #include "unicode-east-asian-width-ranges.inc"
+};
+
+static const CUnicodeBidiRange gsUnicodeBidiRanges[] = {
+#include "unicode-bidi-ranges.inc"
 };
 
 static const CUnicodeDecomposition* c_unicode_find_decomposition (uint32_t codePoint)
@@ -240,6 +251,26 @@ CUnicodeEastAsianWidth c_unicode_east_asian_width (uint32_t codePoint)
         }
     }
     return C_UNICODE_EAST_ASIAN_WIDTH_N;
+}
+
+CUnicodeBidiClass c_unicode_bidi_class (uint32_t codePoint)
+{
+    size_t low = 0;
+    size_t high = sizeof (gsUnicodeBidiRanges) / sizeof (gsUnicodeBidiRanges[0]);
+
+    while (low < high) {
+        size_t                   middle = low + (high - low) / 2;
+        const CUnicodeBidiRange* range = &gsUnicodeBidiRanges[middle];
+
+        if (codePoint < range->start) {
+            high = middle;
+        } else if (codePoint > range->end) {
+            low = middle + 1;
+        } else {
+            return range->value;
+        }
+    }
+    return C_UNICODE_BIDI_L;
 }
 
 static bool c_unicode_normalization_compatibility (CUnicodeNormalizationForm form)
