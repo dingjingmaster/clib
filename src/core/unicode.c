@@ -204,6 +204,11 @@ bool c_unicode_is_ids_trinary_operator (uint32_t codePoint)
     return (codePoint >= 0x2ff2 && codePoint <= 0x2ff3);
 }
 
+bool c_unicode_is_ids_unary_operator (uint32_t codePoint)
+{
+    return codePoint >= 0x2ffe && codePoint <= 0x2fff;
+}
+
 bool c_unicode_is_control (uint32_t codePoint)
 {
     return codePoint <= 0x001f || (codePoint >= 0x007f && codePoint <= 0x009f);

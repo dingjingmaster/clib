@@ -126,6 +126,7 @@ clib 的 MSVC 构建默认使用动态 CRT。
 `c_unicode_is_other_default_ignorable()`、
 `c_unicode_is_ids_binary_operator()`、
 `c_unicode_is_ids_trinary_operator()`、
+`c_unicode_is_ids_unary_operator()`、
 `c_unicode_is_control()`、`c_unicode_is_format()`、`c_unicode_is_private_use()`、
 `c_unicode_get_digit_value()`、`c_unicode_is_line_break()`、`c_unicode_is_variation_selector()`、
 `c_unicode_is_join_control()` 和 `c_unicode_is_default_ignorable()` 提供基础属性判断及 Nd 数字值查询；
