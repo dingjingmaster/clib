@@ -413,6 +413,7 @@ Default_Ignorable_Code_Point 范围。该切片不提供完整 Unicode General C
 `c_unicode_is_other_math()` 覆盖 Unicode 17.0.0 Other_Math 集合。
 `c_unicode_is_other_alphabetic()` 覆盖 Unicode 17.0.0 Other_Alphabetic 集合。
 `c_unicode_is_diacritic()` 覆盖 Unicode 17.0.0 Diacritic 集合。
+`c_unicode_combining_class()` 查询 Unicode 17.0.0 Canonical_Combining_Class 数值，为正规化排序提供基础数据。
 
 ### 2.18 所有权词汇
 

@@ -110,6 +110,13 @@ C_API bool c_unicode_is_other_alphabetic (uint32_t codePoint);
 C_API bool c_unicode_is_diacritic (uint32_t codePoint);
 
 /**
+ * @brief 获取 Unicode Canonical_Combining_Class 值。
+ * @param codePoint: 待查询的码点。
+ * @return Unicode 17.0.0 Canonical_Combining_Class 数值；默认类别返回 0。
+ */
+C_API uint8_t c_unicode_combining_class (uint32_t codePoint);
+
+/**
  * @brief 判断数值是否为 Unicode 标量值。
  * @param codePoint: 待检查的数值。
  * @return 小于等于 U+10FFFF 且不属于 UTF-16 代理项范围时返回 true。

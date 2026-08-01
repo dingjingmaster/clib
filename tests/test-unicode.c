@@ -170,6 +170,10 @@ int main (void)
     assert (c_unicode_is_diacritic (0x1e94a));
     assert (!c_unicode_is_diacritic ('A'));
     assert (!c_unicode_is_diacritic (0x00a0));
+    assert (c_unicode_combining_class (0x0301) == 230);
+    assert (c_unicode_combining_class (0x0315) == 232);
+    assert (c_unicode_combining_class (0x0041) == 0);
+    assert (c_unicode_combining_class (0x10ffff) == 0);
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));

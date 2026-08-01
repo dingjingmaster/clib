@@ -8,6 +8,13 @@ typedef struct
     uint32_t end;
 } CUnicodeRange;
 
+typedef struct
+{
+    uint32_t start;
+    uint32_t end;
+    uint8_t  value;
+} CUnicodeCombiningClassRange;
+
 static const CUnicodeRange gsUnicodePatternSyntaxRanges[] = {
 #include "unicode-pattern-syntax-ranges.inc"
 };
@@ -26,6 +33,10 @@ static const CUnicodeRange gsUnicodeOtherAlphabeticRanges[] = {
 
 static const CUnicodeRange gsUnicodeDiacriticRanges[] = {
 #include "unicode-diacritic-ranges.inc"
+};
+
+static const CUnicodeCombiningClassRange gsUnicodeCombiningClassRanges[] = {
+#include "unicode-combining-class-ranges.inc"
 };
 
 static bool c_unicode_range_contains (uint32_t codePoint, const CUnicodeRange* ranges, size_t rangeCount)
@@ -146,6 +157,26 @@ bool c_unicode_is_diacritic (uint32_t codePoint)
 {
     return c_unicode_range_contains (codePoint, gsUnicodeDiacriticRanges,
                                      sizeof (gsUnicodeDiacriticRanges) / sizeof (gsUnicodeDiacriticRanges[0]));
+}
+
+uint8_t c_unicode_combining_class (uint32_t codePoint)
+{
+    size_t low = 0;
+    size_t high = sizeof (gsUnicodeCombiningClassRanges) / sizeof (gsUnicodeCombiningClassRanges[0]);
+
+    while (low < high) {
+        size_t                             middle = low + (high - low) / 2;
+        const CUnicodeCombiningClassRange* range = &gsUnicodeCombiningClassRanges[middle];
+
+        if (codePoint < range->start) {
+            high = middle;
+        } else if (codePoint > range->end) {
+            low = middle + 1;
+        } else {
+            return range->value;
+        }
+    }
+    return 0;
 }
 
 CUnicodeCategory c_unicode_category (uint32_t codePoint)
