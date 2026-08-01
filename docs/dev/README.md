@@ -95,23 +95,23 @@
 | 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 完成 M7 Unicode Other_Uppercase 属性判断 |
 | 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 完成 M7 Unicode Other_Lowercase 属性判断 |
 | 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 完成 M7 Unicode Soft_Dotted 属性判断 |
-| 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode ID_Compat_Math_Start 属性判断 |
-| 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode ID_Compat_Math_Continue 属性判断 |
-| 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode Extender 属性判断 |
-| 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode Other_Grapheme_Extend 属性判断 |
-| 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode Sentence_Terminal 属性判断 |
-| 2026-08-01 | L3 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode 17.0.0 General_Category 范围数据查询 |
-| 2026-08-01 | L3 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode 17.0.0 简单大小写映射 |
-| 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode Pattern_Syntax 属性判断 |
-| 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode Terminal_Punctuation 属性判断 |
-| 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode Other_Math 属性判断 |
-| 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode Other_Alphabetic 属性判断 |
-| 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode Diacritic 属性判断 |
-| 2026-08-01 | L3 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode Canonical_Combining_Class 查询 |
-| 2026-08-01 | L3 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode 规范/兼容分解 API |
-| 2026-08-01 | L3 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode 规范组合 API |
-| 2026-08-01 | L3 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode UTF-8 NFD/NFC/NFKD/NFKC 正规化 |
-| 2026-08-01 | L3 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode Line_Break 属性查询 |
-| 2026-08-01 | L3 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode East_Asian_Width 属性查询 |
-| 2026-08-01 | L3 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode Bidi_Class 属性查询 |
-| 2026-08-01 | L3 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 进行中 | 增加 Unicode Scripts 属性查询 |
+| 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 Unicode ID_Compat_Math_Start 属性判断 |
+| 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 Unicode ID_Compat_Math_Continue 属性判断 |
+| 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 Unicode Extender 属性判断 |
+| 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 Unicode Other_Grapheme_Extend 属性判断 |
+| 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 Unicode Sentence_Terminal 属性判断 |
+| 2026-08-01 | L3 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 Unicode 17.0.0 General_Category 范围数据查询 |
+| 2026-08-01 | L3 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 Unicode 17.0.0 简单大小写映射 |
+| 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 Unicode Pattern_Syntax 属性判断 |
+| 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 Unicode Terminal_Punctuation 属性判断 |
+| 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 Unicode Other_Math 属性判断 |
+| 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 Unicode Other_Alphabetic 属性判断 |
+| 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 Unicode Diacritic 属性判断 |
+| 2026-08-01 | L3 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 Unicode Canonical_Combining_Class 查询 |
+| 2026-08-01 | L3 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 Unicode 规范/兼容分解 API |
+| 2026-08-01 | L3 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 Unicode 规范组合 API |
+| 2026-08-01 | L3 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 Unicode UTF-8 NFD/NFC/NFKD/NFKC 正规化 |
+| 2026-08-01 | L3 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 Unicode Line_Break 属性查询 |
+| 2026-08-01 | L3 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 Unicode East_Asian_Width 属性查询 |
+| 2026-08-01 | L3 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 Unicode Bidi_Class 属性查询 |
+| 2026-08-01 | L3 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 Unicode Scripts 属性查询 |

@@ -387,8 +387,8 @@ Hook，返回 false 的检查型 Hook 会被摘除。调用中追加的新 Hook 
 `c_utf8_validate()` 和 `c_utf8_validate_with_error()` 按显式长度检查完整字节视图，后者报告首个错误偏移；接受空视图，拒绝无效起始字节、续字节错误、
 过长编码、UTF-16 代理项、超出 U+10FFFF 和截断序列。`c_utf8_decode()` 和 `c_utf8_encode()`
 分别完成视图开头的单码点解码与调用方缓冲区编码，`c_utf8_count()` 统计完整视图的码点数量，
-`c_utf8_next()` 和 `c_utf8_previous()` 按边界偏移双向安全遍历码点；全部接口均不分配内存，当前切片不包含 Unicode 属性、
-正规化、分词或非 UTF-8 字符集转换。
+`c_utf8_next()` 和 `c_utf8_previous()` 按边界偏移双向安全遍历码点；全部接口均不分配内存。Unicode 属性和正规化已在本模块提供，
+分词或非 UTF-8 字符集转换仍不在当前切片内。
 
 ### 2.17 Unicode 标量值
 
@@ -401,7 +401,7 @@ Pattern_White_Space 集合，`c_unicode_is_bidi_control()` 覆盖 Bidi_Control �
 `c_unicode_is_line_break()` 判断 LF、VT、FF、CR、NEL、LS 和 PS 硬换行码点，
 `c_unicode_is_variation_selector()` 判断 BMP 与补充区变体选择符，`c_unicode_is_join_control()`
 判断 U+200C/U+200D，`c_unicode_is_default_ignorable()` 覆盖 Unicode 17.0.0 的
-Default_Ignorable_Code_Point 范围。该切片不提供完整 Unicode General Category、大小写、正规化或分词数据。
+Default_Ignorable_Code_Point 范围。
 
 本切片同时提供 `c_unicode_is_id_compat_math_start()`、`c_unicode_is_id_compat_math_continue()` 和 `c_unicode_is_extender()`，覆盖 Unicode 17.0.0 的 ID_Compat_Math_Start、ID_Compat_Math_Continue 与 Extender 集合。
 此外提供 `c_unicode_is_other_grapheme_extend()`，覆盖 Other_Grapheme_Extend 集合。
@@ -796,10 +796,10 @@ M7 UTF-8 子项目风险审视证据与结论：
 
 M7 Unicode 标量值子项目风险审视证据与结论：
 
-- memory：仅执行定宽整数比较和位运算，不读取外部内存，不分配资源。
-- public-contract/release：标量值/非字符（含 U+10FFFF 上界）/White_Space/Pattern_White_Space/Bidi_Control/Deprecated/Logical_Order_Exception/Prepended_Concatenation_Mark/Hex_Digit/ASCII_Hex_Digit/Hyphen/Quotation_Mark/Modifier_Combining_Mark/Other_ID_Start/Other_ID_Continue/Other_Default_Ignorable_Code_Point/IDS_Binary_Operator/IDS_Trinary_Operator/IDS_Unary_Operator/Other_Uppercase/Other_Lowercase/Soft_Dotted/Regional_Indicator/Unified_Ideograph/Radical/Ideographic/Dash/Cc/Cf/Private Use/Nd/Line_Break/Variation_Selector/Join_Control/Default_Ignorable_Code_Point 判断、UTF-8 编码复用、独立头、聚合头、安装消费者和精确导出均通过。
-- performance-critical：判断为常数时间；完整 Unicode 分类和数据表体积尚未纳入本切片。
-- system：算法属性不依赖平台 locale；Nd 范围固定为 Unicode 17.0.0，数据生成流程、许可证审计和其余属性表仍待完成。
+- memory：仅执行定宽整数比较和位运算，范围表查询不读取外部内存，不分配资源。
+- public-contract/release：上述 Unicode 属性、General_Category、简单大小写映射、分解/组合、NFD/NFC/NFKD/NFKC、Line_Break、East_Asian_Width、Bidi_Class、Scripts 判断与查询，以及独立头、聚合头、安装消费者和精确导出均通过。
+- performance-critical：属性范围表使用静态压缩数据，查询为有界范围搜索；尚未建立大型文本正规化和批量查询基准。
+- system：算法属性不依赖平台 locale；全部数据固定为 Unicode 17.0.0，分词、非 UTF-8 字符集转换、数据生成流程和许可证审计仍待完成。
 
 ## 5. 故障模式与修复记录
 
@@ -860,6 +860,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-01 | task | 完成 M7 Other_Uppercase 子项目 | 增加 Unicode 17.0.0 额外大写属性判断和边界测试 | Linux dev 与 ASan/UBSan 150/150；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 完成 M7 Other_Lowercase 子项目 | 增加 Unicode 17.0.0 额外小写属性判断和边界测试 | Linux dev 与 ASan/UBSan 150/150；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 完成 M7 Soft_Dotted 子项目 | 增加 Unicode 17.0.0 软点字符判断和边界测试 | Linux dev 与 ASan/UBSan 150/150；非 Linux 平台仍待验证 |
+| 2026-08-01 | summary | 对齐 M7 Unicode 已实现事实 | 确认 ID_Compat_Math_Start 至 Scripts 的实现均已提交；剩余范围为分词、字符集转换及跨平台验证 | 独立 CMake 测试构建 150/150；非 Linux 平台仍待验证 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |
 | 2026-07-31 | task | 将已确认的规范纳入当前工作流并迁移旧设计文档 | 建立长期开发事实、core 模块文档与索引；旧独立规格不再作为事实源 | 文档结构、引用、占位符和 Git 范围检查 |
