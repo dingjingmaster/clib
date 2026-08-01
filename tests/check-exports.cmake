@@ -101,6 +101,7 @@ set(
     c_dataset_set_data
     c_dataset_set_data_full
     c_free
+    c_glob_match
     c_hook_append
     c_hook_append_check
     c_hook_destroy
@@ -111,6 +112,7 @@ set(
     c_hook_list_new
     c_hook_ref
     c_hook_unref
+    c_hostname_validate
     c_sort
     c_binary_search
     c_node_append
@@ -311,6 +313,9 @@ set(
     c_uuid_format
     c_uuid_generate_v4
     c_uuid_parse
+    c_uri_parse
+    c_uri_percent_decode
+    c_uri_percent_encode
     c_utf8_decode
     c_utf8_encode
     c_utf8_count

@@ -441,7 +441,11 @@ Default_Ignorable_Code_Point 范围。
 
 `c_uri_parse()` 解析 RFC 3986 URI reference 的 scheme、authority、path、query 和 fragment，并通过布尔字段区分组件未定义与空组件。返回值全部借用输入视图，不分配内存、不解析具体 scheme 语义。`c_uri_percent_encode()` 仅保留 unreserved 字节，`c_uri_percent_decode()` 严格校验 `%HH`，容量不足返回 `ERANGE` 并写入所需字节数。
 
-### 2.21 所有权词汇
+### 2.21 ASCII 主机名校验
+
+`c_hostname_validate()` 校验不依赖 locale 或 DNS 的 ASCII hostname：标签使用 LDH 字节，首尾必须为字母或数字，单标签最多 63 字节，名称主体最多 253 字节；调用方可选择允许单个末尾根点。接口不执行 IDN 转换和网络查询，并报告首个错误偏移。
+
+### 2.22 所有权词汇
 
 | 形式 | 所有权语义 |
 |------|------------|
@@ -888,6 +892,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-01 | task | 完成 M7 Sentence_Break 与 UTF-8 句子边界迭代 | 接入 Unicode 17.0.0 Sentence_Break 静态范围表，增加查询和 `c_utf8_sentence_next()` | SentenceBreakTest 规范用例通过；Linux CMake/CTest 150/150；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 完成 M7 基础字符集转换 | 增加 ASCII、ISO-8859-1/2/5/7/9/15、UTF-8、UTF-16/32、Windows-1251/1252 等内置编码之间的无 locale 转换和容量查询 | 字符集边界测试；Linux CMake/CTest 150/150；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 启动 M8 简单 glob 匹配 | 增加无分配原始字节 glob 匹配、字符类、转义、独立头、静态/共享构建和导出接线 | 格式检查；glob 静态/共享与独立头 3/3；URI、主机名和全量发布验证待完成 |
+| 2026-08-01 | task | 完成 M8 无第三方基础文本组件 | 增加 RFC 3986 通用 URI/percent 编解码和 ASCII hostname 校验，均为无分配公共 API | 格式检查；glob/URI/hostname 静态/共享与独立头定向通过；全量发布验证待完成 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |
 | 2026-07-31 | task | 将已确认的规范纳入当前工作流并迁移旧设计文档 | 建立长期开发事实、core 模块文档与索引；旧独立规格不再作为事实源 | 文档结构、引用、占位符和 Git 范围检查 |

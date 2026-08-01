@@ -18,6 +18,7 @@
 #include <clib/hash-iterator.h>
 #include <clib/hash-table.h>
 #include <clib/hook.h>
+#include <clib/hostname.h>
 #include <clib/list.h>
 #include <clib/macro.h>
 #include <clib/memory.h>

@@ -43,7 +43,7 @@
 |------|----------|----------|------|
 | 1 | 增加 `c_glob_match()` 及错误契约，覆盖通配符、字符类、转义、空模式和异常括号 | glob 定向测试、格式检查 | 完成；glob 静态/共享与独立头 3/3 |
 | 2 | 增加 `CUri` component slice、通用 URI/reference 解析和 percent-encode/decode；保留空组件与未定义组件区别 | RFC 3986 样例、非法 `%`、UTF-8/ASCII 边界、错误偏移、容量测试 | 完成；URI 静态/共享与独立头 3/3 |
-| 3 | 增加 ASCII hostname 校验，覆盖 LDH、标签长度 63、总长度 253、末尾根点和空标签 | hostname 定向边界测试、非法字符/长度测试 | 待开始 |
+| 3 | 增加 ASCII hostname 校验，覆盖 LDH、标签长度 63、总长度 253、末尾根点和空标签 | hostname 定向边界测试、非法字符/长度测试 | 完成；hostname 静态/共享与独立头 3/3 |
 | 4 | 接入聚合头、CMake 源码/头文件、安装清单、精确导出、独立头和 C++ 消费 | `format-check`、静态/共享构建、exports/install consumer | 待开始 |
 | 5 | 更新模块文档、任务索引和 Summary，记录已完成范围与残余风险 | `git diff --check`、文档索引检查 | 待开始 |
 | 6 | 执行完整发布链路并提交本切片 | 全量 CTest、必要 sanitizer 定向、工作区审查 | 待开始 |
