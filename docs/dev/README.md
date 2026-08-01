@@ -51,3 +51,4 @@
 | 2026-08-01 | L2 | memory, public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 完成连续数组排序、二分搜索、安装/聚合头和精确导出 |
 | 2026-08-01 | L2 | memory, public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 完成 CBase64 标准编解码、边界校验、安装/聚合头和精确导出 |
 | 2026-08-01 | L2 | memory, public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 完成 CSHA256 单次摘要、标准向量、安装/聚合头和精确导出 |
+| 2026-08-01 | L2 | memory, public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 完成 HMAC-SHA256、RFC 4231 向量、安装/聚合头和精确导出 |

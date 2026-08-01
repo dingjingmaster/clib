@@ -77,6 +77,7 @@ set(
     c_bytes_unref
     c_bytes_unref_to_data
     c_calloc
+    c_checksum_hmac_sha256
     c_checksum_sha256
     c_error_cause
     c_error_clear

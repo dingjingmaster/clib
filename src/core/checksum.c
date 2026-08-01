@@ -66,51 +66,132 @@ static void c_checksum_transform (uint32_t state[8], const unsigned char block[6
     }
 }
 
-int c_checksum_sha256 (const void* data, size_t size, unsigned char* digest)
+/* NOLINTBEGIN(bugprone-reserved-identifier): project-required C struct tag format. */
+typedef struct _CChecksumContext CChecksumContext;
+
+struct _CChecksumContext
+{
+    uint32_t      state[8];
+    unsigned char block[64];
+    uint64_t      bitLength;
+    size_t        blockSize;
+};
+/* NOLINTEND(bugprone-reserved-identifier) */
+
+static void c_checksum_init (CChecksumContext* context)
 {
     static const uint32_t initialState[8] = {UINT32_C (0x6a09e667), UINT32_C (0xbb67ae85), UINT32_C (0x3c6ef372),
                                              UINT32_C (0xa54ff53a), UINT32_C (0x510e527f), UINT32_C (0x9b05688c),
                                              UINT32_C (0x1f83d9ab), UINT32_C (0x5be0cd19)};
-    const unsigned char*  input = (const unsigned char*)data;
-    unsigned char         block[64] = {0};
-    uint32_t              state[8];
-    uint64_t              bitLength;
-    size_t                blockSize;
-    size_t                index;
+
+    memcpy (context->state, initialState, sizeof (context->state));
+    memset (context->block, 0, sizeof (context->block));
+    context->bitLength = 0;
+    context->blockSize = 0;
+}
+
+static int c_checksum_update (CChecksumContext* context, const void* data, size_t size)
+{
+    const unsigned char* input = (const unsigned char*)data;
+
+    if (size > (UINT64_MAX - context->bitLength) / 8) {
+        errno = EOVERFLOW;
+        return -1;
+    }
+    context->bitLength += (uint64_t)size * 8;
+    while (size != 0) {
+        size_t copySize = sizeof (context->block) - context->blockSize;
+
+        if (copySize > size) {
+            copySize = size;
+        }
+        memcpy (context->block + context->blockSize, input, copySize);
+        context->blockSize += copySize;
+        input += copySize;
+        size -= copySize;
+        if (context->blockSize == sizeof (context->block)) {
+            c_checksum_transform (context->state, context->block);
+            context->blockSize = 0;
+        }
+    }
+    return 0;
+}
+
+static void c_checksum_finish (CChecksumContext* context, unsigned char* digest)
+{
+    size_t index;
+
+    context->block[context->blockSize++] = 0x80;
+    if (context->blockSize > 56) {
+        memset (context->block + context->blockSize, 0, sizeof (context->block) - context->blockSize);
+        c_checksum_transform (context->state, context->block);
+        context->blockSize = 0;
+    }
+    memset (context->block + context->blockSize, 0, 56 - context->blockSize);
+    for (index = 0; index < 8; ++index) {
+        context->block[63 - index] = (unsigned char)(context->bitLength >> (index * 8));
+    }
+    c_checksum_transform (context->state, context->block);
+    for (index = 0; index < 8; ++index) {
+        digest[index * 4] = (unsigned char)(context->state[index] >> 24);
+        digest[index * 4 + 1] = (unsigned char)(context->state[index] >> 16);
+        digest[index * 4 + 2] = (unsigned char)(context->state[index] >> 8);
+        digest[index * 4 + 3] = (unsigned char)context->state[index];
+    }
+}
+
+int c_checksum_sha256 (const void* data, size_t size, unsigned char* digest)
+{
+    CChecksumContext context;
 
     if ((data == NULL && size != 0) || digest == NULL) {
         errno = EINVAL;
         return -1;
     }
-    if (size > UINT64_MAX / 8) {
-        errno = EOVERFLOW;
+    c_checksum_init (&context);
+    if (c_checksum_update (&context, data, size) != 0) {
         return -1;
     }
-    bitLength = (uint64_t)size * 8;
-    memcpy (state, initialState, sizeof (state));
-    while (size >= sizeof (block)) {
-        c_checksum_transform (state, input);
-        input += sizeof (block);
-        size -= sizeof (block);
+    c_checksum_finish (&context, digest);
+    return 0;
+}
+
+int c_checksum_hmac_sha256 (const void* key, size_t keySize, const void* data, size_t size, unsigned char* digest)
+{
+    unsigned char        keyBlock[64] = {0};
+    unsigned char        innerPad[64];
+    unsigned char        outerPad[64];
+    unsigned char        innerDigest[C_SHA256_DIGEST_SIZE];
+    CChecksumContext     context;
+    const unsigned char* keyBytes = (const unsigned char*)key;
+    size_t               index;
+
+    if ((key == NULL && keySize != 0) || (data == NULL && size != 0) || digest == NULL) {
+        errno = EINVAL;
+        return -1;
     }
-    blockSize = size;
-    if (blockSize != 0) {
-        memcpy (block, input, blockSize);
+    if (keySize > sizeof (keyBlock)) {
+        if (c_checksum_sha256 (key, keySize, keyBlock) != 0) {
+            return -1;
+        }
+    } else if (keySize != 0) {
+        memcpy (keyBlock, keyBytes, keySize);
     }
-    block[blockSize++] = 0x80;
-    if (blockSize > 56) {
-        c_checksum_transform (state, block);
-        memset (block, 0, sizeof (block));
+    for (index = 0; index < sizeof (keyBlock); ++index) {
+        innerPad[index] = (unsigned char)(keyBlock[index] ^ 0x36);
+        outerPad[index] = (unsigned char)(keyBlock[index] ^ 0x5c);
     }
-    for (index = 0; index < 8; ++index) {
-        block[63 - index] = (unsigned char)(bitLength >> (index * 8));
+    c_checksum_init (&context);
+    if (c_checksum_update (&context, innerPad, sizeof (innerPad)) != 0 ||
+        c_checksum_update (&context, data, size) != 0) {
+        return -1;
     }
-    c_checksum_transform (state, block);
-    for (index = 0; index < 8; ++index) {
-        digest[index * 4] = (unsigned char)(state[index] >> 24);
-        digest[index * 4 + 1] = (unsigned char)(state[index] >> 16);
-        digest[index * 4 + 2] = (unsigned char)(state[index] >> 8);
-        digest[index * 4 + 3] = (unsigned char)state[index];
+    c_checksum_finish (&context, innerDigest);
+    c_checksum_init (&context);
+    if (c_checksum_update (&context, outerPad, sizeof (outerPad)) != 0 ||
+        c_checksum_update (&context, innerDigest, sizeof (innerDigest)) != 0) {
+        return -1;
     }
+    c_checksum_finish (&context, digest);
     return 0;
 }
