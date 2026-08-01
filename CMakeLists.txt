@@ -51,6 +51,7 @@ configure_file(src/core/tree.h "${PROJECT_BINARY_DIR}/include/clib/tree.h" COPYO
 configure_file(src/core/tree-iterator.h "${PROJECT_BINARY_DIR}/include/clib/tree-iterator.h" COPYONLY)
 configure_file(src/core/sequence.h "${PROJECT_BINARY_DIR}/include/clib/sequence.h" COPYONLY)
 configure_file(src/core/sequence-iterator.h "${PROJECT_BINARY_DIR}/include/clib/sequence-iterator.h" COPYONLY)
+configure_file(src/core/node.h "${PROJECT_BINARY_DIR}/include/clib/node.h" COPYONLY)
 configure_file(src/core/list.h "${PROJECT_BINARY_DIR}/include/clib/list.h" COPYONLY)
 configure_file(src/core/queue.h "${PROJECT_BINARY_DIR}/include/clib/queue.h" COPYONLY)
 configure_file(
@@ -193,6 +194,7 @@ set(CLIB_SOURCES
     src/core/tree-iterator.c
     src/core/sequence.c
     src/core/sequence-iterator.c
+    src/core/node.c
     src/core/list.c
     src/core/queue.c
     src/core/pointer-array.c
@@ -384,6 +386,7 @@ set(
     src/core/tree-iterator.c
     src/core/sequence.c
     src/core/sequence-iterator.c
+    src/core/node.c
     src/core/list.c
     src/core/queue.c
     src/core/pointer-array.c
@@ -437,6 +440,9 @@ set(
     src/core/sequence-private.h
     src/core/sequence-iterator.h
     src/core/sequence-iterator.c
+    src/core/node.h
+    src/core/node.c
+    src/core/node-private.h
     src/core/list.h
     src/core/list.c
     src/core/queue.h
@@ -494,6 +500,7 @@ set(
     tests/test-tree-iterator.c
     tests/test-sequence.c
     tests/test-sequence-iterator.c
+    tests/test-node.c
     tests/test-checked-math.c
     tests/test-bytes.c
     tests/test-error.c
@@ -515,6 +522,7 @@ set(
     tests/headers/checked-math.c
     tests/headers/sequence.c
     tests/headers/sequence-iterator.c
+    tests/headers/node.c
     tests/headers/ascii.c
     tests/headers/array.c
     tests/headers/byte-array.c
