@@ -62,3 +62,4 @@
 | 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 完成 M7 Unicode White_Space 属性判断 |
 | 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 完成 M7 Unicode Cc 控制字符判断 |
 | 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 完成 M7 Unicode Cf 格式字符判断 |
+| 2026-08-01 | L2 | public-contract, performance-critical, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 完成 M7 Unicode Private Use 属性判断 |

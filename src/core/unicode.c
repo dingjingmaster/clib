@@ -33,3 +33,9 @@ bool c_unicode_is_format (uint32_t codePoint)
            (codePoint >= 0xfff9 && codePoint <= 0xfffb) || codePoint == 0xe0001 ||
            (codePoint >= 0xe0020 && codePoint <= 0xe007f) || (codePoint >= 0xe0100 && codePoint <= 0xe01ef);
 }
+
+bool c_unicode_is_private_use (uint32_t codePoint)
+{
+    return (codePoint >= 0xe000 && codePoint <= 0xf8ff) || (codePoint >= 0xf0000 && codePoint <= 0xffffd) ||
+           (codePoint >= 0x100000 && codePoint <= 0x10fffd);
+}

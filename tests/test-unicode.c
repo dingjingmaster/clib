@@ -25,5 +25,9 @@ int main (void)
     assert (c_unicode_is_format (0xfeff));
     assert (!c_unicode_is_format (0x0020));
     assert (!c_unicode_is_format (0x2065));
+    assert (c_unicode_is_private_use (0xe000));
+    assert (c_unicode_is_private_use (0x100000));
+    assert (c_unicode_is_private_use (0x10fffd));
+    assert (!c_unicode_is_private_use (0xf8ff + 1));
     return 0;
 }
