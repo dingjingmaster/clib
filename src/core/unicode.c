@@ -51,6 +51,12 @@ bool c_unicode_is_whitespace (uint32_t codePoint)
            codePoint == 0x3000;
 }
 
+bool c_unicode_is_pattern_whitespace (uint32_t codePoint)
+{
+    return (codePoint >= 0x0009 && codePoint <= 0x000d) || codePoint == 0x0020 || codePoint == 0x0085 ||
+           (codePoint >= 0x200e && codePoint <= 0x200f) || codePoint == 0x2028 || codePoint == 0x2029;
+}
+
 bool c_unicode_is_control (uint32_t codePoint)
 {
     return codePoint <= 0x001f || (codePoint >= 0x007f && codePoint <= 0x009f);
