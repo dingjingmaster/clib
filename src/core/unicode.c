@@ -130,6 +130,17 @@ bool c_unicode_is_ideographic (uint32_t codePoint)
            (codePoint >= 0x31350 && codePoint <= 0x33479);
 }
 
+bool c_unicode_is_dash (uint32_t codePoint)
+{
+    return codePoint == 0x002d || codePoint == 0x058a || codePoint == 0x05be || codePoint == 0x1400 ||
+           codePoint == 0x1806 || (codePoint >= 0x2010 && codePoint <= 0x2015) || codePoint == 0x2053 ||
+           codePoint == 0x207b || codePoint == 0x208b || codePoint == 0x2212 || codePoint == 0x2e17 ||
+           codePoint == 0x2e1a || (codePoint >= 0x2e3a && codePoint <= 0x2e3b) || codePoint == 0x2e40 ||
+           codePoint == 0x2e5d || codePoint == 0x301c || codePoint == 0x3030 || codePoint == 0x30a0 ||
+           (codePoint >= 0xfe31 && codePoint <= 0xfe32) || codePoint == 0xfe58 || codePoint == 0xfe63 ||
+           codePoint == 0xff0d || codePoint == 0x10d6e || codePoint == 0x10ead;
+}
+
 bool c_unicode_is_control (uint32_t codePoint)
 {
     return codePoint <= 0x001f || (codePoint >= 0x007f && codePoint <= 0x009f);

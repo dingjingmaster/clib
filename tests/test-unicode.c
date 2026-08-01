@@ -60,6 +60,11 @@ int main (void)
     assert (c_unicode_is_ideographic (0x33479));
     assert (!c_unicode_is_ideographic (0x3008));
     assert (!c_unicode_is_ideographic (0x3347a));
+    assert (c_unicode_is_dash ('-'));
+    assert (c_unicode_is_dash (0x2014));
+    assert (c_unicode_is_dash (0x10ead));
+    assert (!c_unicode_is_dash (0x002b));
+    assert (!c_unicode_is_dash (0x2016));
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));
