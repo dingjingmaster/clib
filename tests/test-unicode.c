@@ -22,6 +22,10 @@ int main (void)
     assert (c_unicode_is_pattern_whitespace (0x200e));
     assert (!c_unicode_is_pattern_whitespace (0x00a0));
     assert (!c_unicode_is_pattern_whitespace (0x200d));
+    assert (c_unicode_is_bidi_control (0x061c));
+    assert (c_unicode_is_bidi_control (0x2069));
+    assert (!c_unicode_is_bidi_control (0x206a));
+    assert (!c_unicode_is_bidi_control (0x200b));
     assert (c_unicode_is_control (0x0000));
     assert (c_unicode_is_control (0x009f));
     assert (!c_unicode_is_control (0x0020));
