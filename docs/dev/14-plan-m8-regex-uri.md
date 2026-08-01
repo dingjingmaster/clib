@@ -55,7 +55,7 @@
 - 高风险验证：ASan/UBSan 覆盖模式递归/回溯边界、URI 百分号解析和长度溢出；导出/安装测试确认无内部符号泄漏。
 - 验证环境：Linux CMake 构建目录 `/tmp/clib-validation`，`BUILD_TESTING=ON`、`CLIB_BUILD_EXAMPLES=ON`。
 - 不可执行验证项：Windows/macOS/Android 工具链；IDNA2008 规范测试。
-- 残余风险：glob 的 Unicode 语义、URI scheme-specific 规范、IDNA2008、PCRE2 上游升级和跨平台行为仍待后续任务。
+- 残余风险：glob 的 Unicode 语义、URI scheme-specific 规范、PCRE2/Unicode 数据升级和跨平台行为仍待后续任务；IDNA 已由独立的 15 号任务完成。
 
 ## 6. 变更记录
 

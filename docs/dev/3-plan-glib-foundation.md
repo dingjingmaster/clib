@@ -154,11 +154,11 @@ M12 + M13 + M14 ─→ M15 事件循环
 | M1 | 类型、checked math、Quark、CError、内部原子适配 | 溢出、错误传播、并发 intern、ABI/导出 | 已完成 |
 | M2 | 内存工具、CBytes、引用字符串、普通/原子引用块 | 失败注入、引用压力、ASan/TSan | 已完成 |
 | M3 | 字符串视图、动态字符串、字符串数组、字符串池、格式化、ASCII 数值转换 | 自引用、边界、locale 无关数值转换 | 已完成 |
-| M4 | 数组、指针数组、字节数组、链表、队列 | 析构恰好一次、失败原子性、随机操作 | 进行中 |
-| M5 | 哈希表、平衡树、序列、节点树、关联数据、Hook | 冲突、重平衡、迭代失效、复杂度 | 进行中 |
+| M4 | 数组、指针数组、字节数组、链表、队列 | 析构恰好一次、失败原子性、随机操作 | 已完成 |
+| M5 | 哈希表、平衡树、序列、节点树、关联数据、Hook | 冲突、重平衡、迭代失效、复杂度 | 已完成 |
 | M6 | 随机数、Base64、摘要、HMAC、UUID、排序搜索 | 标准向量、流式输入、统计 smoke test | 已完成 |
-| M7 | UTF、Unicode 属性/正规化/分词、字符集转换 | Unicode 数据测试、非法序列、fuzz | 进行中 |
-| M8 | 简单模式、PCRE2 正则、URI、主机名、IDN | 第三方门禁、正则/URI fuzz、资源上限 | 待开始 |
+| M7 | UTF、Unicode 属性/正规化/分词、字符集转换 | Unicode 数据测试、非法序列、fuzz | 已完成 |
+| M8 | 简单模式、PCRE2 正则、URI、主机名、IDN | 第三方门禁、正则/URI fuzz、资源上限 | 已完成 |
 | M9 | Markup、Scanner、Shell、Key File、Bookmark、Option | 语法位置、round-trip、fuzz | 待开始 |
 | M10 | locale、`.mo`、plural、domain、结构化日志、断言 | locale 矩阵、低内存、重入、并发 | 待开始 |
 | M11 | Variant 类型、值、Builder、Iterator、文本/二进制 | 规范向量、canonical、深度限制、fuzz | 待开始 |
@@ -1361,6 +1361,7 @@ M5–M15 开始前执行：
 | 2026-07-31 | 确认 M5 CSequence 设计 | 采用隐式 AVL 与不透明堆迭代器，支持对数级位置操作、无节点分配的同序列及跨序列区间移动和稳定排序 |
 | 2026-08-01 | 完成 M5 CSequence 子项目 | Linux dev 110/110；格式、静态分析、导出和安装消费通过；非 Linux 平台保持未验证 |
 | 2026-08-01 | 完成 M5 CNode 子项目 | Linux dev 与 ASan/UBSan 定向通过；格式、静态分析、导出和安装接线通过；非 Linux 平台保持未验证 |
+| 2026-08-02 | 收敛 M4–M8 路线状态 | M4、M5、M7、M8 的实现与 Linux 发布验证已完成，下一步进入 M9 细化 | 非 Linux 平台与大型性能基准仍未验证 |
 
 ## 15. M5 高级容器设计：CHashTable 子项目
 

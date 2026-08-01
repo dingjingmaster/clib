@@ -843,7 +843,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-07-31 | task | 完成 M5 哈希表与 AVL 树子项目 | 完成拥有型关联容器、不透明迭代器、随机模型、范围示例与公共消费接线 | Linux 全量结果见本次 M5 变更记录；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 完成 M5 CSequence 子项目 | 完成隐式 AVL 序列、迭代器、区间操作、稳定排序、示例与发布接线 | Linux dev 110/110；格式、静态分析、导出和安装消费通过；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 完成 M5 CNode 子项目 | 完成多叉节点树、所有权、摘链、遍历、深复制、示例与发布接线 | Linux dev 与 ASan/UBSan 定向通过；格式、静态分析和导出通过；非 Linux 平台仍待验证 |
-| 2026-08-01 | task | 开始 M5 CDataSet 子项目 | 完成关联数据 Research/Plan、公共契约、位置记录和 TDD 基础实现 | 定向 dataset、并发 smoke、独立头、示例和导出通过；完整发布门禁进行中 |
+| 2026-08-01 | task | 完成 M5 CDataSet 子项目 | 完成关联数据 Research/Plan、公共契约、位置记录、并发 smoke、示例和发布接线 | Linux 关键链路、独立头、安装消费和精确导出通过；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 完成 M5 CHook 子项目 | 完成不透明 Hook 列表、引用保护、may-recurse、检查回调、示例与发布接线 | Linux dev/ASan/UBSan 各 129/129；TSan 不适用；格式、cppcheck、Hook clang-tidy、安装和导出通过 |
 | 2026-08-01 | task | 完成 M6 CAlgorithm 子项目 | 完成连续数组排序、二分搜索、边界测试与发布接线 | Linux 关键链路验证通过；排序稳定性和非 Linux 平台仍未验证 |
 | 2026-08-01 | task | 完成 M6 CBase64 子项目 | 完成标准 Base64 编解码、规范校验、边界测试与发布接线 | Linux dev 与 ASan/UBSan 135/135；非 Linux 平台仍待验证 |
