@@ -322,6 +322,14 @@ set(
     c_shell_unquote
     c_markup_escape_text
     c_markup_parse
+    c_key_file_free
+    c_key_file_get_string
+    c_key_file_has_group
+    c_key_file_has_key
+    c_key_file_load
+    c_key_file_new
+    c_key_file_set_string
+    c_key_file_to_data
     c_random_free
     c_random_int_range
     c_random_new

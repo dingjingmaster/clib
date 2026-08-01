@@ -46,6 +46,7 @@ clib_add_dual_test(uri test-uri.c)
 clib_add_dual_test(scanner test-scanner.c)
 clib_add_dual_test(shell test-shell.c)
 clib_add_dual_test(markup test-markup.c)
+clib_add_dual_test(key_file test-key-file.c)
 clib_add_dual_test(ascii test-ascii.c)
 clib_add_dual_test(array test-array.c)
 clib_add_dual_test(base64 test-base64.c)
@@ -123,6 +124,7 @@ foreach(header IN ITEMS
         scanner
         shell
         markup
+        key_file
         forward-list
         hash-table
         hash-iterator

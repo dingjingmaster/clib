@@ -159,3 +159,6 @@
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | research | [18-research-m9-markup.md](18-research-m9-markup.md) | 已确认 | 明确 XML-like 回调解析与安全转义边界，不引入系统 XML/网络依赖 |
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | plan | [18-plan-m9-markup.md](18-plan-m9-markup.md) | 已完成 | 完成 Markup 元素、属性、嵌套、注释、CDATA、处理指令和转义计划 |
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | summary | [18-summary-m9-markup.md](18-summary-m9-markup.md) | 已完成 | 完成无系统依赖的 Markup 回调解析与文本转义；全量 CTest 173/173、Sanitizer 定向 1/1 通过 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | research | [19-research-m9-key-file.md](19-research-m9-key-file.md) | 已确认 | 明确 Key File 仅做 UTF-8 内存文本解析，不引入系统文件/配置依赖 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | plan | [19-plan-m9-key-file.md](19-plan-m9-key-file.md) | 已完成 | 固化组、键值、错误原子性、序列化和发布验证契约 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | summary | [19-summary-m9-key-file.md](19-summary-m9-key-file.md) | 已完成 | 完成无系统依赖的 Key File 内存解析、查询、修改和序列化 |

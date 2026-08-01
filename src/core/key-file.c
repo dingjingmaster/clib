@@ -1,0 +1,344 @@
+#include "key-file.h"
+
+#include "memory.h"
+#include "string.h"
+#include "utf8.h"
+
+#include <errno.h>
+#include <string.h>
+
+typedef struct
+{
+    char* key;
+    char* value;
+} CKeyEntry;
+
+typedef struct
+{
+    char*      name;
+    CKeyEntry* entries;
+    size_t     size;
+    size_t     capacity;
+} CKeyGroup;
+
+struct _CKeyFile
+{
+    CKeyGroup* groups;
+    size_t     size;
+    size_t     capacity;
+};
+
+static void c_key_group_clear (CKeyGroup* group)
+{
+    size_t index;
+    if (group == NULL)
+        return;
+    c_free (group->name);
+    for (index = 0; index < group->size; index++) {
+        c_free (group->entries[index].key);
+        c_free (group->entries[index].value);
+    }
+    c_free (group->entries);
+}
+
+static void c_key_file_clear (CKeyFile* keyFile)
+{
+    size_t index;
+    for (index = 0; index < keyFile->size; index++)
+        c_key_group_clear (&keyFile->groups[index]);
+    c_free (keyFile->groups);
+    keyFile->groups = NULL;
+    keyFile->size = 0;
+    keyFile->capacity = 0;
+}
+
+static int c_key_reserve_groups (CKeyFile* keyFile, size_t capacity)
+{
+    CKeyGroup* groups;
+    if (capacity <= keyFile->capacity)
+        return 0;
+    groups = c_realloc_array (keyFile->groups, capacity, sizeof (*groups));
+    if (groups == NULL)
+        return -1;
+    keyFile->groups = groups;
+    keyFile->capacity = capacity;
+    return 0;
+}
+
+static int c_key_reserve_entries (CKeyGroup* group, size_t capacity)
+{
+    CKeyEntry* entries;
+    if (capacity <= group->capacity)
+        return 0;
+    entries = c_realloc_array (group->entries, capacity, sizeof (*entries));
+    if (entries == NULL)
+        return -1;
+    group->entries = entries;
+    group->capacity = capacity;
+    return 0;
+}
+
+static char* c_key_dup (CStringView text)
+{
+    char* result = c_malloc (text.size + 1);
+    if (result == NULL)
+        return NULL;
+    if (text.size != 0)
+        memcpy (result, text.data, text.size);
+    result[text.size] = '\0';
+    return result;
+}
+
+static bool c_key_equal (const char* text, CStringView view)
+{
+    return strlen (text) == view.size && (view.size == 0 || memcmp (text, view.data, view.size) == 0);
+}
+
+static CKeyGroup* c_key_find_group (CKeyFile* keyFile, CStringView name)
+{
+    size_t index;
+    for (index = 0; index < keyFile->size; index++)
+        if (c_key_equal (keyFile->groups[index].name, name))
+            return &keyFile->groups[index];
+    return NULL;
+}
+
+static int c_key_add_group (CKeyFile* keyFile, CStringView name, CKeyGroup** result)
+{
+    CKeyGroup* group;
+    size_t     capacity;
+    if (keyFile->size == keyFile->capacity) {
+        capacity = keyFile->capacity == 0 ? 4 : keyFile->capacity * 2;
+        if (capacity < keyFile->capacity || c_key_reserve_groups (keyFile, capacity) != 0)
+            return -1;
+    }
+    group = &keyFile->groups[keyFile->size++];
+    memset (group, 0, sizeof (*group));
+    group->name = c_key_dup (name);
+    if (group->name == NULL) {
+        keyFile->size--;
+        return -1;
+    }
+    *result = group;
+    return 0;
+}
+
+static int c_key_set (CKeyFile* keyFile, CStringView groupName, CStringView key, CStringView value)
+{
+    CKeyGroup* group = c_key_find_group (keyFile, groupName);
+    size_t     index;
+    char*      valueCopy;
+    size_t     capacity;
+    if (group == NULL && c_key_add_group (keyFile, groupName, &group) != 0)
+        return -1;
+    for (index = 0; index < group->size; index++) {
+        if (c_key_equal (group->entries[index].key, key)) {
+            valueCopy = c_key_dup (value);
+            if (valueCopy == NULL)
+                return -1;
+            c_free (group->entries[index].value);
+            group->entries[index].value = valueCopy;
+            return 0;
+        }
+    }
+    if (group->size == group->capacity) {
+        capacity = group->capacity == 0 ? 4 : group->capacity * 2;
+        if (capacity < group->capacity || c_key_reserve_entries (group, capacity) != 0)
+            return -1;
+    }
+    group->entries[group->size].key = c_key_dup (key);
+    group->entries[group->size].value = c_key_dup (value);
+    if (group->entries[group->size].key == NULL || group->entries[group->size].value == NULL) {
+        c_free (group->entries[group->size].key);
+        c_free (group->entries[group->size].value);
+        return -1;
+    }
+    group->size++;
+    return 0;
+}
+
+static CStringView c_key_trim (CStringView text)
+{
+    while (text.size != 0 && (text.data[0] == ' ' || text.data[0] == '\t')) {
+        text.data++;
+        text.size--;
+    }
+    while (text.size != 0 && (text.data[text.size - 1] == ' ' || text.data[text.size - 1] == '\t'))
+        text.size--;
+    return text;
+}
+
+static int c_key_parse_line (CKeyFile* keyFile, CStringView line, CStringView* group, size_t offset,
+                             size_t* errorOffset)
+{
+    size_t      equals;
+    CStringView item;
+    if (line.size == 0 || line.data[0] == '#' || line.data[0] == ';')
+        return 0;
+    item = c_key_trim (line);
+    if (item.size >= 2 && item.data[0] == '[' && item.data[item.size - 1] == ']') {
+        item.data++;
+        item.size -= 2;
+        if (item.size == 0 || memchr (item.data, ']', item.size) != NULL)
+            goto parse_error;
+        *group = item;
+        return 0;
+    }
+    if (group->data == NULL)
+        goto parse_error;
+    equals = 0;
+    while (equals < line.size && line.data[equals] != '=')
+        equals++;
+    if (equals == line.size || c_key_trim ((CStringView){line.data, equals}).size == 0)
+        goto parse_error;
+    item = c_key_trim ((CStringView){line.data, equals});
+    if (c_key_set (keyFile, *group, item, (CStringView){line.data + equals + 1, line.size - equals - 1}) != 0)
+        return -1;
+    return 0;
+parse_error:
+    if (errorOffset != NULL)
+        *errorOffset = offset;
+    errno = EINVAL;
+    return -1;
+}
+
+CKeyFile* c_key_file_new (void)
+{
+    return c_calloc (1, sizeof (CKeyFile));
+}
+
+void c_key_file_free (CKeyFile* keyFile)
+{
+    if (keyFile == NULL)
+        return;
+    c_key_file_clear (keyFile);
+    c_free (keyFile);
+}
+
+int c_key_file_load (CKeyFile* keyFile, CStringView data, size_t* errorOffset)
+{
+    CKeyFile    parsed = {0};
+    CStringView group = {NULL, 0};
+    size_t      lineStart = 0;
+    size_t      lineEnd;
+    const char* lineData;
+    size_t      utf8Offset;
+    int         result;
+    if (keyFile == NULL || (data.size != 0 && data.data == NULL)) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_utf8_validate_with_error (data, &utf8Offset) != 0) {
+        if (errorOffset != NULL)
+            *errorOffset = utf8Offset;
+        return -1;
+    }
+    while (lineStart <= data.size) {
+        lineEnd = lineStart;
+        while (lineEnd < data.size && data.data[lineEnd] != '\n')
+            lineEnd++;
+        if (lineEnd > lineStart && data.data[lineEnd - 1] == '\r')
+            lineEnd--;
+        lineData = data.data == NULL ? "" : data.data + lineStart;
+        result =
+            c_key_parse_line (&parsed, (CStringView){lineData, lineEnd - lineStart}, &group, lineStart, errorOffset);
+        if (result != 0) {
+            c_key_file_clear (&parsed);
+            return -1;
+        }
+        if (lineEnd == data.size)
+            break;
+        lineStart = lineEnd + 1;
+    }
+    c_key_file_clear (keyFile);
+    *keyFile = parsed;
+    if (errorOffset != NULL)
+        *errorOffset = data.size;
+    return 0;
+}
+
+bool c_key_file_has_group (const CKeyFile* keyFile, CStringView group)
+{
+    return keyFile != NULL && c_key_find_group ((CKeyFile*)keyFile, group) != NULL;
+}
+
+bool c_key_file_has_key (const CKeyFile* keyFile, CStringView group, CStringView key)
+{
+    CKeyGroup* found = keyFile == NULL ? NULL : c_key_find_group ((CKeyFile*)keyFile, group);
+    size_t     index;
+    if (found == NULL)
+        return false;
+    for (index = 0; index < found->size; index++)
+        if (c_key_equal (found->entries[index].key, key))
+            return true;
+    return false;
+}
+
+int c_key_file_get_string (const CKeyFile* keyFile, CStringView group, CStringView key, char** value)
+{
+    CKeyGroup* found = keyFile == NULL ? NULL : c_key_find_group ((CKeyFile*)keyFile, group);
+    size_t     index;
+    if (value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *value = NULL;
+    if (found == NULL) {
+        errno = ENOENT;
+        return -1;
+    }
+    for (index = 0; index < found->size; index++) {
+        if (c_key_equal (found->entries[index].key, key)) {
+            *value = c_key_dup ((CStringView){found->entries[index].value, strlen (found->entries[index].value)});
+            return *value == NULL ? -1 : 0;
+        }
+    }
+    errno = ENOENT;
+    return -1;
+}
+
+int c_key_file_set_string (CKeyFile* keyFile, CStringView group, CStringView key, CStringView value)
+{
+    if (keyFile == NULL || group.size == 0 || group.data == NULL || key.size == 0 || key.data == NULL ||
+        (value.size != 0 && value.data == NULL)) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (!c_utf8_validate (group) || !c_utf8_validate (key) || !c_utf8_validate (value)) {
+        errno = EILSEQ;
+        return -1;
+    }
+    return c_key_set (keyFile, group, key, value);
+}
+
+int c_key_file_to_data (const CKeyFile* keyFile, char** data, size_t* size)
+{
+    CString* output;
+    size_t   groupIndex;
+    size_t   entryIndex;
+    if (keyFile == NULL || data == NULL || size == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *data = NULL;
+    *size = 0;
+    output = c_string_new (NULL);
+    if (output == NULL)
+        return -1;
+    for (groupIndex = 0; groupIndex < keyFile->size; groupIndex++) {
+        if (c_string_append_char (output, '[') != 0 ||
+            c_string_append (output, keyFile->groups[groupIndex].name) != 0 || c_string_append (output, "]\n") != 0)
+            goto fail;
+        for (entryIndex = 0; entryIndex < keyFile->groups[groupIndex].size; entryIndex++) {
+            if (c_string_append (output, keyFile->groups[groupIndex].entries[entryIndex].key) != 0 ||
+                c_string_append_char (output, '=') != 0 ||
+                c_string_append (output, keyFile->groups[groupIndex].entries[entryIndex].value) != 0 ||
+                c_string_append_char (output, '\n') != 0)
+                goto fail;
+        }
+    }
+    return c_string_free_to_data (output, data, size);
+fail:
+    c_string_free (output);
+    return -1;
+}
