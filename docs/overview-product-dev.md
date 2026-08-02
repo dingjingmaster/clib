@@ -194,3 +194,4 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | 2026-08-02 | 完成 GLib core K.1 显式日志 Router 首切片 | 增加 handler 注册/移除、domain/level 过滤、fatal mask 和同步分发 | [GLib core K.1 总结](dev/121-summary-glib-core-k-log.md) |
 | 2026-08-02 | 完成 GLib core K.2 系统熵源首切片 | 增加独立系统安全熵源并保持 CRandom 可复现语义 | [GLib core K.2 总结](dev/124-summary-glib-core-k-random.md) |
 | 2026-08-02 | 完成 GLib core K.3 Backtrace 原始栈帧首切片 | 增加可选原始地址采集，不引入符号化和进程控制流副作用 | [GLib core K.3 总结](dev/127-summary-glib-core-k-backtrace.md) |
+| 2026-08-02 | 完成 GLib core K.4 Bookmark URI 查询首切片 | 增加条目数量和拥有型 URI 快照 | [GLib core K.4 总结](dev/130-summary-glib-core-k-bookmark.md) |

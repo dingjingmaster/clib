@@ -25,6 +25,13 @@ C_API int c_bookmark_file_to_data (const CBookmarkFile* bookmark, char** data, s
 C_API int c_bookmark_file_add_item (CBookmarkFile* bookmark, CStringView uri);
 /** @brief 判断 URI 项是否存在。 */
 C_API bool c_bookmark_file_has_item (const CBookmarkFile* bookmark, CStringView uri);
+/** @brief 获取 Bookmark 条目数量。 */
+C_API size_t c_bookmark_file_size (const CBookmarkFile* bookmark);
+/**
+ * @brief 获取 URI 快照；结果使用 c_strv_free() 释放。
+ * @note 结果按文件中的条目顺序返回；失败时不修改输出参数。
+ */
+C_API int c_bookmark_file_get_uris (const CBookmarkFile* bookmark, char*** values, size_t* count);
 /** @brief 设置 URI 项标题，不存在时自动创建。 */
 C_API int c_bookmark_file_set_title (CBookmarkFile* bookmark, CStringView uri, CStringView title);
 /** @brief 获取标题副本，使用 c_free() 释放。 */

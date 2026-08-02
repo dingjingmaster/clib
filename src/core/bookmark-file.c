@@ -6,6 +6,8 @@
 #include "uri.h"
 #include "utf8.h"
 
+#include <clib/string-util.h>
+
 #include <errno.h>
 #include <string.h>
 
@@ -260,6 +262,35 @@ int c_bookmark_file_add_item (CBookmarkFile* bookmark, CStringView uri)
 bool c_bookmark_file_has_item (const CBookmarkFile* bookmark, CStringView uri)
 {
     return bookmark != NULL && c_bookmark_find ((CBookmarkFile*)bookmark, uri) != NULL;
+}
+
+size_t c_bookmark_file_size (const CBookmarkFile* bookmark)
+{
+    return bookmark == NULL ? 0 : bookmark->size;
+}
+
+int c_bookmark_file_get_uris (const CBookmarkFile* bookmark, char*** values, size_t* count)
+{
+    char** result;
+    size_t index;
+
+    if (bookmark == NULL || values == NULL || count == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    result = c_calloc_array (bookmark->size, sizeof (*result));
+    if (bookmark->size != 0 && result == NULL)
+        return -1;
+    for (index = 0; index < bookmark->size; ++index) {
+        result[index] = c_strdup (bookmark->items[index].uri);
+        if (result[index] == NULL) {
+            c_strv_free (result, index);
+            return -1;
+        }
+    }
+    *values = result;
+    *count = bookmark->size;
+    return 0;
 }
 
 static int c_bookmark_set_text (CBookmarkFile* bookmark, CStringView uri, CStringView text, bool title)

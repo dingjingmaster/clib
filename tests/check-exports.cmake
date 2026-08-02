@@ -498,7 +498,9 @@ set(
     c_key_file_to_data
     c_bookmark_file_add_item
     c_bookmark_file_free
+    c_bookmark_file_get_uris
     c_bookmark_file_get_description
+    c_bookmark_file_size
     c_bookmark_file_get_title
     c_bookmark_file_has_item
     c_bookmark_file_load

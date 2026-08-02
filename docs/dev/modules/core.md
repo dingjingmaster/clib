@@ -575,7 +575,7 @@ Default_Ignorable_Code_Point 范围。
 
 `c_key_file_get_boolean()`/`c_key_file_set_boolean()` 和 `c_key_file_get_int64()`/`c_key_file_set_int64()` 提供严格标量转换；`c_key_file_get_double()`/`c_key_file_set_double()` 使用项目自有 C locale 文本转换；`c_key_file_get_string_list()`/`c_key_file_set_string_list()` 使用分号分隔并支持 `\\;`、`\\\\` 转义。解析失败返回 `EINVAL` 或 `EILSEQ` 且不改输出参数；locale 变体、复杂类型列表和 GLib 兼容转义语法仍未实现。
 
-`CBookmarkFile` 在内存中处理 XBEL 子集，支持 URI 项、标题、描述、预定义 XML 实体、加载和序列化；加载失败保持原对象不变。当前不提供文件读写、应用、分组、图标或时间字段。
+`CBookmarkFile` 在内存中处理 XBEL 子集，支持 URI 项、标题、描述、条目数量、URI 快照、预定义 XML 实体、加载和序列化；加载失败保持原对象不变。当前不提供文件读写、应用、分组、图标、MIME 或时间字段。
 
 `c_option_parse()` 使用调用方提供的静态选项表解析布尔、字符串和 `int64` 参数，支持长短选项、内联值、`--` 和剩余参数压缩；字符串结果由 clib 分配并由调用方释放。该接口不访问系统 getopt、环境或 Shell。
 
@@ -1133,6 +1133,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-02 | task | 完成 GLib core K.1 显式日志 Router 首切片 | 增加 handler 注册/移除、domain/level 过滤、fatal mask 和多线程 emit | Log 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-02 | task | 完成 GLib core K.2 系统熵源首切片 | 增加独立系统熵源 API、POSIX/Apple/Windows portability 和安全用途边界 | Random 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-02 | task | 完成 GLib core K.3 Backtrace 原始栈帧首切片 | 增加原始地址采集、POSIX/Windows portability 和无副作用诊断边界 | Backtrace 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
+| 2026-08-02 | task | 完成 GLib core K.4 Bookmark URI 查询首切片 | 增加条目数量和拥有型 URI 快照查询 | Bookmark 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-02 | validation | 收敛 Linux 发布门禁 | cppcheck、clang-tidy、clang-format、全量 CTest 265/265、Valgrind MemCheck、CPack/安装消费者、导出符号、版本、许可证和动态依赖审计通过；跨平台环境仍待验证 |
 | 2026-08-02 | task | 完成 M15 CContext 首切片 | 增加线程安全任务投递、阻塞/非阻塞迭代、pending 查询和释放时任务丢弃语义 | 静态/共享、Context/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 257/257、格式通过 |
 | 2026-08-02 | task | 完成 M15 CMainLoop 首切片 | 增加绑定 Context 的阻塞运行、跨线程 quit 唤醒和停止后释放 | 静态/共享、Context/Loop/导出/安装消费者 TSan 8/8、ASan/UBSan 8/8、全量 CTest 260/260、格式通过 |

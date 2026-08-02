@@ -1,5 +1,6 @@
 #include <clib/bookmark-file.h>
 #include <clib/memory.h>
+#include <clib/string-util.h>
 
 #include <assert.h>
 #include <errno.h>
@@ -29,6 +30,15 @@ int main (void)
     assert (strcmp (title, "A & B") == 0);
     c_free (title);
     assert (c_bookmark_file_has_item (bookmark, c_string_view_from_cstr ("https://example.test/a")));
+    assert (c_bookmark_file_size (bookmark) == 1);
+    {
+        char** uris;
+        size_t count;
+
+        assert (c_bookmark_file_get_uris (bookmark, &uris, &count) == 0 && count == 1);
+        assert (strcmp (uris[0], "https://example.test/a") == 0);
+        c_strv_free (uris, count);
+    }
     assert (c_bookmark_file_load (bookmark, c_string_view_from_cstr ("<xbel><bookmark></xbel>"), &errorOffset) == -1 &&
             errno == EINVAL);
     c_bookmark_file_free (bookmark);
