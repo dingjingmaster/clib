@@ -279,3 +279,6 @@
 | 2026-08-02 | L3 | public-contract, concurrency, lifecycle, release | core | research | [58-research-m15-source.md](58-research-m15-source.md) | 已确认 | 固化可重复 Idle Source、Context 调度、取消和引用生命周期边界 |
 | 2026-08-02 | L3 | public-contract, concurrency, lifecycle, release | core | plan | [58-plan-m15-source.md](58-plan-m15-source.md) | 已完成 | 固化 Source API、重复调度/取消实现和发布门禁 |
 | 2026-08-02 | L3 | public-contract, concurrency, lifecycle, release | core | summary | [58-summary-m15-source.md](58-summary-m15-source.md) | 已完成 | 完成可重复 Idle Source 首切片；全量 CTest 263/263，Context/Loop/Source、导出和安装消费者 TSan/ASan/UBSan 各 11/11 通过 |
+| 2026-08-02 | L3 | public-contract, concurrency, lifecycle, release | core | research | [59-research-m15-timer.md](59-research-m15-timer.md) | 已确认 | 固化一次性 Timer Source、平台线程等待、超时投递和取消边界 |
+| 2026-08-02 | L3 | public-contract, concurrency, lifecycle, release | core | plan | [59-plan-m15-timer.md](59-plan-m15-timer.md) | 已完成 | 固化 Timer Source API、线程生命周期和发布门禁 |
+| 2026-08-02 | L3 | public-contract, concurrency, lifecycle, release | core | summary | [59-summary-m15-timer.md](59-summary-m15-timer.md) | 已完成 | 完成一次性 Timer Source 首切片；全量 CTest 263/263，Context/Loop/Source、导出和安装消费者 TSan/ASan/UBSan 各 11/11 通过 |

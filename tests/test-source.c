@@ -35,11 +35,20 @@ int main (void)
     assert (count == 3);
     assert (c_source_destroy (source));
     assert (c_source_destroy (NULL));
+    source = c_source_new_timeout (context, 1, unexpected, &count);
+    assert (source != NULL);
+    assert (c_context_iteration (context, true));
+    assert (count == 4);
+    assert (c_source_destroy (source));
+    source = c_source_new_timeout (context, 20, unexpected, &count);
+    assert (source != NULL);
+    assert (c_source_destroy (source));
+    assert (!c_context_iteration (context, false));
     source = c_source_new_idle (context, unexpected, &count);
     assert (source != NULL);
     assert (c_source_destroy (source));
     assert (c_context_iteration (context, false));
-    assert (count == 3);
+    assert (count == 4);
     assert (c_context_free (context));
     return 0;
 }

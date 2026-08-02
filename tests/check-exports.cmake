@@ -117,6 +117,7 @@ set(
     c_main_loop_quit
     c_main_loop_free
     c_source_new_idle
+    c_source_new_timeout
     c_source_destroy
     c_timezone_current_offset
     c_process_spawn

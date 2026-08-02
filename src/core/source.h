@@ -5,6 +5,7 @@
 #include <clib/macro.h>
 
 #include <stdbool.h>
+#include <stdint.h>
 
 C_BEGIN_EXTERN_C
 
@@ -14,6 +15,9 @@ typedef bool (*CSourceFunc) (void* userData);
 
 /** @brief 创建并投递一个可重复的 Idle Source。 */
 C_API CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* userData);
+
+/** @brief 创建一个间隔到期后执行一次的 Timer Source。 */
+C_API CSource* c_source_new_timeout (CContext* context, uint32_t timeoutMs, CSourceFunc func, void* userData);
 
 /** @brief 取消 Source 并释放调用方持有的引用。 */
 C_API bool c_source_destroy (CSource* source);

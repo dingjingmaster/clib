@@ -1,10 +1,22 @@
+#if !defined(_WIN32)
+/* NOLINTNEXTLINE(bugprone-reserved-identifier): POSIX sleep declarations. */
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include "source.h"
 
 #include "internal/portability/atomic.h"
+#include "thread.h"
 
 #include <clib/memory.h>
 
 #include <errno.h>
+
+#if defined(_WIN32)
+#include <windows.h>
+#else
+#include <time.h>
+#endif
 
 struct _CSource
 {
@@ -13,6 +25,8 @@ struct _CSource
     void*                 userData;
     CInternalAtomicUint32 active;
     CInternalAtomicUint32 refs;
+    CThread*              timerThread;
+    uint32_t              timeoutMs;
 };
 
 static void c_source_release (CSource* source)
@@ -39,6 +53,31 @@ static void c_source_dispatch (void* userData)
     c_source_release (source);
 }
 
+static void c_source_sleep (uint32_t timeoutMs)
+{
+#if defined(_WIN32)
+    Sleep (timeoutMs);
+#else
+    struct timespec delay = {(time_t)(timeoutMs / 1000), (long)(timeoutMs % 1000) * 1000000L};
+
+    (void)nanosleep (&delay, NULL);
+#endif
+}
+
+static void c_source_timer_thread (void* userData)
+{
+    CSource* source = (CSource*)userData;
+
+    c_source_sleep (source->timeoutMs);
+    if (c_internal_atomic_uint32_load (&source->active) != 0) {
+        (void)c_internal_atomic_uint32_fetch_add (&source->refs, 1);
+        if (!c_context_invoke (source->context, c_source_dispatch, source)) {
+            c_source_release (source);
+        }
+    }
+    c_source_release (source);
+}
+
 CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* userData)
 {
     CSource* source;
@@ -56,7 +95,36 @@ CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* userData)
     source->userData = userData;
     c_internal_atomic_uint32_init (&source->active, 1);
     c_internal_atomic_uint32_init (&source->refs, 2);
+    source->timerThread = NULL;
+    source->timeoutMs = 0;
     if (!c_context_invoke (context, c_source_dispatch, source)) {
+        c_free (source);
+        return NULL;
+    }
+    return source;
+}
+
+CSource* c_source_new_timeout (CContext* context, uint32_t timeoutMs, CSourceFunc func, void* userData)
+{
+    CSource* source;
+
+    if (context == NULL || func == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    source = (CSource*)c_malloc (sizeof (*source));
+    if (source == NULL) {
+        return NULL;
+    }
+    source->context = context;
+    source->func = func;
+    source->userData = userData;
+    source->timeoutMs = timeoutMs;
+    source->timerThread = NULL;
+    c_internal_atomic_uint32_init (&source->active, 1);
+    c_internal_atomic_uint32_init (&source->refs, 2);
+    source->timerThread = c_thread_new (c_source_timer_thread, source);
+    if (source->timerThread == NULL) {
         c_free (source);
         return NULL;
     }
@@ -72,6 +140,11 @@ bool c_source_destroy (CSource* source)
     }
     if (!c_internal_atomic_uint32_compare_exchange (&source->active, &expected, 0)) {
         return false;
+    }
+    if (source->timerThread != NULL) {
+        (void)c_thread_join (source->timerThread);
+        (void)c_thread_free (source->timerThread);
+        source->timerThread = NULL;
     }
     c_source_release (source);
     return true;
