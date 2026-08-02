@@ -291,3 +291,16 @@ int c_file_rename (const char* source, const char* destination)
     return rename (source, destination);
 #endif
 }
+
+int c_file_set_mode (const char* path, unsigned int mode)
+{
+    if (path == NULL || path[0] == '\0') {
+        errno = EINVAL;
+        return -1;
+    }
+#if defined(_WIN32)
+    return _chmod (path, (mode & 0200U) != 0U ? _S_IREAD | _S_IWRITE : _S_IREAD);
+#else
+    return chmod (path, (mode_t)mode);
+#endif
+}

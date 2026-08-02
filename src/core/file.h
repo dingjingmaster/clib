@@ -56,6 +56,14 @@ C_API int c_file_create_temp (char** path);
  */
 C_API int c_file_rename (const char* source, const char* destination);
 
+/**
+ * @brief 设置文件权限模式。
+ * @param path: 文件路径。
+ * @param mode: 平台权限模式；Windows 只解释可写位。
+ * @return 成功返回 0；参数或平台操作失败返回 -1 并设置 errno。
+ */
+C_API int c_file_set_mode (const char* path, unsigned int mode);
+
 C_END_EXTERN_C
 
 #endif

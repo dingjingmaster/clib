@@ -4,6 +4,7 @@
 #include <errno.h>
 #include <stdio.h>
 #include <string.h>
+#include <sys/stat.h>
 
 int main (void)
 {
@@ -17,6 +18,7 @@ int main (void)
     void*       data = NULL;
     size_t      size;
     char        sentinel;
+    struct stat status;
 
     errno = 0;
     if (c_file_read_all (NULL, &data, &size) != -1 || errno != EINVAL) {
@@ -111,5 +113,11 @@ int main (void)
     if (c_file_rename (NULL, renamedPath) != -1 || errno != EINVAL) {
         return 20;
     }
+    if (c_file_write_all (renamedPath, expected, sizeof (expected) - 1) != 0 ||
+        c_file_set_mode (renamedPath, 0600U) != 0 || stat (renamedPath, &status) != 0) {
+        remove (renamedPath);
+        return 21;
+    }
+    remove (renamedPath);
     return 0;
 }

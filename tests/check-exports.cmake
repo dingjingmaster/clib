@@ -177,6 +177,7 @@ set(
     c_file_size
     c_file_create_temp
     c_file_rename
+    c_file_set_mode
     c_directory_list
     c_directory_open
     c_directory_next
