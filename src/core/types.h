@@ -40,9 +40,10 @@ typedef size_t (*CHashFunc) (const void* value);
 /**
  * @brief 深复制指针值的回调函数。
  * @param source: 来源值。
- * @param result: 接收拥有型复制结果的位置。
+ * @param result: 接收拥有型复制结果的位置；结果必须能由来源节点的数据析构回调释放。
  * @param userData: 调用方数据。
  * @return 成功返回 0；失败返回 -1 并设置 errno。
+ * @note 当 source 为 NULL 且来源节点没有析构回调时，回调必须返回 NULL 结果。
  */
 typedef int (*CCopyFunc) (const void* source, void** result, void* userData);
 

@@ -22,4 +22,4 @@
 
 ## 范围
 
-Windows/macOS/Android 和远端 CI 未执行；旧 API 调用方不启用结果回调时行为不变。ASan/UBSan 全量套件的 `node_static/node_shared` 仍报告既有 `copy_int` 4-byte 泄漏，失败栈不涉及本次 ThreadPool 改动；ThreadPool 定向 ASan/UBSan 仍为 2/2。
+Windows/macOS/Android 和远端 CI 未执行；旧 API 调用方不启用结果回调时行为不变。此前 ASan/UBSan 全量的 `node_static/node_shared` 泄漏已在 89 号任务中确认来自测试回调并修正；ThreadPool 定向 ASan/UBSan 保持 2/2。

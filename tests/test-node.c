@@ -64,15 +64,27 @@ static bool count_visit (CNode* node, void* userData)
     return false;
 }
 
+static size_t gsDestroyedCount;
+
+static void count_destroy (void* data)
+{
+    ++gsDestroyedCount;
+    free (data);
+}
+
 static int copy_int (const void* source, void** result, void* userData)
 {
     int* copy;
 
     (void)userData;
+    if (source == NULL) {
+        *result = NULL;
+        return 0;
+    }
     copy = (int*)malloc (sizeof (*copy));
     if (copy == NULL)
         return -1;
-    *copy = source == NULL ? 0 : *(const int*)source;
+    *copy = *(const int*)source;
     *result = copy;
     return 0;
 }
@@ -92,8 +104,8 @@ static int test_queries_copy_and_traverse (void)
     CHECK (root != NULL && child != NULL && leaf != NULL && rootValue != NULL && childValue != NULL);
     *rootValue = 7;
     *childValue = 8;
-    CHECK (c_node_set_data (root, rootValue, free) == 0);
-    CHECK (c_node_set_data (child, childValue, free) == 0);
+    CHECK (c_node_set_data (root, rootValue, count_destroy) == 0);
+    CHECK (c_node_set_data (child, childValue, count_destroy) == 0);
     CHECK (c_node_append (root, child) == 0);
     CHECK (c_node_append (child, leaf) == 0);
     CHECK (c_node_depth (leaf) == 2);
@@ -115,11 +127,14 @@ static int test_queries_copy_and_traverse (void)
     copy = c_node_copy (root);
     CHECK (copy != NULL && c_node_n_nodes (copy, C_NODE_TRAVERSE_ALL) == 3);
     CHECK (c_node_data (copy, &data) && data == rootValue);
+    gsDestroyedCount = 0;
     deepCopy = c_node_copy_deep (root, copy_int, NULL);
     CHECK (deepCopy != NULL && c_node_data (deepCopy, &data) && data != rootValue && *(int*)data == 7);
     c_node_free (deepCopy);
+    CHECK (gsDestroyedCount == 2);
     c_node_free (copy);
     c_node_free (root);
+    CHECK (gsDestroyedCount == 4);
     return 0;
 }
 

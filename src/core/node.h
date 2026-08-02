@@ -76,7 +76,11 @@ C_API int c_node_traverse (CNode* root, CNodeTraverseType order, CNodeTraverseFl
                            CNodeTraverseFunc visit, void* userData);
 /** @brief 浅复制节点结构并借用原数据。 */
 C_API CNode* c_node_copy (const CNode* node);
-/** @brief 深复制节点结构及其数据。 */
+/**
+ * @brief 深复制节点结构及其数据。
+ * @note 复制回调返回的数据由复制节点接管，并使用来源节点的析构回调释放；
+ *       回调必须返回与该析构回调兼容的结果。
+ */
 C_API CNode* c_node_copy_deep (const CNode* node, CCopyFunc copy, void* userData);
 
 C_END_EXTERN_C
