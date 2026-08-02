@@ -107,6 +107,11 @@ set(
     c_channel_read
     c_channel_write
     c_channel_close
+    c_context_new
+    c_context_invoke
+    c_context_iteration
+    c_context_pending
+    c_context_free
     c_timezone_current_offset
     c_process_spawn
     c_process_spawn_with_environment

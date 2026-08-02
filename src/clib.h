@@ -14,6 +14,7 @@
 #include <clib/charset.h>
 #include <clib/checked-math.h>
 #include <clib/checksum.h>
+#include <clib/context.h>
 #include <clib/dataset.h>
 #include <clib/directory.h>
 #include <clib/environment.h>
