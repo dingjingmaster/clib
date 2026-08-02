@@ -7,6 +7,7 @@
 #include <assert.h>
 #include <errno.h>
 #include <stdint.h>
+#include <string.h>
 
 typedef struct
 {
@@ -32,6 +33,67 @@ static int result_task (void* task, void* userData, CError** error)
         return 0;
     domain = c_quark_from_static_string ("clib-test-thread-pool-error");
     assert (c_error_set (error, domain, 7, "test task failed") == 0);
+    return -1;
+}
+
+typedef struct
+{
+    CAsyncQueue* started;
+    CAsyncQueue* release;
+    size_t       calls;
+} BlockingResultData;
+
+static int blocking_result_task (void* task, void* userData, CError** error)
+{
+    BlockingResultData* data = (BlockingResultData*)userData;
+    void*               signal;
+
+    (void)error;
+    ++data->calls;
+    if (*(int*)task == 1) {
+        assert (c_async_queue_push (data->started, NULL) == 0);
+        assert (c_async_queue_pop (data->release, &signal));
+        return 0;
+    }
+    return -1;
+}
+
+static int blocking_failure_task (void* task, void* userData, CError** error)
+{
+    BlockingResultData* data = (BlockingResultData*)userData;
+    void*               signal;
+
+    (void)task;
+    (void)error;
+    ++data->calls;
+    assert (c_async_queue_push (data->started, NULL) == 0);
+    assert (c_async_queue_pop (data->release, &signal));
+    return -1;
+}
+
+static int generic_failure_task (void* task, void* userData, CError** error)
+{
+    (void)task;
+    (void)userData;
+    (void)error;
+    return 1;
+}
+
+typedef struct
+{
+    CAsyncQueue* started;
+    CAsyncQueue* release;
+} ConcurrentFailureData;
+
+static int concurrent_failure_task (void* task, void* userData, CError** error)
+{
+    ConcurrentFailureData* data = (ConcurrentFailureData*)userData;
+    void*                  signal;
+
+    (void)task;
+    (void)error;
+    assert (c_async_queue_push (data->started, NULL) == 0);
+    assert (c_async_queue_pop (data->release, &signal));
     return -1;
 }
 
@@ -237,6 +299,135 @@ int main (void)
         error = NULL;
         assert (c_thread_pool_get_failure (resultPool, &error) == 0 && error == NULL);
         assert (c_thread_pool_free (resultPool));
+    }
+    {
+        CThreadPool* genericPool;
+        CError*      error = NULL;
+        int          task = 0;
+
+        genericPool = c_thread_pool_new_with_result (1, generic_failure_task, NULL);
+        assert (genericPool != NULL);
+        assert (c_thread_pool_push (genericPool, &task) == 0);
+        assert (c_thread_pool_join (genericPool));
+        assert (c_thread_pool_get_failure (genericPool, &error) == 1);
+        assert (error != NULL && strcmp (c_error_message (error), "thread pool task failed") == 0);
+        c_error_free (error);
+        assert (c_thread_pool_free (genericPool));
+    }
+    {
+        CThreadPool*       timeoutPool;
+        CAsyncQueue*       started = c_async_queue_new (NULL);
+        CAsyncQueue*       release = c_async_queue_new (NULL);
+        BlockingResultData data = {started, release, 0};
+        CError*            error = NULL;
+        void*              signal;
+        int                task = 0;
+
+        assert (started != NULL && release != NULL);
+        timeoutPool = c_thread_pool_new_with_result (1, blocking_failure_task, &data);
+        assert (timeoutPool != NULL);
+        assert (c_thread_pool_push (timeoutPool, &task) == 0);
+        assert (c_async_queue_pop_timeout (started, &signal, 1000));
+        errno = 0;
+        assert (c_thread_pool_join_timeout (timeoutPool, 0) == -1 && errno == ETIMEDOUT);
+        assert (c_async_queue_push (release, NULL) == 0);
+        assert (c_thread_pool_join (timeoutPool));
+        assert (c_thread_pool_get_failure (timeoutPool, &error) == 1 && error != NULL);
+        c_error_free (error);
+        assert (c_thread_pool_free (timeoutPool));
+        c_async_queue_free (started);
+        c_async_queue_free (release);
+    }
+    {
+        CThreadPool*       cancelPool;
+        CAsyncQueue*       started = c_async_queue_new (NULL);
+        CAsyncQueue*       release = c_async_queue_new (NULL);
+        BlockingResultData data = {started, release, 0};
+        CancelOrder        order = {{0, 0, 0}, 0};
+        size_t             cancelled = 0;
+        void*              signal;
+        int                tasksToCancel[2] = {1, 2};
+
+        assert (started != NULL && release != NULL);
+        cancelPool = c_thread_pool_new_with_result (1, blocking_result_task, &data);
+        assert (cancelPool != NULL);
+        assert (c_thread_pool_push (cancelPool, &tasksToCancel[0]) == 0);
+        assert (c_async_queue_pop_timeout (started, &signal, 1000));
+        assert (c_thread_pool_push (cancelPool, &tasksToCancel[1]) == 0);
+        assert (c_thread_pool_cancel_pending (cancelPool, cancel_order_task, &order, &cancelled) == 0);
+        assert (cancelled == 1 && order.count == 1 && order.values[0] == 2);
+        assert (c_async_queue_push (release, NULL) == 0);
+        assert (c_thread_pool_join (cancelPool));
+        assert (data.calls == 1);
+        {
+            CError* error = NULL;
+            assert (c_thread_pool_get_failure (cancelPool, &error) == 0 && error == NULL);
+        }
+        assert (c_thread_pool_free (cancelPool));
+        c_async_queue_free (started);
+        c_async_queue_free (release);
+    }
+    {
+        CThreadPool*          concurrentPool;
+        CAsyncQueue*          started = c_async_queue_new (NULL);
+        CAsyncQueue*          release = c_async_queue_new (NULL);
+        ConcurrentFailureData data = {started, release};
+        CError*               error = NULL;
+        CError*               secondError = NULL;
+        void*                 signal;
+        int                   tasksToFail[2] = {1, 2};
+
+        assert (started != NULL && release != NULL);
+        concurrentPool = c_thread_pool_new_with_result (2, concurrent_failure_task, &data);
+        assert (concurrentPool != NULL);
+        assert (c_thread_pool_push (concurrentPool, &tasksToFail[0]) == 0);
+        assert (c_thread_pool_push (concurrentPool, &tasksToFail[1]) == 0);
+        assert (c_async_queue_pop_timeout (started, &signal, 1000));
+        assert (c_async_queue_pop_timeout (started, &signal, 1000));
+        assert (c_async_queue_push (release, NULL) == 0);
+        assert (c_async_queue_push (release, NULL) == 0);
+        assert (c_thread_pool_join (concurrentPool));
+        assert (c_thread_pool_get_failure (concurrentPool, &error) == 1);
+        assert (c_thread_pool_get_failure (concurrentPool, &secondError) == 1);
+        assert (error != NULL && secondError != NULL && error != secondError);
+        assert (strcmp (c_error_message (error), c_error_message (secondError)) == 0);
+        c_error_free (error);
+        c_error_free (secondError);
+        assert (c_thread_pool_free (concurrentPool));
+        c_async_queue_free (started);
+        c_async_queue_free (release);
+    }
+    {
+        CThreadPool* oldPool;
+        Counter      oldCounter = {0};
+        int          task = 0;
+
+        c_spin_lock_init (&oldCounter.lock);
+        oldPool = c_thread_pool_new (1, count_task, &oldCounter);
+        assert (oldPool != NULL);
+        assert (c_thread_pool_push (oldPool, &task) == 0);
+        assert (c_thread_pool_join (oldPool));
+        assert (oldCounter.count == 1);
+        assert (c_thread_pool_free (oldPool));
+    }
+    {
+        CThreadPool* invalidPool;
+        CError*      original;
+        CError*      output;
+        int          task = 2;
+
+        invalidPool = c_thread_pool_new_with_result (1, result_task, NULL);
+        assert (invalidPool != NULL);
+        assert (c_thread_pool_push (invalidPool, &task) == 0);
+        assert (c_thread_pool_join (invalidPool));
+        original = c_error_new (c_quark_from_static_string ("clib-test-output"), 9, "original");
+        assert (original != NULL);
+        output = original;
+        errno = 0;
+        assert (c_thread_pool_get_failure (invalidPool, &output) == -1 && errno == EINVAL);
+        assert (output == original);
+        c_error_free (original);
+        assert (c_thread_pool_free (invalidPool));
     }
     return 0;
 }

@@ -3,6 +3,14 @@
 #include <cstdlib>
 #include <cstring>
 
+static int cpp_thread_pool_result (void* task, void* userData, CError** error)
+{
+    (void)task;
+    (void)userData;
+    (void)error;
+    return 0;
+}
+
 int main ()
 {
     static const char domainText[] = "consumer-cpp";
@@ -49,6 +57,18 @@ int main ()
     }
     c_bytes_unref (bytes);
     c_ref_string_unref (string);
+
+    {
+        CThreadPool* pool = c_thread_pool_new_with_result (1, cpp_thread_pool_result, nullptr);
+        CError*      failure = nullptr;
+
+        if (pool == nullptr || !c_thread_pool_close (pool) || !c_thread_pool_join (pool) ||
+            c_thread_pool_get_failure (pool, &failure) != 0 || failure != nullptr || !c_thread_pool_free (pool)) {
+            c_error_free (failure);
+            c_thread_pool_free (pool);
+            return 8;
+        }
+    }
 
     return c_version_major () == C_VERSION_MAJOR ? 0 : 7;
 }
