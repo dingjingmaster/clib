@@ -169,3 +169,4 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | 2026-08-02 | 完成 GLib core B.1 基础同步切片 | 增加顺序一致的 32 位原子整数/指针、位运算和位锁；不暴露 C11 原子类型，不引入运行时依赖 | [GLib core B.1 总结](dev/94-summary-glib-core-b1.md) |
 | 2026-08-02 | 完成 GLib core B.2 同步子切片 | 增加不泄露平台布局的 Mutex、Cond、递归 Mutex 和 RWLock，明确 init/clear、try-lock、超时和所有权边界 | [GLib core B.2 总结](dev/95-summary-glib-core-b2.md) |
 | 2026-08-02 | 完成 GLib core C.1 计时器切片 | 增加基于单调时钟的可暂停累计计时器，不引入平台句柄或运行时第三方依赖 | [GLib core C.1 总结](dev/96-summary-glib-core-c1.md) |
+| 2026-08-02 | 完成 GLib core C.2 日期首切片 | 增加独立公历日期值、闰年校验、比较、日期差和按天运算，不依赖平台时区 | [GLib core C.2 总结](dev/97-summary-glib-core-c2.md) |

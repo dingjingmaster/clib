@@ -1,0 +1,26 @@
+#include <clib/date.h>
+
+#include <assert.h>
+#include <stdint.h>
+
+int main (void)
+{
+    CDate   date;
+    CDate   other;
+    int64_t days;
+
+    assert (c_date_init (&date, 2000, 2, 29));
+    assert (c_date_is_valid (&date));
+    assert (!c_date_init (&other, 1900, 2, 29));
+    assert (c_date_init (&other, 2000, 3, 1));
+    assert (c_date_compare (&date, &other) < 0);
+    assert (c_date_days_between (&date, &other, &days) == 0 && days == 1);
+    assert (c_date_add_days (&date, -1));
+    assert (date.year == 2000 && date.month == 2 && date.day == 28);
+    assert (c_date_add_days (&date, 2));
+    assert (c_date_compare (&date, &other) == 0);
+    assert (!c_date_add_days (&date, INT64_MAX));
+    c_date_clear (&date);
+    assert (!c_date_is_valid (&date));
+    return 0;
+}

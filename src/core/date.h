@@ -1,0 +1,33 @@
+#ifndef CLIB_DATE_H
+#define CLIB_DATE_H
+
+#include <clib/macro.h>
+
+#include <stdbool.h>
+#include <stdint.h>
+
+C_BEGIN_EXTERN_C
+
+typedef struct _CDate
+{
+    int32_t year;
+    uint8_t month;
+    uint8_t day;
+} CDate;
+
+/** 初始化公历日期；年份范围为 1..9999。 */
+C_API bool c_date_init (CDate* date, int32_t year, uint32_t month, uint32_t day);
+/** 清零日期。 */
+C_API void c_date_clear (CDate* date);
+/** 判断日期是否为合法的公历日期。 */
+C_API bool c_date_is_valid (const CDate* date);
+/** 比较两个日期，返回 -1、0 或 1。 */
+C_API int c_date_compare (const CDate* left, const CDate* right);
+/** 计算 right 减 left 的天数。 */
+C_API int c_date_days_between (const CDate* left, const CDate* right, int64_t* days);
+/** 将日期增加 days 天。 */
+C_API bool c_date_add_days (CDate* date, int64_t days);
+
+C_END_EXTERN_C
+
+#endif

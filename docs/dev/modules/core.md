@@ -163,6 +163,11 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - `CTimer` 使用 `c_time_monotonic_us()`，不受系统校时影响；对象只保存整数时间戳和累计微秒数，不拥有平台资源。
 - `c_timer_start()` 会重新开始并清零累计值；`stop()` 暂停并保留累计值；`continue()` 从暂停位置继续；`reset()` 清零后立即开始。
 - `c_timer_elapsed_us()` 在运行中返回截至查询时刻的快照，在暂停时返回最后一次停止后的累计值。计时器对象不承诺跨线程并发访问安全。
+
+### 2.4 公历日期
+
+- `CDate` 是不依赖 locale 和时区的公历值类型，支持年份 1..9999；无效值可由 `c_date_clear()` 表示。
+- 日期运算使用项目内置的公历序列算法，`c_date_days_between()` 返回 `right - left` 的天数，`c_date_add_days()` 超出年份范围时保持原值并失败。
 - 实现复用内部平台原子适配，仅依赖 C99、C Runtime 和必要的平台 API，不依赖系统 GLib。
 每个导出函数使用 `C_API` 并放在 extern C 宏之间，各模块头不得重复展开
 `#ifdef __cplusplus`。

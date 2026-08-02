@@ -125,6 +125,12 @@ set(
     c_timer_reset
     c_timer_elapsed_us
     c_timer_is_active
+    c_date_init
+    c_date_clear
+    c_date_is_valid
+    c_date_compare
+    c_date_days_between
+    c_date_add_days
     c_charset_convert
     c_bytes_unref_to_data
     c_calloc

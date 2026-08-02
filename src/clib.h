@@ -19,6 +19,7 @@
 #include <clib/cond.h>
 #include <clib/context.h>
 #include <clib/dataset.h>
+#include <clib/date.h>
 #include <clib/directory.h>
 #include <clib/environment.h>
 #include <clib/error.h>

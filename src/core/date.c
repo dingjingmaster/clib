@@ -1,0 +1,125 @@
+#include "date.h"
+
+#include <limits.h>
+
+static bool c_date_leap_year (int32_t year)
+{
+    return year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+}
+
+static uint32_t c_date_days_in_month (int32_t year, uint32_t month)
+{
+    static const uint8_t days[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    if (month == 2 && c_date_leap_year (year))
+        return 29;
+    return days[month - 1];
+}
+
+static int64_t c_date_days_from_civil (int32_t year, uint32_t month, uint32_t day)
+{
+    int64_t  era;
+    uint32_t yearOfEra;
+    uint32_t dayOfYear;
+    uint32_t dayOfEra;
+    int32_t  monthOffset;
+
+    year -= month <= 2;
+    era = (year >= 0 ? year : year - 399) / 400;
+    yearOfEra = (uint32_t)(year - era * 400);
+    monthOffset = (int32_t)month + (month > 2 ? -3 : 9);
+    dayOfYear = (153 * (uint32_t)monthOffset + 2) / 5 + day - 1;
+    dayOfEra = yearOfEra * 365 + yearOfEra / 4 - yearOfEra / 100 + dayOfYear;
+    return era * 146097 + (int64_t)dayOfEra - 719468;
+}
+
+static void c_date_civil_from_days (int64_t days, int32_t* year, uint32_t* month, uint32_t* day)
+{
+    int64_t  era;
+    uint32_t yearOfEra;
+    uint32_t dayOfYear;
+    uint32_t dayOfEra;
+    uint32_t monthPrime;
+    int32_t  monthValue;
+
+    days += 719468;
+    era = (days >= 0 ? days : days - 146096) / 146097;
+    dayOfEra = (uint32_t)(days - era * 146097);
+    yearOfEra = (dayOfEra - dayOfEra / 1460 + dayOfEra / 36524 - dayOfEra / 146096) / 365;
+    *year = (int32_t)(yearOfEra + era * 400);
+    dayOfYear = dayOfEra - (365 * yearOfEra + yearOfEra / 4 - yearOfEra / 100);
+    monthPrime = (5 * dayOfYear + 2) / 153;
+    *day = dayOfYear - (153 * monthPrime + 2) / 5 + 1;
+    monthValue = (int32_t)monthPrime + (monthPrime < 10 ? 3 : -9);
+    *month = (uint32_t)monthValue;
+    *year += *month <= 2;
+}
+
+bool c_date_init (CDate* date, int32_t year, uint32_t month, uint32_t day)
+{
+    if (date == NULL || year < 1 || year > 9999 || month < 1 || month > 12 || day < 1 ||
+        day > c_date_days_in_month (year, month))
+        return false;
+    date->year = year;
+    date->month = (uint8_t)month;
+    date->day = (uint8_t)day;
+    return true;
+}
+
+void c_date_clear (CDate* date)
+{
+    if (date != NULL) {
+        date->year = 0;
+        date->month = 0;
+        date->day = 0;
+    }
+}
+
+bool c_date_is_valid (const CDate* date)
+{
+    return date != NULL && date->year >= 1 && date->year <= 9999 && date->month >= 1 && date->month <= 12 &&
+           date->day >= 1 && date->day <= c_date_days_in_month (date->year, date->month);
+}
+
+int c_date_compare (const CDate* left, const CDate* right)
+{
+    if (left == NULL || right == NULL)
+        return 0;
+    if (left->year != right->year)
+        return left->year < right->year ? -1 : 1;
+    if (left->month != right->month)
+        return left->month < right->month ? -1 : 1;
+    if (left->day != right->day)
+        return left->day < right->day ? -1 : 1;
+    return 0;
+}
+
+int c_date_days_between (const CDate* left, const CDate* right, int64_t* days)
+{
+    if (!c_date_is_valid (left) || !c_date_is_valid (right) || days == NULL)
+        return -1;
+    *days = c_date_days_from_civil (right->year, right->month, right->day) -
+            c_date_days_from_civil (left->year, left->month, left->day);
+    return 0;
+}
+
+bool c_date_add_days (CDate* date, int64_t days)
+{
+    int64_t  serial;
+    int32_t  year;
+    uint32_t month;
+    uint32_t day;
+
+    if (!c_date_is_valid (date))
+        return false;
+    serial = c_date_days_from_civil (date->year, date->month, date->day);
+    if ((days > 0 && serial > INT64_MAX - days) || (days < 0 && serial < INT64_MIN - days))
+        return false;
+    serial += days;
+    c_date_civil_from_days (serial, &year, &month, &day);
+    if (year < 1 || year > 9999)
+        return false;
+    date->year = year;
+    date->month = (uint8_t)month;
+    date->day = (uint8_t)day;
+    return true;
+}
