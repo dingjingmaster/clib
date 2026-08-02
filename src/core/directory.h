@@ -1,0 +1,21 @@
+#ifndef CLIB_DIRECTORY_H
+#define CLIB_DIRECTORY_H
+
+#include <clib/macro.h>
+
+#include <stddef.h>
+
+C_BEGIN_EXTERN_C
+
+/**
+ * @brief 读取目录中的直接子项名称。
+ * @param path: 平台原生窄字符目录路径。
+ * @param count: 接收结果数量的位置，不可为 NULL。
+ * @return 使用 c_strv_free() 释放的字符串数组；失败返回 NULL 并设置 errno。
+ * @note 结果不包含 `.` 和 `..`，不递归进入子目录。
+ */
+C_API char** c_directory_list (const char* path, size_t* count);
+
+C_END_EXTERN_C
+
+#endif

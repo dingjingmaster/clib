@@ -234,3 +234,6 @@
 | 2026-08-02 | L3 | public-contract, system, release | core | research | [43-research-m13-file.md](43-research-m13-file.md) | 已确认 | 固化二进制完整读取、空文件和失败清理边界 |
 | 2026-08-02 | L3 | public-contract, system, release | core | plan | [43-plan-m13-file.md](43-plan-m13-file.md) | 已完成 | 固化文件读取 API、资源清理和发布门禁 |
 | 2026-08-02 | L3 | public-contract, system, release | core | summary | [43-summary-m13-file.md](43-summary-m13-file.md) | 已完成 | 完成跨平台二进制文件完整读取；全量 CTest 239/239，文件、导出和安装消费者 TSan/ASan/UBSan 各 11/11 通过 |
+| 2026-08-02 | L3 | public-contract, system, release | core | research | [44-research-m13-directory.md](44-research-m13-directory.md) | 已确认 | 固化目录直接子项枚举、过滤、排序和失败清理边界 |
+| 2026-08-02 | L3 | public-contract, system, release | core | plan | [44-plan-m13-directory.md](44-plan-m13-directory.md) | 已完成 | 固化目录 API、POSIX/Windows 实现和发布门禁 |
+| 2026-08-02 | L3 | public-contract, system, release | core | summary | [44-summary-m13-directory.md](44-summary-m13-directory.md) | 已完成 | 完成跨平台目录读取；全量 CTest 242/242，目录、导出和安装消费者 TSan/ASan/UBSan 各 5/5 通过 |

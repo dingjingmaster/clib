@@ -35,6 +35,7 @@ install(
         "${PROJECT_BINARY_DIR}/include/clib/environment.h"
         "${PROJECT_BINARY_DIR}/include/clib/path.h"
         "${PROJECT_BINARY_DIR}/include/clib/file.h"
+        "${PROJECT_BINARY_DIR}/include/clib/directory.h"
         "${PROJECT_BINARY_DIR}/include/clib/format.h"
         "${PROJECT_BINARY_DIR}/include/clib/glob.h"
         "${PROJECT_BINARY_DIR}/include/clib/hostname.h"

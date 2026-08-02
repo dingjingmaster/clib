@@ -95,6 +95,7 @@ set(
     c_path_is_absolute
     c_path_join
     c_file_read_all
+    c_directory_list
     c_error_propagate
     c_error_set
     c_error_wrap
