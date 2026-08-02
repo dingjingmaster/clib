@@ -285,3 +285,6 @@
 | 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | research | [60-research-m15-io-source.md](60-research-m15-io-source.md) | 已确认 | 固化一次性可读 I/O Source、平台等待、句柄所有权和取消边界 |
 | 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | plan | [60-plan-m15-io-source.md](60-plan-m15-io-source.md) | 已完成 | 固化可读 I/O Source API、POSIX/Windows 等待和发布门禁 |
 | 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | summary | [60-summary-m15-io-source.md](60-summary-m15-io-source.md) | 已完成 | 完成一次性可读 I/O Source 首切片；全量 CTest 263/263，Context/Loop/Source、导出和安装消费者 TSan/ASan/UBSan 各 11/11 通过 |
+| 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | research | [61-research-m15-writable-source.md](61-research-m15-writable-source.md) | 已确认 | 固化一次性可写 I/O Source、平台等待、句柄所有权和取消边界 |
+| 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | plan | [61-plan-m15-writable-source.md](61-plan-m15-writable-source.md) | 已完成 | 固化可写 I/O Source API、POSIX/Windows 等待和发布门禁 |
+| 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | summary | [61-summary-m15-writable-source.md](61-summary-m15-writable-source.md) | 已完成 | 完成一次性可写 I/O Source 首切片；全量 CTest 263/263，Context/Loop/Source、导出和安装消费者 TSan/ASan/UBSan 各 11/11 通过 |

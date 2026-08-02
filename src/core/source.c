@@ -30,6 +30,7 @@ struct _CSource
     uint32_t              timeoutMs;
     intptr_t              handle;
     bool                  readable;
+    bool                  writable;
 };
 
 static void c_source_release (CSource* source)
@@ -67,18 +68,19 @@ static void c_source_sleep (uint32_t timeoutMs)
 #endif
 }
 
-static bool c_source_wait_readable (CSource* source)
+static bool c_source_wait_io (CSource* source)
 {
 #if defined(_WIN32)
     return WaitForSingleObject ((HANDLE)(uintptr_t)source->handle, INFINITE) == WAIT_OBJECT_0;
 #else
-    struct pollfd descriptor = {(int)source->handle, POLLIN, 0};
+    struct pollfd descriptor = {(int)source->handle, source->writable ? POLLOUT : POLLIN, 0};
     int           result;
 
     do {
         result = poll (&descriptor, 1, -1);
     } while (result < 0 && errno == EINTR);
-    return result > 0 && (descriptor.revents & (POLLIN | POLLHUP | POLLERR)) != 0;
+    return result > 0 &&
+           (descriptor.revents & (source->writable ? (POLLOUT | POLLERR) : (POLLIN | POLLHUP | POLLERR))) != 0;
 #endif
 }
 
@@ -86,8 +88,8 @@ static void c_source_timer_thread (void* userData)
 {
     CSource* source = (CSource*)userData;
 
-    if (source->readable) {
-        if (!c_source_wait_readable (source)) {
+    if (source->readable || source->writable) {
+        if (!c_source_wait_io (source)) {
             c_source_release (source);
             return;
         }
@@ -124,6 +126,7 @@ CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* userData)
     source->timeoutMs = 0;
     source->handle = 0;
     source->readable = false;
+    source->writable = false;
     if (!c_context_invoke (context, c_source_dispatch, source)) {
         c_free (source);
         return NULL;
@@ -150,6 +153,7 @@ CSource* c_source_new_timeout (CContext* context, uint32_t timeoutMs, CSourceFun
     source->timerThread = NULL;
     source->handle = 0;
     source->readable = false;
+    source->writable = false;
     c_internal_atomic_uint32_init (&source->active, 1);
     c_internal_atomic_uint32_init (&source->refs, 2);
     source->timerThread = c_thread_new (c_source_timer_thread, source);
@@ -178,6 +182,37 @@ CSource* c_source_new_readable (CContext* context, intptr_t handle, CSourceFunc 
     source->timeoutMs = 0;
     source->handle = handle;
     source->readable = true;
+    source->writable = false;
+    source->timerThread = NULL;
+    c_internal_atomic_uint32_init (&source->active, 1);
+    c_internal_atomic_uint32_init (&source->refs, 2);
+    source->timerThread = c_thread_new (c_source_timer_thread, source);
+    if (source->timerThread == NULL) {
+        c_free (source);
+        return NULL;
+    }
+    return source;
+}
+
+CSource* c_source_new_writable (CContext* context, intptr_t handle, CSourceFunc func, void* userData)
+{
+    CSource* source;
+
+    if (context == NULL || func == NULL || handle < 0) {
+        errno = EINVAL;
+        return NULL;
+    }
+    source = (CSource*)c_malloc (sizeof (*source));
+    if (source == NULL) {
+        return NULL;
+    }
+    source->context = context;
+    source->func = func;
+    source->userData = userData;
+    source->timeoutMs = 0;
+    source->handle = handle;
+    source->readable = false;
+    source->writable = true;
     source->timerThread = NULL;
     c_internal_atomic_uint32_init (&source->active, 1);
     c_internal_atomic_uint32_init (&source->refs, 2);

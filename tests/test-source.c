@@ -60,6 +60,7 @@ int main (void)
 #if defined(_WIN32)
         HANDLE readHandle;
         HANDLE writeHandle;
+        HANDLE writableHandle;
         DWORD  written;
 #else
         int     descriptors[2];
@@ -82,6 +83,18 @@ int main (void)
         assert (count == 5);
         assert (c_source_destroy (source));
 #if defined(_WIN32)
+        writableHandle = CreateEventA (NULL, TRUE, TRUE, NULL);
+        assert (writableHandle != NULL);
+        source = c_source_new_writable (context, (intptr_t)writableHandle, unexpected, &count);
+#else
+        source = c_source_new_writable (context, descriptors[1], unexpected, &count);
+#endif
+        assert (source != NULL);
+        assert (c_context_iteration (context, true));
+        assert (count == 6);
+        assert (c_source_destroy (source));
+#if defined(_WIN32)
+        CloseHandle (writableHandle);
         CloseHandle (readHandle);
         CloseHandle (writeHandle);
 #else
