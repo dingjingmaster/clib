@@ -571,7 +571,7 @@ Default_Ignorable_Code_Point 范围。
 
 `c_markup_parse()` 对有效 UTF-8 输入执行 XML-like 元素、属性、文本、注释、CDATA 和处理指令解析，回调收到输入视图内借用切片；结构错误报告首个字节偏移。`c_markup_escape_text()` 将 `&`、`<`、`>`、引号和撇号编码为预定义实体，容量不足返回 `ERANGE`。该模块不访问文件/网络，不处理 DTD 或外部实体。
 
-`CKeyFile` 在内存中解析 UTF-8 的组/键值文本，支持注释、空行、CRLF、重复键替换、查询、修改和确定性序列化；加载失败保持原对象不变。该切片不执行文件系统读写，不保留注释，不实现类型转换或转义语法。
+`CKeyFile` 在内存中解析 UTF-8 的组/键值文本，支持注释、空行、CRLF、重复键替换、查询、修改和确定性序列化；加载失败保持原对象不变。该切片不执行文件系统读写，不保留注释；类型转换和列表转义仅实现下文明确的稳定子集。
 
 `c_key_file_get_boolean()`/`c_key_file_set_boolean()` 和 `c_key_file_get_int64()`/`c_key_file_set_int64()` 提供严格标量转换；`c_key_file_get_double()`/`c_key_file_set_double()` 使用项目自有 C locale 文本转换；`c_key_file_get_string_list()`/`c_key_file_set_string_list()` 使用分号分隔并支持 `\\;`、`\\\\` 转义。解析失败返回 `EINVAL` 或 `EILSEQ` 且不改输出参数；locale 变体、复杂类型列表和 GLib 兼容转义语法仍未实现。
 
