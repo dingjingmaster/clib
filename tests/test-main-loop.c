@@ -3,6 +3,7 @@
 #include <clib/thread.h>
 
 #include <assert.h>
+#include <errno.h>
 
 static void stop_loop (void* userData)
 {
@@ -24,6 +25,19 @@ int main (void)
     assert (c_main_loop_run (loop));
     assert (c_main_loop_free (loop));
     c_context_free (context);
+
+    context = c_context_new ();
+    assert (context != NULL);
+    loop = c_main_loop_new (context);
+    assert (loop != NULL);
+    errno = 0;
+    assert (c_main_loop_run_timeout (loop, 0) == -1 && errno == ETIMEDOUT);
+    errno = 0;
+    assert (c_main_loop_run_timeout (loop, 5) == -1 && errno == ETIMEDOUT);
+    assert (c_context_invoke (context, stop_loop, loop));
+    assert (c_main_loop_run_timeout (loop, 0) == 0);
+    assert (c_main_loop_free (loop));
+    assert (c_context_free (context));
 
     context = c_context_new ();
     assert (context != NULL);

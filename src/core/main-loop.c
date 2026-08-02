@@ -3,6 +3,7 @@
 #include "internal/portability/atomic.h"
 
 #include <clib/memory.h>
+#include <clib/time.h>
 
 #include <errno.h>
 
@@ -46,6 +47,54 @@ bool c_main_loop_run (CMainLoop* loop)
         }
     }
     return true;
+}
+
+int c_main_loop_run_timeout (CMainLoop* loop, uint32_t timeoutMs)
+{
+    int64_t  start;
+    int64_t  now;
+    int64_t  deadline;
+    int64_t  remaining;
+    uint32_t remainingMs;
+
+    if (loop == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_internal_atomic_uint32_load (&loop->quit) != 0)
+        return 0;
+    if (timeoutMs == 0) {
+        if (c_context_iteration_timeout (loop->context, 0)) {
+            if (c_internal_atomic_uint32_load (&loop->quit) != 0)
+                return 0;
+            errno = ETIMEDOUT;
+            return -1;
+        }
+        if (c_internal_atomic_uint32_load (&loop->quit) != 0)
+            return 0;
+        if (errno == ETIMEDOUT)
+            return -1;
+        return -1;
+    }
+    if (c_time_monotonic_us (&start) != 0)
+        return -1;
+    deadline = start + (int64_t)timeoutMs * 1000;
+    while (c_internal_atomic_uint32_load (&loop->quit) == 0) {
+        if (c_time_monotonic_us (&now) != 0)
+            return -1;
+        if (now >= deadline) {
+            errno = ETIMEDOUT;
+            return -1;
+        }
+        remaining = deadline - now;
+        remainingMs = (uint32_t)((remaining + 999) / 1000);
+        if (!c_context_iteration_timeout (loop->context, remainingMs)) {
+            if (c_internal_atomic_uint32_load (&loop->quit) != 0)
+                return 0;
+            return -1;
+        }
+    }
+    return 0;
 }
 
 bool c_main_loop_quit (CMainLoop* loop)

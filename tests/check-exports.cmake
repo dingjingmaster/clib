@@ -119,6 +119,7 @@ set(
     c_context_free
     c_main_loop_new
     c_main_loop_run
+    c_main_loop_run_timeout
     c_main_loop_quit
     c_main_loop_free
     c_source_new_idle

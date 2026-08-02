@@ -5,6 +5,7 @@
 #include <clib/macro.h>
 
 #include <stdbool.h>
+#include <stdint.h>
 
 C_BEGIN_EXTERN_C
 
@@ -15,6 +16,15 @@ C_API CMainLoop* c_main_loop_new (CContext* context);
 
 /** @brief 阻塞运行循环，直到调用 c_main_loop_quit。 */
 C_API bool c_main_loop_run (CMainLoop* loop);
+
+/**
+ * @brief 在限定总时间内运行循环。
+ * @param loop: 有效主循环。
+ * @param timeoutMs: 最长运行毫秒数；0 表示执行一次非阻塞检查。
+ * @return 收到 quit 返回 0；超时或等待失败返回 -1 并设置 errno。
+ * @note 超时不会释放 Loop，调用方仍可继续运行或显式 quit/free。
+ */
+C_API int c_main_loop_run_timeout (CMainLoop* loop, uint32_t timeoutMs);
 
 /** @brief 请求循环退出；可从其他线程调用。 */
 C_API bool c_main_loop_quit (CMainLoop* loop);
