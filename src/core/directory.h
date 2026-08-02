@@ -16,6 +16,12 @@ C_BEGIN_EXTERN_C
  */
 C_API char** c_directory_list (const char* path, size_t* count);
 
+/** @brief 创建单层目录，不递归创建父目录。 */
+C_API int c_directory_create (const char* path);
+
+/** @brief 删除空目录。 */
+C_API int c_directory_remove (const char* path);
+
 C_END_EXTERN_C
 
 #endif

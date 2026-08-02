@@ -96,6 +96,8 @@ set(
     c_path_join
     c_file_read_all
     c_directory_list
+    c_directory_create
+    c_directory_remove
     c_file_mapping_open
     c_file_mapping_data
     c_file_mapping_size

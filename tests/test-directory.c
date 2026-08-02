@@ -5,9 +5,16 @@
 
 int main (void)
 {
-    char** values;
-    size_t count;
-    size_t index;
+    char**      values;
+    size_t      count;
+    size_t      index;
+    const char* createdPath = "clib-test-directory";
+
+    c_directory_remove (createdPath);
+    if (c_directory_create (createdPath) != 0 || c_directory_remove (createdPath) != 0) {
+        c_directory_remove (createdPath);
+        return 6;
+    }
 
     errno = 0;
     if (c_directory_list (NULL, &count) != NULL || errno != EINVAL) {
