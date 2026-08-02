@@ -207,3 +207,6 @@
 | 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | research | [34-research-m12-once.md](34-research-m12-once.md) | 已确认 | 固化 COnce 0/1/2 原子状态机、单次回调和并发等待契约 |
 | 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | plan | [34-plan-m12-once.md](34-plan-m12-once.md) | 已完成 | 固化 COnce API、平台原子复用、竞争测试和发布门禁 |
 | 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | summary | [34-summary-m12-once.md](34-summary-m12-once.md) | 已完成 | 完成无 pthread 运行时依赖的 COnce；全量 CTest 215/215、TSan 7/7、定向 ASan/UBSan 22/22 通过 |
+| 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | research | [35-research-m12-async-queue.md](35-research-m12-async-queue.md) | 已确认 | 固化 CQueue + CSpinLock 的非阻塞线程安全异步队列首切片边界 |
+| 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | plan | [35-plan-m12-async-queue.md](35-plan-m12-async-queue.md) | 已完成 | 固化 CAsyncQueue API、短临界区和并发生产者验证范围 |
+| 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | summary | [35-summary-m12-async-queue.md](35-summary-m12-async-queue.md) | 已完成 | 完成无 pthread 运行时依赖的 CAsyncQueue 非阻塞首切片；全量 CTest 218/218、TSan 10/10、定向 ASan/UBSan 25/25 通过 |
