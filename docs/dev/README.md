@@ -40,6 +40,7 @@
 | 2026-08-02 | L2 | lifecycle, public-contract, concurrency, release | core | summary | [109-summary-glib-core-h2.md](109-summary-glib-core-h2.md) | 已完成 | 完成 CPollFd 轮询首切片；静态/共享、独立头、导出和安装接线完成 |
 | 2026-08-02 | L2 | lifecycle, public-contract, concurrency, release | core | summary | [110-summary-glib-core-h3.md](110-summary-glib-core-h3.md) | 已完成 | 完成 Context Wakeup 集成首切片；跨线程 MainLoop 回归通过 |
 | 2026-08-02 | L2 | public-contract, concurrency, release | core | summary | [111-summary-glib-core-h4.md](111-summary-glib-core-h4.md) | 已完成 | 完成 Custom Source 手动触发首切片；Source 静态/共享和生命周期回归通过 |
+| 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | summary | [112-summary-glib-core-h5.md](112-summary-glib-core-h5.md) | 已完成 | 完成 Source Poll 事件首切片；接入 c_poll_wait、句柄非拥有和单次投递规范测试 |
 | 2026-07-31 | L2 | external-effect | workflow | plan | [2-plan-project-workflow.md](2-plan-project-workflow.md) | 已完成 | 创建并验证 `AGENTS.project.md`，使原地开发和阶段提交规则生效 |
 | 2026-07-31 | L2 | external-effect | workflow | task | [2-task-project-workflow.md](2-task-project-workflow.md) | 已完成 | 固定当前检出目录开发、阶段开始前提交和异常工作区保护规则 |
 | 2026-07-31 | L3 | memory, public-contract, release | core | plan | [1-plan-core-foundation.md](1-plan-core-foundation.md) | 已完成 | 拆解并完成双产物、版本/内存 API、安装消费、示例、内存检查和代码扫描 |

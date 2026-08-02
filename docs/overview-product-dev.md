@@ -184,3 +184,4 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | 2026-08-02 | 完成 GLib core H.2 Poll 轮询首切片 | 增加平台轮询、读写/错误事件和毫秒超时 | [GLib core H.2 总结](dev/109-summary-glib-core-h2.md) |
 | 2026-08-02 | 完成 GLib core H.3 Context Wakeup 集成首切片 | 增加 Context 可等待句柄和显式唤醒 | [GLib core H.3 总结](dev/110-summary-glib-core-h3.md) |
 | 2026-08-02 | 完成 GLib core H.4 Custom Source 手动触发首切片 | 增加单 Context 手动 dispatch Source | [GLib core H.4 总结](dev/111-summary-glib-core-h4.md) |
+| 2026-08-02 | 完成 GLib core H.5 Source Poll 事件首切片 | 增加一次性 Poll 事件 Source，保持句柄非拥有和单次投递 | [GLib core H.5 总结](dev/112-summary-glib-core-h5.md) |

@@ -123,3 +123,4 @@
 | H.2 | Poll 轮询首切片 | 已完成 | `CPollFd`/`c_poll_wait()` 支持读写、错误、挂起事件和毫秒超时；Windows 仅承诺 socket 句柄子集 |
 | H.3 | Context Wakeup 集成首切片 | 已完成 | Context 暴露可等待句柄和显式 wakeup；投递仍保持原优先级/FIFO，MainLoop 继续使用任务唤醒兼容路径 |
 | H.4 | Custom Source 手动触发首切片 | 已完成 | `c_source_new_custom()`/`c_source_trigger()` 支持单 Context 手动 dispatch；attach/detach 和 custom poll 生命周期暂不实现 |
+| H.5 | Source Poll 事件首切片 | 已完成 | `c_source_new_poll()` 接入 `c_poll_wait()`，支持一次性 IN/OUT/ERR/HUP 事件；句柄仍由调用方所有，ready time/attach/detach 暂不实现 |

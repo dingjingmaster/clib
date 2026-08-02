@@ -61,6 +61,8 @@ struct _CSource
     bool               callbackInFlight;
     bool               callbackRepeat;
     bool               manual;
+    bool               customPoll;
+    short              pollEvents;
 };
 
 static void c_source_dispatch (void* userData);
@@ -120,7 +122,8 @@ static void c_source_dispatch (void* userData)
     } else {
         repeat = source->func (source->userData);
     }
-    if (!source->manual && repeat && c_internal_atomic_uint32_load (&source->active) != 0 && c_source_invoke (source)) {
+    if (!source->manual && !source->customPoll && repeat && c_internal_atomic_uint32_load (&source->active) != 0 &&
+        c_source_invoke (source)) {
         return;
     }
     c_source_release (source);
@@ -139,6 +142,15 @@ static void c_source_sleep (uint32_t timeoutMs)
 
 static bool c_source_wait_io (CSource* source)
 {
+    if (source->customPoll) {
+        CPollFd descriptor = {source->handle, source->pollEvents, 0};
+        int     result;
+
+        do {
+            result = c_poll_wait (&descriptor, 1, UINT32_MAX);
+        } while (result == 0 && c_internal_atomic_uint32_load (&source->active) != 0);
+        return result > 0 && descriptor.revents != 0;
+    }
 #if defined(_WIN32)
     return WaitForSingleObject ((HANDLE)(uintptr_t)source->handle, INFINITE) == WAIT_OBJECT_0;
 #else
@@ -302,6 +314,8 @@ CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* userData)
     source->exitCode = 0;
     source->periodic = false;
     source->manual = false;
+    source->customPoll = false;
+    source->pollEvents = 0;
     if (!c_source_invoke (source)) {
         c_free (source);
         return NULL;
@@ -337,10 +351,55 @@ CSource* c_source_new_custom (CContext* context, CSourceFunc func, void* userDat
     source->exitCode = 0;
     source->periodic = false;
     source->manual = true;
+    source->customPoll = false;
+    source->pollEvents = 0;
     source->timerThread = NULL;
     c_internal_atomic_uint32_init (&source->active, 1);
     c_internal_atomic_uint32_init (&source->refs, 1);
     c_internal_atomic_uint32_init (&source->priority, c_source_encode_priority (0));
+    return source;
+}
+
+CSource* c_source_new_poll (CContext* context, intptr_t handle, short events, CSourceFunc func, void* userData)
+{
+    CSource* source;
+    short    allowedEvents = C_POLL_IN | C_POLL_OUT | C_POLL_ERR | C_POLL_HUP;
+
+    if (context == NULL || func == NULL || handle < 0 || events == 0 || (events & (short)~allowedEvents) != 0) {
+        errno = EINVAL;
+        return NULL;
+    }
+    source = (CSource*)c_malloc (sizeof (*source));
+    if (source == NULL) {
+        return NULL;
+    }
+    source->context = context;
+    source->func = func;
+    source->userData = userData;
+    source->timeoutMs = 0;
+    source->handle = handle;
+    source->readable = true;
+    source->writable = false;
+    source->child = false;
+    source->signalSource = false;
+    source->signalNumber = 0;
+    source->oldSignalHandler = SIG_DFL;
+    source->process = NULL;
+    source->childFunc = NULL;
+    source->exitCode = 0;
+    source->periodic = false;
+    source->manual = false;
+    source->customPoll = true;
+    source->pollEvents = events;
+    source->timerThread = NULL;
+    c_internal_atomic_uint32_init (&source->active, 1);
+    c_internal_atomic_uint32_init (&source->refs, 2);
+    c_internal_atomic_uint32_init (&source->priority, c_source_encode_priority (0));
+    source->timerThread = c_thread_new (c_source_timer_thread, source);
+    if (source->timerThread == NULL) {
+        c_free (source);
+        return NULL;
+    }
     return source;
 }
 
@@ -391,6 +450,8 @@ CSource* c_source_new_timeout (CContext* context, uint32_t timeoutMs, CSourceFun
     source->exitCode = 0;
     source->periodic = false;
     source->manual = false;
+    source->customPoll = false;
+    source->pollEvents = 0;
     c_internal_atomic_uint32_init (&source->active, 1);
     c_internal_atomic_uint32_init (&source->refs, 2);
     c_internal_atomic_uint32_init (&source->priority, c_source_encode_priority (0));
@@ -430,6 +491,8 @@ CSource* c_source_new_readable (CContext* context, intptr_t handle, CSourceFunc 
     source->exitCode = 0;
     source->periodic = false;
     source->manual = false;
+    source->customPoll = false;
+    source->pollEvents = 0;
     source->timerThread = NULL;
     c_internal_atomic_uint32_init (&source->active, 1);
     c_internal_atomic_uint32_init (&source->refs, 2);
@@ -470,6 +533,8 @@ CSource* c_source_new_writable (CContext* context, intptr_t handle, CSourceFunc 
     source->exitCode = 0;
     source->periodic = false;
     source->manual = false;
+    source->customPoll = false;
+    source->pollEvents = 0;
     source->timerThread = NULL;
     c_internal_atomic_uint32_init (&source->active, 1);
     c_internal_atomic_uint32_init (&source->refs, 2);
@@ -584,6 +649,8 @@ CSource* c_source_new_periodic (CContext* context, uint32_t intervalMs, CSourceF
     source->exitCode = 0;
     source->periodic = true;
     source->manual = false;
+    source->customPoll = false;
+    source->pollEvents = 0;
     source->callbackDone = false;
     source->callbackInFlight = false;
     source->callbackRepeat = false;
@@ -640,6 +707,8 @@ CSource* c_source_new_child (CContext* context, CProcess* process, CChildSourceF
     source->exitCode = 0;
     source->periodic = false;
     source->manual = false;
+    source->customPoll = false;
+    source->pollEvents = 0;
     source->timerThread = NULL;
     c_internal_atomic_uint32_init (&source->active, 1);
     c_internal_atomic_uint32_init (&source->refs, 2);

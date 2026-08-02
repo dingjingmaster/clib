@@ -188,6 +188,24 @@ int main (void)
     assert (c_context_iteration (context, false));
     assert (customCount == 1);
     assert (c_source_destroy (source));
+#if !defined(_WIN32)
+    {
+        int     descriptors[2];
+        int     events[1] = {0};
+        ssize_t written;
+
+        assert (pipe (descriptors) == 0);
+        source = c_source_new_poll (context, descriptors[0], C_POLL_IN, record_source_event, events);
+        assert (source != NULL);
+        written = write (descriptors[1], "x", 1);
+        assert (written == 1);
+        assert (c_context_iteration (context, true));
+        assert (events[0] == 1);
+        assert (c_source_destroy (source));
+        close (descriptors[0]);
+        close (descriptors[1]);
+    }
+#endif
     source = c_source_new_idle (context, repeat_three_times, &count);
     assert (source != NULL);
     assert (c_context_iteration (context, false));

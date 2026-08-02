@@ -234,6 +234,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 
 - `c_source_new_custom()` 创建绑定单个 Context 的手动 Source，`c_source_trigger()` 投递一次 dispatch。
 - Custom Source 不自动轮询、不拥有句柄、不支持 attach/detach 或跨 Context 迁移；回调返回值不自动重复调度。
+- `c_source_new_poll()` 创建绑定单个 Context 的一次性 Poll Source，复用 `c_poll_wait()` 等待调用方提供的句柄，支持 IN/OUT/ERR/HUP；Poll Source 不拥有句柄，回调返回值不自动重复轮询。
 每个导出函数使用 `C_API` 并放在 extern C 宏之间，各模块头不得重复展开
 `#ifdef __cplusplus`。
 

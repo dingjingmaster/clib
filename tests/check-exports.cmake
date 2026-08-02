@@ -211,6 +211,7 @@ set(
     c_source_new_idle
     c_source_new_custom
     c_source_trigger
+    c_source_new_poll
     c_source_new_timeout
     c_source_new_periodic
     c_source_new_signal
