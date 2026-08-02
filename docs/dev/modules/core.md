@@ -3,7 +3,7 @@
 > 文档元数据
 > - 文档类型：module
 > - 文件路径：docs/dev/modules/core.md
-> - 文档版本：v1.28.1
+> - 文档版本：v1.29.0
 > - 最后更新：2026-08-02
 > - 维护范围：clib-core 的 C99 代码规范、公共 ABI、内存、错误、所有权、线程与验证契约
 
@@ -726,9 +726,9 @@ ABI。普通关联容器不自动加锁，回调不得重入当前容器。
   消费者及八类示例。
 - GCC 15.3.0 ThreadSanitizer 下，Quark、引用计数、引用块、`CBytes`、
   `CRefString` 静态/动态并发测试和内部原子压力测试 11/11 通过。
-- cppcheck 2.18.2（warning/performance/portability）和 clang-format 22.1.8
-  的只读检查通过；clang-tidy 22.1.8 仍报告既存 warning-as-error，主要集中
-  在 Variant 多级 `void*` 转换和项目约定的保留标识符。
+- cppcheck 2.18.2（warning/performance/portability）、clang-format 22.1.8
+  和 clang-tidy 22.1.8 的只读检查通过；项目约定的不透明类型和 C 内存 API
+  模式通过精确检查配置保留。
 - Valgrind MemCheck 34/34 通过，覆盖示例及 bytes、memory、error、引用字符串、
   引用块等 memory 标签测试。
 - Windows、macOS 和 Android NDK 工具链在当前环境不可用，相关命令已写入
@@ -967,8 +967,9 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-02 | task | 完成 M11 Variant 同质 Array 复合值 | 增加同质类型校验、子值引用和复用索引访问 API | Variant 静态/共享、ASan/UBSan、全量 CTest 198/198、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M11 Variant Builder 首切片 | 增加 Tuple/Array 引用收集、同质校验、end 生成和 Builder 复用 | Builder 静态/共享、ASan/UBSan、全量 CTest 201/201、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M11 Variant Iterator 首切片 | 增加 Tuple/Array 顺序迭代、父值持有和子值新引用输出 | Iterator 静态/共享、Variant ASan/UBSan 11/11、全量 CTest 204/204、格式与安装导出通过；ASan 全量仍有既有 node 泄漏 |
-| 2026-08-02 | task | 完成 M11 Variant 文本/二进制序列化首切片 | 增加六种 Variant 类型的 canonical 编解码、深度限制和错误偏移 | 序列化静态/共享、定向 ASan/UBSan 14/14、全量 CTest 207/207、格式与安装导出通过；全量 clang-tidy 仍受既有告警阻断 |
+| 2026-08-02 | task | 完成 M11 Variant 文本/二进制序列化首切片 | 增加六种 Variant 类型的 canonical 编解码、深度限制和错误偏移 | 序列化静态/共享、定向 ASan/UBSan 14/14、全量 CTest 207/207、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M11 Variant 规范与模糊输入验证 | 增加规范向量、确定性随机 round-trip、非法输入语料和深度限制回归 | 静态/共享 fuzz 风格测试、定向 ASan/UBSan 16/16、全量 CTest 209/209、格式与安装导出通过 |
+| 2026-08-02 | task | 完成 M11 Variant 独立 fuzz harness | 增加文本/二进制 canonical 边界向量、显式非法输入语料和无第三方运行时依赖的确定性静态/共享 fuzz harness | 定向 harness、全量 CTest、ASan/UBSan/TSan、Valgrind、clang-tidy、cppcheck、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M12 CSpinLock 首切片 | 增加无 pthread 运行时依赖的原子自旋锁和竞争测试 | 静态/共享、TSan 4/4、定向 ASan/UBSan 19/19、全量 CTest 212/212、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M12 COnce 首切片 | 增加无 pthread 运行时依赖的一次性初始化状态机和竞争测试 | 静态/共享、TSan 7/7、定向 ASan/UBSan 22/22、全量 CTest 215/215、格式与安装导出通过；ldd 仅含 libc 和动态加载器 |
 | 2026-08-02 | task | 完成 M12 CAsyncQueue 首切片 | 增加基于平台 mutex/condition 的线程安全异步队列与 close 语义 | 静态/共享、线程相关 TSan 23/23、定向 ASan/UBSan 38/38、全量 CTest 227/227、格式与安装导出通过；当前 Linux ldd 仅含 libc 和动态加载器 |

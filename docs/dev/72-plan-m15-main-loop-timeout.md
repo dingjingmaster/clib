@@ -14,7 +14,7 @@
 | 1 | 增加 `c_main_loop_run_timeout()` 公共声明和单调截止时间实现 | MainLoop 静态/共享测试 | 完成 |
 | 2 | 覆盖空 Loop 超时、零超时、quit 成功和连续任务不重置总预算 | 定向回归、TSan | 完成 |
 | 3 | 更新导出检查、M15 模块文档、路线索引和本任务文档 | 导出、安装消费者、格式检查 | 完成 |
-| 4 | 执行 ASan/UBSan、TSan、全量 CTest、动态依赖检查并提交 | 模块或关键链路验证 | 进行中 |
+| 4 | 执行 ASan/UBSan、TSan、全量 CTest、动态依赖检查并提交 | 模块或关键链路验证 | 完成 |
 
 已知不修改：不改变 `c_main_loop_run()`、quit/free 和 Context 生命周期；不增加线程、取消或第三方依赖；不修改 `AGENTS.project.md` 与无关模块。
 
