@@ -254,6 +254,11 @@ set(
     c_dataset_set_data_full
     c_free
     c_glob_match
+    c_glob_pattern_new
+    c_glob_pattern_copy
+    c_glob_pattern_free
+    c_glob_pattern_match
+    c_glob_pattern_equal
     c_hook_append
     c_hook_append_check
     c_hook_destroy

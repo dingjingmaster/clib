@@ -1,7 +1,16 @@
 #include "glob.h"
 
+#include <clib/memory.h>
+
 #include <errno.h>
 #include <stdint.h>
+#include <string.h>
+
+struct _CGlobPattern
+{
+    char*  data;
+    size_t size;
+};
 
 static int c_glob_class (CStringView pattern, size_t offset, unsigned char value, size_t* nextOffset, bool* matched)
 {
@@ -151,4 +160,59 @@ int c_glob_match (CStringView pattern, CStringView text, bool* matched)
     }
     *matched = patternOffset == pattern.size;
     return 0;
+}
+
+CGlobPattern* c_glob_pattern_new (CStringView pattern)
+{
+    CGlobPattern* result;
+
+    if ((pattern.data == NULL && pattern.size != 0) || c_glob_validate (pattern) != 0)
+        return NULL;
+    result = (CGlobPattern*)c_malloc (sizeof (*result));
+    if (result == NULL)
+        return NULL;
+    result->data = NULL;
+    result->size = pattern.size;
+    if (pattern.size != 0) {
+        result->data = (char*)c_malloc (pattern.size);
+        if (result->data == NULL) {
+            c_free (result);
+            return NULL;
+        }
+        memcpy (result->data, pattern.data, pattern.size);
+    }
+    return result;
+}
+
+CGlobPattern* c_glob_pattern_copy (const CGlobPattern* pattern)
+{
+    if (pattern == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    return c_glob_pattern_new ((CStringView){pattern->data, pattern->size});
+}
+
+void c_glob_pattern_free (CGlobPattern* pattern)
+{
+    if (pattern == NULL)
+        return;
+    c_free (pattern->data);
+    c_free (pattern);
+}
+
+int c_glob_pattern_match (const CGlobPattern* pattern, CStringView text, bool* matched)
+{
+    if (pattern == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    return c_glob_match ((CStringView){pattern->data, pattern->size}, text, matched);
+}
+
+bool c_glob_pattern_equal (const CGlobPattern* first, const CGlobPattern* second)
+{
+    if (first == NULL || second == NULL)
+        return first == second;
+    return first->size == second->size && (first->size == 0 || memcmp (first->data, second->data, first->size) == 0);
 }

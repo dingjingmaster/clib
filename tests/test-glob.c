@@ -29,8 +29,27 @@ static void test_glob_match (void)
             errno == EILSEQ);
 }
 
+static void test_glob_pattern (void)
+{
+    CGlobPattern* pattern;
+    CGlobPattern* copy;
+    bool          matched;
+
+    pattern = c_glob_pattern_new (c_string_view_from_cstr ("a*[0-9]"));
+    assert (pattern != NULL);
+    copy = c_glob_pattern_copy (pattern);
+    assert (copy != NULL && c_glob_pattern_equal (pattern, copy));
+    assert (c_glob_pattern_match (pattern, c_string_view_from_cstr ("abc7"), &matched) == 0 && matched);
+    assert (c_glob_pattern_match (pattern, c_string_view_from_cstr ("abcx"), &matched) == 0 && !matched);
+    c_glob_pattern_free (copy);
+    c_glob_pattern_free (pattern);
+    errno = 0;
+    assert (c_glob_pattern_new (c_string_view_from_cstr ("[z-a]")) == NULL && errno == EILSEQ);
+}
+
 int main (void)
 {
     test_glob_match ();
+    test_glob_pattern ();
     return 0;
 }

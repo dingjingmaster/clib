@@ -524,6 +524,8 @@ Default_Ignorable_Code_Point 范围。
 
 `c_glob_match()` 按原始字节视图匹配简单模式：`*` 匹配任意长度字节序列，`?` 匹配单个字节，`[]` 支持字符和范围，`!`/`^` 支持否定字符类，反斜杠用于转义。接口不依赖 locale 或 Unicode，不分配内存；非法转义、空字符类和逆序范围返回 `EILSEQ`。
 
+`CGlobPattern` 在创建时复制并校验模式，支持复制、相等比较和重复匹配；对象不借用输入，也不引入 locale、Unicode 或文件系统语义。
+
 ### 2.20 URI 通用解析与 percent 编解码
 
 `c_uri_parse()` 解析 RFC 3986 URI reference 的 scheme、authority、path、query 和 fragment，并通过布尔字段区分组件未定义与空组件。返回值全部借用输入视图，不分配内存、不解析具体 scheme 语义。`c_uri_percent_encode()` 仅保留 unreserved 字节，`c_uri_percent_decode()` 严格校验 `%HH`，容量不足返回 `ERANGE` 并写入所需字节数。
@@ -1114,6 +1116,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-02 | task | 完成 M14 Process 运行状态查询高级切片 | 增加 `c_process_is_running()`、POSIX/Windows 非阻塞查询和退出码缓存兼容 | 进程静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、cppcheck、clang-tidy、格式与全量 CTest 265/265 通过 |
 | 2026-08-02 | task | 完成 GLib core I.1 Process 工作目录首切片 | 增加普通/管道进程工作目录入口，POSIX 使用子进程 chdir，Windows 使用 CreateProcess 工作目录参数 | 进程静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-02 | task | 完成 GLib core I.2 Process PATH 搜索首切片 | 增加普通/管道显式 PATH 搜索入口，复用平台既有搜索语义 | 进程静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
+| 2026-08-02 | task | 完成 GLib core J.1 编译型 Glob Pattern 首切片 | 增加可复用模式对象、深复制、相等判断和复用匹配 | Glob 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-02 | validation | 收敛 Linux 发布门禁 | cppcheck、clang-tidy、clang-format、全量 CTest 265/265、Valgrind MemCheck、CPack/安装消费者、导出符号、版本、许可证和动态依赖审计通过；跨平台环境仍待验证 |
 | 2026-08-02 | task | 完成 M15 CContext 首切片 | 增加线程安全任务投递、阻塞/非阻塞迭代、pending 查询和释放时任务丢弃语义 | 静态/共享、Context/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 257/257、格式通过 |
 | 2026-08-02 | task | 完成 M15 CMainLoop 首切片 | 增加绑定 Context 的阻塞运行、跨线程 quit 唤醒和停止后释放 | 静态/共享、Context/Loop/导出/安装消费者 TSan 8/8、ASan/UBSan 8/8、全量 CTest 260/260、格式通过 |

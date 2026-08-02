@@ -126,3 +126,4 @@
 | H.5 | Source Poll 事件首切片 | 已完成 | `c_source_new_poll()` 接入 `c_poll_wait()`，支持一次性 IN/OUT/ERR/HUP 事件；句柄仍由调用方所有，ready time/attach/detach 暂不实现 |
 | I.1 | Process 工作目录首切片 | 已完成 | 新增带工作目录的普通/管道启动入口；目录仅在子进程侧生效，不实现 child setup、进程组或异步 watch |
 | I.2 | Process PATH 搜索首切片 | 已完成 | 新增显式 PATH 搜索普通/管道入口；自定义环境仍由调用方提供，不实现命令行解析或 child setup |
+| J.1 | 编译型 Glob Pattern 首切片 | 已完成 | 新增可复制、可比较、可复用的 `CGlobPattern`；保留字节匹配和现有通配符语义 |
