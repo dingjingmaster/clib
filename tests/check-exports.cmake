@@ -92,6 +92,8 @@ set(
     c_environment_get
     c_environment_set
     c_environment_unset
+    c_path_is_absolute
+    c_path_join
     c_error_propagate
     c_error_set
     c_error_wrap

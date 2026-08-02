@@ -109,6 +109,7 @@ configure_file(src/core/tls.h "${PROJECT_BINARY_DIR}/include/clib/tls.h" COPYONL
 configure_file(src/core/thread.h "${PROJECT_BINARY_DIR}/include/clib/thread.h" COPYONLY)
 configure_file(src/core/thread-pool.h "${PROJECT_BINARY_DIR}/include/clib/thread-pool.h" COPYONLY)
 configure_file(src/core/time.h "${PROJECT_BINARY_DIR}/include/clib/time.h" COPYONLY)
+configure_file(src/core/path.h "${PROJECT_BINARY_DIR}/include/clib/path.h" COPYONLY)
 configure_file(
     src/core/bytes.h
     "${PROJECT_BINARY_DIR}/include/clib/bytes.h"
@@ -325,6 +326,7 @@ set(CLIB_SOURCES
     src/core/thread.c
     src/core/thread-pool.c
     src/core/time.c
+    src/core/path.c
     src/core/memory.c
     src/core/quark.c
     src/core/random.c
@@ -760,6 +762,7 @@ set(
     tests/test-checksum.c
     tests/test-error.c
     tests/test-environment.c
+    tests/test-path.c
     tests/test-format.c
     tests/test-glob.c
     tests/test-hostname.c
@@ -809,6 +812,7 @@ set(
     tests/headers/clib.c
     tests/headers/error.c
     tests/headers/environment.c
+    tests/headers/path.c
     tests/headers/format.c
     tests/headers/glob.c
     tests/headers/hostname.c
