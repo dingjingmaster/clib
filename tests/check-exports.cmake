@@ -117,6 +117,14 @@ set(
     c_rw_lock_writer_lock
     c_rw_lock_writer_try_lock
     c_rw_lock_writer_unlock
+    c_timer_init
+    c_timer_clear
+    c_timer_start
+    c_timer_stop
+    c_timer_continue
+    c_timer_reset
+    c_timer_elapsed_us
+    c_timer_is_active
     c_charset_convert
     c_bytes_unref_to_data
     c_calloc

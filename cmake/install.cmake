@@ -70,6 +70,7 @@ install(
         "${PROJECT_BINARY_DIR}/include/clib/cond.h"
         "${PROJECT_BINARY_DIR}/include/clib/rec-mutex.h"
         "${PROJECT_BINARY_DIR}/include/clib/rw-lock.h"
+        "${PROJECT_BINARY_DIR}/include/clib/timer.h"
         "${PROJECT_BINARY_DIR}/include/clib/once.h"
         "${PROJECT_BINARY_DIR}/include/clib/async-queue.h"
         "${PROJECT_BINARY_DIR}/include/clib/tls.h"

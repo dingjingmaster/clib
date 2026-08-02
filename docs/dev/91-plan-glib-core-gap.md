@@ -107,3 +107,4 @@
 | A.2 | 增加 `c_clear_pointer()`、`c_steal_pointer()` 和 `CFunc`/`CHFunc` 通用回调类型 | 已完成 | 全量 CTest 265/265、内存 ASan/UBSan、Valgrind 34/34、导出/安装消费者、format-check 和 analyze 通过 |
 | B.1 | 原子读写、CAS、fetch 运算和位锁 | 已完成 | `CAtomicInt`/`CAtomicUint`/`CAtomicPointer`、位锁、独立头、导出/安装和 Linux 并发验证已完成；Mutex/Cond/RWLock/RecMutex 留在 B.2 |
 | B.2 | Mutex、Cond、RWLock、RecMutex 首个同步子集 | 已完成 | 公共对象使用固定 `void*` 实现槽；完成 init/clear、try-lock、读写锁和条件变量超时等待；线程私有值留待后续 B.2 子切片 |
+| C.1 | 单调计时器 | 已完成 | `CTimer` 支持 start/stop/continue/reset、累计微秒查询和活动状态；不暴露平台句柄，线程安全和跨线程共享不承诺 |
