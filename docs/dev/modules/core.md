@@ -229,6 +229,11 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 
 - `CContext` 持有内部 Wakeup，并提供 `c_context_handle()`/`c_context_wakeup()`。
 - wakeup 只唤醒等待者，不创建任务；MainLoop 的退出兼容路径仍投递内部空任务以保持原有 iteration 语义。
+
+### 2.16 Custom Source
+
+- `c_source_new_custom()` 创建绑定单个 Context 的手动 Source，`c_source_trigger()` 投递一次 dispatch。
+- Custom Source 不自动轮询、不拥有句柄、不支持 attach/detach 或跨 Context 迁移；回调返回值不自动重复调度。
 每个导出函数使用 `C_API` 并放在 extern C 宏之间，各模块头不得重复展开
 `#ifdef __cplusplus`。
 

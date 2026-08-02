@@ -60,6 +60,7 @@ struct _CSource
     bool               callbackDone;
     bool               callbackInFlight;
     bool               callbackRepeat;
+    bool               manual;
 };
 
 static void c_source_dispatch (void* userData);
@@ -119,7 +120,7 @@ static void c_source_dispatch (void* userData)
     } else {
         repeat = source->func (source->userData);
     }
-    if (repeat && c_internal_atomic_uint32_load (&source->active) != 0 && c_source_invoke (source)) {
+    if (!source->manual && repeat && c_internal_atomic_uint32_load (&source->active) != 0 && c_source_invoke (source)) {
         return;
     }
     c_source_release (source);
@@ -300,11 +301,65 @@ CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* userData)
     source->childFunc = NULL;
     source->exitCode = 0;
     source->periodic = false;
+    source->manual = false;
     if (!c_source_invoke (source)) {
         c_free (source);
         return NULL;
     }
     return source;
+}
+
+CSource* c_source_new_custom (CContext* context, CSourceFunc func, void* userData)
+{
+    CSource* source;
+
+    if (context == NULL || func == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    source = (CSource*)c_malloc (sizeof (*source));
+    if (source == NULL) {
+        return NULL;
+    }
+    source->context = context;
+    source->func = func;
+    source->userData = userData;
+    source->timeoutMs = 0;
+    source->handle = 0;
+    source->readable = false;
+    source->writable = false;
+    source->child = false;
+    source->signalSource = false;
+    source->signalNumber = 0;
+    source->oldSignalHandler = SIG_DFL;
+    source->process = NULL;
+    source->childFunc = NULL;
+    source->exitCode = 0;
+    source->periodic = false;
+    source->manual = true;
+    source->timerThread = NULL;
+    c_internal_atomic_uint32_init (&source->active, 1);
+    c_internal_atomic_uint32_init (&source->refs, 1);
+    c_internal_atomic_uint32_init (&source->priority, c_source_encode_priority (0));
+    return source;
+}
+
+bool c_source_trigger (CSource* source)
+{
+    if (source == NULL || !source->manual) {
+        errno = EINVAL;
+        return false;
+    }
+    if (c_internal_atomic_uint32_load (&source->active) == 0) {
+        errno = EPIPE;
+        return false;
+    }
+    (void)c_internal_atomic_uint32_fetch_add (&source->refs, 1);
+    if (!c_source_invoke (source)) {
+        c_source_release (source);
+        return false;
+    }
+    return true;
 }
 
 CSource* c_source_new_timeout (CContext* context, uint32_t timeoutMs, CSourceFunc func, void* userData)
@@ -335,6 +390,7 @@ CSource* c_source_new_timeout (CContext* context, uint32_t timeoutMs, CSourceFun
     source->childFunc = NULL;
     source->exitCode = 0;
     source->periodic = false;
+    source->manual = false;
     c_internal_atomic_uint32_init (&source->active, 1);
     c_internal_atomic_uint32_init (&source->refs, 2);
     c_internal_atomic_uint32_init (&source->priority, c_source_encode_priority (0));
@@ -373,6 +429,7 @@ CSource* c_source_new_readable (CContext* context, intptr_t handle, CSourceFunc 
     source->childFunc = NULL;
     source->exitCode = 0;
     source->periodic = false;
+    source->manual = false;
     source->timerThread = NULL;
     c_internal_atomic_uint32_init (&source->active, 1);
     c_internal_atomic_uint32_init (&source->refs, 2);
@@ -412,6 +469,7 @@ CSource* c_source_new_writable (CContext* context, intptr_t handle, CSourceFunc 
     source->childFunc = NULL;
     source->exitCode = 0;
     source->periodic = false;
+    source->manual = false;
     source->timerThread = NULL;
     c_internal_atomic_uint32_init (&source->active, 1);
     c_internal_atomic_uint32_init (&source->refs, 2);
@@ -451,6 +509,7 @@ CSource* c_source_new_signal (CContext* context, int signalNumber, CSourceFunc f
     source->childFunc = NULL;
     source->exitCode = 0;
     source->periodic = false;
+    source->manual = false;
     source->callbackDone = false;
     source->callbackInFlight = false;
     source->callbackRepeat = false;
@@ -524,6 +583,7 @@ CSource* c_source_new_periodic (CContext* context, uint32_t intervalMs, CSourceF
     source->childFunc = NULL;
     source->exitCode = 0;
     source->periodic = true;
+    source->manual = false;
     source->callbackDone = false;
     source->callbackInFlight = false;
     source->callbackRepeat = false;
@@ -579,6 +639,7 @@ CSource* c_source_new_child (CContext* context, CProcess* process, CChildSourceF
     source->childFunc = func;
     source->exitCode = 0;
     source->periodic = false;
+    source->manual = false;
     source->timerThread = NULL;
     c_internal_atomic_uint32_init (&source->active, 1);
     c_internal_atomic_uint32_init (&source->refs, 2);

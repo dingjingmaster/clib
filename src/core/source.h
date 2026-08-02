@@ -18,6 +18,12 @@ typedef void (*CChildSourceFunc) (int exitCode, void* userData);
 /** @brief 创建并投递一个可重复的 Idle Source。 */
 C_API CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* userData);
 
+/** @brief 创建手动触发的 Custom Source；Source 只绑定创建时的单个 Context。 */
+C_API CSource* c_source_new_custom (CContext* context, CSourceFunc func, void* userData);
+
+/** @brief 投递一次 Custom Source dispatch；不会自动轮询或重复触发。 */
+C_API bool c_source_trigger (CSource* source);
+
 /** @brief 创建一个间隔到期后执行一次的 Timer Source。 */
 C_API CSource* c_source_new_timeout (CContext* context, uint32_t timeoutMs, CSourceFunc func, void* userData);
 

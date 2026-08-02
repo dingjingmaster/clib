@@ -46,6 +46,14 @@ static bool unexpected (void* userData)
     return false;
 }
 
+static bool custom_callback (void* userData)
+{
+    int* count = (int*)userData;
+
+    ++*count;
+    return true;
+}
+
 static bool stop_signal (void* userData)
 {
     int* count = (int*)userData;
@@ -170,9 +178,16 @@ int main (void)
     int       exitCode = -1;
     int       periodicCount = 0;
     int       signalCount = 0;
+    int       customCount = 0;
 
     context = c_context_new ();
     assert (context != NULL);
+    source = c_source_new_custom (context, custom_callback, &customCount);
+    assert (source != NULL);
+    assert (c_source_trigger (source));
+    assert (c_context_iteration (context, false));
+    assert (customCount == 1);
+    assert (c_source_destroy (source));
     source = c_source_new_idle (context, repeat_three_times, &count);
     assert (source != NULL);
     assert (c_context_iteration (context, false));
