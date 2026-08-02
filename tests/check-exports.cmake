@@ -176,6 +176,9 @@ set(
     c_file_write_all_atomic
     c_file_size
     c_directory_list
+    c_directory_open
+    c_directory_next
+    c_directory_free
     c_directory_create
     c_directory_create_parents
     c_directory_remove

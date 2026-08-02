@@ -16,6 +16,120 @@
 #include <unistd.h>
 #endif
 
+struct _CDirectory
+{
+#if defined(_WIN32)
+    HANDLE           handle;
+    WIN32_FIND_DATAA data;
+    bool             first;
+    bool             finished;
+#else
+    DIR* handle;
+#endif
+};
+
+CDirectory* c_directory_open (const char* path)
+{
+    CDirectory* directory;
+
+    if (path == NULL || path[0] == '\0') {
+        errno = EINVAL;
+        return NULL;
+    }
+    directory = (CDirectory*)c_calloc (1, sizeof (*directory));
+    if (directory == NULL) {
+        return NULL;
+    }
+#if defined(_WIN32)
+    {
+        char*  pattern;
+        size_t pathSize = strlen (path);
+
+        pattern = (char*)c_malloc (pathSize + 3);
+        if (pattern == NULL) {
+            c_free (directory);
+            return NULL;
+        }
+        memcpy (pattern, path, pathSize);
+        if (pathSize != 0 && path[pathSize - 1] != '\\' && path[pathSize - 1] != '/') {
+            pattern[pathSize++] = '\\';
+        }
+        pattern[pathSize++] = '*';
+        pattern[pathSize] = '\0';
+        directory->handle = FindFirstFileA (pattern, &directory->data);
+        c_free (pattern);
+        if (directory->handle == INVALID_HANDLE_VALUE) {
+            c_free (directory);
+            errno = ENOENT;
+            return NULL;
+        }
+        directory->first = true;
+    }
+#else
+    directory->handle = opendir (path);
+    if (directory->handle == NULL) {
+        c_free (directory);
+        return NULL;
+    }
+#endif
+    return directory;
+}
+
+int c_directory_next (CDirectory* directory, const char** name)
+{
+    if (directory == NULL || name == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+#if defined(_WIN32)
+    while (!directory->finished) {
+        if (!directory->first && !FindNextFileA (directory->handle, &directory->data)) {
+            directory->finished = true;
+            if (GetLastError () != ERROR_NO_MORE_FILES) {
+                errno = EIO;
+                return -1;
+            }
+            return 0;
+        }
+        directory->first = false;
+        if (strcmp (directory->data.cFileName, ".") == 0 || strcmp (directory->data.cFileName, "..") == 0) {
+            continue;
+        }
+        *name = directory->data.cFileName;
+        return 1;
+    }
+    return 0;
+#else
+    for (;;) {
+        struct dirent* entry;
+
+        errno = 0;
+        entry = readdir (directory->handle);
+        if (entry == NULL) {
+            return errno == 0 ? 0 : -1;
+        }
+        if (strcmp (entry->d_name, ".") == 0 || strcmp (entry->d_name, "..") == 0) {
+            continue;
+        }
+        *name = entry->d_name;
+        return 1;
+    }
+#endif
+}
+
+void c_directory_free (CDirectory* directory)
+{
+    if (directory == NULL) {
+        return;
+    }
+#if defined(_WIN32)
+    FindClose (directory->handle);
+#else
+    closedir (directory->handle);
+#endif
+    c_free (directory);
+}
+
 static int c_directory_compare (const void* left, const void* right)
 {
     const char* const* leftValue = (const char* const*)left;

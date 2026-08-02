@@ -7,6 +7,23 @@
 
 C_BEGIN_EXTERN_C
 
+typedef struct _CDirectory CDirectory;
+
+/** @brief 打开目录迭代器；失败返回 NULL 并设置 errno。 */
+C_API CDirectory* c_directory_open (const char* path);
+
+/**
+ * @brief 读取下一项目录名称。
+ * @param directory: 已打开的目录迭代器。
+ * @param name: 接收借用名称的位置，不可为 NULL。
+ * @return 1 表示得到一项，0 表示迭代结束，-1 表示失败。
+ * @note 名称只在下一次调用或释放迭代器前有效；结果不包含 `.` 和 `..`。
+ */
+C_API int c_directory_next (CDirectory* directory, const char** name);
+
+/** @brief 关闭并释放目录迭代器。 */
+C_API void c_directory_free (CDirectory* directory);
+
 /**
  * @brief 读取目录中的直接子项名称。
  * @param path: 平台原生窄字符目录路径。

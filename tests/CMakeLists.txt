@@ -27,6 +27,7 @@ clib_add_dual_test(environment test-environment.c)
 clib_add_dual_test(path test-path.c)
 clib_add_dual_test(file test-file.c)
 clib_add_dual_test(directory test-directory.c)
+clib_add_dual_test(directory_iterator test-directory-iterator.c)
 clib_add_dual_test(file_mapping test-file-mapping.c)
 clib_add_dual_test(channel test-channel.c)
 clib_add_dual_test(timezone test-timezone.c)
@@ -165,6 +166,7 @@ foreach(header IN ITEMS
         path
         file
         directory
+        directory-iterator
         file_mapping
         channel
         timezone

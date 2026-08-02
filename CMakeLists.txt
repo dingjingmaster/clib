@@ -839,6 +839,7 @@ set(
     tests/test-path.c
     tests/test-file.c
     tests/test-directory.c
+    tests/test-directory-iterator.c
     tests/test-file-mapping.c
     tests/test-channel.c
     tests/test-timezone.c
@@ -902,6 +903,7 @@ set(
     tests/headers/path.c
     tests/headers/file.c
     tests/headers/directory.c
+    tests/headers/directory-iterator.c
     tests/headers/file_mapping.c
     tests/headers/channel.c
     tests/headers/timezone.c

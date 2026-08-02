@@ -173,3 +173,4 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | 2026-08-02 | 完成 GLib core C.3 DateTime 首切片 | 增加 Unix 微秒值、UTC/固定偏移构造、字段读取、比较和加法，不保存平台时区句柄 | [GLib core C.3 总结](dev/98-summary-glib-core-c3.md) |
 | 2026-08-02 | 完成 GLib core C.4 TimeZone 首切片 | 增加 UTC、固定偏移和初始化时当前系统偏移值，不引入时区数据库或平台句柄 | [GLib core C.4 总结](dev/99-summary-glib-core-c4.md) |
 | 2026-08-02 | 完成 GLib core F.1 PathBuf 首切片 | 增加可变路径追加/弹出和值读取，不直接访问文件系统 | [GLib core F.1 总结](dev/100-summary-glib-core-f1.md) |
+| 2026-08-02 | 完成 GLib core F.2 目录迭代器首切片 | 增加跨平台持有型目录逐项枚举和显式关闭 | [GLib core F.2 总结](dev/101-summary-glib-core-f2.md) |
