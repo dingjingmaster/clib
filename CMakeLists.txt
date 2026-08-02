@@ -94,6 +94,7 @@ configure_file(src/core/bookmark-file.h "${PROJECT_BINARY_DIR}/include/clib/book
 configure_file(src/core/option.h "${PROJECT_BINARY_DIR}/include/clib/option.h" COPYONLY)
 configure_file(src/core/mo.h "${PROJECT_BINARY_DIR}/include/clib/mo.h" COPYONLY)
 configure_file(src/core/plural.h "${PROJECT_BINARY_DIR}/include/clib/plural.h" COPYONLY)
+configure_file(src/core/log.h "${PROJECT_BINARY_DIR}/include/clib/log.h" COPYONLY)
 configure_file(
     src/core/bytes.h
     "${PROJECT_BINARY_DIR}/include/clib/bytes.h"
@@ -291,6 +292,7 @@ set(CLIB_SOURCES
     src/core/option.c
     src/core/mo.c
     src/core/plural.c
+    src/core/log.c
     src/core/memory.c
     src/core/quark.c
     src/core/random.c
@@ -510,6 +512,7 @@ set(
     src/core/option.c
     src/core/mo.c
     src/core/plural.c
+    src/core/log.c
     src/core/memory.c
     src/core/quark.c
     src/core/random.c
@@ -614,6 +617,8 @@ set(
     src/core/mo.c
     src/core/plural.h
     src/core/plural.c
+    src/core/log.h
+    src/core/log.c
     src/core/macro.h
     src/core/memory.h
     src/core/memory.c
