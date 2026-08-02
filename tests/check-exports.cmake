@@ -514,6 +514,13 @@ set(
     c_mo_catalog_translate_plural
     c_plural_index
     c_log_emit
+    c_log_router_add
+    c_log_router_emit
+    c_log_router_free
+    c_log_router_get_fatal_mask
+    c_log_router_new
+    c_log_router_remove
+    c_log_router_set_fatal_mask
     c_assert_check
     c_variant_get_boolean
     c_variant_get_child

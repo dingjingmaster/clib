@@ -130,4 +130,4 @@
 | J.2 | URI 组件序列化首切片 | 已完成 | 新增 `c_uri_to_string()`，按存在性标志拼接借用组件并返回拥有型字符串；不实现规范化或相对解析 |
 | J.3 | KeyFile 标量类型首切片 | 已完成 | 增加布尔和 int64 读取/写入，严格失败不改输出；double 和列表能力由 J.4 补齐 |
 | J.4 | KeyFile double/字符串列表首切片 | 已完成 | 增加无 locale double 和分号/反斜杠字符串列表读写；失败不改输出，复杂 locale/类型列表仍暂不实现 |
-| K.1 | 显式日志 Router 首切片 | 计划中 | 保留现有 `c_log_emit()`，增加显式 handler 注册/移除、domain/level 过滤和同步分发；全局日志、fatal 终止和 printf 族暂不实现 |
+| K.1 | 显式日志 Router 首切片 | 已完成 | 保留现有 `c_log_emit()`，增加显式 handler 注册/移除、domain/level 过滤、fatal mask 和同步分发；全局日志、fatal 终止和 printf 族暂不实现 |

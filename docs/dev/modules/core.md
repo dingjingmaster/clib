@@ -585,7 +585,7 @@ Default_Ignorable_Code_Point 范围。
 
 `c_log_emit()` 校验并同步转发 domain、日志级别、消息和借用键值字段，不保存回调、不产生默认输出，也不访问 syslog 或平台日志后端。
 
-K.1 计划增加显式 `CLogRouter`，承载 handler 注册、移除、domain/level 过滤和同步分发；全局日志状态、fatal 自动终止、printf 族和系统日志后端暂不实现。
+K.1 增加显式 `CLogRouter`，承载 handler 注册、移除、domain/level 过滤、fatal mask 和同步分发；全局日志状态、fatal 自动终止、printf 族和系统日志后端暂不实现。
 
 `c_assert_check()` 检查条件并可同步调用报告回调，失败返回 false；它不输出、不 abort、不 exit，也不修改全局状态。
 
@@ -1126,6 +1126,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-02 | task | 完成 GLib core J.2 URI 组件序列化首切片 | 增加 URI 组件重组、拥有型输出和 round-trip 语义 | URI 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-02 | task | 完成 GLib core J.3 KeyFile 标量类型首切片 | 增加布尔/int64 类型读写、严格解析和失败输出保护 | KeyFile 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-02 | task | 完成 GLib core J.4 KeyFile double/字符串列表首切片 | 增加 C locale double、分号/反斜杠字符串列表读写、失败输出保护 | KeyFile 静态/共享、导出/安装消费者、格式与全量 CTest 回归通过 |
+| 2026-08-02 | task | 完成 GLib core K.1 显式日志 Router 首切片 | 增加 handler 注册/移除、domain/level 过滤、fatal mask 和多线程 emit | Log 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-02 | validation | 收敛 Linux 发布门禁 | cppcheck、clang-tidy、clang-format、全量 CTest 265/265、Valgrind MemCheck、CPack/安装消费者、导出符号、版本、许可证和动态依赖审计通过；跨平台环境仍待验证 |
 | 2026-08-02 | task | 完成 M15 CContext 首切片 | 增加线程安全任务投递、阻塞/非阻塞迭代、pending 查询和释放时任务丢弃语义 | 静态/共享、Context/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 257/257、格式通过 |
 | 2026-08-02 | task | 完成 M15 CMainLoop 首切片 | 增加绑定 Context 的阻塞运行、跨线程 quit 唤醒和停止后释放 | 静态/共享、Context/Loop/导出/安装消费者 TSan 8/8、ASan/UBSan 8/8、全量 CTest 260/260、格式通过 |

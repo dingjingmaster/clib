@@ -1,13 +1,35 @@
 #include "log.h"
 
-#include <errno.h>
+#include "memory.h"
 
-int c_log_emit (CStringView domain, CLogLevel level, CStringView message, const CLogField* fields, size_t count,
-                CLogFunc callback, void* userData)
+#include <errno.h>
+#include <string.h>
+
+typedef struct
+{
+    uint64_t      id;
+    char*         domain;
+    CLogLevelMask levels;
+    CLogFunc      callback;
+    void*         userData;
+} CLogHandler;
+
+struct _CLogRouter
+{
+    CLogHandler*  handlers;
+    size_t        size;
+    size_t        capacity;
+    uint64_t      nextId;
+    CLogLevelMask fatalMask;
+};
+
+static int c_log_validate (CStringView domain, CLogLevel level, CStringView message, const CLogField* fields,
+                           size_t count)
 {
     size_t index;
+
     if ((domain.data == NULL && domain.size != 0) || (message.data == NULL && message.size != 0) ||
-        (count != 0 && fields == NULL) || callback == NULL || level < C_LOG_LEVEL_ERROR || level > C_LOG_LEVEL_DEBUG) {
+        (count != 0 && fields == NULL) || level < C_LOG_LEVEL_ERROR || level > C_LOG_LEVEL_DEBUG) {
         errno = EINVAL;
         return -1;
     }
@@ -18,6 +40,157 @@ int c_log_emit (CStringView domain, CLogLevel level, CStringView message, const 
             return -1;
         }
     }
+    return 0;
+}
+
+static CLogLevelMask c_log_level_bit (CLogLevel level)
+{
+    return UINT32_C (1) << (unsigned)(level - C_LOG_LEVEL_ERROR);
+}
+
+static bool c_log_domain_equal (const char* domain, CStringView value)
+{
+    return domain == NULL ||
+           (strlen (domain) == value.size && (value.size == 0 || memcmp (domain, value.data, value.size) == 0));
+}
+
+static int c_log_router_reserve (CLogRouter* router, size_t capacity)
+{
+    CLogHandler* handlers;
+
+    if (capacity <= router->capacity)
+        return 0;
+    handlers = c_realloc_array (router->handlers, capacity, sizeof (*handlers));
+    if (handlers == NULL)
+        return -1;
+    router->handlers = handlers;
+    router->capacity = capacity;
+    return 0;
+}
+
+int c_log_emit (CStringView domain, CLogLevel level, CStringView message, const CLogField* fields, size_t count,
+                CLogFunc callback, void* userData)
+{
+    if (callback == NULL || c_log_validate (domain, level, message, fields, count) != 0) {
+        errno = EINVAL;
+        return -1;
+    }
     callback (domain, level, message, fields, count, userData);
+    return 0;
+}
+
+CLogRouter* c_log_router_new (void)
+{
+    CLogRouter* router = c_calloc (1, sizeof (*router));
+    if (router != NULL) {
+        router->nextId = 1;
+        router->fatalMask = C_LOG_MASK_ERROR;
+    }
+    return router;
+}
+
+void c_log_router_free (CLogRouter* router)
+{
+    size_t index;
+    if (router == NULL)
+        return;
+    for (index = 0; index < router->size; ++index)
+        c_free (router->handlers[index].domain);
+    c_free (router->handlers);
+    c_free (router);
+}
+
+int c_log_router_add (CLogRouter* router, CStringView domain, CLogLevelMask levels, CLogFunc callback, void* userData,
+                      uint64_t* handlerId)
+{
+    CLogHandler* handler;
+    size_t       capacity;
+
+    if (router == NULL || (domain.data == NULL && domain.size != 0) || levels == 0 ||
+        (levels & (CLogLevelMask)~C_LOG_MASK_ALL) != 0 || callback == NULL || handlerId == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (router->size == router->capacity) {
+        capacity = router->capacity == 0 ? 4 : router->capacity * 2;
+        if (capacity < router->capacity || c_log_router_reserve (router, capacity) != 0)
+            return -1;
+    }
+    if (router->nextId == 0) {
+        errno = EOVERFLOW;
+        return -1;
+    }
+    handler = &router->handlers[router->size];
+    handler->domain = domain.data == NULL ? NULL : c_malloc (domain.size + 1);
+    if (domain.data != NULL && handler->domain == NULL)
+        return -1;
+    if (domain.data != NULL) {
+        memcpy (handler->domain, domain.data, domain.size);
+        handler->domain[domain.size] = '\0';
+    }
+    handler->id = router->nextId++;
+    handler->levels = levels;
+    handler->callback = callback;
+    handler->userData = userData;
+    router->size++;
+    *handlerId = handler->id;
+    return 0;
+}
+
+int c_log_router_remove (CLogRouter* router, uint64_t handlerId)
+{
+    size_t index;
+    if (router == NULL || handlerId == 0) {
+        errno = EINVAL;
+        return -1;
+    }
+    for (index = 0; index < router->size; ++index) {
+        if (router->handlers[index].id == handlerId) {
+            c_free (router->handlers[index].domain);
+            if (index + 1 < router->size)
+                memmove (&router->handlers[index], &router->handlers[index + 1],
+                         (router->size - index - 1) * sizeof (*router->handlers));
+            router->size--;
+            return 0;
+        }
+    }
+    errno = ENOENT;
+    return -1;
+}
+
+int c_log_router_set_fatal_mask (CLogRouter* router, CLogLevelMask mask)
+{
+    if (router == NULL || (mask & (CLogLevelMask)~C_LOG_MASK_ALL) != 0) {
+        errno = EINVAL;
+        return -1;
+    }
+    router->fatalMask = mask;
+    return 0;
+}
+
+int c_log_router_get_fatal_mask (const CLogRouter* router, CLogLevelMask* mask)
+{
+    if (router == NULL || mask == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *mask = router->fatalMask;
+    return 0;
+}
+
+int c_log_router_emit (const CLogRouter* router, CStringView domain, CLogLevel level, CStringView message,
+                       const CLogField* fields, size_t count)
+{
+    size_t        index;
+    CLogLevelMask bit;
+
+    if (router == NULL || c_log_validate (domain, level, message, fields, count) != 0)
+        return -1;
+    bit = c_log_level_bit (level);
+    for (index = 0; index < router->size; ++index) {
+        const CLogHandler* handler = &router->handlers[index];
+        if ((handler->levels & bit) != 0 && c_log_domain_equal (handler->domain, domain))
+            handler->callback (domain, level, message, fields, count, handler->userData);
+    }
     return 0;
 }

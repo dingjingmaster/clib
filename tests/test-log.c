@@ -1,7 +1,22 @@
+#include <clib/atomic.h>
 #include <clib/log.h>
+#include <clib/thread.h>
 
 #include <assert.h>
+#include <errno.h>
 #include <string.h>
+
+typedef struct
+{
+    CAtomicInt calls;
+    CAtomicInt lastLevel;
+} LogState;
+
+typedef struct
+{
+    const CLogRouter* router;
+    LogState*         state;
+} EmitThreadData;
 
 static void receive (CStringView domain, CLogLevel level, CStringView message, const CLogField* fields, size_t count,
                      void* userData)
@@ -12,6 +27,27 @@ static void receive (CStringView domain, CLogLevel level, CStringView message, c
     *called = 1;
 }
 
+static void receive_router (CStringView domain, CLogLevel level, CStringView message, const CLogField* fields,
+                            size_t count, void* userData)
+{
+    LogState* state = userData;
+    (void)domain;
+    (void)message;
+    (void)fields;
+    (void)count;
+    c_atomic_int_inc (&state->calls);
+    c_atomic_int_set (&state->lastLevel, level);
+}
+
+static void emit_worker (void* userData)
+{
+    EmitThreadData* data = userData;
+    size_t          index;
+    for (index = 0; index < 100; index++)
+        assert (c_log_router_emit (data->router, c_string_view_from_cstr ("test"), C_LOG_LEVEL_INFO,
+                                   c_string_view_from_cstr ("thread"), NULL, 0) == 0);
+}
+
 int main (void)
 {
     CLogField field = {c_string_view_from_cstr ("id"), c_string_view_from_cstr ("7")};
@@ -19,5 +55,52 @@ int main (void)
     assert (c_log_emit (c_string_view_from_cstr ("test"), C_LOG_LEVEL_INFO, c_string_view_from_cstr ("ok"), &field, 1,
                         receive, &called) == 0);
     assert (called == 1);
+
+    {
+        CLogRouter*    router = c_log_router_new ();
+        LogState       state;
+        CLogLevelMask  mask;
+        uint64_t       firstId;
+        uint64_t       secondId;
+        CThread*       threads[4];
+        EmitThreadData threadData;
+        size_t         index;
+
+        assert (router != NULL);
+        c_atomic_int_init (&state.calls, 0);
+        c_atomic_int_init (&state.lastLevel, C_LOG_LEVEL_INFO);
+        assert (c_log_router_get_fatal_mask (router, &mask) == 0 && mask == C_LOG_MASK_ERROR);
+        assert (c_log_router_add (router, c_string_view_from_cstr ("test"), C_LOG_MASK_INFO, receive_router, &state,
+                                  &firstId) == 0);
+        assert (c_log_router_add (router, (CStringView){NULL, 0}, C_LOG_MASK_WARNING, receive_router, &state,
+                                  &secondId) == 0);
+        assert (firstId != secondId);
+        assert (c_log_router_emit (router, c_string_view_from_cstr ("test"), C_LOG_LEVEL_INFO,
+                                   c_string_view_from_cstr ("one"), NULL, 0) == 0 &&
+                c_atomic_int_get (&state.calls) == 1 && c_atomic_int_get (&state.lastLevel) == C_LOG_LEVEL_INFO);
+        assert (c_log_router_emit (router, c_string_view_from_cstr ("other"), C_LOG_LEVEL_INFO,
+                                   c_string_view_from_cstr ("two"), NULL, 0) == 0 &&
+                c_atomic_int_get (&state.calls) == 1);
+        assert (c_log_router_emit (router, c_string_view_from_cstr ("other"), C_LOG_LEVEL_WARNING,
+                                   c_string_view_from_cstr ("three"), NULL, 0) == 0 &&
+                c_atomic_int_get (&state.calls) == 2 && c_atomic_int_get (&state.lastLevel) == C_LOG_LEVEL_WARNING);
+        threadData.router = router;
+        threadData.state = &state;
+        for (index = 0; index < 4; index++) {
+            threads[index] = c_thread_new (emit_worker, &threadData);
+            assert (threads[index] != NULL);
+        }
+        for (index = 0; index < 4; index++) {
+            assert (c_thread_join (threads[index]));
+            assert (c_thread_free (threads[index]));
+        }
+        assert (c_atomic_int_get (&state.calls) == 402);
+        assert (c_log_router_set_fatal_mask (router, C_LOG_MASK_ERROR | C_LOG_MASK_CRITICAL) == 0);
+        assert (c_log_router_get_fatal_mask (router, &mask) == 0 && mask == (C_LOG_MASK_ERROR | C_LOG_MASK_CRITICAL));
+        assert (c_log_router_remove (router, firstId) == 0);
+        errno = 0;
+        assert (c_log_router_remove (router, firstId) == -1 && errno == ENOENT);
+        c_log_router_free (router);
+    }
     return 0;
 }
