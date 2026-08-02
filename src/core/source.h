@@ -19,6 +19,9 @@ C_API CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* use
 /** @brief 创建一个间隔到期后执行一次的 Timer Source。 */
 C_API CSource* c_source_new_timeout (CContext* context, uint32_t timeoutMs, CSourceFunc func, void* userData);
 
+/** @brief 创建一个可读事件触发一次的 I/O Source；handle 所有权仍归调用方。 */
+C_API CSource* c_source_new_readable (CContext* context, intptr_t handle, CSourceFunc func, void* userData);
+
 /** @brief 取消 Source 并释放调用方持有的引用。 */
 C_API bool c_source_destroy (CSource* source);
 

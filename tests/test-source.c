@@ -2,6 +2,13 @@
 #include <clib/source.h>
 
 #include <assert.h>
+#include <stdint.h>
+
+#if defined(_WIN32)
+#include <windows.h>
+#else
+#include <unistd.h>
+#endif
 
 static bool repeat_three_times (void* userData)
 {
@@ -49,6 +56,39 @@ int main (void)
     assert (c_source_destroy (source));
     assert (c_context_iteration (context, false));
     assert (count == 4);
+    {
+#if defined(_WIN32)
+        HANDLE readHandle;
+        HANDLE writeHandle;
+        DWORD  written;
+#else
+        int     descriptors[2];
+        ssize_t written;
+#endif
+
+#if defined(_WIN32)
+        assert (CreatePipe (&readHandle, &writeHandle, NULL, 0));
+        written = 0;
+        assert (WriteFile (writeHandle, "x", 1, &written, NULL));
+        source = c_source_new_readable (context, (intptr_t)readHandle, unexpected, &count);
+#else
+        assert (pipe (descriptors) == 0);
+        written = write (descriptors[1], "x", 1);
+        assert (written == 1);
+        source = c_source_new_readable (context, descriptors[0], unexpected, &count);
+#endif
+        assert (source != NULL);
+        assert (c_context_iteration (context, true));
+        assert (count == 5);
+        assert (c_source_destroy (source));
+#if defined(_WIN32)
+        CloseHandle (readHandle);
+        CloseHandle (writeHandle);
+#else
+        close (descriptors[0]);
+        close (descriptors[1]);
+#endif
+    }
     assert (c_context_free (context));
     return 0;
 }
