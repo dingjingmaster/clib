@@ -1,7 +1,22 @@
 #include <clib/process.h>
+#include <clib/thread.h>
 
 #include <errno.h>
 #include <string.h>
+
+typedef struct
+{
+    CProcess* process;
+    int       exitCode;
+    int       result;
+} WaitProcess;
+
+static void wait_process_worker (void* userData)
+{
+    WaitProcess* state = (WaitProcess*)userData;
+
+    state->result = c_process_wait (state->process, &state->exitCode);
+}
 
 int main (void)
 {
@@ -57,6 +72,28 @@ int main (void)
         c_process_free (process);
         return 4;
     }
+
+    process = c_process_spawn (executable, terminateArguments,
+                               sizeof (terminateArguments) / sizeof (terminateArguments[0]) - 1);
+    if (process == NULL) {
+        return 4;
+    }
+    {
+        WaitProcess state = {process, -1, -1};
+        CThread*    waitThread;
+
+        if (!c_process_is_running (process)) {
+            c_process_free (process);
+            return 4;
+        }
+        waitThread = c_thread_new (wait_process_worker, &state);
+        if (waitThread == NULL || c_process_terminate (process) != 0 || !c_thread_join (waitThread) ||
+            !c_thread_free (waitThread) || state.result != 0 || !c_process_free (process)) {
+            c_thread_free (waitThread);
+            c_process_free (process);
+            return 4;
+        }
+    }
     errno = 0;
     if (c_process_wait (NULL, &exitCode) != -1 || errno != EINVAL) {
         return 5;
@@ -93,12 +130,24 @@ int main (void)
         c_process_free (process);
         return 7;
     }
+    process = c_process_spawn_with_pipes (executable, terminateArguments,
+                                          sizeof (terminateArguments) / sizeof (terminateArguments[0]) - 1, NULL);
+    output[0] = 'X';
+    transferred = 99;
+    if (process == NULL ||
+        c_process_read_stdout_timeout (process, output, sizeof (output) - 1, &transferred, 1) != -1 ||
+        errno != ETIMEDOUT || output[0] != 'X' || transferred != 99 || c_process_terminate (process) != 0 ||
+        c_process_wait_timeout (process, 1000, &exitCode) != 0 || !c_process_close_stdin (process) ||
+        !c_process_close_stdout (process) || !c_process_close_stderr (process) || !c_process_free (process)) {
+        c_process_free (process);
+        return 8;
+    }
     process = c_process_spawn (executable, terminateArguments,
                                sizeof (terminateArguments) / sizeof (terminateArguments[0]) - 1);
     if (process == NULL || c_process_terminate (process) != 0 || c_process_wait (process, &exitCode) != 0 ||
         !c_process_free (process)) {
         c_process_free (process);
-        return 8;
+        return 9;
     }
     return 0;
 }

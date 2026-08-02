@@ -1023,6 +1023,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-02 | task | 完成 M15 Source 调度优先级首个高级切片 | 增加 `c_source_set_priority()`、原子优先级存储、后续投递排序和已入队任务不重排契约 | Source 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、cppcheck、clang-tidy、格式与全量 CTest 265/265 通过 |
 | 2026-08-02 | validation | 建立 M12–M15 高级能力矩阵并修复 M15 并发边界 | 明确已完成、契约缺失和暂不实现范围；修复周期 Source 回调期间跨线程 destroy 提前销毁 callback 同步对象的问题 | M15 Source 静态/共享、TSan/ASan/UBSan 各 2/2；全量 CTest 265/265；格式通过 |
 | 2026-08-02 | validation | 补齐 M15 Source/MainLoop 生命周期与并发规范测试 | 覆盖 Timer 提前 destroy、false 停止、Context/Source 释放顺序、周期回调不重入、并发 destroy 唯一成功、Context 投递并发和跨线程 quit | Source/MainLoop 静态/共享、TSan/ASan/UBSan 各 4/4；Valgrind 0 errors；全量 CTest 265/265；格式通过 |
+| 2026-08-02 | validation | 补齐 M12 ThreadPool 与 M14 Process 并发规范测试 | 覆盖线程池 push/close、cancel_pending/worker、任务单次执行、进程 terminate/wait、is_running、管道超时和关闭回收；内部进程生命周期标志改用平台原子 | ThreadPool/Process 静态/共享、TSan/ASan/UBSan 各 4/4；主测试 Valgrind 0 errors；全量 CTest 265/265；格式通过 |
 | 2026-08-01 | task | 增加严格 IDNA2008 ToASCII/ToUnicode | 接入 Unicode 17.0.0 IDNA 派生属性范围表、NFC、上下文/Bidi 校验和 Punycode 双向转换，提供容量/错误偏移 API | 全量 CTest 165/165；ASan/UBSan 定向 1/1 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |

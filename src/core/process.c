@@ -5,6 +5,8 @@
 
 #include "process.h"
 
+#include "internal/portability/atomic.h"
+
 #include <clib/memory.h>
 #include <clib/time.h>
 
@@ -152,9 +154,9 @@ static int c_process_read_fd_timeout (int fd, void* data, size_t size, size_t* t
 
 struct _CProcess
 {
-    bool waited;
-    bool observedExit;
-    int  observedExitCode;
+    CInternalAtomicUint32 waited;
+    CInternalAtomicUint32 observedExit;
+    int                   observedExitCode;
 #if defined(_WIN32)
     HANDLE handle;
     HANDLE stdinHandle;
@@ -327,8 +329,8 @@ static CProcess* c_process_spawn_internal (const char* executable, const char* c
             CloseHandle (stderrHandle);
             return NULL;
         }
-        process->waited = false;
-        process->observedExit = false;
+        c_internal_atomic_uint32_init (&process->waited, 0);
+        c_internal_atomic_uint32_init (&process->observedExit, 0);
         process->observedExitCode = 0;
         process->handle = information.hProcess;
         process->stdinHandle = stdinHandle;
@@ -406,8 +408,8 @@ static CProcess* c_process_spawn_internal (const char* executable, const char* c
             (void)waitpid (pid, NULL, 0);
             return NULL;
         }
-        process->waited = false;
-        process->observedExit = false;
+        c_internal_atomic_uint32_init (&process->waited, 0);
+        c_internal_atomic_uint32_init (&process->observedExit, 0);
         process->observedExitCode = 0;
         process->pid = pid;
         process->stdinFd = stdinPipe[1];
@@ -648,12 +650,12 @@ bool c_process_close_stderr (CProcess* process)
 
 int c_process_wait (CProcess* process, int* exitCode)
 {
-    if (process == NULL || exitCode == NULL || process->waited) {
+    if (process == NULL || exitCode == NULL || c_internal_atomic_uint32_load (&process->waited) != 0) {
         errno = EINVAL;
         return -1;
     }
 #if defined(_WIN32)
-    if (process->observedExit) {
+    if (c_internal_atomic_uint32_load (&process->observedExit) != 0) {
         *exitCode = process->observedExitCode;
     } else if (WaitForSingleObject (process->handle, INFINITE) != WAIT_OBJECT_0 ||
                !GetExitCodeProcess (process->handle, (DWORD*)exitCode)) {
@@ -664,7 +666,7 @@ int c_process_wait (CProcess* process, int* exitCode)
     {
         int status;
 
-        if (process->observedExit) {
+        if (c_internal_atomic_uint32_load (&process->observedExit) != 0) {
             *exitCode = process->observedExitCode;
         } else {
             if (waitpid (process->pid, &status, 0) < 0) {
@@ -674,21 +676,21 @@ int c_process_wait (CProcess* process, int* exitCode)
         }
     }
 #endif
-    process->waited = true;
+    c_internal_atomic_uint32_store (&process->waited, 1);
     return 0;
 }
 
 int c_process_wait_timeout (CProcess* process, uint32_t timeoutMs, int* exitCode)
 {
-    if (process == NULL || exitCode == NULL || process->waited) {
+    if (process == NULL || exitCode == NULL || c_internal_atomic_uint32_load (&process->waited) != 0) {
         errno = EINVAL;
         return -1;
     }
 #if defined(_WIN32)
     {
-        if (process->observedExit) {
+        if (c_internal_atomic_uint32_load (&process->observedExit) != 0) {
             *exitCode = process->observedExitCode;
-            process->waited = true;
+            c_internal_atomic_uint32_store (&process->waited, 1);
             return 0;
         }
         DWORD result = WaitForSingleObject (process->handle, timeoutMs);
@@ -707,9 +709,9 @@ int c_process_wait_timeout (CProcess* process, uint32_t timeoutMs, int* exitCode
         struct timespec delay = {0, 1000000};
         uint32_t        elapsed;
 
-        if (process->observedExit) {
+        if (c_internal_atomic_uint32_load (&process->observedExit) != 0) {
             *exitCode = process->observedExitCode;
-            process->waited = true;
+            c_internal_atomic_uint32_store (&process->waited, 1);
             return 0;
         }
 
@@ -720,7 +722,7 @@ int c_process_wait_timeout (CProcess* process, uint32_t timeoutMs, int* exitCode
             if (result == process->pid) {
                 *exitCode = c_process_status_to_exit_code (status);
                 process->observedExitCode = *exitCode;
-                process->waited = true;
+                c_internal_atomic_uint32_store (&process->waited, 1);
                 return 0;
             }
             if (result < 0) {
@@ -735,13 +737,13 @@ int c_process_wait_timeout (CProcess* process, uint32_t timeoutMs, int* exitCode
         return -1;
     }
 #endif
-    process->waited = true;
+    c_internal_atomic_uint32_store (&process->waited, 1);
     return 0;
 }
 
 int c_process_terminate (CProcess* process)
 {
-    if (process == NULL || process->waited) {
+    if (process == NULL || c_internal_atomic_uint32_load (&process->waited) != 0) {
         errno = EINVAL;
         return -1;
     }
@@ -764,7 +766,8 @@ bool c_process_is_running (CProcess* process)
         errno = EINVAL;
         return false;
     }
-    if (process->waited || process->observedExit)
+    if (c_internal_atomic_uint32_load (&process->waited) != 0 ||
+        c_internal_atomic_uint32_load (&process->observedExit) != 0)
         return false;
 #if defined(_WIN32)
     {
@@ -776,7 +779,7 @@ bool c_process_is_running (CProcess* process)
             errno = EIO;
             return false;
         }
-        process->observedExit = true;
+        c_internal_atomic_uint32_store (&process->observedExit, 1);
         return false;
     }
 #else
@@ -789,7 +792,7 @@ bool c_process_is_running (CProcess* process)
         if (result < 0)
             return false;
         process->observedExitCode = c_process_status_to_exit_code (status);
-        process->observedExit = true;
+        c_internal_atomic_uint32_store (&process->observedExit, 1);
         return false;
     }
 #endif
@@ -800,7 +803,7 @@ bool c_process_free (CProcess* process)
     if (process == NULL) {
         return true;
     }
-    if (!process->waited) {
+    if (c_internal_atomic_uint32_load (&process->waited) == 0) {
         errno = EBUSY;
         return false;
     }

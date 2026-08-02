@@ -1,6 +1,7 @@
 #include <clib/async-queue.h>
 #include <clib/spin-lock.h>
 #include <clib/thread-pool.h>
+#include <clib/thread.h>
 
 #include <assert.h>
 #include <errno.h>
@@ -42,11 +43,46 @@ typedef struct _CancelOrder
     size_t count;
 } CancelOrder;
 
+typedef struct
+{
+    CThreadPool* pool;
+    CAsyncQueue* started;
+    uint32_t*    tasks;
+    size_t       taskCount;
+    size_t       pushed;
+} PushCloseData;
+
+typedef struct
+{
+    CThreadPool* pool;
+    CancelOrder* order;
+    size_t       cancelled;
+} CancelRequest;
+
 static void cancel_order_task (void* task, void* userData)
 {
     CancelOrder* order = (CancelOrder*)userData;
 
     order->values[order->count++] = *(int*)task;
+}
+
+static void push_close_worker (void* userData)
+{
+    PushCloseData* data = (PushCloseData*)userData;
+    size_t         index;
+
+    assert (c_async_queue_push (data->started, NULL) == 0);
+    for (index = 0; index < data->taskCount; ++index) {
+        if (c_thread_pool_push (data->pool, &data->tasks[index]) == 0)
+            ++data->pushed;
+    }
+}
+
+static void cancel_pending_worker (void* userData)
+{
+    CancelRequest* request = (CancelRequest*)userData;
+
+    assert (c_thread_pool_cancel_pending (request->pool, cancel_order_task, request->order, &request->cancelled) == 0);
 }
 
 int main (void)
@@ -75,12 +111,41 @@ int main (void)
     assert (c_thread_pool_free (pool));
 
     {
+        CThreadPool*  pushPool;
+        CAsyncQueue*  started = c_async_queue_new (NULL);
+        PushCloseData pushData;
+        CThread*      pushThread;
+        void*         signal;
+
+        assert (started != NULL);
+        pushPool = c_thread_pool_new (2, count_task, &counter);
+        assert (pushPool != NULL);
+        pushData.pool = pushPool;
+        pushData.started = started;
+        pushData.tasks = tasks;
+        pushData.taskCount = 100;
+        pushData.pushed = 0;
+        pushThread = c_thread_new (push_close_worker, &pushData);
+        assert (pushThread != NULL);
+        assert (c_async_queue_pop_timeout (started, &signal, 1000));
+        assert (c_thread_pool_close (pushPool));
+        assert (c_thread_join (pushThread));
+        assert (c_thread_free (pushThread));
+        assert (c_thread_pool_join (pushPool));
+        assert (counter.count == 100 + pushData.pushed);
+        assert (c_thread_pool_free (pushPool));
+        c_async_queue_free (started);
+    }
+
+    {
         CThreadPool*     blockingPool;
         CAsyncQueue*     started = c_async_queue_new (NULL);
         CAsyncQueue*     release = c_async_queue_new (NULL);
         BlockingPoolData blockingData = {started, release};
         size_t           cancelled = 0;
         void*            signal;
+        CThread*         cancelThread;
+        CancelRequest    cancelRequest;
         uint32_t         pendingTasks[3] = {1, 2, 3};
         CancelOrder      order = {{0, 0, 0}, 0};
 
@@ -93,7 +158,14 @@ int main (void)
         assert (c_thread_pool_push_priority (blockingPool, -10, &pendingTasks[2]) == 0);
         assert (c_thread_pool_push_priority (blockingPool, 0, &pendingTasks[0]) == 0);
         assert (c_thread_pool_pending (blockingPool) == 3);
-        assert (c_thread_pool_cancel_pending (blockingPool, cancel_order_task, &order, &cancelled) == 0);
+        cancelRequest.pool = blockingPool;
+        cancelRequest.order = &order;
+        cancelRequest.cancelled = 0;
+        cancelThread = c_thread_new (cancel_pending_worker, &cancelRequest);
+        assert (cancelThread != NULL);
+        assert (c_thread_join (cancelThread));
+        assert (c_thread_free (cancelThread));
+        cancelled = cancelRequest.cancelled;
         assert (cancelled == 3 && order.count == 3);
         assert (order.values[0] == 3 && order.values[1] == 1 && order.values[2] == 2);
         assert (c_thread_pool_pending (blockingPool) == 0);
