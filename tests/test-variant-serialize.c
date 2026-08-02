@@ -1,0 +1,68 @@
+#include <clib/variant-serialize.h>
+#include <clib/memory.h>
+
+#include <assert.h>
+#include <string.h>
+
+static void check_roundtrip (CVariant* value)
+{
+    char*          textData;
+    unsigned char* binaryData;
+    size_t         textSize;
+    size_t         binarySize;
+    size_t         errorOffset;
+    CVariant*      textValue;
+    CVariant*      binaryValue;
+
+    assert (c_variant_to_text (value, &textData, &textSize) == 0);
+    assert (c_variant_to_binary (value, &binaryData, &binarySize) == 0);
+    textValue = c_variant_from_text (c_string_view_from_data (textData, textSize), &errorOffset);
+    binaryValue = c_variant_from_binary (c_string_view_from_data ((const char*)binaryData, binarySize), &errorOffset);
+    assert (textValue != NULL && binaryValue != NULL);
+    assert (c_variant_type (textValue) == c_variant_type (value));
+    assert (c_variant_type (binaryValue) == c_variant_type (value));
+    c_variant_unref (textValue);
+    c_variant_unref (binaryValue);
+    c_free (textData);
+    c_free (binaryData);
+}
+
+int main (void)
+{
+    CVariant*       booleanValue = c_variant_new_boolean (true);
+    CVariant*       integerValue = c_variant_new_int64 (INT64_MIN);
+    CVariant*       unsignedValue = c_variant_new_uint64 (UINT64_MAX);
+    CVariant*       stringValue = c_variant_new_string (c_string_view_from_cstr ("a:b\n"));
+    CVariant*       children[] = {booleanValue, integerValue, unsignedValue, stringValue};
+    CVariant*       tuple = c_variant_new_tuple (children, 4);
+    CVariant*       arrayChildren[] = {booleanValue, c_variant_new_boolean (false)};
+    CVariant*       array = c_variant_new_array (arrayChildren, 2);
+    char*           textData;
+    size_t          textSize;
+    size_t          errorOffset;
+    CVariant*       parsed;
+
+    assert (booleanValue != NULL && integerValue != NULL && unsignedValue != NULL && stringValue != NULL &&
+            tuple != NULL && array != NULL);
+    check_roundtrip (booleanValue);
+    check_roundtrip (integerValue);
+    check_roundtrip (unsignedValue);
+    check_roundtrip (stringValue);
+    check_roundtrip (tuple);
+    check_roundtrip (array);
+    assert (c_variant_to_text (tuple, &textData, &textSize) == 0);
+    assert (strcmp (textData, "t4{b1i-9223372036854775808u18446744073709551615s4:a:b\n}") == 0);
+    parsed = c_variant_from_text (c_string_view_from_cstr ("s3:ab"), &errorOffset);
+    assert (parsed == NULL && errorOffset == 3);
+    parsed = c_variant_from_binary (c_string_view_from_cstr ("CVB1B2"), &errorOffset);
+    assert (parsed == NULL && errorOffset == 6);
+    c_free (textData);
+    c_variant_unref (tuple);
+    c_variant_unref (array);
+    c_variant_unref (booleanValue);
+    c_variant_unref (integerValue);
+    c_variant_unref (unsignedValue);
+    c_variant_unref (stringValue);
+    c_variant_unref (arrayChildren[1]);
+    return 0;
+}

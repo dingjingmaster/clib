@@ -195,3 +195,6 @@
 | 2026-08-02 | L3 | public-contract, memory, lifecycle | core | research | [30-research-m11-variant-iterator.md](30-research-m11-variant-iterator.md) | 已确认 | 明确 Iterator 持有父值引用、子值返回新引用和顺序访问契约 |
 | 2026-08-02 | L3 | public-contract, memory, lifecycle | core | plan | [30-plan-m11-variant-iterator.md](30-plan-m11-variant-iterator.md) | 已完成 | 固化 Tuple/Array Iterator 的生命周期、结束状态和无修改边界 |
 | 2026-08-02 | L3 | public-contract, memory, lifecycle | core | summary | [30-summary-m11-variant-iterator.md](30-summary-m11-variant-iterator.md) | 已完成 | 完成无系统依赖的 Variant Tuple/Array Iterator 首切片；Variant 定向 ASan/UBSan 11/11 通过 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | research | [31-research-m11-variant-serialization.md](31-research-m11-variant-serialization.md) | 已确认 | 固化无依赖 canonical 文本/二进制格式、深度限制和错误偏移契约 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | plan | [31-plan-m11-variant-serialization.md](31-plan-m11-variant-serialization.md) | 已完成 | 固化六种 Variant 类型的文本/二进制编码、失败回滚和发布接线 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | summary | [31-summary-m11-variant-serialization.md](31-summary-m11-variant-serialization.md) | 已完成 | 完成无系统依赖的 Variant canonical 文本/二进制编解码；全量 CTest 207/207、定向 ASan/UBSan 14/14 通过 |

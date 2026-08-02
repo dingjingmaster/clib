@@ -371,6 +371,10 @@ set(
     c_variant_iterator_free
     c_variant_iterator_new
     c_variant_iterator_next
+    c_variant_from_binary
+    c_variant_from_text
+    c_variant_to_binary
+    c_variant_to_text
     c_random_free
     c_random_int_range
     c_random_new

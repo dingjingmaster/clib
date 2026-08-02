@@ -56,6 +56,7 @@ clib_add_dual_test(assert test-assert.c)
 clib_add_dual_test(variant test-variant.c)
 clib_add_dual_test(variant_builder test-variant-builder.c)
 clib_add_dual_test(variant_iterator test-variant-iterator.c)
+clib_add_dual_test(variant_serialize test-variant-serialize.c)
 clib_add_dual_test(ascii test-ascii.c)
 clib_add_dual_test(array test-array.c)
 clib_add_dual_test(base64 test-base64.c)
@@ -143,6 +144,7 @@ foreach(header IN ITEMS
         variant
         variant_builder
         variant_iterator
+        variant_serialize
         forward-list
         hash-table
         hash-iterator

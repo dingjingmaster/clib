@@ -58,6 +58,7 @@
 #include <clib/uuid.h>
 #include <clib/variant-builder.h>
 #include <clib/variant-iterator.h>
+#include <clib/variant-serialize.h>
 #include <clib/variant.h>
 #include <clib/version.h>
 
