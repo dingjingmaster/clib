@@ -12,6 +12,7 @@
 #include <clib/memory.h>
 
 #include <errno.h>
+#include <signal.h>
 
 #if defined(_WIN32)
 #include <windows.h>
@@ -19,6 +20,17 @@
 #include <poll.h>
 #include <time.h>
 #endif
+
+#define C_SOURCE_SIGNAL_LIMIT 64
+
+static CInternalAtomicUint32  gsSignalPending[C_SOURCE_SIGNAL_LIMIT];
+static CInternalAtomicPointer gsSignalOwners[C_SOURCE_SIGNAL_LIMIT];
+
+static void c_source_signal_handler (int signalNumber)
+{
+    if (signalNumber > 0 && signalNumber < C_SOURCE_SIGNAL_LIMIT)
+        c_internal_atomic_uint32_store (&gsSignalPending[signalNumber], 1);
+}
 
 struct _CSource
 {
@@ -33,14 +45,17 @@ struct _CSource
     bool                  readable;
     bool                  writable;
     bool                  child;
-    CProcess*             process;
-    CChildSourceFunc      childFunc;
-    int                   exitCode;
-    bool                  periodic;
-    CInternalMutex        callbackMutex;
-    CInternalCondition    callbackCondition;
-    bool                  callbackDone;
-    bool                  callbackRepeat;
+    bool                  signalSource;
+    int                   signalNumber;
+    void (*oldSignalHandler) (int);
+    CProcess*          process;
+    CChildSourceFunc   childFunc;
+    int                exitCode;
+    bool               periodic;
+    CInternalMutex     callbackMutex;
+    CInternalCondition callbackCondition;
+    bool               callbackDone;
+    bool               callbackRepeat;
 };
 
 static void c_source_release (CSource* source)
@@ -62,7 +77,7 @@ static void c_source_dispatch (void* userData)
     if (source->child) {
         source->childFunc (source->exitCode, source->userData);
         repeat = false;
-    } else if (source->periodic) {
+    } else if (source->periodic || source->signalSource) {
         repeat = source->func (source->userData);
         c_internal_mutex_lock (&source->callbackMutex);
         source->callbackRepeat = repeat;
@@ -178,6 +193,43 @@ static void c_source_periodic_thread (void* userData)
     c_source_release (source);
 }
 
+static bool c_source_wait_signal (CSource* source)
+{
+    while (c_internal_atomic_uint32_load (&source->active) != 0) {
+        if (c_internal_atomic_uint32_load (&gsSignalPending[source->signalNumber]) != 0) {
+            c_internal_atomic_uint32_store (&gsSignalPending[source->signalNumber], 0);
+            return true;
+        }
+        c_source_sleep (1);
+    }
+    return false;
+}
+
+static void c_source_signal_thread (void* userData)
+{
+    CSource* source = (CSource*)userData;
+    bool     repeat = true;
+
+    while (repeat && c_internal_atomic_uint32_load (&source->active) != 0) {
+        if (!c_source_wait_signal (source))
+            break;
+        (void)c_internal_atomic_uint32_fetch_add (&source->refs, 1);
+        c_internal_mutex_lock (&source->callbackMutex);
+        source->callbackDone = false;
+        c_internal_mutex_unlock (&source->callbackMutex);
+        if (!c_context_invoke (source->context, c_source_dispatch, source)) {
+            c_source_release (source);
+            break;
+        }
+        c_internal_mutex_lock (&source->callbackMutex);
+        while (!source->callbackDone && c_internal_atomic_uint32_load (&source->active) != 0)
+            c_internal_condition_wait (&source->callbackCondition, &source->callbackMutex);
+        repeat = source->callbackRepeat;
+        c_internal_mutex_unlock (&source->callbackMutex);
+    }
+    c_source_release (source);
+}
+
 CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* userData)
 {
     CSource* source;
@@ -201,6 +253,9 @@ CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* userData)
     source->readable = false;
     source->writable = false;
     source->child = false;
+    source->signalSource = false;
+    source->signalNumber = 0;
+    source->oldSignalHandler = SIG_DFL;
     source->process = NULL;
     source->childFunc = NULL;
     source->exitCode = 0;
@@ -233,6 +288,9 @@ CSource* c_source_new_timeout (CContext* context, uint32_t timeoutMs, CSourceFun
     source->readable = false;
     source->writable = false;
     source->child = false;
+    source->signalSource = false;
+    source->signalNumber = 0;
+    source->oldSignalHandler = SIG_DFL;
     source->process = NULL;
     source->childFunc = NULL;
     source->exitCode = 0;
@@ -267,6 +325,9 @@ CSource* c_source_new_readable (CContext* context, intptr_t handle, CSourceFunc 
     source->readable = true;
     source->writable = false;
     source->child = false;
+    source->signalSource = false;
+    source->signalNumber = 0;
+    source->oldSignalHandler = SIG_DFL;
     source->process = NULL;
     source->childFunc = NULL;
     source->exitCode = 0;
@@ -302,6 +363,9 @@ CSource* c_source_new_writable (CContext* context, intptr_t handle, CSourceFunc 
     source->readable = false;
     source->writable = true;
     source->child = false;
+    source->signalSource = false;
+    source->signalNumber = 0;
+    source->oldSignalHandler = SIG_DFL;
     source->process = NULL;
     source->childFunc = NULL;
     source->exitCode = 0;
@@ -311,6 +375,77 @@ CSource* c_source_new_writable (CContext* context, intptr_t handle, CSourceFunc 
     c_internal_atomic_uint32_init (&source->refs, 2);
     source->timerThread = c_thread_new (c_source_timer_thread, source);
     if (source->timerThread == NULL) {
+        c_free (source);
+        return NULL;
+    }
+    return source;
+}
+
+CSource* c_source_new_signal (CContext* context, int signalNumber, CSourceFunc func, void* userData)
+{
+    CSource* source;
+    void*    expected = NULL;
+
+    if (context == NULL || func == NULL || signalNumber <= 0 || signalNumber >= C_SOURCE_SIGNAL_LIMIT) {
+        errno = EINVAL;
+        return NULL;
+    }
+    source = (CSource*)c_malloc (sizeof (*source));
+    if (source == NULL)
+        return NULL;
+    source->context = context;
+    source->func = func;
+    source->userData = userData;
+    source->timeoutMs = 0;
+    source->handle = 0;
+    source->readable = false;
+    source->writable = false;
+    source->child = false;
+    source->signalSource = true;
+    source->signalNumber = signalNumber;
+    source->oldSignalHandler = SIG_DFL;
+    source->process = NULL;
+    source->childFunc = NULL;
+    source->exitCode = 0;
+    source->periodic = false;
+    source->callbackDone = false;
+    source->callbackRepeat = false;
+    source->timerThread = NULL;
+    if (!c_internal_atomic_pointer_compare_exchange (&gsSignalOwners[signalNumber], &expected, source)) {
+        c_free (source);
+        errno = EBUSY;
+        return NULL;
+    }
+    source->oldSignalHandler = signal (signalNumber, c_source_signal_handler);
+    if (source->oldSignalHandler == SIG_ERR) {
+        c_internal_atomic_pointer_store (&gsSignalOwners[signalNumber], NULL);
+        c_free (source);
+        errno = EINVAL;
+        return NULL;
+    }
+    if (!c_internal_mutex_init (&source->callbackMutex)) {
+        (void)signal (signalNumber, source->oldSignalHandler);
+        c_internal_atomic_pointer_store (&gsSignalOwners[signalNumber], NULL);
+        c_free (source);
+        errno = EAGAIN;
+        return NULL;
+    }
+    if (!c_internal_condition_init (&source->callbackCondition)) {
+        c_internal_mutex_destroy (&source->callbackMutex);
+        (void)signal (signalNumber, source->oldSignalHandler);
+        c_internal_atomic_pointer_store (&gsSignalOwners[signalNumber], NULL);
+        c_free (source);
+        errno = EAGAIN;
+        return NULL;
+    }
+    c_internal_atomic_uint32_init (&source->active, 1);
+    c_internal_atomic_uint32_init (&source->refs, 2);
+    source->timerThread = c_thread_new (c_source_signal_thread, source);
+    if (source->timerThread == NULL) {
+        c_internal_condition_destroy (&source->callbackCondition);
+        c_internal_mutex_destroy (&source->callbackMutex);
+        (void)signal (signalNumber, source->oldSignalHandler);
+        c_internal_atomic_pointer_store (&gsSignalOwners[signalNumber], NULL);
         c_free (source);
         return NULL;
     }
@@ -337,6 +472,9 @@ CSource* c_source_new_periodic (CContext* context, uint32_t intervalMs, CSourceF
     source->readable = false;
     source->writable = false;
     source->child = false;
+    source->signalSource = false;
+    source->signalNumber = 0;
+    source->oldSignalHandler = SIG_DFL;
     source->process = NULL;
     source->childFunc = NULL;
     source->exitCode = 0;
@@ -387,6 +525,9 @@ CSource* c_source_new_child (CContext* context, CProcess* process, CChildSourceF
     source->readable = false;
     source->writable = false;
     source->child = true;
+    source->signalSource = false;
+    source->signalNumber = 0;
+    source->oldSignalHandler = SIG_DFL;
     source->process = process;
     source->childFunc = func;
     source->exitCode = 0;
@@ -412,7 +553,7 @@ bool c_source_destroy (CSource* source)
     if (!c_internal_atomic_uint32_compare_exchange (&source->active, &expected, 0)) {
         return false;
     }
-    if (source->periodic) {
+    if (source->periodic || source->signalSource) {
         c_internal_mutex_lock (&source->callbackMutex);
         c_internal_condition_notify_all (&source->callbackCondition);
         c_internal_mutex_unlock (&source->callbackMutex);
@@ -422,10 +563,14 @@ bool c_source_destroy (CSource* source)
         (void)c_thread_free (source->timerThread);
         source->timerThread = NULL;
     }
-    if (source->periodic) {
+    if (source->signalSource)
+        (void)signal (source->signalNumber, source->oldSignalHandler);
+    if (source->periodic || source->signalSource) {
         c_internal_condition_destroy (&source->callbackCondition);
         c_internal_mutex_destroy (&source->callbackMutex);
     }
+    if (source->signalSource)
+        c_internal_atomic_pointer_store (&gsSignalOwners[source->signalNumber], NULL);
     c_source_release (source);
     return true;
 }

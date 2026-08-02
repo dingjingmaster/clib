@@ -24,6 +24,9 @@ C_API CSource* c_source_new_timeout (CContext* context, uint32_t timeoutMs, CSou
 /** @brief 创建按间隔重复触发的 Timer Source；回调返回 false 时停止。 */
 C_API CSource* c_source_new_periodic (CContext* context, uint32_t intervalMs, CSourceFunc func, void* userData);
 
+/** @brief 创建由进程信号触发的 Source；回调返回 false 时停止。 */
+C_API CSource* c_source_new_signal (CContext* context, int signalNumber, CSourceFunc func, void* userData);
+
 /** @brief 创建一个可读事件触发一次的 I/O Source；handle 所有权仍归调用方。 */
 C_API CSource* c_source_new_readable (CContext* context, intptr_t handle, CSourceFunc func, void* userData);
 

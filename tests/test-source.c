@@ -2,6 +2,7 @@
 #include <clib/source.h>
 
 #include <assert.h>
+#include <signal.h>
 #include <stdint.h>
 
 #if defined(_WIN32)
@@ -26,6 +27,14 @@ static bool unexpected (void* userData)
     return false;
 }
 
+static bool stop_signal (void* userData)
+{
+    int* count = (int*)userData;
+
+    ++*count;
+    return false;
+}
+
 static void child_exit (int exitCode, void* userData)
 {
     int* result = (int*)userData;
@@ -41,6 +50,7 @@ int main (void)
     int       count = 0;
     int       exitCode = -1;
     int       periodicCount = 0;
+    int       signalCount = 0;
 
     context = c_context_new ();
     assert (context != NULL);
@@ -122,6 +132,22 @@ int main (void)
     assert (c_context_iteration (context, true));
     assert (c_context_iteration (context, true));
     assert (periodicCount == 3);
+    assert (c_source_destroy (source));
+    assert (c_context_free (context));
+
+    context = c_context_new ();
+    assert (context != NULL);
+#if defined(_WIN32)
+    source = c_source_new_signal (context, SIGINT, stop_signal, &signalCount);
+    assert (source != NULL);
+    assert (raise (SIGINT) == 0);
+#else
+    source = c_source_new_signal (context, SIGUSR1, stop_signal, &signalCount);
+    assert (source != NULL);
+    assert (raise (SIGUSR1) == 0);
+#endif
+    assert (c_context_iteration (context, true));
+    assert (signalCount == 1);
     assert (c_source_destroy (source));
     assert (c_context_free (context));
 

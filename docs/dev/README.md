@@ -294,3 +294,6 @@
 | 2026-08-02 | L3 | public-contract, concurrency, lifecycle, release | core | research | [63-research-m15-periodic-timer.md](63-research-m15-periodic-timer.md) | 已确认 | 固化周期 Timer Source 的 Context 投递、单 Source 回调不重入、取消和引用生命周期边界 |
 | 2026-08-02 | L3 | public-contract, concurrency, lifecycle, release | core | plan | [63-plan-m15-periodic-timer.md](63-plan-m15-periodic-timer.md) | 已完成 | 固化周期 Timer API、平台线程等待、回调返回值停止和发布门禁 |
 | 2026-08-02 | L3 | public-contract, concurrency, lifecycle, release | core | summary | [63-summary-m15-periodic-timer.md](63-summary-m15-periodic-timer.md) | 已完成 | 完成周期 Timer Source 首切片；全量 CTest 263/263，Context/Loop/Source、导出和安装消费者 TSan/ASan/UBSan 各 11/11 通过 |
+| 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | research | [64-research-m15-signal-source.md](64-research-m15-signal-source.md) | 已确认 | 固化 Signal Source 的异步处理器、Context 投递、单 Source 占用和旧处理器恢复边界 |
+| 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | plan | [64-plan-m15-signal-source.md](64-plan-m15-signal-source.md) | 进行中 | 拆解跨平台信号接线、后台等待、取消恢复和发布验证 |
+| 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | summary | [64-summary-m15-signal-source.md](64-summary-m15-signal-source.md) | 已完成 | 完成 Signal Source 首切片；全量 CTest 263/263，Context/Loop/Source、导出和安装消费者 TSan/ASan/UBSan 各 11/11 通过 |
