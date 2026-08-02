@@ -145,6 +145,12 @@ set(
     c_timezone_init_fixed
     c_timezone_init_current
     c_timezone_get_offset
+    c_path_buf_new
+    c_path_buf_free
+    c_path_buf_push
+    c_path_buf_pop
+    c_path_buf_get
+    c_path_buf_size
     c_charset_convert
     c_bytes_unref_to_data
     c_calloc

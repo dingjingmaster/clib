@@ -78,6 +78,7 @@ clib_add_dual_test(timer test-timer.c)
 clib_add_dual_test(date test-date.c)
 clib_add_dual_test(date_time test-date-time.c)
 clib_add_dual_test(time_zone test-time-zone.c)
+clib_add_dual_test(path_buf test-path-buf.c)
 clib_add_dual_test(once test-once.c)
 clib_add_dual_test(async_queue test-async-queue.c)
 clib_add_dual_test(tls test-tls.c)
@@ -202,6 +203,7 @@ foreach(header IN ITEMS
         date
         date-time
         time-zone
+        path-buf
         once
         async_queue
         tls

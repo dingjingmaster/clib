@@ -113,6 +113,7 @@ configure_file(src/core/timer.h "${PROJECT_BINARY_DIR}/include/clib/timer.h" COP
 configure_file(src/core/date.h "${PROJECT_BINARY_DIR}/include/clib/date.h" COPYONLY)
 configure_file(src/core/date-time.h "${PROJECT_BINARY_DIR}/include/clib/date-time.h" COPYONLY)
 configure_file(src/core/time-zone.h "${PROJECT_BINARY_DIR}/include/clib/time-zone.h" COPYONLY)
+configure_file(src/core/path-buf.h "${PROJECT_BINARY_DIR}/include/clib/path-buf.h" COPYONLY)
 configure_file(src/core/once.h "${PROJECT_BINARY_DIR}/include/clib/once.h" COPYONLY)
 configure_file(src/core/async-queue.h "${PROJECT_BINARY_DIR}/include/clib/async-queue.h" COPYONLY)
 configure_file(src/core/tls.h "${PROJECT_BINARY_DIR}/include/clib/tls.h" COPYONLY)
@@ -349,6 +350,7 @@ set(CLIB_SOURCES
     src/core/date.c
     src/core/date-time.c
     src/core/time-zone.c
+    src/core/path-buf.c
     src/core/once.c
     src/core/async-queue.c
     src/core/tls.c
@@ -610,6 +612,8 @@ set(
     src/core/date-time.c
     src/core/time-zone.h
     src/core/time-zone.c
+    src/core/path-buf.h
+    src/core/path-buf.c
     src/core/once.c
     src/core/async-queue.c
     src/core/tls.c

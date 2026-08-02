@@ -46,6 +46,7 @@
 #include <clib/node.h>
 #include <clib/once.h>
 #include <clib/option.h>
+#include <clib/path-buf.h>
 #include <clib/path.h>
 #include <clib/plural.h>
 #include <clib/pointer-array.h>
