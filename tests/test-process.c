@@ -22,12 +22,14 @@ int main (void)
     const char* environmentArguments[] = {"sh", "-c", "test \"$CLIB_TEST_PROCESS_ENV\" = yes", NULL};
 #endif
 #if defined(_WIN32)
-    const char* pipeArguments[] = {"cmd.exe", "/C", "set /p value= && echo pipe-output", NULL};
+    const char* pipeArguments[] = {"cmd.exe", "/C", "set /p value= && echo pipe-output && echo pipe-error 1>&2", NULL};
 #else
-    const char* pipeArguments[] = {"sh", "-c", "read value; test \"$value\" = pipe-input; printf pipe-output", NULL};
+    const char* pipeArguments[] = {
+        "sh", "-c", "read value; test \"$value\" = pipe-input; printf pipe-output; printf pipe-error >&2", NULL};
 #endif
     const char* environment[] = {"CLIB_TEST_PROCESS_ENV=yes", NULL};
     char        output[64] = {0};
+    char        errorOutput[64] = {0};
     size_t      transferred;
 
     process = c_process_spawn (executable, arguments, sizeof (arguments) / sizeof (arguments[0]) - 1);
@@ -68,8 +70,10 @@ int main (void)
         transferred != sizeof ("pipe-input\n") - 1 || !c_process_close_stdin (process) ||
         c_process_read_stdout (process, output, sizeof (output) - 1, &transferred) != 0 ||
         transferred < strlen ("pipe-output") || memcmp (output, "pipe-output", strlen ("pipe-output")) != 0 ||
+        c_process_read_stderr (process, errorOutput, sizeof (errorOutput) - 1, &transferred) != 0 ||
+        transferred < strlen ("pipe-error") || memcmp (errorOutput, "pipe-error", strlen ("pipe-error")) != 0 ||
         c_process_wait (process, &exitCode) != 0 || exitCode != 0 || !c_process_close_stdout (process) ||
-        !c_process_free (process)) {
+        !c_process_close_stderr (process) || !c_process_free (process)) {
         c_process_free (process);
         return 7;
     }

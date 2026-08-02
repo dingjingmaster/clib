@@ -267,3 +267,6 @@
 | 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | research | [54-research-m14-process-pipes.md](54-research-m14-process-pipes.md) | 已确认 | 固化 stdin/stdout 同步管道、端点关闭和进程生命周期边界 |
 | 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | plan | [54-plan-m14-process-pipes.md](54-plan-m14-process-pipes.md) | 已完成 | 固化管道启动 API、POSIX/Windows 实现和发布门禁 |
 | 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | summary | [54-summary-m14-process-pipes.md](54-summary-m14-process-pipes.md) | 已完成 | 完成进程 stdin/stdout 同步管道首切片；全量 CTest 254/254，进程、导出和安装消费者 TSan/ASan/UBSan 各 5/5 通过 |
+| 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | research | [55-research-m14-process-stderr.md](55-research-m14-process-stderr.md) | 已确认 | 固化进程 stderr 管道、输出隔离和端点生命周期边界 |
+| 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | plan | [55-plan-m14-process-stderr.md](55-plan-m14-process-stderr.md) | 已完成 | 固化 stderr 读取/关闭 API、平台实现和发布门禁 |
+| 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | summary | [55-summary-m14-process-stderr.md](55-summary-m14-process-stderr.md) | 已完成 | 完成进程 stderr 同步管道首切片；全量 CTest 254/254，进程、导出和安装消费者 TSan/ASan/UBSan 各 5/5 通过 |
