@@ -1,0 +1,40 @@
+#include <clib/variant-iterator.h>
+
+#include <assert.h>
+#include <errno.h>
+
+int main (void)
+{
+    CVariant*           first = c_variant_new_boolean (true);
+    CVariant*           second = c_variant_new_boolean (false);
+    CVariant*           children[] = {first, second};
+    CVariant*           tuple = c_variant_new_tuple (children, 2);
+    CVariant*           array = c_variant_new_array (children, 2);
+    CVariant*           scalar = c_variant_new_int64 (1);
+    CVariant*           child = NULL;
+    CVariantIterator*   iterator;
+    bool                hasChild;
+
+    assert (first != NULL && second != NULL && tuple != NULL && array != NULL && scalar != NULL);
+    errno = 0;
+    assert (c_variant_iterator_new (scalar) == NULL && errno == EINVAL);
+    iterator = c_variant_iterator_new (tuple);
+    assert (iterator != NULL);
+    c_variant_unref (tuple);
+    assert (c_variant_iterator_next (iterator, &child, &hasChild) == 0 && hasChild && child == first);
+    c_variant_unref (child);
+    assert (c_variant_iterator_next (iterator, &child, &hasChild) == 0 && hasChild && child == second);
+    c_variant_unref (child);
+    child = first;
+    assert (c_variant_iterator_next (iterator, &child, &hasChild) == 0 && !hasChild && child == first);
+    c_variant_iterator_free (iterator);
+    iterator = c_variant_iterator_new (array);
+    assert (iterator != NULL);
+    assert (c_variant_iterator_next (iterator, NULL, &hasChild) == 0 && hasChild);
+    c_variant_iterator_free (iterator);
+    c_variant_unref (array);
+    c_variant_unref (scalar);
+    c_variant_unref (first);
+    c_variant_unref (second);
+    return 0;
+}

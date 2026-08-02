@@ -192,3 +192,6 @@
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | research | [29-research-m11-builder.md](29-research-m11-builder.md) | 已确认 | 明确 Builder 收集引用、同质校验、end 生命周期和复用边界 |
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | plan | [29-plan-m11-builder.md](29-plan-m11-builder.md) | 已完成 | 固化 Tuple/Array Builder、失败保留和释放契约 |
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | summary | [29-summary-m11-builder.md](29-summary-m11-builder.md) | 已完成 | 完成无系统依赖的 Variant Builder 首切片 |
+| 2026-08-02 | L3 | public-contract, memory, lifecycle | core | research | [30-research-m11-variant-iterator.md](30-research-m11-variant-iterator.md) | 已确认 | 明确 Iterator 持有父值引用、子值返回新引用和顺序访问契约 |
+| 2026-08-02 | L3 | public-contract, memory, lifecycle | core | plan | [30-plan-m11-variant-iterator.md](30-plan-m11-variant-iterator.md) | 已完成 | 固化 Tuple/Array Iterator 的生命周期、结束状态和无修改边界 |
+| 2026-08-02 | L3 | public-contract, memory, lifecycle | core | summary | [30-summary-m11-variant-iterator.md](30-summary-m11-variant-iterator.md) | 已完成 | 完成无系统依赖的 Variant Tuple/Array Iterator 首切片；Variant 定向 ASan/UBSan 11/11 通过 |

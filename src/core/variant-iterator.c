@@ -1,0 +1,62 @@
+#include "variant-iterator.h"
+
+#include "memory.h"
+
+#include <errno.h>
+
+struct _CVariantIterator
+{
+    CVariant* variant;
+    size_t    index;
+    size_t    count;
+};
+
+CVariantIterator* c_variant_iterator_new (const CVariant* variant)
+{
+    CVariantIterator* iterator;
+
+    if (variant == NULL ||
+        (c_variant_type (variant) != C_VARIANT_TYPE_TUPLE && c_variant_type (variant) != C_VARIANT_TYPE_ARRAY)) {
+        errno = EINVAL;
+        return NULL;
+    }
+    iterator = c_calloc (1, sizeof (*iterator));
+    if (iterator == NULL)
+        return NULL;
+    iterator->variant = c_variant_ref ((CVariant*)variant);
+    if (iterator->variant == NULL) {
+        c_free (iterator);
+        return NULL;
+    }
+    if (c_variant_n_children (variant, &iterator->count) != 0) {
+        c_variant_unref (iterator->variant);
+        c_free (iterator);
+        return NULL;
+    }
+    return iterator;
+}
+
+void c_variant_iterator_free (CVariantIterator* iterator)
+{
+    if (iterator == NULL)
+        return;
+    c_variant_unref (iterator->variant);
+    c_free (iterator);
+}
+
+int c_variant_iterator_next (CVariantIterator* iterator, CVariant** child, bool* hasChild)
+{
+    if (iterator == NULL || iterator->variant == NULL || hasChild == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (iterator->index == iterator->count) {
+        *hasChild = false;
+        return 0;
+    }
+    if (child != NULL && c_variant_get_child (iterator->variant, iterator->index, child) != 0)
+        return -1;
+    ++iterator->index;
+    *hasChild = true;
+    return 0;
+}

@@ -368,6 +368,9 @@ set(
     c_variant_builder_end
     c_variant_builder_free
     c_variant_builder_new
+    c_variant_iterator_free
+    c_variant_iterator_new
+    c_variant_iterator_next
     c_random_free
     c_random_int_range
     c_random_new
