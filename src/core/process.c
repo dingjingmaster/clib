@@ -523,6 +523,7 @@ int c_process_read_stderr (CProcess* process, void* data, size_t size, size_t* t
     return 0;
 }
 
+// cppcheck-suppress constParameterPointer
 int c_process_read_stdout_timeout (CProcess* process, void* data, size_t size, size_t* transferred, uint32_t timeoutMs)
 {
     if (process == NULL || (data == NULL && size != 0) || transferred == NULL) {
@@ -536,6 +537,7 @@ int c_process_read_stdout_timeout (CProcess* process, void* data, size_t size, s
 #endif
 }
 
+// cppcheck-suppress constParameterPointer
 int c_process_read_stderr_timeout (CProcess* process, void* data, size_t size, size_t* transferred, uint32_t timeoutMs)
 {
     if (process == NULL || (data == NULL && size != 0) || transferred == NULL) {
