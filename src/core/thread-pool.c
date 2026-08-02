@@ -74,6 +74,15 @@ int c_thread_pool_push (CThreadPool* pool, void* task)
     return c_async_queue_push (pool->queue, task);
 }
 
+size_t c_thread_pool_pending (const CThreadPool* pool)
+{
+    if (pool == NULL) {
+        errno = EINVAL;
+        return 0;
+    }
+    return c_async_queue_length (pool->queue);
+}
+
 int c_thread_pool_cancel_pending (CThreadPool* pool, CThreadPoolFunc cancelFunc, void* userData, size_t* cancelled)
 {
     size_t count = 0;

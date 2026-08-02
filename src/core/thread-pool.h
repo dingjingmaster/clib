@@ -17,6 +17,9 @@ typedef void (*CThreadPoolFunc) (void* task, void* userData);
 C_API CThreadPool* c_thread_pool_new (size_t threadCount, CThreadPoolFunc func, void* userData);
 C_API int          c_thread_pool_push (CThreadPool* pool, void* task);
 
+/** @brief 获取当前尚未被 worker 取出的任务数量快照。 */
+C_API size_t c_thread_pool_pending (const CThreadPool* pool);
+
 /**
  * @brief 取消当前仍在队列中的任务。
  * @param pool: 有效线程池。

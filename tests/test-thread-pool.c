@@ -85,8 +85,10 @@ int main (void)
         assert (c_async_queue_pop_timeout (started, &signal, 1000));
         assert (c_thread_pool_push (blockingPool, &pendingTasks[1]) == 0);
         assert (c_thread_pool_push (blockingPool, &pendingTasks[2]) == 0);
+        assert (c_thread_pool_pending (blockingPool) == 2);
         assert (c_thread_pool_cancel_pending (blockingPool, cancel_task, &cancelledByCallback, &cancelled) == 0);
         assert (cancelled == 2 && cancelledByCallback == 2);
+        assert (c_thread_pool_pending (blockingPool) == 0);
         assert (c_async_queue_push (release, NULL) == 0);
         assert (c_thread_pool_close (blockingPool));
         assert (c_thread_pool_join (blockingPool));
