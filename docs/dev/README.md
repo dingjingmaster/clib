@@ -216,3 +216,6 @@
 | 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | research | [37-research-m12-thread-id.md](37-research-m12-thread-id.md) | 已确认 | 固化 CThreadId 编译器 TLS 身份、比较语义和线程生命周期边界 |
 | 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | plan | [37-plan-m12-thread-id.md](37-plan-m12-thread-id.md) | 已完成 | 固化 CThreadId API、无系统线程库实现和线程隔离测试范围 |
 | 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | summary | [37-summary-m12-thread-id.md](37-summary-m12-thread-id.md) | 已完成 | 完成无系统线程库依赖的 CThreadId 身份首切片；全量 CTest 224/224、线程相关 TSan 20/20、定向 ASan/UBSan 35/35 通过 |
+| 2026-08-02 | L3 | public-contract, memory, concurrency, system, release | core | research | [38-research-m12-thread-lifecycle.md](38-research-m12-thread-lifecycle.md) | 已确认 | 固化 POSIX/Windows CThread create/join/free 生命周期和 Threads 依赖传递 |
+| 2026-08-02 | L3 | public-contract, memory, concurrency, system, release | core | plan | [38-plan-m12-thread-lifecycle.md](38-plan-m12-thread-lifecycle.md) | 已完成 | 固化 CThread API、join/free 状态、平台实现和安装消费者验证范围 |
+| 2026-08-02 | L3 | public-contract, memory, concurrency, system, release | core | summary | [38-summary-m12-thread-lifecycle.md](38-summary-m12-thread-lifecycle.md) | 已完成 | 完成 POSIX/Windows CThread create/join/free；全量 CTest 224/224、线程相关 TSan 20/20、定向 ASan/UBSan 35/35 通过 |

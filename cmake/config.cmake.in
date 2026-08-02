@@ -1,5 +1,8 @@
 @PACKAGE_INIT@
 
+include(CMakeFindDependencyMacro)
+find_dependency(Threads)
+
 if(NOT TARGET pcre2::pcre2-8-static)
     add_library(pcre2::pcre2-8-static STATIC IMPORTED)
     set_target_properties(

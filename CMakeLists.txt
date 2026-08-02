@@ -9,6 +9,8 @@ set(CLIB_VERSION
 
 project(clib VERSION "${CLIB_VERSION}" LANGUAGES C)
 
+find_package(Threads REQUIRED)
+
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 find_program(CLIB_VALGRIND valgrind)
@@ -393,6 +395,8 @@ clib_configure_library(clib_static)
 clib_configure_library(clib_shared)
 target_link_libraries(clib_static PRIVATE pcre2-8-static)
 target_link_libraries(clib_shared PRIVATE pcre2-8-static)
+target_link_libraries(clib_static PUBLIC Threads::Threads)
+target_link_libraries(clib_shared PUBLIC Threads::Threads)
 if(UNIX)
     target_link_options(clib_shared PRIVATE "-Wl,--exclude-libs,ALL")
 endif()
