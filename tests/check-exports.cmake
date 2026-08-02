@@ -180,6 +180,7 @@ set(
     c_directory_list
     c_directory_open
     c_directory_next
+    c_directory_rewind
     c_directory_free
     c_directory_create
     c_directory_create_parents

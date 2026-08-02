@@ -21,6 +21,9 @@ C_API CDirectory* c_directory_open (const char* path);
  */
 C_API int c_directory_next (CDirectory* directory, const char** name);
 
+/** @brief 将目录迭代器回到首项之前；失败返回 -1 并设置 errno。 */
+C_API int c_directory_rewind (CDirectory* directory);
+
 /** @brief 关闭并释放目录迭代器。 */
 C_API void c_directory_free (CDirectory* directory);
 

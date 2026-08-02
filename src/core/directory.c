@@ -21,6 +21,7 @@ struct _CDirectory
 #if defined(_WIN32)
     HANDLE           handle;
     WIN32_FIND_DATAA data;
+    char*            pattern;
     bool             first;
     bool             finished;
 #else
@@ -57,12 +58,13 @@ CDirectory* c_directory_open (const char* path)
         pattern[pathSize++] = '*';
         pattern[pathSize] = '\0';
         directory->handle = FindFirstFileA (pattern, &directory->data);
-        c_free (pattern);
         if (directory->handle == INVALID_HANDLE_VALUE) {
+            c_free (pattern);
             c_free (directory);
             errno = ENOENT;
             return NULL;
         }
+        directory->pattern = pattern;
         directory->first = true;
     }
 #else
@@ -117,6 +119,28 @@ int c_directory_next (CDirectory* directory, const char** name)
 #endif
 }
 
+int c_directory_rewind (CDirectory* directory)
+{
+    if (directory == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+#if defined(_WIN32)
+    FindClose (directory->handle);
+    directory->handle = FindFirstFileA (directory->pattern, &directory->data);
+    if (directory->handle == INVALID_HANDLE_VALUE) {
+        directory->finished = true;
+        errno = EIO;
+        return -1;
+    }
+    directory->first = true;
+    directory->finished = false;
+#else
+    rewinddir (directory->handle);
+#endif
+    return 0;
+}
+
 void c_directory_free (CDirectory* directory)
 {
     if (directory == NULL) {
@@ -124,6 +148,7 @@ void c_directory_free (CDirectory* directory)
     }
 #if defined(_WIN32)
     FindClose (directory->handle);
+    c_free (directory->pattern);
 #else
     closedir (directory->handle);
 #endif
