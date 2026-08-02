@@ -159,3 +159,4 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | 2026-08-02 | 增加 Process 运行状态查询契约 | 让 M14 调用方无需超时轮询即可查询进程状态，不改变管道和回收边界 | [M14 Process 运行状态查询总结](dev/80-summary-m14-process-running.md) |
 | 2026-08-02 | 明确 M14 并发与管道同步契约 | 固化 terminate 与 wait/is_running 的允许组合、wait 与 is_running 的串行边界，以及管道读写/关闭私有同步，不改变公共 ABI | [M12–M14 并发契约调研](dev/83-research-m12-m14-contract-audit.md) |
 | 2026-08-02 | 明确 M15 生命周期与 M13 同步 I/O 边界 | 固化 Source/Context 释放顺序、回调自销毁限制、优先级无公平性承诺，以及同步 Channel、文件和时区首切片范围 | [M15 与 M13 契约调研](dev/84-research-m15-m13-contract-audit.md) |
+| 2026-08-02 | 细分 M12–M15 未决契约 | 区分禁止/不支持、内部行为未承诺、需要新 API 和暂不实现；闭合 M14 wait/free/管道和 M12 任务所有权/取消边界 | [M12–M15 未决契约闭合调研](dev/85-research-contract-closure-m12-m15.md) |

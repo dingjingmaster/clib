@@ -198,7 +198,8 @@ int main (void)
         transferred != 0 ||
         c_process_read_stderr_timeout (process, errorOutput, sizeof (errorOutput) - 1, &transferred, 1000) != 0 ||
         transferred != 0 || c_process_wait (process, &exitCode) != 0 || exitCode != 0 ||
-        !c_process_close_stdout (process) || !c_process_close_stderr (process) || !c_process_free (process)) {
+        !c_process_close_stdout (process) || !c_process_close_stdout (process) || !c_process_close_stderr (process) ||
+        !c_process_close_stderr (process) || !c_process_free (process)) {
         c_process_free (process);
         return 7;
     }
