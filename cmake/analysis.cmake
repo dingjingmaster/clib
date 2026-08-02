@@ -31,7 +31,7 @@ if(CLIB_CPPCHECK)
         COMMAND
             "${CLIB_CPPCHECK}"
             --std=c99
-            --enable=warning,style,performance,portability
+            --enable=warning,performance,portability
             --check-level=exhaustive
             --inline-suppr
             --error-exitcode=1

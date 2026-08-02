@@ -3,7 +3,7 @@
 > 文档元数据
 > - 文档类型：module
 > - 文件路径：docs/dev/modules/core.md
-> - 文档版本：v1.28.0
+> - 文档版本：v1.28.1
 > - 最后更新：2026-08-02
 > - 维护范围：clib-core 的 C99 代码规范、公共 ABI、内存、错误、所有权、线程与验证契约
 
@@ -726,8 +726,9 @@ ABI。普通关联容器不自动加锁，回调不得重入当前容器。
   消费者及八类示例。
 - GCC 15.3.0 ThreadSanitizer 下，Quark、引用计数、引用块、`CBytes`、
   `CRefString` 静态/动态并发测试和内部原子压力测试 11/11 通过。
-- clang-tidy 22.1.8、cppcheck 2.18.2 和 clang-format 22.1.8 的只读检查
-  通过。
+- cppcheck 2.18.2（warning/performance/portability）和 clang-format 22.1.8
+  的只读检查通过；clang-tidy 22.1.8 仍报告既存 warning-as-error，主要集中
+  在 Variant 多级 `void*` 转换和项目约定的保留标识符。
 - Valgrind 未安装；`memcheck` 目标的缺失工具错误路径已验证，真实
   Valgrind MemCheck 尚未执行。
 - Windows、macOS 和 Android NDK 工具链在当前环境不可用，相关命令已写入
@@ -1003,6 +1004,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-02 | task | 完成 M14 进程 stdin/stdout 管道首切片 | 增加管道启动、单次同步读写、端点关闭和 wait/free 生命周期接线 | 静态/共享、进程/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 254/254、格式通过 |
 | 2026-08-02 | task | 完成 M14 进程 stderr 管道首切片 | 增加 stderr 独立管道、读取、关闭和输出隔离测试 | 静态/共享、进程/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 254/254、格式通过 |
 | 2026-08-02 | task | 完成 M14 进程管道读取超时首切片 | 增加 stdout/stderr 有界读取、ETIMEDOUT、EOF 和超时不消费语义 | 静态/共享、进程/导出/安装消费者 TSan/ASan/UBSan 各 5/5、全量 CTest 263/263、格式通过 |
+| 2026-08-02 | validation | 收敛 cppcheck 门禁类别 | cppcheck 仅负责 warning/performance/portability，style 由 clang-format/clang-tidy 负责；cppcheck 通过，clang-tidy 仍有历史 warning-as-error，Valgrind 未安装 |
 | 2026-08-02 | task | 完成 M15 CContext 首切片 | 增加线程安全任务投递、阻塞/非阻塞迭代、pending 查询和释放时任务丢弃语义 | 静态/共享、Context/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 257/257、格式通过 |
 | 2026-08-02 | task | 完成 M15 CMainLoop 首切片 | 增加绑定 Context 的阻塞运行、跨线程 quit 唤醒和停止后释放 | 静态/共享、Context/Loop/导出/安装消费者 TSan 8/8、ASan/UBSan 8/8、全量 CTest 260/260、格式通过 |
 | 2026-08-02 | task | 完成 M15 CSource Idle 首切片 | 增加可重复 Idle 回调、返回值控制重复调度、取消和任务引用保护 | 静态/共享、Context/Loop/Source/导出/安装消费者 TSan 11/11、ASan/UBSan 11/11、全量 CTest 263/263、格式通过 |

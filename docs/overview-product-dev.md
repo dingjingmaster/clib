@@ -98,9 +98,10 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
   动态库导出；后续 platform/loop 只能通过这一私有边界扩展适配。
 - 缺少可选工具不会阻塞普通配置和构建；显式运行对应目标时返回清晰错误。
 
-当前 Linux x86_64 主机上，dev 与 ASan/UBSan/LSan CTest 各 45/45 通过，
-共享引用与内部原子 TSan 测试 11/11 通过，clang-tidy、cppcheck 和 clang-format
-通过。Valgrind、Windows、macOS 和 Android NDK 当前不可用，不能据此声明
+当前 Linux x86_64 主机上，dev 与 ASan/UBSan/LSan CTest 各 45/45 通过；当前
+扩展验证的全量 CTest 为 263/263。
+共享引用与内部原子 TSan 测试 11/11 通过，cppcheck 和 clang-format
+通过；clang-tidy 仍有历史 warning-as-error。Valgrind、Windows、macOS 和 Android NDK 当前不可用，不能据此声明
 这些验证已经完成；复现命令见 [README](../README.md)。
 
 ## 7. 发布与回滚
