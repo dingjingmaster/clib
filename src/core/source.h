@@ -1,0 +1,23 @@
+#ifndef CLIB_SOURCE_H
+#define CLIB_SOURCE_H
+
+#include <clib/context.h>
+#include <clib/macro.h>
+
+#include <stdbool.h>
+
+C_BEGIN_EXTERN_C
+
+typedef struct _CSource CSource;
+
+typedef bool (*CSourceFunc) (void* userData);
+
+/** @brief 创建并投递一个可重复的 Idle Source。 */
+C_API CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* userData);
+
+/** @brief 取消 Source 并释放调用方持有的引用。 */
+C_API bool c_source_destroy (CSource* source);
+
+C_END_EXTERN_C
+
+#endif

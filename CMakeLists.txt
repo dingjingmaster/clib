@@ -118,6 +118,7 @@ configure_file(src/core/timezone.h "${PROJECT_BINARY_DIR}/include/clib/timezone.
 configure_file(src/core/process.h "${PROJECT_BINARY_DIR}/include/clib/process.h" COPYONLY)
 configure_file(src/core/context.h "${PROJECT_BINARY_DIR}/include/clib/context.h" COPYONLY)
 configure_file(src/core/main-loop.h "${PROJECT_BINARY_DIR}/include/clib/main-loop.h" COPYONLY)
+configure_file(src/core/source.h "${PROJECT_BINARY_DIR}/include/clib/source.h" COPYONLY)
 configure_file(
     src/core/bytes.h
     "${PROJECT_BINARY_DIR}/include/clib/bytes.h"
@@ -343,6 +344,7 @@ set(CLIB_SOURCES
     src/core/process.c
     src/core/context.c
     src/core/main-loop.c
+    src/core/source.c
     src/core/memory.c
     src/core/quark.c
     src/core/random.c
@@ -715,6 +717,8 @@ set(
     src/core/context.c
     src/core/main-loop.h
     src/core/main-loop.c
+    src/core/source.h
+    src/core/source.c
     src/core/macro.h
     src/core/memory.h
     src/core/memory.c
@@ -791,6 +795,7 @@ set(
     tests/test-process.c
     tests/test-context.c
     tests/test-main-loop.c
+    tests/test-source.c
     tests/test-process.c
     tests/test-timezone.c
     tests/test-channel.c
@@ -853,6 +858,7 @@ set(
     tests/headers/process.c
     tests/headers/context.c
     tests/headers/main-loop.c
+    tests/headers/source.c
     tests/headers/process.c
     tests/headers/timezone.c
     tests/headers/channel.c

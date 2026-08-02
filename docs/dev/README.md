@@ -276,3 +276,6 @@
 | 2026-08-02 | L3 | public-contract, concurrency, lifecycle, release | core | research | [57-research-m15-main-loop.md](57-research-m15-main-loop.md) | 已确认 | 固化绑定 Context 的阻塞主循环、跨线程退出和唤醒边界 |
 | 2026-08-02 | L3 | public-contract, concurrency, lifecycle, release | core | plan | [57-plan-m15-main-loop.md](57-plan-m15-main-loop.md) | 已完成 | 固化 MainLoop API、Context 唤醒实现和发布门禁 |
 | 2026-08-02 | L3 | public-contract, concurrency, lifecycle, release | core | summary | [57-summary-m15-main-loop.md](57-summary-m15-main-loop.md) | 已完成 | 完成跨线程可退出 MainLoop 首切片；全量 CTest 260/260，Context/Loop、导出和安装消费者 TSan/ASan/UBSan 各 8/8 通过 |
+| 2026-08-02 | L3 | public-contract, concurrency, lifecycle, release | core | research | [58-research-m15-source.md](58-research-m15-source.md) | 已确认 | 固化可重复 Idle Source、Context 调度、取消和引用生命周期边界 |
+| 2026-08-02 | L3 | public-contract, concurrency, lifecycle, release | core | plan | [58-plan-m15-source.md](58-plan-m15-source.md) | 已完成 | 固化 Source API、重复调度/取消实现和发布门禁 |
+| 2026-08-02 | L3 | public-contract, concurrency, lifecycle, release | core | summary | [58-summary-m15-source.md](58-summary-m15-source.md) | 已完成 | 完成可重复 Idle Source 首切片；全量 CTest 263/263，Context/Loop/Source、导出和安装消费者 TSan/ASan/UBSan 各 11/11 通过 |
