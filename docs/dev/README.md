@@ -180,3 +180,6 @@
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | research | [25-research-m10-assert.md](25-research-m10-assert.md) | 已确认 | 明确断言采用可注入、非终止报告，不修改全局状态 |
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | plan | [25-plan-m10-assert.md](25-plan-m10-assert.md) | 已完成 | 固化断言条件、报告回调、返回值和无 abort 契约 |
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | summary | [25-summary-m10-assert.md](25-summary-m10-assert.md) | 已完成 | 完成无系统依赖的非终止断言检查 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | research | [26-research-m11-variant.md](26-research-m11-variant.md) | 已确认 | 明确 Variant 首先实现基础标量、所有权和引用计数 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | plan | [26-plan-m11-variant.md](26-plan-m11-variant.md) | 已完成 | 固化标量类型、UTF-8、严格取值和生命周期契约 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | summary | [26-summary-m11-variant.md](26-summary-m11-variant.md) | 已完成 | 完成无系统依赖的 Variant 基础值首切片 |

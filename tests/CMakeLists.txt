@@ -53,6 +53,7 @@ clib_add_dual_test(mo test-mo.c)
 clib_add_dual_test(plural test-plural.c)
 clib_add_dual_test(log test-log.c)
 clib_add_dual_test(assert test-assert.c)
+clib_add_dual_test(variant test-variant.c)
 clib_add_dual_test(ascii test-ascii.c)
 clib_add_dual_test(array test-array.c)
 clib_add_dual_test(base64 test-base64.c)
@@ -137,6 +138,7 @@ foreach(header IN ITEMS
         plural
         log
         assert
+        variant
         forward-list
         hash-table
         hash-iterator
