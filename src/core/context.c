@@ -1,25 +1,35 @@
 #include "context.h"
 
-#include "async-queue.h"
+#include "internal/portability/wait.h"
 
 #include <clib/memory.h>
 
 #include <errno.h>
 
-typedef struct
+typedef struct _CContextTask
 {
-    CContextTaskFunc func;
-    void*            userData;
+    CContextTaskFunc      func;
+    void*                 userData;
+    int                   priority;
+    struct _CContextTask* next;
 } CContextTask;
 
 struct _CContext
 {
-    CAsyncQueue* queue;
+    CContextTask*      head;
+    CInternalMutex     mutex;
+    CInternalCondition condition;
+    bool               closed;
 };
 
-static void c_context_task_free (void* value)
+static void c_context_task_list_free (CContextTask* task)
 {
-    c_free (value);
+    while (task != NULL) {
+        CContextTask* next = task->next;
+
+        c_free (task);
+        task = next;
+    }
 }
 
 CContext* c_context_new (void)
@@ -29,17 +39,31 @@ CContext* c_context_new (void)
     if (context == NULL) {
         return NULL;
     }
-    context->queue = c_async_queue_new (c_context_task_free);
-    if (context->queue == NULL) {
+    context->head = NULL;
+    if (!c_internal_mutex_init (&context->mutex)) {
         c_free (context);
+        errno = EAGAIN;
         return NULL;
     }
+    if (!c_internal_condition_init (&context->condition)) {
+        c_internal_mutex_destroy (&context->mutex);
+        c_free (context);
+        errno = EAGAIN;
+        return NULL;
+    }
+    context->closed = false;
     return context;
 }
 
 bool c_context_invoke (CContext* context, CContextTaskFunc func, void* userData)
 {
-    CContextTask* task;
+    return c_context_invoke_priority (context, 0, func, userData);
+}
+
+bool c_context_invoke_priority (CContext* context, int priority, CContextTaskFunc func, void* userData)
+{
+    CContextTask*  task;
+    CContextTask** cursor;
 
     if (context == NULL || func == NULL) {
         errno = EINVAL;
@@ -51,30 +75,45 @@ bool c_context_invoke (CContext* context, CContextTaskFunc func, void* userData)
     }
     task->func = func;
     task->userData = userData;
-    if (c_async_queue_push (context->queue, task) != 0) {
+    task->priority = priority;
+    task->next = NULL;
+    c_internal_mutex_lock (&context->mutex);
+    if (context->closed) {
+        c_internal_mutex_unlock (&context->mutex);
         c_free (task);
+        errno = EPIPE;
         return false;
     }
+    cursor = &context->head;
+    while (*cursor != NULL && (*cursor)->priority <= priority)
+        cursor = &(*cursor)->next;
+    task->next = *cursor;
+    *cursor = task;
+    c_internal_condition_notify_all (&context->condition);
+    c_internal_mutex_unlock (&context->mutex);
     return true;
 }
 
 bool c_context_iteration (CContext* context, bool mayBlock)
 {
     CContextTask* task;
-    void*         value = NULL;
 
     if (context == NULL) {
         errno = EINVAL;
         return false;
     }
+    c_internal_mutex_lock (&context->mutex);
     if (mayBlock) {
-        if (!c_async_queue_pop (context->queue, &value)) {
-            return false;
-        }
-    } else if (!c_async_queue_try_pop (context->queue, &value)) {
+        while (context->head == NULL && !context->closed)
+            c_internal_condition_wait (&context->condition, &context->mutex);
+    }
+    if (context->head == NULL) {
+        c_internal_mutex_unlock (&context->mutex);
         return false;
     }
-    task = (CContextTask*)value;
+    task = context->head;
+    context->head = task->next;
+    c_internal_mutex_unlock (&context->mutex);
     task->func (task->userData);
     c_free (task);
     return true;
@@ -82,11 +121,16 @@ bool c_context_iteration (CContext* context, bool mayBlock)
 
 bool c_context_pending (const CContext* context)
 {
+    bool result;
+
     if (context == NULL) {
         errno = EINVAL;
         return false;
     }
-    return c_async_queue_length (context->queue) != 0;
+    c_internal_mutex_lock ((CInternalMutex*)&context->mutex);
+    result = context->head != NULL;
+    c_internal_mutex_unlock ((CInternalMutex*)&context->mutex);
+    return result;
 }
 
 bool c_context_free (CContext* context)
@@ -94,8 +138,16 @@ bool c_context_free (CContext* context)
     if (context == NULL) {
         return true;
     }
-    (void)c_async_queue_close (context->queue);
-    c_async_queue_free (context->queue);
+    c_internal_mutex_lock (&context->mutex);
+    if (!context->closed) {
+        context->closed = true;
+        c_internal_condition_notify_all (&context->condition);
+    }
+    c_context_task_list_free (context->head);
+    context->head = NULL;
+    c_internal_mutex_unlock (&context->mutex);
+    c_internal_condition_destroy (&context->condition);
+    c_internal_mutex_destroy (&context->mutex);
     c_free (context);
     return true;
 }

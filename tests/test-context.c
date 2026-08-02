@@ -9,10 +9,34 @@ static void increment (void* userData)
     ++*value;
 }
 
+typedef struct
+{
+    int* values;
+    int  length;
+} Order;
+
+typedef struct
+{
+    Order* order;
+    int    value;
+} RecordArg;
+
+static void record (void* userData)
+{
+    RecordArg* argument = (RecordArg*)userData;
+
+    argument->order->values[argument->order->length++] = argument->value;
+}
+
 int main (void)
 {
     CContext* context;
     int       value = 0;
+    int       orderValues[3] = {0, 0, 0};
+    Order     order = {orderValues, 0};
+    RecordArg first = {&order, 1};
+    RecordArg high = {&order, 2};
+    RecordArg last = {&order, 3};
 
     context = c_context_new ();
     assert (context != NULL);
@@ -23,6 +47,15 @@ int main (void)
     assert (c_context_iteration (context, false));
     assert (value == 1);
     assert (!c_context_pending (context));
+    assert (c_context_invoke_priority (context, 10, record, &first));
+    assert (c_context_invoke_priority (context, -10, record, &high));
+    assert (c_context_invoke_priority (context, 10, record, &last));
+    assert (c_context_iteration (context, false));
+    assert (c_context_iteration (context, false));
+    assert (c_context_iteration (context, false));
+    assert (orderValues[0] == 2);
+    assert (orderValues[1] == 1);
+    assert (orderValues[2] == 3);
     assert (c_context_invoke (context, increment, &value));
     assert (c_context_free (context));
     assert (value == 1);

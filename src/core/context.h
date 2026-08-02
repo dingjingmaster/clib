@@ -17,6 +17,9 @@ C_API CContext* c_context_new (void);
 /** @brief 投递一个任务；Context 获取任务记录的所有权。 */
 C_API bool c_context_invoke (CContext* context, CContextTaskFunc func, void* userData);
 
+/** @brief 按优先级投递任务；数值越小越先执行，同优先级保持 FIFO。 */
+C_API bool c_context_invoke_priority (CContext* context, int priority, CContextTaskFunc func, void* userData);
+
 /** @brief 执行一个待处理任务；mayBlock 为 true 且队列为空时等待。 */
 C_API bool c_context_iteration (CContext* context, bool mayBlock);
 

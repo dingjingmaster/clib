@@ -297,3 +297,6 @@
 | 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | research | [64-research-m15-signal-source.md](64-research-m15-signal-source.md) | 已确认 | 固化 Signal Source 的异步处理器、Context 投递、单 Source 占用和旧处理器恢复边界 |
 | 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | plan | [64-plan-m15-signal-source.md](64-plan-m15-signal-source.md) | 进行中 | 拆解跨平台信号接线、后台等待、取消恢复和发布验证 |
 | 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | summary | [64-summary-m15-signal-source.md](64-summary-m15-signal-source.md) | 已完成 | 完成 Signal Source 首切片；全量 CTest 263/263，Context/Loop/Source、导出和安装消费者 TSan/ASan/UBSan 各 11/11 通过 |
+| 2026-08-02 | L3 | public-contract, concurrency, lifecycle, release | core | research | [65-research-m15-context-priority.md](65-research-m15-context-priority.md) | 已确认 | 固化 Context 优先级、同优先级 FIFO、回调锁外执行和关闭边界 |
+| 2026-08-02 | L3 | public-contract, concurrency, lifecycle, release | core | plan | [65-plan-m15-context-priority.md](65-plan-m15-context-priority.md) | 进行中 | 拆解优先级队列、默认兼容 API、关闭语义和发布验证 |
+| 2026-08-02 | L3 | public-contract, concurrency, lifecycle, release | core | summary | [65-summary-m15-context-priority.md](65-summary-m15-context-priority.md) | 已完成 | 完成 Context 优先级任务投递首切片；全量 CTest 263/263，Context、导出和安装消费者 TSan/ASan/UBSan 各 5/5 通过 |

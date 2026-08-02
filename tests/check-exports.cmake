@@ -109,6 +109,7 @@ set(
     c_channel_close
     c_context_new
     c_context_invoke
+    c_context_invoke_priority
     c_context_iteration
     c_context_pending
     c_context_free
