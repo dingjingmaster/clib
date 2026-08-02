@@ -175,6 +175,7 @@ set(
     c_file_write_all
     c_file_write_all_atomic
     c_file_size
+    c_file_create_temp
     c_directory_list
     c_directory_open
     c_directory_next

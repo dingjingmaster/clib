@@ -30,6 +30,7 @@
 | 2026-08-02 | L2 | public-contract, system, release | core | summary | [99-summary-glib-core-c4.md](99-summary-glib-core-c4.md) | 已完成 | 完成 CTimeZone 固定偏移首切片；UTC/当前偏移/显式偏移测试和发布接线完成，历史规则暂不实现 |
 | 2026-08-02 | L2 | lifecycle, public-contract, system, release | core | summary | [100-summary-glib-core-f1.md](100-summary-glib-core-f1.md) | 已完成 | 完成 CPathBuf 路径缓冲区首切片；静态/共享、独立头、导出和安装接线完成 |
 | 2026-08-02 | L2 | lifecycle, public-contract, system, release | core | summary | [101-summary-glib-core-f2.md](101-summary-glib-core-f2.md) | 已完成 | 完成 CDirectory 持有型目录迭代器；静态/共享、独立头、导出和安装接线完成 |
+| 2026-08-02 | L2 | lifecycle, public-contract, system, release | core | summary | [102-summary-glib-core-f3.md](102-summary-glib-core-f3.md) | 已完成 | 完成安全临时文件创建首切片；静态/共享、独立头、导出和安装接线完成 |
 | 2026-07-31 | L2 | external-effect | workflow | plan | [2-plan-project-workflow.md](2-plan-project-workflow.md) | 已完成 | 创建并验证 `AGENTS.project.md`，使原地开发和阶段提交规则生效 |
 | 2026-07-31 | L2 | external-effect | workflow | task | [2-task-project-workflow.md](2-task-project-workflow.md) | 已完成 | 固定当前检出目录开发、阶段开始前提交和异常工作区保护规则 |
 | 2026-07-31 | L3 | memory, public-contract, release | core | plan | [1-plan-core-foundation.md](1-plan-core-foundation.md) | 已完成 | 拆解并完成双产物、版本/内存 API、安装消费、示例、内存检查和代码扫描 |

@@ -8,12 +8,14 @@
 int main (void)
 {
     const char* path = "clib-test-file.bin";
+    char*       temporaryPath = NULL;
     const char  expected[] = "clib-file";
     const char  replacement[] = "clib-write";
     const char  atomic[] = "clib-atomic";
     FILE*       stream;
     void*       data = NULL;
     size_t      size;
+    char        sentinel;
 
     errno = 0;
     if (c_file_read_all (NULL, &data, &size) != -1 || errno != EINVAL) {
@@ -70,5 +72,29 @@ int main (void)
         return 9;
     }
     remove (path);
+
+    if (c_file_create_temp (&temporaryPath) != 0 || temporaryPath == NULL || c_file_size (temporaryPath, &size) != 0 ||
+        size != 0) {
+        remove (temporaryPath);
+        c_free (temporaryPath);
+        return 15;
+    }
+    if (c_file_read_all (temporaryPath, &data, &size) != 0 || size != 0) {
+        remove (temporaryPath);
+        c_free (data);
+        c_free (temporaryPath);
+        return 16;
+    }
+    c_free (data);
+    if (remove (temporaryPath) != 0) {
+        c_free (temporaryPath);
+        return 17;
+    }
+    c_free (temporaryPath);
+    temporaryPath = &sentinel;
+    errno = 0;
+    if (c_file_create_temp (NULL) != -1 || errno != EINVAL || temporaryPath != &sentinel) {
+        return 18;
+    }
     return 0;
 }

@@ -12,12 +12,14 @@
 #include <errno.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 
 #if defined(_WIN32)
 #include <fcntl.h>
 #include <io.h>
+#include <windows.h>
 #else
 #include <fcntl.h>
 #include <unistd.h>
@@ -200,5 +202,75 @@ int c_file_size (const char* path, size_t* size)
         return -1;
     }
     *size = (size_t)status.st_size;
+    return 0;
+}
+
+int c_file_create_temp (char** path)
+{
+    int savedErrno;
+
+    if (path == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+#if defined(_WIN32)
+    {
+        char  temporaryPath[MAX_PATH];
+        DWORD length;
+
+        length = GetTempPathA ((DWORD)sizeof (temporaryPath), temporaryPath);
+        if (length == 0 || length >= (DWORD)sizeof (temporaryPath) ||
+            GetTempFileNameA (temporaryPath, "clb", 0, temporaryPath) == 0) {
+            errno = EIO;
+            return -1;
+        }
+        *path = c_strdup (temporaryPath);
+        if (*path == NULL) {
+            (void)remove (temporaryPath);
+            return -1;
+        }
+    }
+#else
+    {
+        const char* temporaryDirectory = getenv ("TMPDIR");
+        size_t      directorySize;
+        char*       temporaryPath;
+        int         descriptor;
+
+        if (temporaryDirectory == NULL || temporaryDirectory[0] == '\0') {
+            temporaryDirectory = "/tmp";
+        }
+        directorySize = strlen (temporaryDirectory);
+        if (directorySize > SIZE_MAX - 14) {
+            errno = EOVERFLOW;
+            return -1;
+        }
+        temporaryPath = (char*)c_malloc (directorySize + 14);
+        if (temporaryPath == NULL) {
+            return -1;
+        }
+        memcpy (temporaryPath, temporaryDirectory, directorySize);
+        if (directorySize != 0 && temporaryPath[directorySize - 1] != '/') {
+            temporaryPath[directorySize++] = '/';
+        }
+        memcpy (temporaryPath + directorySize, "clib-XXXXXX", 12);
+        temporaryPath[directorySize + 12] = '\0';
+        descriptor = mkstemp (temporaryPath);
+        if (descriptor < 0) {
+            savedErrno = errno;
+            c_free (temporaryPath);
+            errno = savedErrno;
+            return -1;
+        }
+        if (close (descriptor) != 0) {
+            savedErrno = errno;
+            (void)remove (temporaryPath);
+            c_free (temporaryPath);
+            errno = savedErrno;
+            return -1;
+        }
+        *path = temporaryPath;
+    }
+#endif
     return 0;
 }

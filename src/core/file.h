@@ -39,6 +39,14 @@ C_API int c_file_write_all_atomic (const char* path, const void* data, size_t si
 /** @brief 获取普通文件大小；失败返回 -1 并设置 errno。 */
 C_API int c_file_size (const char* path, size_t* size);
 
+/**
+ * @brief 安全创建空临时文件并返回其路径。
+ * @param path: 接收使用 c_free() 释放的路径副本的位置，不可为 NULL。
+ * @return 成功返回 0；参数、目录、创建、关闭或分配失败返回 -1 并设置 errno。
+ * @note 文件在函数返回时已经创建并关闭；调用方负责使用后删除文件和释放路径。
+ */
+C_API int c_file_create_temp (char** path);
+
 C_END_EXTERN_C
 
 #endif
