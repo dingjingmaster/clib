@@ -1,7 +1,7 @@
 # clib 开发概览
 
 > 文档元数据
-> - 文档版本：v1.5.0
+> - 文档版本：v1.6.0
 > - 最后更新：2026-08-02
 > - 更新来源：docs/dev/modules/core.md
 > - 关联产品文档：不适用（当前尚未建立产品概览）
@@ -48,6 +48,7 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | `<clib/memory.h>` | 全部模块及调用方 | core | 与当前 C Runtime 的 `malloc` 家族兼容 | 允许系统函数与 `c_` 包装交叉释放 |
 | `<clib/version.h>` | 全部模块及调用方 | core | 由 CMake 三个版本分量直接生成，编译期宏与运行时函数使用同一版本 | 不使用模板文件，不导出版本全局变量 |
 | `<clib/source.h>` | Context/Loop 事件调用方 | core | Source 后续投递优先级数值越小越先执行，已入队任务不重排 | `c_source_set_priority()` 不改变 Source 生命周期和句柄所有权 |
+| `<clib/thread-pool.h>` | 并发任务调用方 | core | 线程池任务优先级数值越小越先执行，同优先级 FIFO | `c_thread_pool_push()` 保持默认优先级 0 |
 | `<clib/checked-math.h>` | 全部模块及调用方 | core | 溢出或无效输出返回 `-1`，失败时不修改输出 | 内部容量计算的统一入口 |
 | `<clib/quark.h>` | 错误域及字符串 ID 调用方 | core | ID 仅在当前进程有效，字符串保留至进程结束 | 并发 intern 由内部原子适配保护 |
 | `<clib/error.h>` | 可恢复失败的调用方 | core | `0/-1 + errno + 可选 CError**`，错误链为单一所有权 | API/ABI 独立于 GLib |
@@ -146,3 +147,4 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | 2026-07-31 | 确认首个构建切片 | 固化源码布局、双产物、符号可见性、版本 API、首批平台和验证范围 | [core 模块文档](dev/modules/core.md) |
 | 2026-07-31 | 建立 clib 长期开发事实 | 固化模块边界、公共 ABI、平台和验证策略 | [core 模块文档](dev/modules/core.md) |
 | 2026-08-02 | 增加 Source 调度优先级契约 | 让 M15 Source 后续投递复用 Context 优先级排序，不改变既有生命周期和依赖边界 | [M15 Source 调度优先级总结](dev/78-summary-m15-source-priority.md) |
+| 2026-08-02 | 增加 ThreadPool 任务优先级契约 | 让 M12 线程池任务按优先级稳定排序，不改变 `CAsyncQueue` 公共 ABI 和线程生命周期 | [M12 ThreadPool 任务优先级总结](dev/79-summary-m12-thread-pool-priority.md) |

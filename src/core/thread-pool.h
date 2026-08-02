@@ -18,6 +18,16 @@ typedef void (*CThreadPoolFunc) (void* task, void* userData);
 C_API CThreadPool* c_thread_pool_new (size_t threadCount, CThreadPoolFunc func, void* userData);
 C_API int          c_thread_pool_push (CThreadPool* pool, void* task);
 
+/**
+ * @brief 按优先级投递任务。
+ * @param pool: 有效线程池。
+ * @param priority: 数值越小越先执行；同优先级保持 FIFO。
+ * @param task: 任务指针，可以为 NULL。
+ * @return 成功返回 0；参数无效或线程池已关闭返回 -1。
+ * @note 只影响尚未被 worker 取出的任务，不打断执行中的任务。
+ */
+C_API int c_thread_pool_push_priority (CThreadPool* pool, int priority, void* task);
+
 /** @brief 获取当前尚未被 worker 取出的任务数量快照。 */
 C_API size_t c_thread_pool_pending (const CThreadPool* pool);
 

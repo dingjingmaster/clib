@@ -36,11 +36,17 @@ static void blocking_task (void* task, void* userData)
     assert (c_async_queue_pop (data->release, &value));
 }
 
-static void cancel_task (void* task, void* userData)
+typedef struct _CancelOrder
 {
-    uint32_t* count = (uint32_t*)userData;
-    (void)task;
-    ++*count;
+    int    values[3];
+    size_t count;
+} CancelOrder;
+
+static void cancel_order_task (void* task, void* userData)
+{
+    CancelOrder* order = (CancelOrder*)userData;
+
+    order->values[order->count++] = *(int*)task;
 }
 
 int main (void)
@@ -73,21 +79,23 @@ int main (void)
         CAsyncQueue*     started = c_async_queue_new (NULL);
         CAsyncQueue*     release = c_async_queue_new (NULL);
         BlockingPoolData blockingData = {started, release};
-        uint32_t         cancelledByCallback = 0;
         size_t           cancelled = 0;
         void*            signal;
         uint32_t         pendingTasks[3] = {1, 2, 3};
+        CancelOrder      order = {{0, 0, 0}, 0};
 
         assert (started != NULL && release != NULL);
         blockingPool = c_thread_pool_new (1, blocking_task, &blockingData);
         assert (blockingPool != NULL);
         assert (c_thread_pool_push (blockingPool, &pendingTasks[0]) == 0);
         assert (c_async_queue_pop_timeout (started, &signal, 1000));
-        assert (c_thread_pool_push (blockingPool, &pendingTasks[1]) == 0);
-        assert (c_thread_pool_push (blockingPool, &pendingTasks[2]) == 0);
-        assert (c_thread_pool_pending (blockingPool) == 2);
-        assert (c_thread_pool_cancel_pending (blockingPool, cancel_task, &cancelledByCallback, &cancelled) == 0);
-        assert (cancelled == 2 && cancelledByCallback == 2);
+        assert (c_thread_pool_push_priority (blockingPool, 10, &pendingTasks[1]) == 0);
+        assert (c_thread_pool_push_priority (blockingPool, -10, &pendingTasks[2]) == 0);
+        assert (c_thread_pool_push_priority (blockingPool, 0, &pendingTasks[0]) == 0);
+        assert (c_thread_pool_pending (blockingPool) == 3);
+        assert (c_thread_pool_cancel_pending (blockingPool, cancel_order_task, &order, &cancelled) == 0);
+        assert (cancelled == 3 && order.count == 3);
+        assert (order.values[0] == 3 && order.values[1] == 1 && order.values[2] == 2);
         assert (c_thread_pool_pending (blockingPool) == 0);
         assert (c_async_queue_push (release, NULL) == 0);
         assert (c_thread_pool_close (blockingPool));

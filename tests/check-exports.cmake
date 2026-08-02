@@ -462,6 +462,7 @@ set(
     c_time_monotonic_us
     c_time_real_us
     c_thread_pool_push
+    c_thread_pool_push_priority
     c_thread_pool_pending
     c_thread_pool_cancel_pending
     c_thread_pool_close
