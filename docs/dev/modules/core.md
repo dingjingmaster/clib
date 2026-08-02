@@ -607,6 +607,8 @@ Default_Ignorable_Code_Point 范围。
 
 `c_process_spawn_with_directory()` 和 `c_process_spawn_with_pipes_directory()` 允许调用方指定子进程工作目录；目录参数只借用到启动调用返回，不由 `CProcess` 持有。NULL 保持默认目录，空字符串被拒绝；child setup、进程组和异步 child watch 仍未实现。
 
+`c_process_spawn_search_path()` 和 `c_process_spawn_search_path_with_pipes()` 显式允许使用不带目录的 executable；POSIX 复用 `execvp()` 搜索父进程 PATH，Windows 复用平台路径解析。自定义环境不会改变 POSIX 的搜索路径来源。
+
 `CChannel` 使用标准 C 二进制文件流提供同步 read/write/close；不提供非阻塞、pipe/socket、事件循环或跨线程共享对象语义。`CFile` 的每次调用独立打开和关闭文件；并发访问同一路径遵循平台文件系统语义，不提供业务级互斥或多写者顺序保证。文件变化通知和异步 I/O 当前没有 API，继续暂不实现。`c_timezone_current_offset()` 只查询当前时刻的本地 UTC 偏移，夏令时和时区数据更新交由平台数据库处理，不内置历史时区数据。
 
 | `ref` | 获得新的共享引用 |
@@ -1111,6 +1113,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-02 | task | 完成 M14 进程管道读取超时首切片 | 增加 stdout/stderr 有界读取、ETIMEDOUT、EOF 和超时不消费语义 | 静态/共享、进程/导出/安装消费者 TSan/ASan/UBSan 各 5/5、全量 CTest 263/263、格式通过 |
 | 2026-08-02 | task | 完成 M14 Process 运行状态查询高级切片 | 增加 `c_process_is_running()`、POSIX/Windows 非阻塞查询和退出码缓存兼容 | 进程静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、cppcheck、clang-tidy、格式与全量 CTest 265/265 通过 |
 | 2026-08-02 | task | 完成 GLib core I.1 Process 工作目录首切片 | 增加普通/管道进程工作目录入口，POSIX 使用子进程 chdir，Windows 使用 CreateProcess 工作目录参数 | 进程静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
+| 2026-08-02 | task | 完成 GLib core I.2 Process PATH 搜索首切片 | 增加普通/管道显式 PATH 搜索入口，复用平台既有搜索语义 | 进程静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-02 | validation | 收敛 Linux 发布门禁 | cppcheck、clang-tidy、clang-format、全量 CTest 265/265、Valgrind MemCheck、CPack/安装消费者、导出符号、版本、许可证和动态依赖审计通过；跨平台环境仍待验证 |
 | 2026-08-02 | task | 完成 M15 CContext 首切片 | 增加线程安全任务投递、阻塞/非阻塞迭代、pending 查询和释放时任务丢弃语义 | 静态/共享、Context/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 257/257、格式通过 |
 | 2026-08-02 | task | 完成 M15 CMainLoop 首切片 | 增加绑定 Context 的阻塞运行、跨线程 quit 唤醒和停止后释放 | 静态/共享、Context/Loop/导出/安装消费者 TSan 8/8、ASan/UBSan 8/8、全量 CTest 260/260、格式通过 |

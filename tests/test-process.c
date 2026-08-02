@@ -183,6 +183,18 @@ int main (void)
     }
 #if !defined(_WIN32)
     {
+        const char* searchArguments[] = {"sh", "-c", "exit 0", NULL};
+
+        process = c_process_spawn_search_path ("sh", searchArguments,
+                                               sizeof (searchArguments) / sizeof (searchArguments[0]) - 1, environment);
+        if (process == NULL || c_process_wait (process, &exitCode) != 0 || exitCode != 0 || !c_process_free (process)) {
+            c_process_free (process);
+            return 6;
+        }
+    }
+#endif
+#if !defined(_WIN32)
+    {
         const char* directoryArguments[] = {"sh", "-c", "pwd", NULL};
 
         process = c_process_spawn_with_pipes_directory (

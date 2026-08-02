@@ -186,3 +186,4 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | 2026-08-02 | 完成 GLib core H.4 Custom Source 手动触发首切片 | 增加单 Context 手动 dispatch Source | [GLib core H.4 总结](dev/111-summary-glib-core-h4.md) |
 | 2026-08-02 | 完成 GLib core H.5 Source Poll 事件首切片 | 增加一次性 Poll 事件 Source，保持句柄非拥有和单次投递 | [GLib core H.5 总结](dev/112-summary-glib-core-h5.md) |
 | 2026-08-02 | 完成 GLib core I.1 Process 工作目录首切片 | 增加带工作目录的普通/管道进程启动入口 | [GLib core I.1 总结](dev/113-summary-glib-core-i1.md) |
+| 2026-08-02 | 完成 GLib core I.2 Process PATH 搜索首切片 | 增加显式 PATH 搜索普通/管道进程启动入口 | [GLib core I.2 总结](dev/114-summary-glib-core-i2.md) |

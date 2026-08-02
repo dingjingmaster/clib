@@ -222,7 +222,8 @@ static char* c_process_command_line (const char* executable, const char* const* 
 #endif
 
 static CProcess* c_process_spawn_internal (const char* executable, const char* const* argv, size_t argc,
-                                           const char* const* envp, const char* workingDirectory, bool withPipes)
+                                           const char* const* envp, const char* workingDirectory, bool searchPath,
+                                           bool withPipes)
 {
     CProcess* process;
 
@@ -399,7 +400,7 @@ static CProcess* c_process_spawn_internal (const char* executable, const char* c
                 close (stderrPipe[0]);
                 close (stderrPipe[1]);
             }
-            if (envp == NULL) {
+            if (searchPath || envp == NULL) {
                 execvp (executable, (char* const*)argv);
             } else {
                 execve (executable, (char* const*)argv, (char* const*)envp);
@@ -446,13 +447,13 @@ static CProcess* c_process_spawn_internal (const char* executable, const char* c
 
 CProcess* c_process_spawn (const char* executable, const char* const* argv, size_t argc)
 {
-    return c_process_spawn_internal (executable, argv, argc, NULL, NULL, false);
+    return c_process_spawn_internal (executable, argv, argc, NULL, NULL, false, false);
 }
 
 CProcess* c_process_spawn_with_environment (const char* executable, const char* const* argv, size_t argc,
                                             const char* const* envp)
 {
-    return c_process_spawn_internal (executable, argv, argc, envp, NULL, false);
+    return c_process_spawn_internal (executable, argv, argc, envp, NULL, false, false);
 }
 
 CProcess* c_process_spawn_with_directory (const char* executable, const char* const* argv, size_t argc,
@@ -462,13 +463,19 @@ CProcess* c_process_spawn_with_directory (const char* executable, const char* co
         errno = EINVAL;
         return NULL;
     }
-    return c_process_spawn_internal (executable, argv, argc, envp, workingDirectory, false);
+    return c_process_spawn_internal (executable, argv, argc, envp, workingDirectory, false, false);
+}
+
+CProcess* c_process_spawn_search_path (const char* executable, const char* const* argv, size_t argc,
+                                       const char* const* envp)
+{
+    return c_process_spawn_internal (executable, argv, argc, envp, NULL, true, false);
 }
 
 CProcess* c_process_spawn_with_pipes (const char* executable, const char* const* argv, size_t argc,
                                       const char* const* envp)
 {
-    return c_process_spawn_internal (executable, argv, argc, envp, NULL, true);
+    return c_process_spawn_internal (executable, argv, argc, envp, NULL, false, true);
 }
 
 CProcess* c_process_spawn_with_pipes_directory (const char* executable, const char* const* argv, size_t argc,
@@ -478,7 +485,13 @@ CProcess* c_process_spawn_with_pipes_directory (const char* executable, const ch
         errno = EINVAL;
         return NULL;
     }
-    return c_process_spawn_internal (executable, argv, argc, envp, workingDirectory, true);
+    return c_process_spawn_internal (executable, argv, argc, envp, workingDirectory, false, true);
+}
+
+CProcess* c_process_spawn_search_path_with_pipes (const char* executable, const char* const* argv, size_t argc,
+                                                  const char* const* envp)
+{
+    return c_process_spawn_internal (executable, argv, argc, envp, NULL, true, true);
 }
 
 int c_process_write_stdin (CProcess* process, const void* data, size_t size, size_t* transferred)
