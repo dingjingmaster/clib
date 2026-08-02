@@ -26,11 +26,20 @@ static bool unexpected (void* userData)
     return false;
 }
 
+static void child_exit (int exitCode, void* userData)
+{
+    int* result = (int*)userData;
+
+    *result = exitCode;
+}
+
 int main (void)
 {
     CContext* context;
     CSource*  source;
+    CProcess* process;
     int       count = 0;
+    int       exitCode = -1;
 
     context = c_context_new ();
     assert (context != NULL);
@@ -102,6 +111,32 @@ int main (void)
         close (descriptors[1]);
 #endif
     }
+    assert (c_context_free (context));
+
+#if defined(_WIN32)
+    {
+        const char* executable = "cmd.exe";
+        const char* arguments[] = {"cmd.exe", "/C", "exit", "9", NULL};
+
+        process = c_process_spawn (executable, arguments, 4);
+    }
+#else
+    {
+        const char* executable = "/bin/sh";
+        const char* arguments[] = {"sh", "-c", "exit 9", NULL};
+
+        process = c_process_spawn (executable, arguments, 3);
+    }
+#endif
+    assert (process != NULL);
+    context = c_context_new ();
+    assert (context != NULL);
+    source = c_source_new_child (context, process, child_exit, &exitCode);
+    assert (source != NULL);
+    assert (c_context_iteration (context, true));
+    assert (exitCode == 9);
+    assert (c_source_destroy (source));
+    assert (c_process_free (process));
     assert (c_context_free (context));
     return 0;
 }

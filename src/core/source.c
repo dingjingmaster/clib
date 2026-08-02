@@ -31,6 +31,10 @@ struct _CSource
     intptr_t              handle;
     bool                  readable;
     bool                  writable;
+    bool                  child;
+    CProcess*             process;
+    CChildSourceFunc      childFunc;
+    int                   exitCode;
 };
 
 static void c_source_release (CSource* source)
@@ -49,7 +53,12 @@ static void c_source_dispatch (void* userData)
         c_source_release (source);
         return;
     }
-    repeat = source->func (source->userData);
+    if (source->child) {
+        source->childFunc (source->exitCode, source->userData);
+        repeat = false;
+    } else {
+        repeat = source->func (source->userData);
+    }
     if (repeat && c_internal_atomic_uint32_load (&source->active) != 0 &&
         c_context_invoke (source->context, c_source_dispatch, source)) {
         return;
@@ -84,11 +93,33 @@ static bool c_source_wait_io (CSource* source)
 #endif
 }
 
+static bool c_source_wait_child (CSource* source)
+{
+    int result;
+
+    while (c_internal_atomic_uint32_load (&source->active) != 0) {
+        errno = 0;
+        result = c_process_wait_timeout (source->process, 10, &source->exitCode);
+        if (result == 0) {
+            return true;
+        }
+        if (errno != ETIMEDOUT) {
+            return false;
+        }
+    }
+    return false;
+}
+
 static void c_source_timer_thread (void* userData)
 {
     CSource* source = (CSource*)userData;
 
-    if (source->readable || source->writable) {
+    if (source->child) {
+        if (!c_source_wait_child (source)) {
+            c_source_release (source);
+            return;
+        }
+    } else if (source->readable || source->writable) {
         if (!c_source_wait_io (source)) {
             c_source_release (source);
             return;
@@ -127,6 +158,10 @@ CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* userData)
     source->handle = 0;
     source->readable = false;
     source->writable = false;
+    source->child = false;
+    source->process = NULL;
+    source->childFunc = NULL;
+    source->exitCode = 0;
     if (!c_context_invoke (context, c_source_dispatch, source)) {
         c_free (source);
         return NULL;
@@ -154,6 +189,10 @@ CSource* c_source_new_timeout (CContext* context, uint32_t timeoutMs, CSourceFun
     source->handle = 0;
     source->readable = false;
     source->writable = false;
+    source->child = false;
+    source->process = NULL;
+    source->childFunc = NULL;
+    source->exitCode = 0;
     c_internal_atomic_uint32_init (&source->active, 1);
     c_internal_atomic_uint32_init (&source->refs, 2);
     source->timerThread = c_thread_new (c_source_timer_thread, source);
@@ -183,6 +222,10 @@ CSource* c_source_new_readable (CContext* context, intptr_t handle, CSourceFunc 
     source->handle = handle;
     source->readable = true;
     source->writable = false;
+    source->child = false;
+    source->process = NULL;
+    source->childFunc = NULL;
+    source->exitCode = 0;
     source->timerThread = NULL;
     c_internal_atomic_uint32_init (&source->active, 1);
     c_internal_atomic_uint32_init (&source->refs, 2);
@@ -213,6 +256,44 @@ CSource* c_source_new_writable (CContext* context, intptr_t handle, CSourceFunc 
     source->handle = handle;
     source->readable = false;
     source->writable = true;
+    source->child = false;
+    source->process = NULL;
+    source->childFunc = NULL;
+    source->exitCode = 0;
+    source->timerThread = NULL;
+    c_internal_atomic_uint32_init (&source->active, 1);
+    c_internal_atomic_uint32_init (&source->refs, 2);
+    source->timerThread = c_thread_new (c_source_timer_thread, source);
+    if (source->timerThread == NULL) {
+        c_free (source);
+        return NULL;
+    }
+    return source;
+}
+
+CSource* c_source_new_child (CContext* context, CProcess* process, CChildSourceFunc func, void* userData)
+{
+    CSource* source;
+
+    if (context == NULL || process == NULL || func == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    source = (CSource*)c_malloc (sizeof (*source));
+    if (source == NULL) {
+        return NULL;
+    }
+    source->context = context;
+    source->func = NULL;
+    source->userData = userData;
+    source->timeoutMs = 0;
+    source->handle = 0;
+    source->readable = false;
+    source->writable = false;
+    source->child = true;
+    source->process = process;
+    source->childFunc = func;
+    source->exitCode = 0;
     source->timerThread = NULL;
     c_internal_atomic_uint32_init (&source->active, 1);
     c_internal_atomic_uint32_init (&source->refs, 2);

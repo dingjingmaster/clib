@@ -120,6 +120,7 @@ set(
     c_source_new_timeout
     c_source_new_readable
     c_source_new_writable
+    c_source_new_child
     c_source_destroy
     c_timezone_current_offset
     c_process_spawn
