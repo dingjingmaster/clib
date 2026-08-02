@@ -19,7 +19,7 @@
 | 日期 | 级别 | 风险标签 | 模块 | 类型 | 关联文档 | 状态 | 摘要 |
 |------|------|----------|------|------|----------|------|------|
 | 2026-08-01 | L2 | config-format, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 Makefile 的静态库、动态库、HTML 文档独立 target，统一使用 `build/`，并限制 Doxygen 输入为 src API、Makefile 和 LICENSE |
-| 2026-07-31 | L4 | memory, lifecycle, concurrency, public-contract, system, release, performance-critical | core/platform/loop | plan | [3-plan-glib-foundation.md](3-plan-glib-foundation.md) | 进行中 | 按 15 个里程碑持续实现 GLib 基础层对标能力，M1–M11 已完成，M12–M15 高级切片持续收口 |
+| 2026-07-31 | L4 | memory, lifecycle, concurrency, public-contract, system, release, performance-critical | core/platform/loop | plan | [3-plan-glib-foundation.md](3-plan-glib-foundation.md) | 首切片完成 | M1–M15 首切片已完成；M12–M15 高级能力以 [能力矩阵](82-matrix-m12-m15.md) 区分已完成、契约缺失和暂不实现 |
 | 2026-07-31 | L4 | memory, lifecycle, concurrency, public-contract, system, release, performance-critical | core/platform/loop | research | [3-research-glib-foundation.md](3-research-glib-foundation.md) | 已确认 | 调研 GLib `glib/` 现代功能，确认独立 API、单套双产物、内部平台适配层、双层错误模型、混合内置第三方和 15 个实施里程碑 |
 | 2026-07-31 | L3 | memory, public-contract, release | core | summary | [1-summary-core-foundation.md](1-summary-core-foundation.md) | 已完成 | 记录双产物、API、安装、Linux 验证结果和未执行平台风险 |
 | 2026-07-31 | L2 | external-effect | workflow | plan | [2-plan-project-workflow.md](2-plan-project-workflow.md) | 已完成 | 创建并验证 `AGENTS.project.md`，使原地开发和阶段提交规则生效 |
@@ -341,10 +341,13 @@
 | 2026-08-02 | L3 | system, lifecycle, public-contract, release | core | summary | [80-summary-m14-process-running.md](80-summary-m14-process-running.md) | 已完成 | 完成 M14 进程运行状态查询高级切片；全量 CTest 265/265，关键 sanitizer、Valgrind 和静态分析通过 |
 | 2026-08-02 | L1 | release, tooling | core | validation | — | 已完成 | cppcheck、clang-tidy、clang-format 和全量 CTest 通过；Valgrind MemCheck 34/34 通过，跨平台环境仍待验证 |
 | 2026-08-02 | L4 | release, public-contract, system, external-effect | core | research | [81-research-release-audit.md](81-research-release-audit.md) | 已确认 | 审计安装许可证、第三方声明、导出/安装产物和跨平台 CI 接入缺口 |
-| 2026-08-02 | L4 | release, public-contract, system, external-effect | core | plan | [81-plan-release-audit.md](81-plan-release-audit.md) | 部分完成 | 完成许可证安装、第三方声明和四平台 CI 配置；远端工作流待执行 |
-| 2026-08-02 | L4 | release, public-contract, system, external-effect | core | summary | [81-summary-release-audit.md](81-summary-release-audit.md) | 部分完成 | 完成本地发布审计、CPack 分发包与 CI 接入，远端 CI 尚未执行 |
+| 2026-08-02 | L4 | release, public-contract, system, external-effect | core | plan | [81-plan-release-audit.md](81-plan-release-audit.md) | Linux 本地完成 | 完成许可证安装、第三方声明和 CI 入口；跨平台及远端工作流不在当前验证范围 |
+| 2026-08-02 | L4 | release, public-contract, system, external-effect | core | summary | [81-summary-release-audit.md](81-summary-release-audit.md) | Linux 本地完成 | 完成本地发布审计、CPack 分发包与 CI 入口；Windows/macOS/Android 和远端 CI 未执行 |
 | 2026-08-02 | L3 | memory, lifecycle, concurrency, public-contract | core/platform/loop | matrix | [82-matrix-m12-m15.md](82-matrix-m12-m15.md) | 已完成 | 建立 M12–M15 高级能力状态矩阵，并完成 M15 生命周期与并发规范测试 |
 | 2026-08-02 | L3 | memory, lifecycle, concurrency, system | core | validation | — | 已完成 | 完成 M12 ThreadPool 与 M14 Process 并发边界测试；TSan/ASan/UBSan、Valgrind 和全量 CTest 通过 |
+| 2026-08-02 | L3 | memory, lifecycle, concurrency, public-contract, system, release | core | research | [83-research-m12-m14-contract-audit.md](83-research-m12-m14-contract-audit.md) | 已确认 | 明确 M14 `wait`/`is_running` 并发限制、terminate 观察边界和管道同步方向，确认不新增公共 ABI |
+| 2026-08-02 | L3 | memory, lifecycle, concurrency, public-contract, system, release | core | plan | [83-plan-m12-m14-contract-audit.md](83-plan-m12-m14-contract-audit.md) | 已完成 | 修正文档状态、补 M14 真实竞态测试、审计 M12/M14 契约并完成 Linux 发布审计 |
+| 2026-08-02 | L3 | memory, lifecycle, concurrency, public-contract, system, release | core | summary | [83-summary-m12-m14-contract-audit.md](83-summary-m12-m14-contract-audit.md) | 已完成 | 固化 M12/M14 并发边界、增加进程管道私有同步，并完成 Linux 发布审计；跨平台和远端 CI 未执行 |
 | 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | summary | [75-summary-m12-thread-pool-join-timeout.md](75-summary-m12-thread-pool-join-timeout.md) | 已完成 | 完成线程池总超时 join 首切片；全量 CTest 263/263，线程池/导出/头文件消费者 TSan/ASan/UBSan 各 3/3 通过 |
 | 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | summary | [74-summary-m12-thread-pool-pending.md](74-summary-m12-thread-pool-pending.md) | 已完成 | 完成线程池待处理数量快照首切片；全量 CTest 263/263，线程池/导出/头文件消费者 TSan/ASan/UBSan 各 3/3 通过 |
 | 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | summary | [73-summary-m12-thread-pool-cancel.md](73-summary-m12-thread-pool-cancel.md) | 已完成 | 完成线程池待处理任务取消首切片；全量 CTest 263/263，线程池/导出/头文件消费者 TSan/ASan/UBSan 各 3/3 通过 |

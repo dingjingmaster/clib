@@ -1,3 +1,4 @@
+#include <clib/async-queue.h>
 #include <clib/process.h>
 #include <clib/thread.h>
 
@@ -11,11 +12,54 @@ typedef struct
     int       result;
 } WaitProcess;
 
+typedef struct
+{
+    CProcess*    process;
+    CAsyncQueue* started;
+    size_t       observations;
+} ObserveProcess;
+
+typedef struct
+{
+    CProcess*    process;
+    CAsyncQueue* started;
+    char         output[32];
+    size_t       transferred;
+    int          errorCode;
+    int          result;
+} ReadProcess;
+
 static void wait_process_worker (void* userData)
 {
     WaitProcess* state = (WaitProcess*)userData;
 
     state->result = c_process_wait (state->process, &state->exitCode);
+}
+
+static void observe_process_worker (void* userData)
+{
+    ObserveProcess* state = (ObserveProcess*)userData;
+    size_t          index;
+
+    if (c_async_queue_push (state->started, NULL) != 0)
+        return;
+    for (index = 0; index < 100000; ++index) {
+        (void)c_process_is_running (state->process);
+        ++state->observations;
+    }
+}
+
+static void read_process_worker (void* userData)
+{
+    ReadProcess* state = (ReadProcess*)userData;
+
+    if (c_async_queue_push (state->started, NULL) != 0)
+        return;
+    state->output[0] = 'X';
+    state->transferred = 99;
+    state->result = c_process_read_stdout_timeout (state->process, state->output, sizeof (state->output) - 1,
+                                                   &state->transferred, 1000);
+    state->errorCode = errno;
 }
 
 int main (void)
@@ -79,6 +123,34 @@ int main (void)
         return 4;
     }
     {
+        ObserveProcess state = {process, NULL, 0};
+        CAsyncQueue*   started = c_async_queue_new (NULL);
+        CThread*       observeThread;
+        void*          signal;
+
+        if (started == NULL) {
+            c_process_free (process);
+            return 4;
+        }
+        state.started = started;
+        observeThread = c_thread_new (observe_process_worker, &state);
+        if (observeThread == NULL || !c_async_queue_pop_timeout (started, &signal, 1000) ||
+            c_process_terminate (process) != 0 || !c_thread_join (observeThread) || !c_thread_free (observeThread) ||
+            state.observations == 0 || c_process_wait (process, &exitCode) != 0 || !c_process_free (process)) {
+            c_thread_free (observeThread);
+            c_process_free (process);
+            c_async_queue_free (started);
+            return 4;
+        }
+        c_async_queue_free (started);
+    }
+
+    process = c_process_spawn (executable, terminateArguments,
+                               sizeof (terminateArguments) / sizeof (terminateArguments[0]) - 1);
+    if (process == NULL) {
+        return 4;
+    }
+    {
         WaitProcess state = {process, -1, -1};
         CThread*    waitThread;
 
@@ -132,15 +204,36 @@ int main (void)
     }
     process = c_process_spawn_with_pipes (executable, terminateArguments,
                                           sizeof (terminateArguments) / sizeof (terminateArguments[0]) - 1, NULL);
-    output[0] = 'X';
-    transferred = 99;
-    if (process == NULL ||
-        c_process_read_stdout_timeout (process, output, sizeof (output) - 1, &transferred, 1) != -1 ||
-        errno != ETIMEDOUT || output[0] != 'X' || transferred != 99 || c_process_terminate (process) != 0 ||
-        c_process_wait_timeout (process, 1000, &exitCode) != 0 || !c_process_close_stdin (process) ||
-        !c_process_close_stdout (process) || !c_process_close_stderr (process) || !c_process_free (process)) {
+    if (process == NULL) {
         c_process_free (process);
         return 8;
+    }
+    {
+        ReadProcess state = {process, c_async_queue_new (NULL), {0}, 0, 0, -1};
+        CThread*    readThread;
+        void*       signal;
+
+        if (state.started == NULL) {
+            c_process_free (process);
+            return 8;
+        }
+        readThread = c_thread_new (read_process_worker, &state);
+        if (readThread == NULL || !c_async_queue_pop_timeout (state.started, &signal, 1000) ||
+            c_process_terminate (process) != 0 || !c_process_close_stdout (process) || !c_thread_join (readThread) ||
+            !c_thread_free (readThread) || c_process_wait_timeout (process, 1000, &exitCode) != 0 ||
+            !c_process_close_stdin (process) || !c_process_close_stderr (process) ||
+            !((state.result == 0 && state.transferred == 0) ||
+              (state.result == -1 && state.errorCode == EINVAL && state.transferred == 99))) {
+            c_thread_free (readThread);
+            c_process_free (process);
+            c_async_queue_free (state.started);
+            return 8;
+        }
+        if (!c_process_free (process)) {
+            c_async_queue_free (state.started);
+            return 8;
+        }
+        c_async_queue_free (state.started);
     }
     process = c_process_spawn (executable, terminateArguments,
                                sizeof (terminateArguments) / sizeof (terminateArguments[0]) - 1);

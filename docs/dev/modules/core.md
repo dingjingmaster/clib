@@ -506,9 +506,13 @@ Default_Ignorable_Code_Point 范围。
 
 `c_thread_pool_pending()` 返回当前尚未被 worker 取出的任务数量快照，不包含正在执行的任务，结果可能随并发 push/cancel 立即变化。
 
+`c_thread_pool_push()` 与 `c_thread_pool_close()` 可并发，内部锁决定线性化顺序；关闭后 push 失败且任务仍由调用方负责。`c_thread_pool_cancel_pending()` 与 worker 取任务并发安全，只取消仍在队列中的任务，执行中任务不被打断。
+
 `c_thread_pool_join_timeout()` 使用单调总超时预算等待 worker；超时不终止线程，逐 worker 的已 join 状态保留，解除阻塞后可继续调用完成回收。
 
 `c_process_read_stdout_timeout()` 和 `c_process_read_stderr_timeout()` 使用平台管道可读等待，在限定毫秒内读取 stdout/stderr；无数据超时返回 `ETIMEDOUT` 且不消费、不改写输出参数，EOF 返回成功和 0 字节，不改变既有阻塞读取及管道所有权。
+
+`CProcess` 的并发契约只覆盖明确列出的操作组合：`terminate()` 与 `wait()`/`is_running()` 可并发，状态查询是瞬时快照；可能回收子进程状态的 `wait()`、`wait_timeout()` 和 `is_running()` 必须由调用方串行协调。管道端点共享私有同步，不因读超时、进程退出或关闭竞态暴露已关闭句柄。
 
 | `ref` | 获得新的共享引用 |
 | `unref` | 释放一个共享引用 |
@@ -1023,7 +1027,8 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-02 | task | 完成 M15 Source 调度优先级首个高级切片 | 增加 `c_source_set_priority()`、原子优先级存储、后续投递排序和已入队任务不重排契约 | Source 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、cppcheck、clang-tidy、格式与全量 CTest 265/265 通过 |
 | 2026-08-02 | validation | 建立 M12–M15 高级能力矩阵并修复 M15 并发边界 | 明确已完成、契约缺失和暂不实现范围；修复周期 Source 回调期间跨线程 destroy 提前销毁 callback 同步对象的问题 | M15 Source 静态/共享、TSan/ASan/UBSan 各 2/2；全量 CTest 265/265；格式通过 |
 | 2026-08-02 | validation | 补齐 M15 Source/MainLoop 生命周期与并发规范测试 | 覆盖 Timer 提前 destroy、false 停止、Context/Source 释放顺序、周期回调不重入、并发 destroy 唯一成功、Context 投递并发和跨线程 quit | Source/MainLoop 静态/共享、TSan/ASan/UBSan 各 4/4；Valgrind 0 errors；全量 CTest 265/265；格式通过 |
-| 2026-08-02 | validation | 补齐 M12 ThreadPool 与 M14 Process 并发规范测试 | 覆盖线程池 push/close、cancel_pending/worker、任务单次执行、进程 terminate/wait、is_running、管道超时和关闭回收；内部进程生命周期标志改用平台原子 | ThreadPool/Process 静态/共享、TSan/ASan/UBSan 各 4/4；主测试 Valgrind 0 errors；全量 CTest 265/265；格式通过 |
+| 2026-08-02 | validation | 补齐 M12 ThreadPool 与 M14 Process 并发规范测试 | 覆盖线程池 push/close、cancel_pending/worker、任务单次执行、进程 terminate/wait、terminate/is_running、管道读超时/关闭/退出竞态；内部进程生命周期标志和管道端点使用私有同步 | ThreadPool/Process 静态/共享、TSan/ASan/UBSan 各 4/4；Valgrind 主测试 0 errors；全量 CTest 265/265；格式通过 |
+| 2026-08-02 | audit | 明确 M12/M14 并发契约并完成 Linux 发布审计 | 固化 terminate 与 wait/is_running、管道读写/关闭边界；wait 与 is_running 并发仍属契约外；完成许可证、CPack、导出、版本和依赖检查 | 安装/CPack/导出/ldd、analyze、format、Valgrind 和全量 CTest 通过；Windows/macOS/Android 与远端 CI 未执行 |
 | 2026-08-01 | task | 增加严格 IDNA2008 ToASCII/ToUnicode | 接入 Unicode 17.0.0 IDNA 派生属性范围表、NFC、上下文/Bidi 校验和 Punycode 双向转换，提供容量/错误偏移 API | 全量 CTest 165/165；ASan/UBSan 定向 1/1 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |

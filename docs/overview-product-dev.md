@@ -100,14 +100,15 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 - `src/internal/portability/` 封装编译器和平台原子操作，不进入安装头或
   动态库导出；后续 platform/loop 只能通过这一私有边界扩展适配。
 - 缺少可选工具不会阻塞普通配置和构建；显式运行对应目标时返回清晰错误。
-- `.github/workflows/ci.yml` 对 Linux、Windows、macOS 执行构建/CTest，并对
-  Android arm64-v8a 执行 NDK 交叉构建；工作流使用仓库内的 PCRE2 源码。
+- 仓库保留 `.github/workflows/ci.yml` 的跨平台验证入口；本阶段只执行 Linux
+  本地验证，不据此声明 Windows、macOS 或 Android 已验证；工作流使用仓库内的
+  PCRE2 源码。
 
 当前 Linux x86_64 主机上，dev 与 ASan/UBSan/LSan CTest 各 45/45 通过；当前
 扩展验证的全量 CTest 为 265/265。
-共享引用与内部原子 TSan 测试 11/11 通过，cppcheck 和 clang-format
-通过；clang-tidy 和 Valgrind MemCheck 34/34 也已通过。Windows、macOS 和 Android NDK 当前不可用，不能据此声明
-这些平台验证已经完成；复现命令见 [README](../README.md)。
+共享引用与内部原子 TSan 测试 11/11 通过，cppcheck、clang-tidy、clang-format
+和 Valgrind MemCheck 通过。Windows、macOS 和 Android NDK 当前未执行，不能据此
+声明这些平台验证已经完成；复现命令见 [README](../README.md)。
 
 ## 7. 发布与回滚
 
@@ -156,3 +157,4 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | 2026-08-02 | 增加 Source 调度优先级契约 | 让 M15 Source 后续投递复用 Context 优先级排序，不改变既有生命周期和依赖边界 | [M15 Source 调度优先级总结](dev/78-summary-m15-source-priority.md) |
 | 2026-08-02 | 增加 ThreadPool 任务优先级契约 | 让 M12 线程池任务按优先级稳定排序，不改变 `CAsyncQueue` 公共 ABI 和线程生命周期 | [M12 ThreadPool 任务优先级总结](dev/79-summary-m12-thread-pool-priority.md) |
 | 2026-08-02 | 增加 Process 运行状态查询契约 | 让 M14 调用方无需超时轮询即可查询进程状态，不改变管道和回收边界 | [M14 Process 运行状态查询总结](dev/80-summary-m14-process-running.md) |
+| 2026-08-02 | 明确 M14 并发与管道同步契约 | 固化 terminate 与 wait/is_running 的允许组合、wait 与 is_running 的串行边界，以及管道读写/关闭私有同步，不改变公共 ABI | [M12–M14 并发契约调研](dev/83-research-m12-m14-contract-audit.md) |

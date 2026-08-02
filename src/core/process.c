@@ -6,6 +6,7 @@
 #include "process.h"
 
 #include "internal/portability/atomic.h"
+#include "internal/portability/wait.h"
 
 #include <clib/memory.h>
 #include <clib/time.h>
@@ -157,6 +158,7 @@ struct _CProcess
     CInternalAtomicUint32 waited;
     CInternalAtomicUint32 observedExit;
     int                   observedExitCode;
+    CInternalMutex        pipeMutex;
 #if defined(_WIN32)
     HANDLE handle;
     HANDLE stdinHandle;
@@ -329,6 +331,15 @@ static CProcess* c_process_spawn_internal (const char* executable, const char* c
             CloseHandle (stderrHandle);
             return NULL;
         }
+        if (!c_internal_mutex_init (&process->pipeMutex)) {
+            CloseHandle (information.hProcess);
+            CloseHandle (stdinHandle);
+            CloseHandle (stdoutHandle);
+            CloseHandle (stderrHandle);
+            c_free (process);
+            errno = EAGAIN;
+            return NULL;
+        }
         c_internal_atomic_uint32_init (&process->waited, 0);
         c_internal_atomic_uint32_init (&process->observedExit, 0);
         process->observedExitCode = 0;
@@ -408,6 +419,17 @@ static CProcess* c_process_spawn_internal (const char* executable, const char* c
             (void)waitpid (pid, NULL, 0);
             return NULL;
         }
+        if (!c_internal_mutex_init (&process->pipeMutex)) {
+            if (withPipes) {
+                close (stdinPipe[1]);
+                close (stdoutPipe[0]);
+                close (stderrPipe[0]);
+            }
+            (void)waitpid (pid, NULL, 0);
+            c_free (process);
+            errno = EAGAIN;
+            return NULL;
+        }
         c_internal_atomic_uint32_init (&process->waited, 0);
         c_internal_atomic_uint32_init (&process->observedExit, 0);
         process->observedExitCode = 0;
@@ -443,12 +465,14 @@ int c_process_write_stdin (CProcess* process, const void* data, size_t size, siz
         errno = EINVAL;
         return -1;
     }
+    c_internal_mutex_lock (&process->pipeMutex);
 #if defined(_WIN32)
     {
         DWORD result;
 
         if (process->stdinHandle == NULL || size > UINT32_MAX ||
             !WriteFile (process->stdinHandle, data, (DWORD)size, &result, NULL)) {
+            c_internal_mutex_unlock (&process->pipeMutex);
             errno = EIO;
             return -1;
         }
@@ -459,16 +483,19 @@ int c_process_write_stdin (CProcess* process, const void* data, size_t size, siz
         ssize_t result;
 
         if (process->stdinFd < 0) {
+            c_internal_mutex_unlock (&process->pipeMutex);
             errno = EINVAL;
             return -1;
         }
         result = write (process->stdinFd, data, size);
         if (result < 0) {
+            c_internal_mutex_unlock (&process->pipeMutex);
             return -1;
         }
         *transferred = (size_t)result;
     }
 #endif
+    c_internal_mutex_unlock (&process->pipeMutex);
     return 0;
 }
 
@@ -478,12 +505,14 @@ int c_process_read_stdout (CProcess* process, void* data, size_t size, size_t* t
         errno = EINVAL;
         return -1;
     }
+    c_internal_mutex_lock (&process->pipeMutex);
 #if defined(_WIN32)
     {
         DWORD result;
 
         if (process->stdoutHandle == NULL || size > UINT32_MAX ||
             !ReadFile (process->stdoutHandle, data, (DWORD)size, &result, NULL)) {
+            c_internal_mutex_unlock (&process->pipeMutex);
             errno = EIO;
             return -1;
         }
@@ -494,16 +523,19 @@ int c_process_read_stdout (CProcess* process, void* data, size_t size, size_t* t
         ssize_t result;
 
         if (process->stdoutFd < 0) {
+            c_internal_mutex_unlock (&process->pipeMutex);
             errno = EINVAL;
             return -1;
         }
         result = read (process->stdoutFd, data, size);
         if (result < 0) {
+            c_internal_mutex_unlock (&process->pipeMutex);
             return -1;
         }
         *transferred = (size_t)result;
     }
 #endif
+    c_internal_mutex_unlock (&process->pipeMutex);
     return 0;
 }
 
@@ -513,12 +545,14 @@ int c_process_read_stderr (CProcess* process, void* data, size_t size, size_t* t
         errno = EINVAL;
         return -1;
     }
+    c_internal_mutex_lock (&process->pipeMutex);
 #if defined(_WIN32)
     {
         DWORD result;
 
         if (process->stderrHandle == NULL || size > UINT32_MAX ||
             !ReadFile (process->stderrHandle, data, (DWORD)size, &result, NULL)) {
+            c_internal_mutex_unlock (&process->pipeMutex);
             errno = EIO;
             return -1;
         }
@@ -529,16 +563,19 @@ int c_process_read_stderr (CProcess* process, void* data, size_t size, size_t* t
         ssize_t result;
 
         if (process->stderrFd < 0) {
+            c_internal_mutex_unlock (&process->pipeMutex);
             errno = EINVAL;
             return -1;
         }
         result = read (process->stderrFd, data, size);
         if (result < 0) {
+            c_internal_mutex_unlock (&process->pipeMutex);
             return -1;
         }
         *transferred = (size_t)result;
     }
 #endif
+    c_internal_mutex_unlock (&process->pipeMutex);
     return 0;
 }
 
@@ -549,10 +586,19 @@ int c_process_read_stdout_timeout (CProcess* process, void* data, size_t size, s
         errno = EINVAL;
         return -1;
     }
+    c_internal_mutex_lock (&process->pipeMutex);
 #if defined(_WIN32)
-    return c_process_read_handle_timeout (process->stdoutHandle, data, size, transferred, timeoutMs);
+    {
+        int result = c_process_read_handle_timeout (process->stdoutHandle, data, size, transferred, timeoutMs);
+        c_internal_mutex_unlock (&process->pipeMutex);
+        return result;
+    }
 #else
-    return c_process_read_fd_timeout (process->stdoutFd, data, size, transferred, timeoutMs);
+    {
+        int result = c_process_read_fd_timeout (process->stdoutFd, data, size, transferred, timeoutMs);
+        c_internal_mutex_unlock (&process->pipeMutex);
+        return result;
+    }
 #endif
 }
 
@@ -563,10 +609,19 @@ int c_process_read_stderr_timeout (CProcess* process, void* data, size_t size, s
         errno = EINVAL;
         return -1;
     }
+    c_internal_mutex_lock (&process->pipeMutex);
 #if defined(_WIN32)
-    return c_process_read_handle_timeout (process->stderrHandle, data, size, transferred, timeoutMs);
+    {
+        int result = c_process_read_handle_timeout (process->stderrHandle, data, size, transferred, timeoutMs);
+        c_internal_mutex_unlock (&process->pipeMutex);
+        return result;
+    }
 #else
-    return c_process_read_fd_timeout (process->stderrFd, data, size, transferred, timeoutMs);
+    {
+        int result = c_process_read_fd_timeout (process->stderrFd, data, size, transferred, timeoutMs);
+        c_internal_mutex_unlock (&process->pipeMutex);
+        return result;
+    }
 #endif
 }
 
@@ -575,24 +630,30 @@ bool c_process_close_stdin (CProcess* process)
     if (process == NULL) {
         return true;
     }
+    c_internal_mutex_lock (&process->pipeMutex);
 #if defined(_WIN32)
     if (process->stdinHandle == NULL) {
+        c_internal_mutex_unlock (&process->pipeMutex);
         return true;
     }
     if (!CloseHandle (process->stdinHandle)) {
+        c_internal_mutex_unlock (&process->pipeMutex);
         errno = EIO;
         return false;
     }
     process->stdinHandle = NULL;
 #else
     if (process->stdinFd < 0) {
+        c_internal_mutex_unlock (&process->pipeMutex);
         return true;
     }
     if (close (process->stdinFd) != 0) {
+        c_internal_mutex_unlock (&process->pipeMutex);
         return false;
     }
     process->stdinFd = -1;
 #endif
+    c_internal_mutex_unlock (&process->pipeMutex);
     return true;
 }
 
@@ -601,24 +662,30 @@ bool c_process_close_stdout (CProcess* process)
     if (process == NULL) {
         return true;
     }
+    c_internal_mutex_lock (&process->pipeMutex);
 #if defined(_WIN32)
     if (process->stdoutHandle == NULL) {
+        c_internal_mutex_unlock (&process->pipeMutex);
         return true;
     }
     if (!CloseHandle (process->stdoutHandle)) {
+        c_internal_mutex_unlock (&process->pipeMutex);
         errno = EIO;
         return false;
     }
     process->stdoutHandle = NULL;
 #else
     if (process->stdoutFd < 0) {
+        c_internal_mutex_unlock (&process->pipeMutex);
         return true;
     }
     if (close (process->stdoutFd) != 0) {
+        c_internal_mutex_unlock (&process->pipeMutex);
         return false;
     }
     process->stdoutFd = -1;
 #endif
+    c_internal_mutex_unlock (&process->pipeMutex);
     return true;
 }
 
@@ -627,24 +694,30 @@ bool c_process_close_stderr (CProcess* process)
     if (process == NULL) {
         return true;
     }
+    c_internal_mutex_lock (&process->pipeMutex);
 #if defined(_WIN32)
     if (process->stderrHandle == NULL) {
+        c_internal_mutex_unlock (&process->pipeMutex);
         return true;
     }
     if (!CloseHandle (process->stderrHandle)) {
+        c_internal_mutex_unlock (&process->pipeMutex);
         errno = EIO;
         return false;
     }
     process->stderrHandle = NULL;
 #else
     if (process->stderrFd < 0) {
+        c_internal_mutex_unlock (&process->pipeMutex);
         return true;
     }
     if (close (process->stderrFd) != 0) {
+        c_internal_mutex_unlock (&process->pipeMutex);
         return false;
     }
     process->stderrFd = -1;
 #endif
+    c_internal_mutex_unlock (&process->pipeMutex);
     return true;
 }
 
@@ -819,6 +892,7 @@ bool c_process_free (CProcess* process)
         }
 
         CloseHandle (process->handle);
+        c_internal_mutex_destroy (&process->pipeMutex);
         c_free (process);
         return result;
     }
@@ -833,6 +907,7 @@ bool c_process_free (CProcess* process)
             result = false;
         }
 
+        c_internal_mutex_destroy (&process->pipeMutex);
         c_free (process);
         return result;
     }

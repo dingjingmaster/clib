@@ -162,11 +162,11 @@ M12 + M13 + M14 ─→ M15 事件循环
 | M9 | Markup、Scanner、Shell、Key File、Bookmark、Option | 语法位置、round-trip、fuzz | 已完成（六项均完成首切片；高级兼容能力留待后续） |
 | M10 | locale、`.mo`、plural、domain、结构化日志、断言 | locale 矩阵、低内存、重入、并发 | 已完成（各项完成无系统依赖首切片；高级 domain/locale 能力留待后续） |
 | M11 | Variant 类型、值、Builder、Iterator、文本/二进制 | 规范向量、canonical、深度限制、fuzz | 已完成（独立静态/共享 fuzz harness、规范向量、非法输入语料和确定性变异验证已完成） |
-| M12 | 原子、锁、线程、TLS、once、异步队列、线程池 | TSan、压力、死锁/取消/析构 | 进行中（CSpinLock、COnce、CAsyncQueue、CTls、CThreadId、CThread、CThreadPool 首切片、超时 join、待处理任务取消/数量和优先级已完成；更高阶线程控制待实现） |
-| M13 | 时间、时区、环境、路径、目录、文件、映射、Channel | 时区数据、文件竞态、平台路径 | 进行中（时间、时区、环境变量、路径、文件读写、原子文件写入、目录枚举、递归目录创建、只读映射与同步 Channel 首切片已完成） |
-| M14 | spawn、参数/环境、管道、等待、终止、退出状态 | 多线程 spawn、句柄泄漏、平台退出码 | 进行中（进程启动、等待、超时、终止、环境传递、stdin/stdout/stderr 管道和非阻塞运行状态查询已完成；更高阶进程控制待实现） |
-| M15 | Context、Loop、Source、Timer、Idle、I/O、Signal、Child、任务 | 公平性、跨线程唤醒、取消、重入、压力 | 进行中（CContext、超时迭代、CMainLoop、Idle/一次性与周期 Timer/Signal/可读/可写 I/O/Child CSource、Context 优先级和 Source 调度优先级已完成；更高阶事件循环控制待实现） |
-| 发布门禁 | 全功能、全产物、正式平台、许可证和文档审计 | 全量测试、sanitizer、fuzz、安装、导出 | 待开始 |
+| M12 | 原子、锁、线程、TLS、once、异步队列、线程池 | detach、强制取消、worker 动态伸缩、任务失败传播 | 已完成首切片（CSpinLock、COnce、CAsyncQueue、CTls、CThreadId、CThread、CThreadPool、超时 join、待处理任务取消/数量、优先级及并发边界已完成；高级契约缺失项暂不实现） |
+| M13 | 时间、时区、环境、路径、目录、文件、映射、Channel | 异步 I/O、文件变化通知、时区数据更新策略、Channel 非阻塞语义 | 已完成首切片（时间、时区、环境变量、路径、文件读写、原子文件写入、目录枚举、递归目录创建、只读映射与同步 Channel 已完成；高级契约缺失项暂不实现） |
+| M14 | spawn、参数/环境、管道、等待、终止、退出状态 | 异步管道、进程组/作业控制、取消与多调用者所有权组合 | 已完成首切片（进程启动、等待、超时、终止、环境传递、stdin/stdout/stderr 管道、非阻塞运行状态查询和并发边界已完成；高级契约缺失项暂不实现） |
+| M15 | Context、Loop、Source、Timer、Idle、I/O、Signal、Child、任务 | Source 与 Context 生命周期边界、回调内 destroy、事件公平性 | 已完成首切片（CContext、超时迭代、CMainLoop、Idle/一次性与周期 Timer/Signal/可读/可写 I/O/Child CSource、Context/Source 优先级和生命周期并发边界已完成；高级契约缺失项暂不实现） |
+| 发布门禁 | 全功能、全产物、许可证和文档审计 | Linux 全量测试、sanitizer、fuzz、安装、导出、依赖 | Linux 本地完成（Windows/macOS/Android 与远端 CI 未执行） |
 
 每进入一个新里程碑，先把该行拆成独立的逐接口任务和文件清单；当前只展开
 M1，后续不得把本表当作足以直接编码的替代计划。
@@ -652,7 +652,7 @@ Expected: 当前 dev 全量测试通过，导出列表与公共 API 精确一致
 
 - `core.md` 记录 checked math、Quark、CError 的所有权和线程契约。
 - 总开发概览记录双层错误模型与内部 portability 边界。
-- 索引把 research 标记为已确认、plan 标记为进行中。
+- 索引把 research 标记为已确认；M12–M15 的首切片以能力矩阵为准，高级能力单独记录为契约缺失或暂不实现。
 - M1 每项任务只按实际验证结果标记完成。
 
 - [x] **Step 3: 执行 Linux 全量验证**

@@ -39,13 +39,13 @@ C_API int c_process_read_stdout_timeout (CProcess* process, void* data, size_t s
 C_API int c_process_read_stderr_timeout (CProcess* process, void* data, size_t size, size_t* transferred,
                                          uint32_t timeoutMs);
 
-/** @brief 关闭子进程 stdin 管道，可以重复调用。 */
+/** @brief 关闭子进程 stdin 管道，可以重复调用；会等待同一进程的当前管道操作完成。 */
 C_API bool c_process_close_stdin (CProcess* process);
 
-/** @brief 关闭子进程 stdout 管道，可以重复调用。 */
+/** @brief 关闭子进程 stdout 管道，可以重复调用；会等待同一进程的当前管道操作完成。 */
 C_API bool c_process_close_stdout (CProcess* process);
 
-/** @brief 关闭子进程 stderr 管道，可以重复调用。 */
+/** @brief 关闭子进程 stderr 管道，可以重复调用；会等待同一进程的当前管道操作完成。 */
 C_API bool c_process_close_stderr (CProcess* process);
 
 /** @brief 等待进程结束并返回平台无关退出码。 */
@@ -54,14 +54,15 @@ C_API int c_process_wait (CProcess* process, int* exitCode);
 /** @brief 在 timeoutMs 毫秒内等待进程；超时返回 -1 并设置 ETIMEDOUT。 */
 C_API int c_process_wait_timeout (CProcess* process, uint32_t timeoutMs, int* exitCode);
 
-/** @brief 请求终止仍在运行的进程。 */
+/** @brief 请求终止仍在运行的进程；可与 is_running() 或 wait() 并发调用。 */
 C_API int c_process_terminate (CProcess* process);
 
 /**
  * @brief 查询进程是否仍在运行。
  * @param process: 有效进程对象。
  * @return 仍运行返回 true；已退出或已 wait 返回 false。
- * @note 查询不终止进程、不释放对象、不改变管道所有权；已观察到的退出码仍可由 wait 返回。
+ * @note 查询不终止进程、不释放对象、不改变管道所有权；可与 terminate() 并发调用；
+ *       不可与 wait()/wait_timeout() 并发调用；已观察到的退出码仍可由 wait 返回。
  */
 C_API bool c_process_is_running (CProcess* process);
 

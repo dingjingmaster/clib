@@ -16,7 +16,12 @@ typedef struct _CThreadPool CThreadPool;
 typedef void (*CThreadPoolFunc) (void* task, void* userData);
 
 C_API CThreadPool* c_thread_pool_new (size_t threadCount, CThreadPoolFunc func, void* userData);
-C_API int          c_thread_pool_push (CThreadPool* pool, void* task);
+
+/**
+ * @brief 投递默认优先级任务。
+ * @note 可与 close() 并发；调用按内部锁线性化。成功后任务由线程池执行，关闭后失败并由调用方保留任务所有权。
+ */
+C_API int c_thread_pool_push (CThreadPool* pool, void* task);
 
 /**
  * @brief 按优先级投递任务。
