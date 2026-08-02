@@ -1,5 +1,7 @@
 #include "uri.h"
 
+#include <clib/memory.h>
+
 #include <errno.h>
 #include <stdint.h>
 #include <string.h>
@@ -218,4 +220,91 @@ int c_uri_percent_encode (CStringView text, char* buffer, size_t capacity, size_
         }
     }
     return 0;
+}
+
+int c_uri_to_string (const CUri* uri, char** result, size_t* size)
+{
+    CStringView components[5];
+    bool        present[4];
+    size_t      total = 0;
+    size_t      offset = 0;
+    char*       output;
+    size_t      index;
+
+    if (uri == NULL || result == NULL || size == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    components[0] = uri->scheme;
+    components[1] = uri->authority;
+    components[2] = uri->path;
+    components[3] = uri->query;
+    components[4] = uri->fragment;
+    present[0] = uri->hasScheme;
+    present[1] = uri->hasAuthority;
+    present[2] = uri->hasQuery;
+    present[3] = uri->hasFragment;
+    if (uri->path.data == NULL && uri->path.size != 0) {
+        errno = EINVAL;
+        return -1;
+    }
+    for (index = 0; index < 5; ++index) {
+        if (components[index].data == NULL && components[index].size != 0) {
+            errno = EINVAL;
+            return -1;
+        }
+    }
+    if (present[0] && components[0].size > SIZE_MAX - 1)
+        goto overflow;
+    total = present[0] ? components[0].size + 1 : 0;
+    if (present[1]) {
+        if (total > SIZE_MAX - components[1].size - 2)
+            goto overflow;
+        total += components[1].size + 2;
+    }
+    if (total > SIZE_MAX - components[2].size)
+        goto overflow;
+    total += components[2].size;
+    for (index = 3; index < 5; ++index) {
+        if (present[index - 1]) {
+            if (total > SIZE_MAX - components[index].size - 1)
+                goto overflow;
+            total += components[index].size + 1;
+        }
+    }
+    if (total == SIZE_MAX) {
+        errno = EOVERFLOW;
+        return -1;
+    }
+    output = (char*)c_malloc (total + 1);
+    if (output == NULL)
+        return -1;
+    if (present[0]) {
+        memcpy (output + offset, components[0].data, components[0].size);
+        offset += components[0].size;
+        output[offset++] = ':';
+    }
+    if (present[1]) {
+        output[offset++] = '/';
+        output[offset++] = '/';
+        memcpy (output + offset, components[1].data, components[1].size);
+        offset += components[1].size;
+    }
+    memcpy (output + offset, components[2].data, components[2].size);
+    offset += components[2].size;
+    for (index = 3; index < 5; ++index) {
+        if (present[index - 1]) {
+            output[offset++] = index == 3 ? '?' : '#';
+            memcpy (output + offset, components[index].data, components[index].size);
+            offset += components[index].size;
+        }
+    }
+    output[offset] = '\0';
+    *result = output;
+    *size = total;
+    return 0;
+
+overflow:
+    errno = EOVERFLOW;
+    return -1;
 }

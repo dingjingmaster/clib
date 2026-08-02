@@ -34,6 +34,16 @@ struct _CUri
 C_API int c_uri_parse (CStringView text, CUri* uri, size_t* errorOffset);
 
 /**
+ * @brief 将 URI 组件重新组合为拥有型字符串。
+ * @param uri: 已填充的 URI 组件，不可为 NULL。
+ * @param result: 接收 c_free() 释放的 NUL 终止字符串，不可为 NULL。
+ * @param size: 接收不含 NUL 的字节数，不可为 NULL。
+ * @return 成功返回 0；参数无效或长度溢出时返回 -1。
+ * @note 组件按原始字节拼接，不执行规范化或 percent 编码。
+ */
+C_API int c_uri_to_string (const CUri* uri, char** result, size_t* size);
+
+/**
  * @brief 解码 URI percent-encoded 字节视图。
  * @param text: 待解码视图。
  * @param buffer: 接收结果的位置；容量查询时可以为 NULL。

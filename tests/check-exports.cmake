@@ -593,6 +593,7 @@ set(
     c_uuid_generate_v4
     c_uuid_parse
     c_uri_parse
+    c_uri_to_string
     c_uri_percent_decode
     c_uri_percent_encode
     c_utf8_decode

@@ -530,6 +530,8 @@ Default_Ignorable_Code_Point 范围。
 
 `c_uri_parse()` 解析 RFC 3986 URI reference 的 scheme、authority、path、query 和 fragment，并通过布尔字段区分组件未定义与空组件。返回值全部借用输入视图，不分配内存、不解析具体 scheme 语义。`c_uri_percent_encode()` 仅保留 unreserved 字节，`c_uri_percent_decode()` 严格校验 `%HH`，容量不足返回 `ERANGE` 并写入所需字节数。
 
+`c_uri_to_string()` 按 `CUri` 存在性标志重组组件并返回拥有型 NUL 终止字符串；不执行规范化、percent 编码或相对 URI 解析。
+
 ### 2.21 ASCII 主机名校验
 
 `c_hostname_validate()` 校验不依赖 locale 或 DNS 的 ASCII hostname：标签使用 LDH 字节，首尾必须为字母或数字，单标签最多 63 字节，名称主体最多 253 字节；调用方可选择允许单个末尾根点。接口不执行 IDN 转换和网络查询，并报告首个错误偏移。
@@ -1117,6 +1119,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-02 | task | 完成 GLib core I.1 Process 工作目录首切片 | 增加普通/管道进程工作目录入口，POSIX 使用子进程 chdir，Windows 使用 CreateProcess 工作目录参数 | 进程静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-02 | task | 完成 GLib core I.2 Process PATH 搜索首切片 | 增加普通/管道显式 PATH 搜索入口，复用平台既有搜索语义 | 进程静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-02 | task | 完成 GLib core J.1 编译型 Glob Pattern 首切片 | 增加可复用模式对象、深复制、相等判断和复用匹配 | Glob 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
+| 2026-08-02 | task | 完成 GLib core J.2 URI 组件序列化首切片 | 增加 URI 组件重组、拥有型输出和 round-trip 语义 | URI 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-02 | validation | 收敛 Linux 发布门禁 | cppcheck、clang-tidy、clang-format、全量 CTest 265/265、Valgrind MemCheck、CPack/安装消费者、导出符号、版本、许可证和动态依赖审计通过；跨平台环境仍待验证 |
 | 2026-08-02 | task | 完成 M15 CContext 首切片 | 增加线程安全任务投递、阻塞/非阻塞迭代、pending 查询和释放时任务丢弃语义 | 静态/共享、Context/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 257/257、格式通过 |
 | 2026-08-02 | task | 完成 M15 CMainLoop 首切片 | 增加绑定 Context 的阻塞运行、跨线程 quit 唤醒和停止后释放 | 静态/共享、Context/Loop/导出/安装消费者 TSan 8/8、ASan/UBSan 8/8、全量 CTest 260/260、格式通过 |

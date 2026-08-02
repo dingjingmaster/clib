@@ -2,6 +2,7 @@
 #include <errno.h>
 #include <string.h>
 
+#include <clib/memory.h>
 #include <clib/uri.h>
 
 static void test_uri_parse (void)
@@ -34,6 +35,16 @@ static void test_uri_parse (void)
     errno = 0;
     assert (c_uri_percent_encode (c_string_view_from_cstr ("a b"), buffer, 2, &required) == -1 && errno == ERANGE &&
             required == 5);
+    {
+        char*  serialized;
+        size_t serializedSize;
+
+        assert (c_uri_parse (c_string_view_from_cstr ("https://example.test/a?x=1#top"), &uri, &errorOffset) == 0);
+        assert (c_uri_to_string (&uri, &serialized, &serializedSize) == 0);
+        assert (serializedSize == strlen ("https://example.test/a?x=1#top") &&
+                strcmp (serialized, "https://example.test/a?x=1#top") == 0);
+        c_free (serialized);
+    }
 }
 
 int main (void)

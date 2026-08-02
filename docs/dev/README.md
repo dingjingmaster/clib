@@ -44,6 +44,7 @@
 | 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | summary | [113-summary-glib-core-i1.md](113-summary-glib-core-i1.md) | 已完成 | 完成 Process 工作目录首切片；新增普通/管道启动入口并保留既有 ABI |
 | 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | summary | [114-summary-glib-core-i2.md](114-summary-glib-core-i2.md) | 已完成 | 完成 Process PATH 搜索首切片；新增普通/管道显式搜索入口 |
 | 2026-08-02 | L2 | public-contract, memory, release | core | summary | [115-summary-glib-core-j1.md](115-summary-glib-core-j1.md) | 已完成 | 完成编译型 Glob Pattern 首切片；新增复制、比较和复用匹配 |
+| 2026-08-02 | L2 | public-contract, memory, release | core | summary | [116-summary-glib-core-j2.md](116-summary-glib-core-j2.md) | 已完成 | 完成 URI 组件序列化首切片；新增拥有型字符串输出和 round-trip 测试 |
 | 2026-07-31 | L2 | external-effect | workflow | plan | [2-plan-project-workflow.md](2-plan-project-workflow.md) | 已完成 | 创建并验证 `AGENTS.project.md`，使原地开发和阶段提交规则生效 |
 | 2026-07-31 | L2 | external-effect | workflow | task | [2-task-project-workflow.md](2-task-project-workflow.md) | 已完成 | 固定当前检出目录开发、阶段开始前提交和异常工作区保护规则 |
 | 2026-07-31 | L3 | memory, public-contract, release | core | plan | [1-plan-core-foundation.md](1-plan-core-foundation.md) | 已完成 | 拆解并完成双产物、版本/内存 API、安装消费、示例、内存检查和代码扫描 |
