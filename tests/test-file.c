@@ -1,0 +1,38 @@
+#include <clib/file.h>
+#include <clib/memory.h>
+
+#include <errno.h>
+#include <stdio.h>
+#include <string.h>
+
+int main (void)
+{
+    const char* path = "clib-test-file.bin";
+    const char  expected[] = "clib-file";
+    FILE*       stream;
+    void*       data = NULL;
+    size_t      size;
+
+    errno = 0;
+    if (c_file_read_all (NULL, &data, &size) != -1 || errno != EINVAL) {
+        return 1;
+    }
+    stream = fopen (path, "wb");
+    if (stream == NULL || fwrite (expected, 1, sizeof (expected) - 1, stream) != sizeof (expected) - 1 ||
+        fclose (stream) != 0) {
+        if (stream != NULL) {
+            fclose (stream);
+        }
+        remove (path);
+        return 2;
+    }
+    if (c_file_read_all (path, &data, &size) != 0 || size != sizeof (expected) - 1 ||
+        memcmp (data, expected, size) != 0) {
+        c_free (data);
+        remove (path);
+        return 3;
+    }
+    c_free (data);
+    remove (path);
+    return 0;
+}

@@ -1,0 +1,22 @@
+#ifndef CLIB_FILE_H
+#define CLIB_FILE_H
+
+#include <clib/macro.h>
+
+#include <stddef.h>
+
+C_BEGIN_EXTERN_C
+
+/**
+ * @brief 读取文件的全部二进制内容。
+ * @param path: 平台原生窄字符路径。
+ * @param data: 接收使用 c_free() 释放的数据缓冲区，不可为 NULL。
+ * @param size: 接收数据长度的位置，不可为 NULL。
+ * @return 成功返回 0；参数、打开、定位、分配或读取失败返回 -1 并设置 errno。
+ * @note 空文件也会返回一个可释放的缓冲区，长度为 0。
+ */
+C_API int c_file_read_all (const char* path, void** data, size_t* size);
+
+C_END_EXTERN_C
+
+#endif

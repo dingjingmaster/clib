@@ -25,6 +25,7 @@ clib_add_dual_test(checked_math test-checked-math.c)
 clib_add_dual_test(error test-error.c)
 clib_add_dual_test(environment test-environment.c)
 clib_add_dual_test(path test-path.c)
+clib_add_dual_test(file test-file.c)
 clib_add_dual_test(quark test-quark.c)
 clib_add_dual_test(quark_thread test-quark-thread.c)
 clib_add_dual_test(random test-random.c)
@@ -143,6 +144,7 @@ foreach(header IN ITEMS
         error
         environment
         path
+        file
         format
         glob
         hostname
