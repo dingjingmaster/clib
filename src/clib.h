@@ -4,6 +4,7 @@
 #include <clib/algorithm.h>
 #include <clib/array.h>
 #include <clib/ascii.h>
+#include <clib/assert.h>
 #include <clib/base64.h>
 #include <clib/bookmark-file.h>
 #include <clib/byte-array.h>

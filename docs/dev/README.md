@@ -177,3 +177,6 @@
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | research | [24-research-m10-log.md](24-research-m10-log.md) | 已确认 | 明确结构化日志采用无全局状态的同步回调，不引入系统日志后端 |
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | plan | [24-plan-m10-log.md](24-plan-m10-log.md) | 已完成 | 固化日志级别、字段校验、回调生命周期和发布验证契约 |
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | summary | [24-summary-m10-log.md](24-summary-m10-log.md) | 已完成 | 完成无系统依赖的结构化日志同步回调入口 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | research | [25-research-m10-assert.md](25-research-m10-assert.md) | 已确认 | 明确断言采用可注入、非终止报告，不修改全局状态 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | plan | [25-plan-m10-assert.md](25-plan-m10-assert.md) | 已完成 | 固化断言条件、报告回调、返回值和无 abort 契约 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | summary | [25-summary-m10-assert.md](25-summary-m10-assert.md) | 已完成 | 完成无系统依赖的非终止断言检查 |
