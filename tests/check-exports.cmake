@@ -137,6 +137,8 @@ set(
     c_process_write_stdin
     c_process_read_stdout
     c_process_read_stderr
+    c_process_read_stdout_timeout
+    c_process_read_stderr_timeout
     c_process_close_stdin
     c_process_close_stdout
     c_process_close_stderr

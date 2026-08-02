@@ -6,18 +6,148 @@
 #include "process.h"
 
 #include <clib/memory.h>
+#include <clib/time.h>
 
 #include <errno.h>
+#include <limits.h>
 #include <string.h>
 #include <time.h>
 
 #if defined(_WIN32)
 #include <windows.h>
 #else
+#include <poll.h>
 #include <signal.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
+#endif
+
+static int c_process_deadline (uint32_t timeoutMs, int64_t* deadline)
+{
+    int64_t now;
+
+    if (c_time_monotonic_us (&now) != 0) {
+        return -1;
+    }
+    *deadline = now + (int64_t)timeoutMs * 1000;
+    return 0;
+}
+
+static int c_process_remaining_ms (int64_t deadline, int* remainingMs)
+{
+    int64_t now;
+    int64_t remaining;
+
+    if (c_time_monotonic_us (&now) != 0) {
+        return -1;
+    }
+    remaining = deadline - now;
+    if (remaining <= 0) {
+        *remainingMs = 0;
+    } else if (remaining / 1000 >= INT_MAX) {
+        *remainingMs = INT_MAX;
+    } else {
+        *remainingMs = (int)((remaining + 999) / 1000);
+    }
+    return 0;
+}
+
+#if defined(_WIN32)
+static int c_process_read_handle_timeout (HANDLE handle, void* data, size_t size, size_t* transferred,
+                                          uint32_t timeoutMs)
+{
+    int64_t deadline;
+
+    if (handle == NULL || size > UINT32_MAX) {
+        errno = handle == NULL ? EINVAL : EOVERFLOW;
+        return -1;
+    }
+    if (size == 0) {
+        *transferred = 0;
+        return 0;
+    }
+    if (c_process_deadline (timeoutMs, &deadline) != 0) {
+        return -1;
+    }
+    for (;;) {
+        DWORD available;
+        DWORD result;
+        int   remainingMs;
+
+        if (PeekNamedPipe (handle, NULL, 0, NULL, &available, NULL)) {
+            if (available != 0 && ReadFile (handle, data, (DWORD)size, &result, NULL)) {
+                *transferred = result;
+                return 0;
+            }
+        } else if (GetLastError () == ERROR_BROKEN_PIPE) {
+            *transferred = 0;
+            return 0;
+        } else {
+            errno = EIO;
+            return -1;
+        }
+        if (c_process_remaining_ms (deadline, &remainingMs) != 0) {
+            return -1;
+        }
+        if (remainingMs == 0) {
+            errno = ETIMEDOUT;
+            return -1;
+        }
+        Sleep (remainingMs > 1 ? 1 : (DWORD)remainingMs);
+    }
+}
+#else
+static int c_process_read_fd_timeout (int fd, void* data, size_t size, size_t* transferred, uint32_t timeoutMs)
+{
+    int64_t deadline;
+
+    if (fd < 0) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (size == 0) {
+        *transferred = 0;
+        return 0;
+    }
+    if (c_process_deadline (timeoutMs, &deadline) != 0) {
+        return -1;
+    }
+    for (;;) {
+        struct pollfd descriptor = {fd, POLLIN, 0};
+        int           remainingMs;
+        int           result;
+        ssize_t       readResult;
+
+        if (c_process_remaining_ms (deadline, &remainingMs) != 0) {
+            return -1;
+        }
+        result = poll (&descriptor, 1, remainingMs);
+        if (result < 0) {
+            if (errno == EINTR) {
+                continue;
+            }
+            return -1;
+        }
+        if (result == 0) {
+            errno = ETIMEDOUT;
+            return -1;
+        }
+        if ((descriptor.revents & (POLLIN | POLLHUP)) == 0) {
+            errno = EIO;
+            return -1;
+        }
+        readResult = read (fd, data, size);
+        if (readResult < 0) {
+            if (errno == EINTR) {
+                continue;
+            }
+            return -1;
+        }
+        *transferred = (size_t)readResult;
+        return 0;
+    }
+}
 #endif
 
 struct _CProcess
@@ -391,6 +521,32 @@ int c_process_read_stderr (CProcess* process, void* data, size_t size, size_t* t
     }
 #endif
     return 0;
+}
+
+int c_process_read_stdout_timeout (CProcess* process, void* data, size_t size, size_t* transferred, uint32_t timeoutMs)
+{
+    if (process == NULL || (data == NULL && size != 0) || transferred == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+#if defined(_WIN32)
+    return c_process_read_handle_timeout (process->stdoutHandle, data, size, transferred, timeoutMs);
+#else
+    return c_process_read_fd_timeout (process->stdoutFd, data, size, transferred, timeoutMs);
+#endif
+}
+
+int c_process_read_stderr_timeout (CProcess* process, void* data, size_t size, size_t* transferred, uint32_t timeoutMs)
+{
+    if (process == NULL || (data == NULL && size != 0) || transferred == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+#if defined(_WIN32)
+    return c_process_read_handle_timeout (process->stderrHandle, data, size, transferred, timeoutMs);
+#else
+    return c_process_read_fd_timeout (process->stderrFd, data, size, transferred, timeoutMs);
+#endif
 }
 
 bool c_process_close_stdin (CProcess* process)

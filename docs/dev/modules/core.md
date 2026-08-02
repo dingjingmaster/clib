@@ -3,7 +3,7 @@
 > 文档元数据
 > - 文档类型：module
 > - 文件路径：docs/dev/modules/core.md
-> - 文档版本：v1.27.0
+> - 文档版本：v1.28.0
 > - 最后更新：2026-08-02
 > - 维护范围：clib-core 的 C99 代码规范、公共 ABI、内存、错误、所有权、线程与验证契约
 
@@ -508,6 +508,8 @@ Default_Ignorable_Code_Point 范围。
 
 `c_thread_pool_join_timeout()` 使用单调总超时预算等待 worker；超时不终止线程，逐 worker 的已 join 状态保留，解除阻塞后可继续调用完成回收。
 
+`c_process_read_stdout_timeout()` 和 `c_process_read_stderr_timeout()` 使用平台管道可读等待，在限定毫秒内读取 stdout/stderr；无数据超时返回 `ETIMEDOUT` 且不消费、不改写输出参数，EOF 返回成功和 0 字节，不改变既有阻塞读取及管道所有权。
+
 | `ref` | 获得新的共享引用 |
 | `unref` | 释放一个共享引用 |
 | `free` | 销毁单一所有者对象 |
@@ -1000,6 +1002,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-02 | task | 完成 M14 进程环境传递首切片 | 增加按调用方环境数组启动和 NULL 环境继承语义 | 静态/共享、进程/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 254/254、格式通过 |
 | 2026-08-02 | task | 完成 M14 进程 stdin/stdout 管道首切片 | 增加管道启动、单次同步读写、端点关闭和 wait/free 生命周期接线 | 静态/共享、进程/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 254/254、格式通过 |
 | 2026-08-02 | task | 完成 M14 进程 stderr 管道首切片 | 增加 stderr 独立管道、读取、关闭和输出隔离测试 | 静态/共享、进程/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 254/254、格式通过 |
+| 2026-08-02 | task | 完成 M14 进程管道读取超时首切片 | 增加 stdout/stderr 有界读取、ETIMEDOUT、EOF 和超时不消费语义 | 静态/共享、进程/导出/安装消费者 TSan/ASan/UBSan 各 5/5、全量 CTest 263/263、格式通过 |
 | 2026-08-02 | task | 完成 M15 CContext 首切片 | 增加线程安全任务投递、阻塞/非阻塞迭代、pending 查询和释放时任务丢弃语义 | 静态/共享、Context/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 257/257、格式通过 |
 | 2026-08-02 | task | 完成 M15 CMainLoop 首切片 | 增加绑定 Context 的阻塞运行、跨线程 quit 唤醒和停止后释放 | 静态/共享、Context/Loop/导出/安装消费者 TSan 8/8、ASan/UBSan 8/8、全量 CTest 260/260、格式通过 |
 | 2026-08-02 | task | 完成 M15 CSource Idle 首切片 | 增加可重复 Idle 回调、返回值控制重复调度、取消和任务引用保护 | 静态/共享、Context/Loop/Source/导出/安装消费者 TSan 11/11、ASan/UBSan 11/11、全量 CTest 263/263、格式通过 |

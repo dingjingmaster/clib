@@ -65,15 +65,22 @@ int main (void)
     }
     process = c_process_spawn_with_pipes (executable, pipeArguments,
                                           sizeof (pipeArguments) / sizeof (pipeArguments[0]) - 1, NULL);
+    output[0] = 'X';
+    transferred = 99;
     if (process == NULL ||
+        c_process_read_stdout_timeout (process, output, sizeof (output) - 1, &transferred, 1) != -1 ||
+        errno != ETIMEDOUT || output[0] != 'X' || transferred != 99 ||
         c_process_write_stdin (process, "pipe-input\n", sizeof ("pipe-input\n") - 1, &transferred) != 0 ||
         transferred != sizeof ("pipe-input\n") - 1 || !c_process_close_stdin (process) ||
-        c_process_read_stdout (process, output, sizeof (output) - 1, &transferred) != 0 ||
+        c_process_read_stdout_timeout (process, output, sizeof (output) - 1, &transferred, 1000) != 0 ||
         transferred < strlen ("pipe-output") || memcmp (output, "pipe-output", strlen ("pipe-output")) != 0 ||
-        c_process_read_stderr (process, errorOutput, sizeof (errorOutput) - 1, &transferred) != 0 ||
+        c_process_read_stderr_timeout (process, errorOutput, sizeof (errorOutput) - 1, &transferred, 1000) != 0 ||
         transferred < strlen ("pipe-error") || memcmp (errorOutput, "pipe-error", strlen ("pipe-error")) != 0 ||
-        c_process_wait (process, &exitCode) != 0 || exitCode != 0 || !c_process_close_stdout (process) ||
-        !c_process_close_stderr (process) || !c_process_free (process)) {
+        c_process_read_stdout_timeout (process, output, sizeof (output) - 1, &transferred, 1000) != 0 ||
+        transferred != 0 ||
+        c_process_read_stderr_timeout (process, errorOutput, sizeof (errorOutput) - 1, &transferred, 1000) != 0 ||
+        transferred != 0 || c_process_wait (process, &exitCode) != 0 || exitCode != 0 ||
+        !c_process_close_stdout (process) || !c_process_close_stderr (process) || !c_process_free (process)) {
         c_process_free (process);
         return 7;
     }

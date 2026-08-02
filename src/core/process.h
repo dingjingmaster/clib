@@ -31,6 +31,14 @@ C_API int c_process_read_stdout (CProcess* process, void* data, size_t size, siz
 /** @brief 从已创建管道的子进程 stderr 读取数据。 */
 C_API int c_process_read_stderr (CProcess* process, void* data, size_t size, size_t* transferred);
 
+/** @brief 在限定时间内从子进程 stdout 管道读取数据；无数据超时返回 ETIMEDOUT，EOF 返回 0 字节。 */
+C_API int c_process_read_stdout_timeout (CProcess* process, void* data, size_t size, size_t* transferred,
+                                         uint32_t timeoutMs);
+
+/** @brief 在限定时间内从子进程 stderr 管道读取数据；无数据超时返回 ETIMEDOUT，EOF 返回 0 字节。 */
+C_API int c_process_read_stderr_timeout (CProcess* process, void* data, size_t size, size_t* transferred,
+                                         uint32_t timeoutMs);
+
 /** @brief 关闭子进程 stdin 管道，可以重复调用。 */
 C_API bool c_process_close_stdin (CProcess* process);
 
