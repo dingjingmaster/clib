@@ -9,6 +9,7 @@
 
 #include <errno.h>
 #include <string.h>
+#include <time.h>
 
 #if defined(_WIN32)
 #include <windows.h>
@@ -152,6 +153,61 @@ int c_process_wait (CProcess* process, int* exitCode)
         } else {
             *exitCode = 1;
         }
+    }
+#endif
+    process->waited = true;
+    return 0;
+}
+
+int c_process_wait_timeout (CProcess* process, uint32_t timeoutMs, int* exitCode)
+{
+    if (process == NULL || exitCode == NULL || process->waited) {
+        errno = EINVAL;
+        return -1;
+    }
+#if defined(_WIN32)
+    {
+        DWORD result = WaitForSingleObject (process->handle, timeoutMs);
+
+        if (result == WAIT_TIMEOUT) {
+            errno = ETIMEDOUT;
+            return -1;
+        }
+        if (result != WAIT_OBJECT_0 || !GetExitCodeProcess (process->handle, (DWORD*)exitCode)) {
+            errno = EIO;
+            return -1;
+        }
+    }
+#else
+    {
+        struct timespec delay = {0, 1000000};
+        uint32_t        elapsed;
+
+        for (elapsed = 0; elapsed <= timeoutMs; ++elapsed) {
+            int   status;
+            pid_t result = waitpid (process->pid, &status, WNOHANG);
+
+            if (result == process->pid) {
+                if (WIFEXITED (status)) {
+                    *exitCode = WEXITSTATUS (status);
+                } else if (WIFSIGNALED (status)) {
+                    *exitCode = 128 + WTERMSIG (status);
+                } else {
+                    *exitCode = 1;
+                }
+                process->waited = true;
+                return 0;
+            }
+            if (result < 0) {
+                return -1;
+            }
+            if (elapsed == timeoutMs) {
+                break;
+            }
+            (void)nanosleep (&delay, NULL);
+        }
+        errno = ETIMEDOUT;
+        return -1;
     }
 #endif
     process->waited = true;

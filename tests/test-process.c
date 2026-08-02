@@ -28,16 +28,27 @@ int main (void)
         c_process_free (process);
         return 2;
     }
+    process = c_process_spawn (executable, terminateArguments,
+                               sizeof (terminateArguments) / sizeof (terminateArguments[0]) - 1);
+    if (process == NULL) {
+        return 3;
+    }
+    errno = 0;
+    if (c_process_wait_timeout (process, 1, &exitCode) != -1 || errno != ETIMEDOUT ||
+        c_process_terminate (process) != 0 || c_process_wait (process, &exitCode) != 0 || !c_process_free (process)) {
+        c_process_free (process);
+        return 4;
+    }
     errno = 0;
     if (c_process_wait (NULL, &exitCode) != -1 || errno != EINVAL) {
-        return 3;
+        return 5;
     }
     process = c_process_spawn (executable, terminateArguments,
                                sizeof (terminateArguments) / sizeof (terminateArguments[0]) - 1);
     if (process == NULL || c_process_terminate (process) != 0 || c_process_wait (process, &exitCode) != 0 ||
         !c_process_free (process)) {
         c_process_free (process);
-        return 4;
+        return 6;
     }
     return 0;
 }

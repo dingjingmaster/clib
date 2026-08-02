@@ -5,6 +5,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 
 C_BEGIN_EXTERN_C
 
@@ -15,6 +16,9 @@ C_API CProcess* c_process_spawn (const char* executable, const char* const* argv
 
 /** @brief 等待进程结束并返回平台无关退出码。 */
 C_API int c_process_wait (CProcess* process, int* exitCode);
+
+/** @brief 在 timeoutMs 毫秒内等待进程；超时返回 -1 并设置 ETIMEDOUT。 */
+C_API int c_process_wait_timeout (CProcess* process, uint32_t timeoutMs, int* exitCode);
 
 /** @brief 请求终止仍在运行的进程。 */
 C_API int c_process_terminate (CProcess* process);
