@@ -98,6 +98,7 @@ configure_file(src/core/mo.h "${PROJECT_BINARY_DIR}/include/clib/mo.h" COPYONLY)
 configure_file(src/core/plural.h "${PROJECT_BINARY_DIR}/include/clib/plural.h" COPYONLY)
 configure_file(src/core/log.h "${PROJECT_BINARY_DIR}/include/clib/log.h" COPYONLY)
 configure_file(src/core/assert.h "${PROJECT_BINARY_DIR}/include/clib/assert.h" COPYONLY)
+configure_file(src/core/system-info.h "${PROJECT_BINARY_DIR}/include/clib/system-info.h" COPYONLY)
 configure_file(src/core/backtrace.h "${PROJECT_BINARY_DIR}/include/clib/backtrace.h" COPYONLY)
 configure_file(src/core/variant.h "${PROJECT_BINARY_DIR}/include/clib/variant.h" COPYONLY)
 configure_file(src/core/variant-type.h "${PROJECT_BINARY_DIR}/include/clib/variant-type.h" COPYONLY)
@@ -339,6 +340,7 @@ set(CLIB_SOURCES
     src/core/plural.c
     src/core/log.c
     src/core/assert.c
+    src/core/system-info.c
     src/core/backtrace.c
     src/core/variant.c
     src/core/variant-type.c
@@ -609,6 +611,7 @@ set(
     src/core/plural.c
     src/core/log.c
     src/core/assert.c
+    src/core/system-info.c
     src/core/backtrace.c
     src/core/variant.c
     src/core/variant-type.c
@@ -757,6 +760,8 @@ set(
     src/core/log.c
     src/core/assert.h
     src/core/assert.c
+    src/core/system-info.h
+    src/core/system-info.c
     src/core/backtrace.h
     src/core/backtrace.c
     src/core/variant.h
@@ -893,6 +898,7 @@ set(
     tests/test-quark-thread.c
     tests/test-random.c
     tests/test-backtrace.c
+    tests/test-system-info.c
     tests/test-uuid.c
     tests/test-utf8.c
     tests/test-unicode.c
@@ -958,6 +964,7 @@ set(
     tests/headers/quark.c
     tests/headers/random.c
     tests/headers/backtrace.c
+    tests/headers/system-info.c
     tests/headers/uuid.c
     tests/headers/utf8.c
     tests/headers/unicode.c

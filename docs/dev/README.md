@@ -59,6 +59,9 @@
 | 2026-08-02 | L2 | public-contract, memory, release | core | research | [128-research-glib-core-k-bookmark.md](128-research-glib-core-k-bookmark.md) | 已完成 | 完成 Bookmark 查询差距调研，选择数量和 URI 快照最小子集 |
 | 2026-08-02 | L2 | public-contract, memory, release | core | plan | [129-plan-glib-core-k-bookmark.md](129-plan-glib-core-k-bookmark.md) | 已完成 | 规划并完成 Bookmark 条目数量与 URI 快照查询 |
 | 2026-08-02 | L2 | public-contract, memory, release | core | summary | [130-summary-glib-core-k-bookmark.md](130-summary-glib-core-k-bookmark.md) | 已完成 | 完成 Bookmark size/URI 快照及拥有型释放契约 |
+| 2026-08-02 | L2 | public-contract, memory, release | core | research | [131-research-glib-core-k-system-info.md](131-research-glib-core-k-system-info.md) | 已完成 | 完成 gutils 系统信息查询差距调研，排除全局 setter 和缓存 |
+| 2026-08-02 | L2 | public-contract, memory, release | core | plan | [132-plan-glib-core-k-system-info.md](132-plan-glib-core-k-system-info.md) | 已完成 | 规划并完成用户、HOME、临时目录和主机名查询 |
+| 2026-08-02 | L2 | public-contract, memory, release | core | summary | [133-summary-glib-core-k-system-info.md](133-summary-glib-core-k-system-info.md) | 已完成 | 完成 SystemInfo 拥有型查询首切片 |
 | 2026-07-31 | L2 | external-effect | workflow | plan | [2-plan-project-workflow.md](2-plan-project-workflow.md) | 已完成 | 创建并验证 `AGENTS.project.md`，使原地开发和阶段提交规则生效 |
 | 2026-07-31 | L2 | external-effect | workflow | task | [2-task-project-workflow.md](2-task-project-workflow.md) | 已完成 | 固定当前检出目录开发、阶段开始前提交和异常工作区保护规则 |
 | 2026-07-31 | L3 | memory, public-contract, release | core | plan | [1-plan-core-foundation.md](1-plan-core-foundation.md) | 已完成 | 拆解并完成双产物、版本/内存 API、安装消费、示例、内存检查和代码扫描 |

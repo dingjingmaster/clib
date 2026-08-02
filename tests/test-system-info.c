@@ -1,0 +1,22 @@
+#include <clib/memory.h>
+#include <clib/system-info.h>
+
+#include <assert.h>
+#include <errno.h>
+
+int main (void)
+{
+    char* value;
+
+    assert (c_system_get_user_name (&value) == 0 && value[0] != '\0');
+    c_free (value);
+    assert (c_system_get_home_dir (&value) == 0 && value[0] != '\0');
+    c_free (value);
+    assert (c_system_get_temp_dir (&value) == 0 && value[0] != '\0');
+    c_free (value);
+    assert (c_system_get_host_name (&value) == 0 && value[0] != '\0');
+    c_free (value);
+    errno = 0;
+    assert (c_system_get_home_dir (NULL) == -1 && errno == EINVAL);
+    return 0;
+}

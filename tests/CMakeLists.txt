@@ -66,6 +66,7 @@ clib_add_dual_test(plural test-plural.c)
 clib_add_dual_test(log test-log.c)
 clib_add_dual_test(assert test-assert.c)
 clib_add_dual_test(backtrace test-backtrace.c)
+clib_add_dual_test(system_info test-system-info.c)
 clib_add_dual_test(variant test-variant.c)
 clib_add_dual_test(variant_type test-variant-type.c)
 clib_add_dual_test(variant_builder test-variant-builder.c)
@@ -195,6 +196,7 @@ foreach(header IN ITEMS
         log
         assert
         backtrace
+        system-info
         variant
         variant-type
         variant_builder
