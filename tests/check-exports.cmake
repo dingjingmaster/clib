@@ -96,6 +96,10 @@ set(
     c_path_join
     c_file_read_all
     c_directory_list
+    c_file_mapping_open
+    c_file_mapping_data
+    c_file_mapping_size
+    c_file_mapping_free
     c_error_propagate
     c_error_set
     c_error_wrap

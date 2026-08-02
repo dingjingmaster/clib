@@ -237,3 +237,6 @@
 | 2026-08-02 | L3 | public-contract, system, release | core | research | [44-research-m13-directory.md](44-research-m13-directory.md) | 已确认 | 固化目录直接子项枚举、过滤、排序和失败清理边界 |
 | 2026-08-02 | L3 | public-contract, system, release | core | plan | [44-plan-m13-directory.md](44-plan-m13-directory.md) | 已完成 | 固化目录 API、POSIX/Windows 实现和发布门禁 |
 | 2026-08-02 | L3 | public-contract, system, release | core | summary | [44-summary-m13-directory.md](44-summary-m13-directory.md) | 已完成 | 完成跨平台目录读取；全量 CTest 242/242，目录、导出和安装消费者 TSan/ASan/UBSan 各 5/5 通过 |
+| 2026-08-02 | L3 | public-contract, system, release | core | research | [45-research-m13-file-mapping.md](45-research-m13-file-mapping.md) | 已确认 | 固化只读文件映射、空文件、长度和显式释放边界 |
+| 2026-08-02 | L3 | public-contract, system, release | core | plan | [45-plan-m13-file-mapping.md](45-plan-m13-file-mapping.md) | 已完成 | 固化文件映射 API、POSIX/Windows 实现和发布门禁 |
+| 2026-08-02 | L3 | public-contract, system, release | core | summary | [45-summary-m13-file-mapping.md](45-summary-m13-file-mapping.md) | 已完成 | 完成跨平台只读文件映射；全量 CTest 245/245，映射、导出和安装消费者 TSan/ASan/UBSan 各 5/5 通过 |
