@@ -181,6 +181,23 @@ int main (void)
         c_process_free (process);
         return 6;
     }
+#if !defined(_WIN32)
+    {
+        const char* directoryArguments[] = {"sh", "-c", "pwd", NULL};
+
+        process = c_process_spawn_with_pipes_directory (
+            executable, directoryArguments, sizeof (directoryArguments) / sizeof (directoryArguments[0]) - 1, NULL,
+            "/tmp");
+        memset (output, 0, sizeof (output));
+        if (process == NULL ||
+            c_process_read_stdout_timeout (process, output, sizeof (output) - 1, &transferred, 1000) != 0 ||
+            transferred == 0 || output[transferred - 1] != '\n' || strncmp (output, "/tmp", 4) != 0 ||
+            c_process_wait (process, &exitCode) != 0 || exitCode != 0 || !c_process_free (process)) {
+            c_process_free (process);
+            return 6;
+        }
+    }
+#endif
     process = c_process_spawn_with_pipes (executable, pipeArguments,
                                           sizeof (pipeArguments) / sizeof (pipeArguments[0]) - 1, NULL);
     output[0] = 'X';

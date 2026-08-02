@@ -18,9 +18,17 @@ C_API CProcess* c_process_spawn (const char* executable, const char* const* argv
 C_API CProcess* c_process_spawn_with_environment (const char* executable, const char* const* argv, size_t argc,
                                                   const char* const* envp);
 
+/** @brief 在指定工作目录启动进程；workingDirectory 为 NULL 时保持当前目录。 */
+C_API CProcess* c_process_spawn_with_directory (const char* executable, const char* const* argv, size_t argc,
+                                                const char* const* envp, const char* workingDirectory);
+
 /** @brief 使用 stdin/stdout 管道启动进程；envp 为 NULL 时继承当前环境。 */
 C_API CProcess* c_process_spawn_with_pipes (const char* executable, const char* const* argv, size_t argc,
                                             const char* const* envp);
+
+/** @brief 在指定工作目录启动带 stdin/stdout/stderr 管道的进程。 */
+C_API CProcess* c_process_spawn_with_pipes_directory (const char* executable, const char* const* argv, size_t argc,
+                                                      const char* const* envp, const char* workingDirectory);
 
 /** @brief 向已创建管道的子进程 stdin 写入数据。 */
 C_API int c_process_write_stdin (CProcess* process, const void* data, size_t size, size_t* transferred);

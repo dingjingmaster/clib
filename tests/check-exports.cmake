@@ -223,7 +223,9 @@ set(
     c_timezone_current_offset
     c_process_spawn
     c_process_spawn_with_environment
+    c_process_spawn_with_directory
     c_process_spawn_with_pipes
+    c_process_spawn_with_pipes_directory
     c_process_write_stdin
     c_process_read_stdout
     c_process_read_stderr
