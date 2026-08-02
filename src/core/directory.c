@@ -37,6 +37,78 @@ int c_directory_create (const char* path)
 #endif
 }
 
+static int c_directory_ensure (const char* path)
+{
+    if (c_directory_create (path) == 0) {
+        return 0;
+    }
+    if (errno != EEXIST) {
+        return -1;
+    }
+#if defined(_WIN32)
+    {
+        DWORD attributes = GetFileAttributesA (path);
+
+        if (attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY) != 0) {
+            return 0;
+        }
+    }
+#else
+    {
+        struct stat status;
+
+        if (stat (path, &status) == 0 && S_ISDIR (status.st_mode)) {
+            return 0;
+        }
+    }
+#endif
+    errno = EEXIST;
+    return -1;
+}
+
+int c_directory_create_parents (const char* path)
+{
+    char* buffer;
+    char* cursor;
+
+    if (path == NULL || path[0] == '\0') {
+        errno = EINVAL;
+        return -1;
+    }
+    buffer = c_strdup (path);
+    if (buffer == NULL) {
+        return -1;
+    }
+    for (cursor = buffer; *cursor != '\0'; ++cursor) {
+#if defined(_WIN32)
+        bool separator = *cursor == '\\' || *cursor == '/';
+#else
+        bool separator = *cursor == '/';
+#endif
+
+        if (separator) {
+            char saved = *cursor;
+
+            *cursor = '\0';
+#if defined(_WIN32)
+            if (!(cursor == buffer + 2 && buffer[1] == ':') && buffer[0] != '\0' && c_directory_ensure (buffer) != 0) {
+#else
+            if (buffer[0] != '\0' && c_directory_ensure (buffer) != 0) {
+#endif
+                c_free (buffer);
+                return -1;
+            }
+            *cursor = saved;
+        }
+    }
+    if (c_directory_ensure (buffer) != 0) {
+        c_free (buffer);
+        return -1;
+    }
+    c_free (buffer);
+    return 0;
+}
+
 int c_directory_remove (const char* path)
 {
     if (path == NULL || path[0] == '\0') {

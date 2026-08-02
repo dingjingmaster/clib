@@ -303,3 +303,6 @@
 | 2026-08-02 | L3 | public-contract, system, lifecycle, release | core | research | [66-research-m13-file-write.md](66-research-m13-file-write.md) | 已确认 | 固化二进制完整写入、空数据、调用方所有权和失败关闭边界 |
 | 2026-08-02 | L3 | public-contract, system, lifecycle, release | core | plan | [66-plan-m13-file-write.md](66-plan-m13-file-write.md) | 进行中 | 拆解文件写入 API、失败语义、发布接线和全量验证 |
 | 2026-08-02 | L3 | public-contract, system, lifecycle, release | core | summary | [66-summary-m13-file-write.md](66-summary-m13-file-write.md) | 已完成 | 完成二进制文件写入首切片；全量 CTest 263/263，文件、导出和安装消费者 TSan/ASan/UBSan 各 8/8 通过 |
+| 2026-08-02 | L3 | public-contract, system, lifecycle, release | core | research | [67-research-m13-directory-parents.md](67-research-m13-directory-parents.md) | 已确认 | 固化递归创建父目录、已有目录复用和普通文件冲突边界 |
+| 2026-08-02 | L3 | public-contract, system, lifecycle, release | core | plan | [67-plan-m13-directory-parents.md](67-plan-m13-directory-parents.md) | 进行中 | 拆解跨平台路径扫描、单层复用和目录失败验证 |
+| 2026-08-02 | L3 | public-contract, system, lifecycle, release | core | summary | [67-summary-m13-directory-parents.md](67-summary-m13-directory-parents.md) | 已完成 | 完成递归目录创建首切片；全量 CTest 263/263，目录、导出和安装消费者 TSan/ASan/UBSan 各 5/5 通过 |

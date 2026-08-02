@@ -2,6 +2,7 @@
 #include <clib/string-util.h>
 
 #include <errno.h>
+#include <stdio.h>
 
 int main (void)
 {
@@ -9,11 +10,44 @@ int main (void)
     size_t      count;
     size_t      index;
     const char* createdPath = "clib-test-directory";
+    const char* nestedPath = "clib-test-directory/a/b";
 
     c_directory_remove (createdPath);
     if (c_directory_create (createdPath) != 0 || c_directory_remove (createdPath) != 0) {
         c_directory_remove (createdPath);
         return 6;
+    }
+    if (c_directory_create_parents (nestedPath) != 0 || c_directory_create_parents (nestedPath) != 0 ||
+        c_directory_remove (nestedPath) != 0 || c_directory_remove ("clib-test-directory/a") != 0 ||
+        c_directory_remove (createdPath) != 0) {
+        c_directory_remove (nestedPath);
+        c_directory_remove ("clib-test-directory/a");
+        c_directory_remove (createdPath);
+        return 7;
+    }
+    if (c_directory_create (createdPath) != 0) {
+        return 7;
+    }
+    {
+        FILE* stream = fopen ("clib-test-directory/a-file", "wb");
+
+        if (stream == NULL || fclose (stream) != 0) {
+            if (stream != NULL) {
+                fclose (stream);
+            }
+            c_directory_remove (createdPath);
+            return 8;
+        }
+    }
+    errno = 0;
+    if (c_directory_create_parents ("clib-test-directory/a-file/b") != -1 || errno == 0) {
+        remove ("clib-test-directory/a-file");
+        c_directory_remove (createdPath);
+        return 9;
+    }
+    remove ("clib-test-directory/a-file");
+    if (c_directory_remove (createdPath) != 0) {
+        return 10;
     }
 
     errno = 0;
