@@ -16,9 +16,22 @@ typedef void (*CThreadPoolFunc) (void* task, void* userData);
 
 C_API CThreadPool* c_thread_pool_new (size_t threadCount, CThreadPoolFunc func, void* userData);
 C_API int          c_thread_pool_push (CThreadPool* pool, void* task);
-C_API bool         c_thread_pool_close (CThreadPool* pool);
-C_API bool         c_thread_pool_join (CThreadPool* pool);
-C_API bool         c_thread_pool_free (CThreadPool* pool);
+
+/**
+ * @brief 取消当前仍在队列中的任务。
+ * @param pool: 有效线程池。
+ * @param cancelFunc: 取消回调，负责处理任务所有权。
+ * @param userData: 传给取消回调的用户数据。
+ * @param cancelled: 接收实际取消数量的位置。
+ * @return 成功返回 0；参数无效返回 -1 并设置 errno。
+ * @note 不影响正在执行的任务，不关闭线程池；调用方应同步后续 push。
+ */
+C_API int c_thread_pool_cancel_pending (CThreadPool* pool, CThreadPoolFunc cancelFunc, void* userData,
+                                        size_t* cancelled);
+
+C_API bool c_thread_pool_close (CThreadPool* pool);
+C_API bool c_thread_pool_join (CThreadPool* pool);
+C_API bool c_thread_pool_free (CThreadPool* pool);
 
 C_END_EXTERN_C
 
