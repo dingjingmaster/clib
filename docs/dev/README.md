@@ -38,6 +38,7 @@
 | 2026-08-02 | L2 | lifecycle, public-contract, memory, release | core | summary | [107-summary-glib-core-g2.md](107-summary-glib-core-g2.md) | 已完成 | 完成 Variant double 类型和 clib 自有序列化 round-trip；静态/共享与 Linux 回归完成 |
 | 2026-08-02 | L2 | lifecycle, public-contract, concurrency, release | core | summary | [108-summary-glib-core-h1.md](108-summary-glib-core-h1.md) | 已完成 | 完成 CWakeup 原语首切片；静态/共享、独立头、导出和安装接线完成 |
 | 2026-08-02 | L2 | lifecycle, public-contract, concurrency, release | core | summary | [109-summary-glib-core-h2.md](109-summary-glib-core-h2.md) | 已完成 | 完成 CPollFd 轮询首切片；静态/共享、独立头、导出和安装接线完成 |
+| 2026-08-02 | L2 | lifecycle, public-contract, concurrency, release | core | summary | [110-summary-glib-core-h3.md](110-summary-glib-core-h3.md) | 已完成 | 完成 Context Wakeup 集成首切片；跨线程 MainLoop 回归通过 |
 | 2026-07-31 | L2 | external-effect | workflow | plan | [2-plan-project-workflow.md](2-plan-project-workflow.md) | 已完成 | 创建并验证 `AGENTS.project.md`，使原地开发和阶段提交规则生效 |
 | 2026-07-31 | L2 | external-effect | workflow | task | [2-task-project-workflow.md](2-task-project-workflow.md) | 已完成 | 固定当前检出目录开发、阶段开始前提交和异常工作区保护规则 |
 | 2026-07-31 | L3 | memory, public-contract, release | core | plan | [1-plan-core-foundation.md](1-plan-core-foundation.md) | 已完成 | 拆解并完成双产物、版本/内存 API、安装消费、示例、内存检查和代码扫描 |

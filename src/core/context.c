@@ -3,6 +3,7 @@
 #include "internal/portability/wait.h"
 
 #include <clib/memory.h>
+#include <clib/wakeup.h>
 
 #include <errno.h>
 
@@ -19,6 +20,7 @@ struct _CContext
     CContextTask*      head;
     CInternalMutex     mutex;
     CInternalCondition condition;
+    CWakeup            wakeup;
     bool               closed;
 };
 
@@ -49,6 +51,12 @@ CContext* c_context_new (void)
         c_internal_mutex_destroy (&context->mutex);
         c_free (context);
         errno = EAGAIN;
+        return NULL;
+    }
+    if (c_wakeup_init (&context->wakeup) != 0) {
+        c_internal_condition_destroy (&context->condition);
+        c_internal_mutex_destroy (&context->mutex);
+        c_free (context);
         return NULL;
     }
     context->closed = false;
@@ -90,6 +98,7 @@ bool c_context_invoke_priority (CContext* context, int priority, CContextTaskFun
     task->next = *cursor;
     *cursor = task;
     c_internal_condition_notify_all (&context->condition);
+    (void)c_wakeup_signal (&context->wakeup);
     c_internal_mutex_unlock (&context->mutex);
     return true;
 }
@@ -103,6 +112,7 @@ bool c_context_iteration (CContext* context, bool mayBlock)
         return false;
     }
     c_internal_mutex_lock (&context->mutex);
+    (void)c_wakeup_consume (&context->wakeup);
     if (mayBlock) {
         while (context->head == NULL && !context->closed)
             c_internal_condition_wait (&context->condition, &context->mutex);
@@ -129,6 +139,7 @@ bool c_context_iteration_timeout (CContext* context, uint32_t timeoutMs)
         return false;
     }
     c_internal_mutex_lock (&context->mutex);
+    (void)c_wakeup_consume (&context->wakeup);
     while (context->head == NULL && !context->closed) {
         if (timeoutMs == 0) {
             c_internal_mutex_unlock (&context->mutex);
@@ -173,6 +184,27 @@ bool c_context_pending (const CContext* context)
     return result;
 }
 
+intptr_t c_context_handle (const CContext* context)
+{
+    if (context == NULL) {
+        errno = EINVAL;
+        return (intptr_t)-1;
+    }
+    return c_wakeup_handle (&context->wakeup);
+}
+
+bool c_context_wakeup (CContext* context)
+{
+    if (context == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    c_internal_mutex_lock (&context->mutex);
+    c_internal_condition_notify_all (&context->condition);
+    c_internal_mutex_unlock (&context->mutex);
+    return c_wakeup_signal (&context->wakeup) == 0;
+}
+
 bool c_context_free (CContext* context)
 {
     if (context == NULL) {
@@ -188,6 +220,7 @@ bool c_context_free (CContext* context)
     c_internal_mutex_unlock (&context->mutex);
     c_internal_condition_destroy (&context->condition);
     c_internal_mutex_destroy (&context->mutex);
+    c_wakeup_clear (&context->wakeup);
     c_free (context);
     return true;
 }

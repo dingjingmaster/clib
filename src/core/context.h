@@ -35,6 +35,12 @@ C_API bool c_context_iteration_timeout (CContext* context, uint32_t timeoutMs);
 /** @brief 判断 Context 是否有待处理任务。 */
 C_API bool c_context_pending (const CContext* context);
 
+/** @brief 获取 Context 的可等待唤醒句柄；无效 Context 返回 -1。 */
+C_API intptr_t c_context_handle (const CContext* context);
+
+/** @brief 唤醒等待中的 Context；无效 Context 返回 false。 */
+C_API bool c_context_wakeup (CContext* context);
+
 /** @brief 关闭并释放 Context；未执行的任务将被丢弃；调用方须先 destroy 所有绑定的 Source。 */
 C_API bool c_context_free (CContext* context);
 

@@ -224,6 +224,11 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 
 - `CPollFd`/`c_poll_wait()` 提供读写、错误、挂起事件和毫秒超时；POSIX 面向文件描述符，Windows 当前面向 socket。
 - Poll 不拥有句柄，不允许并发修改同一描述符数组；Context/Source 集成留待后续。
+
+### 2.15 Context Wakeup
+
+- `CContext` 持有内部 Wakeup，并提供 `c_context_handle()`/`c_context_wakeup()`。
+- wakeup 只唤醒等待者，不创建任务；MainLoop 的退出兼容路径仍投递内部空任务以保持原有 iteration 语义。
 每个导出函数使用 `C_API` 并放在 extern C 宏之间，各模块头不得重复展开
 `#ifdef __cplusplus`。
 

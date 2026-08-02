@@ -200,6 +200,8 @@ set(
     c_context_iteration
     c_context_iteration_timeout
     c_context_pending
+    c_context_handle
+    c_context_wakeup
     c_context_free
     c_main_loop_new
     c_main_loop_run
