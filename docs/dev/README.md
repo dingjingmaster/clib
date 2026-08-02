@@ -19,7 +19,7 @@
 | 日期 | 级别 | 风险标签 | 模块 | 类型 | 关联文档 | 状态 | 摘要 |
 |------|------|----------|------|------|----------|------|------|
 | 2026-08-01 | L2 | config-format, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 Makefile 的静态库、动态库、HTML 文档独立 target，统一使用 `build/`，并限制 Doxygen 输入为 src API、Makefile 和 LICENSE |
-| 2026-07-31 | L4 | memory, lifecycle, concurrency, public-contract, system, release, performance-critical | core/platform/loop | plan | [3-plan-glib-foundation.md](3-plan-glib-foundation.md) | 进行中 | 按 15 个里程碑持续实现 GLib 基础层对标能力，M1–M9 已完成，下一步细化 M10 |
+| 2026-07-31 | L4 | memory, lifecycle, concurrency, public-contract, system, release, performance-critical | core/platform/loop | plan | [3-plan-glib-foundation.md](3-plan-glib-foundation.md) | 进行中 | 按 15 个里程碑持续实现 GLib 基础层对标能力，M1–M10 已完成，下一步细化 M11 |
 | 2026-07-31 | L4 | memory, lifecycle, concurrency, public-contract, system, release, performance-critical | core/platform/loop | research | [3-research-glib-foundation.md](3-research-glib-foundation.md) | 已确认 | 调研 GLib `glib/` 现代功能，确认独立 API、单套双产物、内部平台适配层、双层错误模型、混合内置第三方和 15 个实施里程碑 |
 | 2026-07-31 | L3 | memory, public-contract, release | core | summary | [1-summary-core-foundation.md](1-summary-core-foundation.md) | 已完成 | 记录双产物、API、安装、Linux 验证结果和未执行平台风险 |
 | 2026-07-31 | L2 | external-effect | workflow | plan | [2-plan-project-workflow.md](2-plan-project-workflow.md) | 已完成 | 创建并验证 `AGENTS.project.md`，使原地开发和阶段提交规则生效 |
