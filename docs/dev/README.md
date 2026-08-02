@@ -225,3 +225,6 @@
 | 2026-08-02 | L3 | public-contract, system, release | core | research | [40-research-m13-time.md](40-research-m13-time.md) | 已确认 | 固化单调微秒时钟和 Unix 实时微秒时钟的跨平台边界 |
 | 2026-08-02 | L3 | public-contract, system, release | core | plan | [40-plan-m13-time.md](40-plan-m13-time.md) | 已完成 | 固化时间 API、POSIX/Windows 实现、错误语义和发布门禁 |
 | 2026-08-02 | L3 | public-contract, system, release | core | summary | [40-summary-m13-time.md](40-summary-m13-time.md) | 已完成 | 完成跨平台单调/实时微秒时钟；全量 CTest 230/230，时间、导出和安装消费者 TSan 5/5、ASan/UBSan 5/5 通过 |
+| 2026-08-02 | L3 | public-contract, system, release | core | research | [41-research-m13-environment.md](41-research-m13-environment.md) | 已确认 | 固化环境变量独立副本、覆盖和删除语义 |
+| 2026-08-02 | L3 | public-contract, system, release | core | plan | [41-plan-m13-environment.md](41-plan-m13-environment.md) | 已完成 | 固化环境变量 API、POSIX/Windows 实现和发布门禁 |
+| 2026-08-02 | L3 | public-contract, system, release | core | summary | [41-summary-m13-environment.md](41-summary-m13-environment.md) | 已完成 | 完成跨平台环境变量读写；全量 CTest 233/233，环境、导出和安装消费者 TSan/ASan/UBSan 各 5/5 通过 |

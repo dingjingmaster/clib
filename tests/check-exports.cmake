@@ -89,6 +89,9 @@ set(
     c_error_matches
     c_error_message
     c_error_new
+    c_environment_get
+    c_environment_set
+    c_environment_unset
     c_error_propagate
     c_error_set
     c_error_wrap

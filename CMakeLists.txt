@@ -215,6 +215,11 @@ configure_file(
     "${PROJECT_BINARY_DIR}/include/clib/error.h"
     COPYONLY
 )
+configure_file(
+    src/core/environment.h
+    "${PROJECT_BINARY_DIR}/include/clib/environment.h"
+    COPYONLY
+)
 
 set(CLIB_VERSION_HEADER [=[
 #ifndef CLIB_VERSION_H
@@ -291,6 +296,7 @@ set(CLIB_SOURCES
     src/core/checksum.c
     src/core/checked-math.c
     src/core/error.c
+    src/core/environment.c
     src/core/format.c
     src/core/glob.c
     src/core/hostname.c
@@ -529,6 +535,7 @@ set(
     src/core/checksum.c
     src/core/checked-math.c
     src/core/error.c
+    src/core/environment.c
     src/core/format.c
     src/core/glob.c
     src/core/hostname.c
@@ -635,6 +642,8 @@ set(
     src/core/checked-math.c
     src/core/error.h
     src/core/error.c
+    src/core/environment.h
+    src/core/environment.c
     src/core/format.h
     src/core/format.c
     src/core/glob.h
@@ -750,6 +759,7 @@ set(
     tests/test-bytes.c
     tests/test-checksum.c
     tests/test-error.c
+    tests/test-environment.c
     tests/test-format.c
     tests/test-glob.c
     tests/test-hostname.c
@@ -798,6 +808,7 @@ set(
     tests/headers/checksum.c
     tests/headers/clib.c
     tests/headers/error.c
+    tests/headers/environment.c
     tests/headers/format.c
     tests/headers/glob.c
     tests/headers/hostname.c

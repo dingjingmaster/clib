@@ -14,6 +14,7 @@
 #include <clib/checked-math.h>
 #include <clib/checksum.h>
 #include <clib/dataset.h>
+#include <clib/environment.h>
 #include <clib/error.h>
 #include <clib/format.h>
 #include <clib/forward-list.h>
