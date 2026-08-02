@@ -11,6 +11,11 @@ void* c_malloc (size_t size)
     return malloc (size);
 }
 
+void* c_malloc0 (size_t size)
+{
+    return c_calloc (1, size);
+}
+
 void* c_calloc (size_t count, size_t size)
 {
     return calloc (count, size);

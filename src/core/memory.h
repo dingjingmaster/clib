@@ -16,6 +16,14 @@ C_BEGIN_EXTERN_C
 C_API void* c_malloc (size_t size);
 
 /**
+ * @brief 分配指定大小并清零的内存。
+ * @param size: 需要分配的字节数。
+ * @return 成功时返回新分配的零初始化内存；失败时返回 NULL。
+ * @note 返回的内存可以使用 c_free() 或 free() 释放。零长度分配行为与 malloc() 一致。
+ */
+C_API void* c_malloc0 (size_t size);
+
+/**
  * @brief 分配数组内存并将全部字节初始化为零。
  * @param count: 元素数量。
  * @param size: 每个元素的字节数。

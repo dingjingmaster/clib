@@ -53,6 +53,13 @@ int main (void)
     }
     free (data);
 
+    zero = c_malloc0 (8);
+    CHECK (zero != NULL);
+    for (index = 0; index < 8; ++index) {
+        CHECK (((unsigned char*)zero)[index] == 0);
+    }
+    c_free (zero);
+
     data = (unsigned char*)malloc (8);
     CHECK (data != NULL);
     c_free (data);

@@ -23,12 +23,30 @@ typedef void (*CDestroyNotify) (void* data);
 typedef int (*CCompareFunc) (const void* left, const void* right);
 
 /**
+ * @brief 带调用方数据的值比较回调函数。
+ * @param left: 左侧值。
+ * @param right: 右侧值。
+ * @param userData: 调用方数据。
+ * @return left 小于、等于或大于 right 时分别返回负数、0 或正数。
+ */
+typedef int (*CCompareDataFunc) (const void* left, const void* right, void* userData);
+
+/**
  * @brief 判断两个值是否相等的回调函数。
  * @param left: 左侧值。
  * @param right: 右侧值。
  * @return 两个值相等时返回 true，否则返回 false。
  */
 typedef bool (*CEqualFunc) (const void* left, const void* right);
+
+/**
+ * @brief 带调用方数据的值相等判断回调函数。
+ * @param left: 左侧值。
+ * @param right: 右侧值。
+ * @param userData: 调用方数据。
+ * @return 两个值相等时返回 true，否则返回 false。
+ */
+typedef bool (*CEqualDataFunc) (const void* left, const void* right, void* userData);
 
 /**
  * @brief 计算值的哈希码。

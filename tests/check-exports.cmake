@@ -78,6 +78,7 @@ set(
     c_charset_convert
     c_bytes_unref_to_data
     c_calloc
+    c_malloc0
     c_checksum_hmac_sha256
     c_checksum_sha256
     c_error_cause

@@ -164,3 +164,4 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | 2026-08-02 | 增加 ThreadPool opt-in 任务失败传播 | 保留旧回调和 join ABI，新增结果回调构造与 join 后首个失败副本查询，区分任务失败和取消/投递失败 | [M12 ThreadPool 失败传播总结](dev/88-summary-m12-thread-pool-failure.md) |
 | 2026-08-02 | 明确 CNode 深复制数据所有权 | 深复制回调结果由复制节点接管，并使用来源节点析构回调释放；NULL 来源且无析构回调时不得产生无法释放的数据 | [CNode 深复制所有权调研](dev/89-research-node-deep-copy-ownership.md) |
 | 2026-08-02 | 建立 GLib core 能力对齐路线 | 对照 GLib 2.89.3 公开 core 头文件，列出必要差距并按基础原语、日期时间、编码、文件、Variant、事件循环和工具分阶段；GObject/GIO 单独规划 | [GLib core 差距调研](dev/91-research-glib-core-gap.md) |
+| 2026-08-02 | 开始 GLib core A.1 基础切片 | 增加零初始化单块分配和带 user-data 的比较/相等回调类型，不改变现有对象布局和错误模型 | [GLib core 对齐计划](dev/91-plan-glib-core-gap.md) |

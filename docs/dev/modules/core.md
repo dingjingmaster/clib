@@ -468,6 +468,10 @@ Default_Ignorable_Code_Point 范围。
 | `static` | 引用保证不会提前失效的静态数据 |
 | `steal` | 把内部资源转交调用方，原对象变为空状态 |
 
+基础内存层同时提供 `c_malloc()`、`c_malloc0()`、`c_calloc()` 及数组溢出检查
+分配；`CCompareDataFunc` 和 `CEqualDataFunc` 为后续容器扩展提供带 user-data
+的比较回调类型。
+
 ### 2.26 Shell 参数处理
 
 `c_shell_quote()`、`c_shell_unquote()` 和 `c_shell_parse_argv()` 只处理引号、反斜杠和空白，不执行命令、不展开变量/通配符，也不访问系统 Shell。quote 输出使用单引号并安全编码内部单引号；argv 输出为拥有型 NUL 终止向量，使用 `c_strv_free()` 释放；坏引号返回 `EILSEQ`，空命令返回 `EINVAL`。
