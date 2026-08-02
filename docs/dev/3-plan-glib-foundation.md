@@ -164,7 +164,7 @@ M12 + M13 + M14 ─→ M15 事件循环
 | M11 | Variant 类型、值、Builder、Iterator、文本/二进制 | 规范向量、canonical、深度限制、fuzz | 进行中（基础能力和确定性边界验证已完成；独立 fuzz harness 与更完整兼容向量留待后续） |
 | M12 | 原子、锁、线程、TLS、once、异步队列、线程池 | TSan、压力、死锁/取消/析构 | 进行中（CSpinLock、COnce、CAsyncQueue、CTls、CThreadId、CThread、CThreadPool 首切片已完成；取消和更高阶线程控制待实现） |
 | M13 | 时间、时区、环境、路径、目录、文件、映射、Channel | 时区数据、文件竞态、平台路径 | 进行中（时间、时区、环境变量、路径、文件读取、目录枚举、只读映射与同步 Channel 首切片已完成） |
-| M14 | spawn、参数/环境、管道、等待、终止、退出状态 | 多线程 spawn、句柄泄漏、平台退出码 | 进行中（进程启动、等待和退出码首切片已完成） |
+| M14 | spawn、参数/环境、管道、等待、终止、退出状态 | 多线程 spawn、句柄泄漏、平台退出码 | 进行中（进程启动、等待、超时、终止和环境传递首切片已完成） |
 | M15 | Context、Loop、Source、Timer、Idle、I/O、Signal、Child、任务 | 公平性、跨线程唤醒、取消、重入、压力 | 待开始 |
 | 发布门禁 | 全功能、全产物、正式平台、许可证和文档审计 | 全量测试、sanitizer、fuzz、安装、导出 | 待开始 |
 

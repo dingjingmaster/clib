@@ -68,7 +68,8 @@ static char* c_process_command_line (const char* executable, const char* const* 
 }
 #endif
 
-CProcess* c_process_spawn (const char* executable, const char* const* argv, size_t argc)
+static CProcess* c_process_spawn_internal (const char* executable, const char* const* argv, size_t argc,
+                                           const char* const* envp)
 {
     CProcess* process;
 
@@ -81,19 +82,52 @@ CProcess* c_process_spawn (const char* executable, const char* const* argv, size
         STARTUPINFOA        startup = {0};
         PROCESS_INFORMATION information = {0};
         char*               command;
+        char*               environment = NULL;
 
         command = c_process_command_line (executable, argv, argc);
         if (command == NULL) {
             return NULL;
         }
+        if (envp != NULL) {
+            size_t index;
+            size_t length = 2;
+            char*  cursor;
+
+            for (index = 0; envp[index] != NULL; ++index) {
+                size_t size = strlen (envp[index]);
+
+                if (size > SIZE_MAX - length - 1) {
+                    c_free (command);
+                    errno = EOVERFLOW;
+                    return NULL;
+                }
+                length += size + 1;
+            }
+            environment = (char*)c_malloc (length);
+            if (environment == NULL) {
+                c_free (command);
+                return NULL;
+            }
+            cursor = environment;
+            for (index = 0; envp[index] != NULL; ++index) {
+                size_t size = strlen (envp[index]);
+
+                memcpy (cursor, envp[index], size);
+                cursor += size;
+                *cursor++ = '\0';
+            }
+            *cursor = '\0';
+        }
         startup.cb = sizeof (startup);
-        if (!CreateProcessA (executable, command, NULL, NULL, FALSE, 0, NULL, NULL, &startup, &information)) {
+        if (!CreateProcessA (executable, command, NULL, NULL, FALSE, 0, environment, NULL, &startup, &information)) {
             c_free (command);
+            c_free (environment);
             errno = EIO;
             return NULL;
         }
         CloseHandle (information.hThread);
         c_free (command);
+        c_free (environment);
         process = (CProcess*)c_malloc (sizeof (*process));
         if (process == NULL) {
             CloseHandle (information.hProcess);
@@ -112,7 +146,11 @@ CProcess* c_process_spawn (const char* executable, const char* const* argv, size
         }
         if (pid == 0) {
             (void)argc;
-            execvp (executable, (char* const*)argv);
+            if (envp == NULL) {
+                execvp (executable, (char* const*)argv);
+            } else {
+                execve (executable, (char* const*)argv, (char* const*)envp);
+            }
             _exit (127);
         }
         process = (CProcess*)c_malloc (sizeof (*process));
@@ -125,6 +163,17 @@ CProcess* c_process_spawn (const char* executable, const char* const* argv, size
         return process;
     }
 #endif
+}
+
+CProcess* c_process_spawn (const char* executable, const char* const* argv, size_t argc)
+{
+    return c_process_spawn_internal (executable, argv, argc, NULL);
+}
+
+CProcess* c_process_spawn_with_environment (const char* executable, const char* const* argv, size_t argc,
+                                            const char* const* envp)
+{
+    return c_process_spawn_internal (executable, argv, argc, envp);
 }
 
 int c_process_wait (CProcess* process, int* exitCode)

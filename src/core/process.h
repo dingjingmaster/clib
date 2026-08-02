@@ -14,6 +14,10 @@ typedef struct _CProcess CProcess;
 /** @brief 启动进程；argv 包含 argc 个参数并以 NULL 结尾，argv[0] 通常为程序名。 */
 C_API CProcess* c_process_spawn (const char* executable, const char* const* argv, size_t argc);
 
+/** @brief 使用以 NULL 结尾的环境数组启动进程；envp 为 NULL 时继承当前环境。 */
+C_API CProcess* c_process_spawn_with_environment (const char* executable, const char* const* argv, size_t argc,
+                                                  const char* const* envp);
+
 /** @brief 等待进程结束并返回平台无关退出码。 */
 C_API int c_process_wait (CProcess* process, int* exitCode);
 

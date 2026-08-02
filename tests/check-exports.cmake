@@ -109,6 +109,7 @@ set(
     c_channel_close
     c_timezone_current_offset
     c_process_spawn
+    c_process_spawn_with_environment
     c_process_wait
     c_process_wait_timeout
     c_process_terminate

@@ -15,9 +15,12 @@ int main (void)
 #endif
 #if defined(_WIN32)
     const char* terminateArguments[] = {"cmd.exe", "/C", "timeout", "/T", "10", "/NOBREAK", NULL};
+    const char* environmentArguments[] = {"cmd.exe", "/C", "exit", "0", NULL};
 #else
     const char* terminateArguments[] = {"sh", "-c", "sleep 10", NULL};
+    const char* environmentArguments[] = {"sh", "-c", "test \"$CLIB_TEST_PROCESS_ENV\" = yes", NULL};
 #endif
+    const char* environment[] = {"CLIB_TEST_PROCESS_ENV=yes", NULL};
 
     process = c_process_spawn (executable, arguments, sizeof (arguments) / sizeof (arguments[0]) - 1);
     if (process == NULL || c_process_free (process)) {
@@ -43,12 +46,19 @@ int main (void)
     if (c_process_wait (NULL, &exitCode) != -1 || errno != EINVAL) {
         return 5;
     }
+    process = c_process_spawn_with_environment (executable, environmentArguments,
+                                                sizeof (environmentArguments) / sizeof (environmentArguments[0]) - 1,
+                                                environment);
+    if (process == NULL || c_process_wait (process, &exitCode) != 0 || exitCode != 0 || !c_process_free (process)) {
+        c_process_free (process);
+        return 6;
+    }
     process = c_process_spawn (executable, terminateArguments,
                                sizeof (terminateArguments) / sizeof (terminateArguments[0]) - 1);
     if (process == NULL || c_process_terminate (process) != 0 || c_process_wait (process, &exitCode) != 0 ||
         !c_process_free (process)) {
         c_process_free (process);
-        return 6;
+        return 7;
     }
     return 0;
 }
