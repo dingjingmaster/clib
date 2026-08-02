@@ -1,3 +1,8 @@
+#if !defined(_WIN32)
+/* NOLINTNEXTLINE(bugprone-reserved-identifier): POSIX process declarations. */
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include "process.h"
 
 #include <clib/memory.h>
@@ -8,6 +13,7 @@
 #if defined(_WIN32)
 #include <windows.h>
 #else
+#include <signal.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -149,6 +155,25 @@ int c_process_wait (CProcess* process, int* exitCode)
     }
 #endif
     process->waited = true;
+    return 0;
+}
+
+int c_process_terminate (CProcess* process)
+{
+    if (process == NULL || process->waited) {
+        errno = EINVAL;
+        return -1;
+    }
+#if defined(_WIN32)
+    if (!TerminateProcess (process->handle, 1)) {
+        errno = EIO;
+        return -1;
+    }
+#else
+    if (kill (process->pid, SIGTERM) != 0) {
+        return -1;
+    }
+#endif
     return 0;
 }
 

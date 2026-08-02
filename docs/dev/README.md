@@ -255,3 +255,6 @@
 | 2026-08-02 | L3 | public-contract, concurrency, system, release | core | research | [50-research-m14-process.md](50-research-m14-process.md) | 已确认 | 固化进程启动、argv、等待、退出码和释放边界 |
 | 2026-08-02 | L3 | public-contract, concurrency, system, release | core | plan | [50-plan-m14-process.md](50-plan-m14-process.md) | 已完成 | 固化 CProcess API、POSIX/Windows 实现和发布门禁 |
 | 2026-08-02 | L3 | public-contract, concurrency, system, release | core | summary | [50-summary-m14-process.md](50-summary-m14-process.md) | 已完成 | 完成跨平台进程启动与等待；全量 CTest 254/254，进程、导出和安装消费者 TSan/ASan/UBSan 各 5/5 通过 |
+| 2026-08-02 | L3 | public-contract, concurrency, system, release | core | research | [51-research-m14-process-terminate.md](51-research-m14-process-terminate.md) | 已确认 | 固化进程终止请求、wait/free 生命周期和平台信号边界 |
+| 2026-08-02 | L3 | public-contract, concurrency, system, release | core | plan | [51-plan-m14-process-terminate.md](51-plan-m14-process-terminate.md) | 已完成 | 固化进程终止 API、POSIX/Windows 实现和发布门禁 |
+| 2026-08-02 | L3 | public-contract, concurrency, system, release | core | summary | [51-summary-m14-process-terminate.md](51-summary-m14-process-terminate.md) | 已完成 | 完成跨平台进程终止请求；全量 CTest 254/254，进程、导出和安装消费者 TSan/ASan/UBSan 各 5/5 通过 |

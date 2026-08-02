@@ -110,6 +110,7 @@ set(
     c_timezone_current_offset
     c_process_spawn
     c_process_wait
+    c_process_terminate
     c_process_free
     c_error_propagate
     c_error_set

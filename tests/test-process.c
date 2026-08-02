@@ -13,6 +13,11 @@ int main (void)
     const char* executable = "/bin/sh";
     const char* arguments[] = {"sh", "-c", "exit 7", NULL};
 #endif
+#if defined(_WIN32)
+    const char* terminateArguments[] = {"cmd.exe", "/C", "timeout", "/T", "10", "/NOBREAK", NULL};
+#else
+    const char* terminateArguments[] = {"sh", "-c", "sleep 10", NULL};
+#endif
 
     process = c_process_spawn (executable, arguments, sizeof (arguments) / sizeof (arguments[0]) - 1);
     if (process == NULL || c_process_free (process)) {
@@ -26,6 +31,13 @@ int main (void)
     errno = 0;
     if (c_process_wait (NULL, &exitCode) != -1 || errno != EINVAL) {
         return 3;
+    }
+    process = c_process_spawn (executable, terminateArguments,
+                               sizeof (terminateArguments) / sizeof (terminateArguments[0]) - 1);
+    if (process == NULL || c_process_terminate (process) != 0 || c_process_wait (process, &exitCode) != 0 ||
+        !c_process_free (process)) {
+        c_process_free (process);
+        return 4;
     }
     return 0;
 }

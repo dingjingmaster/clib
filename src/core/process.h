@@ -16,6 +16,9 @@ C_API CProcess* c_process_spawn (const char* executable, const char* const* argv
 /** @brief 等待进程结束并返回平台无关退出码。 */
 C_API int c_process_wait (CProcess* process, int* exitCode);
 
+/** @brief 请求终止仍在运行的进程。 */
+C_API int c_process_terminate (CProcess* process);
+
 /** @brief 释放已等待完成的进程对象。 */
 C_API bool c_process_free (CProcess* process);
 
