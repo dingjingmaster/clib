@@ -1,0 +1,100 @@
+# GLib core 能力对齐计划
+
+> 文档元数据
+> - 文件编号：91
+> - 文档类型：plan
+> - 文件路径：docs/dev/91-plan-glib-core-gap.md
+> - 文档版本：v1.0.0
+> - 最后更新：2026-08-02
+> - 关联需求：补齐与 `/data/source/glib/glib` 的必要能力差距
+> - 关联调研：docs/dev/91-research-glib-core-gap.md
+
+## 1. 目标与成功标准
+
+- 任务目标：以 GLib core 公开能力为参考，补齐 clib 中明确需要的功能差距，同时保持 C99、`c_` 命名、不兼容 GLib ABI 和无运行时第三方依赖。
+- 成功标准：每个工作包都有独立 Research/Plan、公共契约、静态/共享测试、独立头、安装消费者、导出和 Linux sanitizer 回归；不因对齐而引入未审计 ABI。
+- 前置条件：当前 M1–M15 首切片和 Linux 发布审计保持通过；新工作包先更新能力矩阵。
+- 非目标：一次性复制整个 GLib；实现 GObject/GIO；执行 Windows/macOS/Android 或远端 CI。
+
+## 2. 总体优先级
+
+| 阶段 | 工作包 | 主要 GLib 参考 | 优先级 | 依赖 |
+|---|---|---|---|---|
+| A | 公共类型、内存和错误扩展 | `gtypes.h/gmacros.h/gmem.h` | P0 | 当前 core |
+| B | 原子与同步原语 | `gatomic.h/gbitlock.h/gthread.h` | P0 | A、内部 portability |
+| C | DateTime、TimeZone、Timer | `gdate.h/gdatetime.h/gtimezone.h/gtimer.h` | P1 | A、B 的等待/时钟能力 |
+| D | 编码转换与 Unicode 完整层 | `gconvert.h/gunicode.h` | P1 | A、Unicode 17 数据 |
+| E | 字符串、strv、容器扩展 | `gstring.h/gstrvbuilder.h/garray.h/gqueue.h` | P1 | A、B |
+| F | FileUtils、Dir、PathBuf、平台工具 | `gfileutils.h/gdir.h/gpathbuf.h/gstdio.h/gutils.h` | P1 | A、C、D |
+| G | VariantType 与完整 Variant | `gvarianttype.h/gvariant.h` | P1 | A、E、D |
+| H | Poll、Wakeup、可扩展 MainContext/Source | `gmain.h/gpoll.h/giochannel.h/gwakeup.h` | P1 | B、C、F |
+| I | Process/Spawn 扩展 | `gspawn.h` | P1 | B、F、H |
+| J | URI/Pattern/Parser 完整子集 | `guri.h/gpattern.h/gscanner.h/gmarkup.h/gkeyfile.h` | P1 | D、E、G |
+| K | 日志、随机和诊断扩展 | `gmessages.h/grand.h/gbacktrace.h` | P2 | A、B |
+
+## 3. 执行规则
+
+1. 每个工作包先完成 Research：列出 GLib 语义、clib 当前行为、需要对齐的最小子集和明确排除项。
+2. 再完成 Plan：冻结类型、所有权、错误、线程安全和 ABI 方案；没有稳定契约不编码。
+3. 一个工作包只引入最小公共 API，优先复用现有对象，不复制 GLib 名称或布局。
+4. 每个公共 API 必须同时接入静态库、共享库、独立头、聚合头、安装消费者和导出白名单。
+5. 运行时不得依赖系统 GLib、PCRE2、ICU 或 libidn；必要第三方源码继续放在 `src/3thrd`。
+6. 先完成 Linux 全量验证，再由单独任务决定是否进行其他平台验证。
+
+## 4. 分阶段交付计划
+
+### 阶段 A–B：基础模型和同步
+
+- 补齐公共原子操作、位锁、Mutex、Cond、RWLock、RecMutex、线程私有值。
+- 明确内存序、锁递归、销毁、超时和跨线程调用边界。
+- 扩展 ThreadPool/AsyncQueue，仅实现契约明确的稳定子集。
+- 交付：API 契约、竞争测试、TSan、ASan/UBSan、Valgrind、导出/安装消费者。
+
+### 阶段 C–D：日期时间、编码和 Unicode
+
+- 先设计不暴露平台时区句柄的 `CDateTime/CDate/CTimeZone` 模型。
+- 支持当前平台时区数据库，明确历史偏移、夏令时、解析失败和对象引用语义。
+- 扩展 Unicode 字符分类/映射和 UTF-16/32；补齐编码转换与 fallback 错误位置。
+- 交付：规范日期/时区向量、Unicode 数据哈希检查、编码非法输入和内存测试。
+
+### 阶段 E–F：字符串、容器和文件工具
+
+- 扩展可变字符串、字符串块、strv builder、容器批量操作和排序/查找。
+- 增加目录迭代、PathBuf、临时文件、符号链接、权限/重命名和平台工具。
+- 先定义路径编码和跨平台路径分隔符，不把 POSIX 字符串语义直接外推到 Windows。
+- 交付：失败原子性、所有权、并发路径访问、安装消费者和 Linux 文件系统回归。
+
+### 阶段 G：Variant 完整类型系统
+
+- 先实现类型签名解析和不可变 `CVariantType`，再扩展 Variant 基本/容器类型。
+- 明确字典、Maybe、Variant 嵌套、浮点/定宽整数、借用与新引用规则。
+- 设计文本/二进制格式时只承诺 clib 自有 canonical 格式，不声称兼容 GLib GVariant 序列化。
+- 交付：类型签名规范向量、深度/宽度限制、非法输入 fuzz、canonical round-trip。
+
+### 阶段 H–J：事件循环、进程和解析器
+
+- 先实现平台 poll/wakeup，再扩展 Context/Source；attach/detach、custom Source 和公平性必须单独冻结契约。
+- 扩展 Process/Spawn 时明确多调用者 wait、管道所有权、child watch 和进程组语义。
+- 逐步补齐 URI、Pattern、Scanner、Markup、KeyFile 的稳定子集，不追求一次复制 GLib 全部边缘行为。
+- 交付：并发竞态、超时、管道关闭、事件顺序、解析错误位置和 sanitizer 回归。
+
+### 阶段 K：日志、随机和诊断
+
+- 补齐日志 domain/handler/fatal mask 和线程重入契约。
+- 区分可复现 PRNG 与系统安全随机源，禁止混淆用途。
+- Backtrace 作为可选平台能力，不进入核心强依赖。
+
+## 5. 暂不进入本计划的能力
+
+- GObject/GType/信号/属性/弱引用。
+- GIO 文件对象、Socket、网络、异步 I/O 和应用框架。
+- GLib 私有接口、测试框架、deprecated 兼容别名和精确 API/ABI 兼容。
+- Windows/macOS/Android 实际验证和远端 CI。
+
+## 6. 验证和发布门禁
+
+- 每个阶段：普通 CTest、独立 C/C++ 头、静态/共享库、安装消费者、导出符号和 `ldd`。
+- 涉及内存：ASan/UBSan/LSan、Valgrind。
+- 涉及并发：TSan、压力/竞态测试和失败路径测试。
+- 涉及第三方数据：来源、版本、哈希、许可证和安装 NOTICE 同步检查。
+- 任何阶段失败时保留上一稳定提交，不扩大到下一个工作包。
