@@ -100,6 +100,7 @@ configure_file(src/core/variant.h "${PROJECT_BINARY_DIR}/include/clib/variant.h"
 configure_file(src/core/variant-builder.h "${PROJECT_BINARY_DIR}/include/clib/variant-builder.h" COPYONLY)
 configure_file(src/core/variant-iterator.h "${PROJECT_BINARY_DIR}/include/clib/variant-iterator.h" COPYONLY)
 configure_file(src/core/variant-serialize.h "${PROJECT_BINARY_DIR}/include/clib/variant-serialize.h" COPYONLY)
+configure_file(src/core/spin-lock.h "${PROJECT_BINARY_DIR}/include/clib/spin-lock.h" COPYONLY)
 configure_file(
     src/core/bytes.h
     "${PROJECT_BINARY_DIR}/include/clib/bytes.h"
@@ -303,6 +304,7 @@ set(CLIB_SOURCES
     src/core/variant-builder.c
     src/core/variant-iterator.c
     src/core/variant-serialize.c
+    src/core/spin-lock.c
     src/core/memory.c
     src/core/quark.c
     src/core/random.c
@@ -528,6 +530,7 @@ set(
     src/core/variant-builder.c
     src/core/variant-iterator.c
     src/core/variant-serialize.c
+    src/core/spin-lock.c
     src/core/memory.c
     src/core/quark.c
     src/core/random.c
@@ -644,6 +647,8 @@ set(
     src/core/variant-iterator.c
     src/core/variant-serialize.h
     src/core/variant-serialize.c
+    src/core/spin-lock.h
+    src/core/spin-lock.c
     src/core/macro.h
     src/core/memory.h
     src/core/memory.c

@@ -58,6 +58,7 @@ clib_add_dual_test(variant_builder test-variant-builder.c)
 clib_add_dual_test(variant_iterator test-variant-iterator.c)
 clib_add_dual_test(variant_serialize test-variant-serialize.c)
 clib_add_dual_test(variant_serialize_fuzz test-variant-serialize-fuzz.c)
+clib_add_dual_test(spin_lock test-spin-lock.c)
 clib_add_dual_test(ascii test-ascii.c)
 clib_add_dual_test(array test-array.c)
 clib_add_dual_test(base64 test-base64.c)
@@ -83,6 +84,7 @@ find_package(Threads REQUIRED)
 foreach(linkage IN ITEMS static shared)
     target_link_libraries(quark_thread_${linkage} PRIVATE Threads::Threads)
     target_link_libraries(dataset_thread_${linkage} PRIVATE Threads::Threads)
+    target_link_libraries(spin_lock_${linkage} PRIVATE Threads::Threads)
     target_link_libraries(ref_count_${linkage} PRIVATE Threads::Threads)
     target_link_libraries(ref_string_${linkage} PRIVATE Threads::Threads)
     target_link_libraries(rc_box_${linkage} PRIVATE Threads::Threads)
@@ -146,6 +148,7 @@ foreach(header IN ITEMS
         variant_builder
         variant_iterator
         variant_serialize
+        spin_lock
         forward-list
         hash-table
         hash-iterator

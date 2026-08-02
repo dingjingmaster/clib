@@ -162,7 +162,7 @@ M12 + M13 + M14 ─→ M15 事件循环
 | M9 | Markup、Scanner、Shell、Key File、Bookmark、Option | 语法位置、round-trip、fuzz | 已完成（六项均完成首切片；高级兼容能力留待后续） |
 | M10 | locale、`.mo`、plural、domain、结构化日志、断言 | locale 矩阵、低内存、重入、并发 | 已完成（各项完成无系统依赖首切片；高级 domain/locale 能力留待后续） |
 | M11 | Variant 类型、值、Builder、Iterator、文本/二进制 | 规范向量、canonical、深度限制、fuzz | 进行中（基础能力和确定性边界验证已完成；独立 fuzz harness 与更完整兼容向量留待后续） |
-| M12 | 原子、锁、线程、TLS、once、异步队列、线程池 | TSan、压力、死锁/取消/析构 | 待开始 |
+| M12 | 原子、锁、线程、TLS、once、异步队列、线程池 | TSan、压力、死锁/取消/析构 | 进行中（CSpinLock 首切片已完成；线程/TLS/once/队列/线程池待实现） |
 | M13 | 时间、时区、环境、路径、目录、文件、映射、Channel | 时区数据、文件竞态、平台路径 | 待开始 |
 | M14 | spawn、参数/环境、管道、等待、终止、退出状态 | 多线程 spawn、句柄泄漏、平台退出码 | 待开始 |
 | M15 | Context、Loop、Source、Timer、Idle、I/O、Signal、Child、任务 | 公平性、跨线程唤醒、取消、重入、压力 | 待开始 |

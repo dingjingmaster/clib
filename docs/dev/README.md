@@ -201,3 +201,6 @@
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | research | [32-research-m11-variant-validation.md](32-research-m11-variant-validation.md) | 已确认 | 明确规范向量、确定性随机 round-trip、非法输入语料和深度边界验证 |
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | plan | [32-plan-m11-variant-validation.md](32-plan-m11-variant-validation.md) | 已完成 | 固化无 ABI 变化的 Variant 序列化增强验证范围 |
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | summary | [32-summary-m11-variant-validation.md](32-summary-m11-variant-validation.md) | 已完成 | 完成 Variant 规范向量、确定性随机 round-trip、非法输入和深度边界回归；全量 CTest 209/209、定向 ASan/UBSan 16/16 通过 |
+| 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | research | [33-research-m12-spin-lock.md](33-research-m12-spin-lock.md) | 已确认 | 固化无运行时 pthread 依赖的 CSpinLock 原子状态和竞争语义 |
+| 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | plan | [33-plan-m12-spin-lock.md](33-plan-m12-spin-lock.md) | 已完成 | 固化 CSpinLock API、平台原子复用、竞争测试和发布门禁 |
+| 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | summary | [33-summary-m12-spin-lock.md](33-summary-m12-spin-lock.md) | 已完成 | 完成无 pthread 运行时依赖的 CSpinLock；全量 CTest 212/212、TSan 4/4、定向 ASan/UBSan 19/19 通过 |

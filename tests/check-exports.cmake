@@ -375,6 +375,10 @@ set(
     c_variant_from_text
     c_variant_to_binary
     c_variant_to_text
+    c_spin_lock_init
+    c_spin_lock_lock
+    c_spin_lock_try_lock
+    c_spin_lock_unlock
     c_random_free
     c_random_int_range
     c_random_new

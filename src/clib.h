@@ -44,6 +44,7 @@
 #include <clib/sequence-iterator.h>
 #include <clib/sequence.h>
 #include <clib/shell.h>
+#include <clib/spin-lock.h>
 #include <clib/string-array.h>
 #include <clib/string-pool.h>
 #include <clib/string-util.h>
