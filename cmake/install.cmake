@@ -49,6 +49,7 @@ install(
         "${PROJECT_BINARY_DIR}/include/clib/log.h"
         "${PROJECT_BINARY_DIR}/include/clib/assert.h"
         "${PROJECT_BINARY_DIR}/include/clib/variant.h"
+        "${PROJECT_BINARY_DIR}/include/clib/variant-builder.h"
         "${PROJECT_BINARY_DIR}/include/clib/forward-list.h"
         "${PROJECT_BINARY_DIR}/include/clib/hash-table.h"
         "${PROJECT_BINARY_DIR}/include/clib/hash-iterator.h"

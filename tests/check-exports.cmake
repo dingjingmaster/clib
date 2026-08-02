@@ -364,6 +364,10 @@ set(
     c_variant_ref
     c_variant_type
     c_variant_unref
+    c_variant_builder_add
+    c_variant_builder_end
+    c_variant_builder_free
+    c_variant_builder_new
     c_random_free
     c_random_int_range
     c_random_new

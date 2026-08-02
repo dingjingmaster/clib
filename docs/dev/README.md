@@ -189,3 +189,6 @@
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | research | [28-research-m11-array.md](28-research-m11-array.md) | 已确认 | 明确 Array 同质类型、子值所有权和空数组边界 |
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | plan | [28-plan-m11-array.md](28-plan-m11-array.md) | 已完成 | 固化 Array 构造校验、引用回滚和索引访问契约 |
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | summary | [28-summary-m11-array.md](28-summary-m11-array.md) | 已完成 | 完成无系统依赖的 Variant 同质 Array |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | research | [29-research-m11-builder.md](29-research-m11-builder.md) | 已确认 | 明确 Builder 收集引用、同质校验、end 生命周期和复用边界 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | plan | [29-plan-m11-builder.md](29-plan-m11-builder.md) | 已完成 | 固化 Tuple/Array Builder、失败保留和释放契约 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | summary | [29-summary-m11-builder.md](29-summary-m11-builder.md) | 已完成 | 完成无系统依赖的 Variant Builder 首切片 |

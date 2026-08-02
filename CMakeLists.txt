@@ -97,6 +97,7 @@ configure_file(src/core/plural.h "${PROJECT_BINARY_DIR}/include/clib/plural.h" C
 configure_file(src/core/log.h "${PROJECT_BINARY_DIR}/include/clib/log.h" COPYONLY)
 configure_file(src/core/assert.h "${PROJECT_BINARY_DIR}/include/clib/assert.h" COPYONLY)
 configure_file(src/core/variant.h "${PROJECT_BINARY_DIR}/include/clib/variant.h" COPYONLY)
+configure_file(src/core/variant-builder.h "${PROJECT_BINARY_DIR}/include/clib/variant-builder.h" COPYONLY)
 configure_file(
     src/core/bytes.h
     "${PROJECT_BINARY_DIR}/include/clib/bytes.h"
@@ -297,6 +298,7 @@ set(CLIB_SOURCES
     src/core/log.c
     src/core/assert.c
     src/core/variant.c
+    src/core/variant-builder.c
     src/core/memory.c
     src/core/quark.c
     src/core/random.c
@@ -519,6 +521,7 @@ set(
     src/core/log.c
     src/core/assert.c
     src/core/variant.c
+    src/core/variant-builder.c
     src/core/memory.c
     src/core/quark.c
     src/core/random.c
@@ -629,6 +632,8 @@ set(
     src/core/assert.c
     src/core/variant.h
     src/core/variant.c
+    src/core/variant-builder.h
+    src/core/variant-builder.c
     src/core/macro.h
     src/core/memory.h
     src/core/memory.c
