@@ -113,6 +113,7 @@ configure_file(src/core/path.h "${PROJECT_BINARY_DIR}/include/clib/path.h" COPYO
 configure_file(src/core/file.h "${PROJECT_BINARY_DIR}/include/clib/file.h" COPYONLY)
 configure_file(src/core/directory.h "${PROJECT_BINARY_DIR}/include/clib/directory.h" COPYONLY)
 configure_file(src/core/file-mapping.h "${PROJECT_BINARY_DIR}/include/clib/file-mapping.h" COPYONLY)
+configure_file(src/core/channel.h "${PROJECT_BINARY_DIR}/include/clib/channel.h" COPYONLY)
 configure_file(
     src/core/bytes.h
     "${PROJECT_BINARY_DIR}/include/clib/bytes.h"
@@ -333,6 +334,7 @@ set(CLIB_SOURCES
     src/core/file.c
     src/core/directory.c
     src/core/file-mapping.c
+    src/core/channel.c
     src/core/memory.c
     src/core/quark.c
     src/core/random.c
@@ -772,6 +774,8 @@ set(
     tests/test-file.c
     tests/test-directory.c
     tests/test-file-mapping.c
+    tests/test-channel.c
+    tests/test-channel.c
     tests/test-file-mapping.c
     tests/test-format.c
     tests/test-glob.c
@@ -826,6 +830,8 @@ set(
     tests/headers/file.c
     tests/headers/directory.c
     tests/headers/file_mapping.c
+    tests/headers/channel.c
+    tests/headers/channel.c
     tests/headers/file_mapping.c
     tests/headers/format.c
     tests/headers/glob.c

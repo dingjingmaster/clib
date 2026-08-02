@@ -10,6 +10,7 @@
 #include <clib/bookmark-file.h>
 #include <clib/byte-array.h>
 #include <clib/bytes.h>
+#include <clib/channel.h>
 #include <clib/charset.h>
 #include <clib/checked-math.h>
 #include <clib/checksum.h>

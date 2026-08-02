@@ -100,6 +100,10 @@ set(
     c_file_mapping_data
     c_file_mapping_size
     c_file_mapping_free
+    c_channel_open
+    c_channel_read
+    c_channel_write
+    c_channel_close
     c_error_propagate
     c_error_set
     c_error_wrap

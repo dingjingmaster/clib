@@ -240,3 +240,6 @@
 | 2026-08-02 | L3 | public-contract, system, release | core | research | [45-research-m13-file-mapping.md](45-research-m13-file-mapping.md) | 已确认 | 固化只读文件映射、空文件、长度和显式释放边界 |
 | 2026-08-02 | L3 | public-contract, system, release | core | plan | [45-plan-m13-file-mapping.md](45-plan-m13-file-mapping.md) | 已完成 | 固化文件映射 API、POSIX/Windows 实现和发布门禁 |
 | 2026-08-02 | L3 | public-contract, system, release | core | summary | [45-summary-m13-file-mapping.md](45-summary-m13-file-mapping.md) | 已完成 | 完成跨平台只读文件映射；全量 CTest 245/245，映射、导出和安装消费者 TSan/ASan/UBSan 各 5/5 通过 |
+| 2026-08-02 | L3 | public-contract, system, release | core | research | [46-research-m13-channel.md](46-research-m13-channel.md) | 已确认 | 固化同步文件 Channel 模式、传输量和关闭边界 |
+| 2026-08-02 | L3 | public-contract, system, release | core | plan | [46-plan-m13-channel.md](46-plan-m13-channel.md) | 已完成 | 固化 Channel API、二进制流实现和发布门禁 |
+| 2026-08-02 | L3 | public-contract, system, release | core | summary | [46-summary-m13-channel.md](46-summary-m13-channel.md) | 已完成 | 完成同步文件 Channel；全量 CTest 248/248，Channel、导出和安装消费者 TSan/ASan/UBSan 各 5/5 通过 |
