@@ -131,6 +131,16 @@ set(
     c_date_compare
     c_date_days_between
     c_date_add_days
+    c_datetime_init_utc
+    c_datetime_init_offset
+    c_datetime_now_utc
+    c_datetime_from_unix_us
+    c_datetime_to_unix_us
+    c_datetime_get_date
+    c_datetime_get_time
+    c_datetime_get_offset
+    c_datetime_add_us
+    c_datetime_compare
     c_charset_convert
     c_bytes_unref_to_data
     c_calloc

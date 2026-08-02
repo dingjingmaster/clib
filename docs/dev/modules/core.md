@@ -168,6 +168,12 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 
 - `CDate` 是不依赖 locale 和时区的公历值类型，支持年份 1..9999；无效值可由 `c_date_clear()` 表示。
 - 日期运算使用项目内置的公历序列算法，`c_date_days_between()` 返回 `right - left` 的天数，`c_date_add_days()` 超出年份范围时保持原值并失败。
+
+### 2.5 DateTime
+
+- `CDateTime` 保存 Unix 微秒瞬时值和构造时固定的 UTC 偏移秒数；同一瞬时可由不同偏移表示，比较只比较 Unix 微秒值。
+- UTC/固定偏移构造会校验公历日期和时分秒微秒范围；字段读取按保存偏移展开，支持跨 Unix epoch 的负时间。
+- `c_datetime_add_us()` 只改变瞬时值并保留偏移；当前不承诺历史时区规则、夏令时转换或 DateTime 跨线程并发访问。
 - 实现复用内部平台原子适配，仅依赖 C99、C Runtime 和必要的平台 API，不依赖系统 GLib。
 每个导出函数使用 `C_API` 并放在 extern C 宏之间，各模块头不得重复展开
 `#ifdef __cplusplus`。
