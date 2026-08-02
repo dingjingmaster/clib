@@ -1,8 +1,10 @@
 #include <clib/key-file.h>
 #include <clib/memory.h>
+#include <clib/string-util.h>
 
 #include <assert.h>
 #include <errno.h>
+#include <math.h>
 #include <string.h>
 
 static void test_key_file_round_trip (void)
@@ -26,6 +28,10 @@ static void test_key_file_round_trip (void)
     {
         bool    enabled;
         int64_t count;
+        double  ratio;
+        char*   list[] = {"a;b", "c\\d", ""};
+        char**  values;
+        size_t  valueCount;
 
         assert (c_key_file_set_boolean (keyFile, c_string_view_from_cstr ("new"), c_string_view_from_cstr ("enabled"),
                                         true) == 0);
@@ -37,10 +43,24 @@ static void test_key_file_round_trip (void)
         assert (c_key_file_get_int64 (keyFile, c_string_view_from_cstr ("new"), c_string_view_from_cstr ("count"),
                                       &count) == 0 &&
                 count == 42);
+        assert (c_key_file_set_double (keyFile, c_string_view_from_cstr ("new"), c_string_view_from_cstr ("ratio"),
+                                       1.25) == 0);
+        assert (c_key_file_get_double (keyFile, c_string_view_from_cstr ("new"), c_string_view_from_cstr ("ratio"),
+                                       &ratio) == 0 &&
+                fabs (ratio - 1.25) < 0.000001);
+        assert (c_key_file_set_string_list (keyFile, c_string_view_from_cstr ("new"), c_string_view_from_cstr ("list"),
+                                            (const char* const*)list, 3) == 0);
+        assert (c_key_file_get_string_list (keyFile, c_string_view_from_cstr ("new"), c_string_view_from_cstr ("list"),
+                                            &values, &valueCount) == 0 &&
+                valueCount == 3);
+        assert (strcmp (values[0], "a;b") == 0 && strcmp (values[1], "c\\d") == 0 && strcmp (values[2], "") == 0);
+        c_strv_free (values, valueCount);
     }
     assert (c_key_file_to_data (keyFile, &data, &size) == 0);
-    assert (size == strlen ("[group]\nkey=updated\nother=two\n[new]\nanswer=42\nenabled=true\ncount=42\n"));
-    assert (strcmp (data, "[group]\nkey=updated\nother=two\n[new]\nanswer=42\nenabled=true\ncount=42\n") == 0);
+    assert (size == strlen ("[group]\nkey=updated\nother=two\n[new]\nanswer=42\nenabled=true\ncount=42\nratio=1."
+                            "25\nlist=a\\;b;c\\\\d;\n"));
+    assert (strcmp (data, "[group]\nkey=updated\nother=two\n[new]\nanswer=42\nenabled=true\ncount=42\nratio=1.25\nlist="
+                          "a\\;b;c\\\\d;\n") == 0);
     c_free (data);
     c_key_file_free (keyFile);
 }
@@ -70,6 +90,39 @@ static void test_key_file_errors (void)
         assert (c_key_file_get_int64 (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("bad"),
                                       &typedValue) == -1 &&
                 errno == EINVAL && typedValue == 99);
+    }
+    assert (c_key_file_set_string (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("double"),
+                                   c_string_view_from_cstr ("not-a-double")) == 0);
+    {
+        double typedValue = 3.5;
+
+        errno = 0;
+        assert (c_key_file_get_double (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("double"),
+                                       &typedValue) == -1 &&
+                errno == EINVAL && typedValue == 3.5);
+    }
+    assert (c_key_file_set_string (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("list"),
+                                   c_string_view_from_cstr ("broken\\")) == 0);
+    {
+        char*  sentinel = NULL;
+        char** values = &sentinel;
+        size_t count = 17;
+
+        errno = 0;
+        assert (c_key_file_get_string_list (keyFile, c_string_view_from_cstr ("group"),
+                                            c_string_view_from_cstr ("list"), &values, &count) == -1 &&
+                errno == EILSEQ && values == &sentinel && count == 17);
+    }
+    assert (c_key_file_set_string_list (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("empty"),
+                                        NULL, 0) == 0);
+    {
+        char** values;
+        size_t count;
+
+        assert (c_key_file_get_string_list (keyFile, c_string_view_from_cstr ("group"),
+                                            c_string_view_from_cstr ("empty"), &values, &count) == 0 &&
+                count == 1 && strcmp (values[0], "") == 0);
+        c_strv_free (values, count);
     }
     c_key_file_free (keyFile);
 }

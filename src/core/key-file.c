@@ -5,6 +5,7 @@
 #include "utf8.h"
 
 #include <clib/ascii.h>
+#include <clib/string-util.h>
 
 #include <errno.h>
 #include <string.h>
@@ -345,6 +346,152 @@ int c_key_file_get_int64 (const CKeyFile* keyFile, CStringView group, CStringVie
     return 0;
 }
 
+int c_key_file_get_double (const CKeyFile* keyFile, CStringView group, CStringView key, double* value)
+{
+    char*  text;
+    double parsed;
+    size_t consumed;
+
+    if (value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_key_file_get_string (keyFile, group, key, &text) != 0)
+        return -1;
+    consumed = 0;
+    if (c_ascii_to_double (c_string_view_from_cstr (text), &parsed, &consumed) != 0 || consumed != strlen (text)) {
+        c_free (text);
+        errno = EINVAL;
+        return -1;
+    }
+    c_free (text);
+    *value = parsed;
+    return 0;
+}
+
+static int c_key_file_list_count (const char* text, size_t* count)
+{
+    size_t index;
+    size_t result = 1;
+    bool   escaped = false;
+
+    for (index = 0; text[index] != '\0'; index++) {
+        if (escaped) {
+            if (text[index] != ';' && text[index] != '\\') {
+                errno = EILSEQ;
+                return -1;
+            }
+            escaped = false;
+        } else if (text[index] == '\\') {
+            escaped = true;
+        } else if (text[index] == ';') {
+            if (result == SIZE_MAX) {
+                errno = EOVERFLOW;
+                return -1;
+            }
+            result++;
+        }
+    }
+    if (escaped) {
+        errno = EILSEQ;
+        return -1;
+    }
+    *count = result;
+    return 0;
+}
+
+int c_key_file_get_string_list (const CKeyFile* keyFile, CStringView group, CStringView key, char*** values,
+                                size_t* count)
+{
+    char** result;
+    char*  text;
+    size_t fieldCount;
+    size_t fieldIndex = 0;
+    size_t fieldLength = 0;
+    size_t index;
+    bool   escaped = false;
+
+    if (values == NULL || count == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_key_file_get_string (keyFile, group, key, &text) != 0)
+        return -1;
+    if (c_key_file_list_count (text, &fieldCount) != 0) {
+        c_free (text);
+        return -1;
+    }
+    result = c_calloc_array (fieldCount, sizeof (*result));
+    if (result == NULL) {
+        c_free (text);
+        return -1;
+    }
+    for (index = 0;; index++) {
+        char character = text[index];
+        if (escaped) {
+            if (fieldLength == SIZE_MAX) {
+                c_strv_free (result, fieldIndex);
+                c_free (text);
+                errno = EOVERFLOW;
+                return -1;
+            }
+            escaped = false;
+            fieldLength++;
+        } else if (character == '\\') {
+            escaped = true;
+        } else if (character == ';' || character == '\0') {
+            if (fieldLength == SIZE_MAX) {
+                c_strv_free (result, fieldIndex);
+                c_free (text);
+                errno = EOVERFLOW;
+                return -1;
+            }
+            result[fieldIndex] = c_malloc (fieldLength + 1);
+            if (result[fieldIndex] == NULL) {
+                c_strv_free (result, fieldIndex);
+                c_free (text);
+                return -1;
+            }
+            fieldLength = 0;
+            fieldIndex++;
+            if (character == '\0')
+                break;
+        } else {
+            if (fieldLength == SIZE_MAX) {
+                c_strv_free (result, fieldIndex);
+                c_free (text);
+                errno = EOVERFLOW;
+                return -1;
+            }
+            fieldLength++;
+        }
+    }
+    fieldIndex = 0;
+    fieldLength = 0;
+    escaped = false;
+    for (index = 0;; index++) {
+        char character = text[index];
+        if (escaped) {
+            result[fieldIndex][fieldLength++] = character;
+            escaped = false;
+        } else if (character == '\\') {
+            escaped = true;
+        } else if (character == ';' || character == '\0') {
+            result[fieldIndex][fieldLength] = '\0';
+            fieldIndex++;
+            fieldLength = 0;
+            if (character == '\0')
+                break;
+        } else {
+            result[fieldIndex][fieldLength++] = character;
+        }
+    }
+    c_free (text);
+    *values = result;
+    *count = fieldCount;
+    return 0;
+}
+
 int c_key_file_set_string (CKeyFile* keyFile, CStringView group, CStringView key, CStringView value)
 {
     if (keyFile == NULL || group.size == 0 || group.data == NULL || key.size == 0 || key.data == NULL ||
@@ -372,6 +519,72 @@ int c_key_file_set_int64 (CKeyFile* keyFile, CStringView group, CStringView key,
     if (c_ascii_from_int64 (value, 10, buffer, sizeof (buffer), &required) != 0)
         return -1;
     return c_key_file_set_string (keyFile, group, key, (CStringView){buffer, required});
+}
+
+int c_key_file_set_double (CKeyFile* keyFile, CStringView group, CStringView key, double value)
+{
+    char   buffer[128];
+    size_t required;
+
+    if (c_ascii_from_double (value, buffer, sizeof (buffer), &required) != 0)
+        return -1;
+    return c_key_file_set_string (keyFile, group, key, (CStringView){buffer, required});
+}
+
+int c_key_file_set_string_list (CKeyFile* keyFile, CStringView group, CStringView key, const char* const* values,
+                                size_t count)
+{
+    char*  text;
+    size_t length = 0;
+    size_t index;
+    size_t offset = 0;
+    int    result;
+
+    if (count != 0 && values == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    for (index = 0; index < count; index++) {
+        size_t characterIndex;
+        if (values[index] == NULL) {
+            errno = EINVAL;
+            return -1;
+        }
+        if (index != 0 && length == SIZE_MAX) {
+            errno = EOVERFLOW;
+            return -1;
+        }
+        if (index != 0)
+            length++;
+        for (characterIndex = 0; values[index][characterIndex] != '\0'; characterIndex++) {
+            if (length == SIZE_MAX) {
+                errno = EOVERFLOW;
+                return -1;
+            }
+            length += values[index][characterIndex] == ';' || values[index][characterIndex] == '\\' ? 2 : 1;
+        }
+    }
+    if (length == SIZE_MAX) {
+        errno = EOVERFLOW;
+        return -1;
+    }
+    text = c_malloc (length + 1);
+    if (text == NULL)
+        return -1;
+    for (index = 0; index < count; index++) {
+        size_t characterIndex;
+        if (index != 0)
+            text[offset++] = ';';
+        for (characterIndex = 0; values[index][characterIndex] != '\0'; characterIndex++) {
+            if (values[index][characterIndex] == ';' || values[index][characterIndex] == '\\')
+                text[offset++] = '\\';
+            text[offset++] = values[index][characterIndex];
+        }
+    }
+    text[offset] = '\0';
+    result = c_key_file_set_string (keyFile, group, key, (CStringView){text, length});
+    c_free (text);
+    return result;
 }
 
 int c_key_file_to_data (const CKeyFile* keyFile, char** data, size_t* size)

@@ -44,6 +44,17 @@ C_API int c_key_file_get_boolean (const CKeyFile* keyFile, CStringView group, CS
 /** @brief 获取严格的十进制 int64 值。 */
 C_API int c_key_file_get_int64 (const CKeyFile* keyFile, CStringView group, CStringView key, int64_t* value);
 
+/** @brief 获取严格的 C locale double 值；失败时不修改 value。 */
+C_API int c_key_file_get_double (const CKeyFile* keyFile, CStringView group, CStringView key, double* value);
+
+/**
+ * @brief 获取分号分隔的字符串列表。
+ * @note 支持反斜杠转义分号和反斜杠；结果使用 c_strv_free() 释放。
+ *       失败时不修改 values 和 count。
+ */
+C_API int c_key_file_get_string_list (const CKeyFile* keyFile, CStringView group, CStringView key, char*** values,
+                                      size_t* count);
+
 /** @brief 新增或替换键值；不存在的组会自动创建。 */
 C_API int c_key_file_set_string (CKeyFile* keyFile, CStringView group, CStringView key, CStringView value);
 
@@ -52,6 +63,16 @@ C_API int c_key_file_set_boolean (CKeyFile* keyFile, CStringView group, CStringV
 
 /** @brief 设置十进制 int64 值。 */
 C_API int c_key_file_set_int64 (CKeyFile* keyFile, CStringView group, CStringView key, int64_t value);
+
+/** @brief 设置 C locale double 值，文本格式支持 round-trip。 */
+C_API int c_key_file_set_double (CKeyFile* keyFile, CStringView group, CStringView key, double value);
+
+/**
+ * @brief 设置分号分隔的字符串列表。
+ * @note 分号和反斜杠会分别编码为 \; 和 \\；count 为 0 时写入空列表。
+ */
+C_API int c_key_file_set_string_list (CKeyFile* keyFile, CStringView group, CStringView key, const char* const* values,
+                                      size_t count);
 
 /**
  * @brief 将内容序列化为 UTF-8 文本。
