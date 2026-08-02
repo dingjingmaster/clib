@@ -274,3 +274,20 @@ int c_file_create_temp (char** path)
 #endif
     return 0;
 }
+
+int c_file_rename (const char* source, const char* destination)
+{
+    if (source == NULL || source[0] == '\0' || destination == NULL || destination[0] == '\0') {
+        errno = EINVAL;
+        return -1;
+    }
+#if defined(_WIN32)
+    if (!MoveFileExA (source, destination, MOVEFILE_REPLACE_EXISTING)) {
+        errno = EIO;
+        return -1;
+    }
+    return 0;
+#else
+    return rename (source, destination);
+#endif
+}

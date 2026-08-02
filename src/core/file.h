@@ -47,6 +47,15 @@ C_API int c_file_size (const char* path, size_t* size);
  */
 C_API int c_file_create_temp (char** path);
 
+/**
+ * @brief 重命名文件并在目标已存在时替换目标。
+ * @param source: 源文件路径。
+ * @param destination: 目标文件路径。
+ * @return 成功返回 0；参数或平台重命名失败返回 -1 并设置 errno。
+ * @note 只承诺平台重命名语义，不承诺跨文件系统或断电场景下的原子性。
+ */
+C_API int c_file_rename (const char* source, const char* destination);
+
 C_END_EXTERN_C
 
 #endif

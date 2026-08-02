@@ -175,3 +175,4 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | 2026-08-02 | 完成 GLib core F.1 PathBuf 首切片 | 增加可变路径追加/弹出和值读取，不直接访问文件系统 | [GLib core F.1 总结](dev/100-summary-glib-core-f1.md) |
 | 2026-08-02 | 完成 GLib core F.2 目录迭代器首切片 | 增加跨平台持有型目录逐项枚举和显式关闭 | [GLib core F.2 总结](dev/101-summary-glib-core-f2.md) |
 | 2026-08-02 | 完成 GLib core F.3 临时文件首切片 | 增加安全创建空临时文件并返回拥有型路径 | [GLib core F.3 总结](dev/102-summary-glib-core-f3.md) |
+| 2026-08-02 | 完成 GLib core F.4 文件重命名首切片 | 增加跨平台重命名和目标替换语义 | [GLib core F.4 总结](dev/103-summary-glib-core-f4.md) |

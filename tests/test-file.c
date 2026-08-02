@@ -8,6 +8,7 @@
 int main (void)
 {
     const char* path = "clib-test-file.bin";
+    const char* renamedPath = "clib-test-file-renamed.bin";
     char*       temporaryPath = NULL;
     const char  expected[] = "clib-file";
     const char  replacement[] = "clib-write";
@@ -95,6 +96,20 @@ int main (void)
     errno = 0;
     if (c_file_create_temp (NULL) != -1 || errno != EINVAL || temporaryPath != &sentinel) {
         return 18;
+    }
+    if (c_file_write_all (path, expected, sizeof (expected) - 1) != 0 || c_file_rename (path, renamedPath) != 0 ||
+        c_file_read_all (renamedPath, &data, &size) != 0 || size != sizeof (expected) - 1 ||
+        memcmp (data, expected, size) != 0) {
+        c_free (data);
+        remove (path);
+        remove (renamedPath);
+        return 19;
+    }
+    c_free (data);
+    remove (renamedPath);
+    errno = 0;
+    if (c_file_rename (NULL, renamedPath) != -1 || errno != EINVAL) {
+        return 20;
     }
     return 0;
 }
