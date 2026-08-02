@@ -4,6 +4,7 @@
 #include "thread.h"
 
 #include <clib/memory.h>
+#include <clib/time.h>
 
 #include <errno.h>
 
@@ -11,6 +12,7 @@ struct _CThreadPool
 {
     CAsyncQueue*    queue;
     CThread**       threads;
+    bool*           threadJoined;
     size_t          started;
     CThreadPoolFunc func;
     void*           userData;
@@ -40,9 +42,11 @@ CThreadPool* c_thread_pool_new (size_t threadCount, CThreadPoolFunc func, void* 
     }
     pool->queue = c_async_queue_new (NULL);
     pool->threads = (CThread**)c_calloc_array (threadCount, sizeof (*pool->threads));
-    if (pool->queue == NULL || pool->threads == NULL) {
+    pool->threadJoined = (bool*)c_calloc_array (threadCount, sizeof (*pool->threadJoined));
+    if (pool->queue == NULL || pool->threads == NULL || pool->threadJoined == NULL) {
         c_async_queue_free (pool->queue);
         c_free (pool->threads);
+        c_free (pool->threadJoined);
         c_free (pool);
         errno = ENOMEM;
         return NULL;
@@ -123,12 +127,58 @@ bool c_thread_pool_join (CThreadPool* pool)
     }
     c_thread_pool_close (pool);
     for (index = 0; index < pool->started; ++index) {
-        if (!c_thread_join (pool->threads[index]))
+        if (!pool->threadJoined[index] && c_thread_join (pool->threads[index]))
+            pool->threadJoined[index] = true;
+        else if (!pool->threadJoined[index])
             result = false;
     }
     if (result)
         pool->joined = true;
     return result;
+}
+
+int c_thread_pool_join_timeout (CThreadPool* pool, uint32_t timeoutMs)
+{
+    int64_t  start;
+    int64_t  now;
+    int64_t  deadline;
+    int64_t  remaining;
+    uint32_t remainingMs;
+    size_t   index;
+
+    if (pool == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (pool->joined) {
+        errno = EALREADY;
+        return -1;
+    }
+    c_thread_pool_close (pool);
+    if (c_time_monotonic_us (&start) != 0)
+        return -1;
+    deadline = start + (int64_t)timeoutMs * 1000;
+    for (index = 0; index < pool->started; ++index) {
+        if (pool->threadJoined[index])
+            continue;
+        if (c_time_monotonic_us (&now) != 0)
+            return -1;
+        if (timeoutMs != 0 && now >= deadline) {
+            errno = ETIMEDOUT;
+            return -1;
+        }
+        if (timeoutMs == 0) {
+            remainingMs = 0;
+        } else {
+            remaining = deadline - now;
+            remainingMs = (uint32_t)((remaining + 999) / 1000);
+        }
+        if (c_thread_join_timeout (pool->threads[index], remainingMs) != 0)
+            return -1;
+        pool->threadJoined[index] = true;
+    }
+    pool->joined = true;
+    return 0;
 }
 
 bool c_thread_pool_free (CThreadPool* pool)
@@ -144,6 +194,7 @@ bool c_thread_pool_free (CThreadPool* pool)
         c_thread_free (pool->threads[index]);
     c_async_queue_free (pool->queue);
     c_free (pool->threads);
+    c_free (pool->threadJoined);
     c_free (pool);
     return true;
 }

@@ -96,5 +96,25 @@ int main (void)
         c_async_queue_free (started);
         c_async_queue_free (release);
     }
+    {
+        CThreadPool*     joinPool;
+        CAsyncQueue*     started = c_async_queue_new (NULL);
+        CAsyncQueue*     release = c_async_queue_new (NULL);
+        BlockingPoolData joinData = {started, release};
+        void*            signal;
+
+        assert (started != NULL && release != NULL);
+        joinPool = c_thread_pool_new (1, blocking_task, &joinData);
+        assert (joinPool != NULL);
+        assert (c_thread_pool_push (joinPool, NULL) == 0);
+        assert (c_async_queue_pop_timeout (started, &signal, 1000));
+        errno = 0;
+        assert (c_thread_pool_join_timeout (joinPool, 0) == -1 && errno == ETIMEDOUT);
+        assert (c_async_queue_push (release, NULL) == 0);
+        assert (c_thread_pool_join_timeout (joinPool, 1000) == 0);
+        assert (c_thread_pool_free (joinPool));
+        c_async_queue_free (started);
+        c_async_queue_free (release);
+    }
     return 0;
 }

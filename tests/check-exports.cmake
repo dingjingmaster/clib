@@ -463,6 +463,7 @@ set(
     c_thread_pool_cancel_pending
     c_thread_pool_close
     c_thread_pool_join
+    c_thread_pool_join_timeout
     c_thread_pool_free
     c_random_free
     c_random_int_range

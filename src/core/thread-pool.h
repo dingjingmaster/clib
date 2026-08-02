@@ -5,6 +5,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 
 C_BEGIN_EXTERN_C
 
@@ -34,6 +35,16 @@ C_API int c_thread_pool_cancel_pending (CThreadPool* pool, CThreadPoolFunc cance
 
 C_API bool c_thread_pool_close (CThreadPool* pool);
 C_API bool c_thread_pool_join (CThreadPool* pool);
+
+/**
+ * @brief 在限定总时间内等待线程池 worker 结束。
+ * @param pool: 有效线程池。
+ * @param timeoutMs: 最长等待毫秒数。
+ * @return 全部 worker 已 join 返回 0；超时或等待失败返回 -1 并设置 errno。
+ * @note 超时不终止 worker；解除阻塞后可再次调用本函数继续回收。
+ */
+C_API int c_thread_pool_join_timeout (CThreadPool* pool, uint32_t timeoutMs);
+
 C_API bool c_thread_pool_free (CThreadPool* pool);
 
 C_END_EXTERN_C
