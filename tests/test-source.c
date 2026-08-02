@@ -83,6 +83,21 @@ typedef struct
     bool     destroyed;
 } ConcurrentDestroy;
 
+typedef struct
+{
+    CContext* context;
+    int       taskCount;
+    int*      invoked;
+    bool      failed;
+} ConcurrentInvoke;
+
+static void record_invoked_task (void* userData)
+{
+    int* count = (int*)userData;
+
+    ++*count;
+}
+
 static void destroy_source_worker (void* userData)
 {
     ConcurrentDestroy* state = (ConcurrentDestroy*)userData;
@@ -98,6 +113,32 @@ static bool destroy_periodic_from_worker (void* userData)
     assert (state->worker != NULL);
     wait_milliseconds (5);
     return false;
+}
+
+static void invoke_context_worker (void* userData)
+{
+    ConcurrentInvoke* state = (ConcurrentInvoke*)userData;
+    int               index;
+
+    for (index = 0; index < state->taskCount; ++index) {
+        if (!c_context_invoke (state->context, record_invoked_task, state->invoked)) {
+            state->failed = true;
+            return;
+        }
+    }
+}
+
+static bool non_reentrant_periodic (void* userData)
+{
+    int* state = (int*)userData;
+    int  wasRunning = state[1];
+
+    assert (wasRunning == 0);
+    state[1] = 1;
+    wait_milliseconds (2);
+    ++state[0];
+    state[1] = 0;
+    return state[0] < 3;
 }
 
 int main (void)
@@ -191,6 +232,72 @@ int main (void)
     assert (c_context_iteration (context, true));
     assert (periodicCount == 3);
     assert (c_source_destroy (source));
+    assert (c_context_free (context));
+
+    context = c_context_new ();
+    assert (context != NULL);
+    {
+        int nonReentrantState[2] = {0, 0};
+
+        source = c_source_new_periodic (context, 1, non_reentrant_periodic, nonReentrantState);
+        assert (source != NULL);
+        assert (c_context_iteration (context, true));
+        assert (c_context_iteration (context, true));
+        assert (c_context_iteration (context, true));
+        assert (nonReentrantState[0] == 3 && nonReentrantState[1] == 0);
+        assert (c_source_destroy (source));
+    }
+    assert (c_context_free (context));
+
+    context = c_context_new ();
+    assert (context != NULL);
+    {
+        ConcurrentDestroy states[4];
+        CThread*          workers[4];
+        size_t            successCount = 0;
+        size_t            index;
+
+        source = c_source_new_idle (context, unexpected, &count);
+        assert (source != NULL);
+        for (index = 0; index < 4; ++index) {
+            states[index].source = source;
+            states[index].worker = NULL;
+            states[index].destroyed = false;
+            workers[index] = c_thread_new (destroy_source_worker, &states[index]);
+            assert (workers[index] != NULL);
+        }
+        for (index = 0; index < 4; ++index) {
+            assert (c_thread_join (workers[index]));
+            assert (c_thread_free (workers[index]));
+            if (states[index].destroyed)
+                ++successCount;
+        }
+        assert (successCount == 1);
+        assert (c_context_iteration (context, false));
+        assert (count == 6);
+    }
+    assert (c_context_free (context));
+
+    context = c_context_new ();
+    assert (context != NULL);
+    {
+        ConcurrentInvoke state = {context, 32, NULL, false};
+        CThread*         worker;
+        int              executed = 0;
+
+        state.invoked = &executed;
+        source = c_source_new_idle (context, unexpected, &count);
+        assert (source != NULL);
+        worker = c_thread_new (invoke_context_worker, &state);
+        assert (worker != NULL);
+        assert (c_source_destroy (source));
+        assert (c_thread_join (worker));
+        assert (!state.failed);
+        assert (c_thread_free (worker));
+        while (c_context_iteration (context, false)) {
+        }
+        assert (executed == state.taskCount);
+    }
     assert (c_context_free (context));
 
     context = c_context_new ();

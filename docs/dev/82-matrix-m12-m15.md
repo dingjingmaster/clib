@@ -7,7 +7,7 @@
 | M12 线程与线程池 | `CThread` create/join/free、超时 join；`CThreadPool` close/join/free、pending、取消、超时 join、优先级 FIFO | detach、强制取消、worker 动态伸缩、任务失败传播 | 强制终止线程、隐式后台线程回收 | TSan、ASan/UBSan、Valgrind、全量 CTest 通过 |
 | M13 系统与 I/O 基础 | 时间/时区、环境、路径、文件、原子写、目录、映射、Channel | 异步 I/O、文件变化通知、时区数据更新策略、Channel 非阻塞语义 | locale/系统数据库依赖、未定义的异步 ABI | Linux 定向/全量测试、无系统 PCRE2 依赖 |
 | M14 进程 | spawn、环境、stdin/stdout/stderr 管道、wait、超时、terminate、运行状态查询 | 异步管道、进程组/作业控制、取消与所有权组合 | 默认后台回收、未定义的异步读写 ABI | 进程静态/共享、sanitizer、Valgrind、导出/安装测试通过 |
-| M15 Context/Loop/Source | Context 投递/优先级/超时迭代；Loop quit/超时；Idle、Timer、周期 Timer、Signal、I/O、Child、Source 优先级；跨线程销毁期间回调完成同步 | Source 与 Context 生命周期边界、回调内 destroy、事件公平性、重复回调重入 | Source attach/detach、跨 Context 迁移、引用计数公共 ABI | TSan/ASan/UBSan 定向各 2/2，Linux 全量 CTest 265/265 |
+| M15 Context/Loop/Source | Context 投递/优先级/超时迭代；Loop quit/超时；Idle、Timer、周期 Timer、Signal、I/O、Child、Source 优先级；跨线程销毁期间回调完成同步；周期回调不重入；并发 destroy 唯一成功 | Source 与 Context 生命周期边界、回调内 destroy、事件公平性 | Source attach/detach、跨 Context 迁移、引用计数公共 ABI | TSan/ASan/UBSan 定向各 4/4，Valgrind 0 errors，Linux 全量 CTest 265/265 |
 
 ## 当前结论
 
