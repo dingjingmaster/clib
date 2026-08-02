@@ -72,6 +72,7 @@
 #include <clib/string.h>
 #include <clib/thread-pool.h>
 #include <clib/thread.h>
+#include <clib/time-zone.h>
 #include <clib/time.h>
 #include <clib/timer.h>
 #include <clib/timezone.h>

@@ -171,3 +171,4 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | 2026-08-02 | 完成 GLib core C.1 计时器切片 | 增加基于单调时钟的可暂停累计计时器，不引入平台句柄或运行时第三方依赖 | [GLib core C.1 总结](dev/96-summary-glib-core-c1.md) |
 | 2026-08-02 | 完成 GLib core C.2 日期首切片 | 增加独立公历日期值、闰年校验、比较、日期差和按天运算，不依赖平台时区 | [GLib core C.2 总结](dev/97-summary-glib-core-c2.md) |
 | 2026-08-02 | 完成 GLib core C.3 DateTime 首切片 | 增加 Unix 微秒值、UTC/固定偏移构造、字段读取、比较和加法，不保存平台时区句柄 | [GLib core C.3 总结](dev/98-summary-glib-core-c3.md) |
+| 2026-08-02 | 完成 GLib core C.4 TimeZone 首切片 | 增加 UTC、固定偏移和初始化时当前系统偏移值，不引入时区数据库或平台句柄 | [GLib core C.4 总结](dev/99-summary-glib-core-c4.md) |

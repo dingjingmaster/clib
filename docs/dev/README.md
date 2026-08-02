@@ -27,6 +27,7 @@
 | 2026-08-02 | L2 | lifecycle, public-contract, release | core | summary | [96-summary-glib-core-c1.md](96-summary-glib-core-c1.md) | 已完成 | 完成基于单调时钟的 CTimer；静态/共享、独立头、导出和安装接线完成，Linux 定向验证通过 |
 | 2026-08-02 | L2 | lifecycle, public-contract, performance-critical, release | core | summary | [97-summary-glib-core-c2.md](97-summary-glib-core-c2.md) | 已完成 | 完成 CDate 公历值类型首切片；全量 CTest 283/283，ASan/UBSan、TSan、Valgrind、分析和格式检查通过 |
 | 2026-08-02 | L2 | lifecycle, public-contract, performance-critical, release | core | summary | [98-summary-glib-core-c3.md](98-summary-glib-core-c3.md) | 已完成 | 完成 CDateTime UTC/固定偏移首切片；全量 CTest 286/286，ASan/UBSan、TSan、Valgrind、分析和格式检查通过 |
+| 2026-08-02 | L2 | public-contract, system, release | core | summary | [99-summary-glib-core-c4.md](99-summary-glib-core-c4.md) | 已完成 | 完成 CTimeZone 固定偏移首切片；UTC/当前偏移/显式偏移测试和发布接线完成，历史规则暂不实现 |
 | 2026-07-31 | L2 | external-effect | workflow | plan | [2-plan-project-workflow.md](2-plan-project-workflow.md) | 已完成 | 创建并验证 `AGENTS.project.md`，使原地开发和阶段提交规则生效 |
 | 2026-07-31 | L2 | external-effect | workflow | task | [2-task-project-workflow.md](2-task-project-workflow.md) | 已完成 | 固定当前检出目录开发、阶段开始前提交和异常工作区保护规则 |
 | 2026-07-31 | L3 | memory, public-contract, release | core | plan | [1-plan-core-foundation.md](1-plan-core-foundation.md) | 已完成 | 拆解并完成双产物、版本/内存 API、安装消费、示例、内存检查和代码扫描 |

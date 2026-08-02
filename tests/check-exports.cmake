@@ -141,6 +141,10 @@ set(
     c_datetime_get_offset
     c_datetime_add_us
     c_datetime_compare
+    c_timezone_init_utc
+    c_timezone_init_fixed
+    c_timezone_init_current
+    c_timezone_get_offset
     c_charset_convert
     c_bytes_unref_to_data
     c_calloc
