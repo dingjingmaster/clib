@@ -500,6 +500,11 @@ set(
     c_variant_get_string
     c_variant_get_uint64
     c_variant_new_boolean
+    c_variant_type_spec_new
+    c_variant_type_spec_free
+    c_variant_type_spec_get_string
+    c_variant_type_spec_is_container
+    c_variant_type_spec_equal
     c_variant_new_array
     c_variant_new_int64
     c_variant_new_string

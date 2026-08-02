@@ -117,3 +117,4 @@
 | F.4 | 文件重命名首切片 | 已完成 | `c_file_rename()` 支持跨平台重命名并替换已有目标；不承诺跨文件系统或断电原子性 |
 | F.5 | 目录迭代 rewind 首切片 | 已完成 | `c_directory_rewind()` 将持有型迭代器回到首项之前；不改变无序迭代和非并发契约 |
 | F.6 | 文件权限模式首切片 | 已完成 | `c_file_set_mode()` 包装 POSIX `chmod` 和 Windows `_chmod`；Windows 仅承诺可读/可写子集 |
+| G.1 | Variant 类型签名首切片 | 已完成 | `CVariantTypeSpec` 支持 b/x/t/s、数组和 Tuple 的不可变解析、比较与容器判断 |
