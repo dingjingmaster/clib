@@ -19,7 +19,8 @@ typedef enum
     C_VARIANT_TYPE_INT64,
     C_VARIANT_TYPE_UINT64,
     C_VARIANT_TYPE_STRING,
-    C_VARIANT_TYPE_TUPLE
+    C_VARIANT_TYPE_TUPLE,
+    C_VARIANT_TYPE_ARRAY
 } CVariantType;
 
 /** @brief 创建布尔 Variant。 */
@@ -32,6 +33,8 @@ C_API CVariant* c_variant_new_uint64 (uint64_t value);
 C_API CVariant* c_variant_new_string (CStringView value);
 /** @brief 创建拥有子值引用的 Tuple Variant。 */
 C_API CVariant* c_variant_new_tuple (CVariant* const* children, size_t count);
+/** @brief 创建要求子值类型一致的 Array Variant。 */
+C_API CVariant* c_variant_new_array (CVariant* const* children, size_t count);
 /** @brief 增加 Variant 引用。 */
 C_API CVariant* c_variant_ref (CVariant* variant);
 /** @brief 释放 Variant 引用。 */

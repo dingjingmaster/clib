@@ -356,6 +356,7 @@ set(
     c_variant_get_string
     c_variant_get_uint64
     c_variant_new_boolean
+    c_variant_new_array
     c_variant_new_int64
     c_variant_new_string
     c_variant_new_tuple

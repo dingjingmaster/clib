@@ -186,3 +186,6 @@
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | research | [27-research-m11-tuple.md](27-research-m11-tuple.md) | 已确认 | 明确 Tuple 子值所有权、引用生命周期和失败回滚边界 |
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | plan | [27-plan-m11-tuple.md](27-plan-m11-tuple.md) | 已完成 | 固化 Tuple 构造、子值访问、越界和释放契约 |
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | summary | [27-summary-m11-tuple.md](27-summary-m11-tuple.md) | 已完成 | 完成无系统依赖的 Variant Tuple 复合值 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | research | [28-research-m11-array.md](28-research-m11-array.md) | 已确认 | 明确 Array 同质类型、子值所有权和空数组边界 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | plan | [28-plan-m11-array.md](28-plan-m11-array.md) | 已完成 | 固化 Array 构造校验、引用回滚和索引访问契约 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | summary | [28-summary-m11-array.md](28-summary-m11-array.md) | 已完成 | 完成无系统依赖的 Variant 同质 Array |
