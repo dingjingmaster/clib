@@ -98,6 +98,7 @@ configure_file(src/core/mo.h "${PROJECT_BINARY_DIR}/include/clib/mo.h" COPYONLY)
 configure_file(src/core/plural.h "${PROJECT_BINARY_DIR}/include/clib/plural.h" COPYONLY)
 configure_file(src/core/log.h "${PROJECT_BINARY_DIR}/include/clib/log.h" COPYONLY)
 configure_file(src/core/assert.h "${PROJECT_BINARY_DIR}/include/clib/assert.h" COPYONLY)
+configure_file(src/core/backtrace.h "${PROJECT_BINARY_DIR}/include/clib/backtrace.h" COPYONLY)
 configure_file(src/core/variant.h "${PROJECT_BINARY_DIR}/include/clib/variant.h" COPYONLY)
 configure_file(src/core/variant-type.h "${PROJECT_BINARY_DIR}/include/clib/variant-type.h" COPYONLY)
 configure_file(src/core/variant-builder.h "${PROJECT_BINARY_DIR}/include/clib/variant-builder.h" COPYONLY)
@@ -338,6 +339,7 @@ set(CLIB_SOURCES
     src/core/plural.c
     src/core/log.c
     src/core/assert.c
+    src/core/backtrace.c
     src/core/variant.c
     src/core/variant-type.c
     src/core/variant-builder.c
@@ -392,10 +394,12 @@ set(CLIB_SOURCES
 if(WIN32)
     list(APPEND CLIB_SOURCES src/internal/portability/locale-windows.c)
     list(APPEND CLIB_SOURCES src/internal/portability/entropy-windows.c)
+    list(APPEND CLIB_SOURCES src/internal/portability/backtrace-windows.c)
     list(APPEND CLIB_SOURCES src/internal/portability/wait-windows.c)
 else()
     list(APPEND CLIB_SOURCES src/internal/portability/locale-posix.c)
     list(APPEND CLIB_SOURCES src/internal/portability/entropy-posix.c)
+    list(APPEND CLIB_SOURCES src/internal/portability/backtrace-posix.c)
     list(APPEND CLIB_SOURCES src/internal/portability/wait-posix.c)
 endif()
 if(MSVC)
@@ -605,6 +609,7 @@ set(
     src/core/plural.c
     src/core/log.c
     src/core/assert.c
+    src/core/backtrace.c
     src/core/variant.c
     src/core/variant-type.c
     src/core/variant-builder.c
@@ -655,10 +660,12 @@ set(
 if(WIN32)
     list(APPEND CLIB_ANALYSIS_SOURCES src/internal/portability/locale-windows.c)
     list(APPEND CLIB_ANALYSIS_SOURCES src/internal/portability/entropy-windows.c)
+    list(APPEND CLIB_ANALYSIS_SOURCES src/internal/portability/backtrace-windows.c)
     list(APPEND CLIB_ANALYSIS_SOURCES src/internal/portability/wait-windows.c)
 else()
     list(APPEND CLIB_ANALYSIS_SOURCES src/internal/portability/locale-posix.c)
     list(APPEND CLIB_ANALYSIS_SOURCES src/internal/portability/entropy-posix.c)
+    list(APPEND CLIB_ANALYSIS_SOURCES src/internal/portability/backtrace-posix.c)
     list(APPEND CLIB_ANALYSIS_SOURCES src/internal/portability/wait-posix.c)
 endif()
 if(MSVC)
@@ -750,6 +757,8 @@ set(
     src/core/log.c
     src/core/assert.h
     src/core/assert.c
+    src/core/backtrace.h
+    src/core/backtrace.c
     src/core/variant.h
     src/core/variant.c
     src/core/variant-type.h
@@ -797,6 +806,7 @@ set(
     src/core/quark.c
     src/core/random.h
     src/core/random.c
+    src/core/backtrace.c
     src/core/uuid.h
     src/core/uuid.c
     src/core/utf8.h
@@ -882,6 +892,7 @@ set(
     tests/test-quark.c
     tests/test-quark-thread.c
     tests/test-random.c
+    tests/test-backtrace.c
     tests/test-uuid.c
     tests/test-utf8.c
     tests/test-unicode.c
@@ -946,6 +957,7 @@ set(
     tests/headers/memory.c
     tests/headers/quark.c
     tests/headers/random.c
+    tests/headers/backtrace.c
     tests/headers/uuid.c
     tests/headers/utf8.c
     tests/headers/unicode.c

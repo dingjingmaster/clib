@@ -522,6 +522,7 @@ set(
     c_log_router_remove
     c_log_router_set_fatal_mask
     c_assert_check
+    c_backtrace_capture
     c_variant_get_boolean
     c_variant_get_child
     c_variant_get_int64

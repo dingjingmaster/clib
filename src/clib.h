@@ -7,6 +7,7 @@
 #include <clib/assert.h>
 #include <clib/async-queue.h>
 #include <clib/atomic.h>
+#include <clib/backtrace.h>
 #include <clib/base64.h>
 #include <clib/bit-lock.h>
 #include <clib/bookmark-file.h>

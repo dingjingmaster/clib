@@ -132,3 +132,4 @@
 | J.4 | KeyFile double/字符串列表首切片 | 已完成 | 增加无 locale double 和分号/反斜杠字符串列表读写；失败不改输出，复杂 locale/类型列表仍暂不实现 |
 | K.1 | 显式日志 Router 首切片 | 已完成 | 保留现有 `c_log_emit()`，增加显式 handler 注册/移除、domain/level 过滤、fatal mask 和同步分发；全局日志、fatal 终止和 printf 族暂不实现 |
 | K.2 | 系统熵源首切片 | 已完成 | 新增独立 `c_random_system_bytes()`；CRandom 继续保持可预测，平台熵源失败不回退到 PRNG |
+| K.3 | Backtrace 原始栈帧首切片 | 已完成 | 新增调用方数组接收的原始地址采集；不实现符号化、自动输出或错误控制流 |

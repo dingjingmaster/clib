@@ -59,6 +59,7 @@ install(
         "${PROJECT_BINARY_DIR}/include/clib/plural.h"
         "${PROJECT_BINARY_DIR}/include/clib/log.h"
         "${PROJECT_BINARY_DIR}/include/clib/assert.h"
+        "${PROJECT_BINARY_DIR}/include/clib/backtrace.h"
         "${PROJECT_BINARY_DIR}/include/clib/variant.h"
         "${PROJECT_BINARY_DIR}/include/clib/variant-type.h"
         "${PROJECT_BINARY_DIR}/include/clib/variant-builder.h"

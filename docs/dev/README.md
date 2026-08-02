@@ -53,6 +53,9 @@
 | 2026-08-02 | L3 | public-contract, security, release | core | research | [122-research-glib-core-k-random.md](122-research-glib-core-k-random.md) | 已完成 | 完成可预测 PRNG 与系统熵源边界调研，冻结平台后端和失败契约 |
 | 2026-08-02 | L3 | public-contract, security, release | core | plan | [123-plan-glib-core-k-random.md](123-plan-glib-core-k-random.md) | 已完成 | 规划并完成独立系统熵源接口，保持 CRandom 可复现语义 |
 | 2026-08-02 | L3 | public-contract, security, release | core | summary | [124-summary-glib-core-k-random.md](124-summary-glib-core-k-random.md) | 已完成 | 完成 c_random_system_bytes 及 POSIX/Apple/Windows portability 接线 |
+| 2026-08-02 | L3 | public-contract, security, release | core | research | [125-research-glib-core-k-backtrace.md](125-research-glib-core-k-backtrace.md) | 已完成 | 完成原始栈帧诊断边界调研，排除符号化和进程控制流副作用 |
+| 2026-08-02 | L3 | public-contract, security, release | core | plan | [126-plan-glib-core-k-backtrace.md](126-plan-glib-core-k-backtrace.md) | 已完成 | 规划并完成可选 Backtrace 原始地址采集首切片 |
+| 2026-08-02 | L3 | public-contract, security, release | core | summary | [127-summary-glib-core-k-backtrace.md](127-summary-glib-core-k-backtrace.md) | 已完成 | 完成 c_backtrace_capture 及 POSIX/Windows portability 接线 |
 | 2026-07-31 | L2 | external-effect | workflow | plan | [2-plan-project-workflow.md](2-plan-project-workflow.md) | 已完成 | 创建并验证 `AGENTS.project.md`，使原地开发和阶段提交规则生效 |
 | 2026-07-31 | L2 | external-effect | workflow | task | [2-task-project-workflow.md](2-task-project-workflow.md) | 已完成 | 固定当前检出目录开发、阶段开始前提交和异常工作区保护规则 |
 | 2026-07-31 | L3 | memory, public-contract, release | core | plan | [1-plan-core-foundation.md](1-plan-core-foundation.md) | 已完成 | 拆解并完成双产物、版本/内存 API、安装消费、示例、内存检查和代码扫描 |
