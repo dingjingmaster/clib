@@ -33,6 +33,10 @@ int main (void)
         return 3;
     }
     c_free (data);
+    if (c_file_size (path, &size) != 0 || size != sizeof (expected) - 1) {
+        remove (path);
+        return 4;
+    }
     remove (path);
     return 0;
 }

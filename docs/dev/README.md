@@ -249,3 +249,6 @@
 | 2026-08-02 | L3 | public-contract, system, release | core | research | [48-research-m13-directory-mutation.md](48-research-m13-directory-mutation.md) | 已确认 | 固化单层目录创建、空目录删除和非递归边界 |
 | 2026-08-02 | L3 | public-contract, system, release | core | plan | [48-plan-m13-directory-mutation.md](48-plan-m13-directory-mutation.md) | 已完成 | 固化目录修改 API、平台实现和发布门禁 |
 | 2026-08-02 | L3 | public-contract, system, release | core | summary | [48-summary-m13-directory-mutation.md](48-summary-m13-directory-mutation.md) | 已完成 | 完成单层目录创建与空目录删除；全量 CTest 251/251，目录、导出和安装消费者 TSan/ASan/UBSan 各 5/5 通过 |
+| 2026-08-02 | L3 | public-contract, system, release | core | research | [49-research-m13-file-size.md](49-research-m13-file-size.md) | 已确认 | 固化普通文件大小、非普通文件和溢出边界 |
+| 2026-08-02 | L3 | public-contract, system, release | core | plan | [49-plan-m13-file-size.md](49-plan-m13-file-size.md) | 已完成 | 固化文件大小 API、平台实现和发布门禁 |
+| 2026-08-02 | L3 | public-contract, system, release | core | summary | [49-summary-m13-file-size.md](49-summary-m13-file-size.md) | 已完成 | 完成普通文件大小查询；全量 CTest 251/251，文件、映射、导出和安装消费者 TSan/ASan/UBSan 各 14/14 通过 |

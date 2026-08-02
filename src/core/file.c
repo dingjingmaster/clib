@@ -3,7 +3,9 @@
 #include <clib/memory.h>
 
 #include <errno.h>
+#include <stdint.h>
 #include <stdio.h>
+#include <sys/stat.h>
 
 int c_file_read_all (const char* path, void** data, size_t* size)
 {
@@ -48,5 +50,24 @@ int c_file_read_all (const char* path, void** data, size_t* size)
     }
     *data = buffer;
     *size = (size_t)length;
+    return 0;
+}
+
+int c_file_size (const char* path, size_t* size)
+{
+    struct stat status;
+
+    if (path == NULL || size == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (stat (path, &status) != 0) {
+        return -1;
+    }
+    if (!S_ISREG (status.st_mode) || status.st_size < 0 || (uintmax_t)status.st_size > SIZE_MAX) {
+        errno = EINVAL;
+        return -1;
+    }
+    *size = (size_t)status.st_size;
     return 0;
 }

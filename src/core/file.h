@@ -17,6 +17,9 @@ C_BEGIN_EXTERN_C
  */
 C_API int c_file_read_all (const char* path, void** data, size_t* size);
 
+/** @brief 获取普通文件大小；失败返回 -1 并设置 errno。 */
+C_API int c_file_size (const char* path, size_t* size);
+
 C_END_EXTERN_C
 
 #endif

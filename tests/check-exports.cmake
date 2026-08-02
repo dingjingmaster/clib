@@ -95,6 +95,7 @@ set(
     c_path_is_absolute
     c_path_join
     c_file_read_all
+    c_file_size
     c_directory_list
     c_directory_create
     c_directory_remove
