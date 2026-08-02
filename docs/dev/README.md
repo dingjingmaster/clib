@@ -309,3 +309,6 @@
 | 2026-08-02 | L3 | public-contract, system, lifecycle, release | core | research | [68-research-m13-atomic-file-write.md](68-research-m13-atomic-file-write.md) | 已确认 | 固化同目录临时文件、完整写入后原子替换和失败清理边界 |
 | 2026-08-02 | L3 | public-contract, system, lifecycle, release | core | plan | [68-plan-m13-atomic-file-write.md](68-plan-m13-atomic-file-write.md) | 进行中 | 拆解 POSIX/Windows 原子文件替换、失败清理和发布验证 |
 | 2026-08-02 | L3 | public-contract, system, lifecycle, release | core | summary | [68-summary-m13-atomic-file-write.md](68-summary-m13-atomic-file-write.md) | 已完成 | 完成原子文件替换写入首切片；全量 CTest 263/263，文件、导出和安装消费者 TSan/ASan/UBSan 各 8/8 通过 |
+| 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | research | [69-research-m12-thread-join-timeout.md](69-research-m12-thread-join-timeout.md) | 已确认 | 固化线程超时 join、完成通知、超时不取消和后续回收边界 |
+| 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | plan | [69-plan-m12-thread-join-timeout.md](69-plan-m12-thread-join-timeout.md) | 进行中 | 拆解 POSIX/Windows condition 超时等待、线程完成状态和发布验证 |
+| 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | summary | [69-summary-m12-thread-join-timeout.md](69-summary-m12-thread-join-timeout.md) | 已完成 | 完成 CThread 超时 join 首切片；全量 CTest 263/263，线程关键链路 TSan/ASan/UBSan 各 5/5 通过 |

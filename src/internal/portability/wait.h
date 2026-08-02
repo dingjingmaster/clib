@@ -2,6 +2,7 @@
 #define CLIB_INTERNAL_PORTABILITY_WAIT_H
 
 #include <stdbool.h>
+#include <stdint.h>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -32,6 +33,7 @@ void c_internal_mutex_unlock (CInternalMutex* mutex);
 bool c_internal_condition_init (CInternalCondition* condition);
 void c_internal_condition_destroy (CInternalCondition* condition);
 void c_internal_condition_wait (CInternalCondition* condition, CInternalMutex* mutex);
+int  c_internal_condition_wait_timeout (CInternalCondition* condition, CInternalMutex* mutex, uint32_t timeoutMs);
 void c_internal_condition_notify_all (CInternalCondition* condition);
 
 #endif

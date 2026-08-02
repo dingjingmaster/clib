@@ -450,6 +450,7 @@ set(
     c_thread_equal
     c_thread_new
     c_thread_join
+    c_thread_join_timeout
     c_thread_free
     c_thread_pool_new
     c_time_monotonic_us

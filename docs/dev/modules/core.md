@@ -3,7 +3,7 @@
 > 文档元数据
 > - 文档类型：module
 > - 文件路径：docs/dev/modules/core.md
-> - 文档版本：v1.20.0
+> - 文档版本：v1.21.0
 > - 最后更新：2026-08-02
 > - 维护范围：clib-core 的 C99 代码规范、公共 ABI、内存、错误、所有权、线程与验证契约
 
@@ -494,6 +494,8 @@ Default_Ignorable_Code_Point 范围。
 `CVariant` 当前支持布尔、int64、uint64、UTF-8 字符串、Tuple 和同质 Array，使用显式引用计数管理生命周期；字符串构造时复制并校验输入，复合值拥有子值引用，取值要求精确类型匹配。`CVariantBuilder` 可收集引用并生成 Tuple/Array，成功后清空暂存值。`CVariantIterator` 持有复合父值引用并顺序返回子值新引用。`c_variant_to_text()`/`c_variant_from_text()` 和 `c_variant_to_binary()`/`c_variant_from_binary()` 提供无依赖 canonical 编解码，解析限制嵌套深度并返回错误偏移。`CSpinLock` 复用内部平台原子适配，提供顺序一致的 init/lock/try_lock/unlock；`COnce` 使用 0/1/2 原子状态机保证初始化回调只执行一次；`CAsyncQueue` 在 `CQueue` 外层使用平台 mutex/condition 提供线程安全的 push/try_pop/pop/close/is_closed/length，关闭后拒绝新元素并让空队列 pop 返回 false；`CTls` 使用编译器 TLS 和原子键位图提供固定 32 槽的线程本地值；`CThreadId` 使用编译器 TLS 地址提供进程内线程身份比较；`CThread` 提供 POSIX/Windows create/join/free 生命周期；`CThreadPool` 提供固定 worker、任务回调和 close/join/free。`CContext` 提供 mutex/condition 保护的线程安全优先级任务投递，数值越小越先执行、同优先级保持 FIFO，支持阻塞或非阻塞单次迭代、pending 查询和释放时丢弃未执行任务；`CMainLoop` 绑定一个 Context，提供阻塞运行、跨线程 quit 唤醒和停止后释放；`CSource` 提供绑定 Context 的可重复 Idle、一次性 Timer、按间隔重复的周期 Timer、一次性 Signal、一次性可读/可写 I/O 和一次性 Child 回调，Idle/周期 Timer/Signal 回调返回 false 或显式 destroy 后停止，Signal 每个信号号同时只允许一个活动 Source，创建时保存的旧处理器在 destroy 时恢复，Timer/I/O/Child 触发前可取消，并在队列任务执行期间保持自身引用；I/O Source 不拥有调用方句柄，Child Source 不拥有进程对象。`c_time_monotonic_us()` 提供不受校时影响的单调微秒时钟。`c_time_real_us()` 提供 Unix 实时微秒时钟。`c_timezone_current_offset()` 提供基于系统时区数据库的当前本地 UTC 偏移。`c_environment_get/set/unset()` 提供跨平台环境变量读写，读取结果由调用方拥有。`c_path_is_absolute()` 和 `c_path_join()` 提供不访问文件系统的跨平台路径基础操作。`c_file_read_all()` 和 `c_file_write_all()` 提供跨平台二进制文件完整读取、覆盖写入和空文件语义；读取结果由调用方拥有，写入不接管输入缓冲区。`c_file_size()` 提供普通文件大小查询。`c_directory_list()` 提供跨平台直接子项枚举和稳定排序，`c_directory_create()` 提供单层目录创建，`c_directory_create_parents()` 提供递归创建缺失父目录并复用已有目录，`c_directory_remove()` 提供空目录删除。`CFileMapping` 提供跨平台只读文件映射和显式释放。`CChannel` 提供不暴露平台流句柄的同步文件读写和显式关闭。`CProcess` 提供跨平台普通环境继承或显式环境数组启动、可选 stdin/stdout/stderr 同步管道、等待、超时等待、退出码获取、终止请求和显式释放。管道读写为阻塞式单次传输，关闭 stdin 可向子进程传递 EOF，stdout 与 stderr 分别保持独立。线程 API 依赖 CMake Threads。
 `c_file_write_all_atomic()` 在目标文件同目录使用独占临时文件，完整写入并关闭后执行平台原子替换；失败时清理临时文件并保持原目标内容不变，不承诺断电持久化。
 
+`c_thread_join_timeout()` 在指定毫秒内等待线程完成并回收句柄；超时返回 `ETIMEDOUT`，不取消线程且保留后续 `join/free` 能力。
+
 | `ref` | 获得新的共享引用 |
 | `unref` | 释放一个共享引用 |
 | `free` | 销毁单一所有者对象 |
@@ -959,6 +961,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-02 | task | 完成 M12 CThreadId 首切片 | 增加无 pthread 运行时依赖的进程内线程身份获取和比较 | 静态/共享、线程相关 TSan 20/20、定向 ASan/UBSan 35/35、全量 CTest 224/224、格式与安装导出通过；ldd 仅含 libc 和动态加载器 |
 | 2026-08-02 | task | 优化 M12 自旋等待 | 为 CSpinLock 和 CAsyncQueue 忙等路径加入平台 pause/yield hint，保持 API/ABI 和无系统库依赖不变 | 全量 CTest 224/224、关键 ASan/UBSan 22/22、关键 TSan 7/7、格式与动态依赖检查通过 |
 | 2026-08-02 | task | 完成 M12 CThread 生命周期首切片 | 增加 POSIX/Windows create、join、free 和 Threads 依赖传递 | 静态/共享、线程相关 TSan 20/20、定向 ASan/UBSan 35/35、全量 CTest 224/224、格式与安装导出通过；当前 Linux ldd 仅含 libc 和动态加载器 |
+| 2026-08-02 | task | 完成 M12 CThread 超时 join 首切片 | 增加完成状态通知、毫秒超时等待、超时后继续 join 和句柄生命周期保持 | 静态/共享、线程/线程池/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 263/263、格式通过 |
 | 2026-08-02 | task | 完成 M12 CThreadPool 首切片 | 增加固定 worker、条件队列 drain、close/join/free 和任务回调 | 静态/共享、线程相关 TSan 23/23、定向 ASan/UBSan 38/38、全量 CTest 227/227、格式与安装导出通过；当前 Linux ldd 仅含 libc 和动态加载器 |
 | 2026-08-02 | task | 完成 M13 时间基础首切片 | 增加跨平台单调微秒时钟和 Unix 实时微秒时钟 | 静态/共享、时间/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 230/230、格式通过 |
 | 2026-08-02 | task | 完成 M13 环境变量首切片 | 增加跨平台环境变量读取、设置、覆盖和删除 | 静态/共享、环境/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 233/233、格式通过 |

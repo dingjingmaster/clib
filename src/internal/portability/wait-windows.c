@@ -37,6 +37,15 @@ void c_internal_condition_wait (CInternalCondition* condition, CInternalMutex* m
     SleepConditionVariableCS (&condition->value, &mutex->value, INFINITE);
 }
 
+int c_internal_condition_wait_timeout (CInternalCondition* condition, CInternalMutex* mutex, uint32_t timeoutMs)
+{
+    if (SleepConditionVariableCS (&condition->value, &mutex->value, (DWORD)timeoutMs))
+        return 0;
+    if (GetLastError () == ERROR_TIMEOUT)
+        return 1;
+    return -1;
+}
+
 void c_internal_condition_notify_all (CInternalCondition* condition)
 {
     WakeAllConditionVariable (&condition->value);

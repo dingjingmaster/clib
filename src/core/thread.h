@@ -46,6 +46,15 @@ C_API CThread* c_thread_new (CThreadFunc func, void* userData);
 C_API bool c_thread_join (CThread* thread);
 
 /**
+ * @brief 在限定时间内等待线程结束并回收线程句柄。
+ * @param thread: 有效线程对象。
+ * @param timeoutMs: 最长等待毫秒数；0 表示只检查当前完成状态。
+ * @return 已完成并成功 join 返回 0；超时或平台等待失败返回 -1 并设置 errno。
+ * @note 超时不会取消线程，也不会改变对象状态；调用方仍须随后 join/free。
+ */
+C_API int c_thread_join_timeout (CThread* thread, uint32_t timeoutMs);
+
+/**
  * @brief 释放线程对象。
  * @param thread: 已成功 join 的线程对象，可以为 NULL。
  * @return 成功释放返回 true；未 join 返回 false。
