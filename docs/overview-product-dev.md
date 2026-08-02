@@ -117,6 +117,8 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
   `include/clib/clib.h`；CMake install/export 提供两个显式消费目标。
 - 安装产物同时包含 `share/licenses/clib/LICENSE` 和
   `share/licenses/clib/LICENCE.md`，分别对应 clib 与静态链接的 PCRE2。
+- 顶层 CMake 通过 CPack 生成 TGZ 分发包，内容复用同一 install/export
+  清单，避免归档产物与安装产物分叉。
 - 配置变更：构建期 capability 与共享库导出选项必须进入构建记录。
 - 升级步骤：遵循公共 C ABI 兼容策略；破坏性变更必须在发布前显式评审。
 - 回滚步骤：回退到上一兼容版本的库与头文件；不得混用不同版本的私有

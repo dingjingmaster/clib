@@ -904,3 +904,13 @@ set(
     examples/tree.c
 )
 include(cmake/analysis.cmake)
+
+if(CMAKE_SOURCE_DIR STREQUAL PROJECT_SOURCE_DIR)
+    set(CPACK_PACKAGE_NAME "clib")
+    set(CPACK_PACKAGE_VENDOR "clib")
+    set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION}")
+    set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "ISO C99 foundation library")
+    set(CPACK_RESOURCE_FILE_LICENSE "${PROJECT_SOURCE_DIR}/LICENSE")
+    set(CPACK_GENERATOR "TGZ")
+    include(CPack)
+endif()
