@@ -158,3 +158,4 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | 2026-08-02 | 增加 ThreadPool 任务优先级契约 | 让 M12 线程池任务按优先级稳定排序，不改变 `CAsyncQueue` 公共 ABI 和线程生命周期 | [M12 ThreadPool 任务优先级总结](dev/79-summary-m12-thread-pool-priority.md) |
 | 2026-08-02 | 增加 Process 运行状态查询契约 | 让 M14 调用方无需超时轮询即可查询进程状态，不改变管道和回收边界 | [M14 Process 运行状态查询总结](dev/80-summary-m14-process-running.md) |
 | 2026-08-02 | 明确 M14 并发与管道同步契约 | 固化 terminate 与 wait/is_running 的允许组合、wait 与 is_running 的串行边界，以及管道读写/关闭私有同步，不改变公共 ABI | [M12–M14 并发契约调研](dev/83-research-m12-m14-contract-audit.md) |
+| 2026-08-02 | 明确 M15 生命周期与 M13 同步 I/O 边界 | 固化 Source/Context 释放顺序、回调自销毁限制、优先级无公平性承诺，以及同步 Channel、文件和时区首切片范围 | [M15 与 M13 契约调研](dev/84-research-m15-m13-contract-audit.md) |

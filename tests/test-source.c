@@ -91,11 +91,31 @@ typedef struct
     bool      failed;
 } ConcurrentInvoke;
 
+typedef struct
+{
+    int values[2];
+    int count;
+} SourceOrder;
+
+typedef struct
+{
+    SourceOrder* order;
+    int          value;
+} SourceOrderArg;
+
 static void record_invoked_task (void* userData)
 {
     int* count = (int*)userData;
 
     ++*count;
+}
+
+static bool record_source_order (void* userData)
+{
+    SourceOrderArg* argument = (SourceOrderArg*)userData;
+
+    argument->order->values[argument->order->count++] = argument->value;
+    return false;
 }
 
 static void destroy_source_worker (void* userData)
@@ -220,6 +240,27 @@ int main (void)
         close (descriptors[0]);
         close (descriptors[1]);
 #endif
+    }
+    assert (c_context_free (context));
+
+    context = c_context_new ();
+    assert (context != NULL);
+    {
+        SourceOrder    order = {{0, 0}, 0};
+        SourceOrderArg first = {&order, 1};
+        SourceOrderArg second = {&order, 2};
+        CSource*       firstSource;
+        CSource*       secondSource;
+
+        firstSource = c_source_new_idle (context, record_source_order, &first);
+        assert (firstSource != NULL);
+        secondSource = c_source_new_idle (context, record_source_order, &second);
+        assert (secondSource != NULL);
+        assert (c_context_iteration (context, false));
+        assert (c_context_iteration (context, false));
+        assert (order.count == 2 && order.values[0] == 1 && order.values[1] == 2);
+        assert (c_source_destroy (firstSource));
+        assert (c_source_destroy (secondSource));
     }
     assert (c_context_free (context));
 

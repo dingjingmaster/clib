@@ -39,6 +39,7 @@ C_API CSource* c_source_new_child (CContext* context, CProcess* process, CChildS
 /**
  * @brief 取消 Source 并释放调用方持有的引用。
  * @note 周期/Signal Source 的回调执行期间可以由其他线程调用；不要从该回调自身调用此函数。
+ *       Context 必须保持有效直到该函数返回；当前没有 attach/detach 或跨 Context 迁移语义。
  */
 C_API bool c_source_destroy (CSource* source);
 

@@ -514,6 +514,8 @@ Default_Ignorable_Code_Point 范围。
 
 `CProcess` 的并发契约只覆盖明确列出的操作组合：`terminate()` 与 `wait()`/`is_running()` 可并发，状态查询是瞬时快照；可能回收子进程状态的 `wait()`、`wait_timeout()` 和 `is_running()` 必须由调用方串行协调。管道端点共享私有同步，不因读超时、进程退出或关闭竞态暴露已关闭句柄。
 
+`CChannel` 使用标准 C 二进制文件流提供同步 read/write/close；不提供非阻塞、pipe/socket、事件循环或跨线程共享对象语义。`CFile` 的每次调用独立打开和关闭文件；并发访问同一路径遵循平台文件系统语义，不提供业务级互斥或多写者顺序保证。文件变化通知和异步 I/O 当前没有 API，继续暂不实现。`c_timezone_current_offset()` 只查询当前时刻的本地 UTC 偏移，夏令时和时区数据更新交由平台数据库处理，不内置历史时区数据。
+
 | `ref` | 获得新的共享引用 |
 | `unref` | 释放一个共享引用 |
 | `free` | 销毁单一所有者对象 |
@@ -1029,6 +1031,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-02 | validation | 补齐 M15 Source/MainLoop 生命周期与并发规范测试 | 覆盖 Timer 提前 destroy、false 停止、Context/Source 释放顺序、周期回调不重入、并发 destroy 唯一成功、Context 投递并发和跨线程 quit | Source/MainLoop 静态/共享、TSan/ASan/UBSan 各 4/4；Valgrind 0 errors；全量 CTest 265/265；格式通过 |
 | 2026-08-02 | validation | 补齐 M12 ThreadPool 与 M14 Process 并发规范测试 | 覆盖线程池 push/close、cancel_pending/worker、任务单次执行、进程 terminate/wait、terminate/is_running、管道读超时/关闭/退出竞态；内部进程生命周期标志和管道端点使用私有同步 | ThreadPool/Process 静态/共享、TSan/ASan/UBSan 各 4/4；Valgrind 主测试 0 errors；全量 CTest 265/265；格式通过 |
 | 2026-08-02 | audit | 明确 M12/M14 并发契约并完成 Linux 发布审计 | 固化 terminate 与 wait/is_running、管道读写/关闭边界；wait 与 is_running 并发仍属契约外；完成许可证、CPack、导出、版本和依赖检查 | 安装/CPack/导出/ldd、analyze、format、Valgrind 和全量 CTest 通过；Windows/macOS/Android 与远端 CI 未执行 |
+| 2026-08-02 | research/validation | 完成 M15 生命周期/公平性与 M13 I/O 契约审计 | 固化 Source 回调自销毁、Context/Source 顺序、attach/detach、优先级饥饿、同步 Channel、文件并发、文件通知、异步 I/O 和时区更新边界；增加同优先级 Source FIFO 测试 | TSan/ASan/UBSan 定向、Valgrind 0 errors、全量 CTest 265/265、format-check 和 analyze 通过；跨平台和远端 CI 未执行 |
 | 2026-08-01 | task | 增加严格 IDNA2008 ToASCII/ToUnicode | 接入 Unicode 17.0.0 IDNA 派生属性范围表、NFC、上下文/Bidi 校验和 Punycode 双向转换，提供容量/错误偏移 API | 全量 CTest 165/165；ASan/UBSan 定向 1/1 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |
