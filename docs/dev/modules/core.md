@@ -954,6 +954,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-02 | task | 完成 M12 CAsyncQueue 首切片 | 增加无 pthread 运行时依赖的线程安全非阻塞异步队列 | 静态/共享、TSan 10/10、定向 ASan/UBSan 25/25、全量 CTest 218/218、格式与安装导出通过；ldd 仅含 libc 和动态加载器 |
 | 2026-08-02 | task | 完成 M12 CTls 首切片 | 增加无 pthread 运行时依赖的固定键槽线程本地存储 | 静态/共享、TSan 13/13、定向 ASan/UBSan 28/28、全量 CTest 221/221、格式与安装导出通过；ldd 仅含 libc 和动态加载器 |
 | 2026-08-02 | task | 完成 M12 CThreadId 首切片 | 增加无 pthread 运行时依赖的进程内线程身份获取和比较 | 静态/共享、线程相关 TSan 20/20、定向 ASan/UBSan 35/35、全量 CTest 224/224、格式与安装导出通过；ldd 仅含 libc 和动态加载器 |
+| 2026-08-02 | task | 优化 M12 自旋等待 | 为 CSpinLock 和 CAsyncQueue 忙等路径加入平台 pause/yield hint，保持 API/ABI 和无系统库依赖不变 | 全量 CTest 224/224、关键 ASan/UBSan 22/22、关键 TSan 7/7、格式与动态依赖检查通过 |
 | 2026-08-01 | task | 增加严格 IDNA2008 ToASCII/ToUnicode | 接入 Unicode 17.0.0 IDNA 派生属性范围表、NFC、上下文/Bidi 校验和 Punycode 双向转换，提供容量/错误偏移 API | 全量 CTest 165/165；ASan/UBSan 定向 1/1 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |

@@ -1,5 +1,6 @@
 #include "async-queue.h"
 
+#include "internal/portability/cpu.h"
 #include "queue.h"
 #include "spin-lock.h"
 
@@ -79,6 +80,7 @@ bool c_async_queue_pop (CAsyncQueue* queue, void** value)
         return false;
     }
     while (!c_async_queue_try_pop (queue, value)) {
+        c_internal_cpu_relax ();
     }
     return true;
 }

@@ -1,6 +1,7 @@
 #include "spin-lock.h"
 
 #include "internal/portability/atomic.h"
+#include "internal/portability/cpu.h"
 
 static CInternalAtomicUint32* c_spin_lock_storage (CSpinLock* lock)
 {
@@ -21,6 +22,7 @@ void c_spin_lock_lock (CSpinLock* lock)
         expected = 0;
         if (c_internal_atomic_uint32_compare_exchange (storage, &expected, 1))
             return;
+        c_internal_cpu_relax ();
     }
 }
 

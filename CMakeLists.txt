@@ -701,6 +701,7 @@ set(
     src/core/types.h
     src/core/version.c
     src/internal/portability/atomic.h
+    src/internal/portability/cpu.h
     src/internal/portability/atomic-gnu.c
     src/internal/portability/atomic-msvc.c
     src/internal/portability/locale.h
