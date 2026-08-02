@@ -44,7 +44,7 @@ static int c_option_value (const COptionEntry* entry, const char* value)
         stringValue = c_malloc (strlen (value) + 1);
         if (stringValue == NULL)
             return -1;
-        strcpy (stringValue, value);
+        memcpy (stringValue, value, strlen (value) + 1);
         if (entry->target != NULL) {
             c_free (*(char**)entry->target);
             *(char**)entry->target = stringValue;

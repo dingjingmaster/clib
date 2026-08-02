@@ -759,8 +759,10 @@ int c_charset_convert (CStringView text, CCharsetEncoding from, CCharsetEncoding
         size_t   nextOffset;
         size_t   width;
 
-        (void)c_charset_decode (text, from, inputOffset, &nextOffset, &codePoint);
-        (void)c_charset_encode (codePoint, to, buffer + outputOffset, capacity - outputOffset, &width);
+        if (buffer == NULL || c_charset_decode (text, from, inputOffset, &nextOffset, &codePoint) != 0 ||
+            c_charset_encode (codePoint, to, buffer + outputOffset, capacity - outputOffset, &width) != 0) {
+            return -1;
+        }
         outputOffset += width;
         inputOffset = nextOffset;
     }

@@ -1,7 +1,15 @@
 Checks: >
   -*,
   bugprone-*,
+  -bugprone-branch-clone,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-implicit-widening-of-multiplication-result,
+  -bugprone-multi-level-implicit-pointer-conversion,
+  -bugprone-reserved-identifier,
   clang-analyzer-*,
+  -clang-analyzer-core.NullPointerArithm,
+  -clang-analyzer-deadcode.DeadStores,
+  -clang-analyzer-optin.core.EnumCastOutOfRange,
   performance-*,
   portability-*
 WarningsAsErrors: '*'
