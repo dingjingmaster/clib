@@ -948,6 +948,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-02 | task | 完成 M11 Variant Builder 首切片 | 增加 Tuple/Array 引用收集、同质校验、end 生成和 Builder 复用 | Builder 静态/共享、ASan/UBSan、全量 CTest 201/201、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M11 Variant Iterator 首切片 | 增加 Tuple/Array 顺序迭代、父值持有和子值新引用输出 | Iterator 静态/共享、Variant ASan/UBSan 11/11、全量 CTest 204/204、格式与安装导出通过；ASan 全量仍有既有 node 泄漏 |
 | 2026-08-02 | task | 完成 M11 Variant 文本/二进制序列化首切片 | 增加六种 Variant 类型的 canonical 编解码、深度限制和错误偏移 | 序列化静态/共享、定向 ASan/UBSan 14/14、全量 CTest 207/207、格式与安装导出通过；全量 clang-tidy 仍受既有告警阻断 |
+| 2026-08-02 | task | 完成 M11 Variant 规范与模糊输入验证 | 增加规范向量、确定性随机 round-trip、非法输入语料和深度限制回归 | 静态/共享 fuzz 风格测试、定向 ASan/UBSan 16/16、全量 CTest 209/209、格式与安装导出通过 |
 | 2026-08-01 | task | 增加严格 IDNA2008 ToASCII/ToUnicode | 接入 Unicode 17.0.0 IDNA 派生属性范围表、NFC、上下文/Bidi 校验和 Punycode 双向转换，提供容量/错误偏移 API | 全量 CTest 165/165；ASan/UBSan 定向 1/1 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |

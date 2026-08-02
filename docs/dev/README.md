@@ -198,3 +198,6 @@
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | research | [31-research-m11-variant-serialization.md](31-research-m11-variant-serialization.md) | 已确认 | 固化无依赖 canonical 文本/二进制格式、深度限制和错误偏移契约 |
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | plan | [31-plan-m11-variant-serialization.md](31-plan-m11-variant-serialization.md) | 已完成 | 固化六种 Variant 类型的文本/二进制编码、失败回滚和发布接线 |
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | summary | [31-summary-m11-variant-serialization.md](31-summary-m11-variant-serialization.md) | 已完成 | 完成无系统依赖的 Variant canonical 文本/二进制编解码；全量 CTest 207/207、定向 ASan/UBSan 14/14 通过 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | research | [32-research-m11-variant-validation.md](32-research-m11-variant-validation.md) | 已确认 | 明确规范向量、确定性随机 round-trip、非法输入语料和深度边界验证 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | plan | [32-plan-m11-variant-validation.md](32-plan-m11-variant-validation.md) | 已完成 | 固化无 ABI 变化的 Variant 序列化增强验证范围 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | summary | [32-summary-m11-variant-validation.md](32-summary-m11-variant-validation.md) | 已完成 | 完成 Variant 规范向量、确定性随机 round-trip、非法输入和深度边界回归；全量 CTest 209/209、定向 ASan/UBSan 16/16 通过 |
