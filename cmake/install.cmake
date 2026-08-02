@@ -38,6 +38,7 @@ install(
         "${PROJECT_BINARY_DIR}/include/clib/directory.h"
         "${PROJECT_BINARY_DIR}/include/clib/file-mapping.h"
         "${PROJECT_BINARY_DIR}/include/clib/channel.h"
+        "${PROJECT_BINARY_DIR}/include/clib/timezone.h"
         "${PROJECT_BINARY_DIR}/include/clib/format.h"
         "${PROJECT_BINARY_DIR}/include/clib/glob.h"
         "${PROJECT_BINARY_DIR}/include/clib/hostname.h"

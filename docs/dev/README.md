@@ -243,3 +243,6 @@
 | 2026-08-02 | L3 | public-contract, system, release | core | research | [46-research-m13-channel.md](46-research-m13-channel.md) | 已确认 | 固化同步文件 Channel 模式、传输量和关闭边界 |
 | 2026-08-02 | L3 | public-contract, system, release | core | plan | [46-plan-m13-channel.md](46-plan-m13-channel.md) | 已完成 | 固化 Channel API、二进制流实现和发布门禁 |
 | 2026-08-02 | L3 | public-contract, system, release | core | summary | [46-summary-m13-channel.md](46-summary-m13-channel.md) | 已完成 | 完成同步文件 Channel；全量 CTest 248/248，Channel、导出和安装消费者 TSan/ASan/UBSan 各 5/5 通过 |
+| 2026-08-02 | L3 | public-contract, system, release | core | research | [47-research-m13-timezone.md](47-research-m13-timezone.md) | 已确认 | 固化当前本地 UTC 偏移、夏令时和平台时区数据库边界 |
+| 2026-08-02 | L3 | public-contract, system, release | core | plan | [47-plan-m13-timezone.md](47-plan-m13-timezone.md) | 已完成 | 固化时区偏移 API、平台实现和发布门禁 |
+| 2026-08-02 | L3 | public-contract, system, release | core | summary | [47-summary-m13-timezone.md](47-summary-m13-timezone.md) | 已完成 | 完成当前本地时区偏移查询；全量 CTest 251/251，时区、导出和安装消费者 TSan/ASan/UBSan 各 5/5 通过 |

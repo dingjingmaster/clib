@@ -61,6 +61,7 @@
 #include <clib/thread-pool.h>
 #include <clib/thread.h>
 #include <clib/time.h>
+#include <clib/timezone.h>
 #include <clib/tls.h>
 #include <clib/tree-iterator.h>
 #include <clib/tree.h>
