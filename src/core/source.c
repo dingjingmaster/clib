@@ -58,6 +58,7 @@ struct _CSource
     CInternalMutex     callbackMutex;
     CInternalCondition callbackCondition;
     bool               callbackDone;
+    bool               callbackInFlight;
     bool               callbackRepeat;
 };
 
@@ -110,6 +111,7 @@ static void c_source_dispatch (void* userData)
         c_internal_mutex_lock (&source->callbackMutex);
         source->callbackRepeat = repeat;
         source->callbackDone = true;
+        source->callbackInFlight = false;
         c_internal_condition_notify_all (&source->callbackCondition);
         c_internal_mutex_unlock (&source->callbackMutex);
         c_source_release (source);
@@ -206,8 +208,13 @@ static void c_source_periodic_thread (void* userData)
         (void)c_internal_atomic_uint32_fetch_add (&source->refs, 1);
         c_internal_mutex_lock (&source->callbackMutex);
         source->callbackDone = false;
+        source->callbackInFlight = true;
         c_internal_mutex_unlock (&source->callbackMutex);
         if (!c_source_invoke (source)) {
+            c_internal_mutex_lock (&source->callbackMutex);
+            source->callbackInFlight = false;
+            c_internal_condition_notify_all (&source->callbackCondition);
+            c_internal_mutex_unlock (&source->callbackMutex);
             c_source_release (source);
             break;
         }
@@ -243,8 +250,13 @@ static void c_source_signal_thread (void* userData)
         (void)c_internal_atomic_uint32_fetch_add (&source->refs, 1);
         c_internal_mutex_lock (&source->callbackMutex);
         source->callbackDone = false;
+        source->callbackInFlight = true;
         c_internal_mutex_unlock (&source->callbackMutex);
         if (!c_source_invoke (source)) {
+            c_internal_mutex_lock (&source->callbackMutex);
+            source->callbackInFlight = false;
+            c_internal_condition_notify_all (&source->callbackCondition);
+            c_internal_mutex_unlock (&source->callbackMutex);
             c_source_release (source);
             break;
         }
@@ -440,6 +452,7 @@ CSource* c_source_new_signal (CContext* context, int signalNumber, CSourceFunc f
     source->exitCode = 0;
     source->periodic = false;
     source->callbackDone = false;
+    source->callbackInFlight = false;
     source->callbackRepeat = false;
     source->timerThread = NULL;
     if (!c_internal_atomic_pointer_compare_exchange (&gsSignalOwners[signalNumber], &expected, source)) {
@@ -512,6 +525,7 @@ CSource* c_source_new_periodic (CContext* context, uint32_t intervalMs, CSourceF
     source->exitCode = 0;
     source->periodic = true;
     source->callbackDone = false;
+    source->callbackInFlight = false;
     source->callbackRepeat = false;
     source->timerThread = NULL;
     if (!c_internal_mutex_init (&source->callbackMutex)) {
@@ -590,6 +604,8 @@ bool c_source_destroy (CSource* source)
     if (source->periodic || source->signalSource) {
         c_internal_mutex_lock (&source->callbackMutex);
         c_internal_condition_notify_all (&source->callbackCondition);
+        while (source->callbackInFlight)
+            c_internal_condition_wait (&source->callbackCondition, &source->callbackMutex);
         c_internal_mutex_unlock (&source->callbackMutex);
     }
     if (source->timerThread != NULL) {

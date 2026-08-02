@@ -36,7 +36,10 @@ C_API CSource* c_source_new_writable (CContext* context, intptr_t handle, CSourc
 /** @brief 创建一个子进程结束触发一次的 Child Source；process 所有权仍归调用方。 */
 C_API CSource* c_source_new_child (CContext* context, CProcess* process, CChildSourceFunc func, void* userData);
 
-/** @brief 取消 Source 并释放调用方持有的引用。 */
+/**
+ * @brief 取消 Source 并释放调用方持有的引用。
+ * @note 周期/Signal Source 的回调执行期间可以由其他线程调用；不要从该回调自身调用此函数。
+ */
 C_API bool c_source_destroy (CSource* source);
 
 /**

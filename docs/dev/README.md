@@ -343,6 +343,7 @@
 | 2026-08-02 | L4 | release, public-contract, system, external-effect | core | research | [81-research-release-audit.md](81-research-release-audit.md) | 已确认 | 审计安装许可证、第三方声明、导出/安装产物和跨平台 CI 接入缺口 |
 | 2026-08-02 | L4 | release, public-contract, system, external-effect | core | plan | [81-plan-release-audit.md](81-plan-release-audit.md) | 部分完成 | 完成许可证安装、第三方声明和四平台 CI 配置；远端工作流待执行 |
 | 2026-08-02 | L4 | release, public-contract, system, external-effect | core | summary | [81-summary-release-audit.md](81-summary-release-audit.md) | 部分完成 | 完成本地发布审计、CPack 分发包与 CI 接入，远端 CI 尚未执行 |
+| 2026-08-02 | L3 | memory, lifecycle, concurrency, public-contract | core/platform/loop | matrix | [82-matrix-m12-m15.md](82-matrix-m12-m15.md) | 已完成 | 建立 M12–M15 高级能力状态矩阵，并修复/验证 M15 生命周期并发边界 |
 | 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | summary | [75-summary-m12-thread-pool-join-timeout.md](75-summary-m12-thread-pool-join-timeout.md) | 已完成 | 完成线程池总超时 join 首切片；全量 CTest 263/263，线程池/导出/头文件消费者 TSan/ASan/UBSan 各 3/3 通过 |
 | 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | summary | [74-summary-m12-thread-pool-pending.md](74-summary-m12-thread-pool-pending.md) | 已完成 | 完成线程池待处理数量快照首切片；全量 CTest 263/263，线程池/导出/头文件消费者 TSan/ASan/UBSan 各 3/3 通过 |
 | 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | summary | [73-summary-m12-thread-pool-cancel.md](73-summary-m12-thread-pool-cancel.md) | 已完成 | 完成线程池待处理任务取消首切片；全量 CTest 263/263，线程池/导出/头文件消费者 TSan/ASan/UBSan 各 3/3 通过 |

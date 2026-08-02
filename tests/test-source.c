@@ -5,6 +5,7 @@
 
 #include <clib/context.h>
 #include <clib/source.h>
+#include <clib/thread.h>
 
 #include <assert.h>
 #include <errno.h>
@@ -73,6 +74,30 @@ static void child_exit (int exitCode, void* userData)
     int* result = (int*)userData;
 
     *result = exitCode;
+}
+
+typedef struct
+{
+    CSource* source;
+    CThread* worker;
+    bool     destroyed;
+} ConcurrentDestroy;
+
+static void destroy_source_worker (void* userData)
+{
+    ConcurrentDestroy* state = (ConcurrentDestroy*)userData;
+
+    state->destroyed = c_source_destroy (state->source);
+}
+
+static bool destroy_periodic_from_worker (void* userData)
+{
+    ConcurrentDestroy* state = (ConcurrentDestroy*)userData;
+
+    state->worker = c_thread_new (destroy_source_worker, state);
+    assert (state->worker != NULL);
+    wait_milliseconds (5);
+    return false;
 }
 
 int main (void)
@@ -166,6 +191,22 @@ int main (void)
     assert (c_context_iteration (context, true));
     assert (periodicCount == 3);
     assert (c_source_destroy (source));
+    assert (c_context_free (context));
+
+    context = c_context_new ();
+    assert (context != NULL);
+    {
+        ConcurrentDestroy state = {NULL, NULL, false};
+
+        source = c_source_new_periodic (context, 5, destroy_periodic_from_worker, &state);
+        assert (source != NULL);
+        state.source = source;
+        assert (c_context_iteration (context, true));
+        assert (state.worker != NULL);
+        assert (c_thread_join (state.worker));
+        assert (state.destroyed);
+        assert (c_thread_free (state.worker));
+    }
     assert (c_context_free (context));
 
     context = c_context_new ();
