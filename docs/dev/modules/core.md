@@ -148,6 +148,15 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 使用 `C_STMT_START` 包装；`C_BREAK_IF_NULL` 依赖 `macro.h` 提供的 `NULL`。
 `C_RETURN_IF_*` 只能在无返回值函数中使用，`C_RETURN_VAL_IF_*` 只能在有
 兼容返回值的函数中使用。
+
+### 2.2 原子与位锁
+
+- `CAtomicInt`、`CAtomicUint` 和 `CAtomicPointer` 是固定布局的顺序一致原子值，支持 C99 调用方直接声明和初始化。
+- 原子整数支持读写、加减、交换、CAS 及按位与/或/异或；返回旧值的操作均在线性化点返回更新前的值，整数加法按 32 位无符号表示进行模运算。
+- 原子指针只保证指针值本身的原子访问，不延长指向对象的生命周期；对象所有权仍由调用方管理。
+- `c_bit_lock()`、`c_bit_try_lock()` 和 `c_bit_unlock()` 使用 `CAtomicUint` 的单个位作为自旋锁。位编号范围为 `0..31`；无效地址或位编号不产生副作用。不同位可以独立使用，但同一位不得递归获取。
+- 当前公共 API 固定采用顺序一致内存序，不暴露 C11 `<stdatomic.h>` 类型或编译器原子类型；Mutex、Cond、RWLock、RecMutex 和线程私有值属于 B.2，尚未承诺。
+- 实现复用内部平台原子适配，仅依赖 C99、C Runtime 和必要的平台 API，不依赖系统 GLib。
 每个导出函数使用 `C_API` 并放在 extern C 宏之间，各模块头不得重复展开
 `#ifdef __cplusplus`。
 

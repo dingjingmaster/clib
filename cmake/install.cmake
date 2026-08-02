@@ -64,6 +64,8 @@ install(
         "${PROJECT_BINARY_DIR}/include/clib/variant-iterator.h"
         "${PROJECT_BINARY_DIR}/include/clib/variant-serialize.h"
         "${PROJECT_BINARY_DIR}/include/clib/spin-lock.h"
+        "${PROJECT_BINARY_DIR}/include/clib/atomic.h"
+        "${PROJECT_BINARY_DIR}/include/clib/bit-lock.h"
         "${PROJECT_BINARY_DIR}/include/clib/once.h"
         "${PROJECT_BINARY_DIR}/include/clib/async-queue.h"
         "${PROJECT_BINARY_DIR}/include/clib/tls.h"

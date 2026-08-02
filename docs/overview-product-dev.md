@@ -166,3 +166,4 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | 2026-08-02 | 建立 GLib core 能力对齐路线 | 对照 GLib 2.89.3 公开 core 头文件，列出必要差距并按基础原语、日期时间、编码、文件、Variant、事件循环和工具分阶段；GObject/GIO 单独规划 | [GLib core 差距调研](dev/91-research-glib-core-gap.md) |
 | 2026-08-02 | 开始 GLib core A.1 基础切片 | 增加零初始化单块分配和带 user-data 的比较/相等回调类型，不改变现有对象布局和错误模型 | [GLib core 对齐计划](dev/91-plan-glib-core-gap.md) |
 | 2026-08-02 | 完成 GLib core A.2 基础切片 | 增加指针清理/窃取和通用 user-data 回调类型，保持 C99 所有权和错误边界 | [GLib core A.2 总结](dev/93-summary-glib-core-a2.md) |
+| 2026-08-02 | 完成 GLib core B.1 基础同步切片 | 增加顺序一致的 32 位原子整数/指针、位运算和位锁；不暴露 C11 原子类型，不引入运行时依赖 | [GLib core B.1 总结](dev/94-summary-glib-core-b1.md) |

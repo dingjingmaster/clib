@@ -32,6 +32,7 @@ int main (void)
     unsigned char* shrunk;
     size_t         index;
     void*          zero;
+    void*          stolen;
 
     data = (unsigned char*)c_malloc (4);
     CHECK (data != NULL);
@@ -143,8 +144,10 @@ int main (void)
 
     zero = c_malloc (1);
     CHECK (zero != NULL);
-    CHECK (c_steal_pointer (&zero) != NULL);
+    stolen = c_steal_pointer (&zero);
+    CHECK (stolen != NULL);
     CHECK (zero == NULL);
+    c_free (stolen);
 
     return 0;
 }

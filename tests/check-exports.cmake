@@ -18,6 +18,22 @@ set(
     c_ascii_to_double
     c_ascii_to_int64
     c_ascii_to_uint64
+    c_atomic_int_add
+    c_atomic_int_compare_exchange
+    c_atomic_int_dec_and_test
+    c_atomic_int_exchange
+    c_atomic_int_get
+    c_atomic_int_inc
+    c_atomic_int_init
+    c_atomic_int_set
+    c_atomic_pointer_compare_exchange
+    c_atomic_pointer_exchange
+    c_atomic_pointer_get
+    c_atomic_pointer_init
+    c_atomic_pointer_set
+    c_atomic_uint_and
+    c_atomic_uint_or
+    c_atomic_uint_xor
     c_array_append
     c_base64_decode
     c_base64_encode
@@ -75,6 +91,9 @@ set(
     c_bytes_size
     c_bytes_slice
     c_bytes_unref
+    c_bit_lock
+    c_bit_try_lock
+    c_bit_unlock
     c_charset_convert
     c_bytes_unref_to_data
     c_calloc
