@@ -653,6 +653,8 @@ project(clib VERSION "${CLIB_VERSION}" LANGUAGES C)
 - 首个里程碑不提供关闭静态库或动态库的构建选项。
 - 根目录 `Makefile` 提供独立的 `static`、`shared` 和 `docs` target；CMake
   构建目录统一为 `build/`，Doxygen HTML 输出到 `build/docs/html/`。
+- 安装包在 `share/licenses/clib/` 同时提供 clib 和 PCRE2 许可证；仓库 CI 对
+  Linux、Windows、macOS 执行 CTest，对 Android arm64-v8a 执行 NDK 构建。
 
 ### 2.16 线性容器
 

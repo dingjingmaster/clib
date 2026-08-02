@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake --preset dev
+      - run: cmake --build --preset dev --target clib_static clib_shared format-check
+      - run: ctest --preset dev --output-on-failure
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build/ci -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DCLIB_BUILD_EXAMPLES=ON -DCLIB_WARNINGS_AS_ERRORS=ON
+      - run: cmake --build build/ci
+      - run: ctest --test-dir build/ci --output-on-failure
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build/ci -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DCLIB_BUILD_EXAMPLES=ON -DCLIB_WARNINGS_AS_ERRORS=ON
+      - run: cmake --build build/ci
+      - run: ctest --test-dir build/ci --output-on-failure
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-ndk@v3
+        with:
+          ndk-version: r27c
+      - run: >-
+          cmake -S . -B build/android-arm64 -G Ninja
+          -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake
+          -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-24
+          -DBUILD_TESTING=OFF -DCLIB_BUILD_EXAMPLES=OFF
+      - run: cmake --build build/android-arm64

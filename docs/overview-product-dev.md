@@ -100,6 +100,8 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 - `src/internal/portability/` 封装编译器和平台原子操作，不进入安装头或
   动态库导出；后续 platform/loop 只能通过这一私有边界扩展适配。
 - 缺少可选工具不会阻塞普通配置和构建；显式运行对应目标时返回清晰错误。
+- `.github/workflows/ci.yml` 对 Linux、Windows、macOS 执行构建/CTest，并对
+  Android arm64-v8a 执行 NDK 交叉构建；工作流使用仓库内的 PCRE2 源码。
 
 当前 Linux x86_64 主机上，dev 与 ASan/UBSan/LSan CTest 各 45/45 通过；当前
 扩展验证的全量 CTest 为 265/265。
@@ -113,6 +115,8 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
   生成 `clib.dll`、导入库 `clib.lib` 和静态库 `clib-static.lib`。
 - 安装/部署方式：显式安装公共头文件到 `include/clib/`，其中总入口为
   `include/clib/clib.h`；CMake install/export 提供两个显式消费目标。
+- 安装产物同时包含 `share/licenses/clib/LICENSE` 和
+  `share/licenses/clib/LICENCE.md`，分别对应 clib 与静态链接的 PCRE2。
 - 配置变更：构建期 capability 与共享库导出选项必须进入构建记录。
 - 升级步骤：遵循公共 C ABI 兼容策略；破坏性变更必须在发布前显式评审。
 - 回滚步骤：回退到上一兼容版本的库与头文件；不得混用不同版本的私有

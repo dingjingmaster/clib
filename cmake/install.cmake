@@ -125,3 +125,10 @@ install(
         "${PROJECT_BINARY_DIR}/clib-config-version.cmake"
     DESTINATION "${CLIB_INSTALL_CMAKEDIR}"
 )
+
+install(
+    FILES
+        "${PROJECT_SOURCE_DIR}/LICENSE"
+        "${PROJECT_SOURCE_DIR}/src/3thrd/pcre2/LICENCE.md"
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/clib"
+)
