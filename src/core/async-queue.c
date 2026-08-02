@@ -72,6 +72,17 @@ bool c_async_queue_try_pop (CAsyncQueue* queue, void** value)
     return result;
 }
 
+bool c_async_queue_pop (CAsyncQueue* queue, void** value)
+{
+    if (queue == NULL || value == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    while (!c_async_queue_try_pop (queue, value)) {
+    }
+    return true;
+}
+
 size_t c_async_queue_length (const CAsyncQueue* queue)
 {
     size_t result;

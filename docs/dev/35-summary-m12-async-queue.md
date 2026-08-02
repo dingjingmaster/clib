@@ -1,6 +1,6 @@
 # M12 CAsyncQueue 阶段总结
 
-已完成 CAsyncQueue 非阻塞首切片：增加 `CAsyncQueue`、`c_async_queue_new()`、`c_async_queue_free()`、`c_async_queue_push()`、`c_async_queue_try_pop()` 和 `c_async_queue_length()`。实现复用已有 `CQueue` 的拥有型元素管理，并使用 `CSpinLock` 保护 push、try_pop 和 length 的短临界区。
+已完成 CAsyncQueue 首切片：增加 `CAsyncQueue`、`c_async_queue_new()`、`c_async_queue_free()`、`c_async_queue_push()`、`c_async_queue_try_pop()`、`c_async_queue_pop()` 和 `c_async_queue_length()`。实现复用已有 `CQueue` 的拥有型元素管理，并使用 `CSpinLock` 保护 push、try_pop、pop 和 length 的短临界区；`pop` 使用原子自旋等待。
 
 本切片明确不提供阻塞等待、关闭、取消或析构期间并发访问；释放队列前必须停止其他访问者。clib 运行时不链接 pthread，Threads 仅用于并发测试。
 

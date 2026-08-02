@@ -44,6 +44,15 @@ C_API int c_async_queue_push (CAsyncQueue* queue, void* value);
 C_API bool c_async_queue_try_pop (CAsyncQueue* queue, void** value);
 
 /**
+ * @brief 等待并弹出队首元素。
+ * @param queue: 有效队列。
+ * @param value: 输出元素指针；成功时可为 NULL。
+ * @return 成功返回 true。
+ * @note 当前实现使用原子自旋等待；调用方应避免在无生产者时永久等待。
+ */
+C_API bool c_async_queue_pop (CAsyncQueue* queue, void** value);
+
+/**
  * @brief 获取当前元素数。
  * @param queue: 有效队列。
  * @return 元素数。

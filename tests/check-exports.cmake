@@ -385,6 +385,7 @@ set(
     c_async_queue_free
     c_async_queue_push
     c_async_queue_try_pop
+    c_async_queue_pop
     c_async_queue_length
     c_random_free
     c_random_int_range

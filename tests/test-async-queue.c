@@ -49,8 +49,8 @@ static void* consumer (void* argument)
     ConsumerData* data = (ConsumerData*)argument;
     void*         value;
     while (*data->received < data->count) {
-        if (c_async_queue_try_pop (data->queue, &value))
-            ++*data->received;
+        assert (c_async_queue_pop (data->queue, &value));
+        ++*data->received;
     }
 #ifdef _WIN32
     return 0;
