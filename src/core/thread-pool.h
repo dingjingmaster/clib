@@ -1,6 +1,7 @@
 #ifndef CLIB_THREAD_POOL_H
 #define CLIB_THREAD_POOL_H
 
+#include <clib/error.h>
 #include <clib/macro.h>
 
 #include <stdbool.h>
@@ -14,8 +15,16 @@ typedef struct _CThreadPool CThreadPool;
 /* NOLINTEND(bugprone-reserved-identifier). */
 
 typedef void (*CThreadPoolFunc) (void* task, void* userData);
+typedef int (*CThreadPoolResultFunc) (void* task, void* userData, CError** error);
 
 C_API CThreadPool* c_thread_pool_new (size_t threadCount, CThreadPoolFunc func, void* userData);
+
+/**
+ * @brief 创建使用任务结果回调的线程池。
+ * @param func: 返回 0 表示成功、-1 表示失败的任务回调；失败时可写入 error。
+ * @note 这是 opt-in 失败传播 API，不改变 c_thread_pool_new() 的既有回调语义。
+ */
+C_API CThreadPool* c_thread_pool_new_with_result (size_t threadCount, CThreadPoolResultFunc func, void* userData);
 
 /**
  * @brief 投递默认优先级任务。
@@ -59,6 +68,15 @@ C_API bool c_thread_pool_join (CThreadPool* pool);
  * @note 超时不终止 worker；解除阻塞后可再次调用本函数继续回收。
  */
 C_API int c_thread_pool_join_timeout (CThreadPool* pool, uint32_t timeoutMs);
+
+/**
+ * @brief 获取已完成线程池中的首个任务失败。
+ * @param pool: 已成功 join 的结果线程池。
+ * @param error: 接收独立错误副本的位置，调用前必须为 NULL。
+ * @return 没有任务失败返回 0；存在任务失败返回 1；参数无效、尚未 join 或复制失败返回 -1。
+ * @note 任务失败按 worker 实际观察时序记录，不按入队顺序保证；返回错误由调用方使用 c_error_free() 释放。
+ */
+C_API int c_thread_pool_get_failure (const CThreadPool* pool, CError** error);
 
 C_API bool c_thread_pool_free (CThreadPool* pool);
 

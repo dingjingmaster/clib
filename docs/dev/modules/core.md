@@ -506,7 +506,7 @@ Default_Ignorable_Code_Point 范围。
 
 `c_thread_pool_pending()` 返回当前尚未被 worker 取出的任务数量快照，不包含正在执行的任务，结果可能随并发 push/cancel 立即变化。
 
-`c_thread_pool_push()` 与 `c_thread_pool_close()` 可并发，内部锁决定线性化顺序；关闭后 push 失败且任务仍由调用方负责。`c_thread_pool_cancel_pending()` 与 worker 取任务并发安全，只取消仍在队列中的任务，执行中任务不被打断。
+`c_thread_pool_push()` 与 `c_thread_pool_close()` 可并发，内部锁决定线性化顺序；关闭后 push 失败且任务仍由调用方负责。`c_thread_pool_cancel_pending()` 与 worker 取任务并发安全，只取消仍在队列中的任务，执行中任务不被打断。结果线程池可通过 `c_thread_pool_new_with_result()` opt-in 任务失败回调：返回 0 表示成功，非零表示失败，失败详情由可选 `CError**` 提供；成功 join 后 `c_thread_pool_get_failure()` 返回首个失败的独立副本，取消和投递失败不计为任务失败。
 
 `c_thread_pool_join_timeout()` 使用单调总超时预算等待 worker；超时不终止线程，逐 worker 的已 join 状态保留，解除阻塞后可继续调用完成回收。
 
@@ -1033,6 +1033,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-02 | audit | 明确 M12/M14 并发契约并完成 Linux 发布审计 | 固化 terminate 与 wait/is_running、管道读写/关闭边界；wait 与 is_running 并发仍属契约外；完成许可证、CPack、导出、版本和依赖检查 | 安装/CPack/导出/ldd、analyze、format、Valgrind 和全量 CTest 通过；Windows/macOS/Android 与远端 CI 未执行 |
 | 2026-08-02 | research/validation | 完成 M15 生命周期/公平性与 M13 I/O 契约审计 | 固化 Source 回调自销毁、Context/Source 顺序、attach/detach、优先级饥饿、同步 Channel、文件并发、文件通知、异步 I/O 和时区更新边界；增加同优先级 Source FIFO 测试 | TSan/ASan/UBSan 定向、Valgrind 0 errors、全量 CTest 265/265、format-check 和 analyze 通过；跨平台和远端 CI 未执行 |
 | 2026-08-02 | research/validation | 闭合 M12/M14 未决契约分类 | 将原“契约缺失”细分为禁止/不支持、内部行为未承诺、需要新 API 和暂不实现；明确 M14 wait/free/管道边界、M12 任务所有权/取消边界；增加管道重复 close 正向测试 | Process/ThreadPool 静态共享、TSan/ASan/UBSan 4/4、Valgrind、全量 CTest 265/265、format-check 和 analyze 通过；不新增 ABI |
+| 2026-08-02 | task | 完成 M12 任务失败传播首个 API 切片 | 保留旧 ThreadPool ABI，新增结果回调构造和 join 后首个失败独立副本查询；区分任务失败、取消、投递失败和 worker 回收失败 | ThreadPool 静态/共享、TSan/ASan/UBSan 2/2、Valgrind 0 errors、导出/安装消费者、全量 CTest 265/265、format-check 和 analyze 通过 |
 | 2026-08-01 | task | 增加严格 IDNA2008 ToASCII/ToUnicode | 接入 Unicode 17.0.0 IDNA 派生属性范围表、NFC、上下文/Bidi 校验和 Punycode 双向转换，提供容量/错误偏移 API | 全量 CTest 165/165；ASan/UBSan 定向 1/1 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |

@@ -9,7 +9,7 @@
 - 线程池完成后的首个失败查询；
 - 与 pending 取消、投递失败和 worker 回收失败清晰区分的结果语义。
 
-## 候选公共类型
+## 已确定公共类型
 
 ```c
 typedef int (*CThreadPoolResultFunc)(void* task, void* userData, CError** error);
@@ -24,7 +24,7 @@ typedef int (*CThreadPoolResultFunc)(void* task, void* userData, CError** error)
 - 回调不转移 `task` 所有权，任务所有权仍由线程池既有执行/取消规则管理；
 - 回调运行在线程池 worker 线程，不能依赖调用线程的 `errno` 作为结果通道。
 
-## 候选 API
+## 已确定 API
 
 ```c
 C_API CThreadPool* c_thread_pool_new_with_result(
@@ -62,11 +62,11 @@ C_API int c_thread_pool_get_failure(
 
 不推荐修改现有 `CThreadPoolFunc` 或让现有 join 返回任务错误：前者破坏函数指针 ABI，后者混淆 worker 生命周期与业务结果。也不推荐把所有失败串成 `CError` cause 链；并发任务失败不是单一因果链，全部错误集合应另立类型和 API。
 
-## 尚待确认
+## 已决事项
 
-1. `CThreadPoolResultFunc` 是否需要允许返回任意非零值，还是固定只接受 `0/-1`。
-2. 通用失败的错误域和稳定错误码如何命名。
-3. 新构造函数是否需要与优先级、取消和线程池关闭的所有现有 API 自动兼容。
-4. `get_failure()` 在 join 成功后才可调用的限制是否满足所有调用场景；若需要运行中观测，必须另定义快照和并发所有权。
+1. 回调成功只接受 `0`；任意非零值均记录为任务失败。
+2. 通用失败使用内部稳定错误域和代码，不作为调用方业务错误码依赖。
+3. 新构造函数与优先级、取消和线程池关闭的现有 API 自动兼容。
+4. `get_failure()` 限定成功 join 后调用；运行中观测不在本切片范围。
 
-本草案不是已发布 API；下一步应先评审上述四项，再进入实现 Plan。
+该设计已按上述语义实现；全部公共符号和安装/导出验证已纳入本切片。

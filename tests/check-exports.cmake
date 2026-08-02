@@ -460,6 +460,7 @@ set(
     c_thread_join_timeout
     c_thread_free
     c_thread_pool_new
+    c_thread_pool_new_with_result
     c_time_monotonic_us
     c_time_real_us
     c_thread_pool_push
@@ -469,6 +470,7 @@ set(
     c_thread_pool_close
     c_thread_pool_join
     c_thread_pool_join_timeout
+    c_thread_pool_get_failure
     c_thread_pool_free
     c_random_free
     c_random_int_range

@@ -1,4 +1,5 @@
 #include <clib/async-queue.h>
+#include <clib/quark.h>
 #include <clib/spin-lock.h>
 #include <clib/thread-pool.h>
 #include <clib/thread.h>
@@ -20,6 +21,18 @@ static void count_task (void* task, void* userData)
     c_spin_lock_lock (&counter->lock);
     ++counter->count;
     c_spin_lock_unlock (&counter->lock);
+}
+
+static int result_task (void* task, void* userData, CError** error)
+{
+    CErrorDomain domain;
+
+    (void)userData;
+    if (*(int*)task != 2)
+        return 0;
+    domain = c_quark_from_static_string ("clib-test-thread-pool-error");
+    assert (c_error_set (error, domain, 7, "test task failed") == 0);
+    return -1;
 }
 
 typedef struct
@@ -195,6 +208,35 @@ int main (void)
         assert (c_thread_pool_free (joinPool));
         c_async_queue_free (started);
         c_async_queue_free (release);
+    }
+    {
+        CThreadPool* resultPool;
+        CError*      error = NULL;
+        CError*      secondError = NULL;
+        int          resultTasks[2] = {1, 2};
+
+        resultPool = c_thread_pool_new_with_result (1, result_task, NULL);
+        assert (resultPool != NULL);
+        errno = 0;
+        assert (c_thread_pool_get_failure (resultPool, &error) == -1 && errno == EBUSY);
+        assert (c_thread_pool_push (resultPool, &resultTasks[0]) == 0);
+        assert (c_thread_pool_push (resultPool, &resultTasks[1]) == 0);
+        assert (c_thread_pool_join (resultPool));
+        assert (c_thread_pool_get_failure (resultPool, &error) == 1);
+        assert (c_error_matches (error, c_quark_from_static_string ("clib-test-thread-pool-error"), 7));
+        assert (c_thread_pool_get_failure (resultPool, &secondError) == 1);
+        assert (c_error_matches (secondError, c_quark_from_static_string ("clib-test-thread-pool-error"), 7));
+        c_error_free (error);
+        c_error_free (secondError);
+        assert (c_thread_pool_free (resultPool));
+
+        resultPool = c_thread_pool_new_with_result (1, result_task, NULL);
+        assert (resultPool != NULL);
+        assert (c_thread_pool_push (resultPool, &resultTasks[0]) == 0);
+        assert (c_thread_pool_join (resultPool));
+        error = NULL;
+        assert (c_thread_pool_get_failure (resultPool, &error) == 0 && error == NULL);
+        assert (c_thread_pool_free (resultPool));
     }
     return 0;
 }

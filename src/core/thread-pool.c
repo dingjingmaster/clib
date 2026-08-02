@@ -5,6 +5,7 @@
 #include "thread.h"
 
 #include <clib/memory.h>
+#include <clib/quark.h>
 #include <clib/time.h>
 
 #include <errno.h>
@@ -17,17 +18,41 @@ typedef struct _CThreadPoolTask
 
 struct _CThreadPool
 {
-    CQueue*            queue;
-    CInternalMutex     mutex;
-    CInternalCondition condition;
-    bool               closed;
-    CThread**          threads;
-    bool*              threadJoined;
-    size_t             started;
-    CThreadPoolFunc    func;
-    void*              userData;
-    bool               joined;
+    CQueue*               queue;
+    CInternalMutex        mutex;
+    CInternalCondition    condition;
+    bool                  closed;
+    CThread**             threads;
+    bool*                 threadJoined;
+    size_t                started;
+    CThreadPoolFunc       func;
+    CThreadPoolResultFunc resultFunc;
+    void*                 userData;
+    bool                  joined;
+    bool                  failureObserved;
+    CError*               firstFailure;
 };
+
+static CError* c_thread_pool_default_failure (void)
+{
+    CErrorDomain domain = c_quark_from_static_string ("clib-thread-pool-error");
+
+    if (domain == C_QUARK_INVALID)
+        return NULL;
+    return c_error_new (domain, 1, "thread pool task failed");
+}
+
+static void c_thread_pool_record_failure (CThreadPool* pool, CError* error)
+{
+    c_internal_mutex_lock (&pool->mutex);
+    if (!pool->failureObserved) {
+        pool->failureObserved = true;
+        pool->firstFailure = error;
+        error = NULL;
+    }
+    c_internal_mutex_unlock (&pool->mutex);
+    c_error_free (error);
+}
 
 static void c_thread_pool_task_free (void* userData)
 {
@@ -59,16 +84,30 @@ static void c_thread_pool_worker (void* userData)
         }
         item = (CThreadPoolTask*)c_queue_pop_front (pool->queue);
         c_internal_mutex_unlock (&pool->mutex);
-        pool->func (item->task, pool->userData);
+        if (pool->resultFunc != NULL) {
+            CError* error = NULL;
+            int     result = pool->resultFunc (item->task, pool->userData, &error);
+
+            if (result == 0) {
+                c_error_free (error);
+            } else {
+                if (error == NULL)
+                    error = c_thread_pool_default_failure ();
+                c_thread_pool_record_failure (pool, error);
+            }
+        } else {
+            pool->func (item->task, pool->userData);
+        }
         c_free (item);
     }
 }
 
-CThreadPool* c_thread_pool_new (size_t threadCount, CThreadPoolFunc func, void* userData)
+static CThreadPool* c_thread_pool_new_internal (size_t threadCount, CThreadPoolFunc func,
+                                                CThreadPoolResultFunc resultFunc, void* userData)
 {
     CThreadPool* pool;
     size_t       index;
-    if (threadCount == 0 || func == NULL) {
+    if (threadCount == 0 || (func == NULL && resultFunc == NULL) || (func != NULL && resultFunc != NULL)) {
         errno = EINVAL;
         return NULL;
     }
@@ -107,6 +146,7 @@ CThreadPool* c_thread_pool_new (size_t threadCount, CThreadPoolFunc func, void* 
     }
     pool->closed = false;
     pool->func = func;
+    pool->resultFunc = resultFunc;
     pool->userData = userData;
     for (index = 0; index < threadCount; ++index) {
         pool->threads[index] = c_thread_new (c_thread_pool_worker, pool);
@@ -122,6 +162,16 @@ CThreadPool* c_thread_pool_new (size_t threadCount, CThreadPoolFunc func, void* 
         return NULL;
     }
     return pool;
+}
+
+CThreadPool* c_thread_pool_new (size_t threadCount, CThreadPoolFunc func, void* userData)
+{
+    return c_thread_pool_new_internal (threadCount, func, NULL, userData);
+}
+
+CThreadPool* c_thread_pool_new_with_result (size_t threadCount, CThreadPoolResultFunc func, void* userData)
+{
+    return c_thread_pool_new_internal (threadCount, NULL, func, userData);
 }
 
 int c_thread_pool_push (CThreadPool* pool, void* task)
@@ -287,6 +337,32 @@ int c_thread_pool_join_timeout (CThreadPool* pool, uint32_t timeoutMs)
     return 0;
 }
 
+int c_thread_pool_get_failure (const CThreadPool* pool, CError** error)
+{
+    CError* copy;
+
+    if (pool == NULL || error == NULL || *error != NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    c_internal_mutex_lock ((CInternalMutex*)&pool->mutex);
+    if (!pool->joined) {
+        c_internal_mutex_unlock ((CInternalMutex*)&pool->mutex);
+        errno = EBUSY;
+        return -1;
+    }
+    if (!pool->failureObserved) {
+        c_internal_mutex_unlock ((CInternalMutex*)&pool->mutex);
+        return 0;
+    }
+    copy = pool->firstFailure == NULL ? c_thread_pool_default_failure () : c_error_copy (pool->firstFailure);
+    c_internal_mutex_unlock ((CInternalMutex*)&pool->mutex);
+    if (copy == NULL)
+        return -1;
+    *error = copy;
+    return 1;
+}
+
 bool c_thread_pool_free (CThreadPool* pool)
 {
     size_t index;
@@ -300,6 +376,7 @@ bool c_thread_pool_free (CThreadPool* pool)
         c_thread_free (pool->threads[index]);
     c_internal_mutex_lock (&pool->mutex);
     c_queue_free (pool->queue);
+    c_error_free (pool->firstFailure);
     c_internal_mutex_unlock (&pool->mutex);
     c_internal_condition_destroy (&pool->condition);
     c_internal_mutex_destroy (&pool->mutex);
