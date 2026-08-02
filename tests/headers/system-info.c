@@ -4,7 +4,7 @@
 int main (void)
 {
     char* value;
-    if (c_system_get_host_name (&value) != 0)
+    if (c_system_get_user_cache_dir (&value) != 0)
         return 1;
     c_free (value);
     return 0;

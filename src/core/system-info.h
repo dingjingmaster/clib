@@ -17,6 +17,15 @@ C_API int c_system_get_temp_dir (char** value);
 /** @brief 获取主机名副本，使用 c_free() 释放。 */
 C_API int c_system_get_host_name (char** value);
 
+/** @brief 获取用户数据目录副本，使用 c_free() 释放。 */
+C_API int c_system_get_user_data_dir (char** value);
+
+/** @brief 获取用户配置目录副本，使用 c_free() 释放。 */
+C_API int c_system_get_user_config_dir (char** value);
+
+/** @brief 获取用户缓存目录副本，使用 c_free() 释放。 */
+C_API int c_system_get_user_cache_dir (char** value);
+
 C_END_EXTERN_C
 
 #endif

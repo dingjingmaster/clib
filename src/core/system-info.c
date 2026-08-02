@@ -7,6 +7,7 @@
 
 #include "environment.h"
 #include "memory.h"
+#include "path.h"
 
 #include <clib/string-util.h>
 
@@ -129,5 +130,67 @@ int c_system_get_host_name (char** value)
     buffer[sizeof (buffer) - 1] = '\0';
     *value = c_strdup (buffer);
     return *value == NULL ? -1 : 0;
+#endif
+}
+
+static int c_system_get_user_directory (const char* variable, const char* fallback, char** value)
+{
+    char* home;
+    char* configured;
+
+    if (value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    configured = c_environment_get (variable);
+    if (configured != NULL) {
+        if (configured[0] != '\0') {
+            *value = configured;
+            return 0;
+        }
+        c_free (configured);
+    } else if (errno != ENOENT) {
+        return -1;
+    }
+#if defined(_WIN32)
+    (void)fallback;
+    errno = ENOENT;
+    return -1;
+#else
+    if (c_system_get_home_dir (&home) != 0)
+        return -1;
+    configured = c_path_join (home, fallback);
+    c_free (home);
+    if (configured == NULL)
+        return -1;
+    *value = configured;
+    return 0;
+#endif
+}
+
+int c_system_get_user_data_dir (char** value)
+{
+#if defined(_WIN32)
+    return c_system_get_environment ("APPDATA", value);
+#else
+    return c_system_get_user_directory ("XDG_DATA_HOME", ".local/share", value);
+#endif
+}
+
+int c_system_get_user_config_dir (char** value)
+{
+#if defined(_WIN32)
+    return c_system_get_environment ("APPDATA", value);
+#else
+    return c_system_get_user_directory ("XDG_CONFIG_HOME", ".config", value);
+#endif
+}
+
+int c_system_get_user_cache_dir (char** value)
+{
+#if defined(_WIN32)
+    return c_system_get_environment ("LOCALAPPDATA", value);
+#else
+    return c_system_get_user_directory ("XDG_CACHE_HOME", ".cache", value);
 #endif
 }

@@ -536,7 +536,7 @@ Default_Ignorable_Code_Point 范围。
 
 `c_hostname_validate()` 校验不依赖 locale 或 DNS 的 ASCII hostname：标签使用 LDH 字节，首尾必须为字母或数字，单标签最多 63 字节，名称主体最多 253 字节；调用方可选择允许单个末尾根点。接口不执行 IDN 转换和网络查询，并报告首个错误偏移。
 
-`c_system_get_user_name()`、`c_system_get_home_dir()`、`c_system_get_temp_dir()` 和 `c_system_get_host_name()` 返回本次系统查询的拥有型副本；不保存全局缓存、不修改环境。程序名/应用名 setter、OS metadata 和特殊目录缓存暂不实现。
+`c_system_get_user_name()`、`c_system_get_home_dir()`、`c_system_get_temp_dir()`、`c_system_get_host_name()` 以及用户数据/配置/缓存目录查询返回本次系统查询的拥有型副本；POSIX 支持 XDG 默认回退，Windows 映射 APPDATA/LOCALAPPDATA。不保存全局缓存、不修改环境、不创建目录；程序名/应用名 setter、OS metadata、runtime/state 和特殊目录缓存暂不实现。
 
 ### 2.22 PCRE2 UTF-8 正则
 
@@ -1137,6 +1137,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-02 | task | 完成 GLib core K.3 Backtrace 原始栈帧首切片 | 增加原始地址采集、POSIX/Windows portability 和无副作用诊断边界 | Backtrace 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-02 | task | 完成 GLib core K.4 Bookmark URI 查询首切片 | 增加条目数量和拥有型 URI 快照查询 | Bookmark 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-02 | task | 完成 GLib core K.5 系统信息查询首切片 | 增加用户、HOME、临时目录和主机名拥有型查询 | SystemInfo 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
+| 2026-08-02 | task | 完成 GLib core K.6 用户数据/配置/缓存目录首切片 | 增加 XDG 与 Windows 用户目录查询、默认回退和无副作用契约 | SystemInfo 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-02 | validation | 收敛 Linux 发布门禁 | cppcheck、clang-tidy、clang-format、全量 CTest 265/265、Valgrind MemCheck、CPack/安装消费者、导出符号、版本、许可证和动态依赖审计通过；跨平台环境仍待验证 |
 | 2026-08-02 | task | 完成 M15 CContext 首切片 | 增加线程安全任务投递、阻塞/非阻塞迭代、pending 查询和释放时任务丢弃语义 | 静态/共享、Context/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 257/257、格式通过 |
 | 2026-08-02 | task | 完成 M15 CMainLoop 首切片 | 增加绑定 Context 的阻塞运行、跨线程 quit 唤醒和停止后释放 | 静态/共享、Context/Loop/导出/安装消费者 TSan 8/8、ASan/UBSan 8/8、全量 CTest 260/260、格式通过 |

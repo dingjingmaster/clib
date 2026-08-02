@@ -16,6 +16,12 @@ int main (void)
     c_free (value);
     assert (c_system_get_host_name (&value) == 0 && value[0] != '\0');
     c_free (value);
+    assert (c_system_get_user_data_dir (&value) == 0 && value[0] != '\0');
+    c_free (value);
+    assert (c_system_get_user_config_dir (&value) == 0 && value[0] != '\0');
+    c_free (value);
+    assert (c_system_get_user_cache_dir (&value) == 0 && value[0] != '\0');
+    c_free (value);
     errno = 0;
     assert (c_system_get_home_dir (NULL) == -1 && errno == EINVAL);
     return 0;
