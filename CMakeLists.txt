@@ -101,6 +101,7 @@ configure_file(src/core/variant-builder.h "${PROJECT_BINARY_DIR}/include/clib/va
 configure_file(src/core/variant-iterator.h "${PROJECT_BINARY_DIR}/include/clib/variant-iterator.h" COPYONLY)
 configure_file(src/core/variant-serialize.h "${PROJECT_BINARY_DIR}/include/clib/variant-serialize.h" COPYONLY)
 configure_file(src/core/spin-lock.h "${PROJECT_BINARY_DIR}/include/clib/spin-lock.h" COPYONLY)
+configure_file(src/core/once.h "${PROJECT_BINARY_DIR}/include/clib/once.h" COPYONLY)
 configure_file(
     src/core/bytes.h
     "${PROJECT_BINARY_DIR}/include/clib/bytes.h"
@@ -305,6 +306,7 @@ set(CLIB_SOURCES
     src/core/variant-iterator.c
     src/core/variant-serialize.c
     src/core/spin-lock.c
+    src/core/once.c
     src/core/memory.c
     src/core/quark.c
     src/core/random.c
@@ -531,6 +533,7 @@ set(
     src/core/variant-iterator.c
     src/core/variant-serialize.c
     src/core/spin-lock.c
+    src/core/once.c
     src/core/memory.c
     src/core/quark.c
     src/core/random.c
@@ -649,6 +652,8 @@ set(
     src/core/variant-serialize.c
     src/core/spin-lock.h
     src/core/spin-lock.c
+    src/core/once.h
+    src/core/once.c
     src/core/macro.h
     src/core/memory.h
     src/core/memory.c

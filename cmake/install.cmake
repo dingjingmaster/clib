@@ -53,6 +53,7 @@ install(
         "${PROJECT_BINARY_DIR}/include/clib/variant-iterator.h"
         "${PROJECT_BINARY_DIR}/include/clib/variant-serialize.h"
         "${PROJECT_BINARY_DIR}/include/clib/spin-lock.h"
+        "${PROJECT_BINARY_DIR}/include/clib/once.h"
         "${PROJECT_BINARY_DIR}/include/clib/forward-list.h"
         "${PROJECT_BINARY_DIR}/include/clib/hash-table.h"
         "${PROJECT_BINARY_DIR}/include/clib/hash-iterator.h"

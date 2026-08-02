@@ -30,6 +30,7 @@
 #include <clib/memory.h>
 #include <clib/mo.h>
 #include <clib/node.h>
+#include <clib/once.h>
 #include <clib/option.h>
 #include <clib/plural.h>
 #include <clib/pointer-array.h>

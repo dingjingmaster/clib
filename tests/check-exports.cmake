@@ -379,6 +379,8 @@ set(
     c_spin_lock_lock
     c_spin_lock_try_lock
     c_spin_lock_unlock
+    c_once_init
+    c_once_call
     c_random_free
     c_random_int_range
     c_random_new
