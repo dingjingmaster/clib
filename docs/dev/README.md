@@ -222,3 +222,6 @@
 | 2026-08-02 | L3 | public-contract, memory, concurrency, system, release | core | research | [39-research-m12-thread-pool.md](39-research-m12-thread-pool.md) | 已确认 | 固化 CThreadPool 固定 worker、close drain、join/free 和任务回调边界 |
 | 2026-08-02 | L3 | public-contract, memory, concurrency, system, release | core | plan | [39-plan-m12-thread-pool.md](39-plan-m12-thread-pool.md) | 已完成 | 固化 CThreadPool API、队列复用、生命周期测试和发布门禁 |
 | 2026-08-02 | L3 | public-contract, memory, concurrency, system, release | core | summary | [39-summary-m12-thread-pool.md](39-summary-m12-thread-pool.md) | 已完成 | 完成固定 worker、条件队列 drain、close/join/free；全量 CTest 227/227、线程相关 TSan 23/23、定向 ASan/UBSan 38/38 通过 |
+| 2026-08-02 | L3 | public-contract, system, release | core | research | [40-research-m13-time.md](40-research-m13-time.md) | 已确认 | 固化单调微秒时钟和 Unix 实时微秒时钟的跨平台边界 |
+| 2026-08-02 | L3 | public-contract, system, release | core | plan | [40-plan-m13-time.md](40-plan-m13-time.md) | 已完成 | 固化时间 API、POSIX/Windows 实现、错误语义和发布门禁 |
+| 2026-08-02 | L3 | public-contract, system, release | core | summary | [40-summary-m13-time.md](40-summary-m13-time.md) | 已完成 | 完成跨平台单调/实时微秒时钟；全量 CTest 230/230，时间、导出和安装消费者 TSan 5/5、ASan/UBSan 5/5 通过 |

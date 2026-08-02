@@ -108,6 +108,7 @@ configure_file(src/core/async-queue.h "${PROJECT_BINARY_DIR}/include/clib/async-
 configure_file(src/core/tls.h "${PROJECT_BINARY_DIR}/include/clib/tls.h" COPYONLY)
 configure_file(src/core/thread.h "${PROJECT_BINARY_DIR}/include/clib/thread.h" COPYONLY)
 configure_file(src/core/thread-pool.h "${PROJECT_BINARY_DIR}/include/clib/thread-pool.h" COPYONLY)
+configure_file(src/core/time.h "${PROJECT_BINARY_DIR}/include/clib/time.h" COPYONLY)
 configure_file(
     src/core/bytes.h
     "${PROJECT_BINARY_DIR}/include/clib/bytes.h"
@@ -317,6 +318,7 @@ set(CLIB_SOURCES
     src/core/tls.c
     src/core/thread.c
     src/core/thread-pool.c
+    src/core/time.c
     src/core/memory.c
     src/core/quark.c
     src/core/random.c
@@ -790,6 +792,7 @@ set(
     tests/headers/tls.c
     tests/headers/thread.c
     tests/headers/thread_pool.c
+    tests/headers/time.c
     tests/headers/pointer-array.c
     tests/headers/bytes.c
     tests/headers/checksum.c

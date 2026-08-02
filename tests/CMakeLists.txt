@@ -64,6 +64,7 @@ clib_add_dual_test(async_queue test-async-queue.c)
 clib_add_dual_test(tls test-tls.c)
 clib_add_dual_test(thread test-thread.c)
 clib_add_dual_test(thread_pool test-thread-pool.c)
+clib_add_dual_test(time test-time.c)
 clib_add_dual_test(ascii test-ascii.c)
 clib_add_dual_test(array test-array.c)
 clib_add_dual_test(base64 test-base64.c)
@@ -164,6 +165,7 @@ foreach(header IN ITEMS
         tls
         thread
         thread_pool
+        time
         forward-list
         hash-table
         hash-iterator

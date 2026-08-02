@@ -399,6 +399,8 @@ set(
     c_thread_join
     c_thread_free
     c_thread_pool_new
+    c_time_monotonic_us
+    c_time_real_us
     c_thread_pool_push
     c_thread_pool_close
     c_thread_pool_join

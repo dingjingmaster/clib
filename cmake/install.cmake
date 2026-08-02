@@ -58,6 +58,7 @@ install(
         "${PROJECT_BINARY_DIR}/include/clib/tls.h"
         "${PROJECT_BINARY_DIR}/include/clib/thread.h"
         "${PROJECT_BINARY_DIR}/include/clib/thread-pool.h"
+        "${PROJECT_BINARY_DIR}/include/clib/time.h"
         "${PROJECT_BINARY_DIR}/include/clib/forward-list.h"
         "${PROJECT_BINARY_DIR}/include/clib/hash-table.h"
         "${PROJECT_BINARY_DIR}/include/clib/hash-iterator.h"
