@@ -105,6 +105,10 @@ configure_file(src/core/variant-serialize.h "${PROJECT_BINARY_DIR}/include/clib/
 configure_file(src/core/spin-lock.h "${PROJECT_BINARY_DIR}/include/clib/spin-lock.h" COPYONLY)
 configure_file(src/core/atomic.h "${PROJECT_BINARY_DIR}/include/clib/atomic.h" COPYONLY)
 configure_file(src/core/bit-lock.h "${PROJECT_BINARY_DIR}/include/clib/bit-lock.h" COPYONLY)
+configure_file(src/core/mutex.h "${PROJECT_BINARY_DIR}/include/clib/mutex.h" COPYONLY)
+configure_file(src/core/cond.h "${PROJECT_BINARY_DIR}/include/clib/cond.h" COPYONLY)
+configure_file(src/core/rec-mutex.h "${PROJECT_BINARY_DIR}/include/clib/rec-mutex.h" COPYONLY)
+configure_file(src/core/rw-lock.h "${PROJECT_BINARY_DIR}/include/clib/rw-lock.h" COPYONLY)
 configure_file(src/core/once.h "${PROJECT_BINARY_DIR}/include/clib/once.h" COPYONLY)
 configure_file(src/core/async-queue.h "${PROJECT_BINARY_DIR}/include/clib/async-queue.h" COPYONLY)
 configure_file(src/core/tls.h "${PROJECT_BINARY_DIR}/include/clib/tls.h" COPYONLY)
@@ -333,6 +337,10 @@ set(CLIB_SOURCES
     src/core/spin-lock.c
     src/core/atomic.c
     src/core/bit-lock.c
+    src/core/mutex.c
+    src/core/cond.c
+    src/core/rec-mutex.c
+    src/core/rw-lock.c
     src/core/once.c
     src/core/async-queue.c
     src/core/tls.c
@@ -582,6 +590,10 @@ set(
     src/core/spin-lock.c
     src/core/atomic.c
     src/core/bit-lock.c
+    src/core/mutex.c
+    src/core/cond.c
+    src/core/rec-mutex.c
+    src/core/rw-lock.c
     src/core/once.c
     src/core/async-queue.c
     src/core/tls.c
@@ -713,6 +725,14 @@ set(
     src/core/atomic.c
     src/core/bit-lock.h
     src/core/bit-lock.c
+    src/core/mutex.h
+    src/core/mutex.c
+    src/core/cond.h
+    src/core/cond.c
+    src/core/rec-mutex.h
+    src/core/rec-mutex.c
+    src/core/rw-lock.h
+    src/core/rw-lock.c
     src/core/once.h
     src/core/once.c
     src/core/async-queue.h

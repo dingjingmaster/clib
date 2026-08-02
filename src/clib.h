@@ -16,6 +16,7 @@
 #include <clib/charset.h>
 #include <clib/checked-math.h>
 #include <clib/checksum.h>
+#include <clib/cond.h>
 #include <clib/context.h>
 #include <clib/dataset.h>
 #include <clib/directory.h>
@@ -39,6 +40,7 @@
 #include <clib/markup.h>
 #include <clib/memory.h>
 #include <clib/mo.h>
+#include <clib/mutex.h>
 #include <clib/node.h>
 #include <clib/once.h>
 #include <clib/option.h>
@@ -50,9 +52,11 @@
 #include <clib/queue.h>
 #include <clib/random.h>
 #include <clib/rc-box.h>
+#include <clib/rec-mutex.h>
 #include <clib/ref-count.h>
 #include <clib/ref-string.h>
 #include <clib/regex.h>
+#include <clib/rw-lock.h>
 #include <clib/scanner.h>
 #include <clib/sequence-iterator.h>
 #include <clib/sequence.h>

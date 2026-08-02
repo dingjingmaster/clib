@@ -73,6 +73,7 @@ clib_add_dual_test(variant_fuzz test-variant-fuzz.c)
 clib_add_dual_test(spin_lock test-spin-lock.c)
 clib_add_dual_test(atomic test-atomic.c)
 clib_add_dual_test(bit_lock test-bit-lock.c)
+clib_add_dual_test(sync test-sync.c)
 clib_add_dual_test(once test-once.c)
 clib_add_dual_test(async_queue test-async-queue.c)
 clib_add_dual_test(tls test-tls.c)
@@ -106,6 +107,7 @@ foreach(linkage IN ITEMS static shared)
     target_link_libraries(dataset_thread_${linkage} PRIVATE Threads::Threads)
     target_link_libraries(spin_lock_${linkage} PRIVATE Threads::Threads)
     target_link_libraries(bit_lock_${linkage} PRIVATE Threads::Threads)
+    target_link_libraries(sync_${linkage} PRIVATE Threads::Threads)
     target_link_libraries(once_${linkage} PRIVATE Threads::Threads)
     target_link_libraries(async_queue_${linkage} PRIVATE Threads::Threads)
     target_link_libraries(tls_${linkage} PRIVATE Threads::Threads)
@@ -188,6 +190,10 @@ foreach(header IN ITEMS
         spin_lock
         atomic
         bit_lock
+        cond
+        mutex
+        rec-mutex
+        rw-lock
         once
         async_queue
         tls

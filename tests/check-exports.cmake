@@ -94,6 +94,29 @@ set(
     c_bit_lock
     c_bit_try_lock
     c_bit_unlock
+    c_mutex_init
+    c_mutex_clear
+    c_mutex_lock
+    c_mutex_try_lock
+    c_mutex_unlock
+    c_cond_init
+    c_cond_clear
+    c_cond_wait
+    c_cond_wait_timeout
+    c_cond_notify_all
+    c_rec_mutex_init
+    c_rec_mutex_clear
+    c_rec_mutex_lock
+    c_rec_mutex_try_lock
+    c_rec_mutex_unlock
+    c_rw_lock_init
+    c_rw_lock_clear
+    c_rw_lock_reader_lock
+    c_rw_lock_reader_try_lock
+    c_rw_lock_reader_unlock
+    c_rw_lock_writer_lock
+    c_rw_lock_writer_try_lock
+    c_rw_lock_writer_unlock
     c_charset_convert
     c_bytes_unref_to_data
     c_calloc

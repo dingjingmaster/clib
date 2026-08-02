@@ -23,6 +23,7 @@
 | 2026-07-31 | L4 | memory, lifecycle, concurrency, public-contract, system, release, performance-critical | core/platform/loop | research | [3-research-glib-foundation.md](3-research-glib-foundation.md) | 已确认 | 调研 GLib `glib/` 现代功能，确认独立 API、单套双产物、内部平台适配层、双层错误模型、混合内置第三方和 15 个实施里程碑 |
 | 2026-07-31 | L3 | memory, public-contract, release | core | summary | [1-summary-core-foundation.md](1-summary-core-foundation.md) | 已完成 | 记录双产物、API、安装、Linux 验证结果和未执行平台风险 |
 | 2026-08-02 | L3 | concurrency, public-contract, performance-critical, release | core | summary | [94-summary-glib-core-b1.md](94-summary-glib-core-b1.md) | 已完成 | 完成顺序一致原子整数/指针、位运算和位锁；普通 CTest 271/271，TSan、ASan/UBSan、Valgrind、导出安装和分析通过 |
+| 2026-08-02 | L3 | concurrency, lifecycle, public-contract, performance-critical, release | core | summary | [95-summary-glib-core-b2.md](95-summary-glib-core-b2.md) | 已完成 | 完成 Mutex、Cond、递归 Mutex 和 RWLock 首个公共同步子集；全量 CTest 277/277，TSan、ASan/UBSan、Valgrind、导出安装和分析通过 |
 | 2026-07-31 | L2 | external-effect | workflow | plan | [2-plan-project-workflow.md](2-plan-project-workflow.md) | 已完成 | 创建并验证 `AGENTS.project.md`，使原地开发和阶段提交规则生效 |
 | 2026-07-31 | L2 | external-effect | workflow | task | [2-task-project-workflow.md](2-task-project-workflow.md) | 已完成 | 固定当前检出目录开发、阶段开始前提交和异常工作区保护规则 |
 | 2026-07-31 | L3 | memory, public-contract, release | core | plan | [1-plan-core-foundation.md](1-plan-core-foundation.md) | 已完成 | 拆解并完成双产物、版本/内存 API、安装消费、示例、内存检查和代码扫描 |
