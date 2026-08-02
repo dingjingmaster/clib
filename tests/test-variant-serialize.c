@@ -1,5 +1,5 @@
-#include <clib/variant-serialize.h>
 #include <clib/memory.h>
+#include <clib/variant-serialize.h>
 
 #include <assert.h>
 #include <string.h>
@@ -29,23 +29,25 @@ static void check_roundtrip (CVariant* value)
 
 int main (void)
 {
-    CVariant*       booleanValue = c_variant_new_boolean (true);
-    CVariant*       integerValue = c_variant_new_int64 (INT64_MIN);
-    CVariant*       unsignedValue = c_variant_new_uint64 (UINT64_MAX);
-    CVariant*       stringValue = c_variant_new_string (c_string_view_from_cstr ("a:b\n"));
-    CVariant*       children[] = {booleanValue, integerValue, unsignedValue, stringValue};
-    CVariant*       tuple = c_variant_new_tuple (children, 4);
-    CVariant*       arrayChildren[] = {booleanValue, c_variant_new_boolean (false)};
-    CVariant*       array = c_variant_new_array (arrayChildren, 2);
-    char*           textData;
-    size_t          textSize;
-    size_t          errorOffset;
-    CVariant*       parsed;
+    CVariant* booleanValue = c_variant_new_boolean (true);
+    CVariant* integerValue = c_variant_new_int64 (INT64_MIN);
+    CVariant* doubleValue = c_variant_new_double (3.5);
+    CVariant* unsignedValue = c_variant_new_uint64 (UINT64_MAX);
+    CVariant* stringValue = c_variant_new_string (c_string_view_from_cstr ("a:b\n"));
+    CVariant* children[] = {booleanValue, integerValue, unsignedValue, stringValue};
+    CVariant* tuple = c_variant_new_tuple (children, 4);
+    CVariant* arrayChildren[] = {booleanValue, c_variant_new_boolean (false)};
+    CVariant* array = c_variant_new_array (arrayChildren, 2);
+    char*     textData;
+    size_t    textSize;
+    size_t    errorOffset;
+    CVariant* parsed;
 
-    assert (booleanValue != NULL && integerValue != NULL && unsignedValue != NULL && stringValue != NULL &&
-            tuple != NULL && array != NULL);
+    assert (booleanValue != NULL && doubleValue != NULL && integerValue != NULL && unsignedValue != NULL &&
+            stringValue != NULL && tuple != NULL && array != NULL);
     check_roundtrip (booleanValue);
     check_roundtrip (integerValue);
+    check_roundtrip (doubleValue);
     check_roundtrip (unsignedValue);
     check_roundtrip (stringValue);
     check_roundtrip (tuple);
@@ -61,6 +63,7 @@ int main (void)
     c_variant_unref (array);
     c_variant_unref (booleanValue);
     c_variant_unref (integerValue);
+    c_variant_unref (doubleValue);
     c_variant_unref (unsignedValue);
     c_variant_unref (stringValue);
     c_variant_unref (arrayChildren[1]);

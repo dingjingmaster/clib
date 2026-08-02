@@ -212,6 +212,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 ### 2.12 Variant 类型签名
 
 - `CVariantTypeSpec` 保存不可变、拥有型签名副本，当前支持 `b/x/t/s`、数组和 Tuple。
+- Variant 当前另支持 `double`（签名 `d`），并接入 clib 自有文本/二进制 round-trip。
 - 构造时校验完整签名并限制递归深度；Maybe、字典、Variant 包装和 GLib 二进制兼容暂不实现。
 每个导出函数使用 `C_API` 并放在 extern C 宏之间，各模块头不得重复展开
 `#ifdef __cplusplus`。

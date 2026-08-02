@@ -505,6 +505,8 @@ set(
     c_variant_type_spec_get_string
     c_variant_type_spec_is_container
     c_variant_type_spec_equal
+    c_variant_new_double
+    c_variant_get_double
     c_variant_new_array
     c_variant_new_int64
     c_variant_new_string

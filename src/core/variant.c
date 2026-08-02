@@ -13,6 +13,7 @@ struct _CVariant
     union
     {
         bool     booleanValue;
+        double   doubleValue;
         int64_t  int64Value;
         uint64_t uint64Value;
         char*    stringValue;
@@ -40,6 +41,14 @@ CVariant* c_variant_new_boolean (bool value)
     CVariant* variant = c_variant_alloc (C_VARIANT_TYPE_BOOLEAN);
     if (variant != NULL)
         variant->value.booleanValue = value;
+    return variant;
+}
+
+CVariant* c_variant_new_double (double value)
+{
+    CVariant* variant = c_variant_alloc (C_VARIANT_TYPE_DOUBLE);
+    if (variant != NULL)
+        variant->value.doubleValue = value;
     return variant;
 }
 
@@ -204,6 +213,14 @@ int c_variant_get_boolean (const CVariant* variant, bool* value)
     if (c_variant_check (variant, C_VARIANT_TYPE_BOOLEAN, value) != 0)
         return -1;
     *(bool*)value = variant->value.booleanValue;
+    return 0;
+}
+
+int c_variant_get_double (const CVariant* variant, double* value)
+{
+    if (c_variant_check (variant, C_VARIANT_TYPE_DOUBLE, value) != 0)
+        return -1;
+    *(double*)value = variant->value.doubleValue;
     return 0;
 }
 

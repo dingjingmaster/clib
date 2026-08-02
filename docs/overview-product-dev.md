@@ -179,3 +179,4 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | 2026-08-02 | 完成 GLib core F.5 目录迭代 rewind 首切片 | 增加持有型目录迭代器重置能力 | [GLib core F.5 总结](dev/104-summary-glib-core-f5.md) |
 | 2026-08-02 | 完成 GLib core F.6 文件权限模式首切片 | 增加跨平台文件权限模式设置包装 | [GLib core F.6 总结](dev/105-summary-glib-core-f6.md) |
 | 2026-08-02 | 完成 GLib core G.1 Variant 类型签名首切片 | 增加不可变 Variant 类型签名解析和比较 | [GLib core G.1 总结](dev/106-summary-glib-core-g1.md) |
+| 2026-08-02 | 完成 GLib core G.2 Variant double 基本类型首切片 | 增加 double 值和 clib 自有 canonical round-trip | [GLib core G.2 总结](dev/107-summary-glib-core-g2.md) |

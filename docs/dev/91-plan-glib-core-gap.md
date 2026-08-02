@@ -118,3 +118,4 @@
 | F.5 | 目录迭代 rewind 首切片 | 已完成 | `c_directory_rewind()` 将持有型迭代器回到首项之前；不改变无序迭代和非并发契约 |
 | F.6 | 文件权限模式首切片 | 已完成 | `c_file_set_mode()` 包装 POSIX `chmod` 和 Windows `_chmod`；Windows 仅承诺可读/可写子集 |
 | G.1 | Variant 类型签名首切片 | 已完成 | `CVariantTypeSpec` 支持 b/x/t/s、数组和 Tuple 的不可变解析、比较与容器判断 |
+| G.2 | Variant double 基本类型首切片 | 已完成 | 增加 double 构造/读取，并接入 clib 自有 canonical 文本/二进制 round-trip；不声称 GLib 序列化兼容 |

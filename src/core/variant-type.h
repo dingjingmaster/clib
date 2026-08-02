@@ -9,7 +9,7 @@ C_BEGIN_EXTERN_C
 
 typedef struct _CVariantTypeSpec CVariantTypeSpec;
 
-/** @brief 解析并复制 Variant 类型签名；当前支持 b/x/t/s、数组和 Tuple。 */
+/** @brief 解析并复制 Variant 类型签名；当前支持 b/d/x/t/s、数组和 Tuple。 */
 C_API CVariantTypeSpec* c_variant_type_spec_new (const char* signature);
 /** @brief 释放类型签名对象。 */
 C_API void c_variant_type_spec_free (CVariantTypeSpec* type);

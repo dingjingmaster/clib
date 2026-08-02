@@ -18,7 +18,7 @@ static int c_variant_type_parse (const char* signature, size_t* offset, size_t d
         return -1;
     }
     value = signature[(*offset)++];
-    if (value == 'b' || value == 'x' || value == 't' || value == 's') {
+    if (value == 'b' || value == 'd' || value == 'x' || value == 't' || value == 's') {
         return 0;
     }
     if (value == 'a') {

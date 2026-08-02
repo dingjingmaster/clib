@@ -2,9 +2,12 @@
 
 #include "memory.h"
 
+#include <clib/ascii.h>
+
 #include <errno.h>
 #include <limits.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 
 #define C_VARIANT_SERIALIZE_MAX_DEPTH 64u
@@ -111,6 +114,19 @@ static int c_variant_serialize_text_value (const CVariant* variant, CVariantSeri
         if (c_variant_get_boolean (variant, &value) != 0)
             return -1;
         return c_variant_buffer_append (buffer, value ? "b1" : "b0", 2);
+    }
+    if (type == C_VARIANT_TYPE_DOUBLE) {
+        char   text[64];
+        double value;
+        int    length;
+        if (c_variant_get_double (variant, &value) != 0)
+            return -1;
+        length = snprintf (text, sizeof (text), "%.17g", value);
+        if (length < 0 || (size_t)length >= sizeof (text) || c_variant_buffer_append_byte (buffer, 'd') != 0 ||
+            c_variant_buffer_append_decimal (buffer, (size_t)length) != 0 ||
+            c_variant_buffer_append_byte (buffer, ':') != 0)
+            return -1;
+        return c_variant_buffer_append (buffer, text, (size_t)length);
     }
     if (type == C_VARIANT_TYPE_INT64) {
         int64_t  value;
@@ -256,6 +272,32 @@ static CVariant* c_variant_parse_text_value (CVariantParseState* state)
             return result;
         }
     }
+    if (tag == 'd') {
+        CStringView text;
+        double      value;
+        size_t      length;
+        size_t      consumed;
+        if (c_variant_parse_size (state, &length) != 0 || state->offset == state->size ||
+            state->data[state->offset] != ':' || length > state->size - state->offset - 1) {
+            --state->depth;
+            errno = EINVAL;
+            return NULL;
+        }
+        ++state->offset;
+        text.data = (const char*)state->data + state->offset;
+        text.size = length;
+        if (c_ascii_to_double (text, &value, &consumed) != 0 || consumed != length) {
+            --state->depth;
+            errno = EINVAL;
+            return NULL;
+        }
+        state->offset += length;
+        {
+            CVariant* result = c_variant_new_double (value);
+            --state->depth;
+            return result;
+        }
+    }
     if (tag == 's') {
         CVariant*   result;
         CStringView value;
@@ -350,6 +392,15 @@ static int c_variant_serialize_binary_value (const CVariant* variant, CVariantSe
         tag = value ? '1' : '0';
         return c_variant_buffer_append (buffer, "B", 1) != 0 || c_variant_buffer_append_byte (buffer, tag) != 0 ? -1
                                                                                                                 : 0;
+    }
+    case C_VARIANT_TYPE_DOUBLE: {
+        double   doubleValue;
+        uint64_t bits;
+        if (c_variant_get_double (variant, &doubleValue) != 0)
+            return -1;
+        memcpy (&bits, &doubleValue, sizeof (bits));
+        return c_variant_buffer_append_byte (buffer, 'D') != 0 || c_variant_buffer_append_u64 (buffer, bits) != 0 ? -1
+                                                                                                                  : 0;
     }
     case C_VARIANT_TYPE_INT64: {
         int64_t value;
@@ -454,6 +505,18 @@ static CVariant* c_variant_parse_binary_value (CVariantParseState* state)
             result = c_variant_new_int64 ((int64_t)value);
         else
             result = c_variant_new_uint64 (value);
+        --state->depth;
+        return result;
+    }
+    if (tag == 'D') {
+        CVariant* result;
+        double    doubleValue;
+        if (c_variant_parse_binary_u64 (state, &value) != 0) {
+            --state->depth;
+            return NULL;
+        }
+        memcpy (&doubleValue, &value, sizeof (doubleValue));
+        result = c_variant_new_double (doubleValue);
         --state->depth;
         return result;
     }
