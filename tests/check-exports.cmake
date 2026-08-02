@@ -350,12 +350,15 @@ set(
     c_log_emit
     c_assert_check
     c_variant_get_boolean
+    c_variant_get_child
     c_variant_get_int64
+    c_variant_n_children
     c_variant_get_string
     c_variant_get_uint64
     c_variant_new_boolean
     c_variant_new_int64
     c_variant_new_string
+    c_variant_new_tuple
     c_variant_new_uint64
     c_variant_ref
     c_variant_type

@@ -183,3 +183,6 @@
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | research | [26-research-m11-variant.md](26-research-m11-variant.md) | 已确认 | 明确 Variant 首先实现基础标量、所有权和引用计数 |
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | plan | [26-plan-m11-variant.md](26-plan-m11-variant.md) | 已完成 | 固化标量类型、UTF-8、严格取值和生命周期契约 |
 | 2026-08-02 | L3 | public-contract, memory, security, release | core | summary | [26-summary-m11-variant.md](26-summary-m11-variant.md) | 已完成 | 完成无系统依赖的 Variant 基础值首切片 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | research | [27-research-m11-tuple.md](27-research-m11-tuple.md) | 已确认 | 明确 Tuple 子值所有权、引用生命周期和失败回滚边界 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | plan | [27-plan-m11-tuple.md](27-plan-m11-tuple.md) | 已完成 | 固化 Tuple 构造、子值访问、越界和释放契约 |
+| 2026-08-02 | L3 | public-contract, memory, security, release | core | summary | [27-summary-m11-tuple.md](27-summary-m11-tuple.md) | 已完成 | 完成无系统依赖的 Variant Tuple 复合值 |

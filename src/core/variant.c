@@ -16,6 +16,11 @@ struct _CVariant
         int64_t  int64Value;
         uint64_t uint64Value;
         char*    stringValue;
+        struct
+        {
+            CVariant** children;
+            size_t     count;
+        } tuple;
     } value;
 };
 
@@ -75,6 +80,37 @@ CVariant* c_variant_new_string (CStringView value)
     return variant;
 }
 
+CVariant* c_variant_new_tuple (CVariant* const* children, size_t count)
+{
+    CVariant* variant;
+    size_t    index;
+    if (count != 0 && children == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    variant = c_variant_alloc (C_VARIANT_TYPE_TUPLE);
+    if (variant == NULL)
+        return NULL;
+    variant->value.tuple.children = c_calloc_array (count, sizeof (*variant->value.tuple.children));
+    if (count != 0 && variant->value.tuple.children == NULL) {
+        c_free (variant);
+        return NULL;
+    }
+    variant->value.tuple.count = count;
+    for (index = 0; index < count; ++index) {
+        if (children[index] == NULL || c_variant_ref (children[index]) == NULL) {
+            while (index != 0)
+                c_variant_unref (variant->value.tuple.children[--index]);
+            c_free (variant->value.tuple.children);
+            c_free (variant);
+            errno = EINVAL;
+            return NULL;
+        }
+        variant->value.tuple.children[index] = children[index];
+    }
+    return variant;
+}
+
 CVariant* c_variant_ref (CVariant* variant)
 {
     if (variant == NULL) {
@@ -97,6 +133,12 @@ void c_variant_unref (CVariant* variant)
         return;
     if (variant->type == C_VARIANT_TYPE_STRING)
         c_free (variant->value.stringValue);
+    if (variant->type == C_VARIANT_TYPE_TUPLE) {
+        size_t index;
+        for (index = 0; index < variant->value.tuple.count; ++index)
+            c_variant_unref (variant->value.tuple.children[index]);
+        c_free (variant->value.tuple.children);
+    }
     c_free (variant);
 }
 
@@ -144,4 +186,22 @@ int c_variant_get_string (const CVariant* variant, CStringView* value)
         return -1;
     *value = c_string_view_from_cstr (variant->value.stringValue);
     return 0;
+}
+
+int c_variant_n_children (const CVariant* variant, size_t* count)
+{
+    if (c_variant_check (variant, C_VARIANT_TYPE_TUPLE, count) != 0)
+        return -1;
+    *count = variant->value.tuple.count;
+    return 0;
+}
+
+int c_variant_get_child (const CVariant* variant, size_t index, CVariant** child)
+{
+    if (c_variant_check (variant, C_VARIANT_TYPE_TUPLE, child) != 0 || index >= variant->value.tuple.count) {
+        errno = EINVAL;
+        return -1;
+    }
+    *child = c_variant_ref (variant->value.tuple.children[index]);
+    return *child == NULL ? -1 : 0;
 }

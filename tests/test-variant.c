@@ -8,18 +8,26 @@ int main (void)
     CVariant*   booleanValue = c_variant_new_boolean (true);
     CVariant*   integerValue = c_variant_new_int64 (-7);
     CVariant*   stringValue = c_variant_new_string (c_string_view_from_cstr ("hello"));
+    CVariant*   children[] = {booleanValue, integerValue};
+    CVariant*   tuple = c_variant_new_tuple (children, 2);
+    CVariant*   child;
+    size_t      childCount;
     bool        booleanResult;
     int64_t     integerResult;
     CStringView stringResult;
-    assert (booleanValue != NULL && integerValue != NULL && stringValue != NULL);
+    assert (booleanValue != NULL && integerValue != NULL && stringValue != NULL && tuple != NULL);
     assert (c_variant_get_boolean (booleanValue, &booleanResult) == 0 && booleanResult);
     assert (c_variant_get_int64 (integerValue, &integerResult) == 0 && integerResult == -7);
     assert (c_variant_get_string (stringValue, &stringResult) == 0 && stringResult.size == 5 &&
             strcmp (stringResult.data, "hello") == 0);
+    assert (c_variant_n_children (tuple, &childCount) == 0 && childCount == 2);
+    assert (c_variant_get_child (tuple, 1, &child) == 0 && c_variant_type (child) == C_VARIANT_TYPE_INT64);
+    c_variant_unref (child);
     assert (c_variant_ref (stringValue) == stringValue);
     c_variant_unref (booleanValue);
     c_variant_unref (integerValue);
     c_variant_unref (stringValue);
+    c_variant_unref (tuple);
     c_variant_unref (stringValue);
     return 0;
 }
