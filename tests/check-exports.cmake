@@ -391,6 +391,8 @@ set(
     c_tls_key_free
     c_tls_get
     c_tls_set
+    c_thread_self
+    c_thread_equal
     c_random_free
     c_random_int_range
     c_random_new

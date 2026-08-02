@@ -213,3 +213,6 @@
 | 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | research | [36-research-m12-tls.md](36-research-m12-tls.md) | 已确认 | 固化 CTls 固定键槽、编译器 TLS 和无析构回调边界 |
 | 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | plan | [36-plan-m12-tls.md](36-plan-m12-tls.md) | 已完成 | 固化 CTls API、原子键分配、线程隔离测试和发布门禁 |
 | 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | summary | [36-summary-m12-tls.md](36-summary-m12-tls.md) | 已完成 | 完成无 pthread 运行时依赖的 CTls 固定键槽首切片；全量 CTest 221/221、TSan 13/13、定向 ASan/UBSan 28/28 通过 |
+| 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | research | [37-research-m12-thread-id.md](37-research-m12-thread-id.md) | 已确认 | 固化 CThreadId 编译器 TLS 身份、比较语义和线程生命周期边界 |
+| 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | plan | [37-plan-m12-thread-id.md](37-plan-m12-thread-id.md) | 已完成 | 固化 CThreadId API、无系统线程库实现和线程隔离测试范围 |
+| 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | summary | [37-summary-m12-thread-id.md](37-summary-m12-thread-id.md) | 已完成 | 完成无系统线程库依赖的 CThreadId 身份首切片；全量 CTest 224/224、线程相关 TSan 20/20、定向 ASan/UBSan 35/35 通过 |

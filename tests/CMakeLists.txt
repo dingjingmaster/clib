@@ -62,6 +62,7 @@ clib_add_dual_test(spin_lock test-spin-lock.c)
 clib_add_dual_test(once test-once.c)
 clib_add_dual_test(async_queue test-async-queue.c)
 clib_add_dual_test(tls test-tls.c)
+clib_add_dual_test(thread test-thread.c)
 clib_add_dual_test(ascii test-ascii.c)
 clib_add_dual_test(array test-array.c)
 clib_add_dual_test(base64 test-base64.c)
@@ -91,6 +92,7 @@ foreach(linkage IN ITEMS static shared)
     target_link_libraries(once_${linkage} PRIVATE Threads::Threads)
     target_link_libraries(async_queue_${linkage} PRIVATE Threads::Threads)
     target_link_libraries(tls_${linkage} PRIVATE Threads::Threads)
+    target_link_libraries(thread_${linkage} PRIVATE Threads::Threads)
     target_link_libraries(ref_count_${linkage} PRIVATE Threads::Threads)
     target_link_libraries(ref_string_${linkage} PRIVATE Threads::Threads)
     target_link_libraries(rc_box_${linkage} PRIVATE Threads::Threads)
@@ -158,6 +160,7 @@ foreach(header IN ITEMS
         once
         async_queue
         tls
+        thread
         forward-list
         hash-table
         hash-iterator
