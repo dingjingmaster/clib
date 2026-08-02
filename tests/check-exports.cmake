@@ -108,6 +108,9 @@ set(
     c_channel_write
     c_channel_close
     c_timezone_current_offset
+    c_process_spawn
+    c_process_wait
+    c_process_free
     c_error_propagate
     c_error_set
     c_error_wrap

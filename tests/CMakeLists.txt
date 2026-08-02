@@ -30,6 +30,7 @@ clib_add_dual_test(directory test-directory.c)
 clib_add_dual_test(file_mapping test-file-mapping.c)
 clib_add_dual_test(channel test-channel.c)
 clib_add_dual_test(timezone test-timezone.c)
+clib_add_dual_test(process test-process.c)
 clib_add_dual_test(quark test-quark.c)
 clib_add_dual_test(quark_thread test-quark-thread.c)
 clib_add_dual_test(random test-random.c)
@@ -153,6 +154,7 @@ foreach(header IN ITEMS
         file_mapping
         channel
         timezone
+        process
         format
         glob
         hostname

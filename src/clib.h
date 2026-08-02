@@ -41,6 +41,7 @@
 #include <clib/path.h>
 #include <clib/plural.h>
 #include <clib/pointer-array.h>
+#include <clib/process.h>
 #include <clib/quark.h>
 #include <clib/queue.h>
 #include <clib/random.h>

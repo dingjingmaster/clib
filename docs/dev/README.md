@@ -252,3 +252,6 @@
 | 2026-08-02 | L3 | public-contract, system, release | core | research | [49-research-m13-file-size.md](49-research-m13-file-size.md) | 已确认 | 固化普通文件大小、非普通文件和溢出边界 |
 | 2026-08-02 | L3 | public-contract, system, release | core | plan | [49-plan-m13-file-size.md](49-plan-m13-file-size.md) | 已完成 | 固化文件大小 API、平台实现和发布门禁 |
 | 2026-08-02 | L3 | public-contract, system, release | core | summary | [49-summary-m13-file-size.md](49-summary-m13-file-size.md) | 已完成 | 完成普通文件大小查询；全量 CTest 251/251，文件、映射、导出和安装消费者 TSan/ASan/UBSan 各 14/14 通过 |
+| 2026-08-02 | L3 | public-contract, concurrency, system, release | core | research | [50-research-m14-process.md](50-research-m14-process.md) | 已确认 | 固化进程启动、argv、等待、退出码和释放边界 |
+| 2026-08-02 | L3 | public-contract, concurrency, system, release | core | plan | [50-plan-m14-process.md](50-plan-m14-process.md) | 已完成 | 固化 CProcess API、POSIX/Windows 实现和发布门禁 |
+| 2026-08-02 | L3 | public-contract, concurrency, system, release | core | summary | [50-summary-m14-process.md](50-summary-m14-process.md) | 已完成 | 完成跨平台进程启动与等待；全量 CTest 254/254，进程、导出和安装消费者 TSan/ASan/UBSan 各 5/5 通过 |
