@@ -3,7 +3,7 @@
 > 文档元数据
 > - 文档类型：module
 > - 文件路径：docs/dev/modules/core.md
-> - 文档版本：v1.21.0
+> - 文档版本：v1.22.0
 > - 最后更新：2026-08-02
 > - 维护范围：clib-core 的 C99 代码规范、公共 ABI、内存、错误、所有权、线程与验证契约
 
@@ -496,6 +496,8 @@ Default_Ignorable_Code_Point 范围。
 
 `c_thread_join_timeout()` 在指定毫秒内等待线程完成并回收句柄；超时返回 `ETIMEDOUT`，不取消线程且保留后续 `join/free` 能力。
 
+`c_async_queue_pop_timeout()` 在指定毫秒内等待队列元素；超时返回 `ETIMEDOUT`，关闭空队列立即返回 false，超时或关闭失败均不修改输出指针。
+
 | `ref` | 获得新的共享引用 |
 | `unref` | 释放一个共享引用 |
 | `free` | 销毁单一所有者对象 |
@@ -962,6 +964,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-02 | task | 优化 M12 自旋等待 | 为 CSpinLock 和 CAsyncQueue 忙等路径加入平台 pause/yield hint，保持 API/ABI 和无系统库依赖不变 | 全量 CTest 224/224、关键 ASan/UBSan 22/22、关键 TSan 7/7、格式与动态依赖检查通过 |
 | 2026-08-02 | task | 完成 M12 CThread 生命周期首切片 | 增加 POSIX/Windows create、join、free 和 Threads 依赖传递 | 静态/共享、线程相关 TSan 20/20、定向 ASan/UBSan 35/35、全量 CTest 224/224、格式与安装导出通过；当前 Linux ldd 仅含 libc 和动态加载器 |
 | 2026-08-02 | task | 完成 M12 CThread 超时 join 首切片 | 增加完成状态通知、毫秒超时等待、超时后继续 join 和句柄生命周期保持 | 静态/共享、线程/线程池/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 263/263、格式通过 |
+| 2026-08-02 | task | 完成 M12 CAsyncQueue 超时弹出首切片 | 增加毫秒超时、零超时、关闭空队列和输出保持语义 | 静态/共享、异步队列/导出/头文件消费者 TSan 3/3、ASan/UBSan 3/3、全量 CTest 263/263、格式通过 |
 | 2026-08-02 | task | 完成 M12 CThreadPool 首切片 | 增加固定 worker、条件队列 drain、close/join/free 和任务回调 | 静态/共享、线程相关 TSan 23/23、定向 ASan/UBSan 38/38、全量 CTest 227/227、格式与安装导出通过；当前 Linux ldd 仅含 libc 和动态加载器 |
 | 2026-08-02 | task | 完成 M13 时间基础首切片 | 增加跨平台单调微秒时钟和 Unix 实时微秒时钟 | 静态/共享、时间/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 230/230、格式通过 |
 | 2026-08-02 | task | 完成 M13 环境变量首切片 | 增加跨平台环境变量读取、设置、覆盖和删除 | 静态/共享、环境/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 233/233、格式通过 |

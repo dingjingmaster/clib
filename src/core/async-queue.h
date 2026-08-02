@@ -6,6 +6,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 
 C_BEGIN_EXTERN_C
 
@@ -51,6 +52,15 @@ C_API bool c_async_queue_try_pop (CAsyncQueue* queue, void** value);
  * @note 当前实现使用原子自旋等待；调用方应避免在无生产者时永久等待。
  */
 C_API bool c_async_queue_pop (CAsyncQueue* queue, void** value);
+
+/**
+ * @brief 在限定时间内等待并弹出队首元素。
+ * @param queue: 有效队列。
+ * @param value: 输出元素指针；超时或关闭空队列时保持不变。
+ * @param timeoutMs: 最长等待毫秒数；0 表示只检查当前队列。
+ * @return 成功返回 true；超时返回 false 并设置 ETIMEDOUT，关闭空队列返回 false。
+ */
+C_API bool c_async_queue_pop_timeout (CAsyncQueue* queue, void** value, uint32_t timeoutMs);
 
 /**
  * @brief 关闭队列，不再接受新元素。

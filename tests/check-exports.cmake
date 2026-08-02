@@ -439,6 +439,7 @@ set(
     c_async_queue_push
     c_async_queue_try_pop
     c_async_queue_pop
+    c_async_queue_pop_timeout
     c_async_queue_length
     c_async_queue_close
     c_async_queue_is_closed

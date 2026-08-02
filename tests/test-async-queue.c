@@ -71,6 +71,14 @@ int main (void)
 
     assert (queue != NULL);
     assert (!c_async_queue_try_pop (queue, &value));
+    value = (void*)0x1234;
+    errno = 0;
+    assert (!c_async_queue_pop_timeout (queue, &value, 0) && errno == ETIMEDOUT && value == (void*)0x1234);
+    errno = 0;
+    assert (!c_async_queue_pop_timeout (queue, &value, 5) && errno == ETIMEDOUT && value == (void*)0x1234);
+    assert (c_async_queue_push (queue, (void*)7) == 0);
+    value = NULL;
+    assert (c_async_queue_pop_timeout (queue, &value, 0) && value == (void*)7);
     data[0] = (WorkerData){queue, 0, 1000};
     data[1] = (WorkerData){queue, 1000, 1000};
     consumerData = (ConsumerData){queue, &received, 2000};
@@ -107,6 +115,9 @@ int main (void)
     errno = 0;
     assert (c_async_queue_push (queue, NULL) == -1);
     assert (errno == EPIPE);
+    value = (void*)0x5678;
+    errno = 0;
+    assert (!c_async_queue_pop_timeout (queue, &value, 10) && errno == 0 && value == (void*)0x5678);
     assert (!c_async_queue_pop (queue, &value));
     c_async_queue_free (queue);
     return 0;

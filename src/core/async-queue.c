@@ -114,6 +114,41 @@ bool c_async_queue_pop (CAsyncQueue* queue, void** value)
     return true;
 }
 
+bool c_async_queue_pop_timeout (CAsyncQueue* queue, void** value, uint32_t timeoutMs)
+{
+    int waitResult;
+    if (queue == NULL || value == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    c_internal_mutex_lock (&queue->mutex);
+    while (c_queue_is_empty (queue->queue) && !queue->closed) {
+        if (timeoutMs == 0) {
+            c_internal_mutex_unlock (&queue->mutex);
+            errno = ETIMEDOUT;
+            return false;
+        }
+        waitResult = c_internal_condition_wait_timeout (&queue->condition, &queue->mutex, timeoutMs);
+        if (waitResult < 0) {
+            c_internal_mutex_unlock (&queue->mutex);
+            errno = EIO;
+            return false;
+        }
+        if (waitResult == 1 && c_queue_is_empty (queue->queue) && !queue->closed) {
+            c_internal_mutex_unlock (&queue->mutex);
+            errno = ETIMEDOUT;
+            return false;
+        }
+    }
+    if (c_queue_is_empty (queue->queue)) {
+        c_internal_mutex_unlock (&queue->mutex);
+        return false;
+    }
+    *value = c_queue_pop_front (queue->queue);
+    c_internal_mutex_unlock (&queue->mutex);
+    return true;
+}
+
 bool c_async_queue_close (CAsyncQueue* queue)
 {
     if (queue == NULL) {
