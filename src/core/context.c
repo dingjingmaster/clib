@@ -119,6 +119,46 @@ bool c_context_iteration (CContext* context, bool mayBlock)
     return true;
 }
 
+bool c_context_iteration_timeout (CContext* context, uint32_t timeoutMs)
+{
+    CContextTask* task;
+    int           waitResult;
+
+    if (context == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    c_internal_mutex_lock (&context->mutex);
+    while (context->head == NULL && !context->closed) {
+        if (timeoutMs == 0) {
+            c_internal_mutex_unlock (&context->mutex);
+            errno = ETIMEDOUT;
+            return false;
+        }
+        waitResult = c_internal_condition_wait_timeout (&context->condition, &context->mutex, timeoutMs);
+        if (waitResult < 0) {
+            c_internal_mutex_unlock (&context->mutex);
+            errno = EIO;
+            return false;
+        }
+        if (waitResult == 1 && context->head == NULL && !context->closed) {
+            c_internal_mutex_unlock (&context->mutex);
+            errno = ETIMEDOUT;
+            return false;
+        }
+    }
+    if (context->head == NULL) {
+        c_internal_mutex_unlock (&context->mutex);
+        return false;
+    }
+    task = context->head;
+    context->head = task->next;
+    c_internal_mutex_unlock (&context->mutex);
+    task->func (task->userData);
+    c_free (task);
+    return true;
+}
+
 bool c_context_pending (const CContext* context)
 {
     bool result;

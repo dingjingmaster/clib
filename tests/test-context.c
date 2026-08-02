@@ -1,6 +1,7 @@
 #include <clib/context.h>
 
 #include <assert.h>
+#include <errno.h>
 
 static void increment (void* userData)
 {
@@ -42,10 +43,17 @@ int main (void)
     assert (context != NULL);
     assert (!c_context_pending (context));
     assert (!c_context_iteration (context, false));
+    errno = 0;
+    assert (!c_context_iteration_timeout (context, 0) && errno == ETIMEDOUT);
+    errno = 0;
+    assert (!c_context_iteration_timeout (context, 5) && errno == ETIMEDOUT);
     assert (c_context_invoke (context, increment, &value));
     assert (c_context_pending (context));
     assert (c_context_iteration (context, false));
     assert (value == 1);
+    assert (c_context_invoke (context, increment, &value));
+    assert (c_context_iteration_timeout (context, 0));
+    assert (value == 2);
     assert (!c_context_pending (context));
     assert (c_context_invoke_priority (context, 10, record, &first));
     assert (c_context_invoke_priority (context, -10, record, &high));
@@ -58,6 +66,6 @@ int main (void)
     assert (orderValues[2] == 3);
     assert (c_context_invoke (context, increment, &value));
     assert (c_context_free (context));
-    assert (value == 1);
+    assert (value == 2);
     return 0;
 }

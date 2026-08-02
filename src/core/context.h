@@ -4,6 +4,7 @@
 #include <clib/macro.h>
 
 #include <stdbool.h>
+#include <stdint.h>
 
 C_BEGIN_EXTERN_C
 
@@ -22,6 +23,14 @@ C_API bool c_context_invoke_priority (CContext* context, int priority, CContextT
 
 /** @brief 执行一个待处理任务；mayBlock 为 true 且队列为空时等待。 */
 C_API bool c_context_iteration (CContext* context, bool mayBlock);
+
+/**
+ * @brief 在限定时间内等待并执行一个待处理任务。
+ * @param context: 有效 Context。
+ * @param timeoutMs: 最长等待毫秒数；0 表示只检查当前任务。
+ * @return 执行任务返回 true；超时返回 false 并设置 ETIMEDOUT，关闭空 Context 返回 false。
+ */
+C_API bool c_context_iteration_timeout (CContext* context, uint32_t timeoutMs);
 
 /** @brief 判断 Context 是否有待处理任务。 */
 C_API bool c_context_pending (const CContext* context);

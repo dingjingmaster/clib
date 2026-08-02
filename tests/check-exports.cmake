@@ -114,6 +114,7 @@ set(
     c_context_invoke
     c_context_invoke_priority
     c_context_iteration
+    c_context_iteration_timeout
     c_context_pending
     c_context_free
     c_main_loop_new
