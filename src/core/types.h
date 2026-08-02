@@ -15,6 +15,21 @@ C_BEGIN_EXTERN_C
 typedef void (*CDestroyNotify) (void* data);
 
 /**
+ * @brief 带调用方数据的无返回值回调函数。
+ * @param data: 回调数据。
+ * @param userData: 调用方数据。
+ */
+typedef void (*CFunc) (void* data, void* userData);
+
+/**
+ * @brief 同时接收键、值和调用方数据的回调函数。
+ * @param key: 键数据。
+ * @param value: 值数据。
+ * @param userData: 调用方数据。
+ */
+typedef void (*CHFunc) (void* key, void* value, void* userData);
+
+/**
  * @brief 比较两个值的回调函数。
  * @param left: 左侧值。
  * @param right: 右侧值。

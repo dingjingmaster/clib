@@ -315,6 +315,7 @@ set(
     c_malloc
     c_malloc_array
     c_calloc_array
+    c_clear_pointer
     c_memdup
     c_memzero
     c_pointer_array_append
@@ -590,6 +591,7 @@ set(
     c_rc_box_unref_full
     c_size_add_checked
     c_size_multiply_checked
+    c_steal_pointer
     c_str_compare
     c_str_equal
     c_str_hash

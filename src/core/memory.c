@@ -96,3 +96,31 @@ void c_free (void* ptr)
 {
     free (ptr);
 }
+
+void c_clear_pointer (void* pointer, CDestroyNotify destroy)
+{
+    void* value = NULL;
+
+    if (pointer == NULL) {
+        return;
+    }
+
+    value = *(void**)pointer;
+    *(void**)pointer = NULL;
+    if (value != NULL && destroy != NULL) {
+        destroy (value);
+    }
+}
+
+void* c_steal_pointer (void* pointer)
+{
+    void* value = NULL;
+
+    if (pointer == NULL) {
+        return NULL;
+    }
+
+    value = *(void**)pointer;
+    *(void**)pointer = NULL;
+    return value;
+}

@@ -2,6 +2,7 @@
 #define CLIB_MEMORY_H
 
 #include <clib/macro.h>
+#include <clib/types.h>
 
 #include <stddef.h>
 
@@ -93,6 +94,21 @@ C_API int c_memzero (void* data, size_t size);
  * @note ptr 必须来自兼容的 malloc() 家族或 clib 内存分配函数；调用后不得继续使用。
  */
 C_API void c_free (void* ptr);
+
+/**
+ * @brief 清理指针并调用其析构回调。
+ * @param pointer: 指向拥有型指针的位置；可以为 NULL。
+ * @param destroy: 析构回调；pointer 或 *pointer 为 NULL 时不调用。
+ * @note 成功清理后将 *pointer 设为 NULL；回调执行前先清空位置，支持回调间接观察该位置。
+ */
+C_API void c_clear_pointer (void* pointer, CDestroyNotify destroy);
+
+/**
+ * @brief 取出指针并将原位置清空。
+ * @param pointer: 指向拥有型指针的位置；可以为 NULL。
+ * @return 原指针；pointer 为 NULL 时返回 NULL。
+ */
+C_API void* c_steal_pointer (void* pointer);
 
 C_END_EXTERN_C
 

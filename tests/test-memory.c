@@ -1,4 +1,5 @@
 #include <clib/memory.h>
+#include <clib/types.h>
 
 #include <errno.h>
 #include <stddef.h>
@@ -12,6 +13,16 @@
             return __LINE__;                                                                                           \
         }                                                                                                              \
     } while (0)
+
+static size_t gDestroyed = 0;
+
+static void destroy_count (void* value)
+{
+    if (value != NULL) {
+        ++gDestroyed;
+        c_free (value);
+    }
+}
 
 int main (void)
 {
@@ -123,6 +134,17 @@ int main (void)
     errno = 0;
     CHECK (c_memzero (NULL, 1) == -1);
     CHECK (errno == EINVAL);
+
+    zero = c_malloc (1);
+    CHECK (zero != NULL);
+    c_clear_pointer (&zero, destroy_count);
+    CHECK (zero == NULL && gDestroyed == 1);
+    c_clear_pointer (&zero, destroy_count);
+
+    zero = c_malloc (1);
+    CHECK (zero != NULL);
+    CHECK (c_steal_pointer (&zero) != NULL);
+    CHECK (zero == NULL);
 
     return 0;
 }

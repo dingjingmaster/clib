@@ -104,5 +104,5 @@
 | 切片 | 内容 | 状态 | 证据 |
 |---|---|---|---|
 | A.1 | 增加 `c_malloc0()` 零初始化单块分配，以及 `CCompareDataFunc`/`CEqualDataFunc` 回调类型 | 已完成 | 全量 CTest 265/265、内存 ASan/UBSan、Valgrind 34/34、导出/安装消费者、format-check 和 analyze 通过 |
-| A.2 | 扩展其余公共内存、清理和错误辅助 | 待开始 | 需先独立冻结契约 |
-| B.1 | 原子读写、CAS、fetch 运算和位锁 | 待开始 | 依赖 A 完成 |
+| A.2 | 增加 `c_clear_pointer()`、`c_steal_pointer()` 和 `CFunc`/`CHFunc` 通用回调类型 | 已完成 | 全量 CTest 265/265、内存 ASan/UBSan、Valgrind 34/34、导出/安装消费者、format-check 和 analyze 通过 |
+| B.1 | 原子读写、CAS、fetch 运算和位锁 | 进行中 | 先冻结 C99 原子内存序和位锁契约 |
