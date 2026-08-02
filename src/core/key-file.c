@@ -4,6 +4,8 @@
 #include "string.h"
 #include "utf8.h"
 
+#include <clib/ascii.h>
+
 #include <errno.h>
 #include <string.h>
 
@@ -297,6 +299,52 @@ int c_key_file_get_string (const CKeyFile* keyFile, CStringView group, CStringVi
     return -1;
 }
 
+int c_key_file_get_boolean (const CKeyFile* keyFile, CStringView group, CStringView key, bool* value)
+{
+    char* text;
+
+    if (value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_key_file_get_string (keyFile, group, key, &text) != 0)
+        return -1;
+    if (strcmp (text, "true") == 0 || strcmp (text, "yes") == 0 || strcmp (text, "1") == 0) {
+        *value = true;
+    } else if (strcmp (text, "false") == 0 || strcmp (text, "no") == 0 || strcmp (text, "0") == 0) {
+        *value = false;
+    } else {
+        c_free (text);
+        errno = EINVAL;
+        return -1;
+    }
+    c_free (text);
+    return 0;
+}
+
+int c_key_file_get_int64 (const CKeyFile* keyFile, CStringView group, CStringView key, int64_t* value)
+{
+    char*   text;
+    int64_t parsed;
+    size_t  consumed;
+
+    if (value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_key_file_get_string (keyFile, group, key, &text) != 0)
+        return -1;
+    consumed = 0;
+    if (c_ascii_to_int64 (c_string_view_from_cstr (text), 10, &parsed, &consumed) != 0 || consumed != strlen (text)) {
+        c_free (text);
+        errno = EINVAL;
+        return -1;
+    }
+    c_free (text);
+    *value = parsed;
+    return 0;
+}
+
 int c_key_file_set_string (CKeyFile* keyFile, CStringView group, CStringView key, CStringView value)
 {
     if (keyFile == NULL || group.size == 0 || group.data == NULL || key.size == 0 || key.data == NULL ||
@@ -309,6 +357,21 @@ int c_key_file_set_string (CKeyFile* keyFile, CStringView group, CStringView key
         return -1;
     }
     return c_key_set (keyFile, group, key, value);
+}
+
+int c_key_file_set_boolean (CKeyFile* keyFile, CStringView group, CStringView key, bool value)
+{
+    return c_key_file_set_string (keyFile, group, key, c_string_view_from_cstr (value ? "true" : "false"));
+}
+
+int c_key_file_set_int64 (CKeyFile* keyFile, CStringView group, CStringView key, int64_t value)
+{
+    char   buffer[32];
+    size_t required;
+
+    if (c_ascii_from_int64 (value, 10, buffer, sizeof (buffer), &required) != 0)
+        return -1;
+    return c_key_file_set_string (keyFile, group, key, (CStringView){buffer, required});
 }
 
 int c_key_file_to_data (const CKeyFile* keyFile, char** data, size_t* size)

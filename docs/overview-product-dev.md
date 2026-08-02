@@ -189,3 +189,4 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | 2026-08-02 | 完成 GLib core I.2 Process PATH 搜索首切片 | 增加显式 PATH 搜索普通/管道进程启动入口 | [GLib core I.2 总结](dev/114-summary-glib-core-i2.md) |
 | 2026-08-02 | 完成 GLib core J.1 编译型 Glob Pattern 首切片 | 增加可复用 Glob 模式对象和复制/比较语义 | [GLib core J.1 总结](dev/115-summary-glib-core-j1.md) |
 | 2026-08-02 | 完成 GLib core J.2 URI 组件序列化首切片 | 增加 URI 组件重组和拥有型输出 | [GLib core J.2 总结](dev/116-summary-glib-core-j2.md) |
+| 2026-08-02 | 完成 GLib core J.3 KeyFile 标量类型首切片 | 增加布尔和 int64 读取/写入 | [GLib core J.3 总结](dev/117-summary-glib-core-j3.md) |

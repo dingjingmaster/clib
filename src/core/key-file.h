@@ -6,6 +6,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 
 C_BEGIN_EXTERN_C
 
@@ -37,8 +38,20 @@ C_API bool c_key_file_has_key (const CKeyFile* keyFile, CStringView group, CStri
  */
 C_API int c_key_file_get_string (const CKeyFile* keyFile, CStringView group, CStringView key, char** value);
 
+/** @brief 获取严格的布尔值；接受 true/false、yes/no 和 1/0。 */
+C_API int c_key_file_get_boolean (const CKeyFile* keyFile, CStringView group, CStringView key, bool* value);
+
+/** @brief 获取严格的十进制 int64 值。 */
+C_API int c_key_file_get_int64 (const CKeyFile* keyFile, CStringView group, CStringView key, int64_t* value);
+
 /** @brief 新增或替换键值；不存在的组会自动创建。 */
 C_API int c_key_file_set_string (CKeyFile* keyFile, CStringView group, CStringView key, CStringView value);
+
+/** @brief 设置布尔值，序列化为 true 或 false。 */
+C_API int c_key_file_set_boolean (CKeyFile* keyFile, CStringView group, CStringView key, bool value);
+
+/** @brief 设置十进制 int64 值。 */
+C_API int c_key_file_set_int64 (CKeyFile* keyFile, CStringView group, CStringView key, int64_t value);
 
 /**
  * @brief 将内容序列化为 UTF-8 文本。

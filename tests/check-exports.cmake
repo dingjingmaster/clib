@@ -482,11 +482,15 @@ set(
     c_markup_parse
     c_key_file_free
     c_key_file_get_string
+    c_key_file_get_boolean
+    c_key_file_get_int64
     c_key_file_has_group
     c_key_file_has_key
     c_key_file_load
     c_key_file_new
     c_key_file_set_string
+    c_key_file_set_boolean
+    c_key_file_set_int64
     c_key_file_to_data
     c_bookmark_file_add_item
     c_bookmark_file_free
