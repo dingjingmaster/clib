@@ -1,11 +1,29 @@
+#if !defined(_WIN32)
+/* NOLINTNEXTLINE(bugprone-reserved-identifier): POSIX fdopen declaration. */
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include "file.h"
+
+#include "internal/portability/atomic.h"
 
 #include <clib/memory.h>
 
 #include <errno.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 #include <sys/stat.h>
+
+#if defined(_WIN32)
+#include <fcntl.h>
+#include <io.h>
+#else
+#include <fcntl.h>
+#include <unistd.h>
+#endif
+
+static CInternalAtomicUint32 gsFileTemporaryCounter;
 
 int c_file_read_all (const char* path, void** data, size_t* size)
 {
@@ -73,6 +91,96 @@ int c_file_write_all (const char* path, const void* data, size_t size)
     if (fclose (stream) != 0) {
         return -1;
     }
+    return 0;
+}
+
+int c_file_write_all_atomic (const char* path, const void* data, size_t size)
+{
+    char*    temporaryPath;
+    size_t   pathSize;
+    uint32_t counter;
+    int      descriptor;
+    FILE*    stream;
+    int      savedErrno;
+
+    if (path == NULL || (data == NULL && size != 0)) {
+        errno = EINVAL;
+        return -1;
+    }
+    pathSize = strlen (path);
+    if (pathSize > SIZE_MAX - 32) {
+        errno = EOVERFLOW;
+        return -1;
+    }
+    temporaryPath = (char*)c_malloc (pathSize + 32);
+    if (temporaryPath == NULL) {
+        return -1;
+    }
+    counter = c_internal_atomic_uint32_fetch_add (&gsFileTemporaryCounter, 1) + 1;
+    if (snprintf (temporaryPath, pathSize + 32, "%s.clib-tmp-%u", path, counter) < 0) {
+        c_free (temporaryPath);
+        errno = EIO;
+        return -1;
+    }
+#if defined(_WIN32)
+    descriptor = _open (temporaryPath, _O_WRONLY | _O_CREAT | _O_EXCL | _O_BINARY, _S_IREAD | _S_IWRITE);
+#else
+    descriptor = open (temporaryPath, O_WRONLY | O_CREAT | O_EXCL, 0600);
+#endif
+    if (descriptor < 0) {
+        c_free (temporaryPath);
+        return -1;
+    }
+#if defined(_WIN32)
+    stream = _fdopen (descriptor, "wb");
+#else
+    stream = fdopen (descriptor, "wb");
+#endif
+    if (stream == NULL) {
+#if defined(_WIN32)
+        (void)_close (descriptor);
+#else
+        (void)close (descriptor);
+#endif
+        savedErrno = errno;
+        (void)remove (temporaryPath);
+        c_free (temporaryPath);
+        errno = savedErrno;
+        return -1;
+    }
+    if (size != 0 && fwrite (data, 1, size, stream) != size) {
+        (void)fclose (stream);
+        savedErrno = EIO;
+        (void)remove (temporaryPath);
+        c_free (temporaryPath);
+        errno = savedErrno;
+        return -1;
+    }
+    if (fclose (stream) != 0) {
+        savedErrno = errno;
+        (void)remove (temporaryPath);
+        c_free (temporaryPath);
+        errno = savedErrno;
+        return -1;
+    }
+#if defined(_WIN32)
+    if (!MoveFileExA (temporaryPath, path, MOVEFILE_REPLACE_EXISTING)) {
+        savedErrno = EIO;
+        (void)remove (temporaryPath);
+        c_free (temporaryPath);
+        errno = savedErrno;
+        return -1;
+    }
+#else
+    if (rename (temporaryPath, path) != 0) {
+        savedErrno = errno;
+        (void)remove (temporaryPath);
+        c_free (temporaryPath);
+        errno = savedErrno;
+        return -1;
+    }
+#endif
+    c_free (temporaryPath);
     return 0;
 }
 

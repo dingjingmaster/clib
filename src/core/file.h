@@ -26,6 +26,16 @@ C_API int c_file_read_all (const char* path, void** data, size_t* size);
  */
 C_API int c_file_write_all (const char* path, const void* data, size_t size);
 
+/**
+ * @brief 通过同目录临时文件原子替换写入完整二进制内容。
+ * @param path: 平台原生窄字符路径。
+ * @param data: 待写入数据；size 为 0 时可为 NULL。
+ * @param size: 数据长度。
+ * @return 成功返回 0；参数、临时文件、写入或替换失败返回 -1 并设置 errno。
+ * @note 不承诺断电后的持久化；失败时原目标内容保持不变。
+ */
+C_API int c_file_write_all_atomic (const char* path, const void* data, size_t size);
+
 /** @brief 获取普通文件大小；失败返回 -1 并设置 errno。 */
 C_API int c_file_size (const char* path, size_t* size);
 

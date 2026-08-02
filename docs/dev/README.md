@@ -306,3 +306,6 @@
 | 2026-08-02 | L3 | public-contract, system, lifecycle, release | core | research | [67-research-m13-directory-parents.md](67-research-m13-directory-parents.md) | 已确认 | 固化递归创建父目录、已有目录复用和普通文件冲突边界 |
 | 2026-08-02 | L3 | public-contract, system, lifecycle, release | core | plan | [67-plan-m13-directory-parents.md](67-plan-m13-directory-parents.md) | 进行中 | 拆解跨平台路径扫描、单层复用和目录失败验证 |
 | 2026-08-02 | L3 | public-contract, system, lifecycle, release | core | summary | [67-summary-m13-directory-parents.md](67-summary-m13-directory-parents.md) | 已完成 | 完成递归目录创建首切片；全量 CTest 263/263，目录、导出和安装消费者 TSan/ASan/UBSan 各 5/5 通过 |
+| 2026-08-02 | L3 | public-contract, system, lifecycle, release | core | research | [68-research-m13-atomic-file-write.md](68-research-m13-atomic-file-write.md) | 已确认 | 固化同目录临时文件、完整写入后原子替换和失败清理边界 |
+| 2026-08-02 | L3 | public-contract, system, lifecycle, release | core | plan | [68-plan-m13-atomic-file-write.md](68-plan-m13-atomic-file-write.md) | 进行中 | 拆解 POSIX/Windows 原子文件替换、失败清理和发布验证 |
+| 2026-08-02 | L3 | public-contract, system, lifecycle, release | core | summary | [68-summary-m13-atomic-file-write.md](68-summary-m13-atomic-file-write.md) | 已完成 | 完成原子文件替换写入首切片；全量 CTest 263/263，文件、导出和安装消费者 TSan/ASan/UBSan 各 8/8 通过 |

@@ -10,6 +10,7 @@ int main (void)
     const char* path = "clib-test-file.bin";
     const char  expected[] = "clib-file";
     const char  replacement[] = "clib-write";
+    const char  atomic[] = "clib-atomic";
     FILE*       stream;
     void*       data = NULL;
     size_t      size;
@@ -55,6 +56,18 @@ int main (void)
     if (c_file_write_all (path, NULL, 1) != -1 || errno != EINVAL) {
         remove (path);
         return 7;
+    }
+    if (c_file_write_all_atomic (path, atomic, sizeof (atomic) - 1) != 0 || c_file_read_all (path, &data, &size) != 0 ||
+        size != sizeof (atomic) - 1 || memcmp (data, atomic, size) != 0) {
+        c_free (data);
+        remove (path);
+        return 8;
+    }
+    c_free (data);
+    data = NULL;
+    if (c_file_write_all_atomic (path, NULL, 0) != 0 || c_file_size (path, &size) != 0 || size != 0) {
+        remove (path);
+        return 9;
     }
     remove (path);
     return 0;

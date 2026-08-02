@@ -96,6 +96,7 @@ set(
     c_path_join
     c_file_read_all
     c_file_write_all
+    c_file_write_all_atomic
     c_file_size
     c_directory_list
     c_directory_create
