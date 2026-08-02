@@ -1,6 +1,7 @@
 #include <clib/process.h>
 
 #include <errno.h>
+#include <string.h>
 
 int main (void)
 {
@@ -20,7 +21,14 @@ int main (void)
     const char* terminateArguments[] = {"sh", "-c", "sleep 10", NULL};
     const char* environmentArguments[] = {"sh", "-c", "test \"$CLIB_TEST_PROCESS_ENV\" = yes", NULL};
 #endif
+#if defined(_WIN32)
+    const char* pipeArguments[] = {"cmd.exe", "/C", "set /p value= && echo pipe-output", NULL};
+#else
+    const char* pipeArguments[] = {"sh", "-c", "read value; test \"$value\" = pipe-input; printf pipe-output", NULL};
+#endif
     const char* environment[] = {"CLIB_TEST_PROCESS_ENV=yes", NULL};
+    char        output[64] = {0};
+    size_t      transferred;
 
     process = c_process_spawn (executable, arguments, sizeof (arguments) / sizeof (arguments[0]) - 1);
     if (process == NULL || c_process_free (process)) {
@@ -53,12 +61,24 @@ int main (void)
         c_process_free (process);
         return 6;
     }
+    process = c_process_spawn_with_pipes (executable, pipeArguments,
+                                          sizeof (pipeArguments) / sizeof (pipeArguments[0]) - 1, NULL);
+    if (process == NULL ||
+        c_process_write_stdin (process, "pipe-input\n", sizeof ("pipe-input\n") - 1, &transferred) != 0 ||
+        transferred != sizeof ("pipe-input\n") - 1 || !c_process_close_stdin (process) ||
+        c_process_read_stdout (process, output, sizeof (output) - 1, &transferred) != 0 ||
+        transferred < strlen ("pipe-output") || memcmp (output, "pipe-output", strlen ("pipe-output")) != 0 ||
+        c_process_wait (process, &exitCode) != 0 || exitCode != 0 || !c_process_close_stdout (process) ||
+        !c_process_free (process)) {
+        c_process_free (process);
+        return 7;
+    }
     process = c_process_spawn (executable, terminateArguments,
                                sizeof (terminateArguments) / sizeof (terminateArguments[0]) - 1);
     if (process == NULL || c_process_terminate (process) != 0 || c_process_wait (process, &exitCode) != 0 ||
         !c_process_free (process)) {
         c_process_free (process);
-        return 7;
+        return 8;
     }
     return 0;
 }

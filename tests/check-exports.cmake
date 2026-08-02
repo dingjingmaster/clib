@@ -110,6 +110,11 @@ set(
     c_timezone_current_offset
     c_process_spawn
     c_process_spawn_with_environment
+    c_process_spawn_with_pipes
+    c_process_write_stdin
+    c_process_read_stdout
+    c_process_close_stdin
+    c_process_close_stdout
     c_process_wait
     c_process_wait_timeout
     c_process_terminate

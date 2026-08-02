@@ -25,8 +25,12 @@ struct _CProcess
     bool waited;
 #if defined(_WIN32)
     HANDLE handle;
+    HANDLE stdinHandle;
+    HANDLE stdoutHandle;
 #else
     pid_t pid;
+    int   stdinFd;
+    int   stdoutFd;
 #endif
 };
 
@@ -69,7 +73,7 @@ static char* c_process_command_line (const char* executable, const char* const* 
 #endif
 
 static CProcess* c_process_spawn_internal (const char* executable, const char* const* argv, size_t argc,
-                                           const char* const* envp)
+                                           const char* const* envp, bool withPipes)
 {
     CProcess* process;
 
@@ -81,8 +85,13 @@ static CProcess* c_process_spawn_internal (const char* executable, const char* c
     {
         STARTUPINFOA        startup = {0};
         PROCESS_INFORMATION information = {0};
+        SECURITY_ATTRIBUTES security = {0};
         char*               command;
         char*               environment = NULL;
+        HANDLE              childStdin = NULL;
+        HANDLE              childStdout = NULL;
+        HANDLE              stdinHandle = NULL;
+        HANDLE              stdoutHandle = NULL;
 
         command = c_process_command_line (executable, argv, argc);
         if (command == NULL) {
@@ -118,34 +127,95 @@ static CProcess* c_process_spawn_internal (const char* executable, const char* c
             }
             *cursor = '\0';
         }
+        if (withPipes) {
+            security.nLength = sizeof (security);
+            security.bInheritHandle = TRUE;
+            if (!CreatePipe (&childStdin, &stdinHandle, &security, 0) ||
+                !CreatePipe (&stdoutHandle, &childStdout, &security, 0) ||
+                !SetHandleInformation (stdinHandle, HANDLE_FLAG_INHERIT, 0) ||
+                !SetHandleInformation (stdoutHandle, HANDLE_FLAG_INHERIT, 0)) {
+                CloseHandle (childStdin);
+                CloseHandle (childStdout);
+                CloseHandle (stdinHandle);
+                CloseHandle (stdoutHandle);
+                c_free (command);
+                c_free (environment);
+                errno = EIO;
+                return NULL;
+            }
+            startup.dwFlags = STARTF_USESTDHANDLES;
+            startup.hStdInput = childStdin;
+            startup.hStdOutput = childStdout;
+            startup.hStdError = GetStdHandle (STD_ERROR_HANDLE);
+        }
         startup.cb = sizeof (startup);
-        if (!CreateProcessA (executable, command, NULL, NULL, FALSE, 0, environment, NULL, &startup, &information)) {
+        if (!CreateProcessA (executable, command, NULL, NULL, withPipes ? TRUE : FALSE, 0, environment, NULL, &startup,
+                             &information)) {
             c_free (command);
             c_free (environment);
+            CloseHandle (childStdin);
+            CloseHandle (childStdout);
+            CloseHandle (stdinHandle);
+            CloseHandle (stdoutHandle);
             errno = EIO;
             return NULL;
         }
         CloseHandle (information.hThread);
+        CloseHandle (childStdin);
+        CloseHandle (childStdout);
         c_free (command);
         c_free (environment);
         process = (CProcess*)c_malloc (sizeof (*process));
         if (process == NULL) {
             CloseHandle (information.hProcess);
+            CloseHandle (stdinHandle);
+            CloseHandle (stdoutHandle);
             return NULL;
         }
         process->waited = false;
         process->handle = information.hProcess;
+        process->stdinHandle = stdinHandle;
+        process->stdoutHandle = stdoutHandle;
         return process;
     }
 #else
     {
-        pid_t pid = fork ();
+        int   stdinPipe[2] = {-1, -1};
+        int   stdoutPipe[2] = {-1, -1};
+        pid_t pid;
+
+        if (withPipes && (pipe (stdinPipe) != 0 || pipe (stdoutPipe) != 0)) {
+            if (stdinPipe[0] >= 0) {
+                close (stdinPipe[0]);
+                close (stdinPipe[1]);
+            }
+            if (stdoutPipe[0] >= 0) {
+                close (stdoutPipe[0]);
+                close (stdoutPipe[1]);
+            }
+            return NULL;
+        }
+        pid = fork ();
 
         if (pid < 0) {
+            if (withPipes) {
+                close (stdinPipe[0]);
+                close (stdinPipe[1]);
+                close (stdoutPipe[0]);
+                close (stdoutPipe[1]);
+            }
             return NULL;
         }
         if (pid == 0) {
             (void)argc;
+            if (withPipes) {
+                (void)dup2 (stdinPipe[0], STDIN_FILENO);
+                (void)dup2 (stdoutPipe[1], STDOUT_FILENO);
+                close (stdinPipe[0]);
+                close (stdinPipe[1]);
+                close (stdoutPipe[0]);
+                close (stdoutPipe[1]);
+            }
             if (envp == NULL) {
                 execvp (executable, (char* const*)argv);
             } else {
@@ -153,13 +223,23 @@ static CProcess* c_process_spawn_internal (const char* executable, const char* c
             }
             _exit (127);
         }
+        if (withPipes) {
+            close (stdinPipe[0]);
+            close (stdoutPipe[1]);
+        }
         process = (CProcess*)c_malloc (sizeof (*process));
         if (process == NULL) {
+            if (withPipes) {
+                close (stdinPipe[1]);
+                close (stdoutPipe[0]);
+            }
             (void)waitpid (pid, NULL, 0);
             return NULL;
         }
         process->waited = false;
         process->pid = pid;
+        process->stdinFd = stdinPipe[1];
+        process->stdoutFd = stdoutPipe[0];
         return process;
     }
 #endif
@@ -167,13 +247,141 @@ static CProcess* c_process_spawn_internal (const char* executable, const char* c
 
 CProcess* c_process_spawn (const char* executable, const char* const* argv, size_t argc)
 {
-    return c_process_spawn_internal (executable, argv, argc, NULL);
+    return c_process_spawn_internal (executable, argv, argc, NULL, false);
 }
 
 CProcess* c_process_spawn_with_environment (const char* executable, const char* const* argv, size_t argc,
                                             const char* const* envp)
 {
-    return c_process_spawn_internal (executable, argv, argc, envp);
+    return c_process_spawn_internal (executable, argv, argc, envp, false);
+}
+
+CProcess* c_process_spawn_with_pipes (const char* executable, const char* const* argv, size_t argc,
+                                      const char* const* envp)
+{
+    return c_process_spawn_internal (executable, argv, argc, envp, true);
+}
+
+int c_process_write_stdin (CProcess* process, const void* data, size_t size, size_t* transferred)
+{
+    if (process == NULL || (data == NULL && size != 0) || transferred == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+#if defined(_WIN32)
+    {
+        DWORD result;
+
+        if (process->stdinHandle == NULL || size > UINT32_MAX ||
+            !WriteFile (process->stdinHandle, data, (DWORD)size, &result, NULL)) {
+            errno = EIO;
+            return -1;
+        }
+        *transferred = result;
+    }
+#else
+    {
+        ssize_t result;
+
+        if (process->stdinFd < 0) {
+            errno = EINVAL;
+            return -1;
+        }
+        result = write (process->stdinFd, data, size);
+        if (result < 0) {
+            return -1;
+        }
+        *transferred = (size_t)result;
+    }
+#endif
+    return 0;
+}
+
+int c_process_read_stdout (CProcess* process, void* data, size_t size, size_t* transferred)
+{
+    if (process == NULL || (data == NULL && size != 0) || transferred == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+#if defined(_WIN32)
+    {
+        DWORD result;
+
+        if (process->stdoutHandle == NULL || size > UINT32_MAX ||
+            !ReadFile (process->stdoutHandle, data, (DWORD)size, &result, NULL)) {
+            errno = EIO;
+            return -1;
+        }
+        *transferred = result;
+    }
+#else
+    {
+        ssize_t result;
+
+        if (process->stdoutFd < 0) {
+            errno = EINVAL;
+            return -1;
+        }
+        result = read (process->stdoutFd, data, size);
+        if (result < 0) {
+            return -1;
+        }
+        *transferred = (size_t)result;
+    }
+#endif
+    return 0;
+}
+
+bool c_process_close_stdin (CProcess* process)
+{
+    if (process == NULL) {
+        return true;
+    }
+#if defined(_WIN32)
+    if (process->stdinHandle == NULL) {
+        return true;
+    }
+    if (!CloseHandle (process->stdinHandle)) {
+        errno = EIO;
+        return false;
+    }
+    process->stdinHandle = NULL;
+#else
+    if (process->stdinFd < 0) {
+        return true;
+    }
+    if (close (process->stdinFd) != 0) {
+        return false;
+    }
+    process->stdinFd = -1;
+#endif
+    return true;
+}
+
+bool c_process_close_stdout (CProcess* process)
+{
+    if (process == NULL) {
+        return true;
+    }
+#if defined(_WIN32)
+    if (process->stdoutHandle == NULL) {
+        return true;
+    }
+    if (!CloseHandle (process->stdoutHandle)) {
+        errno = EIO;
+        return false;
+    }
+    process->stdoutHandle = NULL;
+#else
+    if (process->stdoutFd < 0) {
+        return true;
+    }
+    if (close (process->stdoutFd) != 0) {
+        return false;
+    }
+    process->stdoutFd = -1;
+#endif
+    return true;
 }
 
 int c_process_wait (CProcess* process, int* exitCode)
@@ -292,8 +500,27 @@ bool c_process_free (CProcess* process)
         return false;
     }
 #if defined(_WIN32)
-    CloseHandle (process->handle);
+    {
+        bool result = c_process_close_stdin (process);
+
+        if (!c_process_close_stdout (process)) {
+            result = false;
+        }
+
+        CloseHandle (process->handle);
+        c_free (process);
+        return result;
+    }
+#else
+    {
+        bool result = c_process_close_stdin (process);
+
+        if (!c_process_close_stdout (process)) {
+            result = false;
+        }
+
+        c_free (process);
+        return result;
+    }
 #endif
-    c_free (process);
-    return true;
 }

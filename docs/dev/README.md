@@ -264,3 +264,6 @@
 | 2026-08-02 | L3 | public-contract, concurrency, system, release | core | research | [53-research-m14-process-environment.md](53-research-m14-process-environment.md) | 已确认 | 固化进程环境数组、环境继承和平台环境块边界 |
 | 2026-08-02 | L3 | public-contract, concurrency, system, release | core | plan | [53-plan-m14-process-environment.md](53-plan-m14-process-environment.md) | 已完成 | 固化按环境数组启动 API、POSIX/Windows 实现和发布门禁 |
 | 2026-08-02 | L3 | public-contract, concurrency, system, release | core | summary | [53-summary-m14-process-environment.md](53-summary-m14-process-environment.md) | 已完成 | 完成进程环境传递首切片；全量 CTest 254/254，进程、导出和安装消费者 TSan/ASan/UBSan 各 5/5 通过 |
+| 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | research | [54-research-m14-process-pipes.md](54-research-m14-process-pipes.md) | 已确认 | 固化 stdin/stdout 同步管道、端点关闭和进程生命周期边界 |
+| 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | plan | [54-plan-m14-process-pipes.md](54-plan-m14-process-pipes.md) | 已完成 | 固化管道启动 API、POSIX/Windows 实现和发布门禁 |
+| 2026-08-02 | L3 | public-contract, concurrency, system, lifecycle, release | core | summary | [54-summary-m14-process-pipes.md](54-summary-m14-process-pipes.md) | 已完成 | 完成进程 stdin/stdout 同步管道首切片；全量 CTest 254/254，进程、导出和安装消费者 TSan/ASan/UBSan 各 5/5 通过 |
