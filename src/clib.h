@@ -33,6 +33,7 @@
 #include <clib/list.h>
 #include <clib/log.h>
 #include <clib/macro.h>
+#include <clib/main-loop.h>
 #include <clib/markup.h>
 #include <clib/memory.h>
 #include <clib/mo.h>

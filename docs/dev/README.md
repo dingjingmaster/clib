@@ -273,3 +273,6 @@
 | 2026-08-02 | L3 | public-contract, concurrency, lifecycle, release | core | research | [56-research-m15-context.md](56-research-m15-context.md) | 已确认 | 固化线程安全任务 Context、投递、单次迭代和未执行任务释放边界 |
 | 2026-08-02 | L3 | public-contract, concurrency, lifecycle, release | core | plan | [56-plan-m15-context.md](56-plan-m15-context.md) | 已完成 | 固化 Context API、异步队列接线和发布门禁 |
 | 2026-08-02 | L3 | public-contract, concurrency, lifecycle, release | core | summary | [56-summary-m15-context.md](56-summary-m15-context.md) | 已完成 | 完成线程安全任务 Context 首切片；全量 CTest 257/257，Context、导出和安装消费者 TSan/ASan/UBSan 各 5/5 通过 |
+| 2026-08-02 | L3 | public-contract, concurrency, lifecycle, release | core | research | [57-research-m15-main-loop.md](57-research-m15-main-loop.md) | 已确认 | 固化绑定 Context 的阻塞主循环、跨线程退出和唤醒边界 |
+| 2026-08-02 | L3 | public-contract, concurrency, lifecycle, release | core | plan | [57-plan-m15-main-loop.md](57-plan-m15-main-loop.md) | 已完成 | 固化 MainLoop API、Context 唤醒实现和发布门禁 |
+| 2026-08-02 | L3 | public-contract, concurrency, lifecycle, release | core | summary | [57-summary-m15-main-loop.md](57-summary-m15-main-loop.md) | 已完成 | 完成跨线程可退出 MainLoop 首切片；全量 CTest 260/260，Context/Loop、导出和安装消费者 TSan/ASan/UBSan 各 8/8 通过 |

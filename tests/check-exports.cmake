@@ -112,6 +112,10 @@ set(
     c_context_iteration
     c_context_pending
     c_context_free
+    c_main_loop_new
+    c_main_loop_run
+    c_main_loop_quit
+    c_main_loop_free
     c_timezone_current_offset
     c_process_spawn
     c_process_spawn_with_environment

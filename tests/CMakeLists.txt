@@ -32,6 +32,7 @@ clib_add_dual_test(channel test-channel.c)
 clib_add_dual_test(timezone test-timezone.c)
 clib_add_dual_test(process test-process.c)
 clib_add_dual_test(context test-context.c)
+clib_add_dual_test(main_loop test-main-loop.c)
 clib_add_dual_test(quark test-quark.c)
 clib_add_dual_test(quark_thread test-quark-thread.c)
 clib_add_dual_test(random test-random.c)
@@ -157,6 +158,7 @@ foreach(header IN ITEMS
         timezone
         process
         context
+        main-loop
         format
         glob
         hostname
