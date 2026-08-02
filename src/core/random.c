@@ -1,5 +1,7 @@
 #include "random.h"
 
+#include "../internal/portability/entropy.h"
+
 #include <clib/memory.h>
 
 #include <errno.h>
@@ -72,4 +74,9 @@ int c_random_int_range (CRandom* random, uint32_t begin, uint32_t end, uint32_t*
     } while (sample < threshold);
     *value = begin + sample % span;
     return 0;
+}
+
+int c_random_system_bytes (void* buffer, size_t size)
+{
+    return c_portability_random_bytes (buffer, size);
 }

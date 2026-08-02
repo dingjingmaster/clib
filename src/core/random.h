@@ -53,6 +53,15 @@ C_API int c_random_next_uint64 (CRandom* random, uint64_t* value);
  */
 C_API int c_random_int_range (CRandom* random, uint32_t begin, uint32_t end, uint32_t* value);
 
+/**
+ * @brief 从操作系统安全熵源读取字节。
+ * @param buffer: 接收缓冲区；size 为 0 时可以为 NULL。
+ * @param size: 需要读取的字节数。
+ * @return 成功返回 0；参数无效或系统熵源失败返回 -1 并设置 errno。
+ * @note 该接口与可预测的 CRandom 独立，可用于密钥、令牌和 nonce 的初始熵。
+ */
+C_API int c_random_system_bytes (void* buffer, size_t size);
+
 C_END_EXTERN_C
 
 #endif

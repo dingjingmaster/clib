@@ -192,3 +192,4 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | 2026-08-02 | 完成 GLib core J.3 KeyFile 标量类型首切片 | 增加布尔和 int64 读取/写入 | [GLib core J.3 总结](dev/117-summary-glib-core-j3.md) |
 | 2026-08-02 | 完成 GLib core J.4 KeyFile double/字符串列表首切片 | 增加 C locale double 和分号/反斜杠字符串列表读写 | [GLib core J.4 总结](dev/118-summary-glib-core-j4.md) |
 | 2026-08-02 | 完成 GLib core K.1 显式日志 Router 首切片 | 增加 handler 注册/移除、domain/level 过滤、fatal mask 和同步分发 | [GLib core K.1 总结](dev/121-summary-glib-core-k-log.md) |
+| 2026-08-02 | 完成 GLib core K.2 系统熵源首切片 | 增加独立系统安全熵源并保持 CRandom 可复现语义 | [GLib core K.2 总结](dev/124-summary-glib-core-k-random.md) |

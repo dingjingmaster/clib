@@ -26,6 +26,20 @@ int main (void)
     assert (c_random_int_range (first, 1, 1, &rangeValue) == -1 && errno == EINVAL);
     errno = 0;
     assert (c_random_next_uint64 (NULL, NULL) == -1 && errno == EINVAL);
+    {
+        unsigned char bytes[32];
+        unsigned char other[32];
+
+        assert (c_random_system_bytes (NULL, 0) == 0);
+        assert (c_random_system_bytes (bytes, sizeof (bytes)) == 0);
+        assert (c_random_system_bytes (other, sizeof (other)) == 0);
+        for (index = 0; index < sizeof (bytes); index++)
+            if (bytes[index] != other[index])
+                break;
+        assert (index != sizeof (bytes));
+        errno = 0;
+        assert (c_random_system_bytes (NULL, 1) == -1 && errno == EINVAL);
+    }
     c_random_free (first);
     c_random_free (second);
     c_random_free (NULL);

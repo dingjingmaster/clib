@@ -50,6 +50,9 @@
 | 2026-08-02 | L3 | public-contract, concurrency, release | core | research | [119-research-glib-core-k-log.md](119-research-glib-core-k-log.md) | 已完成 | 完成 K.1 日志 handler/domain/fatal 契约调研，推荐显式 CLogRouter |
 | 2026-08-02 | L3 | public-contract, concurrency, release | core | plan | [120-plan-glib-core-k-log.md](120-plan-glib-core-k-log.md) | 已完成 | 完成显式 CLogRouter 首切片，暂不引入全局日志和 fatal 控制流 |
 | 2026-08-02 | L3 | public-contract, concurrency, release | core | summary | [121-summary-glib-core-k-log.md](121-summary-glib-core-k-log.md) | 已完成 | 完成 handler 注册/移除、domain/level 过滤、fatal mask 和并发 emit |
+| 2026-08-02 | L3 | public-contract, security, release | core | research | [122-research-glib-core-k-random.md](122-research-glib-core-k-random.md) | 已完成 | 完成可预测 PRNG 与系统熵源边界调研，冻结平台后端和失败契约 |
+| 2026-08-02 | L3 | public-contract, security, release | core | plan | [123-plan-glib-core-k-random.md](123-plan-glib-core-k-random.md) | 已完成 | 规划并完成独立系统熵源接口，保持 CRandom 可复现语义 |
+| 2026-08-02 | L3 | public-contract, security, release | core | summary | [124-summary-glib-core-k-random.md](124-summary-glib-core-k-random.md) | 已完成 | 完成 c_random_system_bytes 及 POSIX/Apple/Windows portability 接线 |
 | 2026-07-31 | L2 | external-effect | workflow | plan | [2-plan-project-workflow.md](2-plan-project-workflow.md) | 已完成 | 创建并验证 `AGENTS.project.md`，使原地开发和阶段提交规则生效 |
 | 2026-07-31 | L2 | external-effect | workflow | task | [2-task-project-workflow.md](2-task-project-workflow.md) | 已完成 | 固定当前检出目录开发、阶段开始前提交和异常工作区保护规则 |
 | 2026-07-31 | L3 | memory, public-contract, release | core | plan | [1-plan-core-foundation.md](1-plan-core-foundation.md) | 已完成 | 拆解并完成双产物、版本/内存 API、安装消费、示例、内存检查和代码扫描 |
