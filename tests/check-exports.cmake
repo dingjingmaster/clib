@@ -507,6 +507,11 @@ set(
     c_variant_type_spec_equal
     c_variant_new_double
     c_variant_get_double
+    c_wakeup_init
+    c_wakeup_clear
+    c_wakeup_signal
+    c_wakeup_consume
+    c_wakeup_handle
     c_variant_new_array
     c_variant_new_int64
     c_variant_new_string

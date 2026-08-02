@@ -91,5 +91,6 @@
 #include <clib/variant-type.h>
 #include <clib/variant.h>
 #include <clib/version.h>
+#include <clib/wakeup.h>
 
 #endif

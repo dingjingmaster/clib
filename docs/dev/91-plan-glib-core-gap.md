@@ -119,3 +119,4 @@
 | F.6 | 文件权限模式首切片 | 已完成 | `c_file_set_mode()` 包装 POSIX `chmod` 和 Windows `_chmod`；Windows 仅承诺可读/可写子集 |
 | G.1 | Variant 类型签名首切片 | 已完成 | `CVariantTypeSpec` 支持 b/x/t/s、数组和 Tuple 的不可变解析、比较与容器判断 |
 | G.2 | Variant double 基本类型首切片 | 已完成 | 增加 double 构造/读取，并接入 clib 自有 canonical 文本/二进制 round-trip；不声称 GLib 序列化兼容 |
+| H.1 | Wakeup 原语首切片 | 已完成 | `CWakeup` 支持跨平台 signal/consume 和可等待句柄；不改变现有 Context/MainLoop ABI |
