@@ -130,5 +130,6 @@ install(
     FILES
         "${PROJECT_SOURCE_DIR}/LICENSE"
         "${PROJECT_SOURCE_DIR}/src/3thrd/pcre2/LICENCE.md"
+        "${PROJECT_SOURCE_DIR}/src/3thrd/unicode-idna/NOTICE.md"
     DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/clib"
 )

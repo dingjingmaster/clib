@@ -787,7 +787,7 @@ M5 哈希表与 AVL 树子项目风险审视证据与结论：
 - performance-critical：哈希表使用开放寻址；AVL 树在 5000 步确定性模型中
   持续满足有序性、条目数和高度上界。尚未建立大型数据吞吐基准。
 - system：Linux 已完成运行验证；Windows、macOS 和 Android 尚无当前
-  工具链实测结果，继续标记为未验证；Valgrind 仍未安装。
+  工具链实测结果，继续标记为未验证。Linux Valgrind Memcheck 已完成全量复核。
 
 M5 CSequence 子项目风险审视证据与结论：
 
@@ -888,7 +888,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 - memory：仅执行定宽整数比较和位运算，范围表查询不读取外部内存，不分配资源。
 - public-contract/release：上述 Unicode 属性、General_Category、简单大小写映射、分解/组合、NFD/NFC/NFKD/NFKC、Line_Break、East_Asian_Width、Bidi_Class、Scripts、Grapheme_Cluster_Break、Extended_Pictographic、Indic_Conjunct_Break、Word_Break 判断与查询，以及 UTF-8 Extended Grapheme Cluster/Word Boundary 下一边界 API、独立头、聚合头、安装消费者和精确导出均通过。
 - performance-critical：属性范围表使用静态压缩数据，查询为有界范围搜索；字素簇边界迭代为无分配线性扫描；尚未建立大型文本正规化和批量查询基准。
-- system：算法属性和基础字符集转换不依赖平台 locale；全部数据固定为 Unicode 17.0.0，Extended Grapheme Cluster、Word Boundary 和 Sentence Boundary 均已通过对应规范扫描；数据生成流程和许可证审计仍待完成。
+- system：算法属性和基础字符集转换不依赖平台 locale；全部数据固定为 Unicode 17.0.0，Extended Grapheme Cluster、Word Boundary 和 Sentence Boundary 均已通过对应规范扫描；数据生成流程、来源哈希和许可证元数据已完成 Linux 发布审计，升级 Unicode 版本时需重新核对。
 
 ## 5. 故障模式与修复记录
 
@@ -957,11 +957,11 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-01 | task | 完成 M7 Word_Break 与 UTF-8 单词边界迭代 | 接入 Unicode 17.0.0 Word_Break 静态范围表，增加查询和 `c_utf8_word_next()` | WordBreakTest 规范用例通过；Linux CMake/CTest 150/150；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 完成 M7 Sentence_Break 与 UTF-8 句子边界迭代 | 接入 Unicode 17.0.0 Sentence_Break 静态范围表，增加查询和 `c_utf8_sentence_next()` | SentenceBreakTest 规范用例通过；Linux CMake/CTest 150/150；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 完成 M7 基础字符集转换 | 增加 ASCII、ISO-8859-1/2/5/7/9/15、UTF-8、UTF-16/32、Windows-1251/1252 等内置编码之间的无 locale 转换和容量查询 | 字符集边界测试；Linux CMake/CTest 150/150；非 Linux 平台仍待验证 |
-| 2026-08-01 | task | 启动 M8 简单 glob 匹配 | 增加无分配原始字节 glob 匹配、字符类、转义、独立头、静态/共享构建和导出接线 | 格式检查；glob 静态/共享与独立头 3/3；URI、主机名和全量发布验证待完成 |
-| 2026-08-01 | task | 完成 M8 无第三方基础文本组件 | 增加 RFC 3986 通用 URI/percent 编解码和 ASCII hostname 校验，均为无分配公共 API | 格式检查；glob/URI/hostname 静态/共享与独立头定向通过；全量发布验证待完成 |
+| 2026-08-01 | task | 启动 M8 简单 glob 匹配 | 增加无分配原始字节 glob 匹配、字符类、转义、独立头、静态/共享构建和导出接线 | 阶段性定向验证通过；后续全量 Linux 发布门禁已完成 |
+| 2026-08-01 | task | 完成 M8 无第三方基础文本组件 | 增加 RFC 3986 通用 URI/percent 编解码和 ASCII hostname 校验，均为无分配公共 API | 阶段性定向验证通过；后续全量 Linux 发布门禁已完成 |
 | 2026-08-01 | fix | 修正 M8 glob 字符类预校验状态 | 初始化字符类匹配状态，避免空文本模式预校验读取未初始化值，并增加非匹配字符类回归测试 | glob 静态/共享与 ASan/UBSan 定向通过 |
 | 2026-08-01 | fix | 修正 UTF-16 读取的转换告警 | 显式收窄组合表达式结果，恢复严格 warnings-as-errors 下的 sanitizer 构建 | 全量 CTest 159/159；M8 新模块严格 ASan/UBSan 3/3 |
-| 2026-08-01 | task | 内置 PCRE2 UTF-8 正则适配 | 导入并审计 PCRE2 10.47，私有静态链接 8-bit Unicode 库，增加 `CRegex` 编译/匹配/捕获 API、资源限制和导出/安装接线 | regex 定向 3/3；完整发布链路与 Sanitizer 待本次增量验证 |
+| 2026-08-01 | task | 内置 PCRE2 UTF-8 正则适配 | 导入并审计 PCRE2 10.47，私有静态链接 8-bit Unicode 库，增加 `CRegex` 编译/匹配/捕获 API、资源限制和导出/安装接线 | regex 定向、完整 CTest、Sanitizer、Valgrind、导出/安装和动态依赖审计通过 |
 | 2026-08-02 | task | 完成 M9 CScanner 首切片 | 增加 UTF-8 视图扫描、token 位置、注释/数值/转义错误和公共发布接线 | Scanner 定向 5/5、ASan/UBSan 1/1、全量 CTest 168/168、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M9 Shell 参数处理 | 增加纯文本 quote/unquote/argv 分词、坏引号错误和公共发布接线 | Shell 定向 5/5、ASan/UBSan 1/1、全量 CTest 171/171、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M9 Markup 回调解析 | 增加 UTF-8 XML-like 嵌套解析、属性/注释/CDATA 回调、转义和公共发布接线 | Markup 定向、ASan/UBSan、全量 CTest 173/173、格式与安装导出通过 |
@@ -976,7 +976,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-02 | task | 完成 M11 Variant Tuple 复合值 | 增加 Tuple 子值引用、数量查询、索引访问和失败回滚 | Variant 静态/共享、ASan/UBSan、全量 CTest 198/198、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M11 Variant 同质 Array 复合值 | 增加同质类型校验、子值引用和复用索引访问 API | Variant 静态/共享、ASan/UBSan、全量 CTest 198/198、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M11 Variant Builder 首切片 | 增加 Tuple/Array 引用收集、同质校验、end 生成和 Builder 复用 | Builder 静态/共享、ASan/UBSan、全量 CTest 201/201、格式与安装导出通过 |
-| 2026-08-02 | task | 完成 M11 Variant Iterator 首切片 | 增加 Tuple/Array 顺序迭代、父值持有和子值新引用输出 | Iterator 静态/共享、Variant ASan/UBSan 11/11、全量 CTest 204/204、格式与安装导出通过；ASan 全量仍有既有 node 泄漏 |
+| 2026-08-02 | task | 完成 M11 Variant Iterator 首切片 | 增加 Tuple/Array 顺序迭代、父值持有和子值新引用输出 | Iterator 静态/共享、Variant ASan/UBSan 11/11、全量 CTest 204/204、格式与安装导出通过；后续 89 号任务已闭合 Node 深复制测试泄漏 |
 | 2026-08-02 | task | 完成 M11 Variant 文本/二进制序列化首切片 | 增加六种 Variant 类型的 canonical 编解码、深度限制和错误偏移 | 序列化静态/共享、定向 ASan/UBSan 14/14、全量 CTest 207/207、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M11 Variant 规范与模糊输入验证 | 增加规范向量、确定性随机 round-trip、非法输入语料和深度限制回归 | 静态/共享 fuzz 风格测试、定向 ASan/UBSan 16/16、全量 CTest 209/209、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M11 Variant 独立 fuzz harness | 增加文本/二进制 canonical 边界向量、显式非法输入语料和无第三方运行时依赖的确定性静态/共享 fuzz harness | 定向 harness、全量 CTest、ASan/UBSan/TSan、Valgrind、clang-tidy、cppcheck、格式与安装导出通过 |
@@ -1017,7 +1017,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-02 | task | 完成 M14 进程 stderr 管道首切片 | 增加 stderr 独立管道、读取、关闭和输出隔离测试 | 静态/共享、进程/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 254/254、格式通过 |
 | 2026-08-02 | task | 完成 M14 进程管道读取超时首切片 | 增加 stdout/stderr 有界读取、ETIMEDOUT、EOF 和超时不消费语义 | 静态/共享、进程/导出/安装消费者 TSan/ASan/UBSan 各 5/5、全量 CTest 263/263、格式通过 |
 | 2026-08-02 | task | 完成 M14 Process 运行状态查询高级切片 | 增加 `c_process_is_running()`、POSIX/Windows 非阻塞查询和退出码缓存兼容 | 进程静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、cppcheck、clang-tidy、格式与全量 CTest 265/265 通过 |
-| 2026-08-02 | validation | 收敛 Linux 发布门禁 | cppcheck、clang-tidy、clang-format 和全量 CTest 通过；Valgrind MemCheck 34/34 通过，跨平台环境仍待验证 |
+| 2026-08-02 | validation | 收敛 Linux 发布门禁 | cppcheck、clang-tidy、clang-format、全量 CTest 265/265、Valgrind MemCheck、CPack/安装消费者、导出符号、版本、许可证和动态依赖审计通过；跨平台环境仍待验证 |
 | 2026-08-02 | task | 完成 M15 CContext 首切片 | 增加线程安全任务投递、阻塞/非阻塞迭代、pending 查询和释放时任务丢弃语义 | 静态/共享、Context/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 257/257、格式通过 |
 | 2026-08-02 | task | 完成 M15 CMainLoop 首切片 | 增加绑定 Context 的阻塞运行、跨线程 quit 唤醒和停止后释放 | 静态/共享、Context/Loop/导出/安装消费者 TSan 8/8、ASan/UBSan 8/8、全量 CTest 260/260、格式通过 |
 | 2026-08-02 | task | 完成 M15 CSource Idle 首切片 | 增加可重复 Idle 回调、返回值控制重复调度、取消和任务引用保护 | 静态/共享、Context/Loop/Source/导出/安装消费者 TSan 11/11、ASan/UBSan 11/11、全量 CTest 263/263、格式通过 |
