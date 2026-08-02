@@ -146,6 +146,7 @@ set(
     c_process_wait
     c_process_wait_timeout
     c_process_terminate
+    c_process_is_running
     c_process_free
     c_error_propagate
     c_error_set

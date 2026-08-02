@@ -57,6 +57,14 @@ C_API int c_process_wait_timeout (CProcess* process, uint32_t timeoutMs, int* ex
 /** @brief 请求终止仍在运行的进程。 */
 C_API int c_process_terminate (CProcess* process);
 
+/**
+ * @brief 查询进程是否仍在运行。
+ * @param process: 有效进程对象。
+ * @return 仍运行返回 true；已退出或已 wait 返回 false。
+ * @note 查询不终止进程、不释放对象、不改变管道所有权；已观察到的退出码仍可由 wait 返回。
+ */
+C_API bool c_process_is_running (CProcess* process);
+
 /** @brief 释放已等待完成的进程对象。 */
 C_API bool c_process_free (CProcess* process);
 

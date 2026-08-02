@@ -37,13 +37,18 @@ int main (void)
         c_process_free (process);
         return 1;
     }
-    if (c_process_wait (process, &exitCode) != 0 || exitCode != 7 || !c_process_free (process)) {
+    if (c_process_wait (process, &exitCode) != 0 || exitCode != 7 || c_process_is_running (process) ||
+        !c_process_free (process)) {
         c_process_free (process);
         return 2;
     }
     process = c_process_spawn (executable, terminateArguments,
                                sizeof (terminateArguments) / sizeof (terminateArguments[0]) - 1);
     if (process == NULL) {
+        return 3;
+    }
+    if (!c_process_is_running (process)) {
+        c_process_free (process);
         return 3;
     }
     errno = 0;
@@ -54,6 +59,10 @@ int main (void)
     }
     errno = 0;
     if (c_process_wait (NULL, &exitCode) != -1 || errno != EINVAL) {
+        return 5;
+    }
+    errno = 0;
+    if (c_process_is_running (NULL) || errno != EINVAL) {
         return 5;
     }
     process = c_process_spawn_with_environment (executable, environmentArguments,

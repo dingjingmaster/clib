@@ -153,6 +153,8 @@ static int c_process_read_fd_timeout (int fd, void* data, size_t size, size_t* t
 struct _CProcess
 {
     bool waited;
+    bool observedExit;
+    int  observedExitCode;
 #if defined(_WIN32)
     HANDLE handle;
     HANDLE stdinHandle;
@@ -165,6 +167,17 @@ struct _CProcess
     int   stderrFd;
 #endif
 };
+
+#if !defined(_WIN32)
+static int c_process_status_to_exit_code (int status)
+{
+    if (WIFEXITED (status))
+        return WEXITSTATUS (status);
+    if (WIFSIGNALED (status))
+        return 128 + WTERMSIG (status);
+    return 1;
+}
+#endif
 
 #if defined(_WIN32)
 static char* c_process_command_line (const char* executable, const char* const* argv, size_t argc)
@@ -315,6 +328,8 @@ static CProcess* c_process_spawn_internal (const char* executable, const char* c
             return NULL;
         }
         process->waited = false;
+        process->observedExit = false;
+        process->observedExitCode = 0;
         process->handle = information.hProcess;
         process->stdinHandle = stdinHandle;
         process->stdoutHandle = stdoutHandle;
@@ -392,6 +407,8 @@ static CProcess* c_process_spawn_internal (const char* executable, const char* c
             return NULL;
         }
         process->waited = false;
+        process->observedExit = false;
+        process->observedExitCode = 0;
         process->pid = pid;
         process->stdinFd = stdinPipe[1];
         process->stdoutFd = stdoutPipe[0];
@@ -636,8 +653,10 @@ int c_process_wait (CProcess* process, int* exitCode)
         return -1;
     }
 #if defined(_WIN32)
-    if (WaitForSingleObject (process->handle, INFINITE) != WAIT_OBJECT_0 ||
-        !GetExitCodeProcess (process->handle, (DWORD*)exitCode)) {
+    if (process->observedExit) {
+        *exitCode = process->observedExitCode;
+    } else if (WaitForSingleObject (process->handle, INFINITE) != WAIT_OBJECT_0 ||
+               !GetExitCodeProcess (process->handle, (DWORD*)exitCode)) {
         errno = EIO;
         return -1;
     }
@@ -645,15 +664,13 @@ int c_process_wait (CProcess* process, int* exitCode)
     {
         int status;
 
-        if (waitpid (process->pid, &status, 0) < 0) {
-            return -1;
-        }
-        if (WIFEXITED (status)) {
-            *exitCode = WEXITSTATUS (status);
-        } else if (WIFSIGNALED (status)) {
-            *exitCode = 128 + WTERMSIG (status);
+        if (process->observedExit) {
+            *exitCode = process->observedExitCode;
         } else {
-            *exitCode = 1;
+            if (waitpid (process->pid, &status, 0) < 0) {
+                return -1;
+            }
+            *exitCode = c_process_status_to_exit_code (status);
         }
     }
 #endif
@@ -669,6 +686,11 @@ int c_process_wait_timeout (CProcess* process, uint32_t timeoutMs, int* exitCode
     }
 #if defined(_WIN32)
     {
+        if (process->observedExit) {
+            *exitCode = process->observedExitCode;
+            process->waited = true;
+            return 0;
+        }
         DWORD result = WaitForSingleObject (process->handle, timeoutMs);
 
         if (result == WAIT_TIMEOUT) {
@@ -685,18 +707,19 @@ int c_process_wait_timeout (CProcess* process, uint32_t timeoutMs, int* exitCode
         struct timespec delay = {0, 1000000};
         uint32_t        elapsed;
 
+        if (process->observedExit) {
+            *exitCode = process->observedExitCode;
+            process->waited = true;
+            return 0;
+        }
+
         for (elapsed = 0; elapsed <= timeoutMs; ++elapsed) {
             int   status;
             pid_t result = waitpid (process->pid, &status, WNOHANG);
 
             if (result == process->pid) {
-                if (WIFEXITED (status)) {
-                    *exitCode = WEXITSTATUS (status);
-                } else if (WIFSIGNALED (status)) {
-                    *exitCode = 128 + WTERMSIG (status);
-                } else {
-                    *exitCode = 1;
-                }
+                *exitCode = c_process_status_to_exit_code (status);
+                process->observedExitCode = *exitCode;
                 process->waited = true;
                 return 0;
             }
@@ -733,6 +756,43 @@ int c_process_terminate (CProcess* process)
     }
 #endif
     return 0;
+}
+
+bool c_process_is_running (CProcess* process)
+{
+    if (process == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    if (process->waited || process->observedExit)
+        return false;
+#if defined(_WIN32)
+    {
+        DWORD result = WaitForSingleObject (process->handle, 0);
+
+        if (result == WAIT_TIMEOUT)
+            return true;
+        if (result != WAIT_OBJECT_0 || !GetExitCodeProcess (process->handle, (DWORD*)&process->observedExitCode)) {
+            errno = EIO;
+            return false;
+        }
+        process->observedExit = true;
+        return false;
+    }
+#else
+    {
+        int   status;
+        pid_t result = waitpid (process->pid, &status, WNOHANG);
+
+        if (result == 0)
+            return true;
+        if (result < 0)
+            return false;
+        process->observedExitCode = c_process_status_to_exit_code (status);
+        process->observedExit = true;
+        return false;
+    }
+#endif
 }
 
 bool c_process_free (CProcess* process)
