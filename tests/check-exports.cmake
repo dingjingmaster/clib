@@ -118,6 +118,7 @@ set(
     c_main_loop_free
     c_source_new_idle
     c_source_new_timeout
+    c_source_new_periodic
     c_source_new_readable
     c_source_new_writable
     c_source_new_child

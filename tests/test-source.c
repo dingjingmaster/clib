@@ -40,6 +40,7 @@ int main (void)
     CProcess* process;
     int       count = 0;
     int       exitCode = -1;
+    int       periodicCount = 0;
 
     context = c_context_new ();
     assert (context != NULL);
@@ -111,6 +112,17 @@ int main (void)
         close (descriptors[1]);
 #endif
     }
+    assert (c_context_free (context));
+
+    context = c_context_new ();
+    assert (context != NULL);
+    source = c_source_new_periodic (context, 1, repeat_three_times, &periodicCount);
+    assert (source != NULL);
+    assert (c_context_iteration (context, true));
+    assert (c_context_iteration (context, true));
+    assert (c_context_iteration (context, true));
+    assert (periodicCount == 3);
+    assert (c_source_destroy (source));
     assert (c_context_free (context));
 
 #if defined(_WIN32)

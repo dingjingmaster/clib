@@ -6,6 +6,7 @@
 #include "source.h"
 
 #include "internal/portability/atomic.h"
+#include "internal/portability/wait.h"
 #include "thread.h"
 
 #include <clib/memory.h>
@@ -35,6 +36,11 @@ struct _CSource
     CProcess*             process;
     CChildSourceFunc      childFunc;
     int                   exitCode;
+    bool                  periodic;
+    CInternalMutex        callbackMutex;
+    CInternalCondition    callbackCondition;
+    bool                  callbackDone;
+    bool                  callbackRepeat;
 };
 
 static void c_source_release (CSource* source)
@@ -56,6 +62,15 @@ static void c_source_dispatch (void* userData)
     if (source->child) {
         source->childFunc (source->exitCode, source->userData);
         repeat = false;
+    } else if (source->periodic) {
+        repeat = source->func (source->userData);
+        c_internal_mutex_lock (&source->callbackMutex);
+        source->callbackRepeat = repeat;
+        source->callbackDone = true;
+        c_internal_condition_notify_all (&source->callbackCondition);
+        c_internal_mutex_unlock (&source->callbackMutex);
+        c_source_release (source);
+        return;
     } else {
         repeat = source->func (source->userData);
     }
@@ -136,6 +151,33 @@ static void c_source_timer_thread (void* userData)
     c_source_release (source);
 }
 
+static void c_source_periodic_thread (void* userData)
+{
+    CSource* source = (CSource*)userData;
+    bool     repeat = true;
+
+    while (repeat && c_internal_atomic_uint32_load (&source->active) != 0) {
+        c_source_sleep (source->timeoutMs);
+        if (c_internal_atomic_uint32_load (&source->active) == 0) {
+            break;
+        }
+        (void)c_internal_atomic_uint32_fetch_add (&source->refs, 1);
+        c_internal_mutex_lock (&source->callbackMutex);
+        source->callbackDone = false;
+        c_internal_mutex_unlock (&source->callbackMutex);
+        if (!c_context_invoke (source->context, c_source_dispatch, source)) {
+            c_source_release (source);
+            break;
+        }
+        c_internal_mutex_lock (&source->callbackMutex);
+        while (!source->callbackDone && c_internal_atomic_uint32_load (&source->active) != 0)
+            c_internal_condition_wait (&source->callbackCondition, &source->callbackMutex);
+        repeat = source->callbackRepeat;
+        c_internal_mutex_unlock (&source->callbackMutex);
+    }
+    c_source_release (source);
+}
+
 CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* userData)
 {
     CSource* source;
@@ -162,6 +204,7 @@ CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* userData)
     source->process = NULL;
     source->childFunc = NULL;
     source->exitCode = 0;
+    source->periodic = false;
     if (!c_context_invoke (context, c_source_dispatch, source)) {
         c_free (source);
         return NULL;
@@ -193,6 +236,7 @@ CSource* c_source_new_timeout (CContext* context, uint32_t timeoutMs, CSourceFun
     source->process = NULL;
     source->childFunc = NULL;
     source->exitCode = 0;
+    source->periodic = false;
     c_internal_atomic_uint32_init (&source->active, 1);
     c_internal_atomic_uint32_init (&source->refs, 2);
     source->timerThread = c_thread_new (c_source_timer_thread, source);
@@ -226,6 +270,7 @@ CSource* c_source_new_readable (CContext* context, intptr_t handle, CSourceFunc 
     source->process = NULL;
     source->childFunc = NULL;
     source->exitCode = 0;
+    source->periodic = false;
     source->timerThread = NULL;
     c_internal_atomic_uint32_init (&source->active, 1);
     c_internal_atomic_uint32_init (&source->refs, 2);
@@ -260,11 +305,62 @@ CSource* c_source_new_writable (CContext* context, intptr_t handle, CSourceFunc 
     source->process = NULL;
     source->childFunc = NULL;
     source->exitCode = 0;
+    source->periodic = false;
     source->timerThread = NULL;
     c_internal_atomic_uint32_init (&source->active, 1);
     c_internal_atomic_uint32_init (&source->refs, 2);
     source->timerThread = c_thread_new (c_source_timer_thread, source);
     if (source->timerThread == NULL) {
+        c_free (source);
+        return NULL;
+    }
+    return source;
+}
+
+CSource* c_source_new_periodic (CContext* context, uint32_t intervalMs, CSourceFunc func, void* userData)
+{
+    CSource* source;
+
+    if (context == NULL || func == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    source = (CSource*)c_malloc (sizeof (*source));
+    if (source == NULL) {
+        return NULL;
+    }
+    source->context = context;
+    source->func = func;
+    source->userData = userData;
+    source->timeoutMs = intervalMs;
+    source->handle = 0;
+    source->readable = false;
+    source->writable = false;
+    source->child = false;
+    source->process = NULL;
+    source->childFunc = NULL;
+    source->exitCode = 0;
+    source->periodic = true;
+    source->callbackDone = false;
+    source->callbackRepeat = false;
+    source->timerThread = NULL;
+    if (!c_internal_mutex_init (&source->callbackMutex)) {
+        c_free (source);
+        errno = EAGAIN;
+        return NULL;
+    }
+    if (!c_internal_condition_init (&source->callbackCondition)) {
+        c_internal_mutex_destroy (&source->callbackMutex);
+        c_free (source);
+        errno = EAGAIN;
+        return NULL;
+    }
+    c_internal_atomic_uint32_init (&source->active, 1);
+    c_internal_atomic_uint32_init (&source->refs, 2);
+    source->timerThread = c_thread_new (c_source_periodic_thread, source);
+    if (source->timerThread == NULL) {
+        c_internal_condition_destroy (&source->callbackCondition);
+        c_internal_mutex_destroy (&source->callbackMutex);
         c_free (source);
         return NULL;
     }
@@ -294,6 +390,7 @@ CSource* c_source_new_child (CContext* context, CProcess* process, CChildSourceF
     source->process = process;
     source->childFunc = func;
     source->exitCode = 0;
+    source->periodic = false;
     source->timerThread = NULL;
     c_internal_atomic_uint32_init (&source->active, 1);
     c_internal_atomic_uint32_init (&source->refs, 2);
@@ -315,10 +412,19 @@ bool c_source_destroy (CSource* source)
     if (!c_internal_atomic_uint32_compare_exchange (&source->active, &expected, 0)) {
         return false;
     }
+    if (source->periodic) {
+        c_internal_mutex_lock (&source->callbackMutex);
+        c_internal_condition_notify_all (&source->callbackCondition);
+        c_internal_mutex_unlock (&source->callbackMutex);
+    }
     if (source->timerThread != NULL) {
         (void)c_thread_join (source->timerThread);
         (void)c_thread_free (source->timerThread);
         source->timerThread = NULL;
+    }
+    if (source->periodic) {
+        c_internal_condition_destroy (&source->callbackCondition);
+        c_internal_mutex_destroy (&source->callbackMutex);
     }
     c_source_release (source);
     return true;
