@@ -130,6 +130,7 @@ set(
     c_source_new_writable
     c_source_new_child
     c_source_destroy
+    c_source_set_priority
     c_timezone_current_offset
     c_process_spawn
     c_process_spawn_with_environment

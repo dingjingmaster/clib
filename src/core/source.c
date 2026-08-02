@@ -12,6 +12,7 @@
 #include <clib/memory.h>
 
 #include <errno.h>
+#include <limits.h>
 #include <signal.h>
 
 #if defined(_WIN32)
@@ -22,6 +23,7 @@
 #endif
 
 #define C_SOURCE_SIGNAL_LIMIT 64
+#define C_SOURCE_PRIORITY_BIAS UINT32_C (0x80000000)
 
 static CInternalAtomicUint32  gsSignalPending[C_SOURCE_SIGNAL_LIMIT];
 static CInternalAtomicPointer gsSignalOwners[C_SOURCE_SIGNAL_LIMIT];
@@ -39,6 +41,7 @@ struct _CSource
     void*                 userData;
     CInternalAtomicUint32 active;
     CInternalAtomicUint32 refs;
+    CInternalAtomicUint32 priority;
     CThread*              timerThread;
     uint32_t              timeoutMs;
     intptr_t              handle;
@@ -57,6 +60,31 @@ struct _CSource
     bool               callbackDone;
     bool               callbackRepeat;
 };
+
+static void c_source_dispatch (void* userData);
+
+static uint32_t c_source_encode_priority (int priority)
+{
+    return ((uint32_t)priority) ^ C_SOURCE_PRIORITY_BIAS;
+}
+
+static int c_source_decode_priority (uint32_t encoded)
+{
+    encoded ^= C_SOURCE_PRIORITY_BIAS;
+    if (encoded <= (uint32_t)INT_MAX)
+        return (int)encoded;
+    return INT_MIN + (int)(encoded - (uint32_t)INT_MAX - 1);
+}
+
+static int c_source_get_priority (const CSource* source)
+{
+    return c_source_decode_priority (c_internal_atomic_uint32_load (&source->priority));
+}
+
+static bool c_source_invoke (CSource* source)
+{
+    return c_context_invoke_priority (source->context, c_source_get_priority (source), c_source_dispatch, source);
+}
 
 static void c_source_release (CSource* source)
 {
@@ -89,8 +117,7 @@ static void c_source_dispatch (void* userData)
     } else {
         repeat = source->func (source->userData);
     }
-    if (repeat && c_internal_atomic_uint32_load (&source->active) != 0 &&
-        c_context_invoke (source->context, c_source_dispatch, source)) {
+    if (repeat && c_internal_atomic_uint32_load (&source->active) != 0 && c_source_invoke (source)) {
         return;
     }
     c_source_release (source);
@@ -159,7 +186,7 @@ static void c_source_timer_thread (void* userData)
     }
     if (c_internal_atomic_uint32_load (&source->active) != 0) {
         (void)c_internal_atomic_uint32_fetch_add (&source->refs, 1);
-        if (!c_context_invoke (source->context, c_source_dispatch, source)) {
+        if (!c_source_invoke (source)) {
             c_source_release (source);
         }
     }
@@ -180,7 +207,7 @@ static void c_source_periodic_thread (void* userData)
         c_internal_mutex_lock (&source->callbackMutex);
         source->callbackDone = false;
         c_internal_mutex_unlock (&source->callbackMutex);
-        if (!c_context_invoke (source->context, c_source_dispatch, source)) {
+        if (!c_source_invoke (source)) {
             c_source_release (source);
             break;
         }
@@ -217,7 +244,7 @@ static void c_source_signal_thread (void* userData)
         c_internal_mutex_lock (&source->callbackMutex);
         source->callbackDone = false;
         c_internal_mutex_unlock (&source->callbackMutex);
-        if (!c_context_invoke (source->context, c_source_dispatch, source)) {
+        if (!c_source_invoke (source)) {
             c_source_release (source);
             break;
         }
@@ -247,6 +274,7 @@ CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* userData)
     source->userData = userData;
     c_internal_atomic_uint32_init (&source->active, 1);
     c_internal_atomic_uint32_init (&source->refs, 2);
+    c_internal_atomic_uint32_init (&source->priority, c_source_encode_priority (0));
     source->timerThread = NULL;
     source->timeoutMs = 0;
     source->handle = 0;
@@ -260,7 +288,7 @@ CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* userData)
     source->childFunc = NULL;
     source->exitCode = 0;
     source->periodic = false;
-    if (!c_context_invoke (context, c_source_dispatch, source)) {
+    if (!c_source_invoke (source)) {
         c_free (source);
         return NULL;
     }
@@ -297,6 +325,7 @@ CSource* c_source_new_timeout (CContext* context, uint32_t timeoutMs, CSourceFun
     source->periodic = false;
     c_internal_atomic_uint32_init (&source->active, 1);
     c_internal_atomic_uint32_init (&source->refs, 2);
+    c_internal_atomic_uint32_init (&source->priority, c_source_encode_priority (0));
     source->timerThread = c_thread_new (c_source_timer_thread, source);
     if (source->timerThread == NULL) {
         c_free (source);
@@ -335,6 +364,7 @@ CSource* c_source_new_readable (CContext* context, intptr_t handle, CSourceFunc 
     source->timerThread = NULL;
     c_internal_atomic_uint32_init (&source->active, 1);
     c_internal_atomic_uint32_init (&source->refs, 2);
+    c_internal_atomic_uint32_init (&source->priority, c_source_encode_priority (0));
     source->timerThread = c_thread_new (c_source_timer_thread, source);
     if (source->timerThread == NULL) {
         c_free (source);
@@ -373,6 +403,7 @@ CSource* c_source_new_writable (CContext* context, intptr_t handle, CSourceFunc 
     source->timerThread = NULL;
     c_internal_atomic_uint32_init (&source->active, 1);
     c_internal_atomic_uint32_init (&source->refs, 2);
+    c_internal_atomic_uint32_init (&source->priority, c_source_encode_priority (0));
     source->timerThread = c_thread_new (c_source_timer_thread, source);
     if (source->timerThread == NULL) {
         c_free (source);
@@ -440,6 +471,7 @@ CSource* c_source_new_signal (CContext* context, int signalNumber, CSourceFunc f
     }
     c_internal_atomic_uint32_init (&source->active, 1);
     c_internal_atomic_uint32_init (&source->refs, 2);
+    c_internal_atomic_uint32_init (&source->priority, c_source_encode_priority (0));
     source->timerThread = c_thread_new (c_source_signal_thread, source);
     if (source->timerThread == NULL) {
         c_internal_condition_destroy (&source->callbackCondition);
@@ -495,6 +527,7 @@ CSource* c_source_new_periodic (CContext* context, uint32_t intervalMs, CSourceF
     }
     c_internal_atomic_uint32_init (&source->active, 1);
     c_internal_atomic_uint32_init (&source->refs, 2);
+    c_internal_atomic_uint32_init (&source->priority, c_source_encode_priority (0));
     source->timerThread = c_thread_new (c_source_periodic_thread, source);
     if (source->timerThread == NULL) {
         c_internal_condition_destroy (&source->callbackCondition);
@@ -535,6 +568,7 @@ CSource* c_source_new_child (CContext* context, CProcess* process, CChildSourceF
     source->timerThread = NULL;
     c_internal_atomic_uint32_init (&source->active, 1);
     c_internal_atomic_uint32_init (&source->refs, 2);
+    c_internal_atomic_uint32_init (&source->priority, c_source_encode_priority (0));
     source->timerThread = c_thread_new (c_source_timer_thread, source);
     if (source->timerThread == NULL) {
         c_free (source);
@@ -572,5 +606,15 @@ bool c_source_destroy (CSource* source)
     if (source->signalSource)
         c_internal_atomic_pointer_store (&gsSignalOwners[source->signalNumber], NULL);
     c_source_release (source);
+    return true;
+}
+
+bool c_source_set_priority (CSource* source, int priority)
+{
+    if (source == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    c_internal_atomic_uint32_store (&source->priority, c_source_encode_priority (priority));
     return true;
 }

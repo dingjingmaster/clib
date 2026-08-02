@@ -39,6 +39,15 @@ C_API CSource* c_source_new_child (CContext* context, CProcess* process, CChildS
 /** @brief 取消 Source 并释放调用方持有的引用。 */
 C_API bool c_source_destroy (CSource* source);
 
+/**
+ * @brief 设置 Source 后续投递到 Context 的优先级。
+ * @param source: 有效 Source。
+ * @param priority: 数值越小越先执行；默认值为 0。
+ * @return 成功返回 true；参数无效返回 false 并设置 EINVAL。
+ * @note 只影响尚未进入 Context 队列的后续投递；已入队任务和正在执行的回调不变。
+ */
+C_API bool c_source_set_priority (CSource* source, int priority);
+
 C_END_EXTERN_C
 
 #endif

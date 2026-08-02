@@ -1,15 +1,33 @@
+#if !defined(_WIN32)
+/* NOLINTNEXTLINE(bugprone-reserved-identifier): POSIX sleep declarations. */
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include <clib/context.h>
 #include <clib/source.h>
 
 #include <assert.h>
+#include <errno.h>
 #include <signal.h>
 #include <stdint.h>
 
 #if defined(_WIN32)
 #include <windows.h>
 #else
+#include <time.h>
 #include <unistd.h>
 #endif
+
+static void wait_milliseconds (uint32_t milliseconds)
+{
+#if defined(_WIN32)
+    Sleep (milliseconds);
+#else
+    struct timespec delay = {(time_t)(milliseconds / 1000), (long)(milliseconds % 1000) * 1000000L};
+
+    (void)nanosleep (&delay, NULL);
+#endif
+}
 
 static bool repeat_three_times (void* userData)
 {
@@ -33,6 +51,21 @@ static bool stop_signal (void* userData)
 
     ++*count;
     return false;
+}
+
+static bool record_source_event (void* userData)
+{
+    int* events = (int*)userData;
+
+    events[0] = 1;
+    return false;
+}
+
+static void record_context_event (void* userData)
+{
+    int* events = (int*)userData;
+
+    events[1] = 2;
 }
 
 static void child_exit (int exitCode, void* userData)
@@ -133,6 +166,36 @@ int main (void)
     assert (c_context_iteration (context, true));
     assert (periodicCount == 3);
     assert (c_source_destroy (source));
+    assert (c_context_free (context));
+
+    context = c_context_new ();
+    assert (context != NULL);
+    {
+        int events[2] = {0, 0};
+
+#if defined(_WIN32)
+        source = c_source_new_signal (context, SIGINT, record_source_event, events);
+#else
+        source = c_source_new_signal (context, SIGUSR1, record_source_event, events);
+#endif
+        assert (source != NULL);
+        errno = 0;
+        assert (!c_source_set_priority (NULL, -10) && errno == EINVAL);
+        assert (c_source_set_priority (source, -10));
+#if defined(_WIN32)
+        assert (raise (SIGINT) == 0);
+#else
+        assert (raise (SIGUSR1) == 0);
+#endif
+        wait_milliseconds (20);
+        assert (c_context_pending (context));
+        assert (c_context_invoke (context, record_context_event, events));
+        assert (c_context_iteration (context, false));
+        assert (events[0] == 1 && events[1] == 0);
+        assert (c_context_iteration (context, false));
+        assert (events[1] == 2);
+        assert (c_source_destroy (source));
+    }
     assert (c_context_free (context));
 
     context = c_context_new ();
