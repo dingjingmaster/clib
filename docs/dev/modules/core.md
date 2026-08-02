@@ -490,7 +490,7 @@ Default_Ignorable_Code_Point 范围。
 
 `c_assert_check()` 检查条件并可同步调用报告回调，失败返回 false；它不输出、不 abort、不 exit，也不修改全局状态。
 
-`CVariant` 当前支持布尔、int64、uint64、UTF-8 字符串、Tuple 和同质 Array，使用显式引用计数管理生命周期；字符串构造时复制并校验输入，复合值拥有子值引用，取值要求精确类型匹配。`CVariantBuilder` 可收集引用并生成 Tuple/Array，成功后清空暂存值。`CVariantIterator` 持有复合父值引用并顺序返回子值新引用。`c_variant_to_text()`/`c_variant_from_text()` 和 `c_variant_to_binary()`/`c_variant_from_binary()` 提供无依赖 canonical 编解码，解析限制嵌套深度并返回错误偏移。`CSpinLock` 复用内部平台原子适配，提供顺序一致的 init/lock/try_lock/unlock；`COnce` 使用 0/1/2 原子状态机保证初始化回调只执行一次；`CAsyncQueue` 在 `CQueue` 外层使用 `CSpinLock` 提供线程安全的非阻塞 push/try_pop/自旋 pop/close/is_closed/length，关闭后拒绝新元素并让空队列 pop 返回 false；`CTls` 使用编译器 TLS 和原子键位图提供固定 32 槽的线程本地值；`CThreadId` 使用编译器 TLS 地址提供进程内线程身份比较；`CThread` 提供 POSIX/Windows create/join/free 生命周期，依赖 CMake Threads。上述并发 API 使用项目已有 Threads 测试设施。
+`CVariant` 当前支持布尔、int64、uint64、UTF-8 字符串、Tuple 和同质 Array，使用显式引用计数管理生命周期；字符串构造时复制并校验输入，复合值拥有子值引用，取值要求精确类型匹配。`CVariantBuilder` 可收集引用并生成 Tuple/Array，成功后清空暂存值。`CVariantIterator` 持有复合父值引用并顺序返回子值新引用。`c_variant_to_text()`/`c_variant_from_text()` 和 `c_variant_to_binary()`/`c_variant_from_binary()` 提供无依赖 canonical 编解码，解析限制嵌套深度并返回错误偏移。`CSpinLock` 复用内部平台原子适配，提供顺序一致的 init/lock/try_lock/unlock；`COnce` 使用 0/1/2 原子状态机保证初始化回调只执行一次；`CAsyncQueue` 在 `CQueue` 外层使用平台 mutex/condition 提供线程安全的 push/try_pop/pop/close/is_closed/length，关闭后拒绝新元素并让空队列 pop 返回 false；`CTls` 使用编译器 TLS 和原子键位图提供固定 32 槽的线程本地值；`CThreadId` 使用编译器 TLS 地址提供进程内线程身份比较；`CThread` 提供 POSIX/Windows create/join/free 生命周期；`CThreadPool` 提供固定 worker、任务回调和 close/join/free。线程 API 依赖 CMake Threads。
 | `ref` | 获得新的共享引用 |
 | `unref` | 释放一个共享引用 |
 | `free` | 销毁单一所有者对象 |
@@ -951,11 +951,12 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-02 | task | 完成 M11 Variant 规范与模糊输入验证 | 增加规范向量、确定性随机 round-trip、非法输入语料和深度限制回归 | 静态/共享 fuzz 风格测试、定向 ASan/UBSan 16/16、全量 CTest 209/209、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M12 CSpinLock 首切片 | 增加无 pthread 运行时依赖的原子自旋锁和竞争测试 | 静态/共享、TSan 4/4、定向 ASan/UBSan 19/19、全量 CTest 212/212、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M12 COnce 首切片 | 增加无 pthread 运行时依赖的一次性初始化状态机和竞争测试 | 静态/共享、TSan 7/7、定向 ASan/UBSan 22/22、全量 CTest 215/215、格式与安装导出通过；ldd 仅含 libc 和动态加载器 |
-| 2026-08-02 | task | 完成 M12 CAsyncQueue 首切片 | 增加无 pthread 运行时依赖的线程安全非阻塞异步队列 | 静态/共享、TSan 10/10、定向 ASan/UBSan 25/25、全量 CTest 218/218、格式与安装导出通过；ldd 仅含 libc 和动态加载器 |
+| 2026-08-02 | task | 完成 M12 CAsyncQueue 首切片 | 增加基于平台 mutex/condition 的线程安全异步队列与 close 语义 | 静态/共享、线程相关 TSan 23/23、定向 ASan/UBSan 38/38、全量 CTest 227/227、格式与安装导出通过；当前 Linux ldd 仅含 libc 和动态加载器 |
 | 2026-08-02 | task | 完成 M12 CTls 首切片 | 增加无 pthread 运行时依赖的固定键槽线程本地存储 | 静态/共享、TSan 13/13、定向 ASan/UBSan 28/28、全量 CTest 221/221、格式与安装导出通过；ldd 仅含 libc 和动态加载器 |
 | 2026-08-02 | task | 完成 M12 CThreadId 首切片 | 增加无 pthread 运行时依赖的进程内线程身份获取和比较 | 静态/共享、线程相关 TSan 20/20、定向 ASan/UBSan 35/35、全量 CTest 224/224、格式与安装导出通过；ldd 仅含 libc 和动态加载器 |
 | 2026-08-02 | task | 优化 M12 自旋等待 | 为 CSpinLock 和 CAsyncQueue 忙等路径加入平台 pause/yield hint，保持 API/ABI 和无系统库依赖不变 | 全量 CTest 224/224、关键 ASan/UBSan 22/22、关键 TSan 7/7、格式与动态依赖检查通过 |
 | 2026-08-02 | task | 完成 M12 CThread 生命周期首切片 | 增加 POSIX/Windows create、join、free 和 Threads 依赖传递 | 静态/共享、线程相关 TSan 20/20、定向 ASan/UBSan 35/35、全量 CTest 224/224、格式与安装导出通过；当前 Linux ldd 仅含 libc 和动态加载器 |
+| 2026-08-02 | task | 完成 M12 CThreadPool 首切片 | 增加固定 worker、条件队列 drain、close/join/free 和任务回调 | 静态/共享、线程相关 TSan 23/23、定向 ASan/UBSan 38/38、全量 CTest 227/227、格式与安装导出通过；当前 Linux ldd 仅含 libc 和动态加载器 |
 | 2026-08-01 | task | 增加严格 IDNA2008 ToASCII/ToUnicode | 接入 Unicode 17.0.0 IDNA 派生属性范围表、NFC、上下文/Bidi 校验和 Punycode 双向转换，提供容量/错误偏移 API | 全量 CTest 165/165；ASan/UBSan 定向 1/1 |
 | 2026-07-31 | fix | sanitizer 安装消费者缺少运行时链接要求 | 插桩库向消费者传播 sanitizer 链接选项，编译插桩仍保持私有 | 安装后的静态、动态消费者在 ASan/UBSan 下均通过 |
 | 2026-07-31 | task | 设计首个可交付构建切片 | 确认同次构建双产物、源码布局、安装头、版本 API、可见性和平台验证范围 | 书面规格一致性审查，待实施后执行 CMake/CTest 验证 |

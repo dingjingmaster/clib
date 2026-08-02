@@ -398,6 +398,11 @@ set(
     c_thread_new
     c_thread_join
     c_thread_free
+    c_thread_pool_new
+    c_thread_pool_push
+    c_thread_pool_close
+    c_thread_pool_join
+    c_thread_pool_free
     c_random_free
     c_random_int_range
     c_random_new

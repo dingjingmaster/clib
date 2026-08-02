@@ -1,9 +1,7 @@
 #include "async-queue.h"
 
-#include "internal/portability/atomic.h"
-#include "internal/portability/cpu.h"
+#include "internal/portability/wait.h"
 #include "queue.h"
-#include "spin-lock.h"
 
 #include <clib/memory.h>
 
@@ -11,9 +9,10 @@
 
 struct _CAsyncQueue
 {
-    CQueue*               queue;
-    CSpinLock             lock;
-    CInternalAtomicUint32 closed;
+    CQueue*            queue;
+    CInternalMutex     mutex;
+    CInternalCondition condition;
+    bool               closed;
 };
 
 CAsyncQueue* c_async_queue_new (CDestroyNotify destroy)
@@ -28,17 +27,31 @@ CAsyncQueue* c_async_queue_new (CDestroyNotify destroy)
         c_free (result);
         return NULL;
     }
-    c_spin_lock_init (&result->lock);
-    c_internal_atomic_uint32_init (&result->closed, 0);
+    if (!c_internal_mutex_init (&result->mutex)) {
+        c_queue_free (result->queue);
+        c_free (result);
+        errno = EAGAIN;
+        return NULL;
+    }
+    if (!c_internal_condition_init (&result->condition)) {
+        c_internal_mutex_destroy (&result->mutex);
+        c_queue_free (result->queue);
+        c_free (result);
+        errno = EAGAIN;
+        return NULL;
+    }
+    result->closed = false;
     return result;
 }
 
 void c_async_queue_free (CAsyncQueue* queue)
 {
     if (queue != NULL) {
-        c_spin_lock_lock (&queue->lock);
+        c_internal_mutex_lock (&queue->mutex);
         c_queue_free (queue->queue);
-        c_spin_lock_unlock (&queue->lock);
+        c_internal_mutex_unlock (&queue->mutex);
+        c_internal_condition_destroy (&queue->condition);
+        c_internal_mutex_destroy (&queue->mutex);
         c_free (queue);
     }
 }
@@ -50,14 +63,16 @@ int c_async_queue_push (CAsyncQueue* queue, void* value)
         errno = EINVAL;
         return -1;
     }
-    c_spin_lock_lock (&queue->lock);
-    if (c_internal_atomic_uint32_load (&queue->closed) != 0) {
+    c_internal_mutex_lock (&queue->mutex);
+    if (queue->closed) {
         errno = EPIPE;
         result = -1;
     } else {
         result = c_queue_push_back (queue->queue, value);
+        if (result == 0)
+            c_internal_condition_notify_all (&queue->condition);
     }
-    c_spin_lock_unlock (&queue->lock);
+    c_internal_mutex_unlock (&queue->mutex);
     return result;
 }
 
@@ -69,13 +84,13 @@ bool c_async_queue_try_pop (CAsyncQueue* queue, void** value)
         errno = EINVAL;
         return false;
     }
-    c_spin_lock_lock (&queue->lock);
+    c_internal_mutex_lock (&queue->mutex);
     if (c_queue_is_empty (queue->queue)) {
-        c_spin_lock_unlock (&queue->lock);
+        c_internal_mutex_unlock (&queue->mutex);
         return false;
     }
     item = c_queue_pop_front (queue->queue);
-    c_spin_lock_unlock (&queue->lock);
+    c_internal_mutex_unlock (&queue->mutex);
     *value = item;
     result = true;
     return result;
@@ -87,37 +102,46 @@ bool c_async_queue_pop (CAsyncQueue* queue, void** value)
         errno = EINVAL;
         return false;
     }
-    while (!c_async_queue_try_pop (queue, value)) {
-        if (c_internal_atomic_uint32_load (&queue->closed) != 0)
-            return false;
-        c_internal_cpu_relax ();
+    c_internal_mutex_lock (&queue->mutex);
+    while (c_queue_is_empty (queue->queue) && !queue->closed)
+        c_internal_condition_wait (&queue->condition, &queue->mutex);
+    if (c_queue_is_empty (queue->queue)) {
+        c_internal_mutex_unlock (&queue->mutex);
+        return false;
     }
+    *value = c_queue_pop_front (queue->queue);
+    c_internal_mutex_unlock (&queue->mutex);
     return true;
 }
 
 bool c_async_queue_close (CAsyncQueue* queue)
 {
-    uint32_t expected = 0;
     if (queue == NULL) {
         errno = EINVAL;
         return false;
     }
-    c_spin_lock_lock (&queue->lock);
-    if (!c_internal_atomic_uint32_compare_exchange (&queue->closed, &expected, 1)) {
-        c_spin_lock_unlock (&queue->lock);
+    c_internal_mutex_lock (&queue->mutex);
+    if (queue->closed) {
+        c_internal_mutex_unlock (&queue->mutex);
         return false;
     }
-    c_spin_lock_unlock (&queue->lock);
+    queue->closed = true;
+    c_internal_condition_notify_all (&queue->condition);
+    c_internal_mutex_unlock (&queue->mutex);
     return true;
 }
 
 bool c_async_queue_is_closed (const CAsyncQueue* queue)
 {
+    bool result;
     if (queue == NULL) {
         errno = EINVAL;
         return false;
     }
-    return c_internal_atomic_uint32_load (&queue->closed) != 0;
+    c_internal_mutex_lock ((CInternalMutex*)&queue->mutex);
+    result = queue->closed;
+    c_internal_mutex_unlock ((CInternalMutex*)&queue->mutex);
+    return result;
 }
 
 size_t c_async_queue_length (const CAsyncQueue* queue)
@@ -127,8 +151,8 @@ size_t c_async_queue_length (const CAsyncQueue* queue)
         errno = EINVAL;
         return 0;
     }
-    c_spin_lock_lock ((CSpinLock*)&queue->lock);
+    c_internal_mutex_lock ((CInternalMutex*)&queue->mutex);
     result = c_queue_size (queue->queue);
-    c_spin_lock_unlock ((CSpinLock*)&queue->lock);
+    c_internal_mutex_unlock ((CInternalMutex*)&queue->mutex);
     return result;
 }

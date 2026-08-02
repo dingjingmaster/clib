@@ -107,6 +107,7 @@ configure_file(src/core/once.h "${PROJECT_BINARY_DIR}/include/clib/once.h" COPYO
 configure_file(src/core/async-queue.h "${PROJECT_BINARY_DIR}/include/clib/async-queue.h" COPYONLY)
 configure_file(src/core/tls.h "${PROJECT_BINARY_DIR}/include/clib/tls.h" COPYONLY)
 configure_file(src/core/thread.h "${PROJECT_BINARY_DIR}/include/clib/thread.h" COPYONLY)
+configure_file(src/core/thread-pool.h "${PROJECT_BINARY_DIR}/include/clib/thread-pool.h" COPYONLY)
 configure_file(
     src/core/bytes.h
     "${PROJECT_BINARY_DIR}/include/clib/bytes.h"
@@ -315,6 +316,7 @@ set(CLIB_SOURCES
     src/core/async-queue.c
     src/core/tls.c
     src/core/thread.c
+    src/core/thread-pool.c
     src/core/memory.c
     src/core/quark.c
     src/core/random.c
@@ -333,8 +335,10 @@ set(CLIB_SOURCES
 )
 if(WIN32)
     list(APPEND CLIB_SOURCES src/internal/portability/locale-windows.c)
+    list(APPEND CLIB_SOURCES src/internal/portability/wait-windows.c)
 else()
     list(APPEND CLIB_SOURCES src/internal/portability/locale-posix.c)
+    list(APPEND CLIB_SOURCES src/internal/portability/wait-posix.c)
 endif()
 if(MSVC)
     list(APPEND CLIB_SOURCES src/internal/portability/atomic-msvc.c)
@@ -547,6 +551,7 @@ set(
     src/core/async-queue.c
     src/core/tls.c
     src/core/thread.c
+    src/core/thread-pool.c
     src/core/memory.c
     src/core/quark.c
     src/core/random.c
@@ -565,8 +570,10 @@ set(
 )
 if(WIN32)
     list(APPEND CLIB_ANALYSIS_SOURCES src/internal/portability/locale-windows.c)
+    list(APPEND CLIB_ANALYSIS_SOURCES src/internal/portability/wait-windows.c)
 else()
     list(APPEND CLIB_ANALYSIS_SOURCES src/internal/portability/locale-posix.c)
+    list(APPEND CLIB_ANALYSIS_SOURCES src/internal/portability/wait-posix.c)
 endif()
 if(MSVC)
     list(APPEND CLIB_ANALYSIS_SOURCES src/internal/portability/atomic-msvc.c)
@@ -673,6 +680,8 @@ set(
     src/core/tls.c
     src/core/thread.h
     src/core/thread.c
+    src/core/thread-pool.h
+    src/core/thread-pool.c
     src/core/macro.h
     src/core/memory.h
     src/core/memory.c
@@ -706,11 +715,14 @@ set(
     src/core/version.c
     src/internal/portability/atomic.h
     src/internal/portability/cpu.h
+    src/internal/portability/wait.h
     src/internal/portability/atomic-gnu.c
     src/internal/portability/atomic-msvc.c
     src/internal/portability/locale.h
     src/internal/portability/locale-posix.c
     src/internal/portability/locale-windows.c
+    src/internal/portability/wait-posix.c
+    src/internal/portability/wait-windows.c
     tests/test-ascii.c
     tests/test-array.c
     tests/test-base64.c
@@ -721,6 +733,7 @@ set(
     tests/test-async-queue.c
     tests/test-tls.c
     tests/test-thread.c
+    tests/test-thread-pool.c
     tests/test-pointer-array.c
     tests/test-tree.c
     tests/test-tree-iterator.c
@@ -776,6 +789,7 @@ set(
     tests/headers/async_queue.c
     tests/headers/tls.c
     tests/headers/thread.c
+    tests/headers/thread_pool.c
     tests/headers/pointer-array.c
     tests/headers/bytes.c
     tests/headers/checksum.c

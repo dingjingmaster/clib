@@ -207,9 +207,9 @@
 | 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | research | [34-research-m12-once.md](34-research-m12-once.md) | 已确认 | 固化 COnce 0/1/2 原子状态机、单次回调和并发等待契约 |
 | 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | plan | [34-plan-m12-once.md](34-plan-m12-once.md) | 已完成 | 固化 COnce API、平台原子复用、竞争测试和发布门禁 |
 | 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | summary | [34-summary-m12-once.md](34-summary-m12-once.md) | 已完成 | 完成无 pthread 运行时依赖的 COnce；全量 CTest 215/215、TSan 7/7、定向 ASan/UBSan 22/22 通过 |
-| 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | research | [35-research-m12-async-queue.md](35-research-m12-async-queue.md) | 已确认 | 固化 CQueue + CSpinLock 的非阻塞线程安全异步队列首切片边界 |
+| 2026-08-02 | L3 | public-contract, memory, concurrency, system, release | core | research | [35-research-m12-async-queue.md](35-research-m12-async-queue.md) | 已确认 | 固化 CQueue + 平台 mutex/condition 的线程安全异步队列边界 |
 | 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | plan | [35-plan-m12-async-queue.md](35-plan-m12-async-queue.md) | 已完成 | 固化 CAsyncQueue API、短临界区和并发生产者验证范围 |
-| 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | summary | [35-summary-m12-async-queue.md](35-summary-m12-async-queue.md) | 已完成 | 完成无 pthread 运行时依赖的 CAsyncQueue 非阻塞首切片；全量 CTest 218/218、TSan 10/10、定向 ASan/UBSan 25/25 通过 |
+| 2026-08-02 | L3 | public-contract, memory, concurrency, system, release | core | summary | [35-summary-m12-async-queue.md](35-summary-m12-async-queue.md) | 已完成 | 完成条件等待版 CAsyncQueue；全量 CTest 227/227、线程相关 TSan 23/23、定向 ASan/UBSan 38/38 通过 |
 | 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | research | [36-research-m12-tls.md](36-research-m12-tls.md) | 已确认 | 固化 CTls 固定键槽、编译器 TLS 和无析构回调边界 |
 | 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | plan | [36-plan-m12-tls.md](36-plan-m12-tls.md) | 已完成 | 固化 CTls API、原子键分配、线程隔离测试和发布门禁 |
 | 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | summary | [36-summary-m12-tls.md](36-summary-m12-tls.md) | 已完成 | 完成无 pthread 运行时依赖的 CTls 固定键槽首切片；全量 CTest 221/221、TSan 13/13、定向 ASan/UBSan 28/28 通过 |
@@ -219,3 +219,6 @@
 | 2026-08-02 | L3 | public-contract, memory, concurrency, system, release | core | research | [38-research-m12-thread-lifecycle.md](38-research-m12-thread-lifecycle.md) | 已确认 | 固化 POSIX/Windows CThread create/join/free 生命周期和 Threads 依赖传递 |
 | 2026-08-02 | L3 | public-contract, memory, concurrency, system, release | core | plan | [38-plan-m12-thread-lifecycle.md](38-plan-m12-thread-lifecycle.md) | 已完成 | 固化 CThread API、join/free 状态、平台实现和安装消费者验证范围 |
 | 2026-08-02 | L3 | public-contract, memory, concurrency, system, release | core | summary | [38-summary-m12-thread-lifecycle.md](38-summary-m12-thread-lifecycle.md) | 已完成 | 完成 POSIX/Windows CThread create/join/free；全量 CTest 224/224、线程相关 TSan 20/20、定向 ASan/UBSan 35/35 通过 |
+| 2026-08-02 | L3 | public-contract, memory, concurrency, system, release | core | research | [39-research-m12-thread-pool.md](39-research-m12-thread-pool.md) | 已确认 | 固化 CThreadPool 固定 worker、close drain、join/free 和任务回调边界 |
+| 2026-08-02 | L3 | public-contract, memory, concurrency, system, release | core | plan | [39-plan-m12-thread-pool.md](39-plan-m12-thread-pool.md) | 已完成 | 固化 CThreadPool API、队列复用、生命周期测试和发布门禁 |
+| 2026-08-02 | L3 | public-contract, memory, concurrency, system, release | core | summary | [39-summary-m12-thread-pool.md](39-summary-m12-thread-pool.md) | 已完成 | 完成固定 worker、条件队列 drain、close/join/free；全量 CTest 227/227、线程相关 TSan 23/23、定向 ASan/UBSan 38/38 通过 |
