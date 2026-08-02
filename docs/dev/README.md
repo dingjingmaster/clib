@@ -300,3 +300,6 @@
 | 2026-08-02 | L3 | public-contract, concurrency, lifecycle, release | core | research | [65-research-m15-context-priority.md](65-research-m15-context-priority.md) | 已确认 | 固化 Context 优先级、同优先级 FIFO、回调锁外执行和关闭边界 |
 | 2026-08-02 | L3 | public-contract, concurrency, lifecycle, release | core | plan | [65-plan-m15-context-priority.md](65-plan-m15-context-priority.md) | 进行中 | 拆解优先级队列、默认兼容 API、关闭语义和发布验证 |
 | 2026-08-02 | L3 | public-contract, concurrency, lifecycle, release | core | summary | [65-summary-m15-context-priority.md](65-summary-m15-context-priority.md) | 已完成 | 完成 Context 优先级任务投递首切片；全量 CTest 263/263，Context、导出和安装消费者 TSan/ASan/UBSan 各 5/5 通过 |
+| 2026-08-02 | L3 | public-contract, system, lifecycle, release | core | research | [66-research-m13-file-write.md](66-research-m13-file-write.md) | 已确认 | 固化二进制完整写入、空数据、调用方所有权和失败关闭边界 |
+| 2026-08-02 | L3 | public-contract, system, lifecycle, release | core | plan | [66-plan-m13-file-write.md](66-plan-m13-file-write.md) | 进行中 | 拆解文件写入 API、失败语义、发布接线和全量验证 |
+| 2026-08-02 | L3 | public-contract, system, lifecycle, release | core | summary | [66-summary-m13-file-write.md](66-summary-m13-file-write.md) | 已完成 | 完成二进制文件写入首切片；全量 CTest 263/263，文件、导出和安装消费者 TSan/ASan/UBSan 各 8/8 通过 |

@@ -53,6 +53,29 @@ int c_file_read_all (const char* path, void** data, size_t* size)
     return 0;
 }
 
+int c_file_write_all (const char* path, const void* data, size_t size)
+{
+    FILE* stream;
+
+    if (path == NULL || (data == NULL && size != 0)) {
+        errno = EINVAL;
+        return -1;
+    }
+    stream = fopen (path, "wb");
+    if (stream == NULL) {
+        return -1;
+    }
+    if (size != 0 && fwrite (data, 1, size, stream) != size) {
+        (void)fclose (stream);
+        errno = EIO;
+        return -1;
+    }
+    if (fclose (stream) != 0) {
+        return -1;
+    }
+    return 0;
+}
+
 int c_file_size (const char* path, size_t* size)
 {
     struct stat status;

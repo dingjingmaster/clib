@@ -9,6 +9,7 @@ int main (void)
 {
     const char* path = "clib-test-file.bin";
     const char  expected[] = "clib-file";
+    const char  replacement[] = "clib-write";
     FILE*       stream;
     void*       data = NULL;
     size_t      size;
@@ -36,6 +37,24 @@ int main (void)
     if (c_file_size (path, &size) != 0 || size != sizeof (expected) - 1) {
         remove (path);
         return 4;
+    }
+    if (c_file_write_all (path, replacement, sizeof (replacement) - 1) != 0 ||
+        c_file_read_all (path, &data, &size) != 0 || size != sizeof (replacement) - 1 ||
+        memcmp (data, replacement, size) != 0) {
+        c_free (data);
+        remove (path);
+        return 5;
+    }
+    c_free (data);
+    data = NULL;
+    if (c_file_write_all (path, NULL, 0) != 0 || c_file_size (path, &size) != 0 || size != 0) {
+        remove (path);
+        return 6;
+    }
+    errno = 0;
+    if (c_file_write_all (path, NULL, 1) != -1 || errno != EINVAL) {
+        remove (path);
+        return 7;
     }
     remove (path);
     return 0;
