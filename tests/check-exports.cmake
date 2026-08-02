@@ -512,6 +512,7 @@ set(
     c_wakeup_signal
     c_wakeup_consume
     c_wakeup_handle
+    c_poll_wait
     c_variant_new_array
     c_variant_new_int64
     c_variant_new_string

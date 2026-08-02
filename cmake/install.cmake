@@ -77,6 +77,7 @@ install(
         "${PROJECT_BINARY_DIR}/include/clib/time-zone.h"
         "${PROJECT_BINARY_DIR}/include/clib/path-buf.h"
         "${PROJECT_BINARY_DIR}/include/clib/wakeup.h"
+        "${PROJECT_BINARY_DIR}/include/clib/poll.h"
         "${PROJECT_BINARY_DIR}/include/clib/once.h"
         "${PROJECT_BINARY_DIR}/include/clib/async-queue.h"
         "${PROJECT_BINARY_DIR}/include/clib/tls.h"
