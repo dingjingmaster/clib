@@ -103,6 +103,7 @@ configure_file(src/core/variant-serialize.h "${PROJECT_BINARY_DIR}/include/clib/
 configure_file(src/core/spin-lock.h "${PROJECT_BINARY_DIR}/include/clib/spin-lock.h" COPYONLY)
 configure_file(src/core/once.h "${PROJECT_BINARY_DIR}/include/clib/once.h" COPYONLY)
 configure_file(src/core/async-queue.h "${PROJECT_BINARY_DIR}/include/clib/async-queue.h" COPYONLY)
+configure_file(src/core/tls.h "${PROJECT_BINARY_DIR}/include/clib/tls.h" COPYONLY)
 configure_file(
     src/core/bytes.h
     "${PROJECT_BINARY_DIR}/include/clib/bytes.h"
@@ -309,6 +310,7 @@ set(CLIB_SOURCES
     src/core/spin-lock.c
     src/core/once.c
     src/core/async-queue.c
+    src/core/tls.c
     src/core/memory.c
     src/core/quark.c
     src/core/random.c
@@ -537,6 +539,7 @@ set(
     src/core/spin-lock.c
     src/core/once.c
     src/core/async-queue.c
+    src/core/tls.c
     src/core/memory.c
     src/core/quark.c
     src/core/random.c
@@ -659,6 +662,8 @@ set(
     src/core/once.c
     src/core/async-queue.h
     src/core/async-queue.c
+    src/core/tls.h
+    src/core/tls.c
     src/core/macro.h
     src/core/memory.h
     src/core/memory.c
@@ -704,6 +709,7 @@ set(
     tests/test-list.c
     tests/test-queue.c
     tests/test-async-queue.c
+    tests/test-tls.c
     tests/test-pointer-array.c
     tests/test-tree.c
     tests/test-tree-iterator.c
@@ -757,6 +763,7 @@ set(
     tests/headers/list.c
     tests/headers/queue.c
     tests/headers/async_queue.c
+    tests/headers/tls.c
     tests/headers/pointer-array.c
     tests/headers/bytes.c
     tests/headers/checksum.c

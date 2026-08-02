@@ -387,6 +387,10 @@ set(
     c_async_queue_try_pop
     c_async_queue_pop
     c_async_queue_length
+    c_tls_key_new
+    c_tls_key_free
+    c_tls_get
+    c_tls_set
     c_random_free
     c_random_int_range
     c_random_new

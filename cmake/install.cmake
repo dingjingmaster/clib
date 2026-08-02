@@ -55,6 +55,7 @@ install(
         "${PROJECT_BINARY_DIR}/include/clib/spin-lock.h"
         "${PROJECT_BINARY_DIR}/include/clib/once.h"
         "${PROJECT_BINARY_DIR}/include/clib/async-queue.h"
+        "${PROJECT_BINARY_DIR}/include/clib/tls.h"
         "${PROJECT_BINARY_DIR}/include/clib/forward-list.h"
         "${PROJECT_BINARY_DIR}/include/clib/hash-table.h"
         "${PROJECT_BINARY_DIR}/include/clib/hash-iterator.h"

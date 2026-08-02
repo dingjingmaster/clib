@@ -210,3 +210,6 @@
 | 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | research | [35-research-m12-async-queue.md](35-research-m12-async-queue.md) | 已确认 | 固化 CQueue + CSpinLock 的非阻塞线程安全异步队列首切片边界 |
 | 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | plan | [35-plan-m12-async-queue.md](35-plan-m12-async-queue.md) | 已完成 | 固化 CAsyncQueue API、短临界区和并发生产者验证范围 |
 | 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | summary | [35-summary-m12-async-queue.md](35-summary-m12-async-queue.md) | 已完成 | 完成无 pthread 运行时依赖的 CAsyncQueue 非阻塞首切片；全量 CTest 218/218、TSan 10/10、定向 ASan/UBSan 25/25 通过 |
+| 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | research | [36-research-m12-tls.md](36-research-m12-tls.md) | 已确认 | 固化 CTls 固定键槽、编译器 TLS 和无析构回调边界 |
+| 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | plan | [36-plan-m12-tls.md](36-plan-m12-tls.md) | 已完成 | 固化 CTls API、原子键分配、线程隔离测试和发布门禁 |
+| 2026-08-02 | L3 | public-contract, memory, concurrency, release | core | summary | [36-summary-m12-tls.md](36-summary-m12-tls.md) | 已完成 | 完成无 pthread 运行时依赖的 CTls 固定键槽首切片；全量 CTest 221/221、TSan 13/13、定向 ASan/UBSan 28/28 通过 |
