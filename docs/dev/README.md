@@ -47,6 +47,8 @@
 | 2026-08-02 | L2 | public-contract, memory, release | core | summary | [116-summary-glib-core-j2.md](116-summary-glib-core-j2.md) | 已完成 | 完成 URI 组件序列化首切片；新增拥有型字符串输出和 round-trip 测试 |
 | 2026-08-02 | L2 | public-contract, memory, release | core | summary | [117-summary-glib-core-j3.md](117-summary-glib-core-j3.md) | 已完成 | 完成 KeyFile 标量类型首切片；新增布尔/int64 读取写入和失败输出保护 |
 | 2026-08-02 | L2 | public-contract, memory, release | core | summary | [118-summary-glib-core-j4.md](118-summary-glib-core-j4.md) | 已完成 | 完成 KeyFile double/字符串列表首切片；新增 C locale double、转义列表和失败输出保护 |
+| 2026-08-02 | L3 | public-contract, concurrency, release | core | research | [119-research-glib-core-k-log.md](119-research-glib-core-k-log.md) | 已完成 | 完成 K.1 日志 handler/domain/fatal 契约调研，推荐显式 CLogRouter |
+| 2026-08-02 | L3 | public-contract, concurrency, release | core | plan | [120-plan-glib-core-k-log.md](120-plan-glib-core-k-log.md) | 进行中 | 规划显式 CLogRouter 首切片，暂不引入全局日志和 fatal 控制流 |
 | 2026-07-31 | L2 | external-effect | workflow | plan | [2-plan-project-workflow.md](2-plan-project-workflow.md) | 已完成 | 创建并验证 `AGENTS.project.md`，使原地开发和阶段提交规则生效 |
 | 2026-07-31 | L2 | external-effect | workflow | task | [2-task-project-workflow.md](2-task-project-workflow.md) | 已完成 | 固定当前检出目录开发、阶段开始前提交和异常工作区保护规则 |
 | 2026-07-31 | L3 | memory, public-contract, release | core | plan | [1-plan-core-foundation.md](1-plan-core-foundation.md) | 已完成 | 拆解并完成双产物、版本/内存 API、安装消费、示例、内存检查和代码扫描 |
