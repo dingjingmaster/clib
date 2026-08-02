@@ -490,7 +490,7 @@ Default_Ignorable_Code_Point 范围。
 
 `c_assert_check()` 检查条件并可同步调用报告回调，失败返回 false；它不输出、不 abort、不 exit，也不修改全局状态。
 
-`CVariant` 当前支持布尔、int64、uint64、UTF-8 字符串、Tuple 和同质 Array，使用显式引用计数管理生命周期；字符串构造时复制并校验输入，复合值拥有子值引用，取值要求精确类型匹配。`CVariantBuilder` 可收集引用并生成 Tuple/Array，成功后清空暂存值。`CVariantIterator` 持有复合父值引用并顺序返回子值新引用。`c_variant_to_text()`/`c_variant_from_text()` 和 `c_variant_to_binary()`/`c_variant_from_binary()` 提供无依赖 canonical 编解码，解析限制嵌套深度并返回错误偏移。`CSpinLock` 复用内部平台原子适配，提供顺序一致的 init/lock/try_lock/unlock；`COnce` 使用 0/1/2 原子状态机保证初始化回调只执行一次；`CAsyncQueue` 在 `CQueue` 外层使用 `CSpinLock` 提供线程安全的非阻塞 push/try_pop/自旋 pop/length；`CTls` 使用编译器 TLS 和原子键位图提供固定 32 槽的线程本地值；`CThreadId` 使用编译器 TLS 地址提供进程内线程身份比较。五者均不使 clib 运行时链接 pthread，竞争测试使用项目已有 Threads 测试设施。
+`CVariant` 当前支持布尔、int64、uint64、UTF-8 字符串、Tuple 和同质 Array，使用显式引用计数管理生命周期；字符串构造时复制并校验输入，复合值拥有子值引用，取值要求精确类型匹配。`CVariantBuilder` 可收集引用并生成 Tuple/Array，成功后清空暂存值。`CVariantIterator` 持有复合父值引用并顺序返回子值新引用。`c_variant_to_text()`/`c_variant_from_text()` 和 `c_variant_to_binary()`/`c_variant_from_binary()` 提供无依赖 canonical 编解码，解析限制嵌套深度并返回错误偏移。`CSpinLock` 复用内部平台原子适配，提供顺序一致的 init/lock/try_lock/unlock；`COnce` 使用 0/1/2 原子状态机保证初始化回调只执行一次；`CAsyncQueue` 在 `CQueue` 外层使用 `CSpinLock` 提供线程安全的非阻塞 push/try_pop/自旋 pop/close/is_closed/length，关闭后拒绝新元素并让空队列 pop 返回 false；`CTls` 使用编译器 TLS 和原子键位图提供固定 32 槽的线程本地值；`CThreadId` 使用编译器 TLS 地址提供进程内线程身份比较。五者均不使 clib 运行时链接 pthread，竞争测试使用项目已有 Threads 测试设施。
 | `ref` | 获得新的共享引用 |
 | `unref` | 释放一个共享引用 |
 | `free` | 销毁单一所有者对象 |

@@ -387,6 +387,8 @@ set(
     c_async_queue_try_pop
     c_async_queue_pop
     c_async_queue_length
+    c_async_queue_close
+    c_async_queue_is_closed
     c_tls_key_new
     c_tls_key_free
     c_tls_get

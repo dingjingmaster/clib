@@ -1,5 +1,6 @@
 #include "async-queue.h"
 
+#include "internal/portability/atomic.h"
 #include "internal/portability/cpu.h"
 #include "queue.h"
 #include "spin-lock.h"
@@ -10,8 +11,9 @@
 
 struct _CAsyncQueue
 {
-    CQueue*   queue;
-    CSpinLock lock;
+    CQueue*               queue;
+    CSpinLock             lock;
+    CInternalAtomicUint32 closed;
 };
 
 CAsyncQueue* c_async_queue_new (CDestroyNotify destroy)
@@ -27,6 +29,7 @@ CAsyncQueue* c_async_queue_new (CDestroyNotify destroy)
         return NULL;
     }
     c_spin_lock_init (&result->lock);
+    c_internal_atomic_uint32_init (&result->closed, 0);
     return result;
 }
 
@@ -48,7 +51,12 @@ int c_async_queue_push (CAsyncQueue* queue, void* value)
         return -1;
     }
     c_spin_lock_lock (&queue->lock);
-    result = c_queue_push_back (queue->queue, value);
+    if (c_internal_atomic_uint32_load (&queue->closed) != 0) {
+        errno = EPIPE;
+        result = -1;
+    } else {
+        result = c_queue_push_back (queue->queue, value);
+    }
     c_spin_lock_unlock (&queue->lock);
     return result;
 }
@@ -80,9 +88,36 @@ bool c_async_queue_pop (CAsyncQueue* queue, void** value)
         return false;
     }
     while (!c_async_queue_try_pop (queue, value)) {
+        if (c_internal_atomic_uint32_load (&queue->closed) != 0)
+            return false;
         c_internal_cpu_relax ();
     }
     return true;
+}
+
+bool c_async_queue_close (CAsyncQueue* queue)
+{
+    uint32_t expected = 0;
+    if (queue == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    c_spin_lock_lock (&queue->lock);
+    if (!c_internal_atomic_uint32_compare_exchange (&queue->closed, &expected, 1)) {
+        c_spin_lock_unlock (&queue->lock);
+        return false;
+    }
+    c_spin_lock_unlock (&queue->lock);
+    return true;
+}
+
+bool c_async_queue_is_closed (const CAsyncQueue* queue)
+{
+    if (queue == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    return c_internal_atomic_uint32_load (&queue->closed) != 0;
 }
 
 size_t c_async_queue_length (const CAsyncQueue* queue)

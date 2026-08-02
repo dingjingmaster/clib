@@ -1,6 +1,7 @@
 #include <clib/async-queue.h>
 
 #include <assert.h>
+#include <errno.h>
 #include <stdint.h>
 
 #ifdef _WIN32
@@ -99,6 +100,14 @@ int main (void)
 #endif
     assert (received == 2000);
     assert (c_async_queue_length (queue) == 0);
+    assert (!c_async_queue_is_closed (queue));
+    assert (c_async_queue_close (queue));
+    assert (!c_async_queue_close (queue));
+    assert (c_async_queue_is_closed (queue));
+    errno = 0;
+    assert (c_async_queue_push (queue, NULL) == -1);
+    assert (errno == EPIPE);
+    assert (!c_async_queue_pop (queue, &value));
     c_async_queue_free (queue);
     return 0;
 }

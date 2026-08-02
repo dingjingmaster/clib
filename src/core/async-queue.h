@@ -53,6 +53,21 @@ C_API bool c_async_queue_try_pop (CAsyncQueue* queue, void** value);
 C_API bool c_async_queue_pop (CAsyncQueue* queue, void** value);
 
 /**
+ * @brief 关闭队列，不再接受新元素。
+ * @param queue: 有效队列。
+ * @return 首次关闭返回 true；已经关闭返回 false。
+ * @note 已入队元素仍可被取出。
+ */
+C_API bool c_async_queue_close (CAsyncQueue* queue);
+
+/**
+ * @brief 判断队列是否已关闭。
+ * @param queue: 有效队列。
+ * @return 已关闭返回 true。
+ */
+C_API bool c_async_queue_is_closed (const CAsyncQueue* queue);
+
+/**
  * @brief 获取当前元素数。
  * @param queue: 有效队列。
  * @return 元素数。
