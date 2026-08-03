@@ -1,4 +1,5 @@
 #include <clib/memory.h>
+#include <clib/string-util.h>
 #include <clib/system-info.h>
 
 #include <assert.h>
@@ -33,6 +34,15 @@ int main (void)
     else
         assert (errno == ENOENT);
 #endif
+    {
+        char** values;
+        size_t count;
+
+        assert (c_system_get_system_data_dirs (&values, &count) == 0 && count != 0);
+        c_strv_free (values, count);
+        assert (c_system_get_system_config_dirs (&values, &count) == 0 && count != 0);
+        c_strv_free (values, count);
+    }
     errno = 0;
     assert (c_system_get_home_dir (NULL) == -1 && errno == EINVAL);
     return 0;

@@ -212,3 +212,53 @@ int c_system_get_user_state_dir (char** value)
     return c_system_get_user_directory ("XDG_STATE_HOME", ".local/state", value);
 #endif
 }
+
+static int c_system_get_directory_list (const char* variable, const char* fallback, const char* separator,
+                                        char*** values, size_t* count)
+{
+    char*  text;
+    char** result;
+
+    if (values == NULL || count == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    text = c_environment_get (variable);
+    if (text == NULL) {
+        if (errno != ENOENT)
+            return -1;
+        text = c_strdup (fallback);
+        if (text == NULL)
+            return -1;
+    }
+    if (text[0] == '\0') {
+        c_free (text);
+        text = c_strdup (fallback);
+        if (text == NULL)
+            return -1;
+    }
+    result = c_str_split (text, separator, 0, count);
+    c_free (text);
+    if (result == NULL)
+        return -1;
+    *values = result;
+    return 0;
+}
+
+int c_system_get_system_data_dirs (char*** values, size_t* count)
+{
+#if defined(_WIN32)
+    return c_system_get_directory_list ("PROGRAMDATA", "C:\\ProgramData", ";", values, count);
+#else
+    return c_system_get_directory_list ("XDG_DATA_DIRS", "/usr/local/share:/usr/share", ":", values, count);
+#endif
+}
+
+int c_system_get_system_config_dirs (char*** values, size_t* count)
+{
+#if defined(_WIN32)
+    return c_system_get_directory_list ("PROGRAMDATA", "C:\\ProgramData", ";", values, count);
+#else
+    return c_system_get_directory_list ("XDG_CONFIG_DIRS", "/etc/xdg", ":", values, count);
+#endif
+}
