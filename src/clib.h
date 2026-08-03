@@ -89,6 +89,7 @@
 #include <clib/unicode.h>
 #include <clib/uri.h>
 #include <clib/utf8.h>
+#include <clib/utility.h>
 #include <clib/uuid.h>
 #include <clib/variant-builder.h>
 #include <clib/variant-iterator.h>

@@ -9,6 +9,11 @@
 C_BEGIN_EXTERN_C
 
 /**
+ * @brief 不接收参数的无返回值回调函数。
+ */
+typedef void (*CVoidFunc) (void);
+
+/**
  * @brief 销毁调用方关联数据的回调函数。
  * @param data: 需要销毁的数据，是否可为 NULL 由保存该回调的 API 约定。
  */

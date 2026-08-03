@@ -21,6 +21,7 @@ clib_add_dual_test(version test-version.c)
 clib_add_dual_test(bytes test-bytes.c)
 clib_add_dual_test(checksum test-checksum.c)
 clib_add_dual_test(memory test-memory.c)
+clib_add_dual_test(utility test-utility.c)
 clib_add_dual_test(checked_math test-checked-math.c)
 clib_add_dual_test(error test-error.c)
 clib_add_dual_test(environment test-environment.c)
@@ -256,6 +257,7 @@ foreach(header IN ITEMS
         string-array
         string-pool
         types
+        utility
         version)
     set(target_name "header_${header}")
     add_executable(${target_name} "headers/${header}.c")

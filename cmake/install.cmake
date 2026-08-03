@@ -116,6 +116,7 @@ install(
         "${PROJECT_BINARY_DIR}/include/clib/tree-iterator.h"
         "${PROJECT_BINARY_DIR}/include/clib/tree.h"
         "${PROJECT_BINARY_DIR}/include/clib/types.h"
+        "${PROJECT_BINARY_DIR}/include/clib/utility.h"
         "${PROJECT_BINARY_DIR}/include/clib/version.h"
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/clib"
 )

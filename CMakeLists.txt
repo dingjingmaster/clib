@@ -127,6 +127,7 @@ configure_file(src/core/tls.h "${PROJECT_BINARY_DIR}/include/clib/tls.h" COPYONL
 configure_file(src/core/thread.h "${PROJECT_BINARY_DIR}/include/clib/thread.h" COPYONLY)
 configure_file(src/core/thread-pool.h "${PROJECT_BINARY_DIR}/include/clib/thread-pool.h" COPYONLY)
 configure_file(src/core/time.h "${PROJECT_BINARY_DIR}/include/clib/time.h" COPYONLY)
+configure_file(src/core/utility.h "${PROJECT_BINARY_DIR}/include/clib/utility.h" COPYONLY)
 configure_file(src/core/path.h "${PROJECT_BINARY_DIR}/include/clib/path.h" COPYONLY)
 configure_file(src/core/file.h "${PROJECT_BINARY_DIR}/include/clib/file.h" COPYONLY)
 configure_file(src/core/directory.h "${PROJECT_BINARY_DIR}/include/clib/directory.h" COPYONLY)
@@ -343,6 +344,7 @@ set(CLIB_SOURCES
     src/core/log.c
     src/core/assert.c
     src/core/system-info.c
+    src/core/utility.c
     src/core/backtrace.c
     src/core/variant.c
     src/core/variant-type.c
@@ -616,6 +618,7 @@ set(
     src/core/log.c
     src/core/assert.c
     src/core/system-info.c
+    src/core/utility.c
     src/core/backtrace.c
     src/core/variant.c
     src/core/variant-type.c
@@ -769,6 +772,8 @@ set(
     src/core/assert.c
     src/core/system-info.h
     src/core/system-info.c
+    src/core/utility.h
+    src/core/utility.c
     src/core/backtrace.h
     src/core/backtrace.c
     src/core/variant.h
@@ -844,6 +849,7 @@ set(
     src/core/string-pool.h
     src/core/string-pool.c
     src/core/types.h
+    src/core/utility.h
     src/core/version.c
     src/internal/portability/atomic.h
     src/internal/portability/cpu.h
@@ -990,6 +996,7 @@ set(
     tests/headers/string-pool.c
     tests/headers/rc-box.c
     tests/headers/types.c
+    tests/headers/utility.c
     tests/headers/version.c
     tests/headers/tree.c
     tests/headers/tree-iterator.c

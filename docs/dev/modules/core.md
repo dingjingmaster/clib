@@ -20,6 +20,8 @@
   - `src/core/macro.h`
   - `src/core/memory.h`
   - `src/core/memory.c`
+  - `src/core/utility.h`
+  - `src/core/utility.c`
   - `src/core/checked-math.h`
   - `src/core/quark.h`
   - `src/core/error.h`
@@ -544,6 +546,8 @@ Default_Ignorable_Code_Point 范围。
 `c_parse_debug_string()` 使用 `CDebugKey` 数组解析调试名称，支持多分隔符、ASCII 大小写不敏感匹配、`all` 反选和 `help` 输出；未知项忽略且不分配内存。
 `c_snprintf()`/`c_vsnprintf()` 提供有界格式化，返回所需长度并保证可用容量内 NUL 终止；支持容量为零测量，不引入自定义 printf 语法或 locale 状态。
 `c_nullify_pointer()` 仅清空调用方指针位置，不释放或转移原指针；与 `c_clear_pointer()`、`c_steal_pointer()` 的所有权语义保持区分。
+
+`c_atexit()` 使用 ISO C `atexit()` 注册无参数退出回调。回调由调用方拥有，不能取消；NULL 参数返回 `-1/EINVAL`，注册失败返回 `-1/EIO`。只承诺正常进程退出路径，不承诺 `_Exit()`、异常终止或信号终止执行回调。
 
 ### 2.22 PCRE2 UTF-8 正则
 
@@ -1165,6 +1169,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-03 | task | 完成 GLib core K.24 调试选项解析首切片 | 增加 CDebugKey、分隔符解析、all/help 和无分配位掩码计算 | Debug 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-03 | task | 完成 GLib core K.25 有界格式化首切片 | 增加 snprintf/vsnprintf 包装、截断、长度测量和参数保护 | Format 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-03 | task | 完成 GLib core K.26 指针清空首切片 | 增加无析构指针清空和所有权边界测试 | Memory 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
+| 2026-08-03 | task | 完成 GLib core K.27 进程退出回调首切片 | 增加 CVoidFunc/c_atexit、NULL 错误和正常注册边界 | Utility 静态/共享、导出/安装消费者、Sanitizer、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-02 | validation | 收敛 Linux 发布门禁 | cppcheck、clang-tidy、clang-format、全量 CTest 265/265、Valgrind MemCheck、CPack/安装消费者、导出符号、版本、许可证和动态依赖审计通过；跨平台环境仍待验证 |
 | 2026-08-02 | task | 完成 M15 CContext 首切片 | 增加线程安全任务投递、阻塞/非阻塞迭代、pending 查询和释放时任务丢弃语义 | 静态/共享、Context/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 257/257、格式通过 |
 | 2026-08-02 | task | 完成 M15 CMainLoop 首切片 | 增加绑定 Context 的阻塞运行、跨线程 quit 唤醒和停止后释放 | 静态/共享、Context/Loop/导出/安装消费者 TSan 8/8、ASan/UBSan 8/8、全量 CTest 260/260、格式通过 |
