@@ -68,6 +68,8 @@ struct _CSource
     CSourcePrepareFunc  prepare;
     CSourceCheckFunc    check;
     CSourceDispatchFunc dispatch;
+    bool                attached;
+    int64_t             readyTimeUs;
 };
 
 static void c_source_dispatch (void* userData);
@@ -387,6 +389,8 @@ CSource* c_source_new_extended (CContext* context, CSourcePrepareFunc prepare, C
     source->prepare = prepare;
     source->check = check;
     source->dispatch = dispatch;
+    source->attached = true;
+    source->readyTimeUs = -1;
     c_internal_atomic_uint32_init (&source->active, 1);
     c_internal_atomic_uint32_init (&source->refs, 1);
     c_internal_atomic_uint32_init (&source->priority, c_source_encode_priority (0));
@@ -418,6 +422,66 @@ bool c_source_check (CSource* source, bool* ready)
         return false;
     }
     *ready = source->check == NULL ? false : source->check (source, source->userData);
+    return true;
+}
+
+bool c_source_attach (CSource* source)
+{
+    if (source == NULL || !source->extended) {
+        errno = EINVAL;
+        return false;
+    }
+    if (c_internal_atomic_uint32_load (&source->active) == 0) {
+        errno = EPIPE;
+        return false;
+    }
+    if (source->attached) {
+        errno = EALREADY;
+        return false;
+    }
+    source->attached = true;
+    return true;
+}
+
+bool c_source_detach (CSource* source)
+{
+    if (source == NULL || !source->extended) {
+        errno = EINVAL;
+        return false;
+    }
+    if (c_internal_atomic_uint32_load (&source->active) == 0) {
+        errno = EPIPE;
+        return false;
+    }
+    if (!source->attached) {
+        errno = EALREADY;
+        return false;
+    }
+    source->attached = false;
+    return true;
+}
+
+bool c_source_set_ready_time (CSource* source, int64_t readyTimeUs)
+{
+    if (source == NULL || !source->extended) {
+        errno = EINVAL;
+        return false;
+    }
+    if (c_internal_atomic_uint32_load (&source->active) == 0) {
+        errno = EPIPE;
+        return false;
+    }
+    source->readyTimeUs = readyTimeUs;
+    return true;
+}
+
+bool c_source_get_ready_time (const CSource* source, int64_t* readyTimeUs)
+{
+    if (source == NULL || !source->extended || readyTimeUs == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    *readyTimeUs = source->readyTimeUs;
     return true;
 }
 
@@ -471,6 +535,10 @@ bool c_source_trigger (CSource* source)
         return false;
     }
     if (c_internal_atomic_uint32_load (&source->active) == 0) {
+        errno = EPIPE;
+        return false;
+    }
+    if (source->extended && !source->attached) {
         errno = EPIPE;
         return false;
     }

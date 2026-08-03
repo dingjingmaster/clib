@@ -144,6 +144,7 @@ reaper/process group、容器与 KeyFile/Bookmark；每个方向独立完成 Res
 | L2.2 | DateTime 本地时间 DST/歧义状态首切片 | 已完成 | 新增按历史规则初始化 DateTime、正常/不存在/歧义状态和失败原子性；不存在/歧义时间不静默选择偏移 |
 | L2.3 | DateTime/TimeZone 历史规则首轮收口 | 已完成 | 完成 TZif v2/v3、历史 offset/DST、DateTime 本地时间状态、导出/安装和全量发布门禁 |
 | L3.1 | MainContext/Source 扩展回调首切片 | 已完成 | 新增 prepare/check/dispatch 扩展 Source、手动触发和活动状态校验；attach/detach、poll query 和跨线程 trigger 细化留在 227 L3.2 |
+| L3.2 | MainContext/Source attach/detach 与 ready time 首切片 | 已完成 | 增加扩展 Source attach/detach、ready time 读写、分离后触发拒绝和跨线程安全投递边界 |
 | H.1 | Wakeup 原语首切片 | 已完成 | `CWakeup` 支持跨平台 signal/consume 和可等待句柄；不改变现有 Context/MainLoop ABI |
 | H.2 | Poll 轮询首切片 | 已完成 | `CPollFd`/`c_poll_wait()` 支持读写、错误、挂起事件和毫秒超时；Windows 仅承诺 socket 句柄子集 |
 | H.3 | Context Wakeup 集成首切片 | 已完成 | Context 暴露可等待句柄和显式 wakeup；投递仍保持原优先级/FIFO，MainLoop 继续使用任务唤醒兼容路径 |

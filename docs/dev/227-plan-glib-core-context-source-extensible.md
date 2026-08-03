@@ -5,7 +5,7 @@
 | 步骤 | 内容 | 状态 |
 |---|---|---|
 | L3.1 | 扩展 Source 回调接口、状态机和 Context 接线 | 完成 |
-| L3.2 | attach/detach、poll/ready time、跨线程 trigger 和生命周期测试 | 待开始 |
+| L3.2 | attach/detach、poll/ready time、跨线程 trigger 和生命周期测试 | 完成 |
 | L3.3 | 独立头、导出/安装消费者、全量并发门禁和提交 | 待开始 |
 
 ## 完成门禁

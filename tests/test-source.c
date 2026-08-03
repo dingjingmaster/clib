@@ -219,6 +219,11 @@ int main (void)
         assert (source != NULL);
         assert (c_source_prepare (source, &timeoutUs, &ready) && !ready && timeoutUs == 1000);
         assert (c_source_check (source, &ready) && ready);
+        assert (c_source_set_ready_time (source, 1234));
+        assert (c_source_get_ready_time (source, &timeoutUs) && timeoutUs == 1234);
+        assert (c_source_detach (source));
+        assert (!c_source_trigger (source) && errno == EPIPE);
+        assert (c_source_attach (source));
         assert (c_source_trigger (source));
         assert (c_context_iteration (context, false));
         assert (extendedCount == 3);
