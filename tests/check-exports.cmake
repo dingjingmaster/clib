@@ -591,6 +591,9 @@ set(
     c_variant_hash
     c_variant_compare
     c_variant_print
+    c_timezone_rules_new
+    c_timezone_rules_free
+    c_timezone_rules_get_offset
     c_variant_get_uint64
     c_variant_new_boolean
     c_variant_new_byte

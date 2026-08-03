@@ -1232,6 +1232,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-03 | task | 完成 GLib core G.7 Variant Builder 容器类型扩展首切片 | 增加 DictEntry/Dictionary/Fixed Array Builder 和显式元素类型构造；保留既有 Builder 语义 | Variant Builder 静态/共享定向通过；G4.2/G4.3 全量门禁待完成 |
 | 2026-08-03 | task | 完成 GLib core G.8 Variant equal/compare/hash/print 首切片 | 增加完整值相等、同类型标量比较、稳定 hash 和 canonical 诊断打印 | Variant 静态/共享定向通过；G4.3 全量门禁待完成 |
 | 2026-08-03 | task | 完成 GLib core G.9 Variant G1–G4 首轮收口 | 收口完整标量、Maybe/Variant、Dictionary/Fixed Array、Builder、Iterator、lookup、比较/hash/打印和 canonical 边界 | Variant 定向 21/21、普通/ASan/UBSan/TSan 全量 CTest 301/301、Valgrind memory 10/10、导出/安装消费者和 format-check 通过 |
+| 2026-08-03 | task | 完成 GLib core L2.1 TZif 历史规则查询首切片 | 新增不可变 `CTimeZoneRules`、系统 zoneinfo TZif v2/v3 解析和按 Unix 秒查询 offset/DST；保留旧固定偏移 ABI | TimeZone 静态/共享 DST 向量、导出和安装消费者定向通过；L2.2/L2.3 待完成 |
 | 2026-08-03 | task | 完成 M12 ThreadPool 运行中失败快照首切片 | 增加 result pool 运行中首个任务失败的独立副本查询；保持旧回调、join/free、取消和任务所有权语义 | 普通/ASan/UBSan/TSan 全量 CTest 301/301、Valgrind 10/10、format-check 和 analyze 通过；LSan 受 ptrace 环境限制 |
 | 2026-08-02 | validation | 收敛 Linux 发布门禁 | cppcheck、clang-tidy、clang-format、全量 CTest 265/265、Valgrind MemCheck、CPack/安装消费者、导出符号、版本、许可证和动态依赖审计通过；跨平台环境仍待验证 |
 | 2026-08-02 | task | 完成 M15 CContext 首切片 | 增加线程安全任务投递、阻塞/非阻塞迭代、pending 查询和释放时任务丢弃语义 | 静态/共享、Context/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 257/257、格式通过 |

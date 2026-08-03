@@ -2,7 +2,42 @@
 
 #include "timezone.h"
 
+#include "memory.h"
+
 #include <errno.h>
+#include <stdio.h>
+#include <string.h>
+
+struct _CTimeZoneRules
+{
+    int64_t* transitions;
+    uint8_t* transitionTypes;
+    int32_t* offsets;
+    bool*    daylight;
+    uint32_t transitionCount;
+    uint32_t typeCount;
+};
+
+static uint32_t c_timezone_be32 (const unsigned char* data)
+{
+    return ((uint32_t)data[0] << 24) | ((uint32_t)data[1] << 16) | ((uint32_t)data[2] << 8) | data[3];
+}
+
+static int64_t c_timezone_be64 (const unsigned char* data)
+{
+    uint64_t value = 0;
+    size_t   index;
+    for (index = 0; index != 8; ++index)
+        value = (value << 8) | data[index];
+    return (int64_t)value;
+}
+
+static size_t c_timezone_block_size (uint32_t transitionCount, uint32_t typeCount, uint32_t charCount,
+                                     uint32_t leapCount, uint32_t standardCount, uint32_t gmtCount, size_t timeSize)
+{
+    return (size_t)transitionCount * timeSize + transitionCount + (size_t)typeCount * 6 + charCount +
+           (size_t)leapCount * (timeSize + 4) + standardCount + gmtCount;
+}
 
 int c_timezone_init_fixed (CTimeZone* timezone, int32_t offsetSeconds)
 {
@@ -40,5 +75,161 @@ int c_timezone_get_offset (const CTimeZone* timezone, int32_t* offsetSeconds)
         return -1;
     }
     *offsetSeconds = timezone->offsetSeconds;
+    return 0;
+}
+
+CTimeZoneRules* c_timezone_rules_new (const char* name)
+{
+    char*                path;
+    FILE*                file;
+    long                 fileSize;
+    unsigned char*       data;
+    CTimeZoneRules*      rules;
+    uint32_t             transitionCount;
+    uint32_t             typeCount;
+    uint32_t             charCount;
+    uint32_t             leapCount;
+    uint32_t             standardCount;
+    uint32_t             gmtCount;
+    size_t               secondHeader;
+    size_t               cursor;
+    size_t               index;
+    const unsigned char* header;
+
+    if (name == NULL || name[0] == '\0' || name[0] == '/' || strstr (name, "..") != NULL ||
+        strchr (name, '\\') != NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    path = c_malloc (strlen ("/usr/share/zoneinfo/") + strlen (name) + 1);
+    if (path == NULL)
+        return NULL;
+    strcpy (path, "/usr/share/zoneinfo/");
+    strcat (path, name);
+    file = fopen (path, "rb");
+    c_free (path);
+    if (file == NULL)
+        return NULL;
+    if (fseek (file, 0, SEEK_END) != 0 || (fileSize = ftell (file)) < 44 || fseek (file, 0, SEEK_SET) != 0 ||
+        (size_t)fileSize > 16 * 1024 * 1024) {
+        fclose (file);
+        errno = EINVAL;
+        return NULL;
+    }
+    data = c_malloc ((size_t)fileSize);
+    if (data == NULL) {
+        fclose (file);
+        return NULL;
+    }
+    if (fread (data, 1, (size_t)fileSize, file) != (size_t)fileSize) {
+        fclose (file);
+        c_free (data);
+        errno = EIO;
+        return NULL;
+    }
+    fclose (file);
+    if (memcmp (data, "TZif", 4) != 0 || (data[4] != '2' && data[4] != '3')) {
+        c_free (data);
+        errno = ENOTSUP;
+        return NULL;
+    }
+    transitionCount = c_timezone_be32 (data + 32);
+    typeCount = c_timezone_be32 (data + 36);
+    charCount = c_timezone_be32 (data + 40);
+    leapCount = c_timezone_be32 (data + 28);
+    standardCount = c_timezone_be32 (data + 24);
+    gmtCount = c_timezone_be32 (data + 20);
+    secondHeader =
+        44 + c_timezone_block_size (transitionCount, typeCount, charCount, leapCount, standardCount, gmtCount, 4);
+    if (secondHeader + 44 > (size_t)fileSize || memcmp (data + secondHeader, "TZif", 4) != 0) {
+        c_free (data);
+        errno = EINVAL;
+        return NULL;
+    }
+    header = data + secondHeader;
+    transitionCount = c_timezone_be32 (header + 32);
+    typeCount = c_timezone_be32 (header + 36);
+    charCount = c_timezone_be32 (header + 40);
+    leapCount = c_timezone_be32 (header + 28);
+    standardCount = c_timezone_be32 (header + 24);
+    gmtCount = c_timezone_be32 (header + 20);
+    cursor = secondHeader + 44;
+    if (typeCount == 0 ||
+        cursor + c_timezone_block_size (transitionCount, typeCount, charCount, leapCount, standardCount, gmtCount, 8) >
+            (size_t)fileSize) {
+        c_free (data);
+        errno = EINVAL;
+        return NULL;
+    }
+    rules = c_calloc (1, sizeof (*rules));
+    if (rules == NULL) {
+        c_free (data);
+        return NULL;
+    }
+    rules->transitionCount = transitionCount;
+    rules->typeCount = typeCount;
+    rules->transitions = transitionCount == 0 ? NULL : c_malloc (transitionCount * sizeof (*rules->transitions));
+    rules->transitionTypes =
+        transitionCount == 0 ? NULL : c_malloc (transitionCount * sizeof (*rules->transitionTypes));
+    rules->offsets = c_malloc (typeCount * sizeof (*rules->offsets));
+    rules->daylight = c_malloc (typeCount * sizeof (*rules->daylight));
+    if ((transitionCount != 0 && (rules->transitions == NULL || rules->transitionTypes == NULL)) ||
+        rules->offsets == NULL || rules->daylight == NULL) {
+        c_timezone_rules_free (rules);
+        c_free (data);
+        return NULL;
+    }
+    for (index = 0; index != transitionCount; ++index)
+        rules->transitions[index] = c_timezone_be64 (data + cursor + index * 8);
+    cursor += (size_t)transitionCount * 8;
+    memcpy (rules->transitionTypes, data + cursor, transitionCount);
+    cursor += transitionCount;
+    for (index = 0; index != typeCount; ++index) {
+        rules->offsets[index] = (int32_t)c_timezone_be32 (data + cursor);
+        rules->daylight[index] = data[cursor + 4] != 0;
+        cursor += 6;
+    }
+    c_free (data);
+    return rules;
+}
+
+void c_timezone_rules_free (CTimeZoneRules* rules)
+{
+    if (rules == NULL)
+        return;
+    c_free (rules->transitions);
+    c_free (rules->transitionTypes);
+    c_free (rules->offsets);
+    c_free (rules->daylight);
+    c_free (rules);
+}
+
+int c_timezone_rules_get_offset (const CTimeZoneRules* rules, int64_t unixSeconds, int32_t* offsetSeconds, bool* isDst)
+{
+    uint32_t left;
+    uint32_t right;
+    uint32_t typeIndex = 0;
+
+    if (rules == NULL || offsetSeconds == NULL || isDst == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    left = 0;
+    right = rules->transitionCount;
+    while (left < right) {
+        uint32_t middle = left + (right - left) / 2;
+        if (rules->transitions[middle] <= unixSeconds) {
+            typeIndex = rules->transitionTypes[middle];
+            left = middle + 1;
+        } else {
+            right = middle;
+        }
+    }
+    if (typeIndex >= rules->typeCount) {
+        errno = EINVAL;
+        return -1;
+    }
+    *offsetSeconds = rules->offsets[typeIndex];
+    *isDst = rules->daylight[typeIndex];
     return 0;
 }
