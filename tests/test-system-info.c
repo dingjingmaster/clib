@@ -4,6 +4,7 @@
 
 #include <assert.h>
 #include <errno.h>
+#include <string.h>
 
 int main (void)
 {
@@ -65,6 +66,20 @@ int main (void)
         errno = 0;
         assert (c_system_get_user_special_dir ("UNKNOWN", &special) == -1 && errno == EINVAL);
     }
+    assert (c_system_set_program_name ("clib-test") == 0);
+    assert (c_system_get_program_name (&value) == 0 && strcmp (value, "clib-test") == 0);
+    c_free (value);
+    assert (c_system_get_application_name (&value) == 0 && strcmp (value, "clib-test") == 0);
+    c_free (value);
+    assert (c_system_set_application_name ("clib-application") == 0);
+    assert (c_system_get_application_name (&value) == 0 && strcmp (value, "clib-application") == 0);
+    c_free (value);
+    assert (c_system_set_application_name (NULL) == 0);
+    assert (c_system_set_program_name (NULL) == 0);
+    errno = 0;
+    assert (c_system_get_program_name (&value) == -1 && errno == ENOENT);
+    errno = 0;
+    assert (c_system_set_program_name ("") == -1 && errno == EINVAL);
     errno = 0;
     assert (c_system_get_home_dir (NULL) == -1 && errno == EINVAL);
     return 0;

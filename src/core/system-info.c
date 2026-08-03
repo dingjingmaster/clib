@@ -7,6 +7,7 @@
 
 #include "environment.h"
 #include "file.h"
+#include "internal/portability/wait.h"
 #include "memory.h"
 #include "path.h"
 
@@ -23,6 +24,14 @@
 #include <unistd.h>
 #endif
 
+#if defined(_WIN32)
+static CInternalMutex c_system_info_name_mutex = {SRWLOCK_INIT};
+#else
+static CInternalMutex c_system_info_name_mutex = {PTHREAD_MUTEX_INITIALIZER};
+#endif
+static char* c_system_info_program_name;
+static char* c_system_info_application_name;
+
 static int c_system_get_environment (const char* name, char** value)
 {
     char* result;
@@ -36,6 +45,76 @@ static int c_system_get_environment (const char* name, char** value)
         return -1;
     *value = result;
     return 0;
+}
+
+static int c_system_set_name (char** target, const char* name)
+{
+    char* copy;
+    char* old;
+
+    if (name != NULL && name[0] == '\0') {
+        errno = EINVAL;
+        return -1;
+    }
+    copy = name == NULL ? NULL : c_strdup (name);
+    if (name != NULL && copy == NULL)
+        return -1;
+    c_internal_mutex_lock (&c_system_info_name_mutex);
+    old = *target;
+    *target = copy;
+    c_internal_mutex_unlock (&c_system_info_name_mutex);
+    c_free (old);
+    return 0;
+}
+
+static int c_system_get_name (char** target, char** fallback, char** value)
+{
+    const char* source;
+    char*       copy;
+
+    if (value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    c_internal_mutex_lock (&c_system_info_name_mutex);
+    if (*target != NULL)
+        source = *target;
+    else if (fallback != NULL && *fallback != NULL)
+        source = *fallback;
+    else
+        source = NULL;
+    copy = source == NULL ? NULL : c_strdup (source);
+    c_internal_mutex_unlock (&c_system_info_name_mutex);
+    if (source == NULL) {
+        errno = ENOENT;
+        return -1;
+    }
+    if (copy == NULL) {
+        errno = ENOMEM;
+        return -1;
+    }
+    *value = copy;
+    return 0;
+}
+
+int c_system_get_program_name (char** value)
+{
+    return c_system_get_name (&c_system_info_program_name, NULL, value);
+}
+
+int c_system_set_program_name (const char* name)
+{
+    return c_system_set_name (&c_system_info_program_name, name);
+}
+
+int c_system_get_application_name (char** value)
+{
+    return c_system_get_name (&c_system_info_application_name, &c_system_info_program_name, value);
+}
+
+int c_system_set_application_name (const char* name)
+{
+    return c_system_set_name (&c_system_info_application_name, name);
 }
 
 int c_system_get_user_name (char** value)

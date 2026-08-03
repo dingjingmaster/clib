@@ -60,6 +60,18 @@ C_API int c_system_get_os_info (const char* key, char** value);
  */
 C_API int c_system_get_user_special_dir (const char* name, char** value);
 
+/** @brief 获取已设置的程序名副本，使用 c_free() 释放。 */
+C_API int c_system_get_program_name (char** value);
+
+/** @brief 设置程序名；函数复制输入，传入 NULL 清除当前值。 */
+C_API int c_system_set_program_name (const char* name);
+
+/** @brief 获取应用名副本，未单独设置时回退到程序名，使用 c_free() 释放。 */
+C_API int c_system_get_application_name (char** value);
+
+/** @brief 设置应用名；函数复制输入，传入 NULL 清除当前值。 */
+C_API int c_system_set_application_name (const char* name);
+
 C_END_EXTERN_C
 
 #endif

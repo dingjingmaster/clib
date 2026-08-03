@@ -535,6 +535,10 @@ set(
     c_system_get_user_runtime_dir
     c_system_get_user_state_dir
     c_system_get_user_special_dir
+    c_system_get_program_name
+    c_system_set_program_name
+    c_system_get_application_name
+    c_system_set_application_name
     c_system_get_temp_dir
     c_system_get_user_name
     c_backtrace_capture

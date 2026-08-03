@@ -201,3 +201,4 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | 2026-08-03 | 完成 GLib core K.8 系统数据/配置目录首切片 | 增加 XDG 与 PROGRAMDATA 目录列表查询 | [GLib core K.8 总结](dev/142-summary-glib-core-k-system-dirs.md) |
 | 2026-08-03 | 完成 GLib core K.9 OS metadata 查询首切片 | 增加 os-release 键值查询和 POSIX 文件回退 | [GLib core K.9 总结](dev/145-summary-glib-core-k-os-info.md) |
 | 2026-08-03 | 完成 GLib core K.10 XDG 特殊用户目录首切片 | 增加 user-dirs.dirs 八个固定目录查询和 `$HOME` 展开 | [GLib core K.10 总结](dev/148-summary-glib-core-k-special-dirs.md) |
+| 2026-08-03 | 完成 GLib core K.11 程序名与应用名首切片 | 增加线程安全名称 getter/setter、复制/清除和应用名回退 | [GLib core K.11 总结](dev/151-summary-glib-core-k-program-names.md) |
