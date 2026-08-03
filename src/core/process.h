@@ -114,6 +114,14 @@ C_API bool c_process_free (CProcess* process);
 C_API CProcessOwner* c_process_owner_spawn (const char* executable, const char* const* argv, size_t argc,
                                             const char* const* envp, const char* workingDirectory);
 
+/**
+ * @brief 启动由库负责回收的 owning 进程组。
+ * @return POSIX 返回进程组 owner；Windows 或不支持的平台返回 NULL 并设置 ENOTSUP。
+ * @note 进程组能力是显式 opt-in，不改变普通 owning spawn 或 CProcess 的终止语义。
+ */
+C_API CProcessOwner* c_process_owner_spawn_group (const char* executable, const char* const* argv, size_t argc,
+                                                  const char* const* envp, const char* workingDirectory);
+
 /** @brief 等待 owning 进程结束并返回平台无关退出码。 */
 C_API int c_process_owner_wait (CProcessOwner* owner, int* exitCode);
 

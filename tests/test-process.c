@@ -119,6 +119,23 @@ int main (void)
         c_process_owner_free (owner);
         return 35;
     }
+#if defined(_WIN32)
+    errno = 0;
+    if (c_process_owner_spawn_group (executable, terminateArguments,
+                                     sizeof (terminateArguments) / sizeof (terminateArguments[0]) - 1, NULL,
+                                     NULL) != NULL ||
+        errno != ENOTSUP) {
+        return 36;
+    }
+#else
+    owner = c_process_owner_spawn_group (executable, terminateArguments,
+                                         sizeof (terminateArguments) / sizeof (terminateArguments[0]) - 1, NULL, NULL);
+    if (owner == NULL || c_process_owner_wait_timeout (owner, 1, &exitCode) != -1 || errno != ETIMEDOUT ||
+        c_process_owner_terminate (owner) != 0 || !c_process_owner_free (owner)) {
+        c_process_owner_free (owner);
+        return 37;
+    }
+#endif
 
     process = c_process_spawn (executable, arguments, sizeof (arguments) / sizeof (arguments[0]) - 1);
     if (process == NULL || c_process_free (process)) {

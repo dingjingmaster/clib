@@ -180,6 +180,7 @@ struct _CProcessOwner
 {
     CProcess* process;
     CThread*  reaper;
+    bool      processGroup;
 };
 
 static void c_process_owner_reap (void* userData)
@@ -241,7 +242,7 @@ static char* c_process_command_line (const char* executable, const char* const* 
 
 static CProcess* c_process_spawn_internal (const char* executable, const char* const* argv, size_t argc,
                                            const char* const* envp, const char* workingDirectory, bool searchPath,
-                                           bool withPipes)
+                                           bool withPipes, bool processGroup)
 {
     CProcess* process;
 
@@ -251,6 +252,7 @@ static CProcess* c_process_spawn_internal (const char* executable, const char* c
     }
 #if defined(_WIN32)
     {
+        (void)processGroup;
         STARTUPINFOA        startup = {0};
         PROCESS_INFORMATION information = {0};
         SECURITY_ATTRIBUTES security = {0};
@@ -427,6 +429,8 @@ static CProcess* c_process_spawn_internal (const char* executable, const char* c
         }
         if (pid == 0) {
             (void)argc;
+            if (processGroup && setpgid (0, 0) != 0)
+                _exit (127);
             if (workingDirectory != NULL && chdir (workingDirectory) != 0)
                 _exit (127);
             if (withPipes) {
@@ -451,6 +455,12 @@ static CProcess* c_process_spawn_internal (const char* executable, const char* c
             close (stdinPipe[0]);
             close (stdoutPipe[1]);
             close (stderrPipe[1]);
+        }
+        if (processGroup && setpgid (pid, pid) != 0 && errno != ESRCH) {
+            (void)kill (pid, SIGTERM);
+            (void)waitpid (pid, NULL, 0);
+            errno = EIO;
+            return NULL;
         }
         process = (CProcess*)c_malloc (sizeof (*process));
         if (process == NULL) {
@@ -513,13 +523,13 @@ static CProcess* c_process_spawn_internal (const char* executable, const char* c
 
 CProcess* c_process_spawn (const char* executable, const char* const* argv, size_t argc)
 {
-    return c_process_spawn_internal (executable, argv, argc, NULL, NULL, false, false);
+    return c_process_spawn_internal (executable, argv, argc, NULL, NULL, false, false, false);
 }
 
 CProcess* c_process_spawn_with_environment (const char* executable, const char* const* argv, size_t argc,
                                             const char* const* envp)
 {
-    return c_process_spawn_internal (executable, argv, argc, envp, NULL, false, false);
+    return c_process_spawn_internal (executable, argv, argc, envp, NULL, false, false, false);
 }
 
 CProcess* c_process_spawn_with_directory (const char* executable, const char* const* argv, size_t argc,
@@ -529,19 +539,19 @@ CProcess* c_process_spawn_with_directory (const char* executable, const char* co
         errno = EINVAL;
         return NULL;
     }
-    return c_process_spawn_internal (executable, argv, argc, envp, workingDirectory, false, false);
+    return c_process_spawn_internal (executable, argv, argc, envp, workingDirectory, false, false, false);
 }
 
 CProcess* c_process_spawn_search_path (const char* executable, const char* const* argv, size_t argc,
                                        const char* const* envp)
 {
-    return c_process_spawn_internal (executable, argv, argc, envp, NULL, true, false);
+    return c_process_spawn_internal (executable, argv, argc, envp, NULL, true, false, false);
 }
 
 CProcess* c_process_spawn_with_pipes (const char* executable, const char* const* argv, size_t argc,
                                       const char* const* envp)
 {
-    return c_process_spawn_internal (executable, argv, argc, envp, NULL, false, true);
+    return c_process_spawn_internal (executable, argv, argc, envp, NULL, false, true, false);
 }
 
 CProcess* c_process_spawn_with_pipes_directory (const char* executable, const char* const* argv, size_t argc,
@@ -551,17 +561,18 @@ CProcess* c_process_spawn_with_pipes_directory (const char* executable, const ch
         errno = EINVAL;
         return NULL;
     }
-    return c_process_spawn_internal (executable, argv, argc, envp, workingDirectory, false, true);
+    return c_process_spawn_internal (executable, argv, argc, envp, workingDirectory, false, true, false);
 }
 
 CProcess* c_process_spawn_search_path_with_pipes (const char* executable, const char* const* argv, size_t argc,
                                                   const char* const* envp)
 {
-    return c_process_spawn_internal (executable, argv, argc, envp, NULL, true, true);
+    return c_process_spawn_internal (executable, argv, argc, envp, NULL, true, true, false);
 }
 
-CProcessOwner* c_process_owner_spawn (const char* executable, const char* const* argv, size_t argc,
-                                      const char* const* envp, const char* workingDirectory)
+static CProcessOwner* c_process_owner_spawn_internal (const char* executable, const char* const* argv, size_t argc,
+                                                      const char* const* envp, const char* workingDirectory,
+                                                      bool processGroup)
 {
     CProcessOwner* owner;
     CProcess*      process;
@@ -571,7 +582,7 @@ CProcessOwner* c_process_owner_spawn (const char* executable, const char* const*
         errno = EINVAL;
         return NULL;
     }
-    process = c_process_spawn_internal (executable, argv, argc, envp, workingDirectory, false, false);
+    process = c_process_spawn_internal (executable, argv, argc, envp, workingDirectory, false, false, processGroup);
     if (process == NULL) {
         return NULL;
     }
@@ -585,6 +596,7 @@ CProcessOwner* c_process_owner_spawn (const char* executable, const char* const*
         return NULL;
     }
     owner->process = process;
+    owner->processGroup = processGroup;
     owner->reaper = c_thread_new (c_process_owner_reap, owner);
     if (owner->reaper == NULL) {
         savedErrno = errno;
@@ -596,6 +608,28 @@ CProcessOwner* c_process_owner_spawn (const char* executable, const char* const*
         return NULL;
     }
     return owner;
+}
+
+CProcessOwner* c_process_owner_spawn (const char* executable, const char* const* argv, size_t argc,
+                                      const char* const* envp, const char* workingDirectory)
+{
+    return c_process_owner_spawn_internal (executable, argv, argc, envp, workingDirectory, false);
+}
+
+CProcessOwner* c_process_owner_spawn_group (const char* executable, const char* const* argv, size_t argc,
+                                            const char* const* envp, const char* workingDirectory)
+{
+#if defined(_WIN32)
+    (void)executable;
+    (void)argv;
+    (void)argc;
+    (void)envp;
+    (void)workingDirectory;
+    errno = ENOTSUP;
+    return NULL;
+#else
+    return c_process_owner_spawn_internal (executable, argv, argc, envp, workingDirectory, true);
+#endif
 }
 
 int c_process_owner_wait (CProcessOwner* owner, int* exitCode)
@@ -622,6 +656,19 @@ int c_process_owner_terminate (CProcessOwner* owner)
         errno = EINVAL;
         return -1;
     }
+#if defined(_WIN32)
+    if (owner->processGroup) {
+        errno = ENOTSUP;
+        return -1;
+    }
+#else
+    if (owner->processGroup) {
+        if (kill (-owner->process->pid, SIGTERM) != 0) {
+            return -1;
+        }
+        return 0;
+    }
+#endif
     return c_process_terminate (owner->process);
 }
 
@@ -633,7 +680,7 @@ bool c_process_owner_free (CProcessOwner* owner)
     if (owner == NULL) {
         return true;
     }
-    (void)c_process_terminate (owner->process);
+    (void)c_process_owner_terminate (owner);
     if (c_process_wait_shared (owner->process, &exitCode) != 0) {
         return false;
     }

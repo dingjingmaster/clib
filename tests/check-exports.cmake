@@ -255,6 +255,7 @@ set(
     c_process_is_running
     c_process_free
     c_process_owner_spawn
+    c_process_owner_spawn_group
     c_process_owner_wait
     c_process_owner_wait_timeout
     c_process_owner_terminate
