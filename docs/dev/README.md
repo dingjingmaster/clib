@@ -16,6 +16,10 @@
 
 ## 索引
 
+| 2026-08-03 | L3 | security, system, public-contract, lifecycle, release | core | research | [219-research-glib-core-f-temp-cleanup.md](219-research-glib-core-f-temp-cleanup.md) | 已确认 | 完成递归临时目录清理的安全、竞态和跨平台后端审计，当前延期 |
+| 2026-08-03 | L3 | security, system, public-contract, lifecycle, release | core | plan | [219-plan-glib-core-f-temp-cleanup.md](219-plan-glib-core-f-temp-cleanup.md) | 已完成 | 冻结延期结论，保持空目录删除 ABI，不引入路径拼接递归删除 |
+| 2026-08-03 | L3 | security, system, public-contract, lifecycle, release | core | summary | [219-summary-glib-core-f-temp-cleanup.md](219-summary-glib-core-f-temp-cleanup.md) | 已完成 | F.12 不增加代码或 ABI，保留 `c_directory_remove()` 空目录语义 |
+
 | 2026-08-03 | L3 | system, security, public-contract, memory, release | core | research | [218-research-glib-core-f-temp-directory.md](218-research-glib-core-f-temp-directory.md) | 已确认 | 固化临时目录的原子唯一创建、权限、所有权和失败清理契约 |
 | 2026-08-03 | L3 | system, security, public-contract, memory, release | core | plan | [218-plan-glib-core-f-temp-directory.md](218-plan-glib-core-f-temp-directory.md) | 已完成 | 完成临时目录接口、平台实现、测试和验证计划 |
 | 2026-08-03 | L3 | system, security, public-contract, memory, release | core | summary | [218-summary-glib-core-f-temp-directory.md](218-summary-glib-core-f-temp-directory.md) | 已完成 | 增加 `c_directory_create_temp()`；普通/ASan/UBSan/TSan 全量 CTest 301/301，格式、导出、安装和内存标签检查通过 |

@@ -122,6 +122,7 @@
 | F.9 | 符号链接/读取链接 | 已延期 | 需要先冻结 POSIX/Windows 文件类型、跟随策略、权限和目标所有权；现有路径 ABI 不变 |
 | F.10 | 文件类型查询 | 已延期 | 需要先冻结 `CFileType` 集合、follow/no-follow、特殊文件和 POSIX/Windows 错误映射；现有普通文件大小契约不变 |
 | F.11 | 临时目录首切片 | 已完成 | `c_directory_create_temp()` 原子创建唯一空目录并返回调用方拥有路径；调用方负责删除和释放，不递归清理 |
+| F.12 | 临时目录递归清理 | 已延期 | 符号链接/reparse point、路径竞态、根路径保护、部分失败和并发修改语义尚未冻结；保持空目录删除 ABI |
 | G.1 | Variant 类型签名首切片 | 已完成 | `CVariantTypeSpec` 支持 b/x/t/s、数组和 Tuple 的不可变解析、比较与容器判断 |
 | G.2 | Variant double 基本类型首切片 | 已完成 | 增加 double 构造/读取，并接入 clib 自有 canonical 文本/二进制 round-trip；不声称 GLib 序列化兼容 |
 | H.1 | Wakeup 原语首切片 | 已完成 | `CWakeup` 支持跨平台 signal/consume 和可等待句柄；不改变现有 Context/MainLoop ABI |
