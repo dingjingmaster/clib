@@ -219,3 +219,10 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | 2026-08-03 | 完成 GLib core K.26 指针清空首切片 | 增加无析构 c_nullify_pointer 和所有权边界 | [GLib core K.26 总结](dev/196-summary-glib-core-k-nullify.md) |
 | 2026-08-03 | 完成 GLib core K.27 进程退出回调首切片 | 增加 CVoidFunc/c_atexit 和正常退出回调契约 | [GLib core K.27 总结](dev/197-summary-glib-core-k-atexit.md) |
 | 2026-08-03 | 完成 GLib core E.1 字符串向量 Builder 首切片 | 增加 CStrvBuilder 增量构建、所有权转移和可复用导出 | [GLib core E.1 总结](dev/200-summary-glib-core-e-strv-builder.md) |
+| 2026-08-03 | 完成 GLib core E.2 可变字符串首切片 | 增加 CString/字符串块能力，冻结任意字节、内嵌 NUL、失败原子性和所有权边界 | [GLib core E.2 总结](dev/201-summary-glib-core-e-string.md) |
+| 2026-08-03 | 完成 GLib core E.3 字符串块首切片 | 增加 CStringChunk 固定块追加和稳定借用指针，不承诺删除、去重或 UTF-8 校验 | [GLib core E.3 总结](dev/202-summary-glib-core-e-string-chunk.md) |
+| 2026-08-03 | 完成 GLib core E.1–E.3 API 契约复核 | 复核字符串所有权、UTF-8、线程边界和 ABI；未发现当前范围缺口 | [GLib core E.1–E.3 复核](dev/203-review-glib-core-e-strings.md) |
+| 2026-08-03 | 完成 GLib core F.7 PathBuf 规范化首切片 | 增加纯字符串路径规范化，明确根路径、`..`、分隔符和失败原子性 | [GLib core F.7 总结](dev/214-summary-glib-core-f-path-normalize.md) |
+| 2026-08-03 | 完成 GLib core F.8 路径分量首切片 | 增加 basename/dirname 拥有型查询，不访问文件系统或解析链接 | [GLib core F.8 总结](dev/215-summary-glib-core-f-path-components.md) |
+| 2026-08-03 | 完成 GLib core F.11 临时目录首切片 | 增加 POSIX/Windows 唯一临时目录创建，冻结权限、所有权和显式清理边界 | [GLib core F.11 总结](dev/218-summary-glib-core-f-temp-directory.md) |
+| 2026-08-03 | 延期 GLib core F.9/F.10/F.12 文件系统高风险能力 | 符号链接、文件类型查询和递归清理待统一安全与跨平台契约后再设计 | [GLib core F.12 计划](dev/219-plan-glib-core-f-temp-cleanup.md) |
