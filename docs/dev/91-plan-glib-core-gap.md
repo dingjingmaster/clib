@@ -152,7 +152,6 @@ reaper/process group、容器与 KeyFile/Bookmark；每个方向独立完成 Res
 | L4.4 | 文件类型/符号链接安全模型收口 | 已完成 | 收口 no-follow/TOCTOU 契约、POSIX/Windows 能力差异和发布门禁；递归删除保持延期，等待安全相对操作模型冻结 |
 | L5.1 | Process owning reaper/process group Research | 已完成 | 对照 GLib spawn/child watch 和现有 Process 状态机，冻结独立 owning object、唯一回收权、free/terminate 边界及 POSIX/Windows capability 差异；详见 229 Research |
 | L5.2 | CProcessOwner 无管道 owning wait/reaper 首切片 | 已完成 | 新增独立 `CProcessOwner`，由后台回收线程调用 shared wait；free 显式 terminate、等待、join 和释放，不改变既有 `CProcess` ABI |
-| L5.3 | Process group/Job Object 显式 capability 首切片 | 进行中 | 增加 opt-in group/job 生命周期和平台能力差异报告；默认 spawn/terminate 语义保持不变 |
 | L5.3 | Process group/Job Object 显式 capability 首切片 | 已完成 | 增加 POSIX opt-in process group owner；Windows 明确返回 `ENOTSUP`，默认 spawn/terminate 语义保持不变 |
 | L5.4 | Process owning/reaper 模型首轮收口 | 已完成 | 完成 owner 取消、超时、回收竞态、POSIX group capability 和全量并发/内存门禁；Child Source 和管道组合继续保持显式边界 |
 | L6.1 | 容器、KeyFile/Bookmark 补齐 Research | 已完成 | 核对现有容器排序/边界/批量能力，冻结 KeyFile groups/keys/locale 和 Bookmark 元数据/时间/删除边界；详见 230 Research |
