@@ -667,6 +667,14 @@ int c_array_steal (CArray* array, void** data, size_t* length);
   `new/free`，由单一所有者管理。
 - `CBytes` 等不可变共享对象使用 `ref/unref`。
 
+`CString` 是单一所有者的可变 NUL 终止字节串，正文按字节计数且允许内嵌
+NUL。`c_string_new_take()` 仅成功时接管兼容分配器缓冲区；
+`c_string_free_to_data()` 和 `c_string_free_to_bytes()` 仅成功时消费原对象。
+字符串修改支持扩容、赋值、追加、前置、插入、删除、覆盖和替换；所有失败
+路径保持正文、长度、容量和所有权不变。字符串 API 不隐式验证 UTF-8，非法
+字节原样保存；Unicode 语义由 `c_utf8_*()` API 提供。同一 `CString` 不承诺
+并发修改安全，也不引入内部锁。
+
 通用析构回调为：
 
 ```c
@@ -1174,6 +1182,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-03 | task | 完成 GLib core K.26 指针清空首切片 | 增加无析构指针清空和所有权边界测试 | Memory 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-03 | task | 完成 GLib core K.27 进程退出回调首切片 | 增加 CVoidFunc/c_atexit、NULL 错误和正常注册边界 | Utility 静态/共享、导出/安装消费者、Sanitizer、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-03 | task | 完成 GLib core E.1 字符串向量 Builder 首切片 | 增加 CStrvBuilder 引用、复制/接管追加、批量追加和可复用导出 | StrvBuilder 静态/共享、导出/安装消费者、Sanitizer、Valgrind、格式与全量 CTest 回归通过 |
+| 2026-08-03 | task | 完成 GLib core E.2 CString/字符串块首切片 | 固化任意字节、内嵌 NUL、强失败保证、所有权消费和 UTF-8 不隐式校验契约；补充非法 UTF-8 与内嵌 NUL 回归 | 普通/ASan/UBSan/TSan 全量 CTest 298/298、Valgrind 10/10、format-check 和 analyze 通过；LSan 受 ptrace 环境限制 |
 | 2026-08-02 | validation | 收敛 Linux 发布门禁 | cppcheck、clang-tidy、clang-format、全量 CTest 265/265、Valgrind MemCheck、CPack/安装消费者、导出符号、版本、许可证和动态依赖审计通过；跨平台环境仍待验证 |
 | 2026-08-02 | task | 完成 M15 CContext 首切片 | 增加线程安全任务投递、阻塞/非阻塞迭代、pending 查询和释放时任务丢弃语义 | 静态/共享、Context/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 257/257、格式通过 |
 | 2026-08-02 | task | 完成 M15 CMainLoop 首切片 | 增加绑定 Context 的阻塞运行、跨线程 quit 唤醒和停止后释放 | 静态/共享、Context/Loop/导出/安装消费者 TSan 8/8、ASan/UBSan 8/8、全量 CTest 260/260、格式通过 |

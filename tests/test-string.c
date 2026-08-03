@@ -23,6 +23,7 @@ static int check_value (const CString* string, const void* data, size_t size)
 int main (void)
 {
     const char  binary[] = {'a', '\0', 'b'};
+    const char  invalidUtf8[] = {'x', (char)0xFF, 'y'};
     CString*    string;
     CString*    copy;
     CString*    other;
@@ -52,6 +53,12 @@ int main (void)
     CHECK (check_value (string, "say: HELLO worldHELLO", 21));
     CHECK (c_string_assign_length (string, binary, sizeof (binary)) == 0);
     CHECK (check_value (string, binary, sizeof (binary)));
+    CHECK (c_string_assign_length (string, invalidUtf8, sizeof (invalidUtf8)) == 0);
+    CHECK (check_value (string, invalidUtf8, sizeof (invalidUtf8)));
+    CHECK (c_string_append_length (string, binary, sizeof (binary)) == 0);
+    CHECK (c_string_size (string) == 6);
+    CHECK (memcmp (c_string_data (string), "x\xFFya\0b", 6) == 0);
+    CHECK (c_string_assign_length (string, binary, sizeof (binary)) == 0);
     CHECK (c_string_append_char (string, '\0') == 0);
     CHECK (c_string_size (string) == 4);
 

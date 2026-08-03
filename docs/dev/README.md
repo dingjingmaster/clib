@@ -18,6 +18,9 @@
 
 | 日期 | 级别 | 风险标签 | 模块 | 类型 | 关联文档 | 状态 | 摘要 |
 |------|------|----------|------|------|----------|------|------|
+| 2026-08-03 | L3 | memory, lifecycle, public-contract, performance-critical, release | core | research | [201-research-glib-core-e-string.md](201-research-glib-core-e-string.md) | 已确认 | 固化 CString 任意字节、内嵌 NUL、强失败保证、所有权转移、UTF-8 不隐式校验和线程边界 |
+| 2026-08-03 | L3 | memory, lifecycle, public-contract, performance-critical, release | core | plan | [201-plan-glib-core-e-string.md](201-plan-glib-core-e-string.md) | 已完成 | 审查既有 CString 首切片，补齐字节/失败/所有权回归并确认静态、共享、安装和导出接线 |
+| 2026-08-03 | L3 | memory, lifecycle, public-contract, performance-critical, release | core | summary | [201-summary-glib-core-e-string.md](201-summary-glib-core-e-string.md) | 已完成 | 完成 CString 任意字节串契约和回归；普通/ASan/UBSan/TSan 全量 CTest 298/298、Valgrind、格式和静态分析通过 |
 | 2026-08-03 | L2 | public-contract, config-format, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 将 `src/core` 下 24 个 Unicode/IDNA `.inc` 片段重命名为 `.h` 并集中到 `src/core/generated/`，同步源码、CMake、生成器和文档引用；CMake 构建及全量 CTest 298/298 通过 |
 | 2026-08-01 | L2 | config-format, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 Makefile 的静态库、动态库、HTML 文档独立 target，统一使用 `build/`，并限制 Doxygen 输入为 src API、Makefile 和 LICENSE |
 | 2026-07-31 | L4 | memory, lifecycle, concurrency, public-contract, system, release, performance-critical | core/platform/loop | plan | [3-plan-glib-foundation.md](3-plan-glib-foundation.md) | 首切片完成 | M1–M15 首切片已完成；M12–M15 高级能力以 [能力矩阵](82-matrix-m12-m15.md) 区分已完成、契约缺失和暂不实现 |
