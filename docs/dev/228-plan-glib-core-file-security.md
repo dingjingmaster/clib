@@ -31,7 +31,7 @@
 | L4.1 | Research：冻结类型集合、follow/no-follow、链接目标所有权、错误和跨平台边界 | 现有源码、GLib 对照实现、POSIX/Windows API 审查 | 完成 |
 | L4.2 | 文件类型查询 API：增加 `CFileType` 和显式 follow/no-follow 查询；POSIX 使用 `stat/lstat`，Windows 区分普通/目录/reparse/未知 | 类型定向测试、断链/权限错误、导出和安装消费者 | 完成 |
 | L4.3 | 链接目标读取 API：增加拥有型目标读取；POSIX 使用动态 `readlink` 缓冲；Windows 只在能力可验证时报告 reparse 目标，否则返回明确 `ENOTSUP` | 相对目标、绝对目标、断链、长度扩展、非链接和失败原子性 | 完成 |
-| L4.4 | 安全模型收口：补充 no-follow 使用说明和能力差异；递归删除继续延期，直到 openat/句柄相对操作、根路径保护和竞态报告具备可验证实现 | 全量 CTest、ASan/UBSan、TSan、Valgrind memory、format、静态分析、导出/安装 | 进行中 |
+| L4.4 | 安全模型收口：补充 no-follow 使用说明和能力差异；递归删除继续延期，直到 openat/句柄相对操作、根路径保护和竞态报告具备可验证实现 | 全量 CTest、ASan/UBSan、TSan、Valgrind memory、format、静态分析、导出/安装 | 完成 |
 
 ## 接口与错误契约
 

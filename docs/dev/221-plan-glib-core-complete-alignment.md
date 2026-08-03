@@ -28,7 +28,7 @@ GLib 函数名、ABI、对象布局、全部边缘 API、GObject/GIO 或 GVarian
 | L1 | GVariant 完整类型系统 | `variant*.[ch]`、序列化、builder/iterator、测试 | 完整类型集合、签名语法、引用/借用、Maybe/Dictionary/Variant、深度/宽度限制、canonical 格式 | 已完成 |
 | L2 | DateTime/TimeZone 历史规则 | `date*.[ch]`、时区后端、数据/许可证、测试 | 数据来源/版本、时区对象所有权、DST、歧义本地时间、格式化/解析、更新策略 | 已完成；详见 226 Research/Plan |
 | L3 | MainContext/Source 可扩展模型 | `context/main-loop/source/poll`、内部调度、测试 | Source 状态机、prepare/query/check/dispatch、attach/detach、ready time、thread-default、句柄所有权 | 已完成首轮；详见 227 Research/Plan |
-| L4 | 文件类型/符号链接安全模型 | `file/directory/path`、POSIX/Windows portability、测试 | follow/no-follow、lstat/openat 与 reparse point、特殊文件、竞态、根路径和错误映射 | Research/Plan 进行中；详见 228 |
+| L4 | 文件类型/符号链接安全模型 | `file/directory/path`、POSIX/Windows portability、测试 | follow/no-follow、lstat/openat 与 reparse point、特殊文件、竞态、根路径和错误映射 | 已完成首轮；详见 228 |
 | L5 | Process owning reaper/process group | `process/source`、wait/reaper portability、测试 | 所有权转移、取消、回收线程、group/job 生命周期、退出状态、free/close 并发 | 待开始 |
 | L6 | 容器和 KeyFile/Bookmark 补齐 | 容器、`key-file`、`bookmark-file`、格式测试 | 低风险纯内存 API、格式兼容边界、locale/include、应用/分组/时间字段、排序稳定性 | 待开始 |
 
