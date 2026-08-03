@@ -107,6 +107,9 @@
 | 2026-08-03 | L1 | public-contract, string, release | core | research | [176-research-glib-core-k-format-size-full.md](176-research-glib-core-k-format-size-full.md) | 已完成 | 完成完整大小格式化 flags 边界调研 |
 | 2026-08-03 | L1 | public-contract, string, release | core | plan | [177-plan-glib-core-k-format-size-full.md](177-plan-glib-core-k-format-size-full.md) | 已完成 | 规划并完成 IEC/bit 大小格式化子集 |
 | 2026-08-03 | L1 | public-contract, string, release | core | summary | [178-summary-glib-core-k-format-size-full.md](178-summary-glib-core-k-format-size-full.md) | 已完成 | 完成 c_format_size_full 首切片 |
+| 2026-08-03 | L1 | public-contract, string, release | core | research | [179-research-glib-core-k-format-size-flags.md](179-research-glib-core-k-format-size-flags.md) | 已完成 | 完成大小格式化输出 flags 互斥和组合调研 |
+| 2026-08-03 | L1 | public-contract, string, release | core | plan | [180-plan-glib-core-k-format-size-flags.md](180-plan-glib-core-k-format-size-flags.md) | 已完成 | 规划并完成 long/only value/only unit 输出首切片 |
+| 2026-08-03 | L1 | public-contract, string, release | core | summary | [181-summary-glib-core-k-format-size-flags.md](181-summary-glib-core-k-format-size-flags.md) | 已完成 | 完成大小格式化输出 flags 首切片 |
 | 2026-07-31 | L2 | external-effect | workflow | plan | [2-plan-project-workflow.md](2-plan-project-workflow.md) | 已完成 | 创建并验证 `AGENTS.project.md`，使原地开发和阶段提交规则生效 |
 | 2026-07-31 | L2 | external-effect | workflow | task | [2-task-project-workflow.md](2-task-project-workflow.md) | 已完成 | 固定当前检出目录开发、阶段开始前提交和异常工作区保护规则 |
 | 2026-07-31 | L3 | memory, public-contract, release | core | plan | [1-plan-core-foundation.md](1-plan-core-foundation.md) | 已完成 | 拆解并完成双产物、版本/内存 API、安装消费、示例、内存检查和代码扫描 |

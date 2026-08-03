@@ -59,7 +59,18 @@ int main (void)
     CHECK (text != NULL && strcmp (text, "8 bits") == 0);
     c_free (text);
     errno = 0;
-    CHECK (c_format_size_full (1, 4) == NULL && errno == EINVAL);
+    CHECK (c_format_size_full (1, 32) == NULL && errno == EINVAL);
+    text = c_format_size_full (1000, C_FORMAT_SIZE_ONLY_VALUE);
+    CHECK (text != NULL && strcmp (text, "1.0") == 0);
+    c_free (text);
+    text = c_format_size_full (1000, C_FORMAT_SIZE_ONLY_UNIT);
+    CHECK (text != NULL && strcmp (text, "kB") == 0);
+    c_free (text);
+    text = c_format_size_full (1000, C_FORMAT_SIZE_LONG_FORMAT);
+    CHECK (text != NULL && strcmp (text, "1.0\xC2\xA0kB (1000 bytes)") == 0);
+    c_free (text);
+    errno = 0;
+    CHECK (c_format_size_full (1, C_FORMAT_SIZE_LONG_FORMAT | C_FORMAT_SIZE_ONLY_VALUE) == NULL && errno == EINVAL);
 
     CHECK (format_twice (&first, &second, "%s-%u", "same", 7u) == 0);
     CHECK (strcmp (first, "same-7") == 0);

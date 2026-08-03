@@ -67,8 +67,11 @@ C_API char* c_format_size (uint64_t size);
 
 enum
 {
-    C_FORMAT_SIZE_IEC_UNITS = 1u << 0,
-    C_FORMAT_SIZE_BITS = 1u << 1
+    C_FORMAT_SIZE_LONG_FORMAT = 1u << 0,
+    C_FORMAT_SIZE_IEC_UNITS = 1u << 1,
+    C_FORMAT_SIZE_BITS = 1u << 2,
+    C_FORMAT_SIZE_ONLY_VALUE = 1u << 3,
+    C_FORMAT_SIZE_ONLY_UNIT = 1u << 4
 };
 
 /** @brief 按 flags 格式化字节/位大小；结果使用 c_free() 释放。 */
