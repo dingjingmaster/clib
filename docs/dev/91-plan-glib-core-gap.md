@@ -127,8 +127,8 @@ reaper/process group、容器与 KeyFile/Bookmark；每个方向独立完成 Res
 | F.6 | 文件权限模式首切片 | 已完成 | `c_file_set_mode()` 包装 POSIX `chmod` 和 Windows `_chmod`；Windows 仅承诺可读/可写子集 |
 | F.7 | PathBuf 规范化首切片 | 已完成 | 纯字符串处理 `.`、`..`、重复分隔符和平台根路径；不访问文件系统或解析符号链接 |
 | F.8 | 路径 basename/dirname 首切片 | 已完成 | 返回拥有型路径分量副本；不访问文件系统、不解析符号链接或规范化 `.`/`..` |
-| F.9 | 符号链接/读取链接 | 已延期 | 需要先冻结 POSIX/Windows 文件类型、跟随策略、权限和目标所有权；现有路径 ABI 不变 |
-| F.10 | 文件类型查询 | 已延期 | 需要先冻结 `CFileType` 集合、follow/no-follow、特殊文件和 POSIX/Windows 错误映射；现有普通文件大小契约不变 |
+| F.9 | 符号链接/读取链接 | 已完成（L4 收口） | 后续 L4.1–L4.4 已冻结 POSIX/Windows 跟随边界并实现 `c_file_read_link()`；详见 228 Research/Plan/Summary |
+| F.10 | 文件类型查询 | 已完成（L4 收口） | 后续 L4.1–L4.4 已实现 `CFileType` 与 follow/no-follow 查询；详见 228 Research/Plan/Summary |
 | F.11 | 临时目录首切片 | 已完成 | `c_directory_create_temp()` 原子创建唯一空目录并返回调用方拥有路径；调用方负责删除和释放，不递归清理 |
 | F.12 | 临时目录递归清理 | 已完成 | 增加非跟随 symlink/reparse 递归删除、根路径保护和 fail-fast 部分完成语义；普通 CTest 301/301，Sanitizer/Valgrind/cppcheck/导出/安装定向通过；详见 232 Summary |
 | G.1 | Variant 类型签名首切片 | 已完成 | `CVariantTypeSpec` 支持 b/x/t/s、数组和 Tuple 的不可变解析、比较与容器判断 |
@@ -200,5 +200,5 @@ reaper/process group、容器与 KeyFile/Bookmark；每个方向独立完成 Res
 | E.1 | 字符串向量 Builder 首切片 | 已完成 | 增加 `CStrvBuilder` 的引用、复制追加、接管追加和可复用导出；不承诺同一 builder 并发修改 |
 | E.2 | 可变 CString/字符串块首切片 | 已完成 | 固化任意字节、内嵌 NUL、强失败保证、接管/消费所有权和不隐式 UTF-8 校验契约 |
 | E.3 | CStringChunk 字符串池首切片 | 已完成 | 按固定块追加字符串，返回 chunk 生命周期内稳定借用指针；不实现删除、去重或 UTF-8 校验；与具备 clear/intern 的 CStringPool 并列 |
-| C.5 | 历史时区与夏令时 | 已延期 | 需要先冻结内置/平台数据后端、版本、许可证、歧义本地时间和跨平台规则；现有固定偏移 API 不变 |
+| C.5 | 历史时区与夏令时 | 已完成（L2 收口） | 后续 L2.1–L2.3 已实现 TZif 历史规则、offset/DST 查询和本地时间歧义状态；详见 226 Research/Plan/Summary |
 | B.3 | 线程私有值析构回调 | 已完成 | 增加带 destructor 的 TLS key、4 轮线程退出析构、CThread 自动清理和外部线程显式清理；普通 CTest 301/301，Sanitizer/Valgrind/导出/安装定向通过；详见 231 Summary |
