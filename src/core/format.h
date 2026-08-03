@@ -80,6 +80,12 @@ C_API char* c_format_size_full (uint64_t size, unsigned int flags);
 /** @brief 使用旧式 1024 进制 KB 后缀格式化大小，结果使用 c_free() 释放。 */
 C_API char* c_format_size_for_display (uint64_t size);
 
+/** @brief 有界 va_list 格式化；返回不含结尾 NUL 的所需长度。 */
+C_API int c_vsnprintf (char* buffer, size_t capacity, const char* format, va_list args) C_PRINTF (3, 0);
+
+/** @brief 有界格式化；返回不含结尾 NUL 的所需长度。 */
+C_API int c_snprintf (char* buffer, size_t capacity, const char* format, ...) C_PRINTF (3, 4);
+
 C_END_EXTERN_C
 
 #endif

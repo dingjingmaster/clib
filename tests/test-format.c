@@ -37,6 +37,15 @@ int main (void)
     CHECK (text != NULL);
     CHECK (strcmp (text, "value:42:1.50") == 0);
     c_free (text);
+    {
+        char buffer[5];
+
+        CHECK (c_snprintf (buffer, sizeof (buffer), "%s", "abcdef") == 6);
+        CHECK (strcmp (buffer, "abcd") == 0);
+        CHECK (c_snprintf (NULL, 0, "%d", 1234) == 4);
+        errno = 0;
+        CHECK (c_snprintf (NULL, 1, "%s", "x") == -1 && errno == EINVAL);
+    }
 
     text = c_strdup_printf ("%s", "");
     CHECK (text != NULL);

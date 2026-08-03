@@ -216,3 +216,31 @@ char* c_format_size_for_display (uint64_t size)
         return c_strdup_printf ("%llu %s", (unsigned long long)size, size == 1 ? "byte" : "bytes");
     return c_strdup_printf ("%.1f\xC2\xA0%s", (double)size / (double)factor, units[unit - 1]);
 }
+
+int c_vsnprintf (char* buffer, size_t capacity, const char* format, va_list args)
+{
+    int     result;
+    va_list copy;
+
+    if (format == NULL || (buffer == NULL && capacity != 0)) {
+        errno = EINVAL;
+        return -1;
+    }
+    va_copy (copy, args);
+    result = vsnprintf (buffer, capacity, format, copy);
+    va_end (copy);
+    if (result < 0)
+        errno = EINVAL;
+    return result;
+}
+
+int c_snprintf (char* buffer, size_t capacity, const char* format, ...)
+{
+    int     result;
+    va_list args;
+
+    va_start (args, format);
+    result = c_vsnprintf (buffer, capacity, format, args);
+    va_end (args);
+    return result;
+}
