@@ -130,7 +130,7 @@ reaper/process group、容器与 KeyFile/Bookmark；每个方向独立完成 Res
 | F.9 | 符号链接/读取链接 | 已延期 | 需要先冻结 POSIX/Windows 文件类型、跟随策略、权限和目标所有权；现有路径 ABI 不变 |
 | F.10 | 文件类型查询 | 已延期 | 需要先冻结 `CFileType` 集合、follow/no-follow、特殊文件和 POSIX/Windows 错误映射；现有普通文件大小契约不变 |
 | F.11 | 临时目录首切片 | 已完成 | `c_directory_create_temp()` 原子创建唯一空目录并返回调用方拥有路径；调用方负责删除和释放，不递归清理 |
-| F.12 | 临时目录递归清理 | 进行中 | 已完成 Research/Plan；采用非跟随 symlink/reparse、根路径保护、fail-fast 部分完成语义；详见 232 Research/Plan |
+| F.12 | 临时目录递归清理 | 已完成 | 增加非跟随 symlink/reparse 递归删除、根路径保护和 fail-fast 部分完成语义；普通 CTest 301/301，Sanitizer/Valgrind/cppcheck/导出/安装定向通过；详见 232 Summary |
 | G.1 | Variant 类型签名首切片 | 已完成 | `CVariantTypeSpec` 支持 b/x/t/s、数组和 Tuple 的不可变解析、比较与容器判断 |
 | G.2 | Variant double 基本类型首切片 | 已完成 | 增加 double 构造/读取，并接入 clib 自有 canonical 文本/二进制 round-trip；不声称 GLib 序列化兼容 |
 | G.3 | Variant 完整标量与 D-Bus 字符串类型首切片 | 已完成 | 增加 y/n/q/i/u/h 对应标量、object-path/signature 校验与 clib canonical round-trip；Dictionary 和固定数组留在 222 G3 |
