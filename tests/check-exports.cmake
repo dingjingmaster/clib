@@ -620,6 +620,7 @@ set(
     c_variant_get_dictionary_types
     c_variant_get_fixed_array_element_type
     c_variant_dictionary_lookup
+    c_variant_is_normal_form
     c_variant_equal
     c_variant_hash
     c_variant_compare

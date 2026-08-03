@@ -690,6 +690,8 @@ static int c_variant_check (const CVariant* variant, CVariantType type, void* ou
     return 0;
 }
 
+static bool c_variant_key_equal (const CVariant* left, const CVariant* right);
+
 int c_variant_get_boolean (const CVariant* variant, bool* value)
 {
     if (c_variant_check (variant, C_VARIANT_TYPE_BOOLEAN, value) != 0)
@@ -892,7 +894,53 @@ int c_variant_dictionary_lookup (const CVariant* variant, const CVariant* key, C
         c_variant_unref (entryKey);
         c_variant_unref (entryValue);
     }
-    return 0;
+    errno = ENOENT;
+    return -1;
+}
+
+bool c_variant_is_normal_form (const CVariant* variant)
+{
+    size_t index;
+    if (variant == NULL)
+        return false;
+    if (variant->type == C_VARIANT_TYPE_TUPLE || variant->type == C_VARIANT_TYPE_ARRAY ||
+        variant->type == C_VARIANT_TYPE_FIXED_ARRAY || variant->type == C_VARIANT_TYPE_DICT_ENTRY ||
+        variant->type == C_VARIANT_TYPE_DICTIONARY) {
+        for (index = 0; index < variant->value.tuple.count; ++index)
+            if (!c_variant_is_normal_form (variant->value.tuple.children[index]))
+                return false;
+    }
+    if ((variant->type == C_VARIANT_TYPE_MAYBE || variant->type == C_VARIANT_TYPE_VARIANT) &&
+        variant->value.wrapper.child != NULL && !c_variant_is_normal_form (variant->value.wrapper.child))
+        return false;
+    if (variant->type == C_VARIANT_TYPE_DICTIONARY) {
+        for (index = 0; index < variant->value.tuple.count; ++index) {
+            size_t    next;
+            CVariant* key = NULL;
+            CVariant* ignored = NULL;
+            if (c_variant_get_dict_entry (variant->value.tuple.children[index], &key, &ignored) != 0)
+                return false;
+            c_variant_unref (ignored);
+            for (next = 0; next < index; ++next) {
+                CVariant* previousKey = NULL;
+                CVariant* previousValue = NULL;
+                bool      equal;
+                if (c_variant_get_dict_entry (variant->value.tuple.children[next], &previousKey, &previousValue) != 0) {
+                    c_variant_unref (key);
+                    return false;
+                }
+                equal = c_variant_key_equal (key, previousKey);
+                c_variant_unref (previousKey);
+                c_variant_unref (previousValue);
+                if (equal) {
+                    c_variant_unref (key);
+                    return false;
+                }
+            }
+            c_variant_unref (key);
+        }
+    }
+    return true;
 }
 
 bool c_variant_equal (const CVariant* left, const CVariant* right)

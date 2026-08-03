@@ -84,6 +84,7 @@ int main (void)
     assert (c_variant_dictionary_lookup (dictionary, stringValue, &value) == 0 && value == integerValue);
     c_variant_unref (value);
     assert (c_variant_dictionary_lookup (dictionary, pathValue, &value) == -1 && value == NULL);
+    assert (c_variant_is_normal_form (dictionary));
     assert (c_variant_equal (integerValue, integerValue) &&
             c_variant_hash (integerValue) == c_variant_hash (integerValue));
     assert (c_variant_compare (integerValue, doubleValue, &compareResult) == -1);
