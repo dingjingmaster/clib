@@ -593,7 +593,12 @@ int c_bookmark_file_get_app_info (const CBookmarkFile* bookmark, CStringView uri
         return -1;
     }
     *exec = NULL;
-    if (item == NULL || (application = c_bookmark_find_application (item, name)) == NULL) {
+    if (item == NULL) {
+        errno = ENOENT;
+        return -1;
+    }
+    application = c_bookmark_find_application (item, name);
+    if (application == NULL) {
         errno = ENOENT;
         return -1;
     }
@@ -787,7 +792,12 @@ int c_bookmark_file_remove_item (CBookmarkFile* bookmark, CStringView uri)
 {
     CBookmarkItem* item;
     size_t         index;
-    if (bookmark == NULL || (item = c_bookmark_find (bookmark, uri)) == NULL) {
+    if (bookmark == NULL) {
+        errno = ENOENT;
+        return -1;
+    }
+    item = c_bookmark_find (bookmark, uri);
+    if (item == NULL) {
         errno = ENOENT;
         return -1;
     }
