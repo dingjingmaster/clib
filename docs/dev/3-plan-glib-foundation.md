@@ -914,7 +914,7 @@ M3 对照 `gstring`、`gstrfuncs`、`gprintf`、`gstringchunk` 和
 | `GString` | 不透明 `CString`，显式访问器，修改操作报告失败 | 完整基础编辑、格式化、转换 |
 | `g_str*` | 定长 `CStringView` 和拥有型字符串工具 | 比较、查找、复制、分割、连接 |
 | `GStrvBuilder` | 不透明 `CStringArray`，支持复制和接管 | 构建、访问、导出、连接 |
-| `GStringChunk` | 不透明 `CStringPool` | 批量存储、去重、清空 |
+| `GStringChunk` | 不透明 `CStringPool`；追加型稳定地址子集为 `CStringChunk` | 批量存储、去重、清空；追加型池的稳定借用指针 |
 | `g_printf*` | C99 `vsnprintf` 后端 | 分配型格式化和动态字符串格式化 |
 | `g_ascii_*` | 显式范围、结束位置和输出参数 | 有符号/无符号整数、浮点解析与格式化 |
 | Unicode 字符操作 | M7 | 本里程碑只处理 ASCII 字节 |
