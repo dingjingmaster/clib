@@ -10,6 +10,9 @@ struct _CVariantBuilder
     CVariant**          values;
     size_t              size;
     size_t              capacity;
+    CVariantType        elementType;
+    CVariantType        keyType;
+    CVariantType        valueType;
 };
 
 static void c_variant_builder_clear (CVariantBuilder* builder)
@@ -36,6 +39,33 @@ CVariantBuilder* c_variant_builder_new (CVariantBuilderType type)
     return builder;
 }
 
+CVariantBuilder* c_variant_builder_new_typed (CVariantBuilderType type, CVariantType elementType)
+{
+    CVariantBuilder* builder;
+    if ((type != C_VARIANT_BUILDER_DICT_ENTRY && type != C_VARIANT_BUILDER_FIXED_ARRAY) ||
+        elementType == C_VARIANT_TYPE_INVALID) {
+        errno = EINVAL;
+        return NULL;
+    }
+    builder = c_calloc (1, sizeof (*builder));
+    if (builder != NULL) {
+        builder->type = type;
+        builder->elementType = elementType;
+    }
+    return builder;
+}
+
+CVariantBuilder* c_variant_builder_new_dictionary (CVariantType keyType, CVariantType valueType)
+{
+    CVariantBuilder* builder = c_calloc (1, sizeof (*builder));
+    if (builder == NULL)
+        return NULL;
+    builder->type = C_VARIANT_BUILDER_DICTIONARY;
+    builder->keyType = keyType;
+    builder->valueType = valueType;
+    return builder;
+}
+
 void c_variant_builder_free (CVariantBuilder* builder)
 {
     if (builder == NULL)
@@ -52,8 +82,13 @@ int c_variant_builder_add (CVariantBuilder* builder, CVariant* value)
         errno = EINVAL;
         return -1;
     }
-    if (builder->type == C_VARIANT_BUILDER_ARRAY && builder->size != 0 &&
-        c_variant_type (builder->values[0]) != c_variant_type (value)) {
+    if ((builder->type == C_VARIANT_BUILDER_ARRAY && builder->size != 0 &&
+         c_variant_type (builder->values[0]) != c_variant_type (value)) ||
+        (builder->type == C_VARIANT_BUILDER_FIXED_ARRAY && c_variant_type (value) != builder->elementType) ||
+        (builder->type == C_VARIANT_BUILDER_DICT_ENTRY && builder->size == 2) ||
+        (builder->type == C_VARIANT_BUILDER_DICTIONARY &&
+         (c_variant_type (value) != C_VARIANT_TYPE_DICT_ENTRY ||
+          (builder->size != 0 && c_variant_type (value) != c_variant_type (builder->values[0]))))) {
         errno = EINVAL;
         return -1;
     }
@@ -84,8 +119,20 @@ CVariant* c_variant_builder_end (CVariantBuilder* builder)
         errno = EINVAL;
         return NULL;
     }
-    result = builder->type == C_VARIANT_BUILDER_TUPLE ? c_variant_new_tuple (builder->values, builder->size)
-                                                      : c_variant_new_array (builder->values, builder->size);
+    if (builder->type == C_VARIANT_BUILDER_TUPLE)
+        result = c_variant_new_tuple (builder->values, builder->size);
+    else if (builder->type == C_VARIANT_BUILDER_ARRAY)
+        result = c_variant_new_array (builder->values, builder->size);
+    else if (builder->type == C_VARIANT_BUILDER_DICT_ENTRY) {
+        if (builder->size != 2) {
+            errno = EINVAL;
+            return NULL;
+        }
+        result = c_variant_new_dict_entry (builder->values[0], builder->values[1]);
+    } else if (builder->type == C_VARIANT_BUILDER_DICTIONARY)
+        result = c_variant_new_dictionary (builder->values, builder->size);
+    else
+        result = c_variant_new_fixed_array (builder->values, builder->size, builder->elementType);
     if (result == NULL)
         return NULL;
     c_variant_builder_clear (builder);

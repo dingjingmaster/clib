@@ -1229,6 +1229,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-03 | task | 完成 GLib core G.4 Variant Maybe/Variant 包装首切片 | 增加空 Maybe、Variant 强引用包装、0/1 子值访问、64 层深度限制和 clib canonical round-trip | Variant 定向 21/21、普通/ASan/UBSan/TSan 全量 CTest 301/301、Valgrind memory 10/10、导出/安装消费者和 format-check 通过 |
 | 2026-08-03 | task | 完成 GLib core G.5 Dictionary/Fixed Array 类型底座首切片 | 增加 DictEntry、Dictionary、Fixed Array、强引用构造、空容器类型元数据和统一迭代访问 | Variant 静态/共享定向通过；lookup、编解码和全量门禁待 G3.2/G3.3 |
 | 2026-08-03 | task | 完成 GLib core G.6 Dictionary lookup 与 canonical 编解码首切片 | 增加标量键 lookup、未命中 NULL/新引用语义和 DictEntry/Dictionary/Fixed Array 文本/二进制 round-trip | Variant 定向 21/21、普通/ASan/UBSan/TSan 全量 CTest 301/301、Valgrind memory 10/10、导出/安装消费者和 format-check 通过 |
+| 2026-08-03 | task | 完成 GLib core G.7 Variant Builder 容器类型扩展首切片 | 增加 DictEntry/Dictionary/Fixed Array Builder 和显式元素类型构造；保留既有 Builder 语义 | Variant Builder 静态/共享定向通过；G4.2/G4.3 全量门禁待完成 |
 | 2026-08-03 | task | 完成 M12 ThreadPool 运行中失败快照首切片 | 增加 result pool 运行中首个任务失败的独立副本查询；保持旧回调、join/free、取消和任务所有权语义 | 普通/ASan/UBSan/TSan 全量 CTest 301/301、Valgrind 10/10、format-check 和 analyze 通过；LSan 受 ptrace 环境限制 |
 | 2026-08-02 | validation | 收敛 Linux 发布门禁 | cppcheck、clang-tidy、clang-format、全量 CTest 265/265、Valgrind MemCheck、CPack/安装消费者、导出符号、版本、许可证和动态依赖审计通过；跨平台环境仍待验证 |
 | 2026-08-02 | task | 完成 M15 CContext 首切片 | 增加线程安全任务投递、阻塞/非阻塞迭代、pending 查询和释放时任务丢弃语义 | 静态/共享、Context/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 257/257、格式通过 |

@@ -629,6 +629,8 @@ set(
     c_variant_builder_end
     c_variant_builder_free
     c_variant_builder_new
+    c_variant_builder_new_typed
+    c_variant_builder_new_dictionary
     c_variant_iterator_free
     c_variant_iterator_new
     c_variant_iterator_next

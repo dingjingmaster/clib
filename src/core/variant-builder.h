@@ -14,11 +14,16 @@ typedef struct _CVariantBuilder CVariantBuilder;
 typedef enum
 {
     C_VARIANT_BUILDER_TUPLE,
-    C_VARIANT_BUILDER_ARRAY
+    C_VARIANT_BUILDER_ARRAY,
+    C_VARIANT_BUILDER_DICT_ENTRY,
+    C_VARIANT_BUILDER_DICTIONARY,
+    C_VARIANT_BUILDER_FIXED_ARRAY
 } CVariantBuilderType;
 
 /** @brief 创建 Tuple 或同质 Array Builder。 */
 C_API CVariantBuilder* c_variant_builder_new (CVariantBuilderType type);
+C_API CVariantBuilder* c_variant_builder_new_typed (CVariantBuilderType type, CVariantType elementType);
+C_API CVariantBuilder* c_variant_builder_new_dictionary (CVariantType keyType, CVariantType valueType);
 /** @brief 释放 Builder 及其暂存子值引用。 */
 C_API void c_variant_builder_free (CVariantBuilder* builder);
 /** @brief 添加一个子值引用；Array Builder 要求类型一致。 */
