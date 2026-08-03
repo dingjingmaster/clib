@@ -22,6 +22,8 @@
 | 2026-08-03 | L3 | public-contract, memory, concurrency, release | core/variant | research | [223-research-glib-core-gvariant-g2.md](223-research-glib-core-gvariant-g2.md) | 已完成 | 冻结 Maybe/Variant 所有权、空值、子值访问、嵌套深度与私有 round-trip 标签 |
 | 2026-08-03 | L3 | public-contract, memory, concurrency, release | core/variant | plan | [223-plan-glib-core-gvariant-g2.md](223-plan-glib-core-gvariant-g2.md) | 已完成 | 按 G2.1–G2.3 完成 Maybe/Variant 包装、编解码和发布门禁 |
 | 2026-08-03 | L3 | public-contract, memory, concurrency, release | core/variant | summary | [223-summary-glib-core-gvariant-g2.md](223-summary-glib-core-gvariant-g2.md) | 已完成 | G2 Maybe/Variant 包装完成；普通/ASan/UBSan/TSan 全量 CTest 301/301 |
+| 2026-08-03 | L3 | public-contract, memory, concurrency, release | core/variant | research | [224-research-glib-core-gvariant-g3.md](224-research-glib-core-gvariant-g3.md) | 已完成 | 冻结 Dictionary/Entry/Fixed Array 类型、空容器元数据、lookup 和失败原子性 |
+| 2026-08-03 | L3 | public-contract, memory, concurrency, release | core/variant | plan | [224-plan-glib-core-gvariant-g3.md](224-plan-glib-core-gvariant-g3.md) | 进行中 | 按 G3.1–G3.3 分步实现并独立提交 |
 
 | 2026-08-03 | L3 | public-contract, memory, concurrency, system, security, lifecycle, release | core | research | [221-research-glib-core-complete-alignment.md](221-research-glib-core-complete-alignment.md) | 已完成 | 更新 91 调研状态，确认六个完整模型仍是主要未对齐范围 |
 | 2026-08-03 | L3 | public-contract, memory, concurrency, system, security, lifecycle, release | core | plan | [221-plan-glib-core-complete-alignment.md](221-plan-glib-core-complete-alignment.md) | 已完成 | 制定 GVariant、历史时区、可扩展 MainContext、文件系统安全、Process owning reaper、容器/KeyFile/Bookmark 六阶段计划 |
