@@ -122,6 +122,9 @@
 | 2026-08-03 | L1 | public-contract, string, release | core | research | [191-research-glib-core-k-bounded-format.md](191-research-glib-core-k-bounded-format.md) | 已完成 | 完成有界格式化截断、长度测量和参数边界调研 |
 | 2026-08-03 | L1 | public-contract, string, release | core | plan | [192-plan-glib-core-k-bounded-format.md](192-plan-glib-core-k-bounded-format.md) | 已完成 | 规划并完成 c_snprintf/c_vsnprintf 首切片 |
 | 2026-08-03 | L1 | public-contract, string, release | core | summary | [193-summary-glib-core-k-bounded-format.md](193-summary-glib-core-k-bounded-format.md) | 已完成 | 完成有界格式化首切片 |
+| 2026-08-03 | L1 | public-contract, memory, release | core | research | [194-research-glib-core-k-nullify.md](194-research-glib-core-k-nullify.md) | 已完成 | 完成无析构指针清空和所有权边界调研 |
+| 2026-08-03 | L1 | public-contract, memory, release | core | plan | [195-plan-glib-core-k-nullify.md](195-plan-glib-core-k-nullify.md) | 已完成 | 规划并完成 c_nullify_pointer 首切片 |
+| 2026-08-03 | L1 | public-contract, memory, release | core | summary | [196-summary-glib-core-k-nullify.md](196-summary-glib-core-k-nullify.md) | 已完成 | 完成指针清空首切片 |
 | 2026-07-31 | L2 | external-effect | workflow | plan | [2-plan-project-workflow.md](2-plan-project-workflow.md) | 已完成 | 创建并验证 `AGENTS.project.md`，使原地开发和阶段提交规则生效 |
 | 2026-07-31 | L2 | external-effect | workflow | task | [2-task-project-workflow.md](2-task-project-workflow.md) | 已完成 | 固定当前检出目录开发、阶段开始前提交和异常工作区保护规则 |
 | 2026-07-31 | L3 | memory, public-contract, release | core | plan | [1-plan-core-foundation.md](1-plan-core-foundation.md) | 已完成 | 拆解并完成双产物、版本/内存 API、安装消费、示例、内存检查和代码扫描 |

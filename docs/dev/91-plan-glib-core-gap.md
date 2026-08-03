@@ -155,3 +155,4 @@
 | K.23 | 字符集判定首切片 | 已完成 | 增加字符集拥有型副本和 UTF-8 判定；不实现转换、alias 数据库或 locale 修改 |
 | K.24 | 调试选项解析首切片 | 已完成 | 增加 CDebugKey 位掩码解析、all/help 和多分隔符；不实现动态 key 或数值表达式 |
 | K.25 | 有界格式化首切片 | 已完成 | 增加 snprintf/vsnprintf 包装、截断和长度测量；不实现自定义 printf 语法或 locale 状态 |
+| K.26 | 指针清空首切片 | 已完成 | 增加无析构 c_nullify_pointer；不改变 clear/steal 所有权语义 |

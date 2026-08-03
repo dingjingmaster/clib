@@ -124,3 +124,9 @@ void* c_steal_pointer (void* pointer)
     *(void**)pointer = NULL;
     return value;
 }
+
+void c_nullify_pointer (void* pointer)
+{
+    if (pointer != NULL)
+        *(void**)pointer = NULL;
+}

@@ -554,6 +554,7 @@ set(
     c_format_size
     c_format_size_full
     c_format_size_for_display
+    c_nullify_pointer
     c_vsnprintf
     c_snprintf
     c_system_get_user_name

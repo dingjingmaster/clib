@@ -216,3 +216,4 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | 2026-08-03 | 完成 GLib core K.23 字符集判定首切片 | 增加字符集副本和 UTF-8 判定组合 API | [GLib core K.23 总结](dev/187-summary-glib-core-k-charset-query.md) |
 | 2026-08-03 | 完成 GLib core K.24 调试选项解析首切片 | 增加 CDebugKey 位掩码解析、all/help 和多分隔符 | [GLib core K.24 总结](dev/190-summary-glib-core-k-debug-parse.md) |
 | 2026-08-03 | 完成 GLib core K.25 有界格式化首切片 | 增加 snprintf/vsnprintf 包装、截断和长度测量 | [GLib core K.25 总结](dev/193-summary-glib-core-k-bounded-format.md) |
+| 2026-08-03 | 完成 GLib core K.26 指针清空首切片 | 增加无析构 c_nullify_pointer 和所有权边界 | [GLib core K.26 总结](dev/196-summary-glib-core-k-nullify.md) |

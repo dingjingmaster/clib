@@ -149,5 +149,12 @@ int main (void)
     CHECK (zero == NULL);
     c_free (stolen);
 
+    zero = c_malloc (1);
+    CHECK (zero != NULL);
+    stolen = zero;
+    c_nullify_pointer (&zero);
+    CHECK (zero == NULL);
+    c_free (stolen);
+
     return 0;
 }

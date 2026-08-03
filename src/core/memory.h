@@ -110,6 +110,9 @@ C_API void c_clear_pointer (void* pointer, CDestroyNotify destroy);
  */
 C_API void* c_steal_pointer (void* pointer);
 
+/** @brief 将指针位置清零，不释放原指针。 */
+C_API void c_nullify_pointer (void* pointer);
+
 C_END_EXTERN_C
 
 #endif
