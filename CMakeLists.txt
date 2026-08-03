@@ -234,6 +234,11 @@ configure_file(
     COPYONLY
 )
 configure_file(
+    src/core/string-chunk.h
+    "${PROJECT_BINARY_DIR}/include/clib/string-chunk.h"
+    COPYONLY
+)
+configure_file(
     src/core/string-array.h
     "${PROJECT_BINARY_DIR}/include/clib/string-array.h"
     COPYONLY
@@ -400,6 +405,7 @@ set(CLIB_SOURCES
     src/core/string-view.c
     src/core/string-util.c
     src/core/strv-builder.c
+    src/core/string-chunk.c
     src/core/string.c
     src/core/string-array.c
     src/core/string-pool.c
@@ -673,6 +679,7 @@ set(
     src/core/string-util.c
     src/core/strv-builder.c
     src/core/string.c
+    src/core/string-chunk.c
     src/core/string-array.c
     src/core/string-pool.c
     src/core/version.c
@@ -851,6 +858,8 @@ set(
     src/core/string-util.c
     src/core/strv-builder.h
     src/core/strv-builder.c
+    src/core/string-chunk.h
+    src/core/string-chunk.c
     src/core/string.h
     src/core/string.c
     src/core/string-array.h
@@ -932,6 +941,7 @@ set(
     tests/test-string-util.c
     tests/test-strv-builder.c
     tests/test-string.c
+    tests/test-string-chunk.c
     tests/test-string-array.c
     tests/test-string-pool.c
     tests/test-rc-box.c
@@ -1003,6 +1013,7 @@ set(
     tests/headers/string-util.c
     tests/headers/strv-builder.c
     tests/headers/string.c
+    tests/headers/string-chunk.c
     tests/headers/string-array.c
     tests/headers/string-pool.c
     tests/headers/rc-box.c

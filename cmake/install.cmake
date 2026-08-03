@@ -111,6 +111,7 @@ install(
         "${PROJECT_BINARY_DIR}/include/clib/strv-builder.h"
         "${PROJECT_BINARY_DIR}/include/clib/string-view.h"
         "${PROJECT_BINARY_DIR}/include/clib/string.h"
+        "${PROJECT_BINARY_DIR}/include/clib/string-chunk.h"
         "${PROJECT_BINARY_DIR}/include/clib/string-array.h"
         "${PROJECT_BINARY_DIR}/include/clib/string-pool.h"
         "${PROJECT_BINARY_DIR}/include/clib/tree-iterator.h"

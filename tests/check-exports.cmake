@@ -819,6 +819,10 @@ set(
     c_string_array_reserve
     c_string_array_size
     c_string_array_to_strv
+    c_string_chunk_free
+    c_string_chunk_insert
+    c_string_chunk_insert_length
+    c_string_chunk_new
     c_string_pool_clear
     c_string_pool_free
     c_string_pool_insert

@@ -71,6 +71,7 @@
 #include <clib/source.h>
 #include <clib/spin-lock.h>
 #include <clib/string-array.h>
+#include <clib/string-chunk.h>
 #include <clib/string-pool.h>
 #include <clib/string-util.h>
 #include <clib/string-view.h>
