@@ -9,6 +9,11 @@ int main (void)
     CVariant*   doubleValue = c_variant_new_double (3.5);
     CVariant*   integerValue = c_variant_new_int64 (-7);
     CVariant*   stringValue = c_variant_new_string (c_string_view_from_cstr ("hello"));
+    CVariant*   byteValue = c_variant_new_byte (255);
+    CVariant*   int16Value = c_variant_new_int16 (-16);
+    CVariant*   uint32Value = c_variant_new_uint32 (32);
+    CVariant*   pathValue = c_variant_new_object_path (c_string_view_from_cstr ("/org/example/Test"));
+    CVariant*   signatureValue = c_variant_new_signature (c_string_view_from_cstr ("a{sv}"));
     CVariant*   children[] = {booleanValue, integerValue};
     CVariant*   tuple = c_variant_new_tuple (children, 2);
     CVariant*   array = c_variant_new_array (children, 2);
@@ -18,8 +23,14 @@ int main (void)
     double      doubleResult;
     int64_t     integerResult;
     CStringView stringResult;
+    CStringView pathResult;
+    CStringView signatureResult;
+    uint8_t     byteResult;
+    int16_t     int16Result;
+    uint32_t    uint32Result;
     assert (booleanValue != NULL && doubleValue != NULL && integerValue != NULL && stringValue != NULL &&
-            tuple != NULL && array == NULL);
+            byteValue != NULL && int16Value != NULL && uint32Value != NULL && pathValue != NULL &&
+            signatureValue != NULL && tuple != NULL && array == NULL);
     c_variant_unref (tuple);
     children[1] = booleanValue;
     tuple = c_variant_new_tuple (children, 2);
@@ -28,6 +39,13 @@ int main (void)
     assert (c_variant_get_boolean (booleanValue, &booleanResult) == 0 && booleanResult);
     assert (c_variant_get_double (doubleValue, &doubleResult) == 0 && doubleResult == 3.5);
     assert (c_variant_get_int64 (integerValue, &integerResult) == 0 && integerResult == -7);
+    assert (c_variant_get_byte (byteValue, &byteResult) == 0 && byteResult == 255);
+    assert (c_variant_get_int16 (int16Value, &int16Result) == 0 && int16Result == -16);
+    assert (c_variant_get_uint32 (uint32Value, &uint32Result) == 0 && uint32Result == 32);
+    assert (c_variant_get_object_path (pathValue, &pathResult) == 0 && pathResult.size == 17);
+    assert (c_variant_get_signature (signatureValue, &signatureResult) == 0 && signatureResult.size == 5);
+    assert (c_variant_new_object_path (c_string_view_from_cstr ("not/path")) == NULL);
+    assert (c_variant_new_signature (c_string_view_from_cstr ("a{")) == NULL);
     assert (c_variant_get_string (stringValue, &stringResult) == 0 && stringResult.size == 5 &&
             strcmp (stringResult.data, "hello") == 0);
     assert (c_variant_n_children (tuple, &childCount) == 0 && childCount == 2);
@@ -38,6 +56,11 @@ int main (void)
     c_variant_unref (doubleValue);
     c_variant_unref (integerValue);
     c_variant_unref (stringValue);
+    c_variant_unref (byteValue);
+    c_variant_unref (int16Value);
+    c_variant_unref (uint32Value);
+    c_variant_unref (pathValue);
+    c_variant_unref (signatureValue);
     c_variant_unref (tuple);
     c_variant_unref (array);
     c_variant_unref (stringValue);

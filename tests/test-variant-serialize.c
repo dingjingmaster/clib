@@ -34,6 +34,14 @@ int main (void)
     CVariant* doubleValue = c_variant_new_double (3.5);
     CVariant* unsignedValue = c_variant_new_uint64 (UINT64_MAX);
     CVariant* stringValue = c_variant_new_string (c_string_view_from_cstr ("a:b\n"));
+    CVariant* byteValue = c_variant_new_byte (255);
+    CVariant* int16Value = c_variant_new_int16 (-16);
+    CVariant* uint16Value = c_variant_new_uint16 (16000);
+    CVariant* int32Value = c_variant_new_int32 (-32000);
+    CVariant* uint32Value = c_variant_new_uint32 (32000);
+    CVariant* handleValue = c_variant_new_handle (42);
+    CVariant* pathValue = c_variant_new_object_path (c_string_view_from_cstr ("/org/example/Test"));
+    CVariant* signatureValue = c_variant_new_signature (c_string_view_from_cstr ("a{sv}"));
     CVariant* children[] = {booleanValue, integerValue, unsignedValue, stringValue};
     CVariant* tuple = c_variant_new_tuple (children, 4);
     CVariant* arrayChildren[] = {booleanValue, c_variant_new_boolean (false)};
@@ -44,12 +52,22 @@ int main (void)
     CVariant* parsed;
 
     assert (booleanValue != NULL && doubleValue != NULL && integerValue != NULL && unsignedValue != NULL &&
-            stringValue != NULL && tuple != NULL && array != NULL);
+            stringValue != NULL && byteValue != NULL && int16Value != NULL && uint16Value != NULL &&
+            int32Value != NULL && uint32Value != NULL && handleValue != NULL && pathValue != NULL &&
+            signatureValue != NULL && tuple != NULL && array != NULL);
     check_roundtrip (booleanValue);
     check_roundtrip (integerValue);
     check_roundtrip (doubleValue);
     check_roundtrip (unsignedValue);
     check_roundtrip (stringValue);
+    check_roundtrip (byteValue);
+    check_roundtrip (int16Value);
+    check_roundtrip (uint16Value);
+    check_roundtrip (int32Value);
+    check_roundtrip (uint32Value);
+    check_roundtrip (handleValue);
+    check_roundtrip (pathValue);
+    check_roundtrip (signatureValue);
     check_roundtrip (tuple);
     check_roundtrip (array);
     assert (c_variant_to_text (tuple, &textData, &textSize) == 0);
@@ -66,6 +84,14 @@ int main (void)
     c_variant_unref (doubleValue);
     c_variant_unref (unsignedValue);
     c_variant_unref (stringValue);
+    c_variant_unref (byteValue);
+    c_variant_unref (int16Value);
+    c_variant_unref (uint16Value);
+    c_variant_unref (int32Value);
+    c_variant_unref (uint32Value);
+    c_variant_unref (handleValue);
+    c_variant_unref (pathValue);
+    c_variant_unref (signatureValue);
     c_variant_unref (arrayChildren[1]);
     return 0;
 }

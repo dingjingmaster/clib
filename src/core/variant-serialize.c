@@ -150,9 +150,80 @@ static int c_variant_serialize_text_value (const CVariant* variant, CVariantSeri
             return -1;
         return c_variant_buffer_append_decimal (buffer, value);
     }
+    if (type == C_VARIANT_TYPE_BYTE || type == C_VARIANT_TYPE_UINT16 || type == C_VARIANT_TYPE_UINT32) {
+        uint64_t value;
+        char     tag;
+
+        if (type == C_VARIANT_TYPE_BYTE) {
+            uint8_t byteValue;
+            if (c_variant_get_byte (variant, &byteValue) != 0)
+                return -1;
+            value = byteValue;
+            tag = 'y';
+        } else if (type == C_VARIANT_TYPE_UINT16) {
+            uint16_t uint16Value;
+            if (c_variant_get_uint16 (variant, &uint16Value) != 0)
+                return -1;
+            value = uint16Value;
+            tag = 'q';
+        } else {
+            uint32_t uint32Value;
+            if (c_variant_get_uint32 (variant, &uint32Value) != 0)
+                return -1;
+            value = uint32Value;
+            tag = 'k';
+        }
+        if (c_variant_buffer_append_byte (buffer, (unsigned char)tag) != 0)
+            return -1;
+        return c_variant_buffer_append_decimal (buffer, value);
+    }
+    if (type == C_VARIANT_TYPE_INT16 || type == C_VARIANT_TYPE_INT32 || type == C_VARIANT_TYPE_HANDLE) {
+        int64_t value;
+        char    tag;
+
+        if (type == C_VARIANT_TYPE_INT16) {
+            int16_t int16Value;
+            if (c_variant_get_int16 (variant, &int16Value) != 0)
+                return -1;
+            value = int16Value;
+            tag = 'n';
+        } else if (type == C_VARIANT_TYPE_INT32) {
+            int32_t int32Value;
+            if (c_variant_get_int32 (variant, &int32Value) != 0)
+                return -1;
+            value = int32Value;
+            tag = 'j';
+        } else {
+            int32_t handleValue;
+            if (c_variant_get_handle (variant, &handleValue) != 0)
+                return -1;
+            value = handleValue;
+            tag = 'h';
+        }
+        if (c_variant_buffer_append_byte (buffer, (unsigned char)tag) != 0)
+            return -1;
+        if (value < 0) {
+            if (c_variant_buffer_append_byte (buffer, '-') != 0)
+                return -1;
+            value = -(value + 1) + 1;
+        }
+        return c_variant_buffer_append_decimal (buffer, (uint64_t)value);
+    }
     if (type == C_VARIANT_TYPE_STRING) {
         CStringView value;
         if (c_variant_get_string (variant, &value) != 0 || c_variant_buffer_append_byte (buffer, 's') != 0 ||
+            c_variant_buffer_append_decimal (buffer, value.size) != 0 ||
+            c_variant_buffer_append_byte (buffer, ':') != 0)
+            return -1;
+        return c_variant_buffer_append (buffer, value.data, value.size);
+    }
+    if (type == C_VARIANT_TYPE_OBJECT_PATH || type == C_VARIANT_TYPE_SIGNATURE) {
+        CStringView value;
+        char        tag = type == C_VARIANT_TYPE_OBJECT_PATH ? 'o' : 'g';
+
+        if ((type == C_VARIANT_TYPE_OBJECT_PATH ? c_variant_get_object_path (variant, &value)
+                                                : c_variant_get_signature (variant, &value)) != 0 ||
+            c_variant_buffer_append_byte (buffer, (unsigned char)tag) != 0 ||
             c_variant_buffer_append_decimal (buffer, value.size) != 0 ||
             c_variant_buffer_append_byte (buffer, ':') != 0)
             return -1;
@@ -244,10 +315,11 @@ static CVariant* c_variant_parse_text_value (CVariantParseState* state)
             return result;
         }
     }
-    if (tag == 'i' || tag == 'u') {
+    if (tag == 'i' || tag == 'u' || tag == 'y' || tag == 'n' || tag == 'q' || tag == 'j' || tag == 'k' || tag == 'h') {
         bool     negative = false;
         uint64_t magnitude;
-        if (tag == 'i' && state->offset < state->size && state->data[state->offset] == '-') {
+        if ((tag == 'i' || tag == 'n' || tag == 'j' || tag == 'h') && state->offset < state->size &&
+            state->data[state->offset] == '-') {
             negative = true;
             ++state->offset;
         }
@@ -260,6 +332,20 @@ static CVariant* c_variant_parse_text_value (CVariantParseState* state)
             --state->depth;
             return result;
         }
+        if (tag == 'y' || tag == 'q' || tag == 'k') {
+            CVariant* result;
+            if (negative || (tag == 'y' && magnitude > UINT8_MAX) || (tag == 'q' && magnitude > UINT16_MAX) ||
+                (tag == 'k' && magnitude > UINT32_MAX)) {
+                errno = EOVERFLOW;
+                --state->depth;
+                return NULL;
+            }
+            result = tag == 'y'   ? c_variant_new_byte ((uint8_t)magnitude)
+                     : tag == 'q' ? c_variant_new_uint16 ((uint16_t)magnitude)
+                                  : c_variant_new_uint32 ((uint32_t)magnitude);
+            --state->depth;
+            return result;
+        }
         if ((!negative && magnitude > INT64_MAX) || (negative && magnitude > (uint64_t)INT64_MAX + 1)) {
             errno = EOVERFLOW;
             --state->depth;
@@ -267,7 +353,21 @@ static CVariant* c_variant_parse_text_value (CVariantParseState* state)
         }
         {
             int64_t   value = negative ? -(int64_t)(magnitude - 1) - 1 : (int64_t)magnitude;
-            CVariant* result = c_variant_new_int64 (value);
+            CVariant* result;
+            if (tag == 'n' && (value < INT16_MIN || value > INT16_MAX)) {
+                errno = EOVERFLOW;
+                --state->depth;
+                return NULL;
+            }
+            if ((tag == 'j' || tag == 'h') && (value < INT32_MIN || value > INT32_MAX)) {
+                errno = EOVERFLOW;
+                --state->depth;
+                return NULL;
+            }
+            result = tag == 'n'   ? c_variant_new_int16 ((int16_t)value)
+                     : tag == 'j' ? c_variant_new_int32 ((int32_t)value)
+                     : tag == 'h' ? c_variant_new_handle ((int32_t)value)
+                                  : c_variant_new_int64 (value);
             --state->depth;
             return result;
         }
@@ -298,7 +398,7 @@ static CVariant* c_variant_parse_text_value (CVariantParseState* state)
             return result;
         }
     }
-    if (tag == 's') {
+    if (tag == 's' || tag == 'o' || tag == 'g') {
         CVariant*   result;
         CStringView value;
         size_t      length;
@@ -317,7 +417,9 @@ static CVariant* c_variant_parse_text_value (CVariantParseState* state)
         value.data = (const char*)state->data + state->offset;
         value.size = length;
         state->offset += length;
-        result = c_variant_new_string (value);
+        result = tag == 's'   ? c_variant_new_string (value)
+                 : tag == 'o' ? c_variant_new_object_path (value)
+                              : c_variant_new_signature (value);
         --state->depth;
         return result;
     }
@@ -414,9 +516,55 @@ static int c_variant_serialize_binary_value (const CVariant* variant, CVariantSe
             return -1;
         return c_variant_buffer_append_u64 (buffer, value);
     }
+    case C_VARIANT_TYPE_BYTE: {
+        uint8_t value;
+        if (c_variant_get_byte (variant, &value) != 0 || c_variant_buffer_append_byte (buffer, 'Y') != 0)
+            return -1;
+        return c_variant_buffer_append_u64 (buffer, value);
+    }
+    case C_VARIANT_TYPE_INT16: {
+        int16_t value;
+        if (c_variant_get_int16 (variant, &value) != 0 || c_variant_buffer_append_byte (buffer, 'N') != 0)
+            return -1;
+        return c_variant_buffer_append_u64 (buffer, (uint64_t)(int64_t)value);
+    }
+    case C_VARIANT_TYPE_UINT16: {
+        uint16_t value;
+        if (c_variant_get_uint16 (variant, &value) != 0 || c_variant_buffer_append_byte (buffer, 'Q') != 0)
+            return -1;
+        return c_variant_buffer_append_u64 (buffer, value);
+    }
+    case C_VARIANT_TYPE_INT32: {
+        int32_t value;
+        if (c_variant_get_int32 (variant, &value) != 0 || c_variant_buffer_append_byte (buffer, 'J') != 0)
+            return -1;
+        return c_variant_buffer_append_u64 (buffer, (uint64_t)(int64_t)value);
+    }
+    case C_VARIANT_TYPE_UINT32: {
+        uint32_t value;
+        if (c_variant_get_uint32 (variant, &value) != 0 || c_variant_buffer_append_byte (buffer, 'K') != 0)
+            return -1;
+        return c_variant_buffer_append_u64 (buffer, value);
+    }
+    case C_VARIANT_TYPE_HANDLE: {
+        int32_t value;
+        if (c_variant_get_handle (variant, &value) != 0 || c_variant_buffer_append_byte (buffer, 'H') != 0)
+            return -1;
+        return c_variant_buffer_append_u64 (buffer, (uint64_t)(int64_t)value);
+    }
     case C_VARIANT_TYPE_STRING: {
         CStringView value;
         if (c_variant_get_string (variant, &value) != 0 || c_variant_buffer_append_byte (buffer, 'S') != 0 ||
+            c_variant_buffer_append_u64 (buffer, value.size) != 0)
+            return -1;
+        return c_variant_buffer_append (buffer, value.data, value.size);
+    }
+    case C_VARIANT_TYPE_OBJECT_PATH:
+    case C_VARIANT_TYPE_SIGNATURE: {
+        CStringView value;
+        if ((type == C_VARIANT_TYPE_OBJECT_PATH ? c_variant_get_object_path (variant, &value)
+                                                : c_variant_get_signature (variant, &value)) != 0 ||
+            c_variant_buffer_append_byte (buffer, type == C_VARIANT_TYPE_OBJECT_PATH ? 'O' : 'G') != 0 ||
             c_variant_buffer_append_u64 (buffer, value.size) != 0)
             return -1;
         return c_variant_buffer_append (buffer, value.data, value.size);
@@ -495,7 +643,7 @@ static CVariant* c_variant_parse_binary_value (CVariantParseState* state)
             return result;
         }
     }
-    if (tag == 'I' || tag == 'U') {
+    if (tag == 'I' || tag == 'U' || tag == 'Y' || tag == 'N' || tag == 'Q' || tag == 'J' || tag == 'K' || tag == 'H') {
         CVariant* result;
         if (c_variant_parse_binary_u64 (state, &value) != 0) {
             --state->depth;
@@ -503,8 +651,25 @@ static CVariant* c_variant_parse_binary_value (CVariantParseState* state)
         }
         if (tag == 'I')
             result = c_variant_new_int64 ((int64_t)value);
+        else if (tag == 'Y')
+            result = value > UINT8_MAX ? NULL : c_variant_new_byte ((uint8_t)value);
+        else if (tag == 'N')
+            result =
+                (int64_t)value < INT16_MIN || (int64_t)value > INT16_MAX ? NULL : c_variant_new_int16 ((int16_t)value);
+        else if (tag == 'Q')
+            result = value > UINT16_MAX ? NULL : c_variant_new_uint16 ((uint16_t)value);
+        else if (tag == 'J')
+            result =
+                (int64_t)value < INT32_MIN || (int64_t)value > INT32_MAX ? NULL : c_variant_new_int32 ((int32_t)value);
+        else if (tag == 'K')
+            result = value > UINT32_MAX ? NULL : c_variant_new_uint32 ((uint32_t)value);
+        else if (tag == 'H')
+            result =
+                (int64_t)value < INT32_MIN || (int64_t)value > INT32_MAX ? NULL : c_variant_new_handle ((int32_t)value);
         else
             result = c_variant_new_uint64 (value);
+        if (result == NULL)
+            errno = EOVERFLOW;
         --state->depth;
         return result;
     }
@@ -520,7 +685,7 @@ static CVariant* c_variant_parse_binary_value (CVariantParseState* state)
         --state->depth;
         return result;
     }
-    if (tag == 'S') {
+    if (tag == 'S' || tag == 'O' || tag == 'G') {
         CStringView text;
         CVariant*   result;
         if (c_variant_parse_binary_u64 (state, &value) != 0 || value > SIZE_MAX ||
@@ -532,7 +697,9 @@ static CVariant* c_variant_parse_binary_value (CVariantParseState* state)
         text.data = (const char*)state->data + state->offset;
         text.size = (size_t)value;
         state->offset += text.size;
-        result = c_variant_new_string (text);
+        result = tag == 'S'   ? c_variant_new_string (text)
+                 : tag == 'O' ? c_variant_new_object_path (text)
+                              : c_variant_new_signature (text);
         --state->depth;
         return result;
     }

@@ -133,6 +133,7 @@ reaper/process group、容器与 KeyFile/Bookmark；每个方向独立完成 Res
 | F.12 | 临时目录递归清理 | 已延期 | 符号链接/reparse point、路径竞态、根路径保护、部分失败和并发修改语义尚未冻结；保持空目录删除 ABI |
 | G.1 | Variant 类型签名首切片 | 已完成 | `CVariantTypeSpec` 支持 b/x/t/s、数组和 Tuple 的不可变解析、比较与容器判断 |
 | G.2 | Variant double 基本类型首切片 | 已完成 | 增加 double 构造/读取，并接入 clib 自有 canonical 文本/二进制 round-trip；不声称 GLib 序列化兼容 |
+| G.3 | Variant 完整标量与 D-Bus 字符串类型首切片 | 已完成 | 增加 y/n/q/i/u/h 对应标量、object-path/signature 校验与 clib canonical round-trip；Maybe/Dictionary/Variant 包装留在 222 G2/G3 |
 | H.1 | Wakeup 原语首切片 | 已完成 | `CWakeup` 支持跨平台 signal/consume 和可等待句柄；不改变现有 Context/MainLoop ABI |
 | H.2 | Poll 轮询首切片 | 已完成 | `CPollFd`/`c_poll_wait()` 支持读写、错误、挂起事件和毫秒超时；Windows 仅承诺 socket 句柄子集 |
 | H.3 | Context Wakeup 集成首切片 | 已完成 | Context 暴露可等待句柄和显式 wakeup；投递仍保持原优先级/FIFO，MainLoop 继续使用任务唤醒兼容路径 |

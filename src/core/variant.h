@@ -21,7 +21,15 @@ typedef enum
     C_VARIANT_TYPE_UINT64,
     C_VARIANT_TYPE_STRING,
     C_VARIANT_TYPE_TUPLE,
-    C_VARIANT_TYPE_ARRAY
+    C_VARIANT_TYPE_ARRAY,
+    C_VARIANT_TYPE_BYTE,
+    C_VARIANT_TYPE_INT16,
+    C_VARIANT_TYPE_UINT16,
+    C_VARIANT_TYPE_INT32,
+    C_VARIANT_TYPE_UINT32,
+    C_VARIANT_TYPE_HANDLE,
+    C_VARIANT_TYPE_OBJECT_PATH,
+    C_VARIANT_TYPE_SIGNATURE
 } CVariantType;
 
 /** @brief 创建布尔 Variant。 */
@@ -32,8 +40,16 @@ C_API CVariant* c_variant_new_double (double value);
 C_API CVariant* c_variant_new_int64 (int64_t value);
 /** @brief 创建无符号 64 位 Variant。 */
 C_API CVariant* c_variant_new_uint64 (uint64_t value);
+C_API CVariant* c_variant_new_byte (uint8_t value);
+C_API CVariant* c_variant_new_int16 (int16_t value);
+C_API CVariant* c_variant_new_uint16 (uint16_t value);
+C_API CVariant* c_variant_new_int32 (int32_t value);
+C_API CVariant* c_variant_new_uint32 (uint32_t value);
+C_API CVariant* c_variant_new_handle (int32_t value);
 /** @brief 从 UTF-8 视图复制创建字符串 Variant。 */
 C_API CVariant* c_variant_new_string (CStringView value);
+C_API CVariant* c_variant_new_object_path (CStringView value);
+C_API CVariant* c_variant_new_signature (CStringView value);
 /** @brief 创建拥有子值引用的 Tuple Variant。 */
 C_API CVariant* c_variant_new_tuple (CVariant* const* children, size_t count);
 /** @brief 创建要求子值类型一致的 Array Variant。 */
@@ -52,8 +68,16 @@ C_API int c_variant_get_double (const CVariant* variant, double* value);
 C_API int c_variant_get_int64 (const CVariant* variant, int64_t* value);
 /** @brief 获取无符号 64 位值。 */
 C_API int c_variant_get_uint64 (const CVariant* variant, uint64_t* value);
+C_API int c_variant_get_byte (const CVariant* variant, uint8_t* value);
+C_API int c_variant_get_int16 (const CVariant* variant, int16_t* value);
+C_API int c_variant_get_uint16 (const CVariant* variant, uint16_t* value);
+C_API int c_variant_get_int32 (const CVariant* variant, int32_t* value);
+C_API int c_variant_get_uint32 (const CVariant* variant, uint32_t* value);
+C_API int c_variant_get_handle (const CVariant* variant, int32_t* value);
 /** @brief 获取字符串借用视图。 */
 C_API int c_variant_get_string (const CVariant* variant, CStringView* value);
+C_API int c_variant_get_object_path (const CVariant* variant, CStringView* value);
+C_API int c_variant_get_signature (const CVariant* variant, CStringView* value);
 /** @brief 获取 Tuple 子值数量。 */
 C_API int c_variant_n_children (const CVariant* variant, size_t* count);
 /** @brief 获取 Tuple 子值的新引用。 */

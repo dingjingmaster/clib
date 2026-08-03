@@ -13,6 +13,12 @@ struct _CVariant
     union
     {
         bool     booleanValue;
+        uint8_t  byteValue;
+        int16_t  int16Value;
+        uint16_t uint16Value;
+        int32_t  int32Value;
+        uint32_t uint32Value;
+        int32_t  handleValue;
         double   doubleValue;
         int64_t  int64Value;
         uint64_t uint64Value;
@@ -66,6 +72,124 @@ CVariant* c_variant_new_uint64 (uint64_t value)
     if (variant != NULL)
         variant->value.uint64Value = value;
     return variant;
+}
+
+#define C_VARIANT_DEFINE_SCALAR_CONSTRUCTOR(name, type, member, variantType)                                           \
+    CVariant* c_variant_new_##name (type value)                                                                        \
+    {                                                                                                                  \
+        CVariant* variant = c_variant_alloc (variantType);                                                             \
+        if (variant != NULL)                                                                                           \
+            variant->value.member = value;                                                                             \
+        return variant;                                                                                                \
+    }
+
+C_VARIANT_DEFINE_SCALAR_CONSTRUCTOR (byte, uint8_t, byteValue, C_VARIANT_TYPE_BYTE)
+C_VARIANT_DEFINE_SCALAR_CONSTRUCTOR (int16, int16_t, int16Value, C_VARIANT_TYPE_INT16)
+C_VARIANT_DEFINE_SCALAR_CONSTRUCTOR (uint16, uint16_t, uint16Value, C_VARIANT_TYPE_UINT16)
+C_VARIANT_DEFINE_SCALAR_CONSTRUCTOR (int32, int32_t, int32Value, C_VARIANT_TYPE_INT32)
+C_VARIANT_DEFINE_SCALAR_CONSTRUCTOR (uint32, uint32_t, uint32Value, C_VARIANT_TYPE_UINT32)
+C_VARIANT_DEFINE_SCALAR_CONSTRUCTOR (handle, int32_t, handleValue, C_VARIANT_TYPE_HANDLE)
+
+#undef C_VARIANT_DEFINE_SCALAR_CONSTRUCTOR
+
+static bool c_variant_object_path_valid (CStringView value)
+{
+    size_t index;
+
+    if (value.data == NULL || value.size == 0 || value.data[0] != '/')
+        return false;
+    if (value.size == 1)
+        return true;
+    for (index = 1; index < value.size; ++index) {
+        unsigned char character = (unsigned char)value.data[index];
+
+        if (character == '/') {
+            if (index + 1 == value.size || value.data[index + 1] == '/')
+                return false;
+            continue;
+        }
+        if (!((character >= 'A' && character <= 'Z') || (character >= 'a' && character <= 'z') ||
+              (character >= '0' && character <= '9') || character == '_'))
+            return false;
+    }
+    return true;
+}
+
+static bool c_variant_signature_type (const char* signature, size_t size, size_t* offset, size_t depth)
+{
+    char value;
+
+    if (depth > 64 || *offset >= size)
+        return false;
+    value = signature[(*offset)++];
+    if (value == 'b' || value == 'y' || value == 'n' || value == 'q' || value == 'i' || value == 'u' || value == 'x' ||
+        value == 't' || value == 'h' || value == 'd' || value == 's' || value == 'o' || value == 'g' || value == 'v')
+        return true;
+    if (value == 'a' || value == 'm')
+        return c_variant_signature_type (signature, size, offset, depth + 1);
+    if (value == '(') {
+        while (*offset < size && signature[*offset] != ')') {
+            if (!c_variant_signature_type (signature, size, offset, depth + 1))
+                return false;
+        }
+        if (*offset >= size)
+            return false;
+        ++*offset;
+        return true;
+    }
+    if (value == '{') {
+        if (!c_variant_signature_type (signature, size, offset, depth + 1) ||
+            !c_variant_signature_type (signature, size, offset, depth + 1) || *offset >= size ||
+            signature[*offset] != '}')
+            return false;
+        ++*offset;
+        return true;
+    }
+    return false;
+}
+
+static bool c_variant_signature_valid (CStringView value)
+{
+    size_t offset = 0;
+
+    if (value.data == NULL || value.size == 0 || !c_variant_signature_type (value.data, value.size, &offset, 0))
+        return false;
+    while (offset < value.size) {
+        if (!c_variant_signature_type (value.data, value.size, &offset, 0))
+            return false;
+    }
+    return true;
+}
+
+static CVariant* c_variant_new_validated_string (CStringView value, CVariantType type, bool valid)
+{
+    CVariant* variant;
+
+    if (!valid) {
+        errno = EINVAL;
+        return NULL;
+    }
+    variant = c_variant_alloc (type);
+    if (variant == NULL)
+        return NULL;
+    variant->value.stringValue = c_malloc (value.size + 1);
+    if (variant->value.stringValue == NULL) {
+        c_free (variant);
+        return NULL;
+    }
+    memcpy (variant->value.stringValue, value.data, value.size);
+    variant->value.stringValue[value.size] = '\0';
+    return variant;
+}
+
+CVariant* c_variant_new_object_path (CStringView value)
+{
+    return c_variant_new_validated_string (value, C_VARIANT_TYPE_OBJECT_PATH, c_variant_object_path_valid (value));
+}
+
+CVariant* c_variant_new_signature (CStringView value)
+{
+    return c_variant_new_validated_string (value, C_VARIANT_TYPE_SIGNATURE, c_variant_signature_valid (value));
 }
 
 CVariant* c_variant_new_string (CStringView value)
@@ -183,7 +307,8 @@ void c_variant_unref (CVariant* variant)
         return;
     if (--variant->references != 0)
         return;
-    if (variant->type == C_VARIANT_TYPE_STRING)
+    if (variant->type == C_VARIANT_TYPE_STRING || variant->type == C_VARIANT_TYPE_OBJECT_PATH ||
+        variant->type == C_VARIANT_TYPE_SIGNATURE)
         c_free (variant->value.stringValue);
     if (variant->type == C_VARIANT_TYPE_TUPLE || variant->type == C_VARIANT_TYPE_ARRAY) {
         size_t index;
@@ -240,12 +365,48 @@ int c_variant_get_uint64 (const CVariant* variant, uint64_t* value)
     return 0;
 }
 
+#define C_VARIANT_DEFINE_SCALAR_GETTER(name, type, member, variantType)                                                \
+    int c_variant_get_##name (const CVariant* variant, type* value)                                                    \
+    {                                                                                                                  \
+        if (c_variant_check (variant, variantType, value) != 0)                                                        \
+            return -1;                                                                                                 \
+        *value = variant->value.member;                                                                                \
+        return 0;                                                                                                      \
+    }
+
+C_VARIANT_DEFINE_SCALAR_GETTER (byte, uint8_t, byteValue, C_VARIANT_TYPE_BYTE)
+C_VARIANT_DEFINE_SCALAR_GETTER (int16, int16_t, int16Value, C_VARIANT_TYPE_INT16)
+C_VARIANT_DEFINE_SCALAR_GETTER (uint16, uint16_t, uint16Value, C_VARIANT_TYPE_UINT16)
+C_VARIANT_DEFINE_SCALAR_GETTER (int32, int32_t, int32Value, C_VARIANT_TYPE_INT32)
+C_VARIANT_DEFINE_SCALAR_GETTER (uint32, uint32_t, uint32Value, C_VARIANT_TYPE_UINT32)
+C_VARIANT_DEFINE_SCALAR_GETTER (handle, int32_t, handleValue, C_VARIANT_TYPE_HANDLE)
+
+#undef C_VARIANT_DEFINE_SCALAR_GETTER
+
 int c_variant_get_string (const CVariant* variant, CStringView* value)
 {
     if (c_variant_check (variant, C_VARIANT_TYPE_STRING, value) != 0)
         return -1;
     *value = c_string_view_from_cstr (variant->value.stringValue);
     return 0;
+}
+
+static int c_variant_get_string_type (const CVariant* variant, CVariantType type, CStringView* value)
+{
+    if (c_variant_check (variant, type, value) != 0)
+        return -1;
+    *value = c_string_view_from_cstr (variant->value.stringValue);
+    return 0;
+}
+
+int c_variant_get_object_path (const CVariant* variant, CStringView* value)
+{
+    return c_variant_get_string_type (variant, C_VARIANT_TYPE_OBJECT_PATH, value);
+}
+
+int c_variant_get_signature (const CVariant* variant, CStringView* value)
+{
+    return c_variant_get_string_type (variant, C_VARIANT_TYPE_SIGNATURE, value);
 }
 
 int c_variant_n_children (const CVariant* variant, size_t* count)

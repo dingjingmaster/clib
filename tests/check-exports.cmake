@@ -570,10 +570,24 @@ set(
     c_variant_get_boolean
     c_variant_get_child
     c_variant_get_int64
+    c_variant_get_byte
+    c_variant_get_int16
+    c_variant_get_uint16
+    c_variant_get_int32
+    c_variant_get_uint32
+    c_variant_get_handle
     c_variant_n_children
     c_variant_get_string
+    c_variant_get_object_path
+    c_variant_get_signature
     c_variant_get_uint64
     c_variant_new_boolean
+    c_variant_new_byte
+    c_variant_new_int16
+    c_variant_new_uint16
+    c_variant_new_int32
+    c_variant_new_uint32
+    c_variant_new_handle
     c_variant_type_spec_new
     c_variant_type_spec_free
     c_variant_type_spec_get_string
@@ -590,6 +604,8 @@ set(
     c_variant_new_array
     c_variant_new_int64
     c_variant_new_string
+    c_variant_new_object_path
+    c_variant_new_signature
     c_variant_new_tuple
     c_variant_new_uint64
     c_variant_ref
