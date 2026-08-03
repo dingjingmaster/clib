@@ -102,7 +102,6 @@ install(
         "${PROJECT_BINARY_DIR}/include/clib/uuid.h"
         "${PROJECT_BINARY_DIR}/include/clib/utf8.h"
         "${PROJECT_BINARY_DIR}/include/clib/unicode.h"
-        "${PROJECT_BINARY_DIR}/include/clib/unicode-script-enum.h"
         "${PROJECT_BINARY_DIR}/include/clib/rc-box.h"
         "${PROJECT_BINARY_DIR}/include/clib/ref-count.h"
         "${PROJECT_BINARY_DIR}/include/clib/ref-string.h"
@@ -120,6 +119,11 @@ install(
         "${PROJECT_BINARY_DIR}/include/clib/utility.h"
         "${PROJECT_BINARY_DIR}/include/clib/version.h"
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/clib"
+)
+
+install(
+    FILES "${PROJECT_BINARY_DIR}/include/clib/generated/unicode-script-enum.h"
+    DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/clib/generated"
 )
 
 configure_package_config_file(

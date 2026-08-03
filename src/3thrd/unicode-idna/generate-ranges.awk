@@ -1,4 +1,4 @@
-# Generate src/core/idna2008-ranges.h from Idna2008-17.0.0.txt.
+# Generate src/core/generated/idna2008-ranges.h from Idna2008-17.0.0.txt.
 
 /^#/ { next }
 NF < 2 { next }

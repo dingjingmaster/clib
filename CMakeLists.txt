@@ -199,8 +199,8 @@ configure_file(
     COPYONLY
 )
 configure_file(
-    src/core/unicode-script-enum.h
-    "${PROJECT_BINARY_DIR}/include/clib/unicode-script-enum.h"
+    src/core/generated/unicode-script-enum.h
+    "${PROJECT_BINARY_DIR}/include/clib/generated/unicode-script-enum.h"
     COPYONLY
 )
 configure_file(
