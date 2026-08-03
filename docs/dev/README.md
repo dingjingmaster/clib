@@ -16,6 +16,10 @@
 
 ## 索引
 
+| 2026-08-03 | L3 | system, security, public-contract, release | core | research | [217-research-glib-core-f-file-type.md](217-research-glib-core-f-file-type.md) | 已确认 | 固化文件类型集合、follow/no-follow、特殊文件和 POSIX/Windows 映射边界，当前延期 |
+| 2026-08-03 | L3 | system, security, public-contract, release | core | plan | [217-plan-glib-core-f-file-type.md](217-plan-glib-core-f-file-type.md) | 已完成 | 完成文件类型查询 ABI 与平台错误模型风险评估，决定不实现 |
+| 2026-08-03 | L3 | system, security, public-contract, release | core | summary | [217-summary-glib-core-f-file-type.md](217-summary-glib-core-f-file-type.md) | 已完成 | 固化普通文件大小契约，文件类型查询延期 |
+
 | 2026-08-03 | L3 | system, security, public-contract, release | core | research | [216-research-glib-core-f-symlink.md](216-research-glib-core-f-symlink.md) | 已确认 | 固化 POSIX/Windows 符号链接、权限、跟随策略和错误映射边界，当前延期 |
 | 2026-08-03 | L3 | system, security, public-contract, release | core | plan | [216-plan-glib-core-f-symlink.md](216-plan-glib-core-f-symlink.md) | 已完成 | 完成符号链接 API 的跨平台与安全风险评估，决定不实现 |
 | 2026-08-03 | L3 | system, security, public-contract, release | core | summary | [216-summary-glib-core-f-symlink.md](216-summary-glib-core-f-symlink.md) | 已完成 | 固化符号链接延期结论，保持现有文件系统 ABI |

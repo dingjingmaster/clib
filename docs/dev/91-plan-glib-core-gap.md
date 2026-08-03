@@ -120,6 +120,7 @@
 | F.7 | PathBuf 规范化首切片 | 已完成 | 纯字符串处理 `.`、`..`、重复分隔符和平台根路径；不访问文件系统或解析符号链接 |
 | F.8 | 路径 basename/dirname 首切片 | 已完成 | 返回拥有型路径分量副本；不访问文件系统、不解析符号链接或规范化 `.`/`..` |
 | F.9 | 符号链接/读取链接 | 已延期 | 需要先冻结 POSIX/Windows 文件类型、跟随策略、权限和目标所有权；现有路径 ABI 不变 |
+| F.10 | 文件类型查询 | 已延期 | 需要先冻结 `CFileType` 集合、follow/no-follow、特殊文件和 POSIX/Windows 错误映射；现有普通文件大小契约不变 |
 | G.1 | Variant 类型签名首切片 | 已完成 | `CVariantTypeSpec` 支持 b/x/t/s、数组和 Tuple 的不可变解析、比较与容器判断 |
 | G.2 | Variant double 基本类型首切片 | 已完成 | 增加 double 构造/读取，并接入 clib 自有 canonical 文本/二进制 round-trip；不声称 GLib 序列化兼容 |
 | H.1 | Wakeup 原语首切片 | 已完成 | `CWakeup` 支持跨平台 signal/consume 和可等待句柄；不改变现有 Context/MainLoop ABI |

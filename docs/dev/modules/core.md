@@ -191,6 +191,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - `c_path_buf_normalize()` 只执行纯字符串规范化：折叠 `.`、相对 `..` 和重复分隔符，绝对路径不越过根；失败保持原值。
 - `c_path_basename()` 和 `c_path_dirname()` 返回路径分量的拥有型副本；空路径、根路径和尾分隔符按固定纯字符串规则处理。
 - 当前文件与目录 API 不创建或读取符号链接；链接类型、跟随策略和 Windows reparse point 语义需后续独立设计。
+- 当前 `c_file_size()` 只承诺普通文件；文件类型枚举与 follow/no-follow 查询需统一 POSIX/Windows 后端后再增加。
 - 分隔符和绝对路径规则复用 `c_path_join()` 的当前平台语义；规范化、符号链接解析和文件系统校验不属于当前契约。
 - 实现复用内部平台原子适配，仅依赖 C99、C Runtime 和必要的平台 API，不依赖系统 GLib。
 
