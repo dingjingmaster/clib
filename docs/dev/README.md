@@ -16,6 +16,10 @@
 
 ## 索引
 
+| 2026-08-03 | L3 | public-contract, memory, system, release | core | research | [215-research-glib-core-f-path-components.md](215-research-glib-core-f-path-components.md) | 已确认 | 固化 basename/dirname 的空路径、尾分隔符、根路径、所有权和平台分隔符语义 |
+| 2026-08-03 | L3 | public-contract, memory, system, release | core | plan | [215-plan-glib-core-f-path-components.md](215-plan-glib-core-f-path-components.md) | 已完成 | 增加路径分量查询、导出接线和跨平台回归计划 |
+| 2026-08-03 | L3 | public-contract, memory, system, release | core | summary | [215-summary-glib-core-f-path-components.md](215-summary-glib-core-f-path-components.md) | 已完成 | 完成 basename/dirname；普通/ASan/UBSan/TSan 全量 CTest 301/301，格式与导出安装链路通过 |
+
 | 2026-08-03 | L3 | public-contract, memory, system, release | core | research | [214-research-glib-core-f-path-normalize.md](214-research-glib-core-f-path-normalize.md) | 已确认 | 固化 PathBuf 纯字符串规范化、根路径、相对 ..、平台分隔符和强失败原子性 |
 | 2026-08-03 | L3 | public-contract, memory, system, release | core | plan | [214-plan-glib-core-f-path-normalize.md](214-plan-glib-core-f-path-normalize.md) | 已完成 | 增加 PathBuf normalize、导出接线和路径折叠回归计划 |
 | 2026-08-03 | L3 | public-contract, memory, system, release | core | summary | [214-summary-glib-core-f-path-normalize.md](214-summary-glib-core-f-path-normalize.md) | 已完成 | 完成 PathBuf normalize；普通/ASan/UBSan/TSan 全量 CTest 301/301，格式与导出安装链路通过 |

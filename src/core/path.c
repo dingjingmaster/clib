@@ -2,6 +2,7 @@
 
 #include <clib/checked-math.h>
 #include <clib/memory.h>
+#include <clib/string-util.h>
 
 #include <errno.h>
 #include <stddef.h>
@@ -81,4 +82,92 @@ char* c_path_join (const char* left, const char* right)
     }
     memcpy (result + leftSize + separatorSize, right + rightOffset, rightSize - rightOffset + 1);
     return result;
+}
+
+static bool c_path_is_separator (char value)
+{
+#if defined(_WIN32)
+    return value == '/' || value == '\\';
+#else
+    return value == '/';
+#endif
+}
+
+static char* c_path_copy_range (const char* path, size_t start, size_t end)
+{
+    char* result;
+
+    result = (char*)c_malloc (end - start + 1);
+    if (result == NULL)
+        return NULL;
+    memcpy (result, path + start, end - start);
+    result[end - start] = '\0';
+    return result;
+}
+
+char* c_path_basename (const char* path)
+{
+    size_t length;
+    size_t end;
+    size_t start;
+
+    if (path == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    length = strlen (path);
+    if (length == 0)
+        return c_strdup (".");
+    end = length;
+    while (end > 0 && c_path_is_separator (path[end - 1]))
+        --end;
+    if (end == 0) {
+        if (c_path_is_separator (path[0]))
+            return c_path_copy_range (path, 0, 1);
+        return c_strdup (".");
+    }
+#if defined(_WIN32)
+    if (end == 2 && path[1] == ':' && ((path[0] >= 'A' && path[0] <= 'Z') || (path[0] >= 'a' && path[0] <= 'z')))
+        return c_path_copy_range (path, 0, end);
+#endif
+    start = end;
+    while (start > 0 && !c_path_is_separator (path[start - 1]))
+        --start;
+    return c_path_copy_range (path, start, end);
+}
+
+char* c_path_dirname (const char* path)
+{
+    size_t length;
+    size_t end;
+    size_t separator;
+
+    if (path == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    length = strlen (path);
+    if (length == 0)
+        return c_strdup (".");
+    end = length;
+    while (end > 0 && c_path_is_separator (path[end - 1]))
+        --end;
+    if (end == 0)
+        return c_path_copy_range (path, 0, 1);
+#if defined(_WIN32)
+    if (end == 2 && path[1] == ':' && ((path[0] >= 'A' && path[0] <= 'Z') || (path[0] >= 'a' && path[0] <= 'z')))
+        return c_path_copy_range (path, 0, end);
+#endif
+    separator = end;
+    while (separator > 0 && !c_path_is_separator (path[separator - 1]))
+        --separator;
+    if (separator == 0)
+        return c_strdup (".");
+    while (separator > 1 && c_path_is_separator (path[separator - 1]))
+        --separator;
+#if defined(_WIN32)
+    if (separator == 2 && path[1] == ':')
+        ++separator;
+#endif
+    return c_path_copy_range (path, 0, separator);
 }

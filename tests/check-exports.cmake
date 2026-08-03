@@ -177,6 +177,8 @@ set(
     c_environment_unset
     c_path_is_absolute
     c_path_join
+    c_path_basename
+    c_path_dirname
     c_file_read_all
     c_file_write_all
     c_file_write_all_atomic

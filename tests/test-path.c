@@ -43,5 +43,29 @@ int main (void)
         return 5;
     }
     c_free (path);
+    path = c_path_basename ("/tmp/file.txt");
+    if (path == NULL || strcmp (path, "file.txt") != 0) {
+        c_free (path);
+        return 6;
+    }
+    c_free (path);
+    path = c_path_dirname ("/tmp/file.txt");
+    if (path == NULL || strcmp (path, "/tmp") != 0) {
+        c_free (path);
+        return 7;
+    }
+    c_free (path);
+    path = c_path_basename ("foo/");
+    if (path == NULL || strcmp (path, "foo") != 0) {
+        c_free (path);
+        return 8;
+    }
+    c_free (path);
+    path = c_path_dirname ("foo/");
+    if (path == NULL || strcmp (path, ".") != 0) {
+        c_free (path);
+        return 9;
+    }
+    c_free (path);
     return 0;
 }

@@ -16,6 +16,18 @@ C_API bool c_path_is_absolute (const char* path);
  */
 C_API char* c_path_join (const char* left, const char* right);
 
+/**
+ * @brief 获取路径最后一个分量。
+ * @return 使用 c_free() 释放的独立字符串；空路径返回 "."。
+ */
+C_API char* c_path_basename (const char* path);
+
+/**
+ * @brief 获取路径所在目录分量。
+ * @return 使用 c_free() 释放的独立字符串；无目录或空路径返回 "."。
+ */
+C_API char* c_path_dirname (const char* path);
+
 C_END_EXTERN_C
 
 #endif
