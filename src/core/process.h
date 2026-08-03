@@ -77,6 +77,14 @@ C_API int c_process_wait_timeout (CProcess* process, uint32_t timeoutMs, int* ex
  */
 C_API int c_process_wait_shared (CProcess* process, int* exitCode);
 
+/**
+ * @brief 在调用者自己的超时预算内并发等待并返回共享退出码。
+ * @param timeoutMs: 从本次调用开始计算的单调毫秒预算。
+ * @note 多个调用者可以并发调用；超时只结束当前调用，不取消其他等待者。
+ *       本函数不可与 wait()/wait_timeout()/is_running() 混用或并发调用。
+ */
+C_API int c_process_wait_shared_timeout (CProcess* process, uint32_t timeoutMs, int* exitCode);
+
 /** @brief 请求终止仍在运行的进程；可与 is_running() 或 wait() 并发调用。 */
 C_API int c_process_terminate (CProcess* process);
 

@@ -968,6 +968,119 @@ int c_process_wait_shared (CProcess* process, int* exitCode)
     return 0;
 }
 
+int c_process_wait_shared_timeout (CProcess* process, uint32_t timeoutMs, int* exitCode)
+{
+    int64_t deadline;
+
+    if (process == NULL || exitCode == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_process_deadline (timeoutMs, &deadline) != 0) {
+        return -1;
+    }
+    c_internal_mutex_lock (&process->waitMutex);
+    if (c_internal_atomic_uint32_load (&process->waited) != 0 &&
+        c_internal_atomic_uint32_load (&process->observedExit) == 0) {
+        c_internal_mutex_unlock (&process->waitMutex);
+        errno = EINVAL;
+        return -1;
+    }
+    while (c_internal_atomic_uint32_load (&process->waited) == 0) {
+        int remainingMs;
+
+        if (c_process_remaining_ms (deadline, &remainingMs) != 0) {
+            c_internal_mutex_unlock (&process->waitMutex);
+            return -1;
+        }
+        if (!process->sharedWaitActive) {
+            int result = 0;
+            int savedErrno;
+
+            process->sharedWaitActive = true;
+            c_internal_mutex_unlock (&process->waitMutex);
+#if defined(_WIN32)
+            {
+                DWORD waitResult = WaitForSingleObject (process->handle, (DWORD)remainingMs);
+
+                if (waitResult == WAIT_TIMEOUT) {
+                    errno = ETIMEDOUT;
+                    result = -1;
+                } else if (waitResult != WAIT_OBJECT_0 ||
+                           !GetExitCodeProcess (process->handle, (DWORD*)exitCode)) {
+                    errno = EIO;
+                    result = -1;
+                }
+            }
+#else
+            {
+                int   status;
+                pid_t waitResult;
+
+                for (;;) {
+                    waitResult = waitpid (process->pid, &status, WNOHANG);
+                    if (waitResult == process->pid)
+                        break;
+                    if (waitResult < 0) {
+                        if (errno == EINTR)
+                            continue;
+                        result = -1;
+                        break;
+                    }
+                    if (c_process_remaining_ms (deadline, &remainingMs) != 0) {
+                        result = -1;
+                        break;
+                    }
+                    if (remainingMs == 0) {
+                        errno = ETIMEDOUT;
+                        result = -1;
+                        break;
+                    }
+                    {
+                        struct timespec delay = {0, 1000000};
+
+                        (void)nanosleep (&delay, NULL);
+                    }
+                }
+                if (waitResult == process->pid && result == 0) {
+                    *exitCode = c_process_status_to_exit_code (status);
+                } else if (result == 0) {
+                    errno = ETIMEDOUT;
+                    result = -1;
+                }
+            }
+#endif
+            savedErrno = errno;
+            c_internal_mutex_lock (&process->waitMutex);
+            process->sharedWaitActive = false;
+            if (result == 0) {
+                process->observedExitCode = *exitCode;
+                c_internal_atomic_uint32_store (&process->observedExit, 1);
+                c_internal_atomic_uint32_store (&process->waited, 1);
+            }
+            c_internal_condition_notify_all (&process->waitCondition);
+            c_internal_mutex_unlock (&process->waitMutex);
+            if (result != 0)
+                errno = savedErrno;
+            return result;
+        }
+        if (remainingMs == 0) {
+            c_internal_mutex_unlock (&process->waitMutex);
+            errno = ETIMEDOUT;
+            return -1;
+        }
+        if (c_internal_condition_wait_timeout (&process->waitCondition, &process->waitMutex,
+                                                (uint32_t)remainingMs) < 0) {
+            c_internal_mutex_unlock (&process->waitMutex);
+            errno = EIO;
+            return -1;
+        }
+    }
+    *exitCode = process->observedExitCode;
+    c_internal_mutex_unlock (&process->waitMutex);
+    return 0;
+}
+
 int c_process_terminate (CProcess* process)
 {
     if (process == NULL || c_internal_atomic_uint32_load (&process->waited) != 0) {

@@ -141,6 +141,29 @@ int main (void)
     process = c_process_spawn (executable, terminateArguments,
                                sizeof (terminateArguments) / sizeof (terminateArguments[0]) - 1);
     if (process == NULL) {
+        return 1;
+    }
+    {
+        if (c_process_wait_shared_timeout (process, 1, &exitCode) != -1 || errno != ETIMEDOUT) {
+            c_process_free (process);
+            return 1;
+        }
+        if (c_process_terminate (process) != 0) {
+            c_process_free (process);
+            return 1;
+        }
+        if (c_process_wait_shared_timeout (process, 1000, &exitCode) != 0) {
+            c_process_free (process);
+            return 1;
+        }
+        if (!c_process_free (process)) {
+            c_process_free (process);
+            return 1;
+        }
+    }
+    process = c_process_spawn (executable, terminateArguments,
+                               sizeof (terminateArguments) / sizeof (terminateArguments[0]) - 1);
+    if (process == NULL) {
         return 3;
     }
     if (!c_process_is_running (process)) {
