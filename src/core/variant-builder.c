@@ -3,6 +3,7 @@
 #include "memory.h"
 
 #include <errno.h>
+#include <string.h>
 
 struct _CVariantBuilder
 {
@@ -13,6 +14,7 @@ struct _CVariantBuilder
     CVariantType        elementType;
     CVariantType        keyType;
     CVariantType        valueType;
+    CVariantTypeSpec*   signature;
 };
 
 static void c_variant_builder_clear (CVariantBuilder* builder)
@@ -71,7 +73,84 @@ void c_variant_builder_free (CVariantBuilder* builder)
     if (builder == NULL)
         return;
     c_variant_builder_clear (builder);
+    c_variant_type_spec_free (builder->signature);
     c_free (builder);
+}
+
+CVariantBuilder* c_variant_builder_new_signature (const char* signature)
+{
+    CVariantBuilder*  builder;
+    CVariantTypeSpec* type;
+    CVariantTypeSpec* element;
+    char              first;
+    if (signature == NULL || (type = c_variant_type_spec_new (signature)) == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    first = c_variant_type_spec_get_string (type)[0];
+    if (!c_variant_type_spec_is_definite (type) || (first != '(' && first != 'a' && first != '{')) {
+        c_variant_type_spec_free (type);
+        errno = EINVAL;
+        return NULL;
+    }
+    builder = (CVariantBuilder*)c_calloc (1, sizeof (*builder));
+    if (builder == NULL) {
+        c_variant_type_spec_free (type);
+        return NULL;
+    }
+    builder->signature = type;
+    element = first == 'a' ? c_variant_type_spec_element (type) : NULL;
+    builder->type = first == '(' ? C_VARIANT_BUILDER_TUPLE
+                    : first == 'a' && element != NULL && c_variant_type_spec_is_dict_entry (element)
+                        ? C_VARIANT_BUILDER_DICTIONARY
+                    : first == '{' ? C_VARIANT_BUILDER_DICT_ENTRY
+                                   : C_VARIANT_BUILDER_ARRAY;
+    c_variant_type_spec_free (element);
+    return builder;
+}
+
+static CVariantTypeSpec* c_variant_builder_expected_spec (const CVariantBuilder* builder)
+{
+    CVariantTypeSpec* expected;
+    size_t            index;
+    if (builder->signature == NULL)
+        return NULL;
+    if (builder->type == C_VARIANT_BUILDER_TUPLE) {
+        expected = c_variant_type_spec_first (builder->signature);
+        for (index = 0; expected != NULL && index < builder->size; ++index) {
+            CVariantTypeSpec* next = c_variant_type_spec_next (expected);
+            c_variant_type_spec_free (expected);
+            expected = next;
+        }
+        return expected;
+    }
+    if (builder->type == C_VARIANT_BUILDER_ARRAY || builder->type == C_VARIANT_BUILDER_DICTIONARY)
+        return c_variant_type_spec_element (builder->signature);
+    if (builder->type == C_VARIANT_BUILDER_DICT_ENTRY) {
+        if (builder->size == 0)
+            return c_variant_type_spec_key (builder->signature);
+        if (builder->size == 1)
+            return c_variant_type_spec_value (builder->signature);
+    }
+    errno = EINVAL;
+    return NULL;
+}
+
+static bool c_variant_builder_signature_matches (const CVariantBuilder* builder, CVariant* value)
+{
+    CVariantTypeSpec* expected;
+    char*             actual;
+    bool              match;
+    if (builder->signature == NULL)
+        return true;
+    expected = c_variant_builder_expected_spec (builder);
+    if (expected == NULL)
+        return false;
+    actual = c_variant_dup_type_signature (value);
+    match = actual != NULL && strcmp (actual, c_variant_type_spec_get_string (expected)) == 0;
+    c_free (actual);
+    c_variant_type_spec_free (expected);
+    return match;
 }
 
 int c_variant_builder_add (CVariantBuilder* builder, CVariant* value)
@@ -79,6 +158,10 @@ int c_variant_builder_add (CVariantBuilder* builder, CVariant* value)
     CVariant** values;
     size_t     capacity;
     if (builder == NULL || value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (builder->signature != NULL && !c_variant_builder_signature_matches (builder, value)) {
         errno = EINVAL;
         return -1;
     }
@@ -116,6 +199,15 @@ CVariant* c_variant_builder_end (CVariantBuilder* builder)
 {
     CVariant* result;
     if (builder == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    if (builder->signature != NULL &&
+        ((builder->type == C_VARIANT_BUILDER_TUPLE &&
+          builder->size != c_variant_type_spec_n_items (builder->signature)) ||
+         (builder->type == C_VARIANT_BUILDER_DICT_ENTRY && builder->size != 2) ||
+         ((builder->type == C_VARIANT_BUILDER_ARRAY || builder->type == C_VARIANT_BUILDER_DICTIONARY) &&
+          builder->size == 0))) {
         errno = EINVAL;
         return NULL;
     }

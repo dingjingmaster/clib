@@ -9,6 +9,10 @@ int main (void)
     CVariantBuilder* entryBuilder = c_variant_builder_new_typed (C_VARIANT_BUILDER_DICT_ENTRY, C_VARIANT_TYPE_STRING);
     CVariantBuilder* dictionaryBuilder = c_variant_builder_new_dictionary (C_VARIANT_TYPE_STRING, C_VARIANT_TYPE_INT64);
     CVariantBuilder* fixedBuilder = c_variant_builder_new_typed (C_VARIANT_BUILDER_FIXED_ARRAY, C_VARIANT_TYPE_INT64);
+    CVariantBuilder* typedTupleBuilder = c_variant_builder_new_signature ("(xs)");
+    CVariantBuilder* typedArrayBuilder = c_variant_builder_new_signature ("as");
+    CVariantBuilder* typedEntryBuilder = c_variant_builder_new_signature ("{sx}");
+    CVariantBuilder* typedDictionaryBuilder = c_variant_builder_new_signature ("a{sx}");
     CVariant*        first = c_variant_new_int64 (1);
     CVariant*        second = c_variant_new_int64 (2);
     CVariant*        tuple;
@@ -17,8 +21,15 @@ int main (void)
     CVariant*        entry;
     CVariant*        dictionary;
     CVariant*        fixed;
+    CVariant*        typedTuple;
+    CVariant*        typedArray;
+    CVariant*        typedEntry;
+    CVariant*        typedDictionary;
+    CVariant*        stringValue = c_variant_new_string (c_string_view_from_cstr ("value"));
     assert (tupleBuilder != NULL && arrayBuilder != NULL && entryBuilder != NULL && dictionaryBuilder != NULL &&
-            fixedBuilder != NULL && first != NULL && second != NULL && entryKey != NULL);
+            fixedBuilder != NULL && typedTupleBuilder != NULL && typedArrayBuilder != NULL &&
+            typedEntryBuilder != NULL && typedDictionaryBuilder != NULL && first != NULL && second != NULL &&
+            entryKey != NULL && stringValue != NULL);
     assert (c_variant_builder_add (tupleBuilder, first) == 0 && c_variant_builder_add (tupleBuilder, second) == 0);
     assert (c_variant_builder_add (arrayBuilder, first) == 0 && c_variant_builder_add (arrayBuilder, second) == 0);
     tuple = c_variant_builder_end (tupleBuilder);
@@ -33,18 +44,41 @@ int main (void)
     assert (c_variant_builder_add (fixedBuilder, first) == 0 && c_variant_builder_add (fixedBuilder, second) == 0);
     fixed = c_variant_builder_end (fixedBuilder);
     assert (fixed != NULL);
+    assert (c_variant_builder_add (typedTupleBuilder, first) == 0 &&
+            c_variant_builder_add (typedTupleBuilder, stringValue) == 0);
+    typedTuple = c_variant_builder_end (typedTupleBuilder);
+    assert (typedTuple != NULL);
+    assert (c_variant_builder_add (typedArrayBuilder, stringValue) == 0);
+    typedArray = c_variant_builder_end (typedArrayBuilder);
+    assert (typedArray != NULL);
+    assert (c_variant_builder_add (typedEntryBuilder, entryKey) == 0 &&
+            c_variant_builder_add (typedEntryBuilder, first) == 0);
+    typedEntry = c_variant_builder_end (typedEntryBuilder);
+    assert (typedEntry != NULL);
+    assert (c_variant_builder_add (typedDictionaryBuilder, typedEntry) == 0);
+    typedDictionary = c_variant_builder_end (typedDictionaryBuilder);
+    assert (typedDictionary != NULL);
     c_variant_unref (tuple);
     c_variant_unref (array);
     c_variant_unref (entry);
     c_variant_unref (dictionary);
     c_variant_unref (fixed);
+    c_variant_unref (typedTuple);
+    c_variant_unref (typedArray);
+    c_variant_unref (typedEntry);
+    c_variant_unref (typedDictionary);
     c_variant_unref (entryKey);
     c_variant_unref (first);
     c_variant_unref (second);
+    c_variant_unref (stringValue);
     c_variant_builder_free (tupleBuilder);
     c_variant_builder_free (arrayBuilder);
     c_variant_builder_free (entryBuilder);
     c_variant_builder_free (dictionaryBuilder);
     c_variant_builder_free (fixedBuilder);
+    c_variant_builder_free (typedTupleBuilder);
+    c_variant_builder_free (typedArrayBuilder);
+    c_variant_builder_free (typedEntryBuilder);
+    c_variant_builder_free (typedDictionaryBuilder);
     return 0;
 }
