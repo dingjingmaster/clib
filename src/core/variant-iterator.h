@@ -5,6 +5,7 @@
 #include <clib/variant.h>
 
 #include <stdbool.h>
+#include <stddef.h>
 
 C_BEGIN_EXTERN_C
 
@@ -16,12 +17,16 @@ typedef struct _CVariantIterator CVariantIterator;
  * @return 新迭代器；参数无效或分配失败时返回 NULL 并设置 errno。
  */
 C_API CVariantIterator* c_variant_iterator_new (const CVariant* variant);
+/** @brief 复制迭代器及其当前位置。 */
+C_API CVariantIterator* c_variant_iterator_copy (const CVariantIterator* iterator);
 
 /**
  * @brief 释放迭代器。
  * @param iterator: 迭代器，可以为 NULL。
  */
 C_API void c_variant_iterator_free (CVariantIterator* iterator);
+/** @brief 获取迭代器中的子值总数。 */
+C_API size_t c_variant_iterator_n_children (const CVariantIterator* iterator);
 
 /**
  * @brief 顺序取得下一个子值。

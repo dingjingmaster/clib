@@ -5,21 +5,27 @@
 
 int main (void)
 {
-    CVariant*           first = c_variant_new_boolean (true);
-    CVariant*           second = c_variant_new_boolean (false);
-    CVariant*           children[] = {first, second};
-    CVariant*           tuple = c_variant_new_tuple (children, 2);
-    CVariant*           array = c_variant_new_array (children, 2);
-    CVariant*           scalar = c_variant_new_int64 (1);
-    CVariant*           child = NULL;
-    CVariantIterator*   iterator;
-    bool                hasChild;
+    CVariant*         first = c_variant_new_boolean (true);
+    CVariant*         second = c_variant_new_boolean (false);
+    CVariant*         children[] = {first, second};
+    CVariant*         tuple = c_variant_new_tuple (children, 2);
+    CVariant*         array = c_variant_new_array (children, 2);
+    CVariant*         scalar = c_variant_new_int64 (1);
+    CVariant*         child = NULL;
+    CVariantIterator* iterator;
+    bool              hasChild;
 
     assert (first != NULL && second != NULL && tuple != NULL && array != NULL && scalar != NULL);
     errno = 0;
     assert (c_variant_iterator_new (scalar) == NULL && errno == EINVAL);
     iterator = c_variant_iterator_new (tuple);
     assert (iterator != NULL);
+    assert (c_variant_iterator_n_children (iterator) == 2);
+    {
+        CVariantIterator* copy = c_variant_iterator_copy (iterator);
+        assert (copy != NULL && c_variant_iterator_n_children (copy) == 2);
+        c_variant_iterator_free (copy);
+    }
     c_variant_unref (tuple);
     assert (c_variant_iterator_next (iterator, &child, &hasChild) == 0 && hasChild && child == first);
     c_variant_unref (child);

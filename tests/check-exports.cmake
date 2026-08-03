@@ -715,6 +715,8 @@ set(
     c_variant_dict_clear
     c_variant_dict_end
     c_variant_iterator_free
+    c_variant_iterator_copy
+    c_variant_iterator_n_children
     c_variant_iterator_new
     c_variant_iterator_next
     c_variant_from_binary

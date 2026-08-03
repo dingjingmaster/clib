@@ -48,6 +48,35 @@ void c_variant_iterator_free (CVariantIterator* iterator)
     c_free (iterator);
 }
 
+CVariantIterator* c_variant_iterator_copy (const CVariantIterator* iterator)
+{
+    CVariantIterator* copy;
+    if (iterator == NULL || iterator->variant == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    copy = (CVariantIterator*)c_calloc (1, sizeof (*copy));
+    if (copy == NULL)
+        return NULL;
+    copy->variant = c_variant_ref (iterator->variant);
+    if (copy->variant == NULL) {
+        c_free (copy);
+        return NULL;
+    }
+    copy->index = iterator->index;
+    copy->count = iterator->count;
+    return copy;
+}
+
+size_t c_variant_iterator_n_children (const CVariantIterator* iterator)
+{
+    if (iterator == NULL) {
+        errno = EINVAL;
+        return 0;
+    }
+    return iterator->count;
+}
+
 int c_variant_iterator_next (CVariantIterator* iterator, CVariant** child, bool* hasChild)
 {
     if (iterator == NULL || iterator->variant == NULL || hasChild == NULL) {
