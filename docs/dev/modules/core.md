@@ -1237,6 +1237,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-03 | task | 完成 GLib core L2.3 DateTime/TimeZone 历史规则首轮收口 | 收口 TZif v2/v3、历史 offset/DST、DateTime 本地时间状态、导出/安装和全量发布门禁 | DateTime/TimeZone 定向、普通/ASan/UBSan/TSan 全量 CTest 301/301、Valgrind memory 10/10、format-check 通过 |
 | 2026-08-03 | task | 完成 GLib core L3.1 Source 扩展回调首切片 | 新增 prepare/check/dispatch 扩展 Source、手动触发和活动状态校验，保持旧 Source ABI | Source 静态/共享、导出和安装消费者定向 4/4；L3.2/L3.3 待完成 |
 | 2026-08-03 | task | 完成 GLib core L3.2 Source attach/detach 与 ready time 首切片 | 增加扩展 Source attach/detach、ready time 读写、分离后触发拒绝和跨线程安全投递边界 | Source 静态/共享定向通过；L3.3 全量并发门禁待完成 |
+| 2026-08-03 | task | 完成 GLib core L3.3 MainContext/Source 可扩展模型首轮收口 | 收口扩展 Source 回调、attach/detach、ready time、跨线程 trigger、独立头、导出/安装消费者和生命周期测试 | 普通/ASan/UBSan/TSan 全量 CTest 301/301、Valgrind memory 10/10、format-check、导出和安装消费者通过 |
 | 2026-08-03 | task | 完成 M12 ThreadPool 运行中失败快照首切片 | 增加 result pool 运行中首个任务失败的独立副本查询；保持旧回调、join/free、取消和任务所有权语义 | 普通/ASan/UBSan/TSan 全量 CTest 301/301、Valgrind 10/10、format-check 和 analyze 通过；LSan 受 ptrace 环境限制 |
 | 2026-08-02 | validation | 收敛 Linux 发布门禁 | cppcheck、clang-tidy、clang-format、全量 CTest 265/265、Valgrind MemCheck、CPack/安装消费者、导出符号、版本、许可证和动态依赖审计通过；跨平台环境仍待验证 |
 | 2026-08-02 | task | 完成 M15 CContext 首切片 | 增加线程安全任务投递、阻塞/非阻塞迭代、pending 查询和释放时任务丢弃语义 | 静态/共享、Context/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 257/257、格式通过 |
