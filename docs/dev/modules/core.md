@@ -636,6 +636,8 @@ K.1 增加显式 `CLogRouter`，承载 handler 注册、移除、domain/level �
 
 `c_process_wait_shared_timeout()` 为每个调用者使用独立的单调毫秒预算；超时仅结束当前调用并释放共享回收权，后续 shared 调用仍可继续等待。
 
+当前不提供独立取消或后台回收；`terminate()` 仅为显式终止请求，`wait*()` 是公共子进程回收入口，`CSource` Child 不拥有 `CProcess`。后台回收需独立 owning reaper 生命周期设计。
+
 `c_process_spawn_with_directory()` 和 `c_process_spawn_with_pipes_directory()` 允许调用方指定子进程工作目录；目录参数只借用到启动调用返回，不由 `CProcess` 持有。NULL 保持默认目录，空字符串被拒绝；child setup、进程组和异步 child watch 仍未实现。
 
 `c_process_spawn_search_path()` 和 `c_process_spawn_search_path_with_pipes()` 显式允许使用不带目录的 executable；POSIX 复用 `execvp()` 搜索父进程 PATH，Windows 复用平台路径解析。自定义环境不会改变 POSIX 的搜索路径来源。

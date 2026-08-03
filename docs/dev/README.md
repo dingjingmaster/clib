@@ -16,6 +16,10 @@
 
 ## 索引
 
+| 2026-08-03 | L3 | system, lifecycle, concurrency, public-contract, performance-critical | core | research | [209-research-m14-process-reaping.md](209-research-m14-process-reaping.md) | 已确认 | 确认 terminate 已覆盖显式终止请求；取消/后台回收需独立 owning reaper 设计，当前延期 |
+| 2026-08-03 | L3 | system, lifecycle, concurrency, public-contract, performance-critical | core | plan | [209-plan-m14-process-reaping.md](209-plan-m14-process-reaping.md) | 已完成 | 完成进程取消、后台回收、Child Source 所有权和 ABI 风险评估，决定不实现 |
+| 2026-08-03 | L3 | system, lifecycle, concurrency, public-contract, performance-critical | core | summary | [209-summary-m14-process-reaping.md](209-summary-m14-process-reaping.md) | 已完成 | 固化 terminate/wait/free 和 Child Source 借用边界，取消后台回收延期 |
+
 | 2026-08-03 | L3 | system, lifecycle, concurrency, public-contract, performance-critical | core | research | [208-research-m14-process-shared-wait-timeout.md](208-research-m14-process-shared-wait-timeout.md) | 已确认 | 冻结每调用者单调超时预算、回收权接续和超时不消费退出码语义 |
 | 2026-08-03 | L3 | system, lifecycle, concurrency, public-contract, performance-critical | core | plan | [208-plan-m14-process-shared-wait-timeout.md](208-plan-m14-process-shared-wait-timeout.md) | 已完成 | 增加共享超时 API、平台等待、condition 超时和接续回归计划 |
 | 2026-08-03 | L3 | system, lifecycle, concurrency, public-contract, performance-critical | core | summary | [208-summary-m14-process-shared-wait-timeout.md](208-summary-m14-process-shared-wait-timeout.md) | 已完成 | 完成共享超时实现；普通/ASan/UBSan/TSan 全量 CTest 301/301，Valgrind 10/10，格式和导出安装链路通过 |
