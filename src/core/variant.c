@@ -28,6 +28,11 @@ struct _CVariant
             CVariant** children;
             size_t     count;
         } tuple;
+        struct
+        {
+            CVariant*    child;
+            CVariantType childType;
+        } wrapper;
     } value;
 };
 
@@ -192,6 +197,63 @@ CVariant* c_variant_new_signature (CStringView value)
     return c_variant_new_validated_string (value, C_VARIANT_TYPE_SIGNATURE, c_variant_signature_valid (value));
 }
 
+static bool c_variant_maybe_child_type_valid (CVariantType type)
+{
+    return type != C_VARIANT_TYPE_INVALID && type != C_VARIANT_TYPE_TUPLE && type != C_VARIANT_TYPE_ARRAY &&
+           type != C_VARIANT_TYPE_MAYBE && type != C_VARIANT_TYPE_VARIANT;
+}
+
+static size_t c_variant_wrapper_depth (const CVariant* variant)
+{
+    if (variant == NULL || (variant->type != C_VARIANT_TYPE_MAYBE && variant->type != C_VARIANT_TYPE_VARIANT))
+        return 0;
+    return 1 + c_variant_wrapper_depth (variant->value.wrapper.child);
+}
+
+static CVariant* c_variant_new_wrapper (CVariantType type, CVariant* child, CVariantType childType)
+{
+    CVariant* variant;
+
+    if (child == NULL || c_variant_wrapper_depth (child) >= 64) {
+        errno = child == NULL ? EINVAL : EOVERFLOW;
+        return NULL;
+    }
+    variant = c_variant_alloc (type);
+    if (variant == NULL)
+        return NULL;
+    variant->value.wrapper.child = c_variant_ref (child);
+    if (variant->value.wrapper.child == NULL) {
+        c_free (variant);
+        return NULL;
+    }
+    variant->value.wrapper.childType = childType;
+    return variant;
+}
+
+CVariant* c_variant_new_maybe (CVariant* child)
+{
+    return c_variant_new_wrapper (C_VARIANT_TYPE_MAYBE, child, child == NULL ? C_VARIANT_TYPE_INVALID : child->type);
+}
+
+CVariant* c_variant_new_maybe_empty (CVariantType childType)
+{
+    CVariant* variant;
+
+    if (!c_variant_maybe_child_type_valid (childType)) {
+        errno = EINVAL;
+        return NULL;
+    }
+    variant = c_variant_alloc (C_VARIANT_TYPE_MAYBE);
+    if (variant != NULL)
+        variant->value.wrapper.childType = childType;
+    return variant;
+}
+
+CVariant* c_variant_new_variant (CVariant* child)
+{
+    return c_variant_new_wrapper (C_VARIANT_TYPE_VARIANT, child, child == NULL ? C_VARIANT_TYPE_INVALID : child->type);
+}
+
 CVariant* c_variant_new_string (CStringView value)
 {
     CVariant* variant;
@@ -316,6 +378,9 @@ void c_variant_unref (CVariant* variant)
             c_variant_unref (variant->value.tuple.children[index]);
         c_free (variant->value.tuple.children);
     }
+    if ((variant->type == C_VARIANT_TYPE_MAYBE || variant->type == C_VARIANT_TYPE_VARIANT) &&
+        variant->value.wrapper.child != NULL)
+        c_variant_unref (variant->value.wrapper.child);
     c_free (variant);
 }
 
@@ -409,24 +474,78 @@ int c_variant_get_signature (const CVariant* variant, CStringView* value)
     return c_variant_get_string_type (variant, C_VARIANT_TYPE_SIGNATURE, value);
 }
 
+int c_variant_get_maybe (const CVariant* variant, CVariant** child)
+{
+    if (c_variant_check (variant, C_VARIANT_TYPE_MAYBE, child) != 0)
+        return -1;
+    if (variant->value.wrapper.child == NULL) {
+        *child = NULL;
+        return 0;
+    }
+    *child = c_variant_ref (variant->value.wrapper.child);
+    return *child == NULL ? -1 : 0;
+}
+
+int c_variant_get_maybe_child_type (const CVariant* variant, CVariantType* childType)
+{
+    if (c_variant_check (variant, C_VARIANT_TYPE_MAYBE, childType) != 0)
+        return -1;
+    *childType = variant->value.wrapper.childType;
+    return 0;
+}
+
+int c_variant_get_variant (const CVariant* variant, CVariant** child)
+{
+    if (c_variant_check (variant, C_VARIANT_TYPE_VARIANT, child) != 0 || variant->value.wrapper.child == NULL) {
+        if (variant != NULL && variant->type == C_VARIANT_TYPE_VARIANT && child != NULL)
+            errno = EINVAL;
+        return -1;
+    }
+    *child = c_variant_ref (variant->value.wrapper.child);
+    return *child == NULL ? -1 : 0;
+}
+
 int c_variant_n_children (const CVariant* variant, size_t* count)
 {
-    if (variant == NULL || (variant->type != C_VARIANT_TYPE_TUPLE && variant->type != C_VARIANT_TYPE_ARRAY) ||
+    if (variant == NULL ||
+        (variant->type != C_VARIANT_TYPE_TUPLE && variant->type != C_VARIANT_TYPE_ARRAY &&
+         variant->type != C_VARIANT_TYPE_MAYBE && variant->type != C_VARIANT_TYPE_VARIANT) ||
         count == NULL) {
         errno = EINVAL;
         return -1;
     }
-    *count = variant->value.tuple.count;
+    *count = variant->type == C_VARIANT_TYPE_TUPLE || variant->type == C_VARIANT_TYPE_ARRAY ? variant->value.tuple.count
+             : variant->value.wrapper.child == NULL                                         ? 0
+                                                                                            : 1;
     return 0;
 }
 
 int c_variant_get_child (const CVariant* variant, size_t index, CVariant** child)
 {
-    if (variant == NULL || (variant->type != C_VARIANT_TYPE_TUPLE && variant->type != C_VARIANT_TYPE_ARRAY) ||
-        child == NULL || index >= variant->value.tuple.count) {
+    size_t count;
+
+    if (variant == NULL ||
+        (variant->type != C_VARIANT_TYPE_TUPLE && variant->type != C_VARIANT_TYPE_ARRAY &&
+         variant->type != C_VARIANT_TYPE_MAYBE && variant->type != C_VARIANT_TYPE_VARIANT) ||
+        child == NULL) {
         errno = EINVAL;
         return -1;
     }
-    *child = c_variant_ref (variant->value.tuple.children[index]);
+    count = variant->type == C_VARIANT_TYPE_TUPLE || variant->type == C_VARIANT_TYPE_ARRAY ? variant->value.tuple.count
+            : variant->value.wrapper.child == NULL                                         ? 0
+                                                                                           : 1;
+    if (index >= count) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (variant->type == C_VARIANT_TYPE_MAYBE || variant->type == C_VARIANT_TYPE_VARIANT) {
+        if (variant->value.wrapper.child == NULL || index != 0) {
+            errno = EINVAL;
+            return -1;
+        }
+        *child = c_variant_ref (variant->value.wrapper.child);
+    } else {
+        *child = c_variant_ref (variant->value.tuple.children[index]);
+    }
     return *child == NULL ? -1 : 0;
 }

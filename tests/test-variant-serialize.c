@@ -42,6 +42,9 @@ int main (void)
     CVariant* handleValue = c_variant_new_handle (42);
     CVariant* pathValue = c_variant_new_object_path (c_string_view_from_cstr ("/org/example/Test"));
     CVariant* signatureValue = c_variant_new_signature (c_string_view_from_cstr ("a{sv}"));
+    CVariant* maybeValue = c_variant_new_maybe (integerValue);
+    CVariant* emptyMaybe = c_variant_new_maybe_empty (C_VARIANT_TYPE_STRING);
+    CVariant* variantValue = c_variant_new_variant (stringValue);
     CVariant* children[] = {booleanValue, integerValue, unsignedValue, stringValue};
     CVariant* tuple = c_variant_new_tuple (children, 4);
     CVariant* arrayChildren[] = {booleanValue, c_variant_new_boolean (false)};
@@ -54,7 +57,8 @@ int main (void)
     assert (booleanValue != NULL && doubleValue != NULL && integerValue != NULL && unsignedValue != NULL &&
             stringValue != NULL && byteValue != NULL && int16Value != NULL && uint16Value != NULL &&
             int32Value != NULL && uint32Value != NULL && handleValue != NULL && pathValue != NULL &&
-            signatureValue != NULL && tuple != NULL && array != NULL);
+            signatureValue != NULL && maybeValue != NULL && emptyMaybe != NULL && variantValue != NULL &&
+            tuple != NULL && array != NULL);
     check_roundtrip (booleanValue);
     check_roundtrip (integerValue);
     check_roundtrip (doubleValue);
@@ -68,6 +72,9 @@ int main (void)
     check_roundtrip (handleValue);
     check_roundtrip (pathValue);
     check_roundtrip (signatureValue);
+    check_roundtrip (maybeValue);
+    check_roundtrip (emptyMaybe);
+    check_roundtrip (variantValue);
     check_roundtrip (tuple);
     check_roundtrip (array);
     assert (c_variant_to_text (tuple, &textData, &textSize) == 0);
@@ -92,6 +99,9 @@ int main (void)
     c_variant_unref (handleValue);
     c_variant_unref (pathValue);
     c_variant_unref (signatureValue);
+    c_variant_unref (maybeValue);
+    c_variant_unref (emptyMaybe);
+    c_variant_unref (variantValue);
     c_variant_unref (arrayChildren[1]);
     return 0;
 }

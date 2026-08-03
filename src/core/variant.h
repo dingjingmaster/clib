@@ -29,7 +29,9 @@ typedef enum
     C_VARIANT_TYPE_UINT32,
     C_VARIANT_TYPE_HANDLE,
     C_VARIANT_TYPE_OBJECT_PATH,
-    C_VARIANT_TYPE_SIGNATURE
+    C_VARIANT_TYPE_SIGNATURE,
+    C_VARIANT_TYPE_MAYBE,
+    C_VARIANT_TYPE_VARIANT
 } CVariantType;
 
 /** @brief 创建布尔 Variant。 */
@@ -50,6 +52,9 @@ C_API CVariant* c_variant_new_handle (int32_t value);
 C_API CVariant* c_variant_new_string (CStringView value);
 C_API CVariant* c_variant_new_object_path (CStringView value);
 C_API CVariant* c_variant_new_signature (CStringView value);
+C_API CVariant* c_variant_new_maybe (CVariant* child);
+C_API CVariant* c_variant_new_maybe_empty (CVariantType childType);
+C_API CVariant* c_variant_new_variant (CVariant* child);
 /** @brief 创建拥有子值引用的 Tuple Variant。 */
 C_API CVariant* c_variant_new_tuple (CVariant* const* children, size_t count);
 /** @brief 创建要求子值类型一致的 Array Variant。 */
@@ -78,6 +83,9 @@ C_API int c_variant_get_handle (const CVariant* variant, int32_t* value);
 C_API int c_variant_get_string (const CVariant* variant, CStringView* value);
 C_API int c_variant_get_object_path (const CVariant* variant, CStringView* value);
 C_API int c_variant_get_signature (const CVariant* variant, CStringView* value);
+C_API int c_variant_get_maybe (const CVariant* variant, CVariant** child);
+C_API int c_variant_get_maybe_child_type (const CVariant* variant, CVariantType* childType);
+C_API int c_variant_get_variant (const CVariant* variant, CVariant** child);
 /** @brief 获取 Tuple 子值数量。 */
 C_API int c_variant_n_children (const CVariant* variant, size_t* count);
 /** @brief 获取 Tuple 子值的新引用。 */

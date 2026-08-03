@@ -580,6 +580,9 @@ set(
     c_variant_get_string
     c_variant_get_object_path
     c_variant_get_signature
+    c_variant_get_maybe
+    c_variant_get_maybe_child_type
+    c_variant_get_variant
     c_variant_get_uint64
     c_variant_new_boolean
     c_variant_new_byte
@@ -606,6 +609,9 @@ set(
     c_variant_new_string
     c_variant_new_object_path
     c_variant_new_signature
+    c_variant_new_maybe
+    c_variant_new_maybe_empty
+    c_variant_new_variant
     c_variant_new_tuple
     c_variant_new_uint64
     c_variant_ref

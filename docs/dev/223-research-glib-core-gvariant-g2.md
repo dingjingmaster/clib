@@ -7,7 +7,7 @@
 ## 冻结契约
 
 - `c_variant_new_maybe(child)` 和 `c_variant_new_variant(child)` 均复制一个强引用；调用者始终保留自己的引用，构造失败时输入不变。
-- `c_variant_new_maybe_empty(child_type)` 创建空 Maybe；`child_type` 只接受当前已实现的单值类型和嵌套 Maybe/Variant，复合类型空值留给 G3 的签名元数据扩展。
+- `c_variant_new_maybe_empty(child_type)` 创建空 Maybe；`child_type` 只接受当前已实现的单值类型，嵌套包装和复合类型空值留给 G3 的签名元数据扩展。
 - `c_variant_get_maybe()`、`c_variant_get_variant()` 返回新引用；空 Maybe 将输出置为 `NULL` 并成功返回，错误时不修改输出。
 - Maybe/Variant 的 `n_children/get_child/iterator` 语义分别是 0/1 和 1 个子值；空 Maybe 没有子值。
 - 包装深度上限为 64；超过上限返回 `EOVERFLOW`，且不取得输入引用。

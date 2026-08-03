@@ -27,6 +27,74 @@ typedef struct
     size_t               depth;
 } CVariantParseState;
 
+static unsigned char c_variant_type_tag (CVariantType type)
+{
+    switch (type) {
+    case C_VARIANT_TYPE_BOOLEAN:
+        return 'b';
+    case C_VARIANT_TYPE_DOUBLE:
+        return 'd';
+    case C_VARIANT_TYPE_INT64:
+        return 'i';
+    case C_VARIANT_TYPE_UINT64:
+        return 'u';
+    case C_VARIANT_TYPE_STRING:
+        return 's';
+    case C_VARIANT_TYPE_BYTE:
+        return 'y';
+    case C_VARIANT_TYPE_INT16:
+        return 'n';
+    case C_VARIANT_TYPE_UINT16:
+        return 'q';
+    case C_VARIANT_TYPE_INT32:
+        return 'j';
+    case C_VARIANT_TYPE_UINT32:
+        return 'k';
+    case C_VARIANT_TYPE_HANDLE:
+        return 'h';
+    case C_VARIANT_TYPE_OBJECT_PATH:
+        return 'o';
+    case C_VARIANT_TYPE_SIGNATURE:
+        return 'g';
+    default:
+        return 0;
+    }
+}
+
+static CVariantType c_variant_type_from_tag (unsigned char tag)
+{
+    switch (tag) {
+    case 'b':
+        return C_VARIANT_TYPE_BOOLEAN;
+    case 'd':
+        return C_VARIANT_TYPE_DOUBLE;
+    case 'i':
+        return C_VARIANT_TYPE_INT64;
+    case 'u':
+        return C_VARIANT_TYPE_UINT64;
+    case 's':
+        return C_VARIANT_TYPE_STRING;
+    case 'y':
+        return C_VARIANT_TYPE_BYTE;
+    case 'n':
+        return C_VARIANT_TYPE_INT16;
+    case 'q':
+        return C_VARIANT_TYPE_UINT16;
+    case 'j':
+        return C_VARIANT_TYPE_INT32;
+    case 'k':
+        return C_VARIANT_TYPE_UINT32;
+    case 'h':
+        return C_VARIANT_TYPE_HANDLE;
+    case 'o':
+        return C_VARIANT_TYPE_OBJECT_PATH;
+    case 'g':
+        return C_VARIANT_TYPE_SIGNATURE;
+    default:
+        return C_VARIANT_TYPE_INVALID;
+    }
+}
+
 static int c_variant_buffer_reserve (CVariantSerializeBuffer* buffer, size_t extra)
 {
     unsigned char* data;
@@ -229,6 +297,39 @@ static int c_variant_serialize_text_value (const CVariant* variant, CVariantSeri
             return -1;
         return c_variant_buffer_append (buffer, value.data, value.size);
     }
+    if (type == C_VARIANT_TYPE_MAYBE) {
+        CVariant* child;
+        if (c_variant_buffer_append (buffer, "m", 1) != 0 || c_variant_n_children (variant, &count) != 0)
+            return -1;
+        if (count == 0) {
+            CVariantType  childType;
+            unsigned char tag;
+            if (c_variant_get_maybe_child_type (variant, &childType) != 0 ||
+                (tag = c_variant_type_tag (childType)) == 0 || c_variant_buffer_append (buffer, "0", 1) != 0 ||
+                c_variant_buffer_append_byte (buffer, tag) != 0)
+                return -1;
+            return 0;
+        }
+        if (c_variant_buffer_append (buffer, "1{", 2) != 0 || c_variant_get_child (variant, 0, &child) != 0)
+            return -1;
+        if (c_variant_serialize_text_value (child, buffer, depth + 1) != 0) {
+            c_variant_unref (child);
+            return -1;
+        }
+        c_variant_unref (child);
+        return c_variant_buffer_append_byte (buffer, '}');
+    }
+    if (type == C_VARIANT_TYPE_VARIANT) {
+        CVariant* child;
+        if (c_variant_buffer_append (buffer, "v{", 2) != 0 || c_variant_get_variant (variant, &child) != 0)
+            return -1;
+        if (c_variant_serialize_text_value (child, buffer, depth + 1) != 0) {
+            c_variant_unref (child);
+            return -1;
+        }
+        c_variant_unref (child);
+        return c_variant_buffer_append_byte (buffer, '}');
+    }
     if (type != C_VARIANT_TYPE_TUPLE && type != C_VARIANT_TYPE_ARRAY)
         goto invalid;
     if (c_variant_n_children (variant, &count) != 0)
@@ -423,6 +524,51 @@ static CVariant* c_variant_parse_text_value (CVariantParseState* state)
         --state->depth;
         return result;
     }
+    if (tag == 'm' || tag == 'v') {
+        CVariant* child;
+        CVariant* result;
+        if (state->offset == state->size) {
+            errno = EINVAL;
+            --state->depth;
+            return NULL;
+        }
+        if (tag == 'm' && state->data[state->offset++] == '0') {
+            CVariantType childType;
+            if (state->offset == state->size ||
+                (childType = c_variant_type_from_tag (state->data[state->offset++])) == C_VARIANT_TYPE_INVALID) {
+                errno = EINVAL;
+                --state->depth;
+                return NULL;
+            }
+            result = c_variant_new_maybe_empty (childType);
+            --state->depth;
+            return result;
+        }
+        if (tag == 'm') {
+            if (state->data[state->offset - 1] != '1' || state->offset == state->size ||
+                state->data[state->offset++] != '{') {
+                errno = EINVAL;
+                --state->depth;
+                return NULL;
+            }
+        } else if (state->data[state->offset++] != '{') {
+            errno = EINVAL;
+            --state->depth;
+            return NULL;
+        }
+        child = c_variant_parse_text_value (state);
+        if (child == NULL || state->offset == state->size || state->data[state->offset++] != '}') {
+            if (child != NULL)
+                c_variant_unref (child);
+            errno = EINVAL;
+            --state->depth;
+            return NULL;
+        }
+        result = tag == 'm' ? c_variant_new_maybe (child) : c_variant_new_variant (child);
+        c_variant_unref (child);
+        --state->depth;
+        return result;
+    }
     if (tag != 't' && tag != 'a') {
         errno = EINVAL;
         --state->depth;
@@ -569,6 +715,39 @@ static int c_variant_serialize_binary_value (const CVariant* variant, CVariantSe
             return -1;
         return c_variant_buffer_append (buffer, value.data, value.size);
     }
+    case C_VARIANT_TYPE_MAYBE: {
+        CVariant* child;
+        if (c_variant_buffer_append (buffer, "M", 1) != 0 || c_variant_n_children (variant, &count) != 0)
+            return -1;
+        if (count == 0) {
+            CVariantType  childType;
+            unsigned char typeTag;
+            if (c_variant_get_maybe_child_type (variant, &childType) != 0 ||
+                (typeTag = c_variant_type_tag (childType)) == 0 || c_variant_buffer_append_byte (buffer, '0') != 0 ||
+                c_variant_buffer_append_byte (buffer, typeTag) != 0)
+                return -1;
+            return 0;
+        }
+        if (c_variant_buffer_append_byte (buffer, '1') != 0 || c_variant_get_child (variant, 0, &child) != 0)
+            return -1;
+        if (c_variant_serialize_binary_value (child, buffer, depth + 1) != 0) {
+            c_variant_unref (child);
+            return -1;
+        }
+        c_variant_unref (child);
+        return 0;
+    }
+    case C_VARIANT_TYPE_VARIANT: {
+        CVariant* child;
+        if (c_variant_buffer_append_byte (buffer, 'V') != 0 || c_variant_get_variant (variant, &child) != 0)
+            return -1;
+        if (c_variant_serialize_binary_value (child, buffer, depth + 1) != 0) {
+            c_variant_unref (child);
+            return -1;
+        }
+        c_variant_unref (child);
+        return 0;
+    }
     case C_VARIANT_TYPE_TUPLE:
     case C_VARIANT_TYPE_ARRAY:
         if (c_variant_n_children (variant, &count) != 0 ||
@@ -702,6 +881,37 @@ static CVariant* c_variant_parse_binary_value (CVariantParseState* state)
                               : c_variant_new_signature (text);
         --state->depth;
         return result;
+    }
+    if (tag == 'M' || tag == 'V') {
+        CVariant* child;
+        CVariant* result;
+        if (tag == 'M') {
+            if (c_variant_parse_binary_byte (state, &tag) != 0)
+                goto binary_wrapper_error;
+            if (tag == '0') {
+                CVariantType childType;
+                if (c_variant_parse_binary_byte (state, &tag) != 0 ||
+                    (childType = c_variant_type_from_tag (tag)) == C_VARIANT_TYPE_INVALID)
+                    goto binary_wrapper_error;
+                result = c_variant_new_maybe_empty (childType);
+                --state->depth;
+                return result;
+            }
+            if (tag != '1')
+                goto binary_wrapper_error;
+        }
+        child = c_variant_parse_binary_value (state);
+        if (child == NULL)
+            goto binary_wrapper_error;
+        result = tag == '1' ? c_variant_new_maybe (child) : c_variant_new_variant (child);
+        c_variant_unref (child);
+        --state->depth;
+        return result;
+
+    binary_wrapper_error:
+        errno = EINVAL;
+        --state->depth;
+        return NULL;
     }
     if ((tag != 'T' && tag != 'A') || c_variant_parse_binary_u64 (state, &value) != 0 || value > SIZE_MAX ||
         value > state->size - state->offset) {
