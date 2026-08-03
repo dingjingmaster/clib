@@ -1251,6 +1251,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-03 | task | 完成 GLib core L6.3 KeyFile groups/keys 与 locale 首切片 | 增加拥有型 groups/keys 快照、locale 专属键读写和基础 key 回退；不改变既有转义/序列化格式 | KeyFile 静态/共享、ASan/UBSan/TSan、独立头、导出和安装消费者定向通过；L6.4 Bookmark 已完成，进入阶段验证 |
 | 2026-08-03 | task | 完成 GLib core L6.4 Bookmark 元数据与时间字段 | 增加 MIME、应用信息、分组、private、删除及 Unix 秒字段；XBEL 保持稳定顺序并支持 round-trip | Bookmark 静态/共享、独立头、导出、安装消费者和格式定向通过；L6.5 全量验证进行中 |
 | 2026-08-03 | summary | 完成 GLib core L6 容器、KeyFile/Bookmark 补齐 | L6.2 容器审计无新增 ABI；L6.3 KeyFile groups/keys/locale；L6.4 Bookmark 元数据/应用/分组/private/删除/Unix 秒 | 普通/ASan/UBSan/TSan 全量 CTest 301/301、Valgrind 10/10、格式/cppcheck/导出/安装消费者通过；clang-tidy 仅保留既有 time-zone/variant 基线问题，详见 230 Summary |
+| 2026-08-03 | task | 完成 GLib core B.3 TLS destructor 首切片 | 增加带 `CDestroyNotify` 的 TLS key、4 轮线程退出析构、外部线程显式清理，并接入 CThread 自动收尾 | TLS 静态/共享、独立头、导出和安装消费者定向通过；阶段级验证进行中 |
 | 2026-08-03 | task | 完成 M12 ThreadPool 运行中失败快照首切片 | 增加 result pool 运行中首个任务失败的独立副本查询；保持旧回调、join/free、取消和任务所有权语义 | 普通/ASan/UBSan/TSan 全量 CTest 301/301、Valgrind 10/10、format-check 和 analyze 通过；LSan 受 ptrace 环境限制 |
 | 2026-08-02 | validation | 收敛 Linux 发布门禁 | cppcheck、clang-tidy、clang-format、全量 CTest 265/265、Valgrind MemCheck、CPack/安装消费者、导出符号、版本、许可证和动态依赖审计通过；跨平台环境仍待验证 |
 | 2026-08-02 | task | 完成 M15 CContext 首切片 | 增加线程安全任务投递、阻塞/非阻塞迭代、pending 查询和释放时任务丢弃语义 | 静态/共享、Context/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 257/257、格式通过 |

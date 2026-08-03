@@ -1,3 +1,5 @@
+#include <clib/atomic.h>
+#include <clib/thread.h>
 #include <clib/tls.h>
 
 #include <assert.h>
@@ -16,6 +18,20 @@ typedef struct
     uintptr_t value;
 } ThreadData;
 
+static CAtomicInt destroyed;
+
+static void destroy_value (void* value)
+{
+    assert (value != NULL);
+    c_atomic_int_inc (&destroyed);
+}
+
+static void clib_thread_worker (void* argument)
+{
+    CTlsKey* key = (CTlsKey*)argument;
+    assert (c_tls_set (*key, (void*)(uintptr_t)4));
+}
+
 #ifdef _WIN32
 static DWORD WINAPI worker (void* argument)
 #else
@@ -26,6 +42,7 @@ static void* worker (void* argument)
     assert (c_tls_get (data->key) == NULL);
     assert (c_tls_set (data->key, (void*)data->value));
     assert (c_tls_get (data->key) == (void*)data->value);
+    c_tls_thread_cleanup ();
 #ifdef _WIN32
     return 0;
 #else
@@ -40,7 +57,9 @@ int main (void)
     ThreadData data[2];
     uint32_t   index;
 
-    assert (c_tls_key_new (&key));
+    c_atomic_int_init (&destroyed, 0);
+
+    assert (c_tls_key_new_full (&key, destroy_value));
     assert (c_tls_get (key) == NULL);
     assert (c_tls_set (key, (void*)(uintptr_t)1));
     assert (c_tls_get (key) == (void*)(uintptr_t)1);
@@ -67,6 +86,14 @@ int main (void)
             assert (pthread_join (threads[index], NULL) == 0);
     }
 #endif
+    assert (c_atomic_int_get (&destroyed) == 2);
+    {
+        CThread* thread = c_thread_new (clib_thread_worker, &key);
+        assert (thread != NULL);
+        assert (c_thread_join (thread));
+        assert (c_thread_free (thread));
+        assert (c_atomic_int_get (&destroyed) == 3);
+    }
     assert (c_tls_key_free (key));
     assert (!c_tls_set (key, NULL));
     for (index = 0; index < 32; ++index)

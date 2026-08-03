@@ -1,4 +1,5 @@
 #include "thread.h"
+#include "tls.h"
 
 #include "internal/portability/tls.h"
 #include "internal/portability/wait.h"
@@ -39,6 +40,7 @@ static void* c_thread_entry (void* argument)
 {
     CThread* thread = (CThread*)argument;
     thread->func (thread->userData);
+    c_tls_thread_cleanup ();
     c_internal_mutex_lock (&thread->mutex);
     thread->completed = true;
     c_internal_condition_notify_all (&thread->condition);
