@@ -17,6 +17,8 @@ C_API void c_path_buf_free (CPathBuf* path);
 C_API int c_path_buf_push (CPathBuf* path, const char* part);
 /** 删除最后一个路径片段。 */
 C_API int c_path_buf_pop (CPathBuf* path);
+/** 规范化路径字符串，不访问文件系统。 */
+C_API int c_path_buf_normalize (CPathBuf* path);
 /** 获取当前路径的借用字符串。 */
 C_API const char* c_path_buf_get (const CPathBuf* path);
 /** 获取当前路径字节长度。 */

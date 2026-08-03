@@ -154,6 +154,7 @@ set(
     c_path_buf_free
     c_path_buf_push
     c_path_buf_pop
+    c_path_buf_normalize
     c_path_buf_get
     c_path_buf_size
     c_charset_convert

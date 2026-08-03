@@ -16,6 +16,10 @@
 
 ## 索引
 
+| 2026-08-03 | L3 | public-contract, memory, system, release | core | research | [214-research-glib-core-f-path-normalize.md](214-research-glib-core-f-path-normalize.md) | 已确认 | 固化 PathBuf 纯字符串规范化、根路径、相对 ..、平台分隔符和强失败原子性 |
+| 2026-08-03 | L3 | public-contract, memory, system, release | core | plan | [214-plan-glib-core-f-path-normalize.md](214-plan-glib-core-f-path-normalize.md) | 已完成 | 增加 PathBuf normalize、导出接线和路径折叠回归计划 |
+| 2026-08-03 | L3 | public-contract, memory, system, release | core | summary | [214-summary-glib-core-f-path-normalize.md](214-summary-glib-core-f-path-normalize.md) | 已完成 | 完成 PathBuf normalize；普通/ASan/UBSan/TSan 全量 CTest 301/301，格式与导出安装链路通过 |
+
 | 2026-08-03 | L3 | concurrency, lifecycle, public-contract, abi, performance-critical | core | research | [213-research-glib-core-b2-tls-destroy.md](213-research-glib-core-b2-tls-destroy.md) | 已确认 | 固化 TLS 析构回调、外部线程、key 释放和平台后端边界，当前延期 |
 | 2026-08-03 | L3 | concurrency, lifecycle, public-contract, abi, performance-critical | core | plan | [213-plan-glib-core-b2-tls-destroy.md](213-plan-glib-core-b2-tls-destroy.md) | 已完成 | 完成 B.2 TLS 析构能力风险评估，保持现有固定 TLS ABI |
 | 2026-08-03 | L3 | concurrency, lifecycle, public-contract, abi, performance-critical | core | summary | [213-summary-glib-core-b2-tls-destroy.md](213-summary-glib-core-b2-tls-destroy.md) | 已完成 | 固化显式 key/value 语义，线程私有值析构延期 |
