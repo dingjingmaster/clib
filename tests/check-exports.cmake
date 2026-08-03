@@ -638,6 +638,8 @@ set(
     c_thread_pool_join_timeout
     c_thread_pool_get_failure
     c_thread_pool_get_failure_snapshot
+    c_thread_pool_get_failures
+    c_thread_pool_new_with_result_collect
     c_thread_pool_free
     c_random_free
     c_random_int_range

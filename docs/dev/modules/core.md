@@ -624,6 +624,7 @@ K.1 增加显式 `CLogRouter`，承载 handler 注册、移除、domain/level �
 
 `c_thread_pool_push()` 与 `c_thread_pool_close()` 可并发，内部锁决定线性化顺序；关闭后 push 失败且任务仍由调用方负责。`c_thread_pool_cancel_pending()` 与 worker 取任务并发安全，只取消仍在队列中的任务，执行中任务不被打断。结果线程池可通过 `c_thread_pool_new_with_result()` opt-in 任务失败回调：返回 0 表示成功，非零表示失败，失败详情由可选 `CError**` 提供；成功 join 后 `c_thread_pool_get_failure()` 返回首个失败的独立副本，取消和投递失败不计为任务失败。
 `c_thread_pool_get_failure_snapshot()` 可在 result pool 仍运行时读取已观察到的首个失败；返回的是查询线性化点的独立副本，不要求 close/join、不清除状态，也不代表尚未执行或正在执行任务的最终结果。全部错误集合仍未定义。
+`c_thread_pool_new_with_result_collect()` opt-in 收集全部任务失败，`c_thread_pool_get_failures()` 仅在成功 join 后返回独立 `CError**` 数组；数组和元素均由调用方释放，收集记录分配失败时返回 `ENOMEM` 而不返回不完整集合。旧 result pool 不承担该额外内存成本。
 
 `c_thread_pool_join_timeout()` 使用单调总超时预算等待 worker；超时不终止线程，逐 worker 的已 join 状态保留，解除阻塞后可继续调用完成回收。
 

@@ -1,4 +1,5 @@
 #include <clib/async-queue.h>
+#include <clib/memory.h>
 #include <clib/quark.h>
 #include <clib/spin-lock.h>
 #include <clib/thread-pool.h>
@@ -88,6 +89,16 @@ static int snapshot_failure_task (void* task, void* userData, CError** error)
     assert (c_async_queue_push (started, NULL) == 0);
     domain = c_quark_from_static_string ("clib-test-thread-pool-snapshot-error");
     assert (c_error_set (error, domain, 9, "snapshot task failed") == 0);
+    return -1;
+}
+
+static int collect_failure_task (void* task, void* userData, CError** error)
+{
+    CErrorDomain domain;
+
+    (void)userData;
+    domain = c_quark_from_static_string ("clib-test-thread-pool-collection-error");
+    assert (c_error_set (error, domain, *(int*)task, "collection task failed") == 0);
     return -1;
 }
 
@@ -312,6 +323,8 @@ int main (void)
         CThreadPool* resultPool;
         CError*      error = NULL;
         CError*      secondError = NULL;
+        CError**     failures = NULL;
+        size_t       failureCount = 0;
         int          resultTasks[2] = {1, 2};
 
         resultPool = c_thread_pool_new_with_result (1, result_task, NULL);
@@ -328,6 +341,8 @@ int main (void)
         assert (c_error_matches (secondError, c_quark_from_static_string ("clib-test-thread-pool-error"), 7));
         c_error_free (error);
         c_error_free (secondError);
+        errno = 0;
+        assert (c_thread_pool_get_failures (resultPool, &failures, &failureCount) == -1 && errno == ENOTSUP);
         assert (c_thread_pool_free (resultPool));
 
         resultPool = c_thread_pool_new_with_result (1, result_task, NULL);
@@ -351,6 +366,43 @@ int main (void)
         assert (error != NULL && strcmp (c_error_message (error), "thread pool task failed") == 0);
         c_error_free (error);
         assert (c_thread_pool_free (genericPool));
+    }
+    {
+        CThreadPool* collectPool;
+        CError**     errors = NULL;
+        CError**     secondErrors = NULL;
+        size_t       count = 0;
+        size_t       secondCount = 0;
+        int          collectTasks[3] = {1, 2, 3};
+
+        collectPool = c_thread_pool_new_with_result_collect (1, collect_failure_task, NULL);
+        assert (collectPool != NULL);
+        assert (c_thread_pool_push (collectPool, &collectTasks[0]) == 0);
+        assert (c_thread_pool_push (collectPool, &collectTasks[1]) == 0);
+        assert (c_thread_pool_push (collectPool, &collectTasks[2]) == 0);
+        assert (c_thread_pool_join (collectPool));
+        assert (c_thread_pool_get_failures (collectPool, &errors, &count) == 0);
+        assert (count == 3);
+        assert (c_error_code (errors[0]) == 1 && c_error_code (errors[1]) == 2 && c_error_code (errors[2]) == 3);
+        assert (c_thread_pool_get_failures (collectPool, &secondErrors, &secondCount) == 0);
+        assert (secondCount == 3);
+        for (index = 0; index < count; ++index)
+            c_error_free (errors[index]);
+        for (index = 0; index < secondCount; ++index)
+            c_error_free (secondErrors[index]);
+        c_free (errors);
+        c_free (secondErrors);
+        assert (c_thread_pool_free (collectPool));
+
+        collectPool = c_thread_pool_new_with_result_collect (1, result_task, NULL);
+        assert (collectPool != NULL);
+        assert (c_thread_pool_push (collectPool, &collectTasks[0]) == 0);
+        assert (c_thread_pool_join (collectPool));
+        errors = NULL;
+        count = 99;
+        assert (c_thread_pool_get_failures (collectPool, &errors, &count) == 0);
+        assert (errors == NULL && count == 0);
+        assert (c_thread_pool_free (collectPool));
     }
     {
         CThreadPool*       timeoutPool;

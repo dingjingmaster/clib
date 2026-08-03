@@ -27,6 +27,14 @@ C_API CThreadPool* c_thread_pool_new (size_t threadCount, CThreadPoolFunc func, 
 C_API CThreadPool* c_thread_pool_new_with_result (size_t threadCount, CThreadPoolResultFunc func, void* userData);
 
 /**
+ * @brief 创建收集全部任务失败的线程池。
+ * @param func: 返回 0 表示成功、-1 表示失败的任务回调；失败时可写入 error。
+ * @note 仅此 opt-in 构造收集全部错误；使用 c_thread_pool_get_failures() 查询。
+ */
+C_API CThreadPool* c_thread_pool_new_with_result_collect (size_t threadCount, CThreadPoolResultFunc func,
+                                                          void* userData);
+
+/**
  * @brief 投递默认优先级任务。
  * @note 可与 close() 并发；调用按内部锁线性化。成功后任务由线程池执行，关闭后失败并由调用方保留任务所有权。
  */
@@ -86,6 +94,16 @@ C_API int c_thread_pool_get_failure (const CThreadPool* pool, CError** error);
  * @note 快照只反映查询线性化前已由 worker 记录的失败，不清除状态；返回错误由调用方使用 c_error_free() 释放。
  */
 C_API int c_thread_pool_get_failure_snapshot (const CThreadPool* pool, CError** error);
+
+/**
+ * @brief 获取收集型线程池已完成任务的全部失败。
+ * @param pool: 已成功 join 的收集型 result pool。
+ * @param errors: 接收拥有型 CError 指针数组的位置；无失败时写入 NULL。
+ * @param count: 接收数组元素数的位置。
+ * @return 成功返回 0；非收集池返回 -1/ENOTSUP，未 join 返回 -1/EBUSY，收集不完整或复制失败返回 -1/ENOMEM。
+ * @note 成功后数组由调用方拥有；逐项使用 c_error_free()，再使用 c_free() 释放数组。失败时输出保持不变。
+ */
+C_API int c_thread_pool_get_failures (const CThreadPool* pool, CError*** errors, size_t* count);
 
 C_API bool c_thread_pool_free (CThreadPool* pool);
 
