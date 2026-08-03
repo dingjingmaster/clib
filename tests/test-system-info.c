@@ -24,6 +24,13 @@ int main (void)
     c_free (value);
     assert (c_system_get_console_charset (&value) == 0 && value[0] != '\0');
     c_free (value);
+    {
+        char** values;
+        size_t count;
+
+        assert (c_system_get_language_names (&values, &count) == 0 && count != 0);
+        c_strv_free (values, count);
+    }
     assert (c_system_get_host_name (&value) == 0 && value[0] != '\0');
     c_free (value);
     assert (c_system_get_user_data_dir (&value) == 0 && value[0] != '\0');

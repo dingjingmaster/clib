@@ -28,6 +28,11 @@ C_API int c_system_get_codeset (char** value);
 /** @brief 获取控制台字符集名称副本，使用 c_free() 释放。 */
 C_API int c_system_get_console_charset (char** value);
 
+/**
+ * @brief 获取语言环境名称列表；结果使用 c_strv_free() 释放。
+ */
+C_API int c_system_get_language_names (char*** values, size_t* count);
+
 /** @brief 获取主机名副本，使用 c_free() 释放。 */
 C_API int c_system_get_host_name (char** value);
 

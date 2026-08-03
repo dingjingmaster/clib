@@ -417,6 +417,39 @@ int c_system_get_console_charset (char** value)
 #endif
 }
 
+int c_system_get_language_names (char*** values, size_t* count)
+{
+    static const char* variables[] = {"LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"};
+    char*              text = NULL;
+    char**             result;
+    size_t             index;
+
+    if (values == NULL || count == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    for (index = 0; index < sizeof (variables) / sizeof (variables[0]); ++index) {
+        text = c_environment_get (variables[index]);
+        if (text != NULL && text[0] != '\0')
+            break;
+        c_free (text);
+        text = NULL;
+        if (errno != ENOENT && errno != 0) {
+            return -1;
+        }
+    }
+    if (text == NULL) {
+        errno = ENOENT;
+        return -1;
+    }
+    result = c_str_split (text, ":", 0, count);
+    c_free (text);
+    if (result == NULL)
+        return -1;
+    *values = result;
+    return 0;
+}
+
 int c_system_get_host_name (char** value)
 {
 #if defined(_WIN32)
