@@ -108,6 +108,7 @@ configure_file(src/core/variant-serialize.h "${PROJECT_BINARY_DIR}/include/clib/
 configure_file(src/core/spin-lock.h "${PROJECT_BINARY_DIR}/include/clib/spin-lock.h" COPYONLY)
 configure_file(src/core/atomic.h "${PROJECT_BINARY_DIR}/include/clib/atomic.h" COPYONLY)
 configure_file(src/core/bit-lock.h "${PROJECT_BINARY_DIR}/include/clib/bit-lock.h" COPYONLY)
+configure_file(src/core/bit.h "${PROJECT_BINARY_DIR}/include/clib/bit.h" COPYONLY)
 configure_file(src/core/mutex.h "${PROJECT_BINARY_DIR}/include/clib/mutex.h" COPYONLY)
 configure_file(src/core/cond.h "${PROJECT_BINARY_DIR}/include/clib/cond.h" COPYONLY)
 configure_file(src/core/rec-mutex.h "${PROJECT_BINARY_DIR}/include/clib/rec-mutex.h" COPYONLY)
@@ -350,6 +351,7 @@ set(CLIB_SOURCES
     src/core/spin-lock.c
     src/core/atomic.c
     src/core/bit-lock.c
+    src/core/bit.c
     src/core/mutex.c
     src/core/cond.c
     src/core/rec-mutex.c
@@ -621,6 +623,7 @@ set(
     src/core/spin-lock.c
     src/core/atomic.c
     src/core/bit-lock.c
+    src/core/bit.c
     src/core/mutex.c
     src/core/cond.c
     src/core/rec-mutex.c
@@ -780,6 +783,8 @@ set(
     src/core/atomic.c
     src/core/bit-lock.h
     src/core/bit-lock.c
+    src/core/bit.h
+    src/core/bit.c
     src/core/mutex.h
     src/core/mutex.c
     src/core/cond.h
@@ -912,6 +917,7 @@ set(
     tests/test-rc-box.c
     tests/test-version.c
     tests/test-memory.c
+    tests/test-bit.c
     tests/consumer-cpp.cpp
     tests/headers/checked-math.c
     tests/headers/sequence.c
@@ -920,6 +926,7 @@ set(
     tests/headers/dataset.c
     tests/headers/hook.c
     tests/headers/algorithm.c
+    tests/headers/bit.c
     tests/headers/ascii.c
     tests/headers/array.c
     tests/headers/base64.c

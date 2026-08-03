@@ -10,6 +10,7 @@
 #include <clib/backtrace.h>
 #include <clib/base64.h>
 #include <clib/bit-lock.h>
+#include <clib/bit.h>
 #include <clib/bookmark-file.h>
 #include <clib/byte-array.h>
 #include <clib/bytes.h>

@@ -12,6 +12,9 @@ endif()
 
 set(
     expected_symbols
+    c_bit_nth_lsf
+    c_bit_nth_msf
+    c_bit_storage
     c_ascii_from_double
     c_ascii_from_int64
     c_ascii_from_uint64

@@ -69,6 +69,7 @@ install(
         "${PROJECT_BINARY_DIR}/include/clib/spin-lock.h"
         "${PROJECT_BINARY_DIR}/include/clib/atomic.h"
         "${PROJECT_BINARY_DIR}/include/clib/bit-lock.h"
+        "${PROJECT_BINARY_DIR}/include/clib/bit.h"
         "${PROJECT_BINARY_DIR}/include/clib/mutex.h"
         "${PROJECT_BINARY_DIR}/include/clib/cond.h"
         "${PROJECT_BINARY_DIR}/include/clib/rec-mutex.h"

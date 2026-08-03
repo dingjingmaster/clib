@@ -77,6 +77,7 @@ clib_add_dual_test(variant_fuzz test-variant-fuzz.c)
 clib_add_dual_test(spin_lock test-spin-lock.c)
 clib_add_dual_test(atomic test-atomic.c)
 clib_add_dual_test(bit_lock test-bit-lock.c)
+clib_add_dual_test(bit test-bit.c)
 clib_add_dual_test(sync test-sync.c)
 clib_add_dual_test(timer test-timer.c)
 clib_add_dual_test(date test-date.c)
@@ -233,6 +234,7 @@ foreach(header IN ITEMS
         dataset
         hook
         algorithm
+        bit
         list
         macro
         memory
