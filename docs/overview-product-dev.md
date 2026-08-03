@@ -219,6 +219,7 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | 2026-08-03 | 完成 GLib core K.26 指针清空首切片 | 增加无析构 c_nullify_pointer 和所有权边界 | [GLib core K.26 总结](dev/196-summary-glib-core-k-nullify.md) |
 | 2026-08-03 | 完成 GLib core K.27 进程退出回调首切片 | 增加 CVoidFunc/c_atexit 和正常退出回调契约 | [GLib core K.27 总结](dev/197-summary-glib-core-k-atexit.md) |
 | 2026-08-03 | 完成 GLib core E.1 字符串向量 Builder 首切片 | 增加 CStrvBuilder 增量构建、所有权转移和可复用导出 | [GLib core E.1 总结](dev/200-summary-glib-core-e-strv-builder.md) |
+| 2026-08-03 | 完成 GLib core D.1 编码转换与 Unicode 首切片收口 | 纳入既有 UTF-8、Unicode 17.0.0 属性/正规化和固定字符集转换能力，不扩展公共 ABI | [GLib core D.1 总结](dev/220-summary-glib-core-d-encoding-unicode.md) |
 | 2026-08-03 | 完成 GLib core E.2 可变字符串首切片 | 增加 CString/字符串块能力，冻结任意字节、内嵌 NUL、失败原子性和所有权边界 | [GLib core E.2 总结](dev/201-summary-glib-core-e-string.md) |
 | 2026-08-03 | 完成 GLib core E.3 字符串块首切片 | 增加 CStringChunk 固定块追加和稳定借用指针，不承诺删除、去重或 UTF-8 校验 | [GLib core E.3 总结](dev/202-summary-glib-core-e-string-chunk.md) |
 | 2026-08-03 | 完成 GLib core E.1–E.3 API 契约复核 | 复核字符串所有权、UTF-8、线程边界和 ABI；未发现当前范围缺口 | [GLib core E.1–E.3 复核](dev/203-review-glib-core-e-strings.md) |

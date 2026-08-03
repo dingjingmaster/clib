@@ -16,6 +16,10 @@
 
 ## 索引
 
+| 2026-08-03 | L3 | public-contract, encoding, unicode, system, release | core | research | [220-research-glib-core-d-encoding-unicode.md](220-research-glib-core-d-encoding-unicode.md) | 已确认 | 审计现有 UTF-8、Unicode 17.0.0 和固定字符集转换契约，确认 D.1 已具备实现基础 |
+| 2026-08-03 | L3 | public-contract, encoding, unicode, system, release | core | plan | [220-plan-glib-core-d-encoding-unicode.md](220-plan-glib-core-d-encoding-unicode.md) | 已完成 | 将既有编码/Unicode 能力纳入 GLib core gap 表，不扩展公共 ABI |
+| 2026-08-03 | L3 | public-contract, encoding, unicode, system, release | core | summary | [220-summary-glib-core-d-encoding-unicode.md](220-summary-glib-core-d-encoding-unicode.md) | 已完成 | D.1 事实收口完成；locale 后端和 Unicode 数据更新策略另行设计 |
+
 | 2026-08-03 | L3 | security, system, public-contract, lifecycle, release | core | research | [219-research-glib-core-f-temp-cleanup.md](219-research-glib-core-f-temp-cleanup.md) | 已确认 | 完成递归临时目录清理的安全、竞态和跨平台后端审计，当前延期 |
 | 2026-08-03 | L3 | security, system, public-contract, lifecycle, release | core | plan | [219-plan-glib-core-f-temp-cleanup.md](219-plan-glib-core-f-temp-cleanup.md) | 已完成 | 冻结延期结论，保持空目录删除 ABI，不引入路径拼接递归删除 |
 | 2026-08-03 | L3 | security, system, public-contract, lifecycle, release | core | summary | [219-summary-glib-core-f-temp-cleanup.md](219-summary-glib-core-f-temp-cleanup.md) | 已完成 | F.12 不增加代码或 ABI，保留 `c_directory_remove()` 空目录语义 |
