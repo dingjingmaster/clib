@@ -243,6 +243,7 @@ set(
     c_process_close_stderr
     c_process_wait
     c_process_wait_timeout
+    c_process_wait_shared
     c_process_terminate
     c_process_is_running
     c_process_free

@@ -159,6 +159,9 @@ struct _CProcess
     CInternalAtomicUint32 observedExit;
     int                   observedExitCode;
     CInternalMutex        pipeMutex;
+    CInternalMutex        waitMutex;
+    CInternalCondition    waitCondition;
+    bool                  sharedWaitActive;
 #if defined(_WIN32)
     HANDLE handle;
     HANDLE stdinHandle;
@@ -341,9 +344,31 @@ static CProcess* c_process_spawn_internal (const char* executable, const char* c
             errno = EAGAIN;
             return NULL;
         }
+        if (!c_internal_mutex_init (&process->waitMutex)) {
+            c_internal_mutex_destroy (&process->pipeMutex);
+            CloseHandle (information.hProcess);
+            CloseHandle (stdinHandle);
+            CloseHandle (stdoutHandle);
+            CloseHandle (stderrHandle);
+            c_free (process);
+            errno = EAGAIN;
+            return NULL;
+        }
+        if (!c_internal_condition_init (&process->waitCondition)) {
+            c_internal_mutex_destroy (&process->waitMutex);
+            c_internal_mutex_destroy (&process->pipeMutex);
+            CloseHandle (information.hProcess);
+            CloseHandle (stdinHandle);
+            CloseHandle (stdoutHandle);
+            CloseHandle (stderrHandle);
+            c_free (process);
+            errno = EAGAIN;
+            return NULL;
+        }
         c_internal_atomic_uint32_init (&process->waited, 0);
         c_internal_atomic_uint32_init (&process->observedExit, 0);
         process->observedExitCode = 0;
+        process->sharedWaitActive = false;
         process->handle = information.hProcess;
         process->stdinHandle = stdinHandle;
         process->stdoutHandle = stdoutHandle;
@@ -433,9 +458,35 @@ static CProcess* c_process_spawn_internal (const char* executable, const char* c
             errno = EAGAIN;
             return NULL;
         }
+        if (!c_internal_mutex_init (&process->waitMutex)) {
+            c_internal_mutex_destroy (&process->pipeMutex);
+            if (withPipes) {
+                close (stdinPipe[1]);
+                close (stdoutPipe[0]);
+                close (stderrPipe[0]);
+            }
+            (void)waitpid (pid, NULL, 0);
+            c_free (process);
+            errno = EAGAIN;
+            return NULL;
+        }
+        if (!c_internal_condition_init (&process->waitCondition)) {
+            c_internal_mutex_destroy (&process->waitMutex);
+            c_internal_mutex_destroy (&process->pipeMutex);
+            if (withPipes) {
+                close (stdinPipe[1]);
+                close (stdoutPipe[0]);
+                close (stderrPipe[0]);
+            }
+            (void)waitpid (pid, NULL, 0);
+            c_free (process);
+            errno = EAGAIN;
+            return NULL;
+        }
         c_internal_atomic_uint32_init (&process->waited, 0);
         c_internal_atomic_uint32_init (&process->observedExit, 0);
         process->observedExitCode = 0;
+        process->sharedWaitActive = false;
         process->pid = pid;
         process->stdinFd = stdinPipe[1];
         process->stdoutFd = stdoutPipe[0];
@@ -849,6 +900,74 @@ int c_process_wait_timeout (CProcess* process, uint32_t timeoutMs, int* exitCode
     return 0;
 }
 
+int c_process_wait_shared (CProcess* process, int* exitCode)
+{
+    int result = 0;
+
+    if (process == NULL || exitCode == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    c_internal_mutex_lock (&process->waitMutex);
+    if (c_internal_atomic_uint32_load (&process->waited) != 0 &&
+        c_internal_atomic_uint32_load (&process->observedExit) == 0) {
+        c_internal_mutex_unlock (&process->waitMutex);
+        errno = EINVAL;
+        return -1;
+    }
+    while (c_internal_atomic_uint32_load (&process->waited) == 0) {
+        if (!process->sharedWaitActive) {
+            int savedErrno;
+
+            process->sharedWaitActive = true;
+            c_internal_mutex_unlock (&process->waitMutex);
+#if defined(_WIN32)
+            {
+                DWORD waitResult;
+
+                waitResult = WaitForSingleObject (process->handle, INFINITE);
+                if (waitResult != WAIT_OBJECT_0 || !GetExitCodeProcess (process->handle, (DWORD*)exitCode)) {
+                    errno = EIO;
+                    result = -1;
+                }
+            }
+#else
+            {
+                int   status;
+                pid_t waitResult;
+
+                do {
+                    waitResult = waitpid (process->pid, &status, 0);
+                } while (waitResult < 0 && errno == EINTR);
+                if (waitResult != process->pid) {
+                    result = -1;
+                } else {
+                    *exitCode = c_process_status_to_exit_code (status);
+                }
+            }
+#endif
+            savedErrno = errno;
+            c_internal_mutex_lock (&process->waitMutex);
+            process->sharedWaitActive = false;
+            if (result == 0) {
+                process->observedExitCode = *exitCode;
+                c_internal_atomic_uint32_store (&process->observedExit, 1);
+                c_internal_atomic_uint32_store (&process->waited, 1);
+            }
+            c_internal_condition_notify_all (&process->waitCondition);
+            c_internal_mutex_unlock (&process->waitMutex);
+            if (result != 0) {
+                errno = savedErrno;
+            }
+            return result;
+        }
+        c_internal_condition_wait (&process->waitCondition, &process->waitMutex);
+    }
+    *exitCode = process->observedExitCode;
+    c_internal_mutex_unlock (&process->waitMutex);
+    return 0;
+}
+
 int c_process_terminate (CProcess* process)
 {
     if (process == NULL || c_internal_atomic_uint32_load (&process->waited) != 0) {
@@ -927,6 +1046,8 @@ bool c_process_free (CProcess* process)
         }
 
         CloseHandle (process->handle);
+        c_internal_condition_destroy (&process->waitCondition);
+        c_internal_mutex_destroy (&process->waitMutex);
         c_internal_mutex_destroy (&process->pipeMutex);
         c_free (process);
         return result;
@@ -943,6 +1064,8 @@ bool c_process_free (CProcess* process)
         }
 
         c_internal_mutex_destroy (&process->pipeMutex);
+        c_internal_condition_destroy (&process->waitCondition);
+        c_internal_mutex_destroy (&process->waitMutex);
         c_free (process);
         return result;
     }

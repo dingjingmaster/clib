@@ -6,7 +6,7 @@
 |---|---|---|---|---|---|---|
 | M12 线程与线程池 | `CThread` create/join/free、超时 join；`CThreadPool` close/join/free、pending、取消、超时 join、优先级 FIFO；push/close 和 cancel_pending/worker 并发；opt-in 任务结果回调、首个失败查询、运行中首个失败快照、opt-in 全部错误集合 | close/free 与其他操作并发、强制取消、detach、隐式后台回收 | 多调用者 join、任务回调重入等未定义组合 | — | worker 动态伸缩 | 205 全部错误集合首切片完成；普通/TSan/ASan/UBSan 全量 CTest 301/301，Valgrind 10/10 |
 | M13 系统与 I/O 基础 | 时间/时区、环境、路径、文件、原子写、目录、映射、同步 Channel | Channel 跨线程共享、未定义的非阻塞语义 | 同路径并发文件操作顺序、平台时区数据库具体更新时机 | 非阻塞/异步 I/O、文件变化通知、独立时区数据库 | 非阻塞/异步 I/O、文件变化通知、时区数据更新策略 | 206 已确认现有 Channel/Poll 不足以安全扩展异步模型；保持暂缓 |
-| M14 进程 | spawn、环境、stdin/stdout/stderr 管道、wait、超时、terminate、运行状态查询；terminate/wait、terminate/is_running 并发和管道读超时/关闭/退出竞态 | wait/wait_timeout 与 is_running 并发、free 与其他操作并发 | 关闭后具体平台 errno、多个 wait 调用者的隐含时序 | 多调用者共享等待结果、异步管道、进程组/作业控制 | 取消与所有权组合、默认后台回收 | TSan/ASan/UBSan 定向各 4/4；管道私有锁；主进程 Valgrind 0 errors；全量 CTest 265/265 |
+| M14 进程 | spawn、环境、stdin/stdout/stderr 管道、wait、共享等待、超时、terminate、运行状态查询；terminate/wait、terminate/is_running 并发和管道读超时/关闭/退出竞态 | wait/wait_timeout/is_running 与 shared wait 混用并发、free 与其他操作并发 | 关闭后具体平台 errno、共享等待失败后的重试时序 | 共享超时等待、异步管道、进程组/作业控制 | 取消与所有权组合、默认后台回收 | M14 共享阻塞等待首切片；普通/ASan/UBSan/TSan 全量 CTest 301/301，Valgrind 10/10，格式与静态检查通过 |
 | M15 Context/Loop/Source | Context 投递/优先级/超时迭代；Loop quit/超时；Idle、Timer、周期 Timer、Signal、I/O、Child、Source 优先级和同优先级 FIFO；跨线程销毁期间回调完成同步；周期回调不重入；并发 destroy 唯一成功 | 回调内 destroy、attach/detach、跨 Context 迁移、依赖隐式 Source 所有权 | 公平性/优先级饥饿上限、复杂生命周期下的内部调度顺序 | 若未来需要安全迁移或共享所有权，需独立生命周期 API | 公平性保证、attach/detach、跨 Context 迁移、引用计数公共 ABI | TSan/ASan/UBSan 定向各 4/4，Valgrind 0 errors，Linux 全量 CTest 265/265 |
 
 ## 当前结论

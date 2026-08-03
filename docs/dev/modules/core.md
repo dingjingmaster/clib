@@ -630,7 +630,9 @@ K.1 增加显式 `CLogRouter`，承载 handler 注册、移除、domain/level �
 
 `c_process_read_stdout_timeout()` 和 `c_process_read_stderr_timeout()` 使用平台管道可读等待，在限定毫秒内读取 stdout/stderr；无数据超时返回 `ETIMEDOUT` 且不消费、不改写输出参数，EOF 返回成功和 0 字节，不改变既有阻塞读取及管道所有权。
 
-`CProcess` 的并发契约只覆盖明确列出的操作组合：`terminate()` 与 `wait()`/`is_running()` 可并发，状态查询是瞬时快照；可能回收子进程状态的 `wait()`、`wait_timeout()` 和 `is_running()` 必须由调用方串行协调。`free()` 必须在 wait 成功后单独调用，不得与其他操作并发。管道端点共享私有同步，不因读超时、进程退出或关闭竞态暴露已关闭句柄；端点 close 幂等成功，关闭后的具体平台 errno 不属于公共承诺。
+`CProcess` 的并发契约只覆盖明确列出的操作组合：`terminate()` 与 `wait()`/`is_running()` 可并发，状态查询是瞬时快照；多个 `wait_shared()` 可并发并共享同一退出码，但 `wait_shared()` 不得与 `wait()`、`wait_timeout()` 或 `is_running()` 混用并发；可能回收子进程状态的旧等待 API 必须由调用方串行协调。`free()` 必须在 wait 成功后单独调用，不得与其他操作并发。管道端点共享私有同步，不因读超时、进程退出或关闭竞态暴露已关闭句柄；端点 close 幂等成功，关闭后的具体平台 errno 不属于公共承诺。
+
+`c_process_wait_shared()` 仅与自身并发调用共享一个平台退出码；它不与旧等待、状态查询 API 混用，并在成功后保留既有 `free()` 生命周期要求。
 
 `c_process_spawn_with_directory()` 和 `c_process_spawn_with_pipes_directory()` 允许调用方指定子进程工作目录；目录参数只借用到启动调用返回，不由 `CProcess` 持有。NULL 保持默认目录，空字符串被拒绝；child setup、进程组和异步 child watch 仍未实现。
 

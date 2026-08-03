@@ -16,6 +16,10 @@
 
 ## 索引
 
+| 2026-08-03 | L3 | system, lifecycle, concurrency, public-contract, performance-critical | core | research | [207-research-m14-process-shared-wait.md](207-research-m14-process-shared-wait.md) | 已确认 | 冻结阻塞式多调用者共享等待、单一回收者、退出码缓存和旧 API 混用禁区 |
+| 2026-08-03 | L3 | system, lifecycle, concurrency, public-contract, performance-critical | core | plan | [207-plan-m14-process-shared-wait.md](207-plan-m14-process-shared-wait.md) | 已完成 | 增加共享等待同步状态、公共 ABI、导出接线和并发回归测试 |
+| 2026-08-03 | L3 | system, lifecycle, concurrency, public-contract, performance-critical | core | summary | [207-summary-m14-process-shared-wait.md](207-summary-m14-process-shared-wait.md) | 已完成 | 完成共享阻塞等待实现；普通/ASan/UBSan/TSan 全量 CTest 301/301，Valgrind 10/10，格式与静态检查通过 |
+
 | 日期 | 级别 | 风险标签 | 模块 | 类型 | 关联文档 | 状态 | 摘要 |
 |------|------|----------|------|------|----------|------|------|
 | 2026-08-03 | L3 | memory, lifecycle, public-contract, performance-critical, release | core | research | [201-research-glib-core-e-string.md](201-research-glib-core-e-string.md) | 已确认 | 固化 CString 任意字节、内嵌 NUL、强失败保证、所有权转移、UTF-8 不隐式校验和线程边界 |

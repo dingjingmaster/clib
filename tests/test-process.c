@@ -14,6 +14,13 @@ typedef struct
 
 typedef struct
 {
+    CProcess* process;
+    int       exitCode;
+    int       result;
+} SharedWaitProcess;
+
+typedef struct
+{
     CProcess*    process;
     CAsyncQueue* started;
     size_t       observations;
@@ -34,6 +41,13 @@ static void wait_process_worker (void* userData)
     WaitProcess* state = (WaitProcess*)userData;
 
     state->result = c_process_wait (state->process, &state->exitCode);
+}
+
+static void shared_wait_process_worker (void* userData)
+{
+    SharedWaitProcess* state = (SharedWaitProcess*)userData;
+
+    state->result = c_process_wait_shared (state->process, &state->exitCode);
 }
 
 static void observe_process_worker (void* userData)
@@ -100,6 +114,29 @@ int main (void)
         !c_process_free (process)) {
         c_process_free (process);
         return 2;
+    }
+
+    process = c_process_spawn (executable, arguments, sizeof (arguments) / sizeof (arguments[0]) - 1);
+    if (process == NULL) {
+        return 1;
+    }
+    {
+        CThread*          firstThread;
+        CThread*          secondThread;
+        SharedWaitProcess first = {process, -1, -1};
+        SharedWaitProcess second = {process, -1, -1};
+
+        firstThread = c_thread_new (shared_wait_process_worker, &first);
+        secondThread = c_thread_new (shared_wait_process_worker, &second);
+        if (firstThread == NULL || secondThread == NULL || !c_thread_join (firstThread) ||
+            !c_thread_join (secondThread) || !c_thread_free (firstThread) || !c_thread_free (secondThread) ||
+            first.result != 0 || second.result != 0 || first.exitCode != 7 || second.exitCode != 7 ||
+            !c_process_free (process)) {
+            c_thread_free (firstThread);
+            c_thread_free (secondThread);
+            c_process_free (process);
+            return 1;
+        }
     }
     process = c_process_spawn (executable, terminateArguments,
                                sizeof (terminateArguments) / sizeof (terminateArguments[0]) - 1);
