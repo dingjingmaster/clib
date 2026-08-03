@@ -15,12 +15,19 @@ typedef struct _CSource CSource;
 
 typedef bool (*CSourceFunc) (void* userData);
 typedef void (*CChildSourceFunc) (int exitCode, void* userData);
+typedef bool (*CSourcePrepareFunc) (CSource* source, int64_t* timeoutUs, void* userData);
+typedef bool (*CSourceCheckFunc) (CSource* source, void* userData);
+typedef bool (*CSourceDispatchFunc) (CSource* source, void* userData);
 
 /** @brief 创建并投递一个可重复的 Idle Source。 */
 C_API CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* userData);
 
 /** @brief 创建手动触发的 Custom Source；Source 只绑定创建时的单个 Context。 */
 C_API CSource* c_source_new_custom (CContext* context, CSourceFunc func, void* userData);
+C_API CSource* c_source_new_extended (CContext* context, CSourcePrepareFunc prepare, CSourceCheckFunc check,
+                                      CSourceDispatchFunc dispatch, void* userData);
+C_API bool     c_source_prepare (CSource* source, int64_t* timeoutUs, bool* ready);
+C_API bool     c_source_check (CSource* source, bool* ready);
 
 /** @brief 创建由 Poll 事件触发一次的 Source；handle 所有权仍归调用方。 */
 C_API CSource* c_source_new_poll (CContext* context, intptr_t handle, short events, CSourceFunc func, void* userData);

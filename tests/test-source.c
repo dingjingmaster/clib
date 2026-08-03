@@ -54,6 +54,28 @@ static bool custom_callback (void* userData)
     return true;
 }
 
+static bool extended_prepare (CSource* source, int64_t* timeoutUs, void* userData)
+{
+    (void)source;
+    *(int*)userData += 1;
+    *timeoutUs = 1000;
+    return false;
+}
+
+static bool extended_check (CSource* source, void* userData)
+{
+    (void)source;
+    *(int*)userData += 1;
+    return true;
+}
+
+static bool extended_dispatch (CSource* source, void* userData)
+{
+    (void)source;
+    *(int*)userData += 1;
+    return false;
+}
+
 static bool stop_signal (void* userData)
 {
     int* count = (int*)userData;
@@ -188,6 +210,20 @@ int main (void)
     assert (c_context_iteration (context, false));
     assert (customCount == 1);
     assert (c_source_destroy (source));
+
+    {
+        int     extendedCount = 0;
+        int64_t timeoutUs = 0;
+        bool    ready = true;
+        source = c_source_new_extended (context, extended_prepare, extended_check, extended_dispatch, &extendedCount);
+        assert (source != NULL);
+        assert (c_source_prepare (source, &timeoutUs, &ready) && !ready && timeoutUs == 1000);
+        assert (c_source_check (source, &ready) && ready);
+        assert (c_source_trigger (source));
+        assert (c_context_iteration (context, false));
+        assert (extendedCount == 3);
+        assert (c_source_destroy (source));
+    }
 #if !defined(_WIN32)
     {
         int     descriptors[2];

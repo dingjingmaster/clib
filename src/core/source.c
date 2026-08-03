@@ -14,6 +14,7 @@
 #include <errno.h>
 #include <limits.h>
 #include <signal.h>
+#include <string.h>
 
 #if defined(_WIN32)
 #include <windows.h>
@@ -51,18 +52,22 @@ struct _CSource
     bool                  signalSource;
     int                   signalNumber;
     void (*oldSignalHandler) (int);
-    CProcess*          process;
-    CChildSourceFunc   childFunc;
-    int                exitCode;
-    bool               periodic;
-    CInternalMutex     callbackMutex;
-    CInternalCondition callbackCondition;
-    bool               callbackDone;
-    bool               callbackInFlight;
-    bool               callbackRepeat;
-    bool               manual;
-    bool               customPoll;
-    short              pollEvents;
+    CProcess*           process;
+    CChildSourceFunc    childFunc;
+    int                 exitCode;
+    bool                periodic;
+    CInternalMutex      callbackMutex;
+    CInternalCondition  callbackCondition;
+    bool                callbackDone;
+    bool                callbackInFlight;
+    bool                callbackRepeat;
+    bool                manual;
+    bool                customPoll;
+    short               pollEvents;
+    bool                extended;
+    CSourcePrepareFunc  prepare;
+    CSourceCheckFunc    check;
+    CSourceDispatchFunc dispatch;
 };
 
 static void c_source_dispatch (void* userData);
@@ -106,7 +111,9 @@ static void c_source_dispatch (void* userData)
         c_source_release (source);
         return;
     }
-    if (source->child) {
+    if (source->extended) {
+        repeat = source->dispatch (source, source->userData);
+    } else if (source->child) {
         source->childFunc (source->exitCode, source->userData);
         repeat = false;
     } else if (source->periodic || source->signalSource) {
@@ -290,7 +297,7 @@ CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* userData)
         errno = EINVAL;
         return NULL;
     }
-    source = (CSource*)c_malloc (sizeof (*source));
+    source = (CSource*)c_calloc (1, sizeof (*source));
     if (source == NULL) {
         return NULL;
     }
@@ -331,7 +338,7 @@ CSource* c_source_new_custom (CContext* context, CSourceFunc func, void* userDat
         errno = EINVAL;
         return NULL;
     }
-    source = (CSource*)c_malloc (sizeof (*source));
+    source = (CSource*)c_calloc (1, sizeof (*source));
     if (source == NULL) {
         return NULL;
     }
@@ -360,6 +367,60 @@ CSource* c_source_new_custom (CContext* context, CSourceFunc func, void* userDat
     return source;
 }
 
+CSource* c_source_new_extended (CContext* context, CSourcePrepareFunc prepare, CSourceCheckFunc check,
+                                CSourceDispatchFunc dispatch, void* userData)
+{
+    CSource* source;
+
+    if (context == NULL || dispatch == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    source = c_calloc (1, sizeof (*source));
+    if (source == NULL)
+        return NULL;
+    memset (source, 0, sizeof (*source));
+    source->context = context;
+    source->userData = userData;
+    source->manual = true;
+    source->extended = true;
+    source->prepare = prepare;
+    source->check = check;
+    source->dispatch = dispatch;
+    c_internal_atomic_uint32_init (&source->active, 1);
+    c_internal_atomic_uint32_init (&source->refs, 1);
+    c_internal_atomic_uint32_init (&source->priority, c_source_encode_priority (0));
+    return source;
+}
+
+bool c_source_prepare (CSource* source, int64_t* timeoutUs, bool* ready)
+{
+    if (source == NULL || !source->extended || timeoutUs == NULL || ready == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    if (c_internal_atomic_uint32_load (&source->active) == 0) {
+        errno = EPIPE;
+        return false;
+    }
+    *ready = source->prepare == NULL ? false : source->prepare (source, timeoutUs, source->userData);
+    return true;
+}
+
+bool c_source_check (CSource* source, bool* ready)
+{
+    if (source == NULL || !source->extended || ready == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    if (c_internal_atomic_uint32_load (&source->active) == 0) {
+        errno = EPIPE;
+        return false;
+    }
+    *ready = source->check == NULL ? false : source->check (source, source->userData);
+    return true;
+}
+
 CSource* c_source_new_poll (CContext* context, intptr_t handle, short events, CSourceFunc func, void* userData)
 {
     CSource* source;
@@ -369,7 +430,7 @@ CSource* c_source_new_poll (CContext* context, intptr_t handle, short events, CS
         errno = EINVAL;
         return NULL;
     }
-    source = (CSource*)c_malloc (sizeof (*source));
+    source = (CSource*)c_calloc (1, sizeof (*source));
     if (source == NULL) {
         return NULL;
     }
@@ -429,7 +490,7 @@ CSource* c_source_new_timeout (CContext* context, uint32_t timeoutMs, CSourceFun
         errno = EINVAL;
         return NULL;
     }
-    source = (CSource*)c_malloc (sizeof (*source));
+    source = (CSource*)c_calloc (1, sizeof (*source));
     if (source == NULL) {
         return NULL;
     }
@@ -471,7 +532,7 @@ CSource* c_source_new_readable (CContext* context, intptr_t handle, CSourceFunc 
         errno = EINVAL;
         return NULL;
     }
-    source = (CSource*)c_malloc (sizeof (*source));
+    source = (CSource*)c_calloc (1, sizeof (*source));
     if (source == NULL) {
         return NULL;
     }
@@ -513,7 +574,7 @@ CSource* c_source_new_writable (CContext* context, intptr_t handle, CSourceFunc 
         errno = EINVAL;
         return NULL;
     }
-    source = (CSource*)c_malloc (sizeof (*source));
+    source = (CSource*)c_calloc (1, sizeof (*source));
     if (source == NULL) {
         return NULL;
     }
@@ -556,7 +617,7 @@ CSource* c_source_new_signal (CContext* context, int signalNumber, CSourceFunc f
         errno = EINVAL;
         return NULL;
     }
-    source = (CSource*)c_malloc (sizeof (*source));
+    source = (CSource*)c_calloc (1, sizeof (*source));
     if (source == NULL)
         return NULL;
     source->context = context;
@@ -629,7 +690,7 @@ CSource* c_source_new_periodic (CContext* context, uint32_t intervalMs, CSourceF
         errno = EINVAL;
         return NULL;
     }
-    source = (CSource*)c_malloc (sizeof (*source));
+    source = (CSource*)c_calloc (1, sizeof (*source));
     if (source == NULL) {
         return NULL;
     }
@@ -687,7 +748,7 @@ CSource* c_source_new_child (CContext* context, CProcess* process, CChildSourceF
         errno = EINVAL;
         return NULL;
     }
-    source = (CSource*)c_malloc (sizeof (*source));
+    source = c_calloc (1, sizeof (*source));
     if (source == NULL) {
         return NULL;
     }

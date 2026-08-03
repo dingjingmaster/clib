@@ -595,6 +595,9 @@ set(
     c_timezone_rules_free
     c_timezone_rules_get_offset
     c_timezone_rules_get_offsets
+    c_source_new_extended
+    c_source_prepare
+    c_source_check
     c_datetime_init_timezone
     c_variant_get_uint64
     c_variant_new_boolean
