@@ -645,10 +645,33 @@ set(
     c_variant_new_uint32
     c_variant_new_handle
     c_variant_type_spec_new
+    c_variant_type_spec_copy
     c_variant_type_spec_free
     c_variant_type_spec_get_string
+    c_variant_type_spec_dup_string
+    c_variant_type_string_is_valid
+    c_variant_type_string_scan
+    c_variant_type_spec_is_definite
+    c_variant_type_spec_is_basic
+    c_variant_type_spec_is_maybe
+    c_variant_type_spec_is_array
+    c_variant_type_spec_is_tuple
+    c_variant_type_spec_is_dict_entry
+    c_variant_type_spec_is_variant
     c_variant_type_spec_is_container
     c_variant_type_spec_equal
+    c_variant_type_spec_hash
+    c_variant_type_spec_is_subtype_of
+    c_variant_type_spec_element
+    c_variant_type_spec_first
+    c_variant_type_spec_next
+    c_variant_type_spec_n_items
+    c_variant_type_spec_key
+    c_variant_type_spec_value
+    c_variant_type_spec_new_array
+    c_variant_type_spec_new_maybe
+    c_variant_type_spec_new_tuple
+    c_variant_type_spec_new_dict_entry
     c_variant_new_double
     c_variant_get_double
     c_wakeup_init
