@@ -16,6 +16,10 @@
 
 ## 索引
 
+| 2026-08-03 | L3 | system, public-contract, memory, release | core | research | [212-research-glib-core-c-timezone-history.md](212-research-glib-core-c-timezone-history.md) | 已确认 | 固化历史时区/DST 数据来源、版本、许可证、歧义时间和跨平台边界，当前延期 |
+| 2026-08-03 | L3 | system, public-contract, memory, release | core | plan | [212-plan-glib-core-c-timezone-history.md](212-plan-glib-core-c-timezone-history.md) | 已完成 | 完成 C.5 历史时区能力的后端和 ABI 风险评估，决定不实现 |
+| 2026-08-03 | L3 | system, public-contract, memory, release | core | summary | [212-summary-glib-core-c-timezone-history.md](212-summary-glib-core-c-timezone-history.md) | 已完成 | 固化固定偏移契约，历史规则与 DST 延期 |
+
 | 2026-08-03 | L3 | system, lifecycle, concurrency, public-contract, performance-critical | core/loop | research | [211-research-m13-iohandle-watcher.md](211-research-m13-iohandle-watcher.md) | 已确认 | 固化 IOHandle/watcher 所有权、事件模型、取消、回调线程和平台句柄待冻结边界 |
 | 2026-08-03 | L3 | system, lifecycle, concurrency, public-contract, performance-critical | core/loop | plan | [211-plan-m13-iohandle-watcher.md](211-plan-m13-iohandle-watcher.md) | 已完成 | 确认不修改 CChannel/CPollFd/既有 I/O Source，等待独立 watcher 设计 |
 | 2026-08-03 | L3 | system, lifecycle, concurrency, public-contract, performance-critical | core/loop | summary | [211-summary-m13-iohandle-watcher.md](211-summary-m13-iohandle-watcher.md) | 已完成 | 完成 M13 watcher 可行性评估并延期实现 |
