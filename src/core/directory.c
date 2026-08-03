@@ -8,8 +8,8 @@
 #include <clib/string-util.h>
 
 #include <errno.h>
-#include <stdio.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -262,11 +262,11 @@ int c_directory_create_temp (char** path)
     }
 #if defined(_WIN32)
     {
-        char        temporaryPath[MAX_PATH + 1];
-        char*       candidate;
-        DWORD       pathSize;
-        static LONG counter;
-        size_t      prefixSize;
+        char         temporaryPath[MAX_PATH + 1];
+        char*        candidate;
+        DWORD        pathSize;
+        static LONG  counter;
+        size_t       prefixSize;
         unsigned int attempt;
 
         pathSize = GetTempPathA ((DWORD)sizeof (temporaryPath), temporaryPath);
@@ -310,8 +310,8 @@ int c_directory_create_temp (char** path)
         static const char suffix[] = "clib-dir-XXXXXX";
         const char*       temporaryPath = getenv ("TMPDIR");
         char*             candidate;
-        size_t             pathSize;
-        size_t             suffixSize = sizeof (suffix);
+        size_t            pathSize;
+        size_t            suffixSize = sizeof (suffix);
 
         if (temporaryPath == NULL || temporaryPath[0] == '\0') {
             temporaryPath = "/tmp";
@@ -351,6 +351,167 @@ int c_directory_remove (const char* path)
 #else
     return rmdir (path);
 #endif
+}
+
+static bool c_directory_path_safe (const char* path)
+{
+    const char* cursor;
+    const char* component;
+    size_t      length;
+    if (path == NULL || path[0] == '\0')
+        return false;
+    length = strlen (path);
+    while (length > 1 && (path[length - 1] == '/' || path[length - 1] == '\\'))
+        --length;
+#if defined(_WIN32)
+    if (length == 1 && (path[0] == '/' || path[0] == '\\'))
+        return false;
+    if (length == 2 && path[1] == ':' && ((path[0] >= 'A' && path[0] <= 'Z') || (path[0] >= 'a' && path[0] <= 'z')))
+        return false;
+#else
+    if (length == 1 && path[0] == '/')
+        return false;
+#endif
+    component = path;
+    for (cursor = path; cursor <= path + length; ++cursor) {
+        bool delimiter = cursor == path + length || *cursor == '/' || *cursor == '\\' || *cursor == '\0';
+        if (!delimiter)
+            continue;
+        if (cursor == component) {
+            component = cursor + 1;
+            continue;
+        }
+        if ((size_t)(cursor - component) == 1 && component[0] == '.')
+            return false;
+        if ((size_t)(cursor - component) == 2 && component[0] == '.' && component[1] == '.')
+            return false;
+        component = cursor + 1;
+    }
+    return true;
+}
+
+static char* c_directory_join (const char* parent, const char* name)
+{
+    size_t parentSize = strlen (parent);
+    size_t nameSize = strlen (name);
+    bool   separator = parentSize != 0 && parent[parentSize - 1] != '/' && parent[parentSize - 1] != '\\';
+    size_t size;
+    char*  result;
+    if (parentSize > SIZE_MAX - nameSize - (separator ? 2 : 1)) {
+        errno = EOVERFLOW;
+        return NULL;
+    }
+    size = parentSize + nameSize + (separator ? 1 : 0);
+    result = (char*)c_malloc (size + 1);
+    if (result == NULL)
+        return NULL;
+    memcpy (result, parent, parentSize);
+    if (separator)
+        result[parentSize++] =
+#if defined(_WIN32)
+            '\\';
+#else
+            '/';
+#endif
+    memcpy (result + parentSize, name, nameSize);
+    result[size] = '\0';
+    return result;
+}
+
+#if defined(_WIN32)
+static int c_directory_remove_recursive_impl (const char* path)
+{
+    WIN32_FIND_DATAA data;
+    HANDLE           handle;
+    char*            pattern;
+    int              result = 0;
+    pattern = c_directory_join (path, "*");
+    if (pattern == NULL)
+        return -1;
+    handle = FindFirstFileA (pattern, &data);
+    c_free (pattern);
+    if (handle == INVALID_HANDLE_VALUE) {
+        errno = ENOENT;
+        return -1;
+    }
+    do {
+        char* child;
+        if (strcmp (data.cFileName, ".") == 0 || strcmp (data.cFileName, "..") == 0)
+            continue;
+        child = c_directory_join (path, data.cFileName);
+        if (child == NULL) {
+            result = -1;
+            break;
+        }
+        if ((data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0 &&
+            (data.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) == 0)
+            result = c_directory_remove_recursive_impl (child);
+        else if ((data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0)
+            result = RemoveDirectoryA (child) != 0 ? 0 : -1;
+        else
+            result = DeleteFileA (child) != 0 ? 0 : -1;
+        c_free (child);
+        if (result != 0) {
+            errno = EIO;
+            break;
+        }
+    } while (FindNextFileA (handle, &data));
+    FindClose (handle);
+    if (result == 0 && RemoveDirectoryA (path) == 0)
+        result = -1;
+    if (result != 0 && errno == 0)
+        errno = EIO;
+    return result;
+}
+#else
+static int c_directory_remove_recursive_impl (const char* path)
+{
+    DIR*           directory;
+    struct dirent* entry;
+    int            result = 0;
+    directory = opendir (path);
+    if (directory == NULL)
+        return -1;
+    for (;;) {
+        char*       child;
+        struct stat status;
+        errno = 0;
+        entry = readdir (directory);
+        if (entry == NULL)
+            break;
+        if (strcmp (entry->d_name, ".") == 0 || strcmp (entry->d_name, "..") == 0)
+            continue;
+        child = c_directory_join (path, entry->d_name);
+        if (child == NULL) {
+            result = -1;
+            break;
+        }
+        if (lstat (child, &status) != 0)
+            result = -1;
+        else if (S_ISDIR (status.st_mode))
+            result = c_directory_remove_recursive_impl (child);
+        else
+            result = unlink (child);
+        c_free (child);
+        if (result != 0)
+            break;
+    }
+    if (result == 0 && errno != 0)
+        result = -1;
+    closedir (directory);
+    if (result == 0 && rmdir (path) != 0)
+        result = -1;
+    return result;
+}
+#endif
+
+int c_directory_remove_recursive (const char* path)
+{
+    if (!c_directory_path_safe (path)) {
+        errno = EINVAL;
+        return -1;
+    }
+    return c_directory_remove_recursive_impl (path);
 }
 
 char** c_directory_list (const char* path, size_t* count)

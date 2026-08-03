@@ -53,6 +53,13 @@ C_API int c_directory_create_temp (char** path);
 /** @brief 删除空目录。 */
 C_API int c_directory_remove (const char* path);
 
+/**
+ * @brief 非跟随符号链接/reparse point 递归删除目录树。
+ * @return 成功返回 0；失败返回 -1 并设置 errno。
+ * @note 失败不回滚已删除项；拒绝空路径、`.`、`..` 和文件系统根目录。
+ */
+C_API int c_directory_remove_recursive (const char* path);
+
 C_END_EXTERN_C
 
 #endif

@@ -197,6 +197,7 @@ set(
     c_directory_create_parents
     c_directory_create_temp
     c_directory_remove
+    c_directory_remove_recursive
     c_file_mapping_open
     c_file_mapping_data
     c_file_mapping_size

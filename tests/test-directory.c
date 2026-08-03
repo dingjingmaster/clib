@@ -4,6 +4,8 @@
 
 #include <errno.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 int main (void)
 {
@@ -71,6 +73,44 @@ int main (void)
         return 11;
     }
     c_free (temporaryPath);
+
+    if (c_directory_create_temp (&temporaryPath) != 0 || temporaryPath == NULL)
+        return 13;
+    {
+        char* nested = (char*)malloc (strlen (temporaryPath) + 8);
+        FILE* stream;
+        if (nested == NULL)
+            return 14;
+        sprintf (nested, "%s/nested", temporaryPath);
+        if (c_directory_create_parents (nested) != 0) {
+            free (nested);
+            c_free (temporaryPath);
+            return 15;
+        }
+        {
+            char* filePath = (char*)malloc (strlen (nested) + 8);
+            if (filePath == NULL)
+                return 16;
+            sprintf (filePath, "%s/file", nested);
+            stream = fopen (filePath, "wb");
+            free (filePath);
+        }
+        if (stream == NULL || fclose (stream) != 0) {
+            free (nested);
+            c_free (temporaryPath);
+            return 16;
+        }
+        if (c_directory_remove_recursive (temporaryPath) != 0) {
+            free (nested);
+            c_free (temporaryPath);
+            return 17;
+        }
+        free (nested);
+    }
+    c_free (temporaryPath);
+    errno = 0;
+    if (c_directory_remove_recursive ("/") != -1 || errno != EINVAL)
+        return 18;
     temporaryPath = (char*)"unchanged";
     errno = 0;
     if (c_directory_create_temp (NULL) != -1 || errno != EINVAL) {
