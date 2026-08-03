@@ -583,6 +583,9 @@ set(
     c_variant_get_maybe
     c_variant_get_maybe_child_type
     c_variant_get_variant
+    c_variant_get_dict_entry
+    c_variant_get_dictionary_types
+    c_variant_get_fixed_array_element_type
     c_variant_get_uint64
     c_variant_new_boolean
     c_variant_new_byte
@@ -612,6 +615,10 @@ set(
     c_variant_new_maybe
     c_variant_new_maybe_empty
     c_variant_new_variant
+    c_variant_new_dict_entry
+    c_variant_new_dictionary
+    c_variant_new_empty_dictionary
+    c_variant_new_fixed_array
     c_variant_new_tuple
     c_variant_new_uint64
     c_variant_ref

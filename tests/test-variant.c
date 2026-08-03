@@ -17,11 +17,17 @@ int main (void)
     CVariant*    maybeValue = c_variant_new_maybe (integerValue);
     CVariant*    emptyMaybe = c_variant_new_maybe_empty (C_VARIANT_TYPE_STRING);
     CVariant*    variantValue = c_variant_new_variant (stringValue);
+    CVariant*    entryValue = c_variant_new_dict_entry (stringValue, integerValue);
+    CVariant*    dictionary;
+    CVariant*    emptyDictionary = c_variant_new_empty_dictionary (C_VARIANT_TYPE_STRING, C_VARIANT_TYPE_INT64);
+    CVariant*    fixedArray;
     CVariant*    children[] = {booleanValue, integerValue};
     CVariant*    tuple = c_variant_new_tuple (children, 2);
     CVariant*    array = c_variant_new_array (children, 2);
     CVariant*    child;
     CVariant*    nested;
+    CVariant*    key;
+    CVariant*    value;
     size_t       childCount;
     bool         booleanResult;
     double       doubleResult;
@@ -33,16 +39,19 @@ int main (void)
     int16_t      int16Result;
     uint32_t     uint32Result;
     CVariantType childType;
+    CVariantType elementType;
     size_t       index;
     assert (booleanValue != NULL && doubleValue != NULL && integerValue != NULL && stringValue != NULL &&
             byteValue != NULL && int16Value != NULL && uint32Value != NULL && pathValue != NULL &&
             signatureValue != NULL && maybeValue != NULL && emptyMaybe != NULL && variantValue != NULL &&
-            tuple != NULL && array == NULL);
+            tuple != NULL && entryValue != NULL && emptyDictionary != NULL && array == NULL);
     c_variant_unref (tuple);
     children[1] = booleanValue;
     tuple = c_variant_new_tuple (children, 2);
     array = c_variant_new_array (children, 2);
-    assert (tuple != NULL && array != NULL);
+    dictionary = c_variant_new_dictionary (&entryValue, 1);
+    fixedArray = c_variant_new_fixed_array (children, 2, C_VARIANT_TYPE_BOOLEAN);
+    assert (tuple != NULL && array != NULL && dictionary != NULL && fixedArray != NULL);
     assert (c_variant_get_boolean (booleanValue, &booleanResult) == 0 && booleanResult);
     assert (c_variant_get_double (doubleValue, &doubleResult) == 0 && doubleResult == 3.5);
     assert (c_variant_get_int64 (integerValue, &integerResult) == 0 && integerResult == -7);
@@ -59,6 +68,14 @@ int main (void)
     c_variant_unref (child);
     assert (c_variant_n_children (emptyMaybe, &childCount) == 0 && childCount == 0);
     assert (c_variant_n_children (variantValue, &childCount) == 0 && childCount == 1);
+    assert (c_variant_get_dict_entry (entryValue, &key, &value) == 0 && c_variant_type (key) == C_VARIANT_TYPE_STRING &&
+            c_variant_type (value) == C_VARIANT_TYPE_INT64);
+    c_variant_unref (key);
+    c_variant_unref (value);
+    assert (c_variant_get_dictionary_types (dictionary, &childType, &elementType) == 0 &&
+            childType == C_VARIANT_TYPE_STRING && elementType == C_VARIANT_TYPE_INT64);
+    assert (c_variant_get_fixed_array_element_type (fixedArray, &elementType) == 0 &&
+            elementType == C_VARIANT_TYPE_BOOLEAN);
     nested = integerValue;
     for (index = 0; index != 64; ++index) {
         CVariant* wrapped = c_variant_new_variant (nested);
@@ -89,6 +106,10 @@ int main (void)
     c_variant_unref (maybeValue);
     c_variant_unref (emptyMaybe);
     c_variant_unref (variantValue);
+    c_variant_unref (entryValue);
+    c_variant_unref (dictionary);
+    c_variant_unref (emptyDictionary);
+    c_variant_unref (fixedArray);
     c_variant_unref (tuple);
     c_variant_unref (array);
     c_variant_unref (stringValue);

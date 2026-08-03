@@ -17,7 +17,10 @@ CVariantIterator* c_variant_iterator_new (const CVariant* variant)
 
     if (variant == NULL ||
         (c_variant_type (variant) != C_VARIANT_TYPE_TUPLE && c_variant_type (variant) != C_VARIANT_TYPE_ARRAY &&
-         c_variant_type (variant) != C_VARIANT_TYPE_MAYBE && c_variant_type (variant) != C_VARIANT_TYPE_VARIANT)) {
+         c_variant_type (variant) != C_VARIANT_TYPE_DICT_ENTRY &&
+         c_variant_type (variant) != C_VARIANT_TYPE_DICTIONARY &&
+         c_variant_type (variant) != C_VARIANT_TYPE_FIXED_ARRAY && c_variant_type (variant) != C_VARIANT_TYPE_MAYBE &&
+         c_variant_type (variant) != C_VARIANT_TYPE_VARIANT)) {
         errno = EINVAL;
         return NULL;
     }

@@ -25,8 +25,11 @@ struct _CVariant
         char*    stringValue;
         struct
         {
-            CVariant** children;
-            size_t     count;
+            CVariant**   children;
+            size_t       count;
+            CVariantType elementType;
+            CVariantType keyType;
+            CVariantType valueType;
         } tuple;
         struct
         {
@@ -336,6 +339,136 @@ CVariant* c_variant_new_array (CVariant* const* children, size_t count)
         return NULL;
     }
     variant->value.tuple.count = count;
+    variant->value.tuple.elementType = type;
+    for (index = 0; index < count; ++index) {
+        variant->value.tuple.children[index] = c_variant_ref (children[index]);
+        if (variant->value.tuple.children[index] == NULL) {
+            while (index != 0)
+                c_variant_unref (variant->value.tuple.children[--index]);
+            c_free (variant->value.tuple.children);
+            c_free (variant);
+            return NULL;
+        }
+    }
+    return variant;
+}
+
+static bool c_variant_key_type_valid (CVariantType type)
+{
+    return type == C_VARIANT_TYPE_BOOLEAN || type == C_VARIANT_TYPE_BYTE || type == C_VARIANT_TYPE_INT16 ||
+           type == C_VARIANT_TYPE_UINT16 || type == C_VARIANT_TYPE_INT32 || type == C_VARIANT_TYPE_UINT32 ||
+           type == C_VARIANT_TYPE_HANDLE || type == C_VARIANT_TYPE_INT64 || type == C_VARIANT_TYPE_UINT64 ||
+           type == C_VARIANT_TYPE_STRING || type == C_VARIANT_TYPE_OBJECT_PATH || type == C_VARIANT_TYPE_SIGNATURE;
+}
+
+CVariant* c_variant_new_dict_entry (CVariant* key, CVariant* value)
+{
+    CVariant* children[2];
+    CVariant* entry;
+
+    if (key == NULL || value == NULL || !c_variant_key_type_valid (key->type)) {
+        errno = EINVAL;
+        return NULL;
+    }
+    children[0] = key;
+    children[1] = value;
+    entry = c_variant_new_tuple (children, 2);
+    if (entry != NULL)
+        entry->type = C_VARIANT_TYPE_DICT_ENTRY;
+    return entry;
+}
+
+CVariant* c_variant_new_dictionary (CVariant* const* entries, size_t count)
+{
+    CVariant*    variant;
+    size_t       index;
+    CVariantType keyType = C_VARIANT_TYPE_INVALID;
+    CVariantType valueType = C_VARIANT_TYPE_INVALID;
+
+    if (count != 0 && entries == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    for (index = 0; index < count; ++index) {
+        CVariant* key;
+        CVariant* value;
+        if (entries[index] == NULL || c_variant_get_dict_entry (entries[index], &key, &value) != 0)
+            return NULL;
+        if (index == 0) {
+            keyType = key->type;
+            valueType = value->type;
+        } else if (key->type != keyType || value->type != valueType) {
+            c_variant_unref (key);
+            c_variant_unref (value);
+            errno = EINVAL;
+            return NULL;
+        }
+        c_variant_unref (key);
+        c_variant_unref (value);
+    }
+    variant = c_variant_alloc (C_VARIANT_TYPE_DICTIONARY);
+    if (variant == NULL)
+        return NULL;
+    variant->value.tuple.children = c_calloc_array (count, sizeof (*variant->value.tuple.children));
+    if (count != 0 && variant->value.tuple.children == NULL) {
+        c_free (variant);
+        return NULL;
+    }
+    variant->value.tuple.count = count;
+    variant->value.tuple.keyType = keyType;
+    variant->value.tuple.valueType = valueType;
+    for (index = 0; index < count; ++index) {
+        variant->value.tuple.children[index] = c_variant_ref (entries[index]);
+        if (variant->value.tuple.children[index] == NULL) {
+            while (index != 0)
+                c_variant_unref (variant->value.tuple.children[--index]);
+            c_free (variant->value.tuple.children);
+            c_free (variant);
+            return NULL;
+        }
+    }
+    return variant;
+}
+
+CVariant* c_variant_new_empty_dictionary (CVariantType keyType, CVariantType valueType)
+{
+    CVariant* variant;
+    if (!c_variant_key_type_valid (keyType) || valueType == C_VARIANT_TYPE_INVALID) {
+        errno = EINVAL;
+        return NULL;
+    }
+    variant = c_variant_alloc (C_VARIANT_TYPE_DICTIONARY);
+    if (variant != NULL) {
+        variant->value.tuple.keyType = keyType;
+        variant->value.tuple.valueType = valueType;
+    }
+    return variant;
+}
+
+CVariant* c_variant_new_fixed_array (CVariant* const* children, size_t count, CVariantType elementType)
+{
+    CVariant* variant;
+    size_t    index;
+    if (elementType == C_VARIANT_TYPE_INVALID || (count != 0 && children == NULL)) {
+        errno = EINVAL;
+        return NULL;
+    }
+    for (index = 0; index < count; ++index) {
+        if (children[index] == NULL || children[index]->type != elementType) {
+            errno = EINVAL;
+            return NULL;
+        }
+    }
+    variant = c_variant_alloc (C_VARIANT_TYPE_FIXED_ARRAY);
+    if (variant == NULL)
+        return NULL;
+    variant->value.tuple.children = c_calloc_array (count, sizeof (*variant->value.tuple.children));
+    if (count != 0 && variant->value.tuple.children == NULL) {
+        c_free (variant);
+        return NULL;
+    }
+    variant->value.tuple.count = count;
+    variant->value.tuple.elementType = elementType;
     for (index = 0; index < count; ++index) {
         variant->value.tuple.children[index] = c_variant_ref (children[index]);
         if (variant->value.tuple.children[index] == NULL) {
@@ -372,7 +505,9 @@ void c_variant_unref (CVariant* variant)
     if (variant->type == C_VARIANT_TYPE_STRING || variant->type == C_VARIANT_TYPE_OBJECT_PATH ||
         variant->type == C_VARIANT_TYPE_SIGNATURE)
         c_free (variant->value.stringValue);
-    if (variant->type == C_VARIANT_TYPE_TUPLE || variant->type == C_VARIANT_TYPE_ARRAY) {
+    if (variant->type == C_VARIANT_TYPE_TUPLE || variant->type == C_VARIANT_TYPE_ARRAY ||
+        variant->type == C_VARIANT_TYPE_DICT_ENTRY || variant->type == C_VARIANT_TYPE_DICTIONARY ||
+        variant->type == C_VARIANT_TYPE_FIXED_ARRAY) {
         size_t index;
         for (index = 0; index < variant->value.tuple.count; ++index)
             c_variant_unref (variant->value.tuple.children[index]);
@@ -505,18 +640,61 @@ int c_variant_get_variant (const CVariant* variant, CVariant** child)
     return *child == NULL ? -1 : 0;
 }
 
+int c_variant_get_dict_entry (const CVariant* variant, CVariant** key, CVariant** value)
+{
+    if (variant == NULL || variant->type != C_VARIANT_TYPE_DICT_ENTRY || key == NULL || value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *key = c_variant_ref (variant->value.tuple.children[0]);
+    if (*key == NULL)
+        return -1;
+    *value = c_variant_ref (variant->value.tuple.children[1]);
+    if (*value == NULL) {
+        c_variant_unref (*key);
+        return -1;
+    }
+    return 0;
+}
+
+int c_variant_get_dictionary_types (const CVariant* variant, CVariantType* keyType, CVariantType* valueType)
+{
+    if (variant == NULL || variant->type != C_VARIANT_TYPE_DICTIONARY || keyType == NULL || valueType == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *keyType = variant->value.tuple.keyType;
+    *valueType = variant->value.tuple.valueType;
+    return 0;
+}
+
+int c_variant_get_fixed_array_element_type (const CVariant* variant, CVariantType* elementType)
+{
+    if (variant == NULL || variant->type != C_VARIANT_TYPE_FIXED_ARRAY || elementType == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *elementType = variant->value.tuple.elementType;
+    return 0;
+}
+
 int c_variant_n_children (const CVariant* variant, size_t* count)
 {
     if (variant == NULL ||
         (variant->type != C_VARIANT_TYPE_TUPLE && variant->type != C_VARIANT_TYPE_ARRAY &&
-         variant->type != C_VARIANT_TYPE_MAYBE && variant->type != C_VARIANT_TYPE_VARIANT) ||
+         variant->type != C_VARIANT_TYPE_DICT_ENTRY && variant->type != C_VARIANT_TYPE_DICTIONARY &&
+         variant->type != C_VARIANT_TYPE_FIXED_ARRAY && variant->type != C_VARIANT_TYPE_MAYBE &&
+         variant->type != C_VARIANT_TYPE_VARIANT) ||
         count == NULL) {
         errno = EINVAL;
         return -1;
     }
-    *count = variant->type == C_VARIANT_TYPE_TUPLE || variant->type == C_VARIANT_TYPE_ARRAY ? variant->value.tuple.count
-             : variant->value.wrapper.child == NULL                                         ? 0
-                                                                                            : 1;
+    *count = variant->type == C_VARIANT_TYPE_TUPLE || variant->type == C_VARIANT_TYPE_ARRAY ||
+                     variant->type == C_VARIANT_TYPE_DICT_ENTRY || variant->type == C_VARIANT_TYPE_DICTIONARY ||
+                     variant->type == C_VARIANT_TYPE_FIXED_ARRAY
+                 ? variant->value.tuple.count
+             : variant->value.wrapper.child == NULL ? 0
+                                                    : 1;
     return 0;
 }
 
@@ -526,14 +704,19 @@ int c_variant_get_child (const CVariant* variant, size_t index, CVariant** child
 
     if (variant == NULL ||
         (variant->type != C_VARIANT_TYPE_TUPLE && variant->type != C_VARIANT_TYPE_ARRAY &&
-         variant->type != C_VARIANT_TYPE_MAYBE && variant->type != C_VARIANT_TYPE_VARIANT) ||
+         variant->type != C_VARIANT_TYPE_DICT_ENTRY && variant->type != C_VARIANT_TYPE_DICTIONARY &&
+         variant->type != C_VARIANT_TYPE_FIXED_ARRAY && variant->type != C_VARIANT_TYPE_MAYBE &&
+         variant->type != C_VARIANT_TYPE_VARIANT) ||
         child == NULL) {
         errno = EINVAL;
         return -1;
     }
-    count = variant->type == C_VARIANT_TYPE_TUPLE || variant->type == C_VARIANT_TYPE_ARRAY ? variant->value.tuple.count
-            : variant->value.wrapper.child == NULL                                         ? 0
-                                                                                           : 1;
+    count = variant->type == C_VARIANT_TYPE_TUPLE || variant->type == C_VARIANT_TYPE_ARRAY ||
+                    variant->type == C_VARIANT_TYPE_DICT_ENTRY || variant->type == C_VARIANT_TYPE_DICTIONARY ||
+                    variant->type == C_VARIANT_TYPE_FIXED_ARRAY
+                ? variant->value.tuple.count
+            : variant->value.wrapper.child == NULL ? 0
+                                                   : 1;
     if (index >= count) {
         errno = EINVAL;
         return -1;
