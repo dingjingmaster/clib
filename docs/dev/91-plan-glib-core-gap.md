@@ -99,6 +99,13 @@
 - 涉及第三方数据：来源、版本、哈希、许可证和安装 NOTICE 同步检查。
 - 任何阶段失败时保留上一稳定提交，不扩大到下一个工作包。
 
+## 8. 完整对齐下一阶段
+
+首切片计划已完成或延期项的当前状态见本文件第 7 节；下一阶段六方向的完整模型计划见
+[`221-plan-glib-core-complete-alignment.md`](221-plan-glib-core-complete-alignment.md)。
+执行顺序固定为 GVariant、DateTime/TimeZone、MainContext/Source、文件系统安全、Process owning
+reaper/process group、容器与 KeyFile/Bookmark；每个方向独立完成 Research/Plan 后再进入 Code。
+
 ## 7. 执行进度
 
 | 切片 | 内容 | 状态 | 证据 |

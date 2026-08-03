@@ -16,6 +16,10 @@
 
 ## 索引
 
+| 2026-08-03 | L3 | public-contract, memory, concurrency, system, security, lifecycle, release | core | research | [221-research-glib-core-complete-alignment.md](221-research-glib-core-complete-alignment.md) | 已完成 | 更新 91 调研状态，确认六个完整模型仍是主要未对齐范围 |
+| 2026-08-03 | L3 | public-contract, memory, concurrency, system, security, lifecycle, release | core | plan | [221-plan-glib-core-complete-alignment.md](221-plan-glib-core-complete-alignment.md) | 已完成 | 制定 GVariant、历史时区、可扩展 MainContext、文件系统安全、Process owning reaper、容器/KeyFile/Bookmark 六阶段计划 |
+| 2026-08-03 | L3 | public-contract, memory, concurrency, system, security, lifecycle, release | core | summary | [221-summary-glib-core-complete-alignment.md](221-summary-glib-core-complete-alignment.md) | 已完成 | 完成状态更新和六阶段计划；本轮不修改代码，下一步从 L1 GVariant 独立 Research/Plan 开始 |
+
 | 2026-08-03 | L3 | public-contract, encoding, unicode, system, release | core | research | [220-research-glib-core-d-encoding-unicode.md](220-research-glib-core-d-encoding-unicode.md) | 已确认 | 审计现有 UTF-8、Unicode 17.0.0 和固定字符集转换契约，确认 D.1 已具备实现基础 |
 | 2026-08-03 | L3 | public-contract, encoding, unicode, system, release | core | plan | [220-plan-glib-core-d-encoding-unicode.md](220-plan-glib-core-d-encoding-unicode.md) | 已完成 | 将既有编码/Unicode 能力纳入 GLib core gap 表，不扩展公共 ABI |
 | 2026-08-03 | L3 | public-contract, encoding, unicode, system, release | core | summary | [220-summary-glib-core-d-encoding-unicode.md](220-summary-glib-core-d-encoding-unicode.md) | 已完成 | D.1 事实收口完成；locale 后端和 Unicode 数据更新策略另行设计 |

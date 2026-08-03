@@ -15,8 +15,9 @@ GLib `2.89.3-2-gde87424ab`。这里的“对齐”指功能和可复用语义对
 GLib 的函数名、ABI、对象布局或错误码完全兼容；clib 继续使用 C99、`c_`
 前缀和不透明对象。
 
-清单按能力簇列出；实现阶段仍需对照对应公开头文件逐函数核对，不能将本表视为
-无需进一步拆分的编码任务。
+下方第 2 节保留初始调研时的差距快照；它不是当前进度的唯一事实源。当前状态以
+本节的状态矩阵、`docs/dev/91-plan-glib-core-gap.md` 和 `docs/dev/modules/core.md`
+为准。
 
 纳入范围：
 
@@ -30,6 +31,38 @@ GLib 的函数名、ABI、对象布局或错误码完全兼容；clib 继续使�
 - GIO 的文件对象、异步 I/O、网络、Socket、流和应用框架；它应作为独立的 clib-io/高层模块。
 - GLib 私有头、测试框架、Valgrind 辅助头、废弃兼容别名和编译器私有扩展。
 - 仅为 API 名称兼容而引入的宏或 ABI，不改变 clib 当前 C99/无运行时第三方依赖边界。
+
+## 1.1 当前状态校正（2026-08-03）
+
+初始调研完成后，A、B、C、D、E、F、G、H、I、J、K 已陆续交付多个首切片；因此初始表中
+“缺少同步原语、日期时间、PathBuf、目录迭代、Wakeup、Poll、Variant 类型签名”等描述
+已经过时。当前应按以下状态理解“对齐”：
+
+| 能力簇 | 当前状态 | 已覆盖 | 仍未对齐或明确排除 |
+|---|---|---|---|
+| A/B 基础与同步 | 首切片已完成 | 内存辅助、原子、位锁、Mutex、Cond、RWLock、RecMutex、Once、TLS、Thread、AsyncQueue、ThreadPool | TLS 析构回调、GLib 完整线程池/队列高级模型 |
+| C/D 日期、时间、编码、Unicode | 基础首切片已完成 | CDate、UTC/固定偏移 DateTime、固定偏移 TimeZone、UTF-8、Unicode 17.0.0 属性/正规化/边界、固定编码转换 | 历史时区/DST、IANA 时区对象、locale/流式编码转换、平台代码页自动识别 |
+| E 字符串与容器 | 首切片已完成 | CString、CStringChunk、CStringArray、CStrvBuilder、Array、List、Queue、Hash、Tree、Sequence | GLib 完整容器辅助族、完整 strv/string-util/printf 兼容语义 |
+| F 文件、目录、路径 | 基础首切片已完成 | PathBuf、规范化、basename/dirname、目录迭代、临时文件/目录、读写/原子写、重命名、权限 | 符号链接、文件类型、递归安全清理、完整 file-utils 高级语义 |
+| G Variant | 部分对齐 | b/d/x/t/s、Tuple、Array、类型签名首切片、clib 自有序列化 | 完整基本类型、Maybe、Dictionary、Variant 包装、完整类型系统和 GLib 二进制兼容 |
+| H 主循环与 I/O | 首切片已完成 | Wakeup、Poll、Context、MainLoop、Idle/Timer/Periodic/Signal/I/O/Child/Custom Source | prepare/query/check/dispatch、attach/detach、ready time、thread-default context、完整 IOChannel、异步 I/O |
+| I Process | 基础首切片已完成 | spawn、环境、管道、wait/timeout/shared wait、terminate、工作目录、PATH 搜索 | child setup、owning reaper、异步 child watch、process group/Job Object、异步管道 |
+| J 解析与格式 | 稳定子集已完成 | Glob、URI、Scanner、Shell、Option、Markup、KeyFile、Bookmark | 完整 GLib 边缘语义、KeyFile include/locale、Bookmark 应用/时间、Markup 暂停恢复 |
+| K 工具与诊断 | 首切片已完成 | 日志 Router、系统熵源、原始 Backtrace、系统信息、用户目录、格式化、位工具、c_atexit | 全局日志/printf 族、Backtrace 符号化、完整 GRand、系统日志后端 |
+
+## 1.2 下一阶段调研结论
+
+按用户确认的优先级，下一阶段不再重复补齐已完成首切片，而是进入六个完整模型：
+
+1. GVariant 完整类型系统；
+2. DateTime/TimeZone 历史规则；
+3. MainContext/Source 可扩展模型；
+4. 文件类型/符号链接安全模型；
+5. Process owning reaper/process group；
+6. 容器和 KeyFile/Bookmark 补齐。
+
+这些方向均会改变公共 API、对象生命周期或跨平台行为，必须分别完成 Research/Plan、独立测试和发布门禁；
+不把“完全对齐”解释为 GLib 函数名、ABI、对象布局或 GVariant 二进制格式兼容。
 
 ## 2. 未对齐且需要对齐的能力清单
 
@@ -123,6 +156,6 @@ GLib 的函数名、ABI、对象布局或错误码完全兼容；clib 继续使�
 - GLib 私有 API、测试工具、内部数据表、deprecated API 兼容别名：不作为公共能力对齐目标。
 - Windows/macOS/Android 的实际验证：仍是验证阶段，不在本计划实现阶段执行。
 
-## 5. 结论
+## 5. 初始调研结论
 
-当前最大差距集中在“完整模型”而不是零散函数：DateTime/Timezone、VariantType、同步原语、可扩展 MainContext/Source、编码转换和文件路径工具。它们会影响多个上层模块，应该优先设计契约，再按独立里程碑实现。
+初始调研指出的优先方向已部分完成；当前完整模型差距以第 1.1 节和下一阶段计划为准。

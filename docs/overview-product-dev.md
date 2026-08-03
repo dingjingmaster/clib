@@ -227,3 +227,4 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | 2026-08-03 | 完成 GLib core F.8 路径分量首切片 | 增加 basename/dirname 拥有型查询，不访问文件系统或解析链接 | [GLib core F.8 总结](dev/215-summary-glib-core-f-path-components.md) |
 | 2026-08-03 | 完成 GLib core F.11 临时目录首切片 | 增加 POSIX/Windows 唯一临时目录创建，冻结权限、所有权和显式清理边界 | [GLib core F.11 总结](dev/218-summary-glib-core-f-temp-directory.md) |
 | 2026-08-03 | 延期 GLib core F.9/F.10/F.12 文件系统高风险能力 | 符号链接、文件类型查询和递归清理待统一安全与跨平台契约后再设计 | [GLib core F.12 计划](dev/219-plan-glib-core-f-temp-cleanup.md) |
+| 2026-08-03 | 制定 GLib core 完整对齐下一阶段 | 按 GVariant、历史时区、可扩展 MainContext、文件系统安全、Process owning reaper、容器/KeyFile/Bookmark 顺序推进；不承诺 GLib ABI 或 GVariant 二进制兼容 | [完整对齐计划](dev/221-plan-glib-core-complete-alignment.md) |
