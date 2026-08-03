@@ -29,6 +29,15 @@ typedef enum
 C_API int c_file_query_type (const char* path, bool follow, CFileType* type);
 
 /**
+ * @brief 读取符号链接的原始目标。
+ * @param path: 平台原生窄字符符号链接路径。
+ * @param target: 接收使用 c_free() 释放的目标副本的位置，不可为 NULL。
+ * @return 成功返回 0；参数、非链接、平台不支持或读取失败返回 -1 并设置 errno。
+ * @note 相对目标保持相对，不解析、不规范化、不拼接父目录；Windows reparse point 首轮返回 ENOTSUP。
+ */
+C_API int c_file_read_link (const char* path, char** target);
+
+/**
  * @brief 读取文件的全部二进制内容。
  * @param path: 平台原生窄字符路径。
  * @param data: 接收使用 c_free() 释放的数据缓冲区，不可为 NULL。

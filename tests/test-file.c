@@ -20,6 +20,10 @@ int main (void)
     const char* renamedPath = "clib-test-file-renamed.bin";
 #if !defined(_WIN32)
     const char* linkPath = "clib-test-file-link";
+    const char* longLinkPath = "clib-test-file-long-link";
+    char*       linkTarget = NULL;
+    char        longTargetInput[300];
+    char*       longTarget = NULL;
 #endif
     char*       temporaryPath = NULL;
     const char  expected[] = "clib-file";
@@ -68,6 +72,34 @@ int main (void)
         remove (path);
         return 24;
     }
+    if (c_file_read_link (linkPath, &linkTarget) != 0 || strcmp (linkTarget, path) != 0) {
+        c_free (linkTarget);
+        remove (linkPath);
+        remove (path);
+        return 25;
+    }
+    c_free (linkTarget);
+    linkTarget = &sentinel;
+    errno = 0;
+    if (c_file_read_link (path, &linkTarget) != -1 || errno != EINVAL || linkTarget != &sentinel) {
+        remove (linkPath);
+        remove (path);
+        return 26;
+    }
+    for (size_t index = 0; index + 1 < sizeof (longTargetInput); index++) {
+        longTargetInput[index] = 'x';
+    }
+    longTargetInput[sizeof (longTargetInput) - 1] = '\0';
+    if (symlink (longTargetInput, longLinkPath) != 0 || c_file_read_link (longLinkPath, &longTarget) != 0 ||
+        strcmp (longTarget, longTargetInput) != 0) {
+        c_free (longTarget);
+        remove (longLinkPath);
+        remove (linkPath);
+        remove (path);
+        return 27;
+    }
+    c_free (longTarget);
+    remove (longLinkPath);
     remove (linkPath);
 #endif
     errno = 0;

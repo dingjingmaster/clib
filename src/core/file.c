@@ -85,6 +85,52 @@ int c_file_query_type (const char* path, bool follow, CFileType* type)
 #endif
 }
 
+int c_file_read_link (const char* path, char** target)
+{
+#if defined(_WIN32)
+    if (path == NULL || target == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    errno = ENOTSUP;
+    return -1;
+#else
+    char*  buffer;
+    size_t bufferSize;
+    ssize_t readSize;
+
+    if (path == NULL || target == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    bufferSize = 256;
+    while (true) {
+        buffer = (char*)c_malloc (bufferSize);
+        if (buffer == NULL) {
+            return -1;
+        }
+        readSize = readlink (path, buffer, bufferSize);
+        if (readSize < 0) {
+            int savedErrno = errno;
+            c_free (buffer);
+            errno = savedErrno;
+            return -1;
+        }
+        if ((size_t)readSize < bufferSize) {
+            buffer[readSize] = '\0';
+            *target = buffer;
+            return 0;
+        }
+        c_free (buffer);
+        if (bufferSize > SIZE_MAX / 2) {
+            errno = EOVERFLOW;
+            return -1;
+        }
+        bufferSize *= 2;
+    }
+#endif
+}
+
 int c_file_read_all (const char* path, void** data, size_t* size)
 {
     FILE*  stream;
