@@ -5,6 +5,7 @@
 #include <clib/string.h>
 
 #include <stdarg.h>
+#include <stdint.h>
 
 C_BEGIN_EXTERN_C
 
@@ -60,6 +61,9 @@ C_API int c_string_append_vprintf (CString* string, const char* format, va_list 
  * @return 成功返回 0；失败返回 -1 并设置 errno。
  */
 C_API int c_string_append_printf (CString* string, const char* format, ...) C_PRINTF (2, 3);
+
+/** @brief 将字节数格式化为十进制 SI 人类可读文本，结果使用 c_free() 释放。 */
+C_API char* c_format_size (uint64_t size);
 
 C_END_EXTERN_C
 

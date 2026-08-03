@@ -43,6 +43,16 @@ int main (void)
     CHECK (text[0] == '\0');
     c_free (text);
 
+    text = c_format_size (0);
+    CHECK (text != NULL && strcmp (text, "0 bytes") == 0);
+    c_free (text);
+    text = c_format_size (1);
+    CHECK (text != NULL && strcmp (text, "1 byte") == 0);
+    c_free (text);
+    text = c_format_size (1000);
+    CHECK (text != NULL && strcmp (text, "1.0\xC2\xA0kB") == 0);
+    c_free (text);
+
     CHECK (format_twice (&first, &second, "%s-%u", "same", 7u) == 0);
     CHECK (strcmp (first, "same-7") == 0);
     CHECK (strcmp (second, "same-7") == 0);

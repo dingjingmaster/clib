@@ -137,3 +137,18 @@ int c_string_append_printf (CString* string, const char* format, ...)
     va_end (args);
     return status;
 }
+
+char* c_format_size (uint64_t size)
+{
+    static const char* units[] = {"kB", "MB", "GB", "TB", "PB", "EB"};
+    uint64_t           factor = 1;
+    size_t             unit = 0;
+
+    while (unit < sizeof (units) / sizeof (units[0]) && size >= factor * 1000) {
+        factor *= 1000;
+        ++unit;
+    }
+    if (unit == 0)
+        return c_strdup_printf ("%llu %s", (unsigned long long)size, size == 1 ? "byte" : "bytes");
+    return c_strdup_printf ("%.1f\xC2\xA0%s", (double)size / (double)factor, units[unit - 1]);
+}

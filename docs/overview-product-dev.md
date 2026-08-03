@@ -209,3 +209,4 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | 2026-08-03 | 完成 GLib core K.16 语言环境名称首切片 | 增加语言环境变量优先级和冒号列表查询 | [GLib core K.16 总结](dev/166-summary-glib-core-k-language-names.md) |
 | 2026-08-03 | 完成 GLib core K.17 locale 变体首切片 | 增加 X/Open locale 组件降级组合和拥有型列表 | [GLib core K.17 总结](dev/169-summary-glib-core-k-locale-variants.md) |
 | 2026-08-03 | 完成 GLib core K.18 位工具首切片 | 增加位扫描和存储宽度计算 | [GLib core K.18 总结](dev/172-summary-glib-core-k-bit.md) |
+| 2026-08-03 | 完成 GLib core K.19 字节大小格式化首切片 | 增加十进制 SI 人类可读大小格式 | [GLib core K.19 总结](dev/175-summary-glib-core-k-format-size.md) |
