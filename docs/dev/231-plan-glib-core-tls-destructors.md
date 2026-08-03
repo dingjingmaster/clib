@@ -16,6 +16,6 @@
 | B3.1 | Research/Plan 与 91 状态落盘 | 完成 |
 | B3.2 | TLS key destructor 与显式线程清理 API | 完成 |
 | B3.3 | CThread 自动清理、测试、导出/安装接线 | 完成 |
-| B3.4 | 全量验证与 Summary | 进行中 |
+| B3.4 | 全量验证与 Summary | 完成 |
 
 每个完成步骤独立提交。

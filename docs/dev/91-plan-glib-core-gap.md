@@ -201,4 +201,4 @@ reaper/process group、容器与 KeyFile/Bookmark；每个方向独立完成 Res
 | E.2 | 可变 CString/字符串块首切片 | 已完成 | 固化任意字节、内嵌 NUL、强失败保证、接管/消费所有权和不隐式 UTF-8 校验契约 |
 | E.3 | CStringChunk 字符串池首切片 | 已完成 | 按固定块追加字符串，返回 chunk 生命周期内稳定借用指针；不实现删除、去重或 UTF-8 校验；与具备 clear/intern 的 CStringPool 并列 |
 | C.5 | 历史时区与夏令时 | 已延期 | 需要先冻结内置/平台数据后端、版本、许可证、歧义本地时间和跨平台规则；现有固定偏移 API 不变 |
-| B.3 | 线程私有值析构回调 | 进行中 | 已完成 Research/Plan；采用 clib Thread 自动清理和外部线程显式清理，固定 4 轮析构边界；详见 231 Research/Plan |
+| B.3 | 线程私有值析构回调 | 已完成 | 增加带 destructor 的 TLS key、4 轮线程退出析构、CThread 自动清理和外部线程显式清理；普通 CTest 301/301，Sanitizer/Valgrind/导出/安装定向通过；详见 231 Summary |
