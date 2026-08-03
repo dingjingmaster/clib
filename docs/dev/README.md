@@ -16,6 +16,10 @@
 
 ## 索引
 
+| 2026-08-03 | L3 | system, lifecycle, concurrency, public-contract, performance-critical | core/loop | research | [211-research-m13-iohandle-watcher.md](211-research-m13-iohandle-watcher.md) | 已确认 | 固化 IOHandle/watcher 所有权、事件模型、取消、回调线程和平台句柄待冻结边界 |
+| 2026-08-03 | L3 | system, lifecycle, concurrency, public-contract, performance-critical | core/loop | plan | [211-plan-m13-iohandle-watcher.md](211-plan-m13-iohandle-watcher.md) | 已完成 | 确认不修改 CChannel/CPollFd/既有 I/O Source，等待独立 watcher 设计 |
+| 2026-08-03 | L3 | system, lifecycle, concurrency, public-contract, performance-critical | core/loop | summary | [211-summary-m13-iohandle-watcher.md](211-summary-m13-iohandle-watcher.md) | 已完成 | 完成 M13 watcher 可行性评估并延期实现 |
+
 | 2026-08-03 | L3 | system, lifecycle, concurrency, public-contract, performance-critical | core | research | [210-research-m14-process-groups.md](210-research-m14-process-groups.md) | 已确认 | 确认 POSIX process group 与 Windows Job Object 需要独立 owning 设计，当前延期 |
 | 2026-08-03 | L3 | system, lifecycle, concurrency, public-contract, performance-critical | core | plan | [210-plan-m14-process-groups.md](210-plan-m14-process-groups.md) | 已完成 | 完成组所有权、后代范围、终止、退出码和默认 ABI 风险评估 |
 | 2026-08-03 | L3 | system, lifecycle, concurrency, public-contract, performance-critical | core | summary | [210-summary-m14-process-groups.md](210-summary-m14-process-groups.md) | 已完成 | 固化进程组/作业控制延期结论，保持现有进程 ABI |

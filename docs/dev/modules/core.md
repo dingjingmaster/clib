@@ -645,6 +645,7 @@ K.1 增加显式 `CLogRouter`，承载 handler 注册、移除、domain/level �
 `c_process_spawn_search_path()` 和 `c_process_spawn_search_path_with_pipes()` 显式允许使用不带目录的 executable；POSIX 复用 `execvp()` 搜索父进程 PATH，Windows 复用平台路径解析。自定义环境不会改变 POSIX 的搜索路径来源。
 
 `CChannel` 使用标准 C 二进制文件流提供同步 read/write/close；不提供非阻塞、pipe/socket、事件循环或跨线程共享对象语义。`CFile` 的每次调用独立打开和关闭文件；并发访问同一路径遵循平台文件系统语义，不提供业务级互斥或多写者顺序保证。文件变化通知和异步 I/O 当前没有 API，继续暂不实现。`c_timezone_current_offset()` 只查询当前时刻的本地 UTC 偏移，夏令时和时区数据更新交由平台数据库处理，不内置历史时区数据。
+`CChannel` 使用标准 C 二进制文件流提供同步 read/write/close；不提供非阻塞、pipe/socket、事件循环或跨线程共享对象语义。`CFile` 的每次调用独立打开和关闭文件；并发访问同一路径遵循平台文件系统语义，不提供业务级互斥或多写者顺序保证。文件变化通知和异步 I/O 当前没有 API，继续暂不实现；独立 watcher 的句柄所有权、取消和回调线程模型待后续设计。`c_timezone_current_offset()` 只查询当前时刻的本地 UTC 偏移，夏令时和时区数据更新交由平台数据库处理，不内置历史时区数据。
 
 | `ref` | 获得新的共享引用 |
 | `unref` | 释放一个共享引用 |
