@@ -104,6 +104,9 @@ int main (void)
     assert (c_variant_new_signature (c_string_view_from_cstr ("a{")) == NULL);
     assert (c_variant_get_string (stringValue, &stringResult) == 0 && stringResult.size == 5 &&
             strcmp (stringResult.data, "hello") == 0);
+    printed = c_variant_dup_type_signature (dictionary);
+    assert (printed != NULL && strcmp (printed, "a{sx}") == 0);
+    c_free (printed);
     assert (c_variant_n_children (tuple, &childCount) == 0 && childCount == 2);
     assert (c_variant_get_child (tuple, 1, &child) == 0 && c_variant_type (child) == C_VARIANT_TYPE_BOOLEAN);
     c_variant_unref (child);

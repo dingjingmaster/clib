@@ -3,6 +3,8 @@
 #include "memory.h"
 #include "utf8.h"
 
+#include <clib/string.h>
+
 #include <errno.h>
 #include <string.h>
 
@@ -522,6 +524,161 @@ void c_variant_unref (CVariant* variant)
 CVariantType c_variant_type (const CVariant* variant)
 {
     return variant == NULL ? C_VARIANT_TYPE_INVALID : variant->type;
+}
+
+static int c_variant_append_type_signature (const CVariant* variant, CString* signature)
+{
+    CVariantType type;
+    size_t       index;
+    size_t       count;
+    char         tag;
+
+    if (variant == NULL || signature == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    type = variant->type;
+    switch (type) {
+    case C_VARIANT_TYPE_BOOLEAN:
+        tag = 'b';
+        break;
+    case C_VARIANT_TYPE_DOUBLE:
+        tag = 'd';
+        break;
+    case C_VARIANT_TYPE_INT64:
+        tag = 'x';
+        break;
+    case C_VARIANT_TYPE_UINT64:
+        tag = 't';
+        break;
+    case C_VARIANT_TYPE_STRING:
+        tag = 's';
+        break;
+    case C_VARIANT_TYPE_BYTE:
+        tag = 'y';
+        break;
+    case C_VARIANT_TYPE_INT16:
+        tag = 'n';
+        break;
+    case C_VARIANT_TYPE_UINT16:
+        tag = 'q';
+        break;
+    case C_VARIANT_TYPE_INT32:
+        tag = 'i';
+        break;
+    case C_VARIANT_TYPE_UINT32:
+        tag = 'u';
+        break;
+    case C_VARIANT_TYPE_HANDLE:
+        tag = 'h';
+        break;
+    case C_VARIANT_TYPE_OBJECT_PATH:
+        tag = 'o';
+        break;
+    case C_VARIANT_TYPE_SIGNATURE:
+        tag = 'g';
+        break;
+    case C_VARIANT_TYPE_VARIANT:
+        return c_string_append_char (signature, 'v');
+    case C_VARIANT_TYPE_MAYBE:
+        if (c_string_append_char (signature, 'm') != 0)
+            return -1;
+        if (variant->value.wrapper.child != NULL)
+            return c_variant_append_type_signature (variant->value.wrapper.child, signature);
+        return c_variant_append_type_signature ((const CVariant*)&(CVariant){.type = variant->value.wrapper.childType},
+                                                signature);
+    case C_VARIANT_TYPE_TUPLE:
+        if (c_string_append_char (signature, '(') != 0 || c_variant_n_children (variant, &count) != 0)
+            return -1;
+        for (index = 0; index < count; ++index) {
+            CVariant* child;
+            if (c_variant_get_child (variant, index, &child) != 0)
+                return -1;
+            if (c_variant_append_type_signature (child, signature) != 0) {
+                c_variant_unref (child);
+                return -1;
+            }
+            c_variant_unref (child);
+        }
+        return c_string_append_char (signature, ')');
+    case C_VARIANT_TYPE_ARRAY:
+        if (c_string_append_char (signature, 'a') != 0 || c_variant_n_children (variant, &count) != 0)
+            return -1;
+        if (count == 0) {
+            errno = EINVAL;
+            return -1;
+        }
+        {
+            CVariant* child;
+            int       result;
+            if (c_variant_get_child (variant, 0, &child) != 0)
+                return -1;
+            result = c_variant_append_type_signature (child, signature);
+            c_variant_unref (child);
+            return result;
+        }
+    case C_VARIANT_TYPE_FIXED_ARRAY:
+        if (c_string_append_char (signature, 'a') != 0 || c_variant_n_children (variant, &count) != 0)
+            return -1;
+        if (count == 0)
+            return c_variant_append_type_signature (
+                (const CVariant*)&(CVariant){.type = variant->value.tuple.elementType}, signature);
+        {
+            CVariant* child;
+            int       result;
+            if (c_variant_get_child (variant, 0, &child) != 0)
+                return -1;
+            result = c_variant_append_type_signature (child, signature);
+            c_variant_unref (child);
+            return result;
+        }
+    case C_VARIANT_TYPE_DICT_ENTRY:
+        if (c_string_append_char (signature, '{') != 0 || c_variant_n_children (variant, &count) != 0 || count != 2)
+            return -1;
+        for (index = 0; index < count; ++index) {
+            CVariant* child;
+            if (c_variant_get_child (variant, index, &child) != 0)
+                return -1;
+            if (c_variant_append_type_signature (child, signature) != 0) {
+                c_variant_unref (child);
+                return -1;
+            }
+            c_variant_unref (child);
+        }
+        return c_string_append_char (signature, '}');
+    case C_VARIANT_TYPE_DICTIONARY:
+        if (c_string_append_char (signature, 'a') != 0 || c_string_append_char (signature, '{') != 0)
+            return -1;
+        if (c_variant_append_type_signature ((const CVariant*)&(CVariant){.type = variant->value.tuple.keyType},
+                                             signature) != 0 ||
+            c_variant_append_type_signature ((const CVariant*)&(CVariant){.type = variant->value.tuple.valueType},
+                                             signature) != 0)
+            return -1;
+        return c_string_append (signature, "}");
+    default:
+        errno = EINVAL;
+        return -1;
+    }
+    return c_string_append_char (signature, tag);
+}
+
+char* c_variant_dup_type_signature (const CVariant* variant)
+{
+    CString* signature;
+    char*    result;
+    size_t   size;
+    if (variant == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    signature = c_string_new (NULL);
+    if (signature == NULL || c_variant_append_type_signature (variant, signature) != 0) {
+        c_string_free (signature);
+        return NULL;
+    }
+    if (c_string_free_to_data (signature, &result, &size) != 0)
+        return NULL;
+    return result;
 }
 
 static int c_variant_check (const CVariant* variant, CVariantType type, void* output)

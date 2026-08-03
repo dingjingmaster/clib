@@ -72,6 +72,8 @@ C_API CVariant* c_variant_ref (CVariant* variant);
 C_API void c_variant_unref (CVariant* variant);
 /** @brief 获取 Variant 类型。 */
 C_API CVariantType c_variant_type (const CVariant* variant);
+/** @brief 返回递归类型签名副本；使用 c_free() 释放。 */
+C_API char* c_variant_dup_type_signature (const CVariant* variant);
 /** @brief 获取布尔值。 */
 C_API int c_variant_get_boolean (const CVariant* variant, bool* value);
 /** @brief 获取双精度浮点值。 */
