@@ -545,6 +545,7 @@ set(
     c_system_get_codeset
     c_system_get_console_charset
     c_system_get_language_names
+    c_system_get_locale_variants
     c_system_get_user_name
     c_system_get_real_name
     c_backtrace_capture

@@ -450,6 +450,119 @@ int c_system_get_language_names (char*** values, size_t* count)
     return 0;
 }
 
+static char* c_system_locale_variant (const char* language, const char* territory, const char* codeset,
+                                      const char* modifier, unsigned int mask)
+{
+    size_t languageSize = strlen (language);
+    size_t territorySize = (mask & 2u) != 0 ? strlen (territory) : 0;
+    size_t codesetSize = (mask & 1u) != 0 ? strlen (codeset) : 0;
+    size_t modifierSize = (mask & 4u) != 0 ? strlen (modifier) : 0;
+    size_t size = languageSize;
+    char*  result;
+    char*  output;
+
+    if (SIZE_MAX - size < territorySize || SIZE_MAX - size - territorySize < codesetSize ||
+        SIZE_MAX - size - territorySize - codesetSize < modifierSize) {
+        errno = EOVERFLOW;
+        return NULL;
+    }
+    size += territorySize + codesetSize + modifierSize;
+    result = c_malloc (size + 1);
+    if (result == NULL)
+        return NULL;
+    output = result;
+    memcpy (output, language, languageSize);
+    output += languageSize;
+    if (territorySize != 0) {
+        memcpy (output, territory, territorySize);
+        output += territorySize;
+    }
+    if (codesetSize != 0) {
+        memcpy (output, codeset, codesetSize);
+        output += codesetSize;
+    }
+    if (modifierSize != 0) {
+        memcpy (output, modifier, modifierSize);
+        output += modifierSize;
+    }
+    *output = '\0';
+    return result;
+}
+
+int c_system_get_locale_variants (const char* locale, char*** values, size_t* count)
+{
+    const char*  territoryStart;
+    const char*  codesetStart;
+    const char*  modifierStart;
+    const char*  languageEnd;
+    char*        language;
+    char*        territory = NULL;
+    char*        codeset = NULL;
+    char*        modifier = NULL;
+    char**       result;
+    size_t       resultCount = 0;
+    size_t       index;
+    unsigned int mask = 0;
+
+    if (locale == NULL || locale[0] == '\0' || values == NULL || count == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    languageEnd = locale + strcspn (locale, "_.@");
+    language = c_strndup (locale, (size_t)(languageEnd - locale));
+    if (language == NULL)
+        return -1;
+    territoryStart = strchr (languageEnd, '_');
+    codesetStart = strchr (languageEnd, '.');
+    modifierStart = strchr (languageEnd, '@');
+    if (territoryStart != NULL && (codesetStart == NULL || territoryStart < codesetStart) &&
+        (modifierStart == NULL || territoryStart < modifierStart)) {
+        const char* end = codesetStart != NULL ? codesetStart : modifierStart;
+        if (end == NULL)
+            end = locale + strlen (locale);
+        territory = c_strndup (territoryStart, (size_t)(end - territoryStart));
+        mask |= 2u;
+    }
+    if (codesetStart != NULL && (modifierStart == NULL || codesetStart < modifierStart)) {
+        const char* end = modifierStart != NULL ? modifierStart : locale + strlen (locale);
+        codeset = c_strndup (codesetStart, (size_t)(end - codesetStart));
+        mask |= 1u;
+    }
+    if (modifierStart != NULL) {
+        modifier = c_strdup (modifierStart);
+        mask |= 4u;
+    }
+    result = c_malloc ((size_t)(1u << 3) * sizeof (*result));
+    if (result == NULL)
+        goto fail;
+    for (index = 0; index <= mask; ++index) {
+        unsigned int selected = mask - (unsigned int)index;
+
+        if ((selected & ~mask) != 0)
+            continue;
+        result[resultCount] = c_system_locale_variant (language, territory, codeset, modifier, selected);
+        if (result[resultCount] == NULL)
+            goto fail_result;
+        ++resultCount;
+    }
+    c_free (language);
+    c_free (territory);
+    c_free (codeset);
+    c_free (modifier);
+    *values = result;
+    *count = resultCount;
+    return 0;
+
+fail_result:
+    c_strv_free (result, resultCount);
+fail:
+    c_free (language);
+    c_free (territory);
+    c_free (codeset);
+    c_free (modifier);
+    return -1;
+}
+
 int c_system_get_host_name (char** value)
 {
 #if defined(_WIN32)

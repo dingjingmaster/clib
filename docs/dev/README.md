@@ -95,6 +95,9 @@
 | 2026-08-03 | L2 | public-contract, system, release | core | research | [164-research-glib-core-k-language-names.md](164-research-glib-core-k-language-names.md) | 已完成 | 完成语言环境名称来源和优先级调研 |
 | 2026-08-03 | L2 | public-contract, system, release | core | plan | [165-plan-glib-core-k-language-names.md](165-plan-glib-core-k-language-names.md) | 已完成 | 规划并完成语言环境名称列表查询首切片 |
 | 2026-08-03 | L2 | public-contract, system, release | core | summary | [166-summary-glib-core-k-language-names.md](166-summary-glib-core-k-language-names.md) | 已完成 | 完成 c_system_get_language_names 首切片 |
+| 2026-08-03 | L2 | public-contract, string, release | core | research | [167-research-glib-core-k-locale-variants.md](167-research-glib-core-k-locale-variants.md) | 已完成 | 完成 X/Open locale 组件和变体顺序调研 |
+| 2026-08-03 | L2 | public-contract, string, release | core | plan | [168-plan-glib-core-k-locale-variants.md](168-plan-glib-core-k-locale-variants.md) | 已完成 | 规划并完成 locale 变体列表首切片 |
+| 2026-08-03 | L2 | public-contract, string, release | core | summary | [169-summary-glib-core-k-locale-variants.md](169-summary-glib-core-k-locale-variants.md) | 已完成 | 完成 c_system_get_locale_variants 首切片 |
 | 2026-07-31 | L2 | external-effect | workflow | plan | [2-plan-project-workflow.md](2-plan-project-workflow.md) | 已完成 | 创建并验证 `AGENTS.project.md`，使原地开发和阶段提交规则生效 |
 | 2026-07-31 | L2 | external-effect | workflow | task | [2-task-project-workflow.md](2-task-project-workflow.md) | 已完成 | 固定当前检出目录开发、阶段开始前提交和异常工作区保护规则 |
 | 2026-07-31 | L3 | memory, public-contract, release | core | plan | [1-plan-core-foundation.md](1-plan-core-foundation.md) | 已完成 | 拆解并完成双产物、版本/内存 API、安装消费、示例、内存检查和代码扫描 |
