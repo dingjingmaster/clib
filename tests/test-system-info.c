@@ -52,6 +52,19 @@ int main (void)
         c_free (osInfo);
 #endif
     }
+    {
+        char* special;
+#if defined(_WIN32)
+        assert (c_system_get_user_special_dir ("DESKTOP", &special) == -1 && errno == ENOTSUP);
+#else
+        if (c_system_get_user_special_dir ("DESKTOP", &special) == 0)
+            c_free (special);
+        else
+            assert (errno == ENOENT);
+#endif
+        errno = 0;
+        assert (c_system_get_user_special_dir ("UNKNOWN", &special) == -1 && errno == EINVAL);
+    }
     errno = 0;
     assert (c_system_get_home_dir (NULL) == -1 && errno == EINVAL);
     return 0;

@@ -52,6 +52,14 @@ C_API int c_system_get_system_config_dirs (char*** values, size_t* count);
  */
 C_API int c_system_get_os_info (const char* key, char** value);
 
+/**
+ * @brief 查询 XDG 特殊用户目录。
+ * @param name: DESKTOP、DOCUMENTS、DOWNLOAD、MUSIC、PICTURES、PUBLICSHARE、TEMPLATES 或 VIDEOS。
+ * @param value: 接收使用 c_free() 释放的路径副本。
+ * @return 成功返回 0；配置或目录不存在返回 ENOENT；不支持返回 ENOTSUP。
+ */
+C_API int c_system_get_user_special_dir (const char* name, char** value);
+
 C_END_EXTERN_C
 
 #endif

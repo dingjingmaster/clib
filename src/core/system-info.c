@@ -14,6 +14,7 @@
 
 #include <errno.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 
 #if defined(_WIN32)
@@ -324,6 +325,119 @@ int c_system_get_os_info (const char* key, char** value)
             return *value == NULL ? -1 : 0;
         }
         lineStart = lineEnd == size ? size : lineEnd + 1;
+    }
+    c_free (data);
+    errno = ENOENT;
+    return -1;
+#endif
+}
+
+int c_system_get_user_special_dir (const char* name, char** value)
+{
+#if defined(_WIN32)
+    (void)name;
+    if (value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    errno = ENOTSUP;
+    return -1;
+#else
+    static const char* names[] = {"DESKTOP",  "DOCUMENTS",   "DOWNLOAD",  "MUSIC",
+                                  "PICTURES", "PUBLICSHARE", "TEMPLATES", "VIDEOS"};
+    char               variable[64];
+    char*              configHome;
+    char*              home;
+    char*              configPath;
+    char*              data = NULL;
+    size_t             dataSize = 0;
+    size_t             index;
+    size_t             lineStart;
+
+    if (name == NULL || value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    for (index = 0; index < sizeof (names) / sizeof (names[0]); ++index)
+        if (strcmp (name, names[index]) == 0)
+            break;
+    if (index == sizeof (names) / sizeof (names[0])) {
+        errno = EINVAL;
+        return -1;
+    }
+    (void)snprintf (variable, sizeof (variable), "XDG_%s_DIR", name);
+    configHome = c_environment_get ("XDG_CONFIG_HOME");
+    if (configHome != NULL && configHome[0] == '\0') {
+        c_free (configHome);
+        configHome = NULL;
+        errno = ENOENT;
+    }
+    if (configHome == NULL) {
+        if (errno != ENOENT)
+            return -1;
+        if (c_system_get_home_dir (&home) != 0)
+            return -1;
+        configHome = c_path_join (home, ".config");
+        c_free (home);
+        if (configHome == NULL)
+            return -1;
+    }
+    configPath = c_path_join (configHome, "user-dirs.dirs");
+    c_free (configHome);
+    if (configPath == NULL)
+        return -1;
+    if (c_file_read_all (configPath, (void**)&data, &dataSize) != 0) {
+        c_free (configPath);
+        return -1;
+    }
+    c_free (configPath);
+    lineStart = 0;
+    while (lineStart < dataSize) {
+        size_t lineEnd = lineStart;
+        size_t equals;
+        size_t valueStart;
+        size_t valueEnd;
+
+        while (lineEnd < dataSize && data[lineEnd] != '\n')
+            ++lineEnd;
+        equals = lineStart;
+        while (equals < lineEnd && data[equals] != '=')
+            ++equals;
+        if (equals - lineStart == strlen (variable) && memcmp (data + lineStart, variable, equals - lineStart) == 0 &&
+            equals < lineEnd) {
+            valueStart = equals + 1;
+            valueEnd = lineEnd;
+            if (valueEnd > valueStart && data[valueEnd - 1] == '\r')
+                --valueEnd;
+            if (valueEnd - valueStart >= 2 && data[valueStart] == '"' && data[valueEnd - 1] == '"') {
+                ++valueStart;
+                --valueEnd;
+            }
+            if (valueEnd - valueStart >= 5 && memcmp (data + valueStart, "$HOME", 5) == 0 &&
+                (valueEnd - valueStart == 5 || data[valueStart + 5] == '/')) {
+                char* suffix;
+
+                if (c_system_get_home_dir (&home) != 0) {
+                    c_free (data);
+                    return -1;
+                }
+                suffix = c_strndup (
+                    data + valueStart + 5 + ((valueStart + 5 < valueEnd && data[valueStart + 5] == '/') ? 1 : 0),
+                    valueEnd - valueStart - 5 - ((valueStart + 5 < valueEnd && data[valueStart + 5] == '/') ? 1 : 0));
+                configPath = suffix == NULL ? NULL : c_path_join (home, suffix);
+                c_free (suffix);
+                c_free (home);
+                c_free (data);
+                if (configPath == NULL)
+                    return -1;
+                *value = configPath;
+                return 0;
+            }
+            *value = c_strndup (data + valueStart, valueEnd - valueStart);
+            c_free (data);
+            return *value == NULL ? -1 : 0;
+        }
+        lineStart = lineEnd == dataSize ? dataSize : lineEnd + 1;
     }
     c_free (data);
     errno = ENOENT;

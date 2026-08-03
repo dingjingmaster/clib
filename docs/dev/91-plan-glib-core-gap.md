@@ -139,3 +139,4 @@
 | K.7 | 用户 runtime/state 目录首切片 | 已完成 | 增加 XDG runtime/state 与 Windows 平台映射；不创建目录、不实现 system dirs 和特殊目录 |
 | K.8 | 系统数据/配置目录首切片 | 已完成 | 增加 XDG 与 PROGRAMDATA 目录列表查询；不验证存在性、不创建目录、不实现缓存刷新 |
 | K.9 | OS metadata 查询首切片 | 已完成 | 增加 os-release 键值查询和 POSIX 文件回退；不实现缓存、版本解析或跨平台伪造 |
+| K.10 | XDG 特殊用户目录首切片 | 已完成 | 增加 `user-dirs.dirs` 八个固定目录查询和 `$HOME` 展开；不实现缓存、目录创建或任意变量展开 |
