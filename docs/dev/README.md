@@ -16,6 +16,10 @@
 
 ## 索引
 
+| 2026-08-03 | L3 | system, security, public-contract, release | core | research | [216-research-glib-core-f-symlink.md](216-research-glib-core-f-symlink.md) | 已确认 | 固化 POSIX/Windows 符号链接、权限、跟随策略和错误映射边界，当前延期 |
+| 2026-08-03 | L3 | system, security, public-contract, release | core | plan | [216-plan-glib-core-f-symlink.md](216-plan-glib-core-f-symlink.md) | 已完成 | 完成符号链接 API 的跨平台与安全风险评估，决定不实现 |
+| 2026-08-03 | L3 | system, security, public-contract, release | core | summary | [216-summary-glib-core-f-symlink.md](216-summary-glib-core-f-symlink.md) | 已完成 | 固化符号链接延期结论，保持现有文件系统 ABI |
+
 | 2026-08-03 | L3 | public-contract, memory, system, release | core | research | [215-research-glib-core-f-path-components.md](215-research-glib-core-f-path-components.md) | 已确认 | 固化 basename/dirname 的空路径、尾分隔符、根路径、所有权和平台分隔符语义 |
 | 2026-08-03 | L3 | public-contract, memory, system, release | core | plan | [215-plan-glib-core-f-path-components.md](215-plan-glib-core-f-path-components.md) | 已完成 | 增加路径分量查询、导出接线和跨平台回归计划 |
 | 2026-08-03 | L3 | public-contract, memory, system, release | core | summary | [215-summary-glib-core-f-path-components.md](215-summary-glib-core-f-path-components.md) | 已完成 | 完成 basename/dirname；普通/ASan/UBSan/TSan 全量 CTest 301/301，格式与导出安装链路通过 |
