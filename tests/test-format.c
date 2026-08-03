@@ -52,6 +52,14 @@ int main (void)
     text = c_format_size (1000);
     CHECK (text != NULL && strcmp (text, "1.0\xC2\xA0kB") == 0);
     c_free (text);
+    text = c_format_size_full (1024, C_FORMAT_SIZE_IEC_UNITS);
+    CHECK (text != NULL && strcmp (text, "1.0\xC2\xA0KiB") == 0);
+    c_free (text);
+    text = c_format_size_full (1, C_FORMAT_SIZE_BITS);
+    CHECK (text != NULL && strcmp (text, "8 bits") == 0);
+    c_free (text);
+    errno = 0;
+    CHECK (c_format_size_full (1, 4) == NULL && errno == EINVAL);
 
     CHECK (format_twice (&first, &second, "%s-%u", "same", 7u) == 0);
     CHECK (strcmp (first, "same-7") == 0);

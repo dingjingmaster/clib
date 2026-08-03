@@ -65,6 +65,15 @@ C_API int c_string_append_printf (CString* string, const char* format, ...) C_PR
 /** @brief 将字节数格式化为十进制 SI 人类可读文本，结果使用 c_free() 释放。 */
 C_API char* c_format_size (uint64_t size);
 
+enum
+{
+    C_FORMAT_SIZE_IEC_UNITS = 1u << 0,
+    C_FORMAT_SIZE_BITS = 1u << 1
+};
+
+/** @brief 按 flags 格式化字节/位大小；结果使用 c_free() 释放。 */
+C_API char* c_format_size_full (uint64_t size, unsigned int flags);
+
 C_END_EXTERN_C
 
 #endif

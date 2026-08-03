@@ -140,15 +140,40 @@ int c_string_append_printf (CString* string, const char* format, ...)
 
 char* c_format_size (uint64_t size)
 {
-    static const char* units[] = {"kB", "MB", "GB", "TB", "PB", "EB"};
+    return c_format_size_full (size, 0);
+}
+
+char* c_format_size_full (uint64_t size, unsigned int flags)
+{
+    static const char* decimalUnits[] = {"kB", "MB", "GB", "TB", "PB", "EB"};
+    static const char* binaryUnits[] = {"KiB", "MiB", "GiB", "TiB", "PiB", "EiB"};
+    const char* const* units;
     uint64_t           factor = 1;
+    uint64_t           quantity = size;
+    uint64_t           base = (flags & C_FORMAT_SIZE_IEC_UNITS) != 0 ? 1024 : 1000;
     size_t             unit = 0;
 
-    while (unit < sizeof (units) / sizeof (units[0]) && size >= factor * 1000) {
-        factor *= 1000;
+    if ((flags & ~(unsigned int)(C_FORMAT_SIZE_IEC_UNITS | C_FORMAT_SIZE_BITS)) != 0) {
+        errno = EINVAL;
+        return NULL;
+    }
+    if ((flags & C_FORMAT_SIZE_BITS) != 0) {
+        if (size > UINT64_MAX / 8) {
+            errno = ERANGE;
+            return NULL;
+        }
+        quantity = size * 8;
+    }
+    units = (flags & C_FORMAT_SIZE_IEC_UNITS) != 0 ? binaryUnits : decimalUnits;
+
+    while (unit < sizeof (decimalUnits) / sizeof (decimalUnits[0]) && quantity >= factor * base) {
+        factor *= base;
         ++unit;
     }
-    if (unit == 0)
-        return c_strdup_printf ("%llu %s", (unsigned long long)size, size == 1 ? "byte" : "bytes");
-    return c_strdup_printf ("%.1f\xC2\xA0%s", (double)size / (double)factor, units[unit - 1]);
+    if (unit == 0) {
+        const char* singular = (flags & C_FORMAT_SIZE_BITS) != 0 ? "bit" : "byte";
+        const char* plural = (flags & C_FORMAT_SIZE_BITS) != 0 ? "bits" : "bytes";
+        return c_strdup_printf ("%llu %s", (unsigned long long)quantity, quantity == 1 ? singular : plural);
+    }
+    return c_strdup_printf ("%.1f\xC2\xA0%s", (double)quantity / (double)factor, units[unit - 1]);
 }
