@@ -21,8 +21,8 @@
 | 步骤 | 修改内容 | 验证方式 | 状态 |
 |---|---|---|---|
 | L6.1 | Research：核对容器排序/边界/批量操作并冻结 KeyFile/Bookmark 格式边界 | GLib 头文件、现有 API/测试和失败原子性审查 | 完成 |
-| L6.2 | 容器缺口收口；若审计确认已有能力覆盖，则只补契约测试和文档 | 定向容器测试、ASan/UBSan/TSan、Valgrind | 待开始 |
-| L6.3 | KeyFile groups/keys 快照与 locale 字符串能力 | 顺序、转义、错误偏移、失败原子性和 round-trip | 待开始 |
+| L6.2 | 容器缺口收口；若审计确认已有能力覆盖，则只补契约测试和文档 | 定向容器测试、ASan/UBSan/TSan、Valgrind | 完成 |
+| L6.3 | KeyFile groups/keys 快照与 locale 字符串能力 | 顺序、转义、错误偏移、失败原子性和 round-trip | 进行中 |
 | L6.4 | Bookmark MIME/应用/分组/private/删除与 Unix 秒字段 | XBEL round-trip、XML 转义、URI 错误和稳定顺序 | 待开始 |
 | L6.5 | L6 全量收口 | 全量 CTest、Sanitizer、Valgrind、format、静态、导出和安装消费者 | 待开始 |
 

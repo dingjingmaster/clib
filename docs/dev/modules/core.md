@@ -1247,6 +1247,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-03 | task | 完成 GLib core L5.3 POSIX process group capability 首切片 | 增加显式 `c_process_owner_spawn_group()`，POSIX 建立独立 process group 并组级终止；Windows 明确返回 ENOTSUP | Process 静态/共享、独立头、导出和安装消费者定向通过；L5.4 全量门禁进行中 |
 | 2026-08-03 | task | 完成 GLib core L5.4 Process owning/reaper 首轮收口 | 收口 `CProcessOwner` 无管道 owning wait/reaper、terminate/free、POSIX group capability 和旧 CProcess 隔离 | 普通/ASan/UBSan/TSan 全量 CTest 301/301、Valgrind MemCheck 10/10、format-check、导出和安装消费者通过；analyze 受既有 time-zone/variant 历史诊断阻断 |
 | 2026-08-03 | plan | 启动 GLib core L6 容器、KeyFile/Bookmark 补齐 | 冻结容器现有能力不重复造 ABI，按 groups/keys/locale、Bookmark 元数据/时间/删除和稳定格式边界分步实现 | Research 完成，Plan 进行中；代码阶段尚未开始 |
+| 2026-08-03 | task | 完成 GLib core L6.2 容器能力审计 | 确认现有容器已覆盖排序、lower/upper bound、批量移动/删除、查找和 destroy 组合；不新增重复公共 ABI | 普通/ASan/UBSan/TSan 受影响容器套件 22/22 通过；L6.3 KeyFile 进行中 |
 | 2026-08-03 | task | 完成 M12 ThreadPool 运行中失败快照首切片 | 增加 result pool 运行中首个任务失败的独立副本查询；保持旧回调、join/free、取消和任务所有权语义 | 普通/ASan/UBSan/TSan 全量 CTest 301/301、Valgrind 10/10、format-check 和 analyze 通过；LSan 受 ptrace 环境限制 |
 | 2026-08-02 | validation | 收敛 Linux 发布门禁 | cppcheck、clang-tidy、clang-format、全量 CTest 265/265、Valgrind MemCheck、CPack/安装消费者、导出符号、版本、许可证和动态依赖审计通过；跨平台环境仍待验证 |
 | 2026-08-02 | task | 完成 M15 CContext 首切片 | 增加线程安全任务投递、阻塞/非阻塞迭代、pending 查询和释放时任务丢弃语义 | 静态/共享、Context/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 257/257、格式通过 |
