@@ -16,6 +16,10 @@
 
 ## 索引
 
+| 2026-08-03 | L3 | system, security, public-contract, memory, release | core | research | [218-research-glib-core-f-temp-directory.md](218-research-glib-core-f-temp-directory.md) | 已确认 | 固化临时目录的原子唯一创建、权限、所有权和失败清理契约 |
+| 2026-08-03 | L3 | system, security, public-contract, memory, release | core | plan | [218-plan-glib-core-f-temp-directory.md](218-plan-glib-core-f-temp-directory.md) | 已完成 | 完成临时目录接口、平台实现、测试和验证计划 |
+| 2026-08-03 | L3 | system, security, public-contract, memory, release | core | summary | [218-summary-glib-core-f-temp-directory.md](218-summary-glib-core-f-temp-directory.md) | 已完成 | 增加 `c_directory_create_temp()`；普通/ASan/UBSan/TSan 全量 CTest 301/301，格式、导出、安装和内存标签检查通过 |
+
 | 2026-08-03 | L3 | system, security, public-contract, release | core | research | [217-research-glib-core-f-file-type.md](217-research-glib-core-f-file-type.md) | 已确认 | 固化文件类型集合、follow/no-follow、特殊文件和 POSIX/Windows 映射边界，当前延期 |
 | 2026-08-03 | L3 | system, security, public-contract, release | core | plan | [217-plan-glib-core-f-file-type.md](217-plan-glib-core-f-file-type.md) | 已完成 | 完成文件类型查询 ABI 与平台错误模型风险评估，决定不实现 |
 | 2026-08-03 | L3 | system, security, public-contract, release | core | summary | [217-summary-glib-core-f-file-type.md](217-summary-glib-core-f-file-type.md) | 已完成 | 固化普通文件大小契约，文件类型查询延期 |

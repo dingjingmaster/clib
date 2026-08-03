@@ -1,9 +1,15 @@
+#if !defined(_WIN32)
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include "directory.h"
 
 #include <clib/memory.h>
 #include <clib/string-util.h>
 
 #include <errno.h>
+#include <stdio.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -246,6 +252,92 @@ int c_directory_create_parents (const char* path)
     }
     c_free (buffer);
     return 0;
+}
+
+int c_directory_create_temp (char** path)
+{
+    if (path == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+#if defined(_WIN32)
+    {
+        char        temporaryPath[MAX_PATH + 1];
+        char*       candidate;
+        DWORD       pathSize;
+        static LONG counter;
+        size_t      prefixSize;
+        unsigned int attempt;
+
+        pathSize = GetTempPathA ((DWORD)sizeof (temporaryPath), temporaryPath);
+        if (pathSize == 0 || pathSize >= sizeof (temporaryPath)) {
+            errno = EIO;
+            return -1;
+        }
+        prefixSize = (size_t)pathSize;
+        if (temporaryPath[prefixSize - 1] != '\\' && temporaryPath[prefixSize - 1] != '/') {
+            temporaryPath[prefixSize++] = '\\';
+            temporaryPath[prefixSize] = '\0';
+        }
+        candidate = (char*)c_malloc (prefixSize + 32);
+        if (candidate == NULL) {
+            return -1;
+        }
+        for (attempt = 0; attempt < 100; ++attempt) {
+            unsigned long value = (unsigned long)InterlockedIncrement (&counter);
+
+            if (snprintf (candidate, prefixSize + 32, "%sclib-dir-%lu", temporaryPath, value) < 0) {
+                c_free (candidate);
+                errno = EIO;
+                return -1;
+            }
+            if (CreateDirectoryA (candidate, NULL) != 0) {
+                *path = candidate;
+                return 0;
+            }
+            if (GetLastError () != ERROR_ALREADY_EXISTS) {
+                c_free (candidate);
+                errno = EIO;
+                return -1;
+            }
+        }
+        c_free (candidate);
+        errno = EEXIST;
+        return -1;
+    }
+#else
+    {
+        static const char suffix[] = "clib-dir-XXXXXX";
+        const char*       temporaryPath = getenv ("TMPDIR");
+        char*             candidate;
+        size_t             pathSize;
+        size_t             suffixSize = sizeof (suffix);
+
+        if (temporaryPath == NULL || temporaryPath[0] == '\0') {
+            temporaryPath = "/tmp";
+        }
+        pathSize = strlen (temporaryPath);
+        if (pathSize > SIZE_MAX - suffixSize - 2) {
+            errno = ENAMETOOLONG;
+            return -1;
+        }
+        candidate = (char*)c_malloc (pathSize + suffixSize + 2);
+        if (candidate == NULL) {
+            return -1;
+        }
+        memcpy (candidate, temporaryPath, pathSize);
+        if (pathSize != 0 && candidate[pathSize - 1] != '/') {
+            candidate[pathSize++] = '/';
+        }
+        memcpy (candidate + pathSize, suffix, suffixSize);
+        if (mkdtemp (candidate) == NULL) {
+            c_free (candidate);
+            return -1;
+        }
+        *path = candidate;
+        return 0;
+    }
+#endif
 }
 
 int c_directory_remove (const char* path)

@@ -193,6 +193,7 @@ set(
     c_directory_free
     c_directory_create
     c_directory_create_parents
+    c_directory_create_temp
     c_directory_remove
     c_file_mapping_open
     c_file_mapping_data

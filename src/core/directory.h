@@ -42,6 +42,14 @@ C_API int c_directory_create (const char* path);
 /** @brief 递归创建目录及缺失的父目录；已有目录视为成功。 */
 C_API int c_directory_create_parents (const char* path);
 
+/**
+ * @brief 创建唯一的空临时目录。
+ * @param path: 接收调用方拥有路径的位置，不可为 NULL。
+ * @return 成功返回 0；失败返回 -1 并设置 errno。
+ * @note 目录使用平台临时目录，成功后由调用方使用 c_directory_remove() 删除并使用 c_free() 释放路径；不递归清理内容。
+ */
+C_API int c_directory_create_temp (char** path);
+
 /** @brief 删除空目录。 */
 C_API int c_directory_remove (const char* path);
 

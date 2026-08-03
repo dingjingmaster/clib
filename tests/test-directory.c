@@ -1,4 +1,5 @@
 #include <clib/directory.h>
+#include <clib/memory.h>
 #include <clib/string-util.h>
 
 #include <errno.h>
@@ -7,6 +8,7 @@
 int main (void)
 {
     char**      values;
+    char*       temporaryPath;
     size_t      count;
     size_t      index;
     const char* createdPath = "clib-test-directory";
@@ -48,6 +50,31 @@ int main (void)
     remove ("clib-test-directory/a-file");
     if (c_directory_remove (createdPath) != 0) {
         return 10;
+    }
+
+    temporaryPath = NULL;
+    {
+        CDirectory* temporaryDirectory = NULL;
+
+        if (c_directory_create_temp (&temporaryPath) == 0 && temporaryPath != NULL) {
+            temporaryDirectory = c_directory_open (temporaryPath);
+        }
+        if (temporaryDirectory != NULL) {
+            c_directory_free (temporaryDirectory);
+        }
+    }
+    if (temporaryPath == NULL || c_directory_remove (temporaryPath) != 0) {
+        if (temporaryPath != NULL) {
+            c_directory_remove (temporaryPath);
+            c_free (temporaryPath);
+        }
+        return 11;
+    }
+    c_free (temporaryPath);
+    temporaryPath = (char*)"unchanged";
+    errno = 0;
+    if (c_directory_create_temp (NULL) != -1 || errno != EINVAL) {
+        return 12;
     }
 
     errno = 0;
