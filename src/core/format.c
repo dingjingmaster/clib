@@ -201,3 +201,18 @@ char* c_format_size_full (uint64_t size, unsigned int flags)
     }
     return c_strdup_printf ("%.1f\xC2\xA0%s", (double)quantity / (double)factor, units[unit - 1]);
 }
+
+char* c_format_size_for_display (uint64_t size)
+{
+    static const char* units[] = {"KB", "MB", "GB", "TB", "PB", "EB"};
+    uint64_t           factor = 1;
+    size_t             unit = 0;
+
+    while (unit < sizeof (units) / sizeof (units[0]) && size >= factor * 1024) {
+        factor *= 1024;
+        ++unit;
+    }
+    if (unit == 0)
+        return c_strdup_printf ("%llu %s", (unsigned long long)size, size == 1 ? "byte" : "bytes");
+    return c_strdup_printf ("%.1f\xC2\xA0%s", (double)size / (double)factor, units[unit - 1]);
+}

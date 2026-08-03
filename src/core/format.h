@@ -77,6 +77,9 @@ enum
 /** @brief 按 flags 格式化字节/位大小；结果使用 c_free() 释放。 */
 C_API char* c_format_size_full (uint64_t size, unsigned int flags);
 
+/** @brief 使用旧式 1024 进制 KB 后缀格式化大小，结果使用 c_free() 释放。 */
+C_API char* c_format_size_for_display (uint64_t size);
+
 C_END_EXTERN_C
 
 #endif

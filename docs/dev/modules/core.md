@@ -540,6 +540,7 @@ Default_Ignorable_Code_Point 范围。
 `c_bit_nth_lsf()`、`c_bit_nth_msf()` 和 `c_bit_storage()` 提供无状态位扫描与位宽计算；不分配内存、不改变 bit-lock ABI，不提供位集合容器。
 `c_format_size()` 使用十进制 SI 单位格式化字节数，小值保留 byte 单复数，大值使用一位小数和 UTF-8 不换行空格；不实现 IEC、bit 或本地化格式。
 `c_format_size_full()` 支持 `C_FORMAT_SIZE_LONG_FORMAT`、`C_FORMAT_SIZE_IEC_UNITS`、`C_FORMAT_SIZE_BITS`、`C_FORMAT_SIZE_ONLY_VALUE` 和 `C_FORMAT_SIZE_ONLY_UNIT`；输出 flags 互斥，未知组合返回 `EINVAL`，字节转位溢出返回 `ERANGE`，不实现本地化分组、翻译和可配置精度。
+`c_format_size_for_display()` 保留旧式 1024 进制 `KB`/`MB` 等后缀，与新式 `KiB` IEC 输出分开；不提供 flags、bit 单位或本地化格式。
 
 ### 2.22 PCRE2 UTF-8 正则
 
@@ -1156,6 +1157,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-03 | task | 完成 GLib core K.19 字节大小格式化首切片 | 增加十进制 SI 单位、byte 单复数和固定小数格式 | Format 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-03 | task | 完成 GLib core K.20 完整大小格式化首切片 | 增加 IEC/bit flags、溢出检查和 full API | Format 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-03 | task | 完成 GLib core K.21 大小格式化输出 flags 首切片 | 增加 long/only value/only unit 输出和互斥校验 | Format 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
+| 2026-08-03 | task | 完成 GLib core K.22 旧式大小显示首切片 | 增加 1024 进制 KB 后缀和兼容入口 | Format 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-02 | validation | 收敛 Linux 发布门禁 | cppcheck、clang-tidy、clang-format、全量 CTest 265/265、Valgrind MemCheck、CPack/安装消费者、导出符号、版本、许可证和动态依赖审计通过；跨平台环境仍待验证 |
 | 2026-08-02 | task | 完成 M15 CContext 首切片 | 增加线程安全任务投递、阻塞/非阻塞迭代、pending 查询和释放时任务丢弃语义 | 静态/共享、Context/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 257/257、格式通过 |
 | 2026-08-02 | task | 完成 M15 CMainLoop 首切片 | 增加绑定 Context 的阻塞运行、跨线程 quit 唤醒和停止后释放 | 静态/共享、Context/Loop/导出/安装消费者 TSan 8/8、ASan/UBSan 8/8、全量 CTest 260/260、格式通过 |

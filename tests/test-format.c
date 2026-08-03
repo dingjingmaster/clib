@@ -71,6 +71,9 @@ int main (void)
     c_free (text);
     errno = 0;
     CHECK (c_format_size_full (1, C_FORMAT_SIZE_LONG_FORMAT | C_FORMAT_SIZE_ONLY_VALUE) == NULL && errno == EINVAL);
+    text = c_format_size_for_display (1024);
+    CHECK (text != NULL && strcmp (text, "1.0\xC2\xA0KB") == 0);
+    c_free (text);
 
     CHECK (format_twice (&first, &second, "%s-%u", "same", 7u) == 0);
     CHECK (strcmp (first, "same-7") == 0);

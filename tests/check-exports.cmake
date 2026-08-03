@@ -551,6 +551,7 @@ set(
     c_system_get_locale_variants
     c_format_size
     c_format_size_full
+    c_format_size_for_display
     c_system_get_user_name
     c_system_get_real_name
     c_backtrace_capture

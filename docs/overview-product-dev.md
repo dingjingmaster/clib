@@ -212,3 +212,4 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | 2026-08-03 | 完成 GLib core K.19 字节大小格式化首切片 | 增加十进制 SI 人类可读大小格式 | [GLib core K.19 总结](dev/175-summary-glib-core-k-format-size.md) |
 | 2026-08-03 | 完成 GLib core K.20 完整大小格式化首切片 | 增加 IEC 和 bit 大小格式化 flags | [GLib core K.20 总结](dev/178-summary-glib-core-k-format-size-full.md) |
 | 2026-08-03 | 完成 GLib core K.21 大小格式化输出 flags 首切片 | 增加 long、only value、only unit 输出 | [GLib core K.21 总结](dev/181-summary-glib-core-k-format-size-flags.md) |
+| 2026-08-03 | 完成 GLib core K.22 旧式大小显示首切片 | 增加 1024 进制 KB 后缀兼容格式 | [GLib core K.22 总结](dev/184-summary-glib-core-k-format-display.md) |
