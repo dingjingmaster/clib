@@ -526,6 +526,7 @@ set(
     c_assert_check
     c_system_get_home_dir
     c_system_get_host_name
+    c_system_get_os_info
     c_system_get_system_config_dirs
     c_system_get_system_data_dirs
     c_system_get_user_cache_dir

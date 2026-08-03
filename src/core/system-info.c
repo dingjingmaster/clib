@@ -6,6 +6,7 @@
 #include "system-info.h"
 
 #include "environment.h"
+#include "file.h"
 #include "memory.h"
 #include "path.h"
 
@@ -260,5 +261,72 @@ int c_system_get_system_config_dirs (char*** values, size_t* count)
     return c_system_get_directory_list ("PROGRAMDATA", "C:\\ProgramData", ";", values, count);
 #else
     return c_system_get_directory_list ("XDG_CONFIG_DIRS", "/etc/xdg", ":", values, count);
+#endif
+}
+
+int c_system_get_os_info (const char* key, char** value)
+{
+#if defined(_WIN32)
+    (void)key;
+    if (value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    errno = ENOTSUP;
+    return -1;
+#else
+    const char* paths[] = {"/etc/os-release", "/usr/lib/os-release"};
+    char*       data = NULL;
+    size_t      size = 0;
+    size_t      pathIndex;
+    size_t      lineStart;
+    size_t      lineEnd;
+
+    if (key == NULL || key[0] == '\0' || strchr (key, '=') != NULL || strchr (key, '\n') != NULL || value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    for (pathIndex = 0; pathIndex < sizeof (paths) / sizeof (paths[0]); ++pathIndex) {
+        if (c_file_read_all (paths[pathIndex], (void**)&data, &size) == 0)
+            break;
+        if (errno != ENOENT)
+            return -1;
+    }
+    if (pathIndex == sizeof (paths) / sizeof (paths[0])) {
+        errno = ENOENT;
+        return -1;
+    }
+    lineStart = 0;
+    while (lineStart < size) {
+        size_t equals;
+        size_t valueStart;
+        size_t valueEnd;
+
+        lineEnd = lineStart;
+        while (lineEnd < size && data[lineEnd] != '\n')
+            ++lineEnd;
+        equals = lineStart;
+        while (equals < lineEnd && data[equals] != '=')
+            ++equals;
+        if (equals != lineEnd && equals - lineStart == strlen (key) &&
+            memcmp (data + lineStart, key, equals - lineStart) == 0) {
+            valueStart = equals + 1;
+            valueEnd = lineEnd;
+            if (valueEnd > valueStart && data[valueEnd - 1] == '\r')
+                --valueEnd;
+            if (valueEnd - valueStart >= 2 && ((data[valueStart] == '"' && data[valueEnd - 1] == '"') ||
+                                               (data[valueStart] == '\'' && data[valueEnd - 1] == '\''))) {
+                ++valueStart;
+                --valueEnd;
+            }
+            *value = c_strndup (data + valueStart, valueEnd - valueStart);
+            c_free (data);
+            return *value == NULL ? -1 : 0;
+        }
+        lineStart = lineEnd == size ? size : lineEnd + 1;
+    }
+    c_free (data);
+    errno = ENOENT;
+    return -1;
 #endif
 }

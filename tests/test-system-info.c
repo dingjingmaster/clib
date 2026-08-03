@@ -43,6 +43,15 @@ int main (void)
         assert (c_system_get_system_config_dirs (&values, &count) == 0 && count != 0);
         c_strv_free (values, count);
     }
+    {
+        char* osInfo;
+#if defined(_WIN32)
+        assert (c_system_get_os_info ("NAME", &osInfo) == -1 && errno == ENOTSUP);
+#else
+        assert (c_system_get_os_info ("NAME", &osInfo) == 0 && osInfo[0] != '\0');
+        c_free (osInfo);
+#endif
+    }
     errno = 0;
     assert (c_system_get_home_dir (NULL) == -1 && errno == EINVAL);
     return 0;

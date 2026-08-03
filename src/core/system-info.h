@@ -44,6 +44,14 @@ C_API int c_system_get_system_data_dirs (char*** values, size_t* count);
  */
 C_API int c_system_get_system_config_dirs (char*** values, size_t* count);
 
+/**
+ * @brief 查询 OS metadata 键值。
+ * @param key: os-release 键名，如 NAME 或 VERSION_ID。
+ * @param value: 接收使用 c_free() 释放的值副本。
+ * @return 成功返回 0；键不存在返回 ENOENT；当前平台不支持返回 ENOTSUP。
+ */
+C_API int c_system_get_os_info (const char* key, char** value);
+
 C_END_EXTERN_C
 
 #endif

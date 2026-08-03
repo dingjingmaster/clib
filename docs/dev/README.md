@@ -71,6 +71,9 @@
 | 2026-08-03 | L2 | public-contract, memory, release | core | research | [140-research-glib-core-k-system-dirs.md](140-research-glib-core-k-system-dirs.md) | 已完成 | 完成 system data/config dirs 差距调研，冻结分隔符与默认列表 |
 | 2026-08-03 | L2 | public-contract, memory, release | core | plan | [141-plan-glib-core-k-system-dirs.md](141-plan-glib-core-k-system-dirs.md) | 已完成 | 规划并完成系统数据/配置目录列表查询 |
 | 2026-08-03 | L2 | public-contract, memory, release | core | summary | [142-summary-glib-core-k-system-dirs.md](142-summary-glib-core-k-system-dirs.md) | 已完成 | 完成 system data/config dirs 拥有型列表查询 |
+| 2026-08-03 | L2 | public-contract, file-system, release | core | research | [143-research-glib-core-k-os-info.md](143-research-glib-core-k-os-info.md) | 已完成 | 完成 os-release metadata 差距调研，冻结 POSIX 文件回退和无缓存契约 |
+| 2026-08-03 | L2 | public-contract, file-system, release | core | plan | [144-plan-glib-core-k-os-info.md](144-plan-glib-core-k-os-info.md) | 已完成 | 规划并完成 OS metadata 键值查询 |
+| 2026-08-03 | L2 | public-contract, file-system, release | core | summary | [145-summary-glib-core-k-os-info.md](145-summary-glib-core-k-os-info.md) | 已完成 | 完成 c_system_get_os_info 首切片 |
 | 2026-07-31 | L2 | external-effect | workflow | plan | [2-plan-project-workflow.md](2-plan-project-workflow.md) | 已完成 | 创建并验证 `AGENTS.project.md`，使原地开发和阶段提交规则生效 |
 | 2026-07-31 | L2 | external-effect | workflow | task | [2-task-project-workflow.md](2-task-project-workflow.md) | 已完成 | 固定当前检出目录开发、阶段开始前提交和异常工作区保护规则 |
 | 2026-07-31 | L3 | memory, public-contract, release | core | plan | [1-plan-core-foundation.md](1-plan-core-foundation.md) | 已完成 | 拆解并完成双产物、版本/内存 API、安装消费、示例、内存检查和代码扫描 |
