@@ -20,6 +20,10 @@ int main (void)
     c_free (value);
     assert (c_system_get_current_dir (&value) == 0 && value[0] != '\0');
     c_free (value);
+    assert (c_system_get_codeset (&value) == 0 && value[0] != '\0');
+    c_free (value);
+    assert (c_system_get_console_charset (&value) == 0 && value[0] != '\0');
+    c_free (value);
     assert (c_system_get_host_name (&value) == 0 && value[0] != '\0');
     c_free (value);
     assert (c_system_get_user_data_dir (&value) == 0 && value[0] != '\0');

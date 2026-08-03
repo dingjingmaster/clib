@@ -22,6 +22,12 @@ C_API int c_system_get_temp_dir (char** value);
 /** @brief 获取当前工作目录副本，使用 c_free() 释放。 */
 C_API int c_system_get_current_dir (char** value);
 
+/** @brief 获取当前 locale 的字符集名称副本，使用 c_free() 释放。 */
+C_API int c_system_get_codeset (char** value);
+
+/** @brief 获取控制台字符集名称副本，使用 c_free() 释放。 */
+C_API int c_system_get_console_charset (char** value);
+
 /** @brief 获取主机名副本，使用 c_free() 释放。 */
 C_API int c_system_get_host_name (char** value);
 

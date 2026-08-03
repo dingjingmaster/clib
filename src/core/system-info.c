@@ -22,6 +22,7 @@
 #include <io.h>
 #include <windows.h>
 #else
+#include <langinfo.h>
 #include <pwd.h>
 #include <sys/stat.h>
 #include <sys/types.h>
@@ -347,6 +348,72 @@ int c_system_get_current_dir (char** value)
         }
         capacity *= 2;
     }
+#endif
+}
+
+int c_system_get_codeset (char** value)
+{
+#if defined(_WIN32)
+    UINT  codePage;
+    char* result;
+
+    if (value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    codePage = GetACP ();
+    if (codePage == 0) {
+        errno = EIO;
+        return -1;
+    }
+    result = c_malloc (32);
+    if (result == NULL)
+        return -1;
+    (void)snprintf (result, 32, "CP%u", (unsigned int)codePage);
+    *value = result;
+    return 0;
+#else
+    const char* codeset;
+
+    if (value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    codeset = nl_langinfo (CODESET);
+    if (codeset == NULL || codeset[0] == '\0') {
+        errno = ENOENT;
+        return -1;
+    }
+    *value = c_strdup (codeset);
+    return *value == NULL ? -1 : 0;
+#endif
+}
+
+int c_system_get_console_charset (char** value)
+{
+#if defined(_WIN32)
+    UINT  codePage;
+    char* result;
+
+    if (value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    codePage = GetConsoleOutputCP ();
+    if (codePage == 0)
+        codePage = GetACP ();
+    if (codePage == 0) {
+        errno = EIO;
+        return -1;
+    }
+    result = c_malloc (32);
+    if (result == NULL)
+        return -1;
+    (void)snprintf (result, 32, "CP%u", (unsigned int)codePage);
+    *value = result;
+    return 0;
+#else
+    return c_system_get_codeset (value);
 #endif
 }
 

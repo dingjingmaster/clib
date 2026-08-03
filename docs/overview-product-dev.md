@@ -205,3 +205,4 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | 2026-08-03 | 完成 GLib core K.12 真实用户名查询首切片 | 增加 passwd GECOS/账户名查询和 Windows USERNAME 映射 | [GLib core K.12 总结](dev/154-summary-glib-core-k-real-name.md) |
 | 2026-08-03 | 完成 GLib core K.13 PATH 程序查找首切片 | 增加同步 PATH 查找、显式路径和普通/可执行文件检查 | [GLib core K.13 总结](dev/157-summary-glib-core-k-find-program.md) |
 | 2026-08-03 | 完成 GLib core K.14 当前工作目录查询首切片 | 增加跨平台拥有型当前目录查询 | [GLib core K.14 总结](dev/160-summary-glib-core-k-current-dir.md) |
+| 2026-08-03 | 完成 GLib core K.15 字符集查询首切片 | 增加 locale codeset 和控制台 code page 查询 | [GLib core K.15 总结](dev/163-summary-glib-core-k-charset.md) |
