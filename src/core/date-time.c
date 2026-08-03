@@ -2,6 +2,8 @@
 
 #include "time.h"
 
+#include "memory.h"
+
 #include <errno.h>
 #include <limits.h>
 
@@ -93,6 +95,63 @@ int c_datetime_init_utc (CDateTime* dateTime, const CDate* date, uint32_t hour, 
                          uint32_t microsecond)
 {
     return c_datetime_init_offset (dateTime, date, hour, minute, second, microsecond, 0);
+}
+
+int c_datetime_init_timezone (CDateTime* dateTime, const CTimeZoneRules* rules, const CDate* date, uint32_t hour,
+                              uint32_t minute, uint32_t second, uint32_t microsecond, CDateTimeLocalStatus* status)
+{
+    int64_t  localUs;
+    int64_t  localSeconds;
+    size_t   offsetCount;
+    size_t   index;
+    size_t   matches = 0;
+    int32_t* offsets;
+    int32_t  matchedOffset = 0;
+    int64_t  matchedUnixUs = 0;
+
+    if (dateTime == NULL || rules == NULL || status == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *status = C_DATETIME_LOCAL_NORMAL;
+    if (c_datetime_local_us (date, hour, minute, second, microsecond, &localUs) != 0) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (localUs / C_DATETIME_US_PER_SECOND < INT64_MIN || localUs / C_DATETIME_US_PER_SECOND > INT64_MAX) {
+        errno = ERANGE;
+        return -1;
+    }
+    if (c_timezone_rules_get_offsets (rules, NULL, 0, &offsetCount) == 0 || errno != ERANGE) {
+        errno = EINVAL;
+        return -1;
+    }
+    offsets = c_malloc (offsetCount * sizeof (*offsets));
+    if (offsets == NULL || c_timezone_rules_get_offsets (rules, offsets, offsetCount, &offsetCount) != 0) {
+        c_free (offsets);
+        return -1;
+    }
+    localSeconds = localUs / C_DATETIME_US_PER_SECOND;
+    for (index = 0; index != offsetCount; ++index) {
+        int32_t actualOffset;
+        bool    isDst;
+        int64_t candidate = localSeconds - offsets[index];
+        if (c_timezone_rules_get_offset (rules, candidate, &actualOffset, &isDst) == 0 &&
+            actualOffset == offsets[index]) {
+            ++matches;
+            matchedOffset = actualOffset;
+            matchedUnixUs = localUs - (int64_t)actualOffset * C_DATETIME_US_PER_SECOND;
+        }
+    }
+    c_free (offsets);
+    if (matches == 1) {
+        dateTime->unixUs = matchedUnixUs;
+        dateTime->utcOffsetSeconds = matchedOffset;
+        return 0;
+    }
+    *status = matches == 0 ? C_DATETIME_LOCAL_NONEXISTENT : C_DATETIME_LOCAL_AMBIGUOUS;
+    errno = EINVAL;
+    return -1;
 }
 
 int c_datetime_now_utc (CDateTime* dateTime)

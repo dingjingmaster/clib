@@ -3,6 +3,7 @@
 
 #include <clib/date.h>
 #include <clib/macro.h>
+#include <clib/time-zone.h>
 
 #include <stdint.h>
 
@@ -14,12 +15,22 @@ typedef struct _CDateTime
     int32_t utcOffsetSeconds;
 } CDateTime;
 
+typedef enum
+{
+    C_DATETIME_LOCAL_NORMAL,
+    C_DATETIME_LOCAL_AMBIGUOUS,
+    C_DATETIME_LOCAL_NONEXISTENT
+} CDateTimeLocalStatus;
+
 /** 按 UTC 日历字段初始化日期时间。 */
 C_API int c_datetime_init_utc (CDateTime* dateTime, const CDate* date, uint32_t hour, uint32_t minute, uint32_t second,
                                uint32_t microsecond);
 /** 按固定 UTC 偏移的日历字段初始化日期时间。 */
 C_API int c_datetime_init_offset (CDateTime* dateTime, const CDate* date, uint32_t hour, uint32_t minute,
                                   uint32_t second, uint32_t microsecond, int32_t utcOffsetSeconds);
+C_API int c_datetime_init_timezone (CDateTime* dateTime, const CTimeZoneRules* rules, const CDate* date, uint32_t hour,
+                                    uint32_t minute, uint32_t second, uint32_t microsecond,
+                                    CDateTimeLocalStatus* status);
 /** 获取当前 UTC 日期时间。 */
 C_API int c_datetime_now_utc (CDateTime* dateTime);
 /** 从 Unix 微秒时间戳初始化 UTC 日期时间。 */

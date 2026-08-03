@@ -141,6 +141,7 @@ reaper/process group、容器与 KeyFile/Bookmark；每个方向独立完成 Res
 | G.8 | Variant equal/compare/hash/print 首切片 | 已完成 | 增加完整值相等、同类型标量比较、稳定 hash 和 canonical 诊断打印；跨版本 hash 与容器排序比较不承诺 |
 | G.9 | Variant G1–G4 完整类型系统首轮收口 | 已完成 | 完成标量、Maybe/Variant、Dictionary/Fixed Array、Builder、Iterator、lookup、比较/hash/打印和 clib canonical 全量门禁 |
 | L2.1 | DateTime/TimeZone TZif 历史规则查询首切片 | 已完成 | 新增不可变 `CTimeZoneRules`、系统 zoneinfo TZif v2/v3 解析、按 Unix 秒查询 offset/DST；保留旧 `CTimeZone` 固定偏移 ABI |
+| L2.2 | DateTime 本地时间 DST/歧义状态首切片 | 已完成 | 新增按历史规则初始化 DateTime、正常/不存在/歧义状态和失败原子性；不存在/歧义时间不静默选择偏移 |
 | H.1 | Wakeup 原语首切片 | 已完成 | `CWakeup` 支持跨平台 signal/consume 和可等待句柄；不改变现有 Context/MainLoop ABI |
 | H.2 | Poll 轮询首切片 | 已完成 | `CPollFd`/`c_poll_wait()` 支持读写、错误、挂起事件和毫秒超时；Windows 仅承诺 socket 句柄子集 |
 | H.3 | Context Wakeup 集成首切片 | 已完成 | Context 暴露可等待句柄和显式 wakeup；投递仍保持原优先级/FIFO，MainLoop 继续使用任务唤醒兼容路径 |

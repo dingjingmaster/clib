@@ -30,6 +30,7 @@ C_API void c_timezone_rules_free (CTimeZoneRules* rules);
 /** 按 Unix 秒查询历史偏移和夏令时状态。 */
 C_API int c_timezone_rules_get_offset (const CTimeZoneRules* rules, int64_t unixSeconds, int32_t* offsetSeconds,
                                        bool* isDst);
+C_API int c_timezone_rules_get_offsets (const CTimeZoneRules* rules, int32_t* offsets, size_t capacity, size_t* count);
 
 C_END_EXTERN_C
 

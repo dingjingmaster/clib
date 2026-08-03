@@ -1,20 +1,23 @@
 #include <clib/date-time.h>
 
 #include <assert.h>
+#include <errno.h>
 #include <stdint.h>
 
 int main (void)
 {
-    CDateTime dateTime;
-    CDateTime shifted;
-    CDate     date;
-    CDate     resultDate;
-    int64_t   unixUs;
-    uint32_t  hour;
-    uint32_t  minute;
-    uint32_t  second;
-    uint32_t  microsecond;
-    int32_t   offset;
+    CDateTime            dateTime;
+    CDateTime            shifted;
+    CDate                date;
+    CDate                resultDate;
+    int64_t              unixUs;
+    uint32_t             hour;
+    uint32_t             minute;
+    uint32_t             second;
+    uint32_t             microsecond;
+    int32_t              offset;
+    CTimeZoneRules*      rules = c_timezone_rules_new ("America/New_York");
+    CDateTimeLocalStatus status;
 
     assert (c_date_init (&date, 1970, 1, 1));
     assert (c_datetime_init_utc (&dateTime, &date, 0, 0, 0, 0) == 0);
@@ -32,5 +35,17 @@ int main (void)
     assert (c_datetime_from_unix_us (&shifted, -1) == 0);
     assert (c_datetime_get_date (&shifted, &resultDate) == 0);
     assert (resultDate.year == 1969 && resultDate.month == 12 && resultDate.day == 31);
+    assert (rules != NULL);
+    assert (c_date_init (&date, 2020, 1, 15));
+    assert (c_datetime_init_timezone (&dateTime, rules, &date, 12, 0, 0, 0, &status) == 0 &&
+            status == C_DATETIME_LOCAL_NORMAL);
+    assert (c_datetime_get_offset (&dateTime, &offset) == 0 && offset == -18000);
+    assert (c_date_init (&date, 2020, 3, 8));
+    assert (c_datetime_init_timezone (&dateTime, rules, &date, 2, 30, 0, 0, &status) == -1 &&
+            status == C_DATETIME_LOCAL_NONEXISTENT);
+    assert (c_date_init (&date, 2020, 11, 1));
+    assert (c_datetime_init_timezone (&dateTime, rules, &date, 1, 30, 0, 0, &status) == -1 &&
+            status == C_DATETIME_LOCAL_AMBIGUOUS);
+    c_timezone_rules_free (rules);
     return 0;
 }

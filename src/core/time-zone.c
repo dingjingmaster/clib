@@ -233,3 +233,32 @@ int c_timezone_rules_get_offset (const CTimeZoneRules* rules, int64_t unixSecond
     *isDst = rules->daylight[typeIndex];
     return 0;
 }
+
+int c_timezone_rules_get_offsets (const CTimeZoneRules* rules, int32_t* offsets, size_t capacity, size_t* count)
+{
+    size_t index;
+    size_t unique = 0;
+
+    if (rules == NULL || count == NULL || (capacity != 0 && offsets == NULL)) {
+        errno = EINVAL;
+        return -1;
+    }
+    for (index = 0; index != rules->typeCount; ++index) {
+        size_t previous;
+        bool   seen = false;
+        for (previous = 0; previous != unique; ++previous)
+            if (offsets != NULL && previous < capacity && offsets[previous] == rules->offsets[index])
+                seen = true;
+        if (seen)
+            continue;
+        if (unique < capacity)
+            offsets[unique] = rules->offsets[index];
+        ++unique;
+    }
+    *count = unique;
+    if (capacity < unique) {
+        errno = ERANGE;
+        return -1;
+    }
+    return 0;
+}
