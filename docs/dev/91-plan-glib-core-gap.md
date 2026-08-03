@@ -158,9 +158,8 @@ reaper/process group、容器与 KeyFile/Bookmark；每个方向独立完成 Res
 | L6.1 | 容器、KeyFile/Bookmark 补齐 Research | 已完成 | 核对现有容器排序/边界/批量能力，冻结 KeyFile groups/keys/locale 和 Bookmark 元数据/时间/删除边界；详见 230 Research |
 | L6.2 | 容器能力审计与契约收口 | 已完成 | 现有 Array/Sequence/Queue/List/Hash/Tree/PointerArray 已覆盖排序、边界、查找、批量移动/删除和 destroy 组合；无重复 ABI 变更 |
 | L6.3 | KeyFile groups/keys 与 locale 字符串 | 已完成 | 增加 groups/keys 顺序快照、locale 专属键优先回退和所有权契约；完成静态/共享、ASan/UBSan/TSan、导出/安装验证 |
-| L6.4 | Bookmark 元数据、分组、应用、删除与 Unix 秒字段 | 进行中 | 增加 MIME/应用/分组/private/删除及时间快照，保持 XBEL 稳定顺序和失败原子性 |
 | L6.4 | Bookmark 元数据、分组、应用、删除与 Unix 秒字段 | 已完成 | 增加 MIME/应用信息、分组快照、private、删除和 Unix 秒字段；完成 XBEL round-trip、静态/共享和导出验证 |
-| L6.5 | 阶段级全量验证与 Summary | 进行中 | 执行全量 CTest、ASan/UBSan/TSan、Valgrind、格式、静态分析、导出和安装消费者 |
+| L6.5 | 阶段级全量验证与 Summary | 已完成 | 普通/ASan/UBSan/TSan 全量 CTest 301/301、Valgrind 10/10、格式、cppcheck、导出和安装消费者通过；clang-tidy 仅保留既有 time-zone/variant 基线问题；详见 230 Summary |
 | H.1 | Wakeup 原语首切片 | 已完成 | `CWakeup` 支持跨平台 signal/consume 和可等待句柄；不改变现有 Context/MainLoop ABI |
 | H.2 | Poll 轮询首切片 | 已完成 | `CPollFd`/`c_poll_wait()` 支持读写、错误、挂起事件和毫秒超时；Windows 仅承诺 socket 句柄子集 |
 | H.3 | Context Wakeup 集成首切片 | 已完成 | Context 暴露可等待句柄和显式 wakeup；投递仍保持原优先级/FIFO，MainLoop 继续使用任务唤醒兼容路径 |

@@ -24,7 +24,6 @@
 | L6.2 | 容器缺口收口；若审计确认已有能力覆盖，则只补契约测试和文档 | 定向容器测试、ASan/UBSan/TSan、Valgrind | 完成 |
 | L6.3 | KeyFile groups/keys 快照与 locale 字符串能力 | 顺序、转义、错误偏移、失败原子性和 round-trip | 完成 |
 | L6.4 | Bookmark MIME/应用/分组/private/删除与 Unix 秒字段 | XBEL round-trip、XML 转义、URI 错误和稳定顺序 | 完成 |
-| L6.5 | 阶段级全量验证与 Summary | 全量 CTest、ASan/UBSan/TSan、Valgrind、格式、静态分析、导出和安装消费者 | 进行中 |
-| L6.5 | L6 全量收口 | 全量 CTest、Sanitizer、Valgrind、format、静态、导出和安装消费者 | 待开始 |
+| L6.5 | 阶段级全量验证与 Summary | 全量 CTest、ASan/UBSan/TSan、Valgrind、格式、静态分析、导出和安装消费者 | 完成 |
 
 每个 L6.2–L6.5 步骤独立提交。
