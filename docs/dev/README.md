@@ -16,6 +16,10 @@
 
 ## 索引
 
+| 2026-08-03 | L3 | concurrency, lifecycle, public-contract, abi, performance-critical | core | research | [213-research-glib-core-b2-tls-destroy.md](213-research-glib-core-b2-tls-destroy.md) | 已确认 | 固化 TLS 析构回调、外部线程、key 释放和平台后端边界，当前延期 |
+| 2026-08-03 | L3 | concurrency, lifecycle, public-contract, abi, performance-critical | core | plan | [213-plan-glib-core-b2-tls-destroy.md](213-plan-glib-core-b2-tls-destroy.md) | 已完成 | 完成 B.2 TLS 析构能力风险评估，保持现有固定 TLS ABI |
+| 2026-08-03 | L3 | concurrency, lifecycle, public-contract, abi, performance-critical | core | summary | [213-summary-glib-core-b2-tls-destroy.md](213-summary-glib-core-b2-tls-destroy.md) | 已完成 | 固化显式 key/value 语义，线程私有值析构延期 |
+
 | 2026-08-03 | L3 | system, public-contract, memory, release | core | research | [212-research-glib-core-c-timezone-history.md](212-research-glib-core-c-timezone-history.md) | 已确认 | 固化历史时区/DST 数据来源、版本、许可证、歧义时间和跨平台边界，当前延期 |
 | 2026-08-03 | L3 | system, public-contract, memory, release | core | plan | [212-plan-glib-core-c-timezone-history.md](212-plan-glib-core-c-timezone-history.md) | 已完成 | 完成 C.5 历史时区能力的后端和 ABI 风险评估，决定不实现 |
 | 2026-08-03 | L3 | system, public-contract, memory, release | core | summary | [212-summary-glib-core-c-timezone-history.md](212-summary-glib-core-c-timezone-history.md) | 已完成 | 固化固定偏移契约，历史规则与 DST 延期 |
