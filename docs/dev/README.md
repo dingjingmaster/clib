@@ -16,6 +16,10 @@
 
 ## 索引
 
+| 2026-08-03 | L3 | system, lifecycle, concurrency, public-contract, performance-critical | core | research | [210-research-m14-process-groups.md](210-research-m14-process-groups.md) | 已确认 | 确认 POSIX process group 与 Windows Job Object 需要独立 owning 设计，当前延期 |
+| 2026-08-03 | L3 | system, lifecycle, concurrency, public-contract, performance-critical | core | plan | [210-plan-m14-process-groups.md](210-plan-m14-process-groups.md) | 已完成 | 完成组所有权、后代范围、终止、退出码和默认 ABI 风险评估 |
+| 2026-08-03 | L3 | system, lifecycle, concurrency, public-contract, performance-critical | core | summary | [210-summary-m14-process-groups.md](210-summary-m14-process-groups.md) | 已完成 | 固化进程组/作业控制延期结论，保持现有进程 ABI |
+
 | 2026-08-03 | L3 | system, lifecycle, concurrency, public-contract, performance-critical | core | research | [209-research-m14-process-reaping.md](209-research-m14-process-reaping.md) | 已确认 | 确认 terminate 已覆盖显式终止请求；取消/后台回收需独立 owning reaper 设计，当前延期 |
 | 2026-08-03 | L3 | system, lifecycle, concurrency, public-contract, performance-critical | core | plan | [209-plan-m14-process-reaping.md](209-plan-m14-process-reaping.md) | 已完成 | 完成进程取消、后台回收、Child Source 所有权和 ABI 风险评估，决定不实现 |
 | 2026-08-03 | L3 | system, lifecycle, concurrency, public-contract, performance-critical | core | summary | [209-summary-m14-process-reaping.md](209-summary-m14-process-reaping.md) | 已完成 | 固化 terminate/wait/free 和 Child Source 借用边界，取消后台回收延期 |
