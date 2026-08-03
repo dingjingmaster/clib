@@ -214,3 +214,4 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | 2026-08-03 | 完成 GLib core K.21 大小格式化输出 flags 首切片 | 增加 long、only value、only unit 输出 | [GLib core K.21 总结](dev/181-summary-glib-core-k-format-size-flags.md) |
 | 2026-08-03 | 完成 GLib core K.22 旧式大小显示首切片 | 增加 1024 进制 KB 后缀兼容格式 | [GLib core K.22 总结](dev/184-summary-glib-core-k-format-display.md) |
 | 2026-08-03 | 完成 GLib core K.23 字符集判定首切片 | 增加字符集副本和 UTF-8 判定组合 API | [GLib core K.23 总结](dev/187-summary-glib-core-k-charset-query.md) |
+| 2026-08-03 | 完成 GLib core K.24 调试选项解析首切片 | 增加 CDebugKey 位掩码解析、all/help 和多分隔符 | [GLib core K.24 总结](dev/190-summary-glib-core-k-debug-parse.md) |

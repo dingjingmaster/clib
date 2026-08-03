@@ -12,6 +12,7 @@ endif()
 
 set(
     expected_symbols
+    c_parse_debug_string
     c_bit_nth_lsf
     c_bit_nth_msf
     c_bit_storage

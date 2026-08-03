@@ -116,6 +116,9 @@
 | 2026-08-03 | L1 | public-contract, system, release | core | research | [185-research-glib-core-k-charset-query.md](185-research-glib-core-k-charset-query.md) | 已完成 | 完成字符集副本和 UTF-8 判定契约调研 |
 | 2026-08-03 | L1 | public-contract, system, release | core | plan | [186-plan-glib-core-k-charset-query.md](186-plan-glib-core-k-charset-query.md) | 已完成 | 规划并完成 c_system_get_charset 首切片 |
 | 2026-08-03 | L1 | public-contract, system, release | core | summary | [187-summary-glib-core-k-charset-query.md](187-summary-glib-core-k-charset-query.md) | 已完成 | 完成字符集判定首切片 |
+| 2026-08-03 | L1 | public-contract, algorithm, release | core | research | [188-research-glib-core-k-debug-parse.md](188-research-glib-core-k-debug-parse.md) | 已完成 | 完成调试选项解析分隔符、all/help 和 key 匹配调研 |
+| 2026-08-03 | L1 | public-contract, algorithm, release | core | plan | [189-plan-glib-core-k-debug-parse.md](189-plan-glib-core-k-debug-parse.md) | 已完成 | 规划并完成 c_parse_debug_string 首切片 |
+| 2026-08-03 | L1 | public-contract, algorithm, release | core | summary | [190-summary-glib-core-k-debug-parse.md](190-summary-glib-core-k-debug-parse.md) | 已完成 | 完成 CDebugKey 调试选项解析首切片 |
 | 2026-07-31 | L2 | external-effect | workflow | plan | [2-plan-project-workflow.md](2-plan-project-workflow.md) | 已完成 | 创建并验证 `AGENTS.project.md`，使原地开发和阶段提交规则生效 |
 | 2026-07-31 | L2 | external-effect | workflow | task | [2-task-project-workflow.md](2-task-project-workflow.md) | 已完成 | 固定当前检出目录开发、阶段开始前提交和异常工作区保护规则 |
 | 2026-07-31 | L3 | memory, public-contract, release | core | plan | [1-plan-core-foundation.md](1-plan-core-foundation.md) | 已完成 | 拆解并完成双产物、版本/内存 API、安装消费、示例、内存检查和代码扫描 |

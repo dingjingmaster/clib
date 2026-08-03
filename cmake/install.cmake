@@ -77,6 +77,7 @@ install(
         "${PROJECT_BINARY_DIR}/include/clib/timer.h"
         "${PROJECT_BINARY_DIR}/include/clib/date.h"
         "${PROJECT_BINARY_DIR}/include/clib/date-time.h"
+        "${PROJECT_BINARY_DIR}/include/clib/debug.h"
         "${PROJECT_BINARY_DIR}/include/clib/time-zone.h"
         "${PROJECT_BINARY_DIR}/include/clib/path-buf.h"
         "${PROJECT_BINARY_DIR}/include/clib/wakeup.h"

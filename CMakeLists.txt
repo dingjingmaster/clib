@@ -116,6 +116,7 @@ configure_file(src/core/rw-lock.h "${PROJECT_BINARY_DIR}/include/clib/rw-lock.h"
 configure_file(src/core/timer.h "${PROJECT_BINARY_DIR}/include/clib/timer.h" COPYONLY)
 configure_file(src/core/date.h "${PROJECT_BINARY_DIR}/include/clib/date.h" COPYONLY)
 configure_file(src/core/date-time.h "${PROJECT_BINARY_DIR}/include/clib/date-time.h" COPYONLY)
+configure_file(src/core/debug.h "${PROJECT_BINARY_DIR}/include/clib/debug.h" COPYONLY)
 configure_file(src/core/time-zone.h "${PROJECT_BINARY_DIR}/include/clib/time-zone.h" COPYONLY)
 configure_file(src/core/path-buf.h "${PROJECT_BINARY_DIR}/include/clib/path-buf.h" COPYONLY)
 configure_file(src/core/wakeup.h "${PROJECT_BINARY_DIR}/include/clib/wakeup.h" COPYONLY)
@@ -359,6 +360,7 @@ set(CLIB_SOURCES
     src/core/timer.c
     src/core/date.c
     src/core/date-time.c
+    src/core/debug.c
     src/core/time-zone.c
     src/core/path-buf.c
     src/core/wakeup.c
@@ -634,6 +636,8 @@ set(
     src/core/date.c
     src/core/date-time.h
     src/core/date-time.c
+    src/core/debug.h
+    src/core/debug.c
     src/core/time-zone.h
     src/core/time-zone.c
     src/core/path-buf.h
@@ -918,6 +922,7 @@ set(
     tests/test-version.c
     tests/test-memory.c
     tests/test-bit.c
+    tests/test-debug.c
     tests/consumer-cpp.cpp
     tests/headers/checked-math.c
     tests/headers/sequence.c
@@ -927,6 +932,7 @@ set(
     tests/headers/hook.c
     tests/headers/algorithm.c
     tests/headers/bit.c
+    tests/headers/debug.c
     tests/headers/ascii.c
     tests/headers/array.c
     tests/headers/base64.c

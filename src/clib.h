@@ -23,6 +23,7 @@
 #include <clib/dataset.h>
 #include <clib/date-time.h>
 #include <clib/date.h>
+#include <clib/debug.h>
 #include <clib/directory.h>
 #include <clib/environment.h>
 #include <clib/error.h>
