@@ -14,7 +14,7 @@
 | G1 | 标量类型 y/n/q/i/u/h、object-path/signature 类型签名、构造/读取/类型查询 | Variant 静态/共享、类型签名向量、导出/安装、ASan/UBSan/Valgrind | 完成 |
 | G2 | Maybe 与 Variant 包装、引用和嵌套深度限制 | 空值/嵌套/失败所有权、fuzz、全量 CTest、Sanitizer | 完成；详见 223 Research/Plan |
 | G3 | Dictionary Entry/Dictionary、固定数组和 lookup | key 类型、空容器、lookup、迭代、失败原子性 | 完成；详见 224 Research/Plan |
-| G4 | Builder/Iterator/比较/hash/打印与 canonical 编解码扩展 | round-trip、非法输入、深度/宽度限制、全量发布门禁 | 待开始 |
+| G4 | Builder/Iterator/比较/hash/打印与 canonical 编解码扩展 | round-trip、非法输入、深度/宽度限制、全量发布门禁 | 进行中；详见 225 Research/Plan |
 
 ## G1 最小边界
 

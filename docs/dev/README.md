@@ -25,6 +25,8 @@
 | 2026-08-03 | L3 | public-contract, memory, concurrency, release | core/variant | research | [224-research-glib-core-gvariant-g3.md](224-research-glib-core-gvariant-g3.md) | 已完成 | 冻结 Dictionary/Entry/Fixed Array 类型、空容器元数据、lookup 和失败原子性 |
 | 2026-08-03 | L3 | public-contract, memory, concurrency, release | core/variant | plan | [224-plan-glib-core-gvariant-g3.md](224-plan-glib-core-gvariant-g3.md) | 已完成 | 按 G3.1–G3.3 完成容器类型、lookup、编解码和发布门禁 |
 | 2026-08-03 | L3 | public-contract, memory, concurrency, release | core/variant | summary | [224-summary-glib-core-gvariant-g3.md](224-summary-glib-core-gvariant-g3.md) | 已完成 | G3 Dictionary/Fixed Array/lookup 完成；普通/ASan/UBSan/TSan 全量 CTest 301/301 |
+| 2026-08-03 | L3 | public-contract, memory, concurrency, release | core/variant | research | [225-research-glib-core-gvariant-g4.md](225-research-glib-core-gvariant-g4.md) | 已完成 | 冻结 Builder、Iterator、equal/compare/hash/print 与 canonical 边界 |
+| 2026-08-03 | L3 | public-contract, memory, concurrency, release | core/variant | plan | [225-plan-glib-core-gvariant-g4.md](225-plan-glib-core-gvariant-g4.md) | 进行中 | 按 G4.1–G4.3 分步实现并独立提交 |
 
 | 2026-08-03 | L3 | public-contract, memory, concurrency, system, security, lifecycle, release | core | research | [221-research-glib-core-complete-alignment.md](221-research-glib-core-complete-alignment.md) | 已完成 | 更新 91 调研状态，确认六个完整模型仍是主要未对齐范围 |
 | 2026-08-03 | L3 | public-contract, memory, concurrency, system, security, lifecycle, release | core | plan | [221-plan-glib-core-complete-alignment.md](221-plan-glib-core-complete-alignment.md) | 已完成 | 制定 GVariant、历史时区、可扩展 MainContext、文件系统安全、Process owning reaper、容器/KeyFile/Bookmark 六阶段计划 |
