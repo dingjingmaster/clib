@@ -86,6 +86,9 @@
 | 2026-08-03 | L2 | public-contract, file-system, release | core | research | [155-research-glib-core-k-find-program.md](155-research-glib-core-k-find-program.md) | 已完成 | 完成 PATH 程序查找边界调研，冻结顺序、权限和错误契约 |
 | 2026-08-03 | L2 | public-contract, file-system, release | core | plan | [156-plan-glib-core-k-find-program.md](156-plan-glib-core-k-find-program.md) | 已完成 | 规划并完成同步 PATH 程序查找首切片 |
 | 2026-08-03 | L2 | public-contract, file-system, release | core | summary | [157-summary-glib-core-k-find-program.md](157-summary-glib-core-k-find-program.md) | 已完成 | 完成 c_system_find_program_in_path 首切片 |
+| 2026-08-03 | L2 | public-contract, file-system, release | core | research | [158-research-glib-core-k-current-dir.md](158-research-glib-core-k-current-dir.md) | 已完成 | 完成当前工作目录查询边界调研 |
+| 2026-08-03 | L2 | public-contract, file-system, release | core | plan | [159-plan-glib-core-k-current-dir.md](159-plan-glib-core-k-current-dir.md) | 已完成 | 规划并完成当前工作目录拥有型查询 |
+| 2026-08-03 | L2 | public-contract, file-system, release | core | summary | [160-summary-glib-core-k-current-dir.md](160-summary-glib-core-k-current-dir.md) | 已完成 | 完成 c_system_get_current_dir 首切片 |
 | 2026-07-31 | L2 | external-effect | workflow | plan | [2-plan-project-workflow.md](2-plan-project-workflow.md) | 已完成 | 创建并验证 `AGENTS.project.md`，使原地开发和阶段提交规则生效 |
 | 2026-07-31 | L2 | external-effect | workflow | task | [2-task-project-workflow.md](2-task-project-workflow.md) | 已完成 | 固定当前检出目录开发、阶段开始前提交和异常工作区保护规则 |
 | 2026-07-31 | L3 | memory, public-contract, release | core | plan | [1-plan-core-foundation.md](1-plan-core-foundation.md) | 已完成 | 拆解并完成双产物、版本/内存 API、安装消费、示例、内存检查和代码扫描 |

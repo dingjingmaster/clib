@@ -289,6 +289,67 @@ int c_system_get_temp_dir (char** value)
 #endif
 }
 
+int c_system_get_current_dir (char** value)
+{
+#if defined(_WIN32)
+    char*  result;
+    DWORD  required;
+    size_t capacity = 256;
+
+    if (value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    for (;;) {
+        result = c_malloc (capacity);
+        if (result == NULL)
+            return -1;
+        required = GetCurrentDirectoryA ((DWORD)capacity, result);
+        if (required == 0) {
+            c_free (result);
+            errno = EIO;
+            return -1;
+        }
+        if (required < capacity) {
+            *value = result;
+            return 0;
+        }
+        c_free (result);
+        if (capacity > (size_t)UINT32_MAX / 2) {
+            errno = EOVERFLOW;
+            return -1;
+        }
+        capacity *= 2;
+    }
+#else
+    char*  result;
+    size_t capacity = 256;
+
+    if (value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    for (;;) {
+        result = c_malloc (capacity);
+        if (result == NULL)
+            return -1;
+        if (getcwd (result, capacity) != NULL) {
+            *value = result;
+            return 0;
+        }
+        c_free (result);
+        if (errno != ERANGE) {
+            return -1;
+        }
+        if (capacity > SIZE_MAX / 2) {
+            errno = EOVERFLOW;
+            return -1;
+        }
+        capacity *= 2;
+    }
+#endif
+}
+
 int c_system_get_host_name (char** value)
 {
 #if defined(_WIN32)

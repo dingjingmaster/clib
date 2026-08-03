@@ -19,6 +19,9 @@ C_API int c_system_get_home_dir (char** value);
 /** @brief 获取临时目录副本，使用 c_free() 释放。 */
 C_API int c_system_get_temp_dir (char** value);
 
+/** @brief 获取当前工作目录副本，使用 c_free() 释放。 */
+C_API int c_system_get_current_dir (char** value);
+
 /** @brief 获取主机名副本，使用 c_free() 释放。 */
 C_API int c_system_get_host_name (char** value);
 

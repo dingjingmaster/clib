@@ -541,6 +541,7 @@ set(
     c_system_set_application_name
     c_system_find_program_in_path
     c_system_get_temp_dir
+    c_system_get_current_dir
     c_system_get_user_name
     c_system_get_real_name
     c_backtrace_capture
