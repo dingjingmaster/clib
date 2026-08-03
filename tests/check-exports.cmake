@@ -696,6 +696,7 @@ set(
     c_variant_new_uint64
     c_variant_ref
     c_variant_type
+    c_variant_dup_type_signature
     c_variant_unref
     c_variant_builder_add
     c_variant_builder_end
