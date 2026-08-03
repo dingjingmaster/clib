@@ -337,7 +337,7 @@ int c_thread_pool_join_timeout (CThreadPool* pool, uint32_t timeoutMs)
     return 0;
 }
 
-int c_thread_pool_get_failure (const CThreadPool* pool, CError** error)
+static int c_thread_pool_get_failure_internal (const CThreadPool* pool, CError** error, bool requireJoined)
 {
     CError* copy;
 
@@ -346,7 +346,7 @@ int c_thread_pool_get_failure (const CThreadPool* pool, CError** error)
         return -1;
     }
     c_internal_mutex_lock ((CInternalMutex*)&pool->mutex);
-    if (!pool->joined) {
+    if (requireJoined && !pool->joined) {
         c_internal_mutex_unlock ((CInternalMutex*)&pool->mutex);
         errno = EBUSY;
         return -1;
@@ -361,6 +361,16 @@ int c_thread_pool_get_failure (const CThreadPool* pool, CError** error)
         return -1;
     *error = copy;
     return 1;
+}
+
+int c_thread_pool_get_failure (const CThreadPool* pool, CError** error)
+{
+    return c_thread_pool_get_failure_internal (pool, error, true);
+}
+
+int c_thread_pool_get_failure_snapshot (const CThreadPool* pool, CError** error)
+{
+    return c_thread_pool_get_failure_internal (pool, error, false);
 }
 
 bool c_thread_pool_free (CThreadPool* pool)

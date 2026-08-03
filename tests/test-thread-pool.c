@@ -79,6 +79,18 @@ static int generic_failure_task (void* task, void* userData, CError** error)
     return 1;
 }
 
+static int snapshot_failure_task (void* task, void* userData, CError** error)
+{
+    CAsyncQueue* started = (CAsyncQueue*)userData;
+    CErrorDomain domain;
+
+    (void)task;
+    assert (c_async_queue_push (started, NULL) == 0);
+    domain = c_quark_from_static_string ("clib-test-thread-pool-snapshot-error");
+    assert (c_error_set (error, domain, 9, "snapshot task failed") == 0);
+    return -1;
+}
+
 typedef struct
 {
     CAsyncQueue* started;
@@ -272,6 +284,31 @@ int main (void)
         c_async_queue_free (release);
     }
     {
+        CThreadPool* snapshotPool;
+        CAsyncQueue* started = c_async_queue_new (NULL);
+        CError*      error = NULL;
+        void*        signal;
+        int          snapshotResult = 0;
+        size_t       attempts;
+
+        assert (started != NULL);
+        snapshotPool = c_thread_pool_new_with_result (1, snapshot_failure_task, started);
+        assert (snapshotPool != NULL);
+        assert (c_thread_pool_push (snapshotPool, NULL) == 0);
+        assert (c_async_queue_pop_timeout (started, &signal, 1000));
+        for (attempts = 0; attempts < 100000; ++attempts) {
+            snapshotResult = c_thread_pool_get_failure_snapshot (snapshotPool, &error);
+            if (snapshotResult != 0)
+                break;
+        }
+        assert (snapshotResult == 1 && error != NULL);
+        assert (c_error_matches (error, c_quark_from_static_string ("clib-test-thread-pool-snapshot-error"), 9));
+        c_error_free (error);
+        assert (c_thread_pool_join (snapshotPool));
+        assert (c_thread_pool_free (snapshotPool));
+        c_async_queue_free (started);
+    }
+    {
         CThreadPool* resultPool;
         CError*      error = NULL;
         CError*      secondError = NULL;
@@ -281,6 +318,7 @@ int main (void)
         assert (resultPool != NULL);
         errno = 0;
         assert (c_thread_pool_get_failure (resultPool, &error) == -1 && errno == EBUSY);
+        assert (c_thread_pool_get_failure_snapshot (resultPool, &error) == 0 && error == NULL);
         assert (c_thread_pool_push (resultPool, &resultTasks[0]) == 0);
         assert (c_thread_pool_push (resultPool, &resultTasks[1]) == 0);
         assert (c_thread_pool_join (resultPool));

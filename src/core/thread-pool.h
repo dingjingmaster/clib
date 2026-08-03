@@ -78,6 +78,15 @@ C_API int c_thread_pool_join_timeout (CThreadPool* pool, uint32_t timeoutMs);
  */
 C_API int c_thread_pool_get_failure (const CThreadPool* pool, CError** error);
 
+/**
+ * @brief 获取线程池运行中的首个任务失败快照。
+ * @param pool: result pool；可以尚未 close 或 join。
+ * @param error: 接收独立错误副本的位置，调用前必须为 NULL。
+ * @return 尚未观察到失败返回 0；存在失败返回 1；参数无效或复制失败返回 -1。
+ * @note 快照只反映查询线性化前已由 worker 记录的失败，不清除状态；返回错误由调用方使用 c_error_free() 释放。
+ */
+C_API int c_thread_pool_get_failure_snapshot (const CThreadPool* pool, CError** error);
+
 C_API bool c_thread_pool_free (CThreadPool* pool);
 
 C_END_EXTERN_C

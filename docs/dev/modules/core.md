@@ -623,6 +623,7 @@ K.1 增加显式 `CLogRouter`，承载 handler 注册、移除、domain/level �
 `c_thread_pool_pending()` 返回当前尚未被 worker 取出的任务数量快照，不包含正在执行的任务，结果可能随并发 push/cancel 立即变化。
 
 `c_thread_pool_push()` 与 `c_thread_pool_close()` 可并发，内部锁决定线性化顺序；关闭后 push 失败且任务仍由调用方负责。`c_thread_pool_cancel_pending()` 与 worker 取任务并发安全，只取消仍在队列中的任务，执行中任务不被打断。结果线程池可通过 `c_thread_pool_new_with_result()` opt-in 任务失败回调：返回 0 表示成功，非零表示失败，失败详情由可选 `CError**` 提供；成功 join 后 `c_thread_pool_get_failure()` 返回首个失败的独立副本，取消和投递失败不计为任务失败。
+`c_thread_pool_get_failure_snapshot()` 可在 result pool 仍运行时读取已观察到的首个失败；返回的是查询线性化点的独立副本，不要求 close/join、不清除状态，也不代表尚未执行或正在执行任务的最终结果。全部错误集合仍未定义。
 
 `c_thread_pool_join_timeout()` 使用单调总超时预算等待 worker；超时不终止线程，逐 worker 的已 join 状态保留，解除阻塞后可继续调用完成回收。
 
@@ -1199,6 +1200,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-03 | task | 完成 GLib core E.1 字符串向量 Builder 首切片 | 增加 CStrvBuilder 引用、复制/接管追加、批量追加和可复用导出 | StrvBuilder 静态/共享、导出/安装消费者、Sanitizer、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-03 | task | 完成 GLib core E.2 CString/字符串块首切片 | 固化任意字节、内嵌 NUL、强失败保证、所有权消费和 UTF-8 不隐式校验契约；补充非法 UTF-8 与内嵌 NUL 回归 | 普通/ASan/UBSan/TSan 全量 CTest 298/298、Valgrind 10/10、format-check 和 analyze 通过；LSan 受 ptrace 环境限制 |
 | 2026-08-03 | task | 完成 GLib core E.3 CStringChunk 字符串池首切片 | 增加按需固定块、复制插入、chunk 生命周期内稳定借用指针和批量释放；冻结失败、内嵌 NUL、UTF-8 与线程边界 | 普通/ASan/UBSan/TSan 全量 CTest 301/301、Valgrind 10/10、format-check 和 analyze 通过；LSan 受 ptrace 环境限制 |
+| 2026-08-03 | task | 完成 M12 ThreadPool 运行中失败快照首切片 | 增加 result pool 运行中首个任务失败的独立副本查询；保持旧回调、join/free、取消和任务所有权语义 | 普通/ASan/UBSan/TSan 全量 CTest 301/301、Valgrind 10/10、format-check 和 analyze 通过；LSan 受 ptrace 环境限制 |
 | 2026-08-02 | validation | 收敛 Linux 发布门禁 | cppcheck、clang-tidy、clang-format、全量 CTest 265/265、Valgrind MemCheck、CPack/安装消费者、导出符号、版本、许可证和动态依赖审计通过；跨平台环境仍待验证 |
 | 2026-08-02 | task | 完成 M15 CContext 首切片 | 增加线程安全任务投递、阻塞/非阻塞迭代、pending 查询和释放时任务丢弃语义 | 静态/共享、Context/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 257/257、格式通过 |
 | 2026-08-02 | task | 完成 M15 CMainLoop 首切片 | 增加绑定 Context 的阻塞运行、跨线程 quit 唤醒和停止后释放 | 静态/共享、Context/Loop/导出/安装消费者 TSan 8/8、ASan/UBSan 8/8、全量 CTest 260/260、格式通过 |
