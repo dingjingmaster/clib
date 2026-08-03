@@ -139,6 +139,7 @@ reaper/process group、容器与 KeyFile/Bookmark；每个方向独立完成 Res
 | G.6 | Variant Dictionary lookup 与 canonical 编解码首切片 | 已完成 | 增加标量键 lookup、未命中 NULL/新引用语义和 DictEntry/Dictionary/Fixed Array 文本/二进制 round-trip；排序/hash 和完整复合签名留在 G4 |
 | G.7 | Variant Builder 容器类型扩展首切片 | 已完成 | 增加 DictEntry/Dictionary/Fixed Array Builder 和显式元素类型构造；保留既有 Tuple/Array Builder ABI 与失败不清空语义 |
 | G.8 | Variant equal/compare/hash/print 首切片 | 已完成 | 增加完整值相等、同类型标量比较、稳定 hash 和 canonical 诊断打印；跨版本 hash 与容器排序比较不承诺 |
+| G.9 | Variant G1–G4 完整类型系统首轮收口 | 已完成 | 完成标量、Maybe/Variant、Dictionary/Fixed Array、Builder、Iterator、lookup、比较/hash/打印和 clib canonical 全量门禁 |
 | H.1 | Wakeup 原语首切片 | 已完成 | `CWakeup` 支持跨平台 signal/consume 和可等待句柄；不改变现有 Context/MainLoop ABI |
 | H.2 | Poll 轮询首切片 | 已完成 | `CPollFd`/`c_poll_wait()` 支持读写、错误、挂起事件和毫秒超时；Windows 仅承诺 socket 句柄子集 |
 | H.3 | Context Wakeup 集成首切片 | 已完成 | Context 暴露可等待句柄和显式 wakeup；投递仍保持原优先级/FIFO，MainLoop 继续使用任务唤醒兼容路径 |
