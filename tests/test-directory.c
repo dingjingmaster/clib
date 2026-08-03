@@ -1,3 +1,7 @@
+#if !defined(_WIN32)
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include <clib/directory.h>
 #include <clib/memory.h>
 #include <clib/string-util.h>
@@ -6,6 +10,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#if !defined(_WIN32)
+#include <unistd.h>
+#endif
 
 int main (void)
 {
@@ -111,6 +118,55 @@ int main (void)
     errno = 0;
     if (c_directory_remove_recursive ("/") != -1 || errno != EINVAL)
         return 18;
+    errno = 0;
+    if (c_directory_remove_recursive (".") != -1 || errno != EINVAL)
+        return 19;
+    errno = 0;
+    if (c_directory_remove_recursive ("a/../b") != -1 || errno != EINVAL)
+        return 20;
+#if !defined(_WIN32)
+    if (c_directory_create_temp (&temporaryPath) != 0 || temporaryPath == NULL)
+        return 21;
+    {
+        char* root = (char*)malloc (strlen (temporaryPath) + 8);
+        char* child;
+        char* outside;
+        char* linkPath;
+        FILE* outsideFile;
+        if (root == NULL)
+            return 22;
+        sprintf (root, "%s/root", temporaryPath);
+        child = (char*)malloc (strlen (root) + 8);
+        outside = (char*)malloc (strlen (temporaryPath) + 9);
+        linkPath = (char*)malloc (strlen (root) + 16);
+        if (child == NULL || outside == NULL || linkPath == NULL)
+            return 23;
+        sprintf (child, "%s/child", root);
+        sprintf (outside, "%s/outside", temporaryPath);
+        sprintf (linkPath, "%s/link", child);
+        outsideFile = fopen (outside, "wb");
+        if (outsideFile != NULL)
+            fclose (outsideFile);
+        if (c_directory_create_parents (child) != 0 || outsideFile == NULL || symlink (outside, linkPath) != 0 ||
+            c_directory_remove_recursive (root) != 0 || access (outside, F_OK) != 0) {
+            free (root);
+            free (child);
+            free (outside);
+            free (linkPath);
+            c_directory_remove_recursive (temporaryPath);
+            c_free (temporaryPath);
+            return 24;
+        }
+        remove (outside);
+        free (root);
+        free (child);
+        free (outside);
+        free (linkPath);
+    }
+    if (c_directory_remove_recursive (temporaryPath) != 0)
+        return 25;
+    c_free (temporaryPath);
+#endif
     temporaryPath = (char*)"unchanged";
     errno = 0;
     if (c_directory_create_temp (NULL) != -1 || errno != EINVAL) {
