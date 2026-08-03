@@ -136,3 +136,4 @@
 | K.4 | Bookmark URI 查询首切片 | 已完成 | 增加条目数量和拥有型 URI 快照；应用、分组、时间和文件读写暂不实现 |
 | K.5 | 系统信息查询首切片 | 已完成 | 增加用户、HOME、临时目录和主机名拥有型查询；程序名 setter、OS metadata 和特殊目录缓存暂不实现 |
 | K.6 | 用户数据/配置/缓存目录首切片 | 已完成 | 增加 XDG 与 Windows APPDATA/LOCALAPPDATA 查询；runtime、state、特殊目录和目录创建暂不实现 |
+| K.7 | 用户 runtime/state 目录首切片 | 已完成 | 增加 XDG runtime/state 与 Windows 平台映射；不创建目录、不实现 system dirs 和特殊目录 |

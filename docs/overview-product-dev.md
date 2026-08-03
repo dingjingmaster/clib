@@ -197,3 +197,4 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | 2026-08-02 | 完成 GLib core K.4 Bookmark URI 查询首切片 | 增加条目数量和拥有型 URI 快照 | [GLib core K.4 总结](dev/130-summary-glib-core-k-bookmark.md) |
 | 2026-08-02 | 完成 GLib core K.5 系统信息查询首切片 | 增加用户、HOME、临时目录和主机名拥有型查询 | [GLib core K.5 总结](dev/133-summary-glib-core-k-system-info.md) |
 | 2026-08-02 | 完成 GLib core K.6 用户数据/配置/缓存目录首切片 | 增加 XDG 与 Windows 用户目录查询 | [GLib core K.6 总结](dev/136-summary-glib-core-k-user-dirs.md) |
+| 2026-08-03 | 完成 GLib core K.7 用户 runtime/state 目录首切片 | 增加 XDG runtime/state 与 Windows 平台映射 | [GLib core K.7 总结](dev/139-summary-glib-core-k-runtime-state.md) |

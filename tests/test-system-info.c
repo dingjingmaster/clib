@@ -22,6 +22,17 @@ int main (void)
     c_free (value);
     assert (c_system_get_user_cache_dir (&value) == 0 && value[0] != '\0');
     c_free (value);
+    assert (c_system_get_user_state_dir (&value) == 0 && value[0] != '\0');
+    c_free (value);
+#if defined(_WIN32)
+    assert (c_system_get_user_runtime_dir (&value) == 0 && value[0] != '\0');
+    c_free (value);
+#else
+    if (c_system_get_user_runtime_dir (&value) == 0)
+        c_free (value);
+    else
+        assert (errno == ENOENT);
+#endif
     errno = 0;
     assert (c_system_get_home_dir (NULL) == -1 && errno == EINVAL);
     return 0;

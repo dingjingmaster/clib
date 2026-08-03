@@ -26,6 +26,12 @@ C_API int c_system_get_user_config_dir (char** value);
 /** @brief 获取用户缓存目录副本，使用 c_free() 释放。 */
 C_API int c_system_get_user_cache_dir (char** value);
 
+/** @brief 获取用户运行时目录副本，使用 c_free() 释放。 */
+C_API int c_system_get_user_runtime_dir (char** value);
+
+/** @brief 获取用户状态目录副本，使用 c_free() 释放。 */
+C_API int c_system_get_user_state_dir (char** value);
+
 C_END_EXTERN_C
 
 #endif

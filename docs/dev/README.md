@@ -65,6 +65,9 @@
 | 2026-08-02 | L2 | public-contract, memory, release | core | research | [134-research-glib-core-k-user-dirs.md](134-research-glib-core-k-user-dirs.md) | 已完成 | 完成用户数据/配置/缓存目录差距调研，冻结 XDG/Windows 映射 |
 | 2026-08-02 | L2 | public-contract, memory, release | core | plan | [135-plan-glib-core-k-user-dirs.md](135-plan-glib-core-k-user-dirs.md) | 已完成 | 规划并完成 XDG 与 Windows 用户目录查询 |
 | 2026-08-02 | L2 | public-contract, memory, release | core | summary | [136-summary-glib-core-k-user-dirs.md](136-summary-glib-core-k-user-dirs.md) | 已完成 | 完成用户数据、配置、缓存目录拥有型查询 |
+| 2026-08-03 | L2 | public-contract, memory, release | core | research | [137-research-glib-core-k-runtime-state.md](137-research-glib-core-k-runtime-state.md) | 已完成 | 完成 runtime/state 目录边界调研，冻结 POSIX 无 runtime 默认回退语义 |
+| 2026-08-03 | L2 | public-contract, memory, release | core | plan | [138-plan-glib-core-k-runtime-state.md](138-plan-glib-core-k-runtime-state.md) | 已完成 | 规划并完成 runtime/state 目录查询 |
+| 2026-08-03 | L2 | public-contract, memory, release | core | summary | [139-summary-glib-core-k-runtime-state.md](139-summary-glib-core-k-runtime-state.md) | 已完成 | 完成用户 runtime/state 目录拥有型查询 |
 | 2026-07-31 | L2 | external-effect | workflow | plan | [2-plan-project-workflow.md](2-plan-project-workflow.md) | 已完成 | 创建并验证 `AGENTS.project.md`，使原地开发和阶段提交规则生效 |
 | 2026-07-31 | L2 | external-effect | workflow | task | [2-task-project-workflow.md](2-task-project-workflow.md) | 已完成 | 固定当前检出目录开发、阶段开始前提交和异常工作区保护规则 |
 | 2026-07-31 | L3 | memory, public-contract, release | core | plan | [1-plan-core-foundation.md](1-plan-core-foundation.md) | 已完成 | 拆解并完成双产物、版本/内存 API、安装消费、示例、内存检查和代码扫描 |

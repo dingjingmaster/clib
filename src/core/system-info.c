@@ -194,3 +194,21 @@ int c_system_get_user_cache_dir (char** value)
     return c_system_get_user_directory ("XDG_CACHE_HOME", ".cache", value);
 #endif
 }
+
+int c_system_get_user_runtime_dir (char** value)
+{
+#if defined(_WIN32)
+    return c_system_get_temp_dir (value);
+#else
+    return c_system_get_environment ("XDG_RUNTIME_DIR", value);
+#endif
+}
+
+int c_system_get_user_state_dir (char** value)
+{
+#if defined(_WIN32)
+    return c_system_get_environment ("LOCALAPPDATA", value);
+#else
+    return c_system_get_user_directory ("XDG_STATE_HOME", ".local/state", value);
+#endif
+}
