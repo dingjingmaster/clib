@@ -147,6 +147,7 @@ reaper/process group、容器与 KeyFile/Bookmark；每个方向独立完成 Res
 | L3.2 | MainContext/Source attach/detach 与 ready time 首切片 | 已完成 | 增加扩展 Source attach/detach、ready time 读写、分离后触发拒绝和跨线程安全投递边界 |
 | L3.3 | MainContext/Source 可扩展模型首轮收口 | 已完成 | 完成扩展 Source prepare/check/dispatch、attach/detach、ready time、跨线程 trigger、导出/安装和全量并发门禁 |
 | L4.1 | 文件类型/符号链接安全模型 Research | 已完成 | 对照 GLib `g_file_test()`/`g_file_read_link()`，冻结 follow/no-follow、最小类型集合、TOCTOU 边界和 Windows reparse point 差异；详见 228 Research |
+| L4.2 | 文件类型查询 API | 进行中 | 按 228 Plan 增加 `CFileType`、显式 follow/no-follow 查询、POSIX `stat/lstat` 和 Windows 普通/目录/reparse/未知映射 |
 | H.1 | Wakeup 原语首切片 | 已完成 | `CWakeup` 支持跨平台 signal/consume 和可等待句柄；不改变现有 Context/MainLoop ABI |
 | H.2 | Poll 轮询首切片 | 已完成 | `CPollFd`/`c_poll_wait()` 支持读写、错误、挂起事件和毫秒超时；Windows 仅承诺 socket 句柄子集 |
 | H.3 | Context Wakeup 集成首切片 | 已完成 | Context 暴露可等待句柄和显式 wakeup；投递仍保持原优先级/FIFO，MainLoop 继续使用任务唤醒兼容路径 |
