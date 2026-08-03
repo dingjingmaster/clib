@@ -3,6 +3,7 @@
 
 #include <clib/macro.h>
 
+#include <stdbool.h>
 #include <stddef.h>
 
 C_BEGIN_EXTERN_C
@@ -24,6 +25,9 @@ C_API int c_system_get_current_dir (char** value);
 
 /** @brief 获取当前 locale 的字符集名称副本，使用 c_free() 释放。 */
 C_API int c_system_get_codeset (char** value);
+
+/** @brief 获取当前字符集副本并报告是否为 UTF-8，副本使用 c_free() 释放。 */
+C_API int c_system_get_charset (char** value, bool* isUtf8);
 
 /** @brief 获取控制台字符集名称副本，使用 c_free() 释放。 */
 C_API int c_system_get_console_charset (char** value);

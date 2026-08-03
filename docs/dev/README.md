@@ -113,6 +113,9 @@
 | 2026-08-03 | L1 | public-contract, string, release | core | research | [182-research-glib-core-k-format-display.md](182-research-glib-core-k-format-display.md) | 已完成 | 完成旧式大小显示单位和兼容边界调研 |
 | 2026-08-03 | L1 | public-contract, string, release | core | plan | [183-plan-glib-core-k-format-display.md](183-plan-glib-core-k-format-display.md) | 已完成 | 规划并完成旧式 1024 进制 KB 显示首切片 |
 | 2026-08-03 | L1 | public-contract, string, release | core | summary | [184-summary-glib-core-k-format-display.md](184-summary-glib-core-k-format-display.md) | 已完成 | 完成 c_format_size_for_display 首切片 |
+| 2026-08-03 | L1 | public-contract, system, release | core | research | [185-research-glib-core-k-charset-query.md](185-research-glib-core-k-charset-query.md) | 已完成 | 完成字符集副本和 UTF-8 判定契约调研 |
+| 2026-08-03 | L1 | public-contract, system, release | core | plan | [186-plan-glib-core-k-charset-query.md](186-plan-glib-core-k-charset-query.md) | 已完成 | 规划并完成 c_system_get_charset 首切片 |
+| 2026-08-03 | L1 | public-contract, system, release | core | summary | [187-summary-glib-core-k-charset-query.md](187-summary-glib-core-k-charset-query.md) | 已完成 | 完成字符集判定首切片 |
 | 2026-07-31 | L2 | external-effect | workflow | plan | [2-plan-project-workflow.md](2-plan-project-workflow.md) | 已完成 | 创建并验证 `AGENTS.project.md`，使原地开发和阶段提交规则生效 |
 | 2026-07-31 | L2 | external-effect | workflow | task | [2-task-project-workflow.md](2-task-project-workflow.md) | 已完成 | 固定当前检出目录开发、阶段开始前提交和异常工作区保护规则 |
 | 2026-07-31 | L3 | memory, public-contract, release | core | plan | [1-plan-core-foundation.md](1-plan-core-foundation.md) | 已完成 | 拆解并完成双产物、版本/内存 API、安装消费、示例、内存检查和代码扫描 |

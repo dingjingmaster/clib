@@ -389,6 +389,21 @@ int c_system_get_codeset (char** value)
 #endif
 }
 
+int c_system_get_charset (char** value, bool* isUtf8)
+{
+    char* codeset;
+
+    if (value == NULL || isUtf8 == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_system_get_codeset (&codeset) != 0)
+        return -1;
+    *isUtf8 = strcmp (codeset, "UTF-8") == 0 || strcmp (codeset, "UTF8") == 0 || strcmp (codeset, "CP65001") == 0;
+    *value = codeset;
+    return 0;
+}
+
 int c_system_get_console_charset (char** value)
 {
 #if defined(_WIN32)
