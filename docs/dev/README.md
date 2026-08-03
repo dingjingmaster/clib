@@ -16,6 +16,9 @@
 
 ## 索引
 
+| 2026-08-03 | L3 | public-contract, memory, concurrency, release | core/variant | research | [222-research-glib-core-gvariant-full.md](222-research-glib-core-gvariant-full.md) | 已完成 | 对照 GLib GVariant 类型集合，拆分 G1 标量、G2 Maybe/Variant、G3 Dictionary、G4 canonical 扩展 |
+| 2026-08-03 | L3 | public-contract, memory, concurrency, release | core/variant | plan | [222-plan-glib-core-gvariant-full.md](222-plan-glib-core-gvariant-full.md) | 进行中 | 当前先实现 G1 标量与 object-path/signature 类型签名，按子步独立提交 |
+
 | 2026-08-03 | L3 | public-contract, memory, concurrency, system, security, lifecycle, release | core | research | [221-research-glib-core-complete-alignment.md](221-research-glib-core-complete-alignment.md) | 已完成 | 更新 91 调研状态，确认六个完整模型仍是主要未对齐范围 |
 | 2026-08-03 | L3 | public-contract, memory, concurrency, system, security, lifecycle, release | core | plan | [221-plan-glib-core-complete-alignment.md](221-plan-glib-core-complete-alignment.md) | 已完成 | 制定 GVariant、历史时区、可扩展 MainContext、文件系统安全、Process owning reaper、容器/KeyFile/Bookmark 六阶段计划 |
 | 2026-08-03 | L3 | public-contract, memory, concurrency, system, security, lifecycle, release | core | summary | [221-summary-glib-core-complete-alignment.md](221-summary-glib-core-complete-alignment.md) | 已完成 | 完成状态更新和六阶段计划；本轮不修改代码，下一步从 L1 GVariant 独立 Research/Plan 开始 |
