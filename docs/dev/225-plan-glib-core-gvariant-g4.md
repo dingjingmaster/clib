@@ -5,8 +5,8 @@
 | 步骤 | 内容 | 状态 |
 |---|---|---|
 | G4.1 | Builder 类型驱动扩展与容器迭代器补齐 | 完成 |
-| G4.2 | equal/compare/hash/print 公共 API 与测试 | 待开始 |
-| G4.3 | canonical 非法输入、深度/尺寸边界、fuzz 与发布门禁 | 待开始 |
+| G4.2 | equal/compare/hash/print 公共 API 与测试 | 完成 |
+| G4.3 | canonical 非法输入、深度/尺寸边界、fuzz 与发布门禁 | 进行中 |
 
 ## 完成门禁
 

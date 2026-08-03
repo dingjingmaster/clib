@@ -738,6 +738,147 @@ int c_variant_dictionary_lookup (const CVariant* variant, const CVariant* key, C
     return 0;
 }
 
+bool c_variant_equal (const CVariant* left, const CVariant* right)
+{
+    size_t index;
+    size_t count;
+    if (left == right)
+        return true;
+    if (left == NULL || right == NULL || left->type != right->type)
+        return false;
+    switch (left->type) {
+    case C_VARIANT_TYPE_BOOLEAN:
+        return left->value.booleanValue == right->value.booleanValue;
+    case C_VARIANT_TYPE_BYTE:
+        return left->value.byteValue == right->value.byteValue;
+    case C_VARIANT_TYPE_INT16:
+        return left->value.int16Value == right->value.int16Value;
+    case C_VARIANT_TYPE_UINT16:
+        return left->value.uint16Value == right->value.uint16Value;
+    case C_VARIANT_TYPE_INT32:
+    case C_VARIANT_TYPE_HANDLE:
+        return left->value.int32Value == right->value.int32Value;
+    case C_VARIANT_TYPE_UINT32:
+        return left->value.uint32Value == right->value.uint32Value;
+    case C_VARIANT_TYPE_INT64:
+        return left->value.int64Value == right->value.int64Value;
+    case C_VARIANT_TYPE_UINT64:
+        return left->value.uint64Value == right->value.uint64Value;
+    case C_VARIANT_TYPE_DOUBLE:
+        return left->value.doubleValue == right->value.doubleValue;
+    case C_VARIANT_TYPE_STRING:
+    case C_VARIANT_TYPE_OBJECT_PATH:
+    case C_VARIANT_TYPE_SIGNATURE:
+        return strcmp (left->value.stringValue, right->value.stringValue) == 0;
+    default:
+        break;
+    }
+    if (left->type == C_VARIANT_TYPE_MAYBE || left->type == C_VARIANT_TYPE_VARIANT)
+        return c_variant_equal (left->value.wrapper.child, right->value.wrapper.child) &&
+               left->value.wrapper.childType == right->value.wrapper.childType;
+    if (left->type == C_VARIANT_TYPE_DICT_ENTRY || left->type == C_VARIANT_TYPE_TUPLE ||
+        left->type == C_VARIANT_TYPE_ARRAY || left->type == C_VARIANT_TYPE_FIXED_ARRAY) {
+        if (left->value.tuple.count != right->value.tuple.count)
+            return false;
+        for (index = 0; index < left->value.tuple.count; ++index)
+            if (!c_variant_equal (left->value.tuple.children[index], right->value.tuple.children[index]))
+                return false;
+        return true;
+    }
+    if (left->type == C_VARIANT_TYPE_DICTIONARY) {
+        if (left->value.tuple.count != right->value.tuple.count ||
+            left->value.tuple.keyType != right->value.tuple.keyType ||
+            left->value.tuple.valueType != right->value.tuple.valueType)
+            return false;
+        for (index = 0; index < left->value.tuple.count; ++index) {
+            CVariant *key = NULL, *value = NULL, *other = NULL;
+            if (c_variant_get_dict_entry (left->value.tuple.children[index], &key, &value) != 0 ||
+                c_variant_dictionary_lookup (right, key, &other) != 0 || other == NULL ||
+                !c_variant_equal (value, other)) {
+                if (key != NULL)
+                    c_variant_unref (key);
+                if (value != NULL)
+                    c_variant_unref (value);
+                if (other != NULL)
+                    c_variant_unref (other);
+                return false;
+            }
+            c_variant_unref (key);
+            c_variant_unref (value);
+            c_variant_unref (other);
+        }
+        return true;
+    }
+    if (c_variant_n_children (left, &count) != 0)
+        return false;
+    return count == 0;
+}
+
+uint64_t c_variant_hash (const CVariant* variant)
+{
+    uint64_t hash = 1469598103934665603ULL;
+    size_t   index;
+    if (variant == NULL)
+        return 0;
+    hash ^= variant->type;
+    hash *= 1099511628211ULL;
+    if (variant->type == C_VARIANT_TYPE_STRING || variant->type == C_VARIANT_TYPE_OBJECT_PATH ||
+        variant->type == C_VARIANT_TYPE_SIGNATURE) {
+        for (index = 0; variant->value.stringValue[index] != '\0'; ++index) {
+            hash ^= (unsigned char)variant->value.stringValue[index];
+            hash *= 1099511628211ULL;
+        }
+    } else if (variant->type == C_VARIANT_TYPE_TUPLE || variant->type == C_VARIANT_TYPE_ARRAY ||
+               variant->type == C_VARIANT_TYPE_FIXED_ARRAY || variant->type == C_VARIANT_TYPE_DICT_ENTRY ||
+               variant->type == C_VARIANT_TYPE_DICTIONARY) {
+        if (variant->type == C_VARIANT_TYPE_DICTIONARY) {
+            for (index = 0; index < variant->value.tuple.count; ++index)
+                hash ^= c_variant_hash (variant->value.tuple.children[index]);
+        } else {
+            for (index = 0; index < variant->value.tuple.count; ++index) {
+                hash ^= c_variant_hash (variant->value.tuple.children[index]);
+                hash *= 1099511628211ULL;
+            }
+        }
+    } else if (variant->type == C_VARIANT_TYPE_MAYBE || variant->type == C_VARIANT_TYPE_VARIANT) {
+        hash ^= c_variant_hash (variant->value.wrapper.child);
+        hash *= 1099511628211ULL;
+    } else {
+        hash ^= variant->value.uint64Value;
+        hash *= 1099511628211ULL;
+    }
+    return hash;
+}
+
+int c_variant_compare (const CVariant* left, const CVariant* right, int* result)
+{
+    if (left == NULL || right == NULL || result == NULL || left->type != right->type) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (left->type == C_VARIANT_TYPE_STRING || left->type == C_VARIANT_TYPE_OBJECT_PATH ||
+        left->type == C_VARIANT_TYPE_SIGNATURE)
+        *result = strcmp (left->value.stringValue, right->value.stringValue);
+    else if (left->type == C_VARIANT_TYPE_BOOLEAN)
+        *result = (int)left->value.booleanValue - (int)right->value.booleanValue;
+    else if (left->type == C_VARIANT_TYPE_DOUBLE)
+        *result = left->value.doubleValue < right->value.doubleValue
+                      ? -1
+                      : left->value.doubleValue > right->value.doubleValue;
+    else if (left->type == C_VARIANT_TYPE_INT64)
+        *result =
+            left->value.int64Value < right->value.int64Value ? -1 : left->value.int64Value > right->value.int64Value;
+    else if (left->type == C_VARIANT_TYPE_UINT64)
+        *result = left->value.uint64Value < right->value.uint64Value
+                      ? -1
+                      : left->value.uint64Value > right->value.uint64Value;
+    else {
+        errno = EINVAL;
+        return -1;
+    }
+    return 0;
+}
+
 int c_variant_n_children (const CVariant* variant, size_t* count)
 {
     if (variant == NULL ||

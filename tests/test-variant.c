@@ -1,6 +1,8 @@
+#include <clib/memory.h>
 #include <clib/variant.h>
 
 #include <assert.h>
+#include <clib/variant-serialize.h>
 #include <string.h>
 
 int main (void)
@@ -40,6 +42,9 @@ int main (void)
     uint32_t     uint32Result;
     CVariantType childType;
     CVariantType elementType;
+    int          compareResult;
+    char*        printed;
+    size_t       printedSize;
     size_t       index;
     assert (booleanValue != NULL && doubleValue != NULL && integerValue != NULL && stringValue != NULL &&
             byteValue != NULL && int16Value != NULL && uint32Value != NULL && pathValue != NULL &&
@@ -79,6 +84,12 @@ int main (void)
     assert (c_variant_dictionary_lookup (dictionary, stringValue, &value) == 0 && value == integerValue);
     c_variant_unref (value);
     assert (c_variant_dictionary_lookup (dictionary, pathValue, &value) == -1 && value == NULL);
+    assert (c_variant_equal (integerValue, integerValue) &&
+            c_variant_hash (integerValue) == c_variant_hash (integerValue));
+    assert (c_variant_compare (integerValue, doubleValue, &compareResult) == -1);
+    assert (c_variant_compare (integerValue, integerValue, &compareResult) == 0 && compareResult == 0);
+    assert (c_variant_print (integerValue, &printed, &printedSize) == 0 && printedSize != 0);
+    c_free (printed);
     nested = integerValue;
     for (index = 0; index != 64; ++index) {
         CVariant* wrapped = c_variant_new_variant (nested);

@@ -587,6 +587,10 @@ set(
     c_variant_get_dictionary_types
     c_variant_get_fixed_array_element_type
     c_variant_dictionary_lookup
+    c_variant_equal
+    c_variant_hash
+    c_variant_compare
+    c_variant_print
     c_variant_get_uint64
     c_variant_new_boolean
     c_variant_new_byte

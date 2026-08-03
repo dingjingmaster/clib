@@ -1206,6 +1206,11 @@ int c_variant_to_text (const CVariant* variant, char** data, size_t* size)
     return c_variant_to_buffer (variant, false, (unsigned char**)data, size);
 }
 
+int c_variant_print (const CVariant* variant, char** data, size_t* size)
+{
+    return c_variant_to_text (variant, data, size);
+}
+
 CVariant* c_variant_from_text (CStringView data, size_t* errorOffset)
 {
     return c_variant_parse (data, false, errorOffset);

@@ -18,6 +18,7 @@ C_BEGIN_EXTERN_C
  * @note 成功返回的 data 使用 c_free() 释放。
  */
 C_API int c_variant_to_text (const CVariant* variant, char** data, size_t* size);
+C_API int c_variant_print (const CVariant* variant, char** data, size_t* size);
 
 /**
  * @brief 从 canonical 文本创建 Variant。
