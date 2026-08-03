@@ -103,6 +103,7 @@ configure_file(src/core/backtrace.h "${PROJECT_BINARY_DIR}/include/clib/backtrac
 configure_file(src/core/variant.h "${PROJECT_BINARY_DIR}/include/clib/variant.h" COPYONLY)
 configure_file(src/core/variant-type.h "${PROJECT_BINARY_DIR}/include/clib/variant-type.h" COPYONLY)
 configure_file(src/core/variant-builder.h "${PROJECT_BINARY_DIR}/include/clib/variant-builder.h" COPYONLY)
+configure_file(src/core/variant-dict.h "${PROJECT_BINARY_DIR}/include/clib/variant-dict.h" COPYONLY)
 configure_file(src/core/variant-iterator.h "${PROJECT_BINARY_DIR}/include/clib/variant-iterator.h" COPYONLY)
 configure_file(src/core/variant-serialize.h "${PROJECT_BINARY_DIR}/include/clib/variant-serialize.h" COPYONLY)
 configure_file(src/core/spin-lock.h "${PROJECT_BINARY_DIR}/include/clib/spin-lock.h" COPYONLY)
@@ -359,6 +360,7 @@ set(CLIB_SOURCES
     src/core/variant.c
     src/core/variant-type.c
     src/core/variant-builder.c
+    src/core/variant-dict.c
     src/core/variant-iterator.c
     src/core/variant-serialize.c
     src/core/spin-lock.c
@@ -635,6 +637,7 @@ set(
     src/core/variant.c
     src/core/variant-type.c
     src/core/variant-builder.c
+    src/core/variant-dict.c
     src/core/variant-iterator.c
     src/core/variant-serialize.c
     src/core/spin-lock.c
@@ -796,6 +799,8 @@ set(
     src/core/variant-type.c
     src/core/variant-builder.h
     src/core/variant-builder.c
+    src/core/variant-dict.h
+    src/core/variant-dict.c
     src/core/variant-iterator.h
     src/core/variant-iterator.c
     src/core/variant-serialize.h

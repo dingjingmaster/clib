@@ -74,6 +74,7 @@ clib_add_dual_test(debug test-debug.c)
 clib_add_dual_test(variant test-variant.c)
 clib_add_dual_test(variant_type test-variant-type.c)
 clib_add_dual_test(variant_builder test-variant-builder.c)
+clib_add_dual_test(variant_dict test-variant-dict.c)
 clib_add_dual_test(variant_iterator test-variant-iterator.c)
 clib_add_dual_test(variant_serialize test-variant-serialize.c)
 clib_add_dual_test(variant_serialize_fuzz test-variant-serialize-fuzz.c)
@@ -205,6 +206,7 @@ foreach(header IN ITEMS
         variant
         variant-type
         variant_builder
+        variant_dict
         variant_iterator
         variant_serialize
         spin_lock

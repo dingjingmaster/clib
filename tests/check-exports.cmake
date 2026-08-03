@@ -703,6 +703,14 @@ set(
     c_variant_builder_new
     c_variant_builder_new_typed
     c_variant_builder_new_dictionary
+    c_variant_dict_new
+    c_variant_dict_free
+    c_variant_dict_contains
+    c_variant_dict_insert
+    c_variant_dict_lookup
+    c_variant_dict_remove
+    c_variant_dict_clear
+    c_variant_dict_end
     c_variant_iterator_free
     c_variant_iterator_new
     c_variant_iterator_next

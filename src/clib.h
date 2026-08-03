@@ -94,6 +94,7 @@
 #include <clib/utility.h>
 #include <clib/uuid.h>
 #include <clib/variant-builder.h>
+#include <clib/variant-dict.h>
 #include <clib/variant-iterator.h>
 #include <clib/variant-serialize.h>
 #include <clib/variant-type.h>

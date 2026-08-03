@@ -22,7 +22,7 @@
 
 | 步骤 | 工作包 | 关键实现 | 必须验证 | 状态 |
 |---|---|---|---|---|
-| 1 | GVariant 完整类型系统 | 已完成第一切片：完整基本/容器签名解析、分类、构造、子类型判断和容器成员遍历；后续接入 typed builder/iterator/dictionary、canonical serializer、normal-form 和深度/大小限制 | 类型规范向量、非法输入、静态/共享、安装头和导出已通过；完整工作包仍需后续验证 | 进行中 |
+| 1 | GVariant 完整类型系统 | 已完成第一、二切片：类型签名模型和字符串键 `CVariantDict` 的拥有型增删查、导入和 end；后续接入 typed builder/iterator、canonical serializer、normal-form 和深度/大小限制 | 类型规范、字典、静态/共享、安装头和导出已通过；完整工作包仍需后续验证 | 进行中 |
 | 2 | DateTime/TimeZone | ISO 解析/格式化、区间/transition 查询、命名时区转换、DST 边界和错误语义 | 闰年、Unix 边界、DST gap/fold、格式向量、数据哈希、ASan/UBSan | 待开始 |
 | 3 | MainContext/Source | source vtable、prepare/query/check/dispatch、thread-default、attach/detach、ready time、destroy notify | poll/timeout、跨线程 invoke、销毁竞态、TSan/ASan/UBSan/Valgrind | 待开始 |
 | 4 | FileUtils/Dir/PathBuf | 目录定位、迭代控制、临时文件/目录、完整读写、路径组件和权限工具 | 文件/目录/链接/权限失败、原子写入、路径边界、Sanitizer/Valgrind | 待开始 |
