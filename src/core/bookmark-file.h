@@ -6,6 +6,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 
 C_BEGIN_EXTERN_C
 
@@ -40,6 +41,45 @@ C_API int c_bookmark_file_get_title (const CBookmarkFile* bookmark, CStringView 
 C_API int c_bookmark_file_set_description (CBookmarkFile* bookmark, CStringView uri, CStringView description);
 /** @brief 获取描述副本，使用 c_free() 释放。 */
 C_API int c_bookmark_file_get_description (const CBookmarkFile* bookmark, CStringView uri, char** description);
+/** @brief 设置 URI 项 MIME 类型；空值清除。 */
+C_API int c_bookmark_file_set_mime_type (CBookmarkFile* bookmark, CStringView uri, CStringView mimeType);
+/** @brief 获取 URI 项 MIME 类型副本；未设置返回 ENOENT。 */
+C_API int c_bookmark_file_get_mime_type (const CBookmarkFile* bookmark, CStringView uri, char** mimeType);
+/** @brief 设置 URI 项应用信息；重复应用名更新原记录。 */
+C_API int c_bookmark_file_set_app_info (CBookmarkFile* bookmark, CStringView uri, CStringView name, CStringView exec,
+                                        unsigned count, int64_t stamp);
+/** @brief 获取 URI 项应用信息副本。 */
+C_API int c_bookmark_file_get_app_info (const CBookmarkFile* bookmark, CStringView uri, CStringView name, char** exec,
+                                        unsigned* count, int64_t* stamp);
+/** @brief 判断 URI 项是否记录指定应用。 */
+C_API bool c_bookmark_file_has_application (const CBookmarkFile* bookmark, CStringView uri, CStringView name);
+/** @brief 获取 URI 项应用名快照；结果使用 c_strv_free() 释放。 */
+C_API int c_bookmark_file_get_applications (const CBookmarkFile* bookmark, CStringView uri, char*** values,
+                                            size_t* count);
+/** @brief 删除 URI 项指定应用。 */
+C_API int c_bookmark_file_remove_application (CBookmarkFile* bookmark, CStringView uri, CStringView name);
+/** @brief 添加 URI 项分组；重复分组不重复添加。 */
+C_API int c_bookmark_file_add_group (CBookmarkFile* bookmark, CStringView uri, CStringView group);
+/** @brief 判断 URI 项是否属于指定分组。 */
+C_API bool c_bookmark_file_has_group (const CBookmarkFile* bookmark, CStringView uri, CStringView group);
+/** @brief 获取 URI 项分组快照；结果使用 c_strv_free() 释放。 */
+C_API int c_bookmark_file_get_groups (const CBookmarkFile* bookmark, CStringView uri, char*** values, size_t* count);
+/** @brief 删除 URI 项指定分组。 */
+C_API int c_bookmark_file_remove_group (CBookmarkFile* bookmark, CStringView uri, CStringView group);
+/** @brief 设置 URI 项 private 标志。 */
+C_API int c_bookmark_file_set_private (CBookmarkFile* bookmark, CStringView uri, bool value);
+/** @brief 获取 URI 项 private 标志。 */
+C_API int c_bookmark_file_get_private (const CBookmarkFile* bookmark, CStringView uri, bool* value);
+/** @brief 删除 URI 项。 */
+C_API int c_bookmark_file_remove_item (CBookmarkFile* bookmark, CStringView uri);
+/** @brief 设置 URI 项 Unix 秒时间字段。 */
+C_API int c_bookmark_file_set_added (CBookmarkFile* bookmark, CStringView uri, int64_t value);
+C_API int c_bookmark_file_set_modified (CBookmarkFile* bookmark, CStringView uri, int64_t value);
+C_API int c_bookmark_file_set_visited (CBookmarkFile* bookmark, CStringView uri, int64_t value);
+/** @brief 获取 URI 项 Unix 秒时间字段。 */
+C_API int c_bookmark_file_get_added (const CBookmarkFile* bookmark, CStringView uri, int64_t* value);
+C_API int c_bookmark_file_get_modified (const CBookmarkFile* bookmark, CStringView uri, int64_t* value);
+C_API int c_bookmark_file_get_visited (const CBookmarkFile* bookmark, CStringView uri, int64_t* value);
 
 C_END_EXTERN_C
 

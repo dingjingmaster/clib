@@ -2,6 +2,7 @@
 
 #include "markup.h"
 #include "memory.h"
+#include "string-array.h"
 #include "string.h"
 #include "uri.h"
 #include "utf8.h"
@@ -9,13 +10,35 @@
 #include <clib/string-util.h>
 
 #include <errno.h>
+#include <inttypes.h>
+#include <limits.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 typedef struct
 {
-    char*    uri;
-    CString* title;
-    CString* description;
+    char*    name;
+    char*    exec;
+    unsigned count;
+    int64_t  stamp;
+} CBookmarkApplication;
+
+typedef struct
+{
+    char*                 uri;
+    CString*              title;
+    CString*              description;
+    CString*              mimeType;
+    CStringArray*         groups;
+    CBookmarkApplication* applications;
+    size_t                applicationsSize;
+    size_t                applicationsCapacity;
+    bool                  privateFlag;
+    int64_t               added;
+    int64_t               modified;
+    int64_t               visited;
 } CBookmarkItem;
 
 struct _CBookmarkFile
@@ -27,9 +50,17 @@ struct _CBookmarkFile
 
 static void c_bookmark_item_clear (CBookmarkItem* item)
 {
+    size_t index;
     c_free (item->uri);
     c_string_free (item->title);
     c_string_free (item->description);
+    c_string_free (item->mimeType);
+    c_string_array_free (item->groups);
+    for (index = 0; index < item->applicationsSize; ++index) {
+        c_free (item->applications[index].name);
+        c_free (item->applications[index].exec);
+    }
+    c_free (item->applications);
 }
 
 static void c_bookmark_clear (CBookmarkFile* bookmark)
@@ -106,12 +137,96 @@ static int c_bookmark_add (CBookmarkFile* bookmark, CStringView uri, CBookmarkIt
     item->uri = c_bookmark_dup (uri);
     item->title = c_string_new (NULL);
     item->description = c_string_new (NULL);
-    if (item->uri == NULL || item->title == NULL || item->description == NULL) {
+    item->mimeType = c_string_new (NULL);
+    item->groups = c_string_array_new ();
+    if (item->uri == NULL || item->title == NULL || item->description == NULL || item->mimeType == NULL ||
+        item->groups == NULL) {
         c_bookmark_item_clear (item);
         bookmark->size--;
         return -1;
     }
     *result = item;
+    return 0;
+}
+
+static CBookmarkApplication* c_bookmark_find_application (CBookmarkItem* item, CStringView name)
+{
+    size_t index;
+    for (index = 0; index < item->applicationsSize; ++index)
+        if (c_bookmark_equal (item->applications[index].name, name))
+            return &item->applications[index];
+    return NULL;
+}
+
+static int c_bookmark_parse_int64 (CStringView text, int64_t* value)
+{
+    char*     end;
+    char*     copy;
+    long long parsed;
+    if (text.size == 0 || text.size > SIZE_MAX - 1)
+        return -1;
+    copy = c_bookmark_dup (text);
+    if (copy == NULL)
+        return -1;
+    errno = 0;
+    parsed = strtoll (copy, &end, 10);
+    if (errno == ERANGE || *end != '\0') {
+        c_free (copy);
+        errno = EINVAL;
+        return -1;
+    }
+    c_free (copy);
+    *value = (int64_t)parsed;
+    return 0;
+}
+
+static int c_bookmark_add_application (CBookmarkItem* item, CStringView name, CStringView exec, unsigned count,
+                                       int64_t stamp)
+{
+    CBookmarkApplication* application;
+    char*                 nameCopy;
+    char*                 execCopy;
+    size_t                capacity;
+    if (name.size == 0 || !c_utf8_validate (name) || !c_utf8_validate (exec)) {
+        errno = EINVAL;
+        return -1;
+    }
+    application = c_bookmark_find_application (item, name);
+    nameCopy = c_bookmark_dup (name);
+    execCopy = c_bookmark_dup (exec);
+    if (nameCopy == NULL || execCopy == NULL) {
+        c_free (nameCopy);
+        c_free (execCopy);
+        return -1;
+    }
+    if (application == NULL) {
+        if (item->applicationsSize == item->applicationsCapacity) {
+            capacity = item->applicationsCapacity == 0 ? 2 : item->applicationsCapacity * 2;
+            if (capacity < item->applicationsCapacity) {
+                c_free (nameCopy);
+                c_free (execCopy);
+                errno = EOVERFLOW;
+                return -1;
+            }
+            application = c_realloc_array (item->applications, capacity, sizeof (*application));
+            if (application == NULL) {
+                c_free (nameCopy);
+                c_free (execCopy);
+                return -1;
+            }
+            item->applications = application;
+            item->applicationsCapacity = capacity;
+        }
+        application = &item->applications[item->applicationsSize++];
+        memset (application, 0, sizeof (*application));
+    } else {
+        c_free (application->name);
+        c_free (application->exec);
+    }
+    application->name = nameCopy;
+    application->exec = execCopy;
+    application->count = count;
+    application->stamp = stamp;
     return 0;
 }
 
@@ -177,6 +292,10 @@ static void c_bookmark_start (CStringView element, const CStringView* names, con
     CBookmarkParseContext* context = userData;
     size_t                 index;
     CString*               uri = NULL;
+    CString*               decoded = NULL;
+    int64_t                parsed;
+    unsigned               applicationCount = 0;
+    int                    applicationStamp = 0;
     if (c_bookmark_name (element, "bookmark")) {
         for (index = 0; index < count; ++index)
             if (c_bookmark_name (names[index], "href")) {
@@ -185,6 +304,36 @@ static void c_bookmark_start (CStringView element, const CStringView* names, con
                     c_bookmark_add (context->bookmark, c_string_view (uri), &context->current) != 0)
                     context->error = ENOMEM;
                 c_string_free (uri);
+                if (context->current == NULL || context->error != 0)
+                    return;
+                for (index = 0; index < count; ++index) {
+                    if (c_bookmark_name (names[index], "private"))
+                        context->current->privateFlag =
+                            c_bookmark_name (values[index], "yes") || c_bookmark_name (values[index], "true");
+                    else if (c_bookmark_name (names[index], "mime-type")) {
+                        decoded = c_string_new (NULL);
+                        if (decoded == NULL || c_bookmark_append_decoded (decoded, values[index]) != 0 ||
+                            c_string_assign_length (context->current->mimeType, c_string_view (decoded).data,
+                                                    c_string_view (decoded).size) != 0)
+                            context->error = ENOMEM;
+                        c_string_free (decoded);
+                    } else if (c_bookmark_name (names[index], "added")) {
+                        if (c_bookmark_parse_int64 (values[index], &parsed) != 0)
+                            context->error = EINVAL;
+                        else
+                            context->current->added = parsed;
+                    } else if (c_bookmark_name (names[index], "modified")) {
+                        if (c_bookmark_parse_int64 (values[index], &parsed) != 0)
+                            context->error = EINVAL;
+                        else
+                            context->current->modified = parsed;
+                    } else if (c_bookmark_name (names[index], "visited")) {
+                        if (c_bookmark_parse_int64 (values[index], &parsed) != 0)
+                            context->error = EINVAL;
+                        else
+                            context->current->visited = parsed;
+                    }
+                }
                 return;
             }
         context->error = EINVAL;
@@ -192,12 +341,50 @@ static void c_bookmark_start (CStringView element, const CStringView* names, con
         context->field = 1;
     else if (c_bookmark_name (element, "description"))
         context->field = 2;
+    else if (c_bookmark_name (element, "group"))
+        context->field = 3;
+    else if (c_bookmark_name (element, "application")) {
+        CStringView name = {NULL, 0};
+        CStringView exec = {NULL, 0};
+        for (index = 0; index < count; ++index) {
+            if (c_bookmark_name (names[index], "name"))
+                name = values[index];
+            else if (c_bookmark_name (names[index], "exec"))
+                exec = values[index];
+            else if (c_bookmark_name (names[index], "count")) {
+                char*         end;
+                char*         copy = c_bookmark_dup (values[index]);
+                unsigned long parsedCount;
+                if (copy == NULL) {
+                    context->error = ENOMEM;
+                    continue;
+                }
+                errno = 0;
+                parsedCount = strtoul (copy, &end, 10);
+                if (errno == ERANGE || *end != '\0' || parsedCount > UINT_MAX)
+                    context->error = EINVAL;
+                else
+                    applicationCount = (unsigned)parsedCount;
+                c_free (copy);
+            } else if (c_bookmark_name (names[index], "stamp")) {
+                if (c_bookmark_parse_int64 (values[index], &parsed) != 0)
+                    context->error = EINVAL;
+                else
+                    applicationStamp = 1;
+            }
+        }
+        if (context->current == NULL || name.data == NULL || exec.data == NULL || applicationStamp == 0 ||
+            context->error != 0 ||
+            c_bookmark_add_application (context->current, name, exec, applicationCount, parsed) != 0)
+            context->error = context->error == 0 ? EINVAL : context->error;
+    }
 }
 
 static void c_bookmark_end (CStringView element, void* userData)
 {
     CBookmarkParseContext* context = userData;
-    if (c_bookmark_name (element, "title") || c_bookmark_name (element, "description"))
+    if (c_bookmark_name (element, "title") || c_bookmark_name (element, "description") ||
+        c_bookmark_name (element, "group"))
         context->field = 0;
     if (c_bookmark_name (element, "bookmark"))
         context->current = NULL;
@@ -209,6 +396,14 @@ static void c_bookmark_text (CStringView text, void* userData)
     CString*               output;
     if (context->current == NULL || context->field == 0)
         return;
+    if (context->field == 3) {
+        CString* group = c_string_new (NULL);
+        if (group == NULL || c_bookmark_append_decoded (group, text) != 0 ||
+            c_string_array_append (context->current->groups, c_string_view (group).data) != 0)
+            context->error = ENOMEM;
+        c_string_free (group);
+        return;
+    }
     output = context->field == 1 ? context->current->title : context->current->description;
     if (c_bookmark_append_decoded (output, text) != 0)
         context->error = ENOMEM;
@@ -343,6 +538,323 @@ int c_bookmark_file_get_description (const CBookmarkFile* bookmark, CStringView 
     return c_bookmark_get_text (bookmark, uri, description, false);
 }
 
+static CBookmarkItem* c_bookmark_require_item (CBookmarkFile* bookmark, CStringView uri)
+{
+    CBookmarkItem* item = bookmark == NULL ? NULL : c_bookmark_find (bookmark, uri);
+    if (item == NULL)
+        errno = ENOENT;
+    return item;
+}
+
+int c_bookmark_file_set_mime_type (CBookmarkFile* bookmark, CStringView uri, CStringView mimeType)
+{
+    CBookmarkItem* item;
+    if (!c_utf8_validate (mimeType)) {
+        errno = EILSEQ;
+        return -1;
+    }
+    if (bookmark == NULL || c_bookmark_add (bookmark, uri, &item) != 0)
+        return -1;
+    return c_string_assign_length (item->mimeType, mimeType.data, mimeType.size);
+}
+
+int c_bookmark_file_get_mime_type (const CBookmarkFile* bookmark, CStringView uri, char** mimeType)
+{
+    CBookmarkItem* item = bookmark == NULL ? NULL : c_bookmark_find ((CBookmarkFile*)bookmark, uri);
+    if (mimeType == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *mimeType = NULL;
+    if (item == NULL || c_string_view (item->mimeType).size == 0) {
+        errno = ENOENT;
+        return -1;
+    }
+    *mimeType = c_bookmark_dup (c_string_view (item->mimeType));
+    return *mimeType == NULL ? -1 : 0;
+}
+
+int c_bookmark_file_set_app_info (CBookmarkFile* bookmark, CStringView uri, CStringView name, CStringView exec,
+                                  unsigned count, int64_t stamp)
+{
+    CBookmarkItem* item;
+    if (bookmark == NULL || c_bookmark_add (bookmark, uri, &item) != 0)
+        return -1;
+    return c_bookmark_add_application (item, name, exec, count, stamp);
+}
+
+int c_bookmark_file_get_app_info (const CBookmarkFile* bookmark, CStringView uri, CStringView name, char** exec,
+                                  unsigned* count, int64_t* stamp)
+{
+    CBookmarkItem*        item = bookmark == NULL ? NULL : c_bookmark_find ((CBookmarkFile*)bookmark, uri);
+    CBookmarkApplication* application;
+    if (exec == NULL || count == NULL || stamp == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *exec = NULL;
+    if (item == NULL || (application = c_bookmark_find_application (item, name)) == NULL) {
+        errno = ENOENT;
+        return -1;
+    }
+    *exec = c_strdup (application->exec);
+    if (*exec == NULL)
+        return -1;
+    *count = application->count;
+    *stamp = application->stamp;
+    return 0;
+}
+
+bool c_bookmark_file_has_application (const CBookmarkFile* bookmark, CStringView uri, CStringView name)
+{
+    CBookmarkItem* item = bookmark == NULL ? NULL : c_bookmark_find ((CBookmarkFile*)bookmark, uri);
+    return item != NULL && c_bookmark_find_application (item, name) != NULL;
+}
+
+static int c_bookmark_copy_strings (const char* const* values, size_t count, char*** output, size_t* outputCount)
+{
+    char** result = c_calloc_array (count + 1, sizeof (*result));
+    size_t index;
+    if (result == NULL)
+        return -1;
+    for (index = 0; index < count; ++index) {
+        result[index] = c_strdup (values[index]);
+        if (result[index] == NULL) {
+            c_strv_free (result, index);
+            return -1;
+        }
+    }
+    *output = result;
+    *outputCount = count;
+    return 0;
+}
+
+int c_bookmark_file_get_applications (const CBookmarkFile* bookmark, CStringView uri, char*** values, size_t* count)
+{
+    CBookmarkItem* item = bookmark == NULL ? NULL : c_bookmark_find ((CBookmarkFile*)bookmark, uri);
+    const char**   names;
+    size_t         index;
+    int            result;
+    if (values == NULL || count == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (item == NULL) {
+        errno = ENOENT;
+        return -1;
+    }
+    names = c_malloc_array (item->applicationsSize == 0 ? 1 : item->applicationsSize, sizeof (*names));
+    if (names == NULL)
+        return -1;
+    for (index = 0; index < item->applicationsSize; ++index)
+        names[index] = item->applications[index].name;
+    result = c_bookmark_copy_strings (names, item->applicationsSize, values, count);
+    c_free (names);
+    return result;
+}
+
+int c_bookmark_file_remove_application (CBookmarkFile* bookmark, CStringView uri, CStringView name)
+{
+    CBookmarkItem*        item = c_bookmark_require_item (bookmark, uri);
+    CBookmarkApplication* application;
+    size_t                index;
+    if (item == NULL)
+        return -1;
+    application = c_bookmark_find_application (item, name);
+    if (application == NULL) {
+        errno = ENOENT;
+        return -1;
+    }
+    c_free (application->name);
+    c_free (application->exec);
+    index = (size_t)(application - item->applications);
+    memmove (application, application + 1, (item->applicationsSize - index - 1) * sizeof (*application));
+    item->applicationsSize--;
+    return 0;
+}
+
+int c_bookmark_file_add_group (CBookmarkFile* bookmark, CStringView uri, CStringView group)
+{
+    CBookmarkItem* item;
+    size_t         index;
+    if (group.size == 0 || !c_utf8_validate (group)) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (bookmark == NULL || c_bookmark_add (bookmark, uri, &item) != 0)
+        return -1;
+    for (index = 0; index < c_string_array_size (item->groups); ++index)
+        if (c_bookmark_equal (c_string_array_get (item->groups, index), group))
+            return 0;
+    {
+        char* copy = c_bookmark_dup (group);
+        if (copy == NULL)
+            return -1;
+        if (c_string_array_append_take (item->groups, copy) != 0) {
+            c_free (copy);
+            return -1;
+        }
+    }
+    return 0;
+}
+
+bool c_bookmark_file_has_group (const CBookmarkFile* bookmark, CStringView uri, CStringView group)
+{
+    CBookmarkItem* item = bookmark == NULL ? NULL : c_bookmark_find ((CBookmarkFile*)bookmark, uri);
+    size_t         index;
+    if (item == NULL)
+        return false;
+    for (index = 0; index < c_string_array_size (item->groups); ++index)
+        if (c_bookmark_equal (c_string_array_get (item->groups, index), group))
+            return true;
+    return false;
+}
+
+int c_bookmark_file_get_groups (const CBookmarkFile* bookmark, CStringView uri, char*** values, size_t* count)
+{
+    CBookmarkItem* item = bookmark == NULL ? NULL : c_bookmark_find ((CBookmarkFile*)bookmark, uri);
+    size_t         index;
+    const char**   source;
+    int            result;
+    if (values == NULL || count == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (item == NULL) {
+        errno = ENOENT;
+        return -1;
+    }
+    source = c_malloc_array (c_string_array_size (item->groups) == 0 ? 1 : c_string_array_size (item->groups),
+                             sizeof (*source));
+    if (source == NULL)
+        return -1;
+    for (index = 0; index < c_string_array_size (item->groups); ++index)
+        source[index] = c_string_array_get (item->groups, index);
+    result = c_bookmark_copy_strings (source, c_string_array_size (item->groups), values, count);
+    c_free (source);
+    return result;
+}
+
+int c_bookmark_file_remove_group (CBookmarkFile* bookmark, CStringView uri, CStringView group)
+{
+    CBookmarkItem* item = c_bookmark_require_item (bookmark, uri);
+    CStringArray*  replacement;
+    size_t         index;
+    if (item == NULL)
+        return -1;
+    for (index = 0; index < c_string_array_size (item->groups); ++index)
+        if (c_bookmark_equal (c_string_array_get (item->groups, index), group)) {
+            replacement = c_string_array_new ();
+            if (replacement == NULL)
+                return -1;
+            for (size_t copyIndex = 0; copyIndex < c_string_array_size (item->groups); ++copyIndex)
+                if (copyIndex != index &&
+                    c_string_array_append (replacement, c_string_array_get (item->groups, copyIndex)) != 0) {
+                    c_string_array_free (replacement);
+                    return -1;
+                }
+            c_string_array_free (item->groups);
+            item->groups = replacement;
+            return 0;
+        }
+    errno = ENOENT;
+    return -1;
+}
+
+int c_bookmark_file_set_private (CBookmarkFile* bookmark, CStringView uri, bool value)
+{
+    CBookmarkItem* item;
+    if (bookmark == NULL || c_bookmark_add (bookmark, uri, &item) != 0)
+        return -1;
+    item->privateFlag = value;
+    return 0;
+}
+
+int c_bookmark_file_get_private (const CBookmarkFile* bookmark, CStringView uri, bool* value)
+{
+    CBookmarkItem* item = bookmark == NULL ? NULL : c_bookmark_find ((CBookmarkFile*)bookmark, uri);
+    if (value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (item == NULL)
+        return -1;
+    *value = item->privateFlag;
+    return 0;
+}
+
+int c_bookmark_file_remove_item (CBookmarkFile* bookmark, CStringView uri)
+{
+    CBookmarkItem* item;
+    size_t         index;
+    if (bookmark == NULL || (item = c_bookmark_find (bookmark, uri)) == NULL) {
+        errno = ENOENT;
+        return -1;
+    }
+    index = (size_t)(item - bookmark->items);
+    c_bookmark_item_clear (item);
+    memmove (item, item + 1, (bookmark->size - index - 1) * sizeof (*item));
+    bookmark->size--;
+    return 0;
+}
+
+static int c_bookmark_set_time (CBookmarkFile* bookmark, CStringView uri, int64_t value, int field)
+{
+    CBookmarkItem* item;
+    if (bookmark == NULL || c_bookmark_add (bookmark, uri, &item) != 0)
+        return -1;
+    if (field == 0)
+        item->added = value;
+    else if (field == 1)
+        item->modified = value;
+    else
+        item->visited = value;
+    return 0;
+}
+
+static int c_bookmark_get_time (const CBookmarkFile* bookmark, CStringView uri, int64_t* value, int field)
+{
+    CBookmarkItem* item = bookmark == NULL ? NULL : c_bookmark_find ((CBookmarkFile*)bookmark, uri);
+    if (value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (item == NULL)
+        return -1;
+    *value = field == 0 ? item->added : (field == 1 ? item->modified : item->visited);
+    return 0;
+}
+
+int c_bookmark_file_set_added (CBookmarkFile* bookmark, CStringView uri, int64_t value)
+{
+    return c_bookmark_set_time (bookmark, uri, value, 0);
+}
+
+int c_bookmark_file_set_modified (CBookmarkFile* bookmark, CStringView uri, int64_t value)
+{
+    return c_bookmark_set_time (bookmark, uri, value, 1);
+}
+
+int c_bookmark_file_set_visited (CBookmarkFile* bookmark, CStringView uri, int64_t value)
+{
+    return c_bookmark_set_time (bookmark, uri, value, 2);
+}
+
+int c_bookmark_file_get_added (const CBookmarkFile* bookmark, CStringView uri, int64_t* value)
+{
+    return c_bookmark_get_time (bookmark, uri, value, 0);
+}
+
+int c_bookmark_file_get_modified (const CBookmarkFile* bookmark, CStringView uri, int64_t* value)
+{
+    return c_bookmark_get_time (bookmark, uri, value, 1);
+}
+
+int c_bookmark_file_get_visited (const CBookmarkFile* bookmark, CStringView uri, int64_t* value)
+{
+    return c_bookmark_get_time (bookmark, uri, value, 2);
+}
+
 static int c_bookmark_append_escaped (CString* output, CStringView text)
 {
     size_t required;
@@ -360,6 +872,13 @@ static int c_bookmark_append_escaped (CString* output, CStringView text)
     return result;
 }
 
+static int c_bookmark_append_number (CString* output, int64_t value)
+{
+    char buffer[32];
+    int  size = snprintf (buffer, sizeof (buffer), "%" PRId64, value);
+    return size < 0 || (size_t)size >= sizeof (buffer) ? -1 : c_string_append_length (output, buffer, (size_t)size);
+}
+
 int c_bookmark_file_to_data (const CBookmarkFile* bookmark, char** data, size_t* size)
 {
     CString* output;
@@ -374,11 +893,42 @@ int c_bookmark_file_to_data (const CBookmarkFile* bookmark, char** data, size_t*
     for (index = 0; index < bookmark->size; ++index) {
         if (c_string_append (output, "  <bookmark href=\"") != 0 ||
             c_bookmark_append_escaped (output, c_string_view_from_cstr (bookmark->items[index].uri)) != 0 ||
+            c_string_append (output, "\"") != 0 ||
+            c_string_append (output, bookmark->items[index].privateFlag ? " private=\"yes\"" : "") != 0 ||
+            c_string_append (output, " added=\"") != 0 ||
+            c_bookmark_append_number (output, bookmark->items[index].added) != 0 ||
+            c_string_append (output, "\" modified=\"") != 0 ||
+            c_bookmark_append_number (output, bookmark->items[index].modified) != 0 ||
+            c_string_append (output, "\" visited=\"") != 0 ||
+            c_bookmark_append_number (output, bookmark->items[index].visited) != 0 ||
+            (c_string_view (bookmark->items[index].mimeType).size != 0 &&
+             (c_string_append (output, "\" mime-type=\"") != 0 ||
+              c_bookmark_append_escaped (output, c_string_view (bookmark->items[index].mimeType)) != 0)) ||
             c_string_append (output, "\">\n") != 0 || c_string_append (output, "    <title>") != 0 ||
             c_bookmark_append_escaped (output, c_string_view (bookmark->items[index].title)) != 0 ||
             c_string_append (output, "</title>\n") != 0 || c_string_append (output, "    <description>") != 0 ||
             c_bookmark_append_escaped (output, c_string_view (bookmark->items[index].description)) != 0 ||
-            c_string_append (output, "</description>\n") != 0 || c_string_append (output, "  </bookmark>\n") != 0)
+            c_string_append (output, "</description>\n") != 0)
+            goto fail;
+        for (size_t groupIndex = 0; groupIndex < c_string_array_size (bookmark->items[index].groups); ++groupIndex)
+            if (c_string_append (output, "    <group>") != 0 ||
+                c_bookmark_append_escaped (output, c_string_view_from_cstr (c_string_array_get (
+                                                       bookmark->items[index].groups, groupIndex))) != 0 ||
+                c_string_append (output, "</group>\n") != 0)
+                goto fail;
+        for (size_t appIndex = 0; appIndex < bookmark->items[index].applicationsSize; ++appIndex) {
+            CBookmarkApplication* application = &bookmark->items[index].applications[appIndex];
+            if (c_string_append (output, "    <application name=\"") != 0 ||
+                c_bookmark_append_escaped (output, c_string_view_from_cstr (application->name)) != 0 ||
+                c_string_append (output, "\" exec=\"") != 0 ||
+                c_bookmark_append_escaped (output, c_string_view_from_cstr (application->exec)) != 0 ||
+                c_string_append (output, "\" count=\"") != 0 ||
+                c_bookmark_append_number (output, application->count) != 0 ||
+                c_string_append (output, "\" stamp=\"") != 0 ||
+                c_bookmark_append_number (output, application->stamp) != 0 || c_string_append (output, "\"/>\n") != 0)
+                goto fail;
+        }
+        if (c_string_append (output, "  </bookmark>\n") != 0)
             goto fail;
     }
     if (c_string_append (output, "</xbel>\n") != 0)

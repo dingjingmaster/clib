@@ -531,6 +531,26 @@ set(
     c_bookmark_file_set_description
     c_bookmark_file_set_title
     c_bookmark_file_to_data
+    c_bookmark_file_set_mime_type
+    c_bookmark_file_get_mime_type
+    c_bookmark_file_set_app_info
+    c_bookmark_file_get_app_info
+    c_bookmark_file_has_application
+    c_bookmark_file_get_applications
+    c_bookmark_file_remove_application
+    c_bookmark_file_add_group
+    c_bookmark_file_has_group
+    c_bookmark_file_get_groups
+    c_bookmark_file_remove_group
+    c_bookmark_file_set_private
+    c_bookmark_file_get_private
+    c_bookmark_file_remove_item
+    c_bookmark_file_set_added
+    c_bookmark_file_set_modified
+    c_bookmark_file_set_visited
+    c_bookmark_file_get_added
+    c_bookmark_file_get_modified
+    c_bookmark_file_get_visited
     c_option_parse
     c_mo_catalog_free
     c_mo_catalog_load
