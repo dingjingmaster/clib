@@ -47,6 +47,7 @@ clib_add_dual_test(ref_string test-ref-string.c)
 clib_add_dual_test(rc_box test-rc-box.c)
 clib_add_dual_test(string_view test-string-view.c)
 clib_add_dual_test(string_util test-string-util.c)
+clib_add_dual_test(strv_builder test-strv-builder.c)
 clib_add_dual_test(string test-string.c)
 clib_add_dual_test(string_array test-string-array.c)
 clib_add_dual_test(string_pool test-string-pool.c)
@@ -252,6 +253,7 @@ foreach(header IN ITEMS
         ref-count
         ref-string
         string-util
+        strv-builder
         string-view
         string
         string-array

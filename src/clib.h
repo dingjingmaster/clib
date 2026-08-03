@@ -75,6 +75,7 @@
 #include <clib/string-util.h>
 #include <clib/string-view.h>
 #include <clib/string.h>
+#include <clib/strv-builder.h>
 #include <clib/system-info.h>
 #include <clib/thread-pool.h>
 #include <clib/thread.h>

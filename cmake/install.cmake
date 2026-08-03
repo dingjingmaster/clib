@@ -109,6 +109,7 @@ install(
         "${PROJECT_BINARY_DIR}/include/clib/sequence-iterator.h"
         "${PROJECT_BINARY_DIR}/include/clib/sequence.h"
         "${PROJECT_BINARY_DIR}/include/clib/string-util.h"
+        "${PROJECT_BINARY_DIR}/include/clib/strv-builder.h"
         "${PROJECT_BINARY_DIR}/include/clib/string-view.h"
         "${PROJECT_BINARY_DIR}/include/clib/string.h"
         "${PROJECT_BINARY_DIR}/include/clib/string-array.h"

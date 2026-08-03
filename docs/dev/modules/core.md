@@ -714,6 +714,8 @@ const void* c_bytes_data (const CBytes* bytes);
 字符串操作支持将自身内部字符串作为 append 或 insert 的输入。通用数组的
 批量输入默认不得与自身内部存储重叠；需要重叠复制时以后定义显式范围操作。
 
+`CStrvBuilder` 用于增量构建 NUL 终止字符串向量。引用计数操作线程安全，内容修改不承诺并发安全；`add` 复制输入，`add_take` 仅成功时接管输入，`add_many` 失败时不追加任何元素。`end` 转移当前向量并清空 builder，builder 可继续使用，导出结果使用 `c_strv_free()` 释放。
+
 ### 2.13 线程与平台能力
 
 - 不同可变对象实例可由不同线程同时使用。
@@ -1170,6 +1172,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-03 | task | 完成 GLib core K.25 有界格式化首切片 | 增加 snprintf/vsnprintf 包装、截断、长度测量和参数保护 | Format 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-03 | task | 完成 GLib core K.26 指针清空首切片 | 增加无析构指针清空和所有权边界测试 | Memory 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-03 | task | 完成 GLib core K.27 进程退出回调首切片 | 增加 CVoidFunc/c_atexit、NULL 错误和正常注册边界 | Utility 静态/共享、导出/安装消费者、Sanitizer、Valgrind、格式与全量 CTest 回归通过 |
+| 2026-08-03 | task | 完成 GLib core E.1 字符串向量 Builder 首切片 | 增加 CStrvBuilder 引用、复制/接管追加、批量追加和可复用导出 | StrvBuilder 静态/共享、导出/安装消费者、Sanitizer、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-02 | validation | 收敛 Linux 发布门禁 | cppcheck、clang-tidy、clang-format、全量 CTest 265/265、Valgrind MemCheck、CPack/安装消费者、导出符号、版本、许可证和动态依赖审计通过；跨平台环境仍待验证 |
 | 2026-08-02 | task | 完成 M15 CContext 首切片 | 增加线程安全任务投递、阻塞/非阻塞迭代、pending 查询和释放时任务丢弃语义 | 静态/共享、Context/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 257/257、格式通过 |
 | 2026-08-02 | task | 完成 M15 CMainLoop 首切片 | 增加绑定 Context 的阻塞运行、跨线程 quit 唤醒和停止后释放 | 静态/共享、Context/Loop/导出/安装消费者 TSan 8/8、ASan/UBSan 8/8、全量 CTest 260/260、格式通过 |

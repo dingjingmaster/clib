@@ -224,6 +224,11 @@ configure_file(
     COPYONLY
 )
 configure_file(
+    src/core/strv-builder.h
+    "${PROJECT_BINARY_DIR}/include/clib/strv-builder.h"
+    COPYONLY
+)
+configure_file(
     src/core/string.h
     "${PROJECT_BINARY_DIR}/include/clib/string.h"
     COPYONLY
@@ -394,6 +399,7 @@ set(CLIB_SOURCES
     src/core/ref-string.c
     src/core/string-view.c
     src/core/string-util.c
+    src/core/strv-builder.c
     src/core/string.c
     src/core/string-array.c
     src/core/string-pool.c
@@ -665,6 +671,7 @@ set(
     src/core/ref-string.c
     src/core/string-view.c
     src/core/string-util.c
+    src/core/strv-builder.c
     src/core/string.c
     src/core/string-array.c
     src/core/string-pool.c
@@ -842,6 +849,8 @@ set(
     src/core/string-view.c
     src/core/string-util.h
     src/core/string-util.c
+    src/core/strv-builder.h
+    src/core/strv-builder.c
     src/core/string.h
     src/core/string.c
     src/core/string-array.h
@@ -921,6 +930,7 @@ set(
     tests/test-ref-string.c
     tests/test-string-view.c
     tests/test-string-util.c
+    tests/test-strv-builder.c
     tests/test-string.c
     tests/test-string-array.c
     tests/test-string-pool.c
@@ -991,6 +1001,7 @@ set(
     tests/headers/ref-string.c
     tests/headers/string-view.c
     tests/headers/string-util.c
+    tests/headers/strv-builder.c
     tests/headers/string.c
     tests/headers/string-array.c
     tests/headers/string-pool.c

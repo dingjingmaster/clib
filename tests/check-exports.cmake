@@ -859,6 +859,13 @@ set(
     c_string_size
     c_string_view
     c_string_vprintf
+    c_strv_builder_add
+    c_strv_builder_add_many
+    c_strv_builder_add_take
+    c_strv_builder_end
+    c_strv_builder_new
+    c_strv_builder_ref
+    c_strv_builder_unref
     c_strv_copy
     c_strv_free
     c_uint32_add_checked

@@ -157,3 +157,4 @@
 | K.25 | 有界格式化首切片 | 已完成 | 增加 snprintf/vsnprintf 包装、截断和长度测量；不实现自定义 printf 语法或 locale 状态 |
 | K.26 | 指针清空首切片 | 已完成 | 增加无析构 c_nullify_pointer；不改变 clear/steal 所有权语义 |
 | K.27 | 进程退出回调首切片 | 已完成 | 增加 `CVoidFunc`/`c_atexit()` 标准 C 退出回调注册；不实现取消、用户数据、异常终止或第三方依赖 |
+| E.1 | 字符串向量 Builder 首切片 | 已完成 | 增加 `CStrvBuilder` 的引用、复制追加、接管追加和可复用导出；不承诺同一 builder 并发修改 |
