@@ -9,6 +9,7 @@
 #include "internal/portability/wait.h"
 
 #include <clib/memory.h>
+#include <clib/thread.h>
 #include <clib/time.h>
 
 #include <errno.h>
@@ -174,6 +175,20 @@ struct _CProcess
     int   stderrFd;
 #endif
 };
+
+struct _CProcessOwner
+{
+    CProcess* process;
+    CThread*  reaper;
+};
+
+static void c_process_owner_reap (void* userData)
+{
+    CProcessOwner* owner = (CProcessOwner*)userData;
+    int            exitCode;
+
+    (void)c_process_wait_shared (owner->process, &exitCode);
+}
 
 #if !defined(_WIN32)
 static int c_process_status_to_exit_code (int status)
@@ -543,6 +558,94 @@ CProcess* c_process_spawn_search_path_with_pipes (const char* executable, const 
                                                   const char* const* envp)
 {
     return c_process_spawn_internal (executable, argv, argc, envp, NULL, true, true);
+}
+
+CProcessOwner* c_process_owner_spawn (const char* executable, const char* const* argv, size_t argc,
+                                      const char* const* envp, const char* workingDirectory)
+{
+    CProcessOwner* owner;
+    CProcess*      process;
+    int            savedErrno;
+
+    if (workingDirectory != NULL && workingDirectory[0] == '\0') {
+        errno = EINVAL;
+        return NULL;
+    }
+    process = c_process_spawn_internal (executable, argv, argc, envp, workingDirectory, false, false);
+    if (process == NULL) {
+        return NULL;
+    }
+    owner = (CProcessOwner*)c_malloc (sizeof (*owner));
+    if (owner == NULL) {
+        savedErrno = errno;
+        (void)c_process_terminate (process);
+        (void)c_process_wait_shared (process, &(int){0});
+        (void)c_process_free (process);
+        errno = savedErrno;
+        return NULL;
+    }
+    owner->process = process;
+    owner->reaper = c_thread_new (c_process_owner_reap, owner);
+    if (owner->reaper == NULL) {
+        savedErrno = errno;
+        (void)c_process_terminate (process);
+        (void)c_process_wait_shared (process, &(int){0});
+        (void)c_process_free (process);
+        c_free (owner);
+        errno = savedErrno;
+        return NULL;
+    }
+    return owner;
+}
+
+int c_process_owner_wait (CProcessOwner* owner, int* exitCode)
+{
+    if (owner == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    return c_process_wait_shared (owner->process, exitCode);
+}
+
+int c_process_owner_wait_timeout (CProcessOwner* owner, uint32_t timeoutMs, int* exitCode)
+{
+    if (owner == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    return c_process_wait_shared_timeout (owner->process, timeoutMs, exitCode);
+}
+
+int c_process_owner_terminate (CProcessOwner* owner)
+{
+    if (owner == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    return c_process_terminate (owner->process);
+}
+
+bool c_process_owner_free (CProcessOwner* owner)
+{
+    int  exitCode;
+    bool result;
+
+    if (owner == NULL) {
+        return true;
+    }
+    (void)c_process_terminate (owner->process);
+    if (c_process_wait_shared (owner->process, &exitCode) != 0) {
+        return false;
+    }
+    if (!c_thread_join (owner->reaper)) {
+        return false;
+    }
+    result = c_thread_free (owner->reaper);
+    if (!c_process_free (owner->process)) {
+        result = false;
+    }
+    c_free (owner);
+    return result;
 }
 
 int c_process_write_stdin (CProcess* process, const void* data, size_t size, size_t* transferred)
@@ -1006,8 +1109,7 @@ int c_process_wait_shared_timeout (CProcess* process, uint32_t timeoutMs, int* e
                 if (waitResult == WAIT_TIMEOUT) {
                     errno = ETIMEDOUT;
                     result = -1;
-                } else if (waitResult != WAIT_OBJECT_0 ||
-                           !GetExitCodeProcess (process->handle, (DWORD*)exitCode)) {
+                } else if (waitResult != WAIT_OBJECT_0 || !GetExitCodeProcess (process->handle, (DWORD*)exitCode)) {
                     errno = EIO;
                     result = -1;
                 }
@@ -1069,8 +1171,8 @@ int c_process_wait_shared_timeout (CProcess* process, uint32_t timeoutMs, int* e
             errno = ETIMEDOUT;
             return -1;
         }
-        if (c_internal_condition_wait_timeout (&process->waitCondition, &process->waitMutex,
-                                                (uint32_t)remainingMs) < 0) {
+        if (c_internal_condition_wait_timeout (&process->waitCondition, &process->waitMutex, (uint32_t)remainingMs) <
+            0) {
             c_internal_mutex_unlock (&process->waitMutex);
             errno = EIO;
             return -1;

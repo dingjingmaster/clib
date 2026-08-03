@@ -151,6 +151,8 @@ reaper/process group、容器与 KeyFile/Bookmark；每个方向独立完成 Res
 | L4.3 | 链接目标读取 API | 已完成 | 增加 `c_file_read_link()`；POSIX 动态扩容读取并保持相对目标原样，Windows 明确返回 `ENOTSUP`；完成非链接、长目标和失败原子性回归 |
 | L4.4 | 文件类型/符号链接安全模型收口 | 已完成 | 收口 no-follow/TOCTOU 契约、POSIX/Windows 能力差异和发布门禁；递归删除保持延期，等待安全相对操作模型冻结 |
 | L5.1 | Process owning reaper/process group Research | 已完成 | 对照 GLib spawn/child watch 和现有 Process 状态机，冻结独立 owning object、唯一回收权、free/terminate 边界及 POSIX/Windows capability 差异；详见 229 Research |
+| L5.2 | CProcessOwner 无管道 owning wait/reaper 首切片 | 已完成 | 新增独立 `CProcessOwner`，由后台回收线程调用 shared wait；free 显式 terminate、等待、join 和释放，不改变既有 `CProcess` ABI |
+| L5.3 | Process group/Job Object 显式 capability 首切片 | 进行中 | 增加 opt-in group/job 生命周期和平台能力差异报告；默认 spawn/terminate 语义保持不变 |
 | H.1 | Wakeup 原语首切片 | 已完成 | `CWakeup` 支持跨平台 signal/consume 和可等待句柄；不改变现有 Context/MainLoop ABI |
 | H.2 | Poll 轮询首切片 | 已完成 | `CPollFd`/`c_poll_wait()` 支持读写、错误、挂起事件和毫秒超时；Windows 仅承诺 socket 句柄子集 |
 | H.3 | Context Wakeup 集成首切片 | 已完成 | Context 暴露可等待句柄和显式 wakeup；投递仍保持原优先级/FIFO，MainLoop 继续使用任务唤醒兼容路径 |

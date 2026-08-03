@@ -78,8 +78,9 @@ static void read_process_worker (void* userData)
 
 int main (void)
 {
-    int       exitCode;
-    CProcess* process;
+    int            exitCode;
+    CProcess*      process;
+    CProcessOwner* owner;
 #if defined(_WIN32)
     const char* executable = "cmd.exe";
     const char* arguments[] = {"cmd.exe", "/C", "exit", "7", NULL};
@@ -104,6 +105,20 @@ int main (void)
     char        output[64] = {0};
     char        errorOutput[64] = {0};
     size_t      transferred;
+
+    owner = c_process_owner_spawn (executable, arguments, sizeof (arguments) / sizeof (arguments[0]) - 1, NULL, NULL);
+    if (owner == NULL || c_process_owner_wait (owner, &exitCode) != 0 || exitCode != 7 ||
+        !c_process_owner_free (owner)) {
+        c_process_owner_free (owner);
+        return 34;
+    }
+    owner = c_process_owner_spawn (executable, terminateArguments,
+                                   sizeof (terminateArguments) / sizeof (terminateArguments[0]) - 1, NULL, NULL);
+    if (owner == NULL || c_process_owner_wait_timeout (owner, 1, &exitCode) != -1 || errno != ETIMEDOUT ||
+        c_process_owner_terminate (owner) != 0 || !c_process_owner_free (owner)) {
+        c_process_owner_free (owner);
+        return 35;
+    }
 
     process = c_process_spawn (executable, arguments, sizeof (arguments) / sizeof (arguments[0]) - 1);
     if (process == NULL || c_process_free (process)) {

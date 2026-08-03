@@ -9,7 +9,8 @@
 
 C_BEGIN_EXTERN_C
 
-typedef struct _CProcess CProcess;
+typedef struct _CProcess      CProcess;
+typedef struct _CProcessOwner CProcessOwner;
 
 /** @brief 启动进程；argv 包含 argc 个参数并以 NULL 结尾，argv[0] 通常为程序名。 */
 C_API CProcess* c_process_spawn (const char* executable, const char* const* argv, size_t argc);
@@ -99,6 +100,34 @@ C_API bool c_process_is_running (CProcess* process);
 
 /** @brief 释放已等待完成的进程对象。 */
 C_API bool c_process_free (CProcess* process);
+
+/**
+ * @brief 启动由库负责后台回收的无管道进程。
+ * @param executable: 可执行文件路径。
+ * @param argv: 包含 argc 个参数并以 NULL 结尾的参数数组。
+ * @param argc: 参数数量。
+ * @param envp: 以 NULL 结尾的环境数组；为 NULL 时继承当前环境。
+ * @param workingDirectory: 工作目录；为 NULL 时保持当前目录。
+ * @return 新的 owning 进程对象；失败返回 NULL 并设置 errno。
+ * @note 不改变 CProcess 的 wait/free 和 Child Source 借用语义；首轮不创建管道。
+ */
+C_API CProcessOwner* c_process_owner_spawn (const char* executable, const char* const* argv, size_t argc,
+                                            const char* const* envp, const char* workingDirectory);
+
+/** @brief 等待 owning 进程结束并返回平台无关退出码。 */
+C_API int c_process_owner_wait (CProcessOwner* owner, int* exitCode);
+
+/** @brief 在 timeoutMs 毫秒内等待 owning 进程；超时返回 -1 并设置 ETIMEDOUT。 */
+C_API int c_process_owner_wait_timeout (CProcessOwner* owner, uint32_t timeoutMs, int* exitCode);
+
+/** @brief 请求终止 owning 进程；回收线程仍负责最终 wait。 */
+C_API int c_process_owner_terminate (CProcessOwner* owner);
+
+/**
+ * @brief 终止（如仍在运行）、等待、join 回收线程并释放 owning 进程。
+ * @return 成功释放返回 true；回收或句柄关闭失败返回 false。
+ */
+C_API bool c_process_owner_free (CProcessOwner* owner);
 
 C_END_EXTERN_C
 
