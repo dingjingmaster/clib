@@ -11,6 +11,8 @@
 #include <string.h>
 
 #define C_VARIANT_SERIALIZE_MAX_DEPTH 64u
+#define C_VARIANT_SERIALIZE_MAX_BYTES (64u * 1024u * 1024u)
+#define C_VARIANT_SERIALIZE_MAX_CHILDREN (1024u * 1024u)
 
 typedef struct
 {
@@ -106,6 +108,10 @@ static int c_variant_buffer_reserve (CVariantSerializeBuffer* buffer, size_t ext
         return -1;
     }
     required = buffer->size + extra;
+    if (required > C_VARIANT_SERIALIZE_MAX_BYTES) {
+        errno = EOVERFLOW;
+        return -1;
+    }
     if (required <= buffer->capacity)
         return 0;
     capacity = buffer->capacity == 0 ? 64 : buffer->capacity;
@@ -615,6 +621,8 @@ static CVariant* c_variant_parse_text_value (CVariantParseState* state)
         CVariant*  result;
         if (c_variant_parse_size (state, &count) != 0)
             goto collection_error;
+        if (count > C_VARIANT_SERIALIZE_MAX_CHILDREN)
+            goto collection_error;
         if (count == 0 && tag != 'e') {
             CVariantType firstType;
             CVariantType secondType = C_VARIANT_TYPE_INVALID;
@@ -676,6 +684,11 @@ static CVariant* c_variant_parse_text_value (CVariantParseState* state)
         state->data[state->offset] != '{') {
         --state->depth;
         errno = EINVAL;
+        return NULL;
+    }
+    if (count > C_VARIANT_SERIALIZE_MAX_CHILDREN) {
+        --state->depth;
+        errno = EOVERFLOW;
         return NULL;
     }
     ++state->offset;
@@ -1060,6 +1073,8 @@ static CVariant* c_variant_parse_binary_value (CVariantParseState* state)
         if (c_variant_parse_binary_u64 (state, &value) != 0 || value > SIZE_MAX)
             goto binary_collection_error;
         count = (size_t)value;
+        if (count > C_VARIANT_SERIALIZE_MAX_CHILDREN)
+            goto binary_collection_error;
         if (count == 0 && containerTag != 'E') {
             CVariantType firstType;
             CVariantType secondType = C_VARIANT_TYPE_INVALID;
@@ -1112,6 +1127,11 @@ static CVariant* c_variant_parse_binary_value (CVariantParseState* state)
         return NULL;
     }
     count = (size_t)value;
+    if (count > C_VARIANT_SERIALIZE_MAX_CHILDREN) {
+        --state->depth;
+        errno = EOVERFLOW;
+        return NULL;
+    }
     {
         CVariant** children = count == 0 ? NULL : (CVariant**)c_calloc_array (count, sizeof (*children));
         CVariant*  result;
@@ -1145,6 +1165,12 @@ static CVariant* c_variant_parse (CStringView data, bool binary, size_t* errorOf
 
     if (data.data == NULL && data.size != 0) {
         errno = EINVAL;
+        if (errorOffset != NULL)
+            *errorOffset = 0;
+        return NULL;
+    }
+    if (data.size > C_VARIANT_SERIALIZE_MAX_BYTES) {
+        errno = EOVERFLOW;
         if (errorOffset != NULL)
             *errorOffset = 0;
         return NULL;
