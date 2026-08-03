@@ -21,6 +21,8 @@
 #if defined(_WIN32)
 #include <windows.h>
 #else
+#include <pwd.h>
+#include <sys/types.h>
 #include <unistd.h>
 #endif
 
@@ -123,6 +125,48 @@ int c_system_get_user_name (char** value)
     return c_system_get_environment ("USERNAME", value);
 #else
     return c_system_get_environment ("USER", value);
+#endif
+}
+
+int c_system_get_real_name (char** value)
+{
+#if defined(_WIN32)
+    return c_system_get_environment ("USERNAME", value);
+#else
+    struct passwd  entry;
+    struct passwd* result;
+    char*          buffer;
+    char*          realName;
+    long           required;
+    size_t         bufferSize;
+    int            error;
+
+    if (value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    required = sysconf (_SC_GETPW_R_SIZE_MAX);
+    bufferSize = required > 0 ? (size_t)required : 16384;
+    buffer = c_malloc (bufferSize);
+    if (buffer == NULL)
+        return -1;
+    error = getpwuid_r (getuid (), &entry, buffer, bufferSize, &result);
+    if (error != 0 || result == NULL) {
+        c_free (buffer);
+        errno = error != 0 ? error : ENOENT;
+        return -1;
+    }
+    realName = result->pw_gecos;
+    if (realName == NULL || realName[0] == '\0')
+        realName = result->pw_name;
+    else {
+        char* separator = strchr (realName, ',');
+        if (separator != NULL)
+            *separator = '\0';
+    }
+    *value = c_strdup (realName);
+    c_free (buffer);
+    return *value == NULL ? -1 : 0;
 #endif
 }
 

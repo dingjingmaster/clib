@@ -536,7 +536,7 @@ Default_Ignorable_Code_Point 范围。
 
 `c_hostname_validate()` 校验不依赖 locale 或 DNS 的 ASCII hostname：标签使用 LDH 字节，首尾必须为字母或数字，单标签最多 63 字节，名称主体最多 253 字节；调用方可选择允许单个末尾根点。接口不执行 IDN 转换和网络查询，并报告首个错误偏移。
 
-`c_system_get_user_name()`、`c_system_get_home_dir()`、`c_system_get_temp_dir()`、`c_system_get_host_name()` 以及用户数据/配置/缓存/runtime/state、系统数据/配置目录、OS metadata 和 `c_system_get_user_special_dir()` 查询返回本次系统查询的拥有型副本；POSIX 支持 XDG 默认回退、`user-dirs.dirs` 查询和 os-release 文件回退，特殊目录仅展开 `$HOME` 前缀，runtime 缺少环境变量时返回 `ENOENT`，Windows 映射 APPDATA/LOCALAPPDATA/PROGRAMDATA，OS metadata 和特殊目录查询返回 `ENOTSUP`。`c_system_get_program_name()`/`c_system_get_application_name()` 返回进程内名称副本，应用名未设置时回退程序名，名称状态由平台互斥保护。不修改环境、不创建目录、不验证目录存在性；自动名称推断、版本解析、runtime 权限检查和特殊目录缓存暂不实现。
+`c_system_get_user_name()`、`c_system_get_real_name()`、`c_system_get_home_dir()`、`c_system_get_temp_dir()`、`c_system_get_host_name()` 以及用户数据/配置/缓存/runtime/state、系统数据/配置目录、OS metadata 和 `c_system_get_user_special_dir()` 查询返回本次系统查询的拥有型副本；POSIX 支持 passwd GECOS 首字段回退、XDG 默认回退、`user-dirs.dirs` 查询和 os-release 文件回退，特殊目录仅展开 `$HOME` 前缀，runtime 缺少环境变量时返回 `ENOENT`，Windows 映射 APPDATA/LOCALAPPDATA/PROGRAMDATA，OS metadata 和特殊目录查询返回 `ENOTSUP`。`c_system_get_program_name()`/`c_system_get_application_name()` 返回进程内名称副本，应用名未设置时回退程序名，名称状态由平台互斥保护。不修改环境、不创建目录、不验证目录存在性；自动名称推断、版本解析、目录服务、runtime 权限检查和特殊目录缓存暂不实现。
 
 ### 2.22 PCRE2 UTF-8 正则
 
@@ -1143,6 +1143,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-03 | task | 完成 GLib core K.9 OS metadata 查询首切片 | 增加 os-release 键值查询、文件回退和无缓存契约 | SystemInfo 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-03 | task | 完成 GLib core K.10 XDG 特殊用户目录首切片 | 增加 user-dirs.dirs 八个固定目录查询和 `$HOME` 展开 | SystemInfo 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-03 | task | 完成 GLib core K.11 程序名与应用名首切片 | 增加线程安全名称 getter/setter、复制/清除和应用名回退 | SystemInfo 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
+| 2026-08-03 | task | 完成 GLib core K.12 真实用户名查询首切片 | 增加 passwd GECOS/账户名查询和 Windows USERNAME 映射 | SystemInfo 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-02 | validation | 收敛 Linux 发布门禁 | cppcheck、clang-tidy、clang-format、全量 CTest 265/265、Valgrind MemCheck、CPack/安装消费者、导出符号、版本、许可证和动态依赖审计通过；跨平台环境仍待验证 |
 | 2026-08-02 | task | 完成 M15 CContext 首切片 | 增加线程安全任务投递、阻塞/非阻塞迭代、pending 查询和释放时任务丢弃语义 | 静态/共享、Context/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 257/257、格式通过 |
 | 2026-08-02 | task | 完成 M15 CMainLoop 首切片 | 增加绑定 Context 的阻塞运行、跨线程 quit 唤醒和停止后释放 | 静态/共享、Context/Loop/导出/安装消费者 TSan 8/8、ASan/UBSan 8/8、全量 CTest 260/260、格式通过 |

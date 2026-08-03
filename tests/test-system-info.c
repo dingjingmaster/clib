@@ -12,6 +12,8 @@ int main (void)
 
     assert (c_system_get_user_name (&value) == 0 && value[0] != '\0');
     c_free (value);
+    assert (c_system_get_real_name (&value) == 0 && value[0] != '\0');
+    c_free (value);
     assert (c_system_get_home_dir (&value) == 0 && value[0] != '\0');
     c_free (value);
     assert (c_system_get_temp_dir (&value) == 0 && value[0] != '\0');

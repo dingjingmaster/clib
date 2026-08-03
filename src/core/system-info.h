@@ -10,6 +10,9 @@ C_BEGIN_EXTERN_C
 /** @brief 获取当前用户名副本，使用 c_free() 释放。 */
 C_API int c_system_get_user_name (char** value);
 
+/** @brief 获取真实用户名副本，使用 c_free() 释放。 */
+C_API int c_system_get_real_name (char** value);
+
 /** @brief 获取用户主目录副本，使用 c_free() 释放。 */
 C_API int c_system_get_home_dir (char** value);
 
