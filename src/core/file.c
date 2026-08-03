@@ -25,7 +25,65 @@
 #include <unistd.h>
 #endif
 
+#if !defined(_WIN32)
+static CFileType c_file_type_from_mode (mode_t mode)
+{
+    if (S_ISREG (mode)) {
+        return C_FILE_TYPE_REGULAR;
+    }
+    if (S_ISDIR (mode)) {
+        return C_FILE_TYPE_DIRECTORY;
+    }
+#if defined(S_ISLNK)
+    if (S_ISLNK (mode)) {
+        return C_FILE_TYPE_SYMLINK;
+    }
+#endif
+    return C_FILE_TYPE_SPECIAL;
+}
+#endif
+
 static CInternalAtomicUint32 gsFileTemporaryCounter;
+
+int c_file_query_type (const char* path, bool follow, CFileType* type)
+{
+#if defined(_WIN32)
+    DWORD attributes;
+
+    if (path == NULL || type == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    attributes = GetFileAttributesA (path);
+    if (attributes == INVALID_FILE_ATTRIBUTES) {
+        errno = EIO;
+        return -1;
+    }
+    if ((attributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0) {
+        *type = C_FILE_TYPE_REPARSE;
+    }
+    else if ((attributes & FILE_ATTRIBUTE_DIRECTORY) != 0) {
+        *type = C_FILE_TYPE_DIRECTORY;
+    }
+    else {
+        *type = C_FILE_TYPE_REGULAR;
+    }
+    (void)follow;
+    return 0;
+#else
+    struct stat status;
+
+    if (path == NULL || type == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if ((follow ? stat (path, &status) : lstat (path, &status)) != 0) {
+        return -1;
+    }
+    *type = c_file_type_from_mode (status.st_mode);
+    return 0;
+#endif
+}
 
 int c_file_read_all (const char* path, void** data, size_t* size)
 {

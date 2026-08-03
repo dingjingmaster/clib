@@ -180,6 +180,7 @@ set(
     c_path_basename
     c_path_dirname
     c_file_read_all
+    c_file_query_type
     c_file_write_all
     c_file_write_all_atomic
     c_file_size

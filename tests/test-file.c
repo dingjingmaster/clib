@@ -1,3 +1,8 @@
+#if !defined(_WIN32)
+/* NOLINTNEXTLINE(bugprone-reserved-identifier): expose POSIX symlink declaration. */
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include <clib/file.h>
 #include <clib/memory.h>
 
@@ -5,11 +10,17 @@
 #include <stdio.h>
 #include <string.h>
 #include <sys/stat.h>
+#if !defined(_WIN32)
+#include <unistd.h>
+#endif
 
 int main (void)
 {
     const char* path = "clib-test-file.bin";
     const char* renamedPath = "clib-test-file-renamed.bin";
+#if !defined(_WIN32)
+    const char* linkPath = "clib-test-file-link";
+#endif
     char*       temporaryPath = NULL;
     const char  expected[] = "clib-file";
     const char  replacement[] = "clib-write";
@@ -19,6 +30,7 @@ int main (void)
     size_t      size;
     char        sentinel;
     struct stat status;
+    CFileType   type;
 
     errno = 0;
     if (c_file_read_all (NULL, &data, &size) != -1 || errno != EINVAL) {
@@ -43,6 +55,25 @@ int main (void)
     if (c_file_size (path, &size) != 0 || size != sizeof (expected) - 1) {
         remove (path);
         return 4;
+    }
+    if (c_file_query_type (path, true, &type) != 0 || type != C_FILE_TYPE_REGULAR ||
+        c_file_query_type (path, false, &type) != 0 || type != C_FILE_TYPE_REGULAR) {
+        remove (path);
+        return 22;
+    }
+#if !defined(_WIN32)
+    if (symlink (path, linkPath) != 0 || c_file_query_type (linkPath, false, &type) != 0 ||
+        type != C_FILE_TYPE_SYMLINK || c_file_query_type (linkPath, true, &type) != 0 || type != C_FILE_TYPE_REGULAR) {
+        remove (linkPath);
+        remove (path);
+        return 24;
+    }
+    remove (linkPath);
+#endif
+    errno = 0;
+    if (c_file_query_type (NULL, true, &type) != -1 || errno != EINVAL) {
+        remove (path);
+        return 23;
     }
     if (c_file_write_all (path, replacement, sizeof (replacement) - 1) != 0 ||
         c_file_read_all (path, &data, &size) != 0 || size != sizeof (replacement) - 1 ||

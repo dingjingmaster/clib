@@ -3,9 +3,30 @@
 
 #include <clib/macro.h>
 
+#include <stdbool.h>
 #include <stddef.h>
 
 C_BEGIN_EXTERN_C
+
+typedef enum
+{
+    C_FILE_TYPE_UNKNOWN,
+    C_FILE_TYPE_REGULAR,
+    C_FILE_TYPE_DIRECTORY,
+    C_FILE_TYPE_SYMLINK,
+    C_FILE_TYPE_REPARSE,
+    C_FILE_TYPE_SPECIAL
+} CFileType;
+
+/**
+ * @brief 查询路径的文件类型。
+ * @param path: 平台原生窄字符路径。
+ * @param follow: 是否跟随符号链接；Windows reparse point 不会被猜测为 POSIX 符号链接。
+ * @param type: 接收文件类型的位置，不可为 NULL。
+ * @return 成功返回 0；参数或平台查询失败返回 -1 并设置 errno。
+ * @note follow 为 false 时 POSIX 断链也会成功返回 C_FILE_TYPE_SYMLINK。
+ */
+C_API int c_file_query_type (const char* path, bool follow, CFileType* type);
 
 /**
  * @brief 读取文件的全部二进制内容。
