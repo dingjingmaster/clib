@@ -157,7 +157,8 @@ reaper/process group、容器与 KeyFile/Bookmark；每个方向独立完成 Res
 | L5.4 | Process owning/reaper 模型首轮收口 | 已完成 | 完成 owner 取消、超时、回收竞态、POSIX group capability 和全量并发/内存门禁；Child Source 和管道组合继续保持显式边界 |
 | L6.1 | 容器、KeyFile/Bookmark 补齐 Research | 已完成 | 核对现有容器排序/边界/批量能力，冻结 KeyFile groups/keys/locale 和 Bookmark 元数据/时间/删除边界；详见 230 Research |
 | L6.2 | 容器能力审计与契约收口 | 已完成 | 现有 Array/Sequence/Queue/List/Hash/Tree/PointerArray 已覆盖排序、边界、查找、批量移动/删除和 destroy 组合；无重复 ABI 变更 |
-| L6.3 | KeyFile groups/keys 与 locale 字符串 | 进行中 | 增加拥有型 groups/keys 快照和显式 locale 字符串能力，保持加载失败与输出失败原子性 |
+| L6.3 | KeyFile groups/keys 与 locale 字符串 | 已完成 | 增加 groups/keys 顺序快照、locale 专属键优先回退和所有权契约；完成静态/共享、ASan/UBSan/TSan、导出/安装验证 |
+| L6.4 | Bookmark 元数据、分组、应用、删除与 Unix 秒字段 | 进行中 | 增加 MIME/应用/分组/private/删除及时间快照，保持 XBEL 稳定顺序和失败原子性 |
 | H.1 | Wakeup 原语首切片 | 已完成 | `CWakeup` 支持跨平台 signal/consume 和可等待句柄；不改变现有 Context/MainLoop ABI |
 | H.2 | Poll 轮询首切片 | 已完成 | `CPollFd`/`c_poll_wait()` 支持读写、错误、挂起事件和毫秒超时；Windows 仅承诺 socket 句柄子集 |
 | H.3 | Context Wakeup 集成首切片 | 已完成 | Context 暴露可等待句柄和显式 wakeup；投递仍保持原优先级/FIFO，MainLoop 继续使用任务唤醒兼容路径 |

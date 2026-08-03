@@ -19,6 +19,16 @@ static void test_key_file_round_trip (void)
                              NULL) == 0);
     assert (c_key_file_has_group (keyFile, c_string_view_from_cstr ("group")));
     assert (c_key_file_has_key (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("key")));
+    {
+        char** names;
+        size_t count;
+
+        assert (c_key_file_get_groups (keyFile, &names, &count) == 0 && count == 1 && strcmp (names[0], "group") == 0);
+        c_strv_free (names, count);
+        assert (c_key_file_get_keys (keyFile, c_string_view_from_cstr ("group"), &names, &count) == 0 && count == 2 &&
+                strcmp (names[0], "key") == 0 && strcmp (names[1], "other") == 0);
+        c_strv_free (names, count);
+    }
     assert (c_key_file_get_string (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("key"),
                                    &value) == 0);
     assert (strcmp (value, "updated") == 0);
@@ -62,6 +72,12 @@ static void test_key_file_round_trip (void)
     assert (strcmp (data, "[group]\nkey=updated\nother=two\n[new]\nanswer=42\nenabled=true\ncount=42\nratio=1.25\nlist="
                           "a\\;b;c\\\\d;\n") == 0);
     c_free (data);
+    assert (c_key_file_set_locale_string (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("title"),
+                                          c_string_view_from_cstr ("en"), c_string_view_from_cstr ("English")) == 0);
+    assert (c_key_file_get_locale_string (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("title"),
+                                          c_string_view_from_cstr ("en"), &value) == 0 &&
+            strcmp (value, "English") == 0);
+    c_free (value);
     c_key_file_free (keyFile);
 }
 

@@ -32,11 +32,21 @@ C_API bool c_key_file_has_group (const CKeyFile* keyFile, CStringView group);
 /** @brief 判断组中的键是否存在。 */
 C_API bool c_key_file_has_key (const CKeyFile* keyFile, CStringView group, CStringView key);
 
+/** @brief 获取组名称快照；结果使用 c_strv_free() 释放。 */
+C_API int c_key_file_get_groups (const CKeyFile* keyFile, char*** values, size_t* count);
+
+/** @brief 获取组内键名称快照；结果使用 c_strv_free() 释放。 */
+C_API int c_key_file_get_keys (const CKeyFile* keyFile, CStringView group, char*** values, size_t* count);
+
 /**
  * @brief 获取键值的拥有型副本。
  * @note 使用 c_free() 释放 value；找不到组或键时返回 -1 并设置 errno=ENOENT。
  */
 C_API int c_key_file_get_string (const CKeyFile* keyFile, CStringView group, CStringView key, char** value);
+
+/** @brief 获取 locale 专属字符串；优先读取 key[locale]，不存在时回退到基础 key。 */
+C_API int c_key_file_get_locale_string (const CKeyFile* keyFile, CStringView group, CStringView key, CStringView locale,
+                                        char** value);
 
 /** @brief 获取严格的布尔值；接受 true/false、yes/no 和 1/0。 */
 C_API int c_key_file_get_boolean (const CKeyFile* keyFile, CStringView group, CStringView key, bool* value);
@@ -57,6 +67,10 @@ C_API int c_key_file_get_string_list (const CKeyFile* keyFile, CStringView group
 
 /** @brief 新增或替换键值；不存在的组会自动创建。 */
 C_API int c_key_file_set_string (CKeyFile* keyFile, CStringView group, CStringView key, CStringView value);
+
+/** @brief 设置 locale 专属字符串，序列化键名为 key[locale]。 */
+C_API int c_key_file_set_locale_string (CKeyFile* keyFile, CStringView group, CStringView key, CStringView locale,
+                                        CStringView value);
 
 /** @brief 设置布尔值，序列化为 true 或 false。 */
 C_API int c_key_file_set_boolean (CKeyFile* keyFile, CStringView group, CStringView key, bool value);

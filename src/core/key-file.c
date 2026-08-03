@@ -277,6 +277,72 @@ bool c_key_file_has_key (const CKeyFile* keyFile, CStringView group, CStringView
     return false;
 }
 
+static int c_key_copy_names (const char* const* names, size_t count, char*** values, size_t* resultCount)
+{
+    char** result;
+    size_t index;
+
+    result = c_calloc_array (count + 1, sizeof (*result));
+    if (result == NULL)
+        return -1;
+    for (index = 0; index < count; index++) {
+        result[index] = c_strdup (names[index]);
+        if (result[index] == NULL) {
+            c_strv_free (result, index);
+            return -1;
+        }
+    }
+    *values = result;
+    *resultCount = count;
+    return 0;
+}
+
+int c_key_file_get_groups (const CKeyFile* keyFile, char*** values, size_t* count)
+{
+    const char** names;
+    size_t       index;
+    int          result;
+
+    if (keyFile == NULL || values == NULL || count == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    names = c_calloc_array (keyFile->size == 0 ? 1 : keyFile->size, sizeof (*names));
+    if (names == NULL)
+        return -1;
+    for (index = 0; index < keyFile->size; index++)
+        names[index] = keyFile->groups[index].name;
+    result = c_key_copy_names (names, keyFile->size, values, count);
+    c_free (names);
+    return result;
+}
+
+int c_key_file_get_keys (const CKeyFile* keyFile, CStringView group, char*** values, size_t* count)
+{
+    CKeyGroup*   found;
+    const char** names;
+    size_t       index;
+    int          result;
+
+    if (keyFile == NULL || values == NULL || count == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    found = c_key_find_group ((CKeyFile*)keyFile, group);
+    if (found == NULL) {
+        errno = ENOENT;
+        return -1;
+    }
+    names = c_calloc_array (found->size == 0 ? 1 : found->size, sizeof (*names));
+    if (names == NULL)
+        return -1;
+    for (index = 0; index < found->size; index++)
+        names[index] = found->entries[index].key;
+    result = c_key_copy_names (names, found->size, values, count);
+    c_free (names);
+    return result;
+}
+
 int c_key_file_get_string (const CKeyFile* keyFile, CStringView group, CStringView key, char** value)
 {
     CKeyGroup* found = keyFile == NULL ? NULL : c_key_find_group ((CKeyFile*)keyFile, group);
@@ -298,6 +364,54 @@ int c_key_file_get_string (const CKeyFile* keyFile, CStringView group, CStringVi
     }
     errno = ENOENT;
     return -1;
+}
+
+static char* c_key_locale_name (CStringView key, CStringView locale)
+{
+    char*  result;
+    size_t size;
+
+    if (key.data == NULL || key.size == 0 || locale.data == NULL || locale.size == 0 ||
+        memchr (locale.data, '[', locale.size) != NULL || memchr (locale.data, ']', locale.size) != NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    if (key.size > SIZE_MAX - locale.size - 3) {
+        errno = EOVERFLOW;
+        return NULL;
+    }
+    size = key.size + locale.size + 2;
+    result = c_malloc (size + 1);
+    if (result == NULL)
+        return NULL;
+    memcpy (result, key.data, key.size);
+    result[key.size] = '[';
+    memcpy (result + key.size + 1, locale.data, locale.size);
+    result[key.size + locale.size + 1] = ']';
+    result[size] = '\0';
+    return result;
+}
+
+int c_key_file_get_locale_string (const CKeyFile* keyFile, CStringView group, CStringView key, CStringView locale,
+                                  char** value)
+{
+    char* localeKey;
+    char* localeValue = NULL;
+
+    if (value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    localeKey = c_key_locale_name (key, locale);
+    if (localeKey == NULL)
+        return -1;
+    if (c_key_file_get_string (keyFile, group, c_string_view_from_cstr (localeKey), &localeValue) == 0) {
+        c_free (localeKey);
+        *value = localeValue;
+        return 0;
+    }
+    c_free (localeKey);
+    return c_key_file_get_string (keyFile, group, key, value);
 }
 
 int c_key_file_get_boolean (const CKeyFile* keyFile, CStringView group, CStringView key, bool* value)
@@ -504,6 +618,20 @@ int c_key_file_set_string (CKeyFile* keyFile, CStringView group, CStringView key
         return -1;
     }
     return c_key_set (keyFile, group, key, value);
+}
+
+int c_key_file_set_locale_string (CKeyFile* keyFile, CStringView group, CStringView key, CStringView locale,
+                                  CStringView value)
+{
+    char* localeKey;
+    int   result;
+
+    localeKey = c_key_locale_name (key, locale);
+    if (localeKey == NULL)
+        return -1;
+    result = c_key_file_set_string (keyFile, group, c_string_view_from_cstr (localeKey), value);
+    c_free (localeKey);
+    return result;
 }
 
 int c_key_file_set_boolean (CKeyFile* keyFile, CStringView group, CStringView key, bool value)
