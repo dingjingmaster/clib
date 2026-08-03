@@ -75,6 +75,9 @@ C_API int c_system_get_application_name (char** value);
 /** @brief 设置应用名；函数复制输入，传入 NULL 清除当前值。 */
 C_API int c_system_set_application_name (const char* name);
 
+/** @brief 按当前 PATH 查找程序并返回拥有型路径，使用 c_free() 释放。 */
+C_API int c_system_find_program_in_path (const char* program, char** path);
+
 C_END_EXTERN_C
 
 #endif

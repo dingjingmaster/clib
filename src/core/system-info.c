@@ -19,9 +19,11 @@
 #include <string.h>
 
 #if defined(_WIN32)
+#include <io.h>
 #include <windows.h>
 #else
 #include <pwd.h>
+#include <sys/stat.h>
 #include <sys/types.h>
 #include <unistd.h>
 #endif
@@ -117,6 +119,72 @@ int c_system_get_application_name (char** value)
 int c_system_set_application_name (const char* name)
 {
     return c_system_set_name (&c_system_info_application_name, name);
+}
+
+static bool c_system_program_is_candidate (const char* path)
+{
+#if defined(_WIN32)
+    DWORD attributes = GetFileAttributesA (path);
+    return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY) == 0;
+#else
+    struct stat status;
+    return stat (path, &status) == 0 && S_ISREG (status.st_mode) && access (path, X_OK) == 0;
+#endif
+}
+
+int c_system_find_program_in_path (const char* program, char** path)
+{
+    char*  pathList;
+    char** directories;
+    size_t count;
+    size_t index;
+
+    if (program == NULL || program[0] == '\0' || path == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (strchr (program, '/') != NULL || strchr (program, '\\') != NULL) {
+        if (!c_system_program_is_candidate (program)) {
+            errno = ENOENT;
+            return -1;
+        }
+        *path = c_strdup (program);
+        return *path == NULL ? -1 : 0;
+    }
+    pathList = c_environment_get ("PATH");
+    if (pathList == NULL) {
+        if (errno != ENOENT)
+            return -1;
+#if defined(_WIN32)
+        pathList = c_strdup ("C:\\Windows\\System32;C:\\Windows");
+#else
+        pathList = c_strdup ("/usr/local/bin:/usr/bin:/bin");
+#endif
+        if (pathList == NULL)
+            return -1;
+    }
+#if defined(_WIN32)
+    directories = c_str_split (pathList, ";", 0, &count);
+#else
+    directories = c_str_split (pathList, ":", 0, &count);
+#endif
+    c_free (pathList);
+    if (directories == NULL)
+        return -1;
+    for (index = 0; index < count; ++index) {
+        char* candidate;
+
+        candidate = c_path_join (directories[index][0] == '\0' ? "." : directories[index], program);
+        if (candidate != NULL && c_system_program_is_candidate (candidate)) {
+            c_strv_free (directories, count);
+            *path = candidate;
+            return 0;
+        }
+        c_free (candidate);
+    }
+    c_strv_free (directories, count);
+    errno = ENOENT;
+    return -1;
 }
 
 int c_system_get_user_name (char** value)

@@ -142,3 +142,4 @@
 | K.10 | XDG 特殊用户目录首切片 | 已完成 | 增加 `user-dirs.dirs` 八个固定目录查询和 `$HOME` 展开；不实现缓存、目录创建或任意变量展开 |
 | K.11 | 程序名与应用名首切片 | 已完成 | 增加线程安全的拥有型 getter/setter；不实现 argv 推断、locale 转换或持久化 |
 | K.12 | 真实用户名查询首切片 | 已完成 | 增加 POSIX passwd GECOS/账户名查询和 Windows USERNAME 映射；不实现目录服务或缓存 |
+| K.13 | PATH 程序查找首切片 | 已完成 | 增加同步 PATH 查找和显式路径检查；不实现执行、shell 解析或 PATHEXT 推断 |

@@ -539,6 +539,7 @@ set(
     c_system_set_program_name
     c_system_get_application_name
     c_system_set_application_name
+    c_system_find_program_in_path
     c_system_get_temp_dir
     c_system_get_user_name
     c_system_get_real_name

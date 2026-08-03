@@ -82,6 +82,10 @@ int main (void)
     assert (c_system_get_program_name (&value) == -1 && errno == ENOENT);
     errno = 0;
     assert (c_system_set_program_name ("") == -1 && errno == EINVAL);
+    assert (c_system_find_program_in_path ("sh", &value) == 0 && value[0] != '\0');
+    c_free (value);
+    errno = 0;
+    assert (c_system_find_program_in_path ("clib-program-that-does-not-exist", &value) == -1 && errno == ENOENT);
     errno = 0;
     assert (c_system_get_home_dir (NULL) == -1 && errno == EINVAL);
     return 0;
