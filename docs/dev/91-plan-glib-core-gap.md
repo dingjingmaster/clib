@@ -136,6 +136,7 @@ reaper/process group、容器与 KeyFile/Bookmark；每个方向独立完成 Res
 | G.3 | Variant 完整标量与 D-Bus 字符串类型首切片 | 已完成 | 增加 y/n/q/i/u/h 对应标量、object-path/signature 校验与 clib canonical round-trip；Dictionary 和固定数组留在 222 G3 |
 | G.4 | Variant Maybe/Variant 包装首切片 | 已完成 | 增加空 Maybe、Variant 强引用包装、0/1 子值访问、64 层深度限制和 clib canonical round-trip；复合类型空 Maybe 签名元数据留待后续 |
 | G.5 | Variant Dictionary/Fixed Array 类型底座首切片 | 已完成 | 增加 DictEntry/Dictionary/Fixed Array 类型、强引用构造、空容器类型元数据和统一子值访问；lookup 与编解码留在 224 G3.2 |
+| G.6 | Variant Dictionary lookup 与 canonical 编解码首切片 | 已完成 | 增加标量键 lookup、未命中 NULL/新引用语义和 DictEntry/Dictionary/Fixed Array 文本/二进制 round-trip；排序/hash 和完整复合签名留在 G4 |
 | H.1 | Wakeup 原语首切片 | 已完成 | `CWakeup` 支持跨平台 signal/consume 和可等待句柄；不改变现有 Context/MainLoop ABI |
 | H.2 | Poll 轮询首切片 | 已完成 | `CPollFd`/`c_poll_wait()` 支持读写、错误、挂起事件和毫秒超时；Windows 仅承诺 socket 句柄子集 |
 | H.3 | Context Wakeup 集成首切片 | 已完成 | Context 暴露可等待句柄和显式 wakeup；投递仍保持原优先级/FIFO，MainLoop 继续使用任务唤醒兼容路径 |

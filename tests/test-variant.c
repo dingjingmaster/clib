@@ -76,6 +76,9 @@ int main (void)
             childType == C_VARIANT_TYPE_STRING && elementType == C_VARIANT_TYPE_INT64);
     assert (c_variant_get_fixed_array_element_type (fixedArray, &elementType) == 0 &&
             elementType == C_VARIANT_TYPE_BOOLEAN);
+    assert (c_variant_dictionary_lookup (dictionary, stringValue, &value) == 0 && value == integerValue);
+    c_variant_unref (value);
+    assert (c_variant_dictionary_lookup (dictionary, pathValue, &value) == -1 && value == NULL);
     nested = integerValue;
     for (index = 0; index != 64; ++index) {
         CVariant* wrapped = c_variant_new_variant (nested);

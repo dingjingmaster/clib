@@ -586,6 +586,7 @@ set(
     c_variant_get_dict_entry
     c_variant_get_dictionary_types
     c_variant_get_fixed_array_element_type
+    c_variant_dictionary_lookup
     c_variant_get_uint64
     c_variant_new_boolean
     c_variant_new_byte

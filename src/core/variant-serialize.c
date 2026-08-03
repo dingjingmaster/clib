@@ -330,6 +330,47 @@ static int c_variant_serialize_text_value (const CVariant* variant, CVariantSeri
         c_variant_unref (child);
         return c_variant_buffer_append_byte (buffer, '}');
     }
+    if (type == C_VARIANT_TYPE_DICT_ENTRY || type == C_VARIANT_TYPE_DICTIONARY || type == C_VARIANT_TYPE_FIXED_ARRAY) {
+        char tag = type == C_VARIANT_TYPE_DICT_ENTRY ? 'e' : type == C_VARIANT_TYPE_DICTIONARY ? 'z' : 'f';
+        if (c_variant_n_children (variant, &count) != 0 ||
+            c_variant_buffer_append_byte (buffer, (unsigned char)tag) != 0 ||
+            c_variant_buffer_append_decimal (buffer, count) != 0)
+            return -1;
+        if (count == 0) {
+            CVariantType  firstType;
+            CVariantType  secondType;
+            unsigned char firstTag;
+            unsigned char secondTag;
+            if (type == C_VARIANT_TYPE_DICTIONARY) {
+                if (c_variant_get_dictionary_types (variant, &firstType, &secondType) != 0)
+                    return -1;
+                firstTag = c_variant_type_tag (firstType);
+                secondTag = c_variant_type_tag (secondType);
+                if (firstTag == 0 || secondTag == 0 || c_variant_buffer_append_byte (buffer, firstTag) != 0)
+                    return -1;
+                return c_variant_buffer_append_byte (buffer, secondTag);
+            }
+            if (type == C_VARIANT_TYPE_FIXED_ARRAY) {
+                if (c_variant_get_fixed_array_element_type (variant, &firstType) != 0 ||
+                    (firstTag = c_variant_type_tag (firstType)) == 0)
+                    return -1;
+                return c_variant_buffer_append_byte (buffer, firstTag);
+            }
+        }
+        if (c_variant_buffer_append_byte (buffer, '{') != 0)
+            return -1;
+        for (index = 0; index < count; ++index) {
+            CVariant* child;
+            if (c_variant_get_child (variant, index, &child) != 0)
+                return -1;
+            if (c_variant_serialize_text_value (child, buffer, depth + 1) != 0) {
+                c_variant_unref (child);
+                return -1;
+            }
+            c_variant_unref (child);
+        }
+        return c_variant_buffer_append_byte (buffer, '}');
+    }
     if (type != C_VARIANT_TYPE_TUPLE && type != C_VARIANT_TYPE_ARRAY)
         goto invalid;
     if (c_variant_n_children (variant, &count) != 0)
@@ -569,6 +610,63 @@ static CVariant* c_variant_parse_text_value (CVariantParseState* state)
         --state->depth;
         return result;
     }
+    if (tag == 'e' || tag == 'z' || tag == 'f') {
+        CVariant** children;
+        CVariant*  result;
+        if (c_variant_parse_size (state, &count) != 0)
+            goto collection_error;
+        if (count == 0 && tag != 'e') {
+            CVariantType firstType;
+            CVariantType secondType = C_VARIANT_TYPE_INVALID;
+            if (state->offset == state->size ||
+                (firstType = c_variant_type_from_tag (state->data[state->offset++])) == C_VARIANT_TYPE_INVALID)
+                goto collection_error;
+            if (tag == 'z') {
+                if (state->offset == state->size ||
+                    (secondType = c_variant_type_from_tag (state->data[state->offset++])) == C_VARIANT_TYPE_INVALID)
+                    goto collection_error;
+                result = c_variant_new_empty_dictionary (firstType, secondType);
+            } else {
+                result = c_variant_new_fixed_array (NULL, 0, firstType);
+            }
+            --state->depth;
+            return result;
+        }
+        if (state->offset == state->size || state->data[state->offset++] != '{' || (tag == 'e' && count != 2) ||
+            count > state->size - state->offset)
+            goto collection_error;
+        children = count == 0 ? NULL : (CVariant**)c_calloc_array (count, sizeof (*children));
+        if (count != 0 && children == NULL)
+            goto collection_error;
+        for (index = 0; index < count; ++index) {
+            children[index] = c_variant_parse_text_value (state);
+            if (children[index] == NULL) {
+                while (index != 0)
+                    c_variant_unref (children[--index]);
+                c_free (children);
+                goto collection_error;
+            }
+        }
+        if (state->offset == state->size || state->data[state->offset++] != '}') {
+            for (index = 0; index < count; ++index)
+                c_variant_unref (children[index]);
+            c_free (children);
+            goto collection_error;
+        }
+        result = tag == 'e'   ? c_variant_new_dict_entry (children[0], children[1])
+                 : tag == 'z' ? c_variant_new_dictionary (children, count)
+                              : c_variant_new_fixed_array (children, count, c_variant_type (children[0]));
+        for (index = 0; index < count; ++index)
+            c_variant_unref (children[index]);
+        c_free (children);
+        --state->depth;
+        return result;
+
+    collection_error:
+        errno = EINVAL;
+        --state->depth;
+        return NULL;
+    }
     if (tag != 't' && tag != 'a') {
         errno = EINVAL;
         --state->depth;
@@ -748,6 +846,48 @@ static int c_variant_serialize_binary_value (const CVariant* variant, CVariantSe
         c_variant_unref (child);
         return 0;
     }
+    case C_VARIANT_TYPE_DICT_ENTRY:
+    case C_VARIANT_TYPE_DICTIONARY:
+    case C_VARIANT_TYPE_FIXED_ARRAY: {
+        CVariantType  firstType;
+        CVariantType  secondType;
+        unsigned char firstTag;
+        unsigned char secondTag;
+        unsigned char containerTag = type == C_VARIANT_TYPE_DICT_ENTRY   ? 'E'
+                                     : type == C_VARIANT_TYPE_DICTIONARY ? 'Z'
+                                                                         : 'F';
+        if (c_variant_n_children (variant, &count) != 0 || c_variant_buffer_append_byte (buffer, containerTag) != 0 ||
+            c_variant_buffer_append_u64 (buffer, count) != 0)
+            return -1;
+        if (count == 0) {
+            if (type == C_VARIANT_TYPE_DICTIONARY) {
+                if (c_variant_get_dictionary_types (variant, &firstType, &secondType) != 0)
+                    return -1;
+                firstTag = c_variant_type_tag (firstType);
+                secondTag = c_variant_type_tag (secondType);
+                if (firstTag == 0 || secondTag == 0 || c_variant_buffer_append_byte (buffer, firstTag) != 0)
+                    return -1;
+                return c_variant_buffer_append_byte (buffer, secondTag);
+            }
+            if (type == C_VARIANT_TYPE_FIXED_ARRAY) {
+                if (c_variant_get_fixed_array_element_type (variant, &firstType) != 0 ||
+                    (firstTag = c_variant_type_tag (firstType)) == 0)
+                    return -1;
+                return c_variant_buffer_append_byte (buffer, firstTag);
+            }
+        }
+        for (index = 0; index < count; ++index) {
+            CVariant* child;
+            if (c_variant_get_child (variant, index, &child) != 0)
+                return -1;
+            if (c_variant_serialize_binary_value (child, buffer, depth + 1) != 0) {
+                c_variant_unref (child);
+                return -1;
+            }
+            c_variant_unref (child);
+        }
+        return 0;
+    }
     case C_VARIANT_TYPE_TUPLE:
     case C_VARIANT_TYPE_ARRAY:
         if (c_variant_n_children (variant, &count) != 0 ||
@@ -909,6 +1049,58 @@ static CVariant* c_variant_parse_binary_value (CVariantParseState* state)
         return result;
 
     binary_wrapper_error:
+        errno = EINVAL;
+        --state->depth;
+        return NULL;
+    }
+    if (tag == 'E' || tag == 'Z' || tag == 'F') {
+        CVariant**    children;
+        CVariant*     result;
+        unsigned char containerTag = tag;
+        if (c_variant_parse_binary_u64 (state, &value) != 0 || value > SIZE_MAX)
+            goto binary_collection_error;
+        count = (size_t)value;
+        if (count == 0 && containerTag != 'E') {
+            CVariantType firstType;
+            CVariantType secondType = C_VARIANT_TYPE_INVALID;
+            if (c_variant_parse_binary_byte (state, &tag) != 0 ||
+                (firstType = c_variant_type_from_tag (tag)) == C_VARIANT_TYPE_INVALID)
+                goto binary_collection_error;
+            if (containerTag == 'Z') {
+                if (c_variant_parse_binary_byte (state, &tag) != 0 ||
+                    (secondType = c_variant_type_from_tag (tag)) == C_VARIANT_TYPE_INVALID)
+                    goto binary_collection_error;
+                result = c_variant_new_empty_dictionary (firstType, secondType);
+            } else {
+                result = c_variant_new_fixed_array (NULL, 0, firstType);
+            }
+            --state->depth;
+            return result;
+        }
+        if (containerTag == 'E' && count != 2)
+            goto binary_collection_error;
+        children = count == 0 ? NULL : (CVariant**)c_calloc_array (count, sizeof (*children));
+        if (count != 0 && children == NULL)
+            goto binary_collection_error;
+        for (index = 0; index < count; ++index) {
+            children[index] = c_variant_parse_binary_value (state);
+            if (children[index] == NULL) {
+                while (index != 0)
+                    c_variant_unref (children[--index]);
+                c_free (children);
+                goto binary_collection_error;
+            }
+        }
+        result = containerTag == 'E'   ? c_variant_new_dict_entry (children[0], children[1])
+                 : containerTag == 'Z' ? c_variant_new_dictionary (children, count)
+                                       : c_variant_new_fixed_array (children, count, c_variant_type (children[0]));
+        for (index = 0; index < count; ++index)
+            c_variant_unref (children[index]);
+        c_free (children);
+        --state->depth;
+        return result;
+
+    binary_collection_error:
         errno = EINVAL;
         --state->depth;
         return NULL;

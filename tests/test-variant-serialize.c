@@ -49,6 +49,10 @@ int main (void)
     CVariant* tuple = c_variant_new_tuple (children, 4);
     CVariant* arrayChildren[] = {booleanValue, c_variant_new_boolean (false)};
     CVariant* array = c_variant_new_array (arrayChildren, 2);
+    CVariant* entry = c_variant_new_dict_entry (stringValue, integerValue);
+    CVariant* dictionary = c_variant_new_dictionary (&entry, 1);
+    CVariant* emptyDictionary = c_variant_new_empty_dictionary (C_VARIANT_TYPE_STRING, C_VARIANT_TYPE_INT64);
+    CVariant* fixedArray = c_variant_new_fixed_array (arrayChildren, 2, C_VARIANT_TYPE_BOOLEAN);
     char*     textData;
     size_t    textSize;
     size_t    errorOffset;
@@ -58,7 +62,8 @@ int main (void)
             stringValue != NULL && byteValue != NULL && int16Value != NULL && uint16Value != NULL &&
             int32Value != NULL && uint32Value != NULL && handleValue != NULL && pathValue != NULL &&
             signatureValue != NULL && maybeValue != NULL && emptyMaybe != NULL && variantValue != NULL &&
-            tuple != NULL && array != NULL);
+            tuple != NULL && array != NULL && entry != NULL && dictionary != NULL && emptyDictionary != NULL &&
+            fixedArray != NULL);
     check_roundtrip (booleanValue);
     check_roundtrip (integerValue);
     check_roundtrip (doubleValue);
@@ -77,6 +82,10 @@ int main (void)
     check_roundtrip (variantValue);
     check_roundtrip (tuple);
     check_roundtrip (array);
+    check_roundtrip (entry);
+    check_roundtrip (dictionary);
+    check_roundtrip (emptyDictionary);
+    check_roundtrip (fixedArray);
     assert (c_variant_to_text (tuple, &textData, &textSize) == 0);
     assert (strcmp (textData, "t4{b1i-9223372036854775808u18446744073709551615s4:a:b\n}") == 0);
     parsed = c_variant_from_text (c_string_view_from_cstr ("s3:ab"), &errorOffset);
@@ -103,5 +112,9 @@ int main (void)
     c_variant_unref (emptyMaybe);
     c_variant_unref (variantValue);
     c_variant_unref (arrayChildren[1]);
+    c_variant_unref (entry);
+    c_variant_unref (dictionary);
+    c_variant_unref (emptyDictionary);
+    c_variant_unref (fixedArray);
     return 0;
 }

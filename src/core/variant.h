@@ -96,6 +96,7 @@ C_API int c_variant_get_variant (const CVariant* variant, CVariant** child);
 C_API int c_variant_get_dict_entry (const CVariant* variant, CVariant** key, CVariant** value);
 C_API int c_variant_get_dictionary_types (const CVariant* variant, CVariantType* keyType, CVariantType* valueType);
 C_API int c_variant_get_fixed_array_element_type (const CVariant* variant, CVariantType* elementType);
+C_API int c_variant_dictionary_lookup (const CVariant* variant, const CVariant* key, CVariant** value);
 /** @brief 获取 Tuple 子值数量。 */
 C_API int c_variant_n_children (const CVariant* variant, size_t* count);
 /** @brief 获取 Tuple 子值的新引用。 */

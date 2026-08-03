@@ -678,6 +678,66 @@ int c_variant_get_fixed_array_element_type (const CVariant* variant, CVariantTyp
     return 0;
 }
 
+static bool c_variant_key_equal (const CVariant* left, const CVariant* right)
+{
+    if (left == NULL || right == NULL || left->type != right->type)
+        return false;
+    switch (left->type) {
+    case C_VARIANT_TYPE_BOOLEAN:
+        return left->value.booleanValue == right->value.booleanValue;
+    case C_VARIANT_TYPE_BYTE:
+        return left->value.byteValue == right->value.byteValue;
+    case C_VARIANT_TYPE_INT16:
+        return left->value.int16Value == right->value.int16Value;
+    case C_VARIANT_TYPE_UINT16:
+        return left->value.uint16Value == right->value.uint16Value;
+    case C_VARIANT_TYPE_INT32:
+    case C_VARIANT_TYPE_HANDLE:
+        return left->value.int32Value == right->value.int32Value;
+    case C_VARIANT_TYPE_UINT32:
+        return left->value.uint32Value == right->value.uint32Value;
+    case C_VARIANT_TYPE_INT64:
+        return left->value.int64Value == right->value.int64Value;
+    case C_VARIANT_TYPE_UINT64:
+        return left->value.uint64Value == right->value.uint64Value;
+    case C_VARIANT_TYPE_STRING:
+    case C_VARIANT_TYPE_OBJECT_PATH:
+    case C_VARIANT_TYPE_SIGNATURE:
+        return strcmp (left->value.stringValue, right->value.stringValue) == 0;
+    default:
+        return false;
+    }
+}
+
+int c_variant_dictionary_lookup (const CVariant* variant, const CVariant* key, CVariant** value)
+{
+    size_t index;
+
+    if (variant == NULL || variant->type != C_VARIANT_TYPE_DICTIONARY || key == NULL || value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *value = NULL;
+    if (key->type != variant->value.tuple.keyType) {
+        errno = EINVAL;
+        return -1;
+    }
+    for (index = 0; index < variant->value.tuple.count; ++index) {
+        CVariant* entryKey;
+        CVariant* entryValue;
+        if (c_variant_get_dict_entry (variant->value.tuple.children[index], &entryKey, &entryValue) != 0)
+            return -1;
+        if (c_variant_key_equal (entryKey, key)) {
+            *value = entryValue;
+            c_variant_unref (entryKey);
+            return 0;
+        }
+        c_variant_unref (entryKey);
+        c_variant_unref (entryValue);
+    }
+    return 0;
+}
+
 int c_variant_n_children (const CVariant* variant, size_t* count)
 {
     if (variant == NULL ||
