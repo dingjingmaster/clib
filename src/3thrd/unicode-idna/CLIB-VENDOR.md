@@ -12,7 +12,7 @@ RFC 5892 IDNA2008 derived property. `IdnaTestV2-17.0.0.txt` is retained as
 the conformance-vector source. Normal builds use generated static C ranges and
 do not read these files or access the network.
 
-`generate-uts46.py` regenerates `src/core/idna-uts46-mapping.inc` from the
+`generate-uts46.py` regenerates `src/core/idna-uts46-mapping.h` from the
 mapping table.
 
 Upgrade requires a deliberate Unicode version change, fresh hashes, regenerated

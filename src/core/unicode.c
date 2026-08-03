@@ -20,31 +20,31 @@ typedef struct
 } CUnicodeCombiningClassRange;
 
 static const CUnicodeRange gsUnicodePatternSyntaxRanges[] = {
-#include "unicode-pattern-syntax-ranges.inc"
+#include "unicode-pattern-syntax-ranges.h"
 };
 
 static const CUnicodeRange gsUnicodeTerminalPunctuationRanges[] = {
-#include "unicode-terminal-punctuation-ranges.inc"
+#include "unicode-terminal-punctuation-ranges.h"
 };
 
 static const CUnicodeRange gsUnicodeOtherMathRanges[] = {
-#include "unicode-other-math-ranges.inc"
+#include "unicode-other-math-ranges.h"
 };
 
 static const CUnicodeRange gsUnicodeOtherAlphabeticRanges[] = {
-#include "unicode-other-alphabetic-ranges.inc"
+#include "unicode-other-alphabetic-ranges.h"
 };
 
 static const CUnicodeRange gsUnicodeDiacriticRanges[] = {
-#include "unicode-diacritic-ranges.inc"
+#include "unicode-diacritic-ranges.h"
 };
 
 static const CUnicodeRange gsUnicodeExtendedPictographicRanges[] = {
-#include "unicode-extended-pictographic-ranges.inc"
+#include "unicode-extended-pictographic-ranges.h"
 };
 
 static const CUnicodeCombiningClassRange gsUnicodeCombiningClassRanges[] = {
-#include "unicode-combining-class-ranges.inc"
+#include "unicode-combining-class-ranges.h"
 };
 
 static bool c_unicode_range_contains (uint32_t codePoint, const CUnicodeRange* ranges, size_t rangeCount)
@@ -151,62 +151,62 @@ typedef struct
 } CUnicodeScriptRange;
 
 static const CUnicodeCategoryRange gsUnicodeCategoryRanges[] = {
-#include "unicode-category-ranges.inc"
+#include "unicode-category-ranges.h"
 };
 
 static const size_t gsUnicodeCategoryRangeCount =
     sizeof (gsUnicodeCategoryRanges) / sizeof (gsUnicodeCategoryRanges[0]);
 
 static const CUnicodeMapping gsUnicodeUppercaseMappings[] = {
-#include "unicode-uppercase-mappings.inc"
+#include "unicode-uppercase-mappings.h"
 };
 
 static const CUnicodeMapping gsUnicodeLowercaseMappings[] = {
-#include "unicode-lowercase-mappings.inc"
+#include "unicode-lowercase-mappings.h"
 };
 
 static const CUnicodeMapping gsUnicodeTitlecaseMappings[] = {
-#include "unicode-titlecase-mappings.inc"
+#include "unicode-titlecase-mappings.h"
 };
 
 static const CUnicodeDecomposition gsUnicodeDecompositions[] = {
-#include "unicode-decomposition-mappings.inc"
+#include "unicode-decomposition-mappings.h"
 };
 
 static const CUnicodeComposition gsUnicodeCompositions[] = {
-#include "unicode-composition-mappings.inc"
+#include "unicode-composition-mappings.h"
 };
 
 static const CUnicodeLineBreakRange gsUnicodeLineBreakRanges[] = {
-#include "unicode-line-break-ranges.inc"
+#include "unicode-line-break-ranges.h"
 };
 
 static const CUnicodeEastAsianWidthRange gsUnicodeEastAsianWidthRanges[] = {
-#include "unicode-east-asian-width-ranges.inc"
+#include "unicode-east-asian-width-ranges.h"
 };
 
 static const CUnicodeBidiRange gsUnicodeBidiRanges[] = {
-#include "unicode-bidi-ranges.inc"
+#include "unicode-bidi-ranges.h"
 };
 
 static const CUnicodeGraphemeBreakRange gsUnicodeGraphemeBreakRanges[] = {
-#include "unicode-grapheme-break-ranges.inc"
+#include "unicode-grapheme-break-ranges.h"
 };
 
 static const CUnicodeIndicConjunctBreakRange gsUnicodeIndicConjunctBreakRanges[] = {
-#include "unicode-indic-conjunct-break-ranges.inc"
+#include "unicode-indic-conjunct-break-ranges.h"
 };
 
 static const CUnicodeWordBreakRange gsUnicodeWordBreakRanges[] = {
-#include "unicode-word-break-ranges.inc"
+#include "unicode-word-break-ranges.h"
 };
 
 static const CUnicodeSentenceBreakRange gsUnicodeSentenceBreakRanges[] = {
-#include "unicode-sentence-break-ranges.inc"
+#include "unicode-sentence-break-ranges.h"
 };
 
 static const CUnicodeScriptRange gsUnicodeScriptRanges[] = {
-#include "unicode-script-ranges.inc"
+#include "unicode-script-ranges.h"
 };
 
 static const CUnicodeDecomposition* c_unicode_find_decomposition (uint32_t codePoint)

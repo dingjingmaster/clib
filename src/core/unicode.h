@@ -64,7 +64,7 @@ typedef enum
  */
 typedef enum
 {
-#include "unicode-script-enum.inc"
+#include "unicode-script-enum.h"
 } CUnicodeScript;
 
 /**

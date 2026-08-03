@@ -11,7 +11,7 @@
 
 - `src/core/unicode.h`：增加枚举和公共查询声明。
 - `src/core/unicode.c`：增加范围表类型、Unicode 17.0.0 数据接线和二分查询实现。
-- `src/core/unicode-grapheme-break-ranges.inc`：新增静态范围数据；不覆盖既有数据文件。
+- `src/core/unicode-grapheme-break-ranges.h`：新增静态范围数据；不覆盖既有数据文件。
 - `tests/test-unicode.c`、`tests/check-exports.cmake`、`tests/headers/unicode.c`：增加正反例、独立头和导出覆盖。
 - `CMakeLists.txt`、`cmake/install.cmake`：仅在需要时接线生成/安装的公共头或数据文件。
 - `docs/dev/modules/core.md`、`docs/dev/README.md` 及本任务 Summary：记录稳定契约、验证和剩余风险。

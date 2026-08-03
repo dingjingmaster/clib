@@ -18,6 +18,7 @@
 
 | 日期 | 级别 | 风险标签 | 模块 | 类型 | 关联文档 | 状态 | 摘要 |
 |------|------|----------|------|------|----------|------|------|
+| 2026-08-03 | L2 | public-contract, config-format, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 将 `src/core` 下 25 个 Unicode/IDNA `.inc` 片段重命名为 `.h`，同步源码、CMake、生成器和文档引用；CMake 构建及全量 CTest 298/298 通过 |
 | 2026-08-01 | L2 | config-format, release | core | module | [modules/core.md](modules/core.md) | 已完成 | 增加 Makefile 的静态库、动态库、HTML 文档独立 target，统一使用 `build/`，并限制 Doxygen 输入为 src API、Makefile 和 LICENSE |
 | 2026-07-31 | L4 | memory, lifecycle, concurrency, public-contract, system, release, performance-critical | core/platform/loop | plan | [3-plan-glib-foundation.md](3-plan-glib-foundation.md) | 首切片完成 | M1–M15 首切片已完成；M12–M15 高级能力以 [能力矩阵](82-matrix-m12-m15.md) 区分已完成、契约缺失和暂不实现 |
 | 2026-07-31 | L4 | memory, lifecycle, concurrency, public-contract, system, release, performance-critical | core/platform/loop | research | [3-research-glib-foundation.md](3-research-glib-foundation.md) | 已确认 | 调研 GLib `glib/` 现代功能，确认独立 API、单套双产物、内部平台适配层、双层错误模型、混合内置第三方和 15 个实施里程碑 |

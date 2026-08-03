@@ -42,10 +42,10 @@ typedef struct
 } CIdnaUts46Range;
 
 static const CIdnaRange gsIdnaRanges[] = {
-#include "idna2008-ranges.inc"
+#include "idna2008-ranges.h"
 };
 
-#include "idna-uts46-mapping.inc"
+#include "idna-uts46-mapping.h"
 
 enum
 {
