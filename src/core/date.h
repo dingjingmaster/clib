@@ -47,6 +47,8 @@ C_API bool c_date_is_first_of_month (const CDate* date);
 C_API bool c_date_is_last_of_month (const CDate* date);
 /** 获取 ISO 8601 周编号，范围为 1..53。 */
 C_API int c_date_get_iso_week (const CDate* date, uint32_t* week);
+/** 获取年度周号；mondayFirst 为 true 时周一为每周第一天，否则周日为每周第一天。 */
+C_API int c_date_get_week_number (const CDate* date, bool mondayFirst, uint32_t* week);
 /** 获取 Gregorian Julian day number；公元 1 年 1 月 1 日为 1。 */
 C_API int c_date_get_julian (const CDate* date, uint32_t* julian);
 /** 从 Gregorian Julian day number 初始化日期；无效值不修改输出。 */

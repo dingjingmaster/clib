@@ -32,11 +32,15 @@ int main (void)
     assert (!c_date_is_first_of_month (&date));
     assert (c_date_is_last_of_month (&date));
     assert (c_date_get_iso_week (&date, &week) == 0 && week == 9);
+    assert (c_date_get_week_number (&date, false, &week) == 0 && week == 9);
+    assert (c_date_get_week_number (&date, true, &week) == 0 && week == 9);
     assert (c_date_get_julian (&date, &julian) == 0 && julian == 730179);
     assert (c_date_init_julian (&other, julian));
     assert (c_date_equal (&date, &other));
     errno = 0;
     assert (c_date_get_weekday (NULL, &weekday) == -1 && errno == EINVAL);
+    errno = 0;
+    assert (c_date_get_week_number (NULL, false, &week) == -1 && errno == EINVAL);
     errno = 0;
     assert (c_date_get_day_of_year (NULL, &weekday) == -1 && errno == EINVAL);
     assert (!c_date_init (&other, 1900, 2, 29));
@@ -75,6 +79,8 @@ int main (void)
     assert (c_date_init (&date, 1, 1, 1));
     assert (c_date_is_first_of_month (&date));
     assert (c_date_get_iso_week (&date, &week) == 0 && week == 1);
+    assert (c_date_get_week_number (&date, false, &week) == 0 && week == 0);
+    assert (c_date_get_week_number (&date, true, &week) == 0 && week == 1);
     other = date;
     assert (!c_date_add_days (&date, -1));
     assert (c_date_compare (&date, &other) == 0);
