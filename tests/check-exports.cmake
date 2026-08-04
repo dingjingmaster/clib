@@ -774,6 +774,7 @@ set(
     c_timezone_rules_get_abbreviation
     c_timezone_rules_get_offsets
     c_source_new_extended
+    c_source_query
     c_source_prepare
     c_source_check
     c_source_attach
@@ -782,6 +783,7 @@ set(
     c_source_is_attached
     c_source_set_ready_time
     c_source_get_ready_time
+    c_source_get_poll_fd
     c_datetime_init_timezone
     c_datetime_parse_iso8601
     c_datetime_format_iso8601

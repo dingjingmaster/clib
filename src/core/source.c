@@ -421,6 +421,22 @@ bool c_source_prepare (CSource* source, int64_t* timeoutUs, bool* ready)
     return true;
 }
 
+bool c_source_query (CSource* source, int64_t* timeoutUs, bool* ready)
+{
+    if (source == NULL || !source->extended || timeoutUs == NULL || ready == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    if (c_internal_atomic_uint32_load (&source->active) == 0) {
+        errno = EPIPE;
+        return false;
+    }
+    *ready = source->prepare == NULL ? false : source->prepare (source, timeoutUs, source->userData);
+    if (!*ready && source->check != NULL)
+        *ready = source->check (source, source->userData);
+    return true;
+}
+
 bool c_source_check (CSource* source, bool* ready)
 {
     if (source == NULL || !source->extended || ready == NULL) {
@@ -519,6 +535,26 @@ bool c_source_get_ready_time (const CSource* source, int64_t* readyTimeUs)
     c_internal_mutex_lock ((CInternalMutex*)&source->callbackMutex);
     *readyTimeUs = source->readyTimeUs;
     c_internal_mutex_unlock ((CInternalMutex*)&source->callbackMutex);
+    return true;
+}
+
+bool c_source_get_poll_fd (const CSource* source, CPollFd* pollFd)
+{
+    if (source == NULL || pollFd == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    if (c_internal_atomic_uint32_load (&source->active) == 0) {
+        errno = EPIPE;
+        return false;
+    }
+    if (!source->customPoll && !source->readable && !source->writable) {
+        errno = ENOTSUP;
+        return false;
+    }
+    pollFd->handle = source->handle;
+    pollFd->events = source->customPoll ? source->pollEvents : source->writable ? C_POLL_OUT : C_POLL_IN;
+    pollFd->revents = 0;
     return true;
 }
 

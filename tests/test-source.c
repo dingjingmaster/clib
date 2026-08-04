@@ -223,6 +223,7 @@ int main (void)
         source = c_source_new_extended (context, extended_prepare, extended_check, extended_dispatch, &extendedCount);
         assert (source != NULL);
         assert (c_source_get_context (source) == context && c_source_is_attached (source));
+        assert (c_source_query (source, &timeoutUs, &ready) && ready && timeoutUs == 1000 && extendedCount == 2);
         assert (c_source_prepare (source, &timeoutUs, &ready) && !ready && timeoutUs == 1000);
         assert (c_source_check (source, &ready) && ready);
         assert (c_source_set_ready_time (source, 1234));
@@ -234,7 +235,7 @@ int main (void)
         assert (c_source_is_attached (source));
         assert (c_source_trigger (source));
         assert (c_context_iteration (context, false));
-        assert (extendedCount == 3);
+        assert (extendedCount == 5);
         assert (c_source_destroy (source));
     }
     {
@@ -256,6 +257,11 @@ int main (void)
         assert (pipe (descriptors) == 0);
         source = c_source_new_poll (context, descriptors[0], C_POLL_IN, record_source_event, events);
         assert (source != NULL);
+        {
+            CPollFd pollFd;
+            assert (c_source_get_poll_fd (source, &pollFd) && pollFd.handle == descriptors[0] &&
+                    pollFd.events == C_POLL_IN && pollFd.revents == 0);
+        }
         written = write (descriptors[1], "x", 1);
         assert (written == 1);
         assert (c_context_iteration (context, true));
@@ -278,6 +284,8 @@ int main (void)
     assert (count == 3);
     assert (c_source_destroy (source));
     assert (c_source_destroy (NULL));
+    errno = 0;
+    assert (!c_source_get_poll_fd (NULL, NULL) && errno == EINVAL);
     source = c_source_new_timeout (context, 1, unexpected, &count);
     assert (source != NULL);
     assert (c_context_iteration (context, true));
