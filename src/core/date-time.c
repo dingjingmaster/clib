@@ -509,6 +509,26 @@ int c_datetime_format_pattern (const CDateTime* dateTime, CStringView pattern, c
         case 'F':
             length = snprintf (part, sizeof (part), "%04d-%02u-%02u", date.year, date.month, date.day);
             break;
+        case 'c': {
+            static const char* names[] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
+            static const char* months[] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                                           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+            length = snprintf (part, sizeof (part), "%s %s %2u %02u:%02u:%02u %04d", names[c_datetime_weekday (&date)],
+                               months[date.month - 1], date.day, hour, minute, second, date.year);
+            break;
+        }
+        case 'x':
+            length = snprintf (part, sizeof (part), "%02u/%02u/%02d", date.month, date.day, date.year % 100);
+            break;
+        case 'X':
+            length = snprintf (part, sizeof (part), "%02u:%02u:%02u", hour, minute, second);
+            break;
+        case 'v': {
+            static const char* months[] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                                           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+            length = snprintf (part, sizeof (part), "%2u-%s-%04d", date.day, months[date.month - 1], date.year);
+            break;
+        }
         case 'D':
             length = snprintf (part, sizeof (part), "%02u/%02u/%02d", date.month, date.day, date.year % 100);
             break;
