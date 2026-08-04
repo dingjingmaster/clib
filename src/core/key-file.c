@@ -378,6 +378,11 @@ int c_key_file_load_from_file (CKeyFile* keyFile, const char* path, size_t* erro
     return result;
 }
 
+int c_key_file_load_from_data (CKeyFile* keyFile, CStringView data, size_t* errorOffset)
+{
+    return c_key_file_load (keyFile, data, errorOffset);
+}
+
 bool c_key_file_has_group (const CKeyFile* keyFile, CStringView group)
 {
     return keyFile != NULL && c_key_find_group ((CKeyFile*)keyFile, group) != NULL;

@@ -41,6 +41,7 @@ static void test_key_file_format_preservation (void)
 
     assert (keyFile != NULL);
     assert (c_key_file_load (keyFile, c_string_view_from_data (source, sizeof (source) - 1), NULL) == 0);
+    assert (c_key_file_load_from_data (keyFile, c_string_view_from_data (source, sizeof (source) - 1), NULL) == 0);
     assert (c_key_file_to_data (keyFile, &data, &size) == 0 && size == sizeof (source) - 1 &&
             memcmp (data, source, size) == 0);
     c_free (data);

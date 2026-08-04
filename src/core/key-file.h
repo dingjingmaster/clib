@@ -27,6 +27,8 @@ C_API void c_key_file_free (CKeyFile* keyFile);
  * @note 解析失败时保留原内容；未修改时保留原始文本，修改后保留已关联的组/键注释。
  */
 C_API int c_key_file_load (CKeyFile* keyFile, CStringView data, size_t* errorOffset);
+/** @brief GLib 兼容命名入口，语义等同于 c_key_file_load()。 */
+C_API int c_key_file_load_from_data (CKeyFile* keyFile, CStringView data, size_t* errorOffset);
 /** 从文件读取 UTF-8 Key File；失败时保持原对象不变。 */
 C_API int c_key_file_load_from_file (CKeyFile* keyFile, const char* path, size_t* errorOffset);
 
