@@ -40,6 +40,10 @@ C_API int c_timezone_rules_get_abbreviation (const CTimeZoneRules* rules, int64_
 C_API int c_timezone_rules_get_next_transition (const CTimeZoneRules* rules, int64_t unixSeconds,
                                                 int64_t* transitionSeconds, int32_t* oldOffsetSeconds,
                                                 int32_t* newOffsetSeconds, bool* newIsDst);
+/** 查询 unixSeconds 之前的上一次 transition；没有更早 transition 时返回 -1/ENOENT。 */
+C_API int c_timezone_rules_get_previous_transition (const CTimeZoneRules* rules, int64_t unixSeconds,
+                                                    int64_t* transitionSeconds, int32_t* oldOffsetSeconds,
+                                                    int32_t* newOffsetSeconds, bool* newIsDst);
 C_API int c_timezone_rules_get_offsets (const CTimeZoneRules* rules, int32_t* offsets, size_t capacity, size_t* count);
 
 C_END_EXTERN_C

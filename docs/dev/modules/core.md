@@ -1266,7 +1266,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-03 | task | 完成 GLib core L2.2 DateTime DST/歧义状态首切片 | 新增按历史规则初始化 DateTime、正常/不存在/歧义状态和失败原子性 | DateTime/TimeZone 静态/共享定向 4/4；L2.3 全量门禁待完成 |
 | 2026-08-03 | task | 完成 GLib core L2.3 DateTime/TimeZone 历史规则首轮收口 | 收口 TZif v2/v3、历史 offset/DST、DateTime 本地时间状态、导出/安装和全量发布门禁 | DateTime/TimeZone 定向、普通/ASan/UBSan/TSan 全量 CTest 301/301、Valgrind memory 10/10、format-check 通过 |
 | 2026-08-04 | task | 启动 GLib core 233 DateTime/TimeZone 完整语义 | 增加 ISO-8601 解析/格式化、命名时区瞬时转换，并修复负 Unix 时间的偏移溢出判断；保留既有固定偏移 ABI | DateTime 定向 4/4、普通 CTest 329/330；安装消费者的 `variant-dict.h` 接线失败待 GVariant 阶段处理 |
-| 2026-08-04 | task | 扩展 GLib core 233 TimeZone transition 查询 | 增加规则 identifier 和下一次 transition 查询，返回前后 offset/DST；不改变既有 TZif 解析和固定偏移 ABI | DateTime/TimeZone 定向 6/6、format-check、diff check 通过 |
+| 2026-08-04 | task | 扩展 GLib core 233 TimeZone transition 查询 | 增加规则 identifier、前后 transition 查询，返回前后 offset/DST；不改变既有 TZif 解析和固定偏移 ABI | DateTime/TimeZone 定向 6/6、format-check、diff check 通过 |
 | 2026-08-04 | task | 增加 DateTime pattern 格式化 | 增加 `%Y/%m/%d/%H/%M/%S/%f/%z/%%` 模板字段，按保存偏移展开并保持失败原子性 | DateTime 定向 10/10、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 扩展 DateTime pattern 格式化 | 增加星期、月份、年内日、12/24 小时制、AM/PM 和 Unix 秒字段，保持未知字段失败 | DateTime Extended 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 DateTime pattern 组合字段 | 增加 `%F/%D/%R/%T/%r/%n/%t` 常用组合和空白字段 | DateTime Extended 静态/共享、格式检查和共享库导出测试通过 |

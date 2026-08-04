@@ -242,6 +242,7 @@ set(
     c_timezone_current_offset
     c_timezone_rules_get_identifier
     c_timezone_rules_get_next_transition
+    c_timezone_rules_get_previous_transition
     c_process_spawn
     c_process_spawn_with_environment
     c_process_spawn_with_directory

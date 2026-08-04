@@ -35,6 +35,12 @@ int main (void)
             strcmp (abbreviation, "EDT") == 0);
     assert (c_timezone_rules_get_next_transition (rules, 1577836800, &transition, &oldOffset, &newOffset, &isDst) == 0);
     assert (transition > 1577836800 && oldOffset == -18000 && newOffset == -14400 && isDst);
+    assert (c_timezone_rules_get_previous_transition (rules, 1593561600, &transition, &oldOffset, &newOffset, &isDst) ==
+            0);
+    assert (transition < 1593561600 && oldOffset == -18000 && newOffset == -14400 && isDst);
+    assert (c_timezone_rules_get_previous_transition (rules, INT64_MIN, &transition, &oldOffset, &newOffset, &isDst) ==
+                -1 &&
+            errno == ENOENT);
     {
         size_t count;
         size_t required;
