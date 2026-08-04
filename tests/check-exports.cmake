@@ -215,6 +215,9 @@ set(
     c_context_handle
     c_context_wakeup
     c_context_free
+    c_context_get_thread_default
+    c_context_push_thread_default
+    c_context_pop_thread_default
     c_main_loop_new
     c_main_loop_run
     c_main_loop_run_timeout

@@ -186,7 +186,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - 当前系统偏移只在 `c_timezone_init_current()` 调用时采样，之后对象不会自动跟随系统时区变化。
 - `CTimeZoneRules` 从系统 zoneinfo 读取不可变命名规则，支持按 Unix 秒查询历史偏移/DST/缩写，以及下一次 transition；DateTime 可使用该规则完成瞬时转换和本地时间初始化。
 - `c_timezone_rules_get_identifier()` 返回规则名借用字符串；`c_timezone_rules_get_next_transition()` 返回下一次切换时间、前后 offset 和新 DST 状态；无后续切换返回 `ENOENT`。
-- abbreviation、完整 transition 区间枚举和更完整格式化语义仍属于本需求后续阶段。
+- 完整 transition 区间枚举和更完整格式化语义仍属于本需求后续阶段。
 - C.5 评估确认历史规则需要先冻结数据后端、版本、许可证和歧义本地时间策略；当前固定偏移 ABI 保持不变。
 
 ### 2.7 PathBuf
@@ -1252,6 +1252,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-03 | task | 完成 GLib core L3.1 Source 扩展回调首切片 | 新增 prepare/check/dispatch 扩展 Source、手动触发和活动状态校验，保持旧 Source ABI | Source 静态/共享、导出和安装消费者定向 4/4；L3.2/L3.3 待完成 |
 | 2026-08-03 | task | 完成 GLib core L3.2 Source attach/detach 与 ready time 首切片 | 增加扩展 Source attach/detach、ready time 读写、分离后触发拒绝和跨线程安全投递边界 | Source 静态/共享定向通过；L3.3 全量并发门禁待完成 |
 | 2026-08-03 | task | 完成 GLib core L3.3 MainContext/Source 可扩展模型首轮收口 | 收口扩展 Source 回调、attach/detach、ready time、跨线程 trigger、独立头、导出/安装消费者和生命周期测试 | 普通/ASan/UBSan/TSan 全量 CTest 301/301、Valgrind memory 10/10、format-check、导出和安装消费者通过 |
+| 2026-08-04 | task | 增加 Context thread-default 栈 | 增加 TLS 支持的嵌套 push/pop/get API，线程退出时清理栈记录并校验逆序弹出 | Context 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 扩展 GLib core 233 Source 生命周期回调 | 增加 `c_source_new_extended_full()` 和最后引用销毁通知，保留旧 Source 构造和销毁语义 | Source/Context 定向 6/6、format-check、diff check 通过 |
 | 2026-08-03 | plan | 启动 GLib core L4 文件类型/符号链接安全模型 | 冻结 `CFileType`、follow/no-follow、链接目标所有权、TOCTOU、POSIX lstat/openat 与 Windows reparse point 边界；按 228 L4.2–L4.4 分步实施 | Research 完成，Plan 进行中；代码阶段尚未开始 |
 | 2026-08-03 | task | 完成 GLib core L4.2 文件类型查询首切片 | 增加 `CFileType` 和显式 follow/no-follow 查询；POSIX 使用 `stat/lstat`，Windows 将 reparse point 显式报告为 REPARSE；不改变 `c_file_size()` | file 静态/共享、独立头、导出和安装消费者定向通过；L4.3 链接目标读取进行中 |

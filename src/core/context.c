@@ -3,9 +3,47 @@
 #include "internal/portability/wait.h"
 
 #include <clib/memory.h>
+#include <clib/once.h>
+#include <clib/tls.h>
 #include <clib/wakeup.h>
 
 #include <errno.h>
+
+typedef struct _CContextDefault
+{
+    CContext*                context;
+    struct _CContextDefault* previous;
+} CContextDefault;
+
+static CTlsKey gsContextDefaultKey = C_TLS_KEY_INVALID;
+static COnce   gsContextDefaultOnce = C_ONCE_INIT;
+
+static void c_context_default_destroy (void* value)
+{
+    CContextDefault* current = (CContextDefault*)value;
+
+    while (current != NULL) {
+        CContextDefault* previous = current->previous;
+        c_free (current);
+        current = previous;
+    }
+}
+
+static void c_context_default_init (void* userData)
+{
+    (void)userData;
+    (void)c_tls_key_new_full (&gsContextDefaultKey, c_context_default_destroy);
+}
+
+static bool c_context_default_ready (void)
+{
+    c_once_call (&gsContextDefaultOnce, c_context_default_init, NULL);
+    if (gsContextDefaultKey == C_TLS_KEY_INVALID) {
+        errno = ENOSPC;
+        return false;
+    }
+    return true;
+}
 
 typedef struct _CContextTask
 {
@@ -222,5 +260,62 @@ bool c_context_free (CContext* context)
     c_internal_mutex_destroy (&context->mutex);
     c_wakeup_clear (&context->wakeup);
     c_free (context);
+    return true;
+}
+
+CContext* c_context_get_thread_default (void)
+{
+    CContextDefault* current;
+
+    if (!c_context_default_ready ())
+        return NULL;
+    current = (CContextDefault*)c_tls_get (gsContextDefaultKey);
+    return current == NULL ? NULL : current->context;
+}
+
+bool c_context_push_thread_default (CContext* context)
+{
+    CContextDefault* current;
+    CContextDefault* entry;
+
+    if (context == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    if (!c_context_default_ready ())
+        return false;
+    current = (CContextDefault*)c_tls_get (gsContextDefaultKey);
+    entry = (CContextDefault*)c_malloc (sizeof (*entry));
+    if (entry == NULL)
+        return false;
+    entry->context = context;
+    entry->previous = current;
+    if (!c_tls_set (gsContextDefaultKey, entry)) {
+        c_free (entry);
+        return false;
+    }
+    return true;
+}
+
+bool c_context_pop_thread_default (CContext* context)
+{
+    CContextDefault* current;
+
+    if (context == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    if (!c_context_default_ready ())
+        return false;
+    current = (CContextDefault*)c_tls_get (gsContextDefaultKey);
+    if (current == NULL || current->context != context) {
+        errno = EINVAL;
+        return false;
+    }
+    if (!c_tls_set (gsContextDefaultKey, current->previous)) {
+        errno = EINVAL;
+        return false;
+    }
+    c_free (current);
     return true;
 }

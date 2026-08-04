@@ -41,6 +41,11 @@ int main (void)
 
     context = c_context_new ();
     assert (context != NULL);
+    assert (c_context_get_thread_default () == NULL);
+    assert (c_context_push_thread_default (context));
+    assert (c_context_get_thread_default () == context);
+    assert (c_context_pop_thread_default (context));
+    assert (c_context_get_thread_default () == NULL);
     assert (c_context_handle (context) != (intptr_t)-1);
     assert (c_context_wakeup (context));
     assert (!c_context_pending (context));

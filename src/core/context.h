@@ -44,6 +44,15 @@ C_API bool c_context_wakeup (CContext* context);
 /** @brief 关闭并释放 Context；未执行的任务将被丢弃；调用方须先 destroy 所有绑定的 Source。 */
 C_API bool c_context_free (CContext* context);
 
+/** 返回当前线程压入的默认 Context；结果借用，不增加引用。 */
+C_API CContext* c_context_get_thread_default (void);
+
+/** 将 Context 压入当前线程默认栈；必须由同一线程以 pop 成对移除。 */
+C_API bool c_context_push_thread_default (CContext* context);
+
+/** 弹出当前线程默认栈顶 Context，并校验栈顺序。 */
+C_API bool c_context_pop_thread_default (CContext* context);
+
 C_END_EXTERN_C
 
 #endif
