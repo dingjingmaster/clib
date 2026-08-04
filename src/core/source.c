@@ -52,25 +52,25 @@ struct _CSource
     bool                  signalSource;
     int                   signalNumber;
     void (*oldSignalHandler) (int);
-    CProcess*            process;
-    CChildSourceFunc     childFunc;
-    int                  exitCode;
-    bool                 periodic;
-    CInternalMutex       callbackMutex;
-    CInternalCondition   callbackCondition;
-    bool                 callbackDone;
-    bool                 callbackInFlight;
-    bool                 callbackRepeat;
-    bool                 manual;
-    bool                 customPoll;
-    short                pollEvents;
-    bool                 extended;
-    CSourcePrepareFunc   prepare;
-    CSourceCheckFunc     check;
-    CSourceDispatchFunc  dispatch;
-    CSourceDestroyNotify destroyNotify;
-    bool                 attached;
-    int64_t              readyTimeUs;
+    CProcess*             process;
+    CChildSourceFunc      childFunc;
+    int                   exitCode;
+    bool                  periodic;
+    CInternalMutex        callbackMutex;
+    CInternalCondition    callbackCondition;
+    bool                  callbackDone;
+    bool                  callbackInFlight;
+    bool                  callbackRepeat;
+    bool                  manual;
+    bool                  customPoll;
+    short                 pollEvents;
+    bool                  extended;
+    CSourcePrepareFunc    prepare;
+    CSourceCheckFunc      check;
+    CSourceDispatchFunc   dispatch;
+    CSourceDestroyNotify  destroyNotify;
+    CInternalAtomicUint32 attached;
+    int64_t               readyTimeUs;
 };
 
 static void c_source_dispatch (void* userData);
@@ -399,7 +399,7 @@ CSource* c_source_new_extended_full (CContext* context, CSourcePrepareFunc prepa
     source->check = check;
     source->dispatch = dispatch;
     source->destroyNotify = destroyNotify;
-    source->attached = true;
+    c_internal_atomic_uint32_init (&source->attached, 1);
     source->readyTimeUs = -1;
     c_internal_atomic_uint32_init (&source->active, 1);
     c_internal_atomic_uint32_init (&source->refs, 1);
@@ -445,12 +445,14 @@ bool c_source_attach (CSource* source)
         errno = EPIPE;
         return false;
     }
-    if (source->attached) {
+    {
+        uint32_t expected = 0;
+        if (c_internal_atomic_uint32_compare_exchange (&source->attached, &expected, 1))
+            return true;
+        (void)expected;
         errno = EALREADY;
         return false;
     }
-    source->attached = true;
-    return true;
 }
 
 bool c_source_detach (CSource* source)
@@ -463,11 +465,13 @@ bool c_source_detach (CSource* source)
         errno = EPIPE;
         return false;
     }
-    if (!source->attached) {
-        errno = EALREADY;
-        return false;
+    {
+        uint32_t expected = 1;
+        if (!c_internal_atomic_uint32_compare_exchange (&source->attached, &expected, 0)) {
+            errno = EALREADY;
+            return false;
+        }
     }
-    source->attached = false;
     return true;
 }
 
@@ -486,7 +490,8 @@ bool c_source_is_attached (const CSource* source)
         errno = EINVAL;
         return false;
     }
-    return source->attached && c_internal_atomic_uint32_load (&source->active) != 0;
+    return c_internal_atomic_uint32_load (&source->attached) != 0 &&
+           c_internal_atomic_uint32_load (&source->active) != 0;
 }
 
 bool c_source_set_ready_time (CSource* source, int64_t readyTimeUs)
@@ -566,7 +571,7 @@ bool c_source_trigger (CSource* source)
         errno = EPIPE;
         return false;
     }
-    if (source->extended && !source->attached) {
+    if (source->extended && c_internal_atomic_uint32_load (&source->attached) == 0) {
         errno = EPIPE;
         return false;
     }
