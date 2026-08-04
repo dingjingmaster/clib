@@ -319,6 +319,24 @@ int c_datetime_get_day_of_year (const CDateTime* dateTime, uint32_t* dayOfYear)
     return 0;
 }
 
+int c_datetime_get_iso_week (const CDateTime* dateTime, int32_t* isoYear, uint32_t* isoWeek)
+{
+    CDate    date;
+    uint32_t hour;
+    uint32_t minute;
+    uint32_t second;
+    uint32_t microsecond;
+
+    if (dateTime == NULL || isoYear == NULL || isoWeek == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_datetime_components (dateTime, &date, &hour, &minute, &second, &microsecond) != 0)
+        return -1;
+    c_datetime_iso_week (&date, isoYear, isoWeek);
+    return 0;
+}
+
 int c_datetime_get_seconds (const CDateTime* dateTime, double* seconds)
 {
     uint32_t hour;

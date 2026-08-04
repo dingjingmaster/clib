@@ -150,6 +150,7 @@ set(
     c_datetime_get_offset
     c_datetime_get_weekday
     c_datetime_get_day_of_year
+    c_datetime_get_iso_week
     c_datetime_get_seconds
     c_datetime_add_us
     c_datetime_compare
