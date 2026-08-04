@@ -5,6 +5,7 @@
 #include <clib/random.h>
 #include <clib/string-view.h>
 
+#include <stdbool.h>
 #include <stddef.h>
 
 #define C_UUID_SIZE 16
@@ -36,6 +37,14 @@ C_API int c_uuid_parse (CStringView text, CUuid* uuid);
  * @return 成功返回 0；容量不足或参数无效返回 -1 并设置 errno。
  */
 C_API int c_uuid_format (const CUuid* uuid, char* buffer, size_t capacity);
+
+/**
+ * @brief 判断 UUID 是否为全零 nil 值。
+ * @param uuid: 有效 UUID，不可为 NULL。
+ * @param result: 接收判断结果的位置，不可为 NULL。
+ * @return 成功返回 0；参数无效返回 -1 并设置 errno。
+ */
+C_API int c_uuid_is_nil (const CUuid* uuid, bool* result);
 
 /**
  * @brief 使用调用方提供的伪随机生成器生成 UUID v4。

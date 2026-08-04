@@ -10,6 +10,7 @@ int main (void)
     CUuid    first;
     CUuid    second;
     CUuid    beforeInvalid;
+    CUuid    nil = {{0}};
     CRandom* firstRandom = c_random_new (7);
     CRandom* secondRandom = c_random_new (7);
     char     text[C_UUID_STRING_SIZE];
@@ -19,6 +20,14 @@ int main (void)
     assert (c_uuid_format (&uuid, text, sizeof (text)) == 0);
     assert (strcmp (text, "550e8400-e29b-41d4-a716-446655440000") == 0);
     beforeInvalid = uuid;
+    {
+        bool isNil;
+
+        assert (c_uuid_is_nil (&nil, &isNil) == 0 && isNil);
+        assert (c_uuid_is_nil (&uuid, &isNil) == 0 && !isNil);
+        errno = 0;
+        assert (c_uuid_is_nil (NULL, &isNil) == -1 && errno == EINVAL);
+    }
     assert (c_uuid_generate_v4 (firstRandom, &first) == 0);
     assert (c_uuid_generate_v4 (secondRandom, &second) == 0);
     assert (memcmp (&first, &second, sizeof (first)) == 0);

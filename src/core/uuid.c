@@ -81,6 +81,24 @@ int c_uuid_format (const CUuid* uuid, char* buffer, size_t capacity)
     return 0;
 }
 
+int c_uuid_is_nil (const CUuid* uuid, bool* result)
+{
+    size_t index;
+
+    if (uuid == NULL || result == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *result = true;
+    for (index = 0; index < C_UUID_SIZE; ++index) {
+        if (uuid->bytes[index] != 0) {
+            *result = false;
+            break;
+        }
+    }
+    return 0;
+}
+
 int c_uuid_generate_v4 (CRandom* random, CUuid* uuid)
 {
     uint64_t high;
