@@ -327,10 +327,12 @@ bool c_context_iteration (CContext* context, bool mayBlock)
 
 bool c_context_iteration_timeout (CContext* context, uint32_t timeoutMs)
 {
-    CContextTask* task;
-    int           waitResult;
-    int64_t       nowUs;
-    int64_t       deadlineUs;
+    CContextTask*   task;
+    CContextSource* source;
+    int             waitResult;
+    int64_t         nowUs;
+    int64_t         deadlineUs;
+    int64_t         sourceTimeoutUs;
 
     if (context == NULL) {
         errno = EINVAL;
@@ -342,42 +344,54 @@ bool c_context_iteration_timeout (CContext* context, uint32_t timeoutMs)
         deadlineUs = INT64_MAX;
     else
         deadlineUs = nowUs + (int64_t)timeoutMs * 1000;
-    c_internal_mutex_lock (&context->mutex);
-    (void)c_wakeup_consume (&context->wakeup);
-    while (context->head == NULL && !context->closed) {
-        int64_t  remainingUs;
-        uint32_t remainingMs;
-
-        if (c_time_monotonic_us (&nowUs) != 0) {
+    for (;;) {
+        c_internal_mutex_lock (&context->mutex);
+        (void)c_wakeup_consume (&context->wakeup);
+        if (context->head != NULL) {
+            task = context->head;
+            context->head = task->next;
+            c_internal_mutex_unlock (&context->mutex);
+            task->func (task->userData);
+            c_free (task);
+            return true;
+        }
+        if (context->closed) {
             c_internal_mutex_unlock (&context->mutex);
             return false;
         }
-        remainingUs = deadlineUs - nowUs;
-        if (remainingUs <= 0) {
-            c_internal_mutex_unlock (&context->mutex);
-            errno = ETIMEDOUT;
-            return false;
-        }
-        remainingMs = remainingUs > (int64_t)UINT32_MAX * 1000 ? UINT32_MAX : (uint32_t)((remainingUs + 999) / 1000);
-        waitResult = c_internal_condition_wait_timeout (&context->condition, &context->mutex, remainingMs);
-        if (waitResult < 0) {
-            c_internal_mutex_unlock (&context->mutex);
-            errno = EIO;
-            return false;
-        }
-        if (waitResult == 1 && context->head == NULL && !context->closed)
-            continue;
-    }
-    if (context->head == NULL) {
         c_internal_mutex_unlock (&context->mutex);
-        return false;
+
+        source = c_context_find_ready_source (context, &sourceTimeoutUs);
+        if (source != NULL) {
+            (void)c_context_dispatch_source (source);
+            return true;
+        }
+        if (c_time_monotonic_us (&nowUs) != 0)
+            return false;
+        {
+            int64_t  remainingUs = deadlineUs - nowUs;
+            uint32_t remainingMs;
+
+            if (remainingUs <= 0) {
+                errno = ETIMEDOUT;
+                return false;
+            }
+            if (sourceTimeoutUs >= 0 && sourceTimeoutUs < remainingUs)
+                remainingUs = sourceTimeoutUs;
+            remainingMs =
+                remainingUs > (int64_t)UINT32_MAX * 1000 ? UINT32_MAX : (uint32_t)((remainingUs + 999) / 1000);
+            c_internal_mutex_lock (&context->mutex);
+            if (context->head == NULL && !context->closed) {
+                waitResult = c_internal_condition_wait_timeout (&context->condition, &context->mutex, remainingMs);
+                if (waitResult < 0) {
+                    c_internal_mutex_unlock (&context->mutex);
+                    errno = EIO;
+                    return false;
+                }
+            }
+            c_internal_mutex_unlock (&context->mutex);
+        }
     }
-    task = context->head;
-    context->head = task->next;
-    c_internal_mutex_unlock (&context->mutex);
-    task->func (task->userData);
-    c_free (task);
-    return true;
 }
 
 bool c_context_pending (const CContext* context)

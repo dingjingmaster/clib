@@ -237,7 +237,7 @@ int main (void)
         source = c_source_new_extended (context, extended_prepare, extended_check, extended_dispatch, &autoCount);
         assert (source != NULL);
         assert (!c_context_pending (context));
-        assert (c_context_iteration (context, false));
+        assert (c_context_iteration_timeout (context, 0));
         assert (autoCount == 3);
         assert (c_source_destroy (source));
     }
