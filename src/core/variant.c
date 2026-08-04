@@ -2,6 +2,7 @@
 
 #include "memory.h"
 #include "utf8.h"
+#include "variant-type.h"
 
 #include <clib/string.h>
 
@@ -524,6 +525,31 @@ void c_variant_unref (CVariant* variant)
 CVariantType c_variant_type (const CVariant* variant)
 {
     return variant == NULL ? C_VARIANT_TYPE_INVALID : variant->type;
+}
+
+bool c_variant_is_container (const CVariant* variant)
+{
+    if (variant == NULL)
+        return false;
+    return variant->type == C_VARIANT_TYPE_TUPLE || variant->type == C_VARIANT_TYPE_ARRAY ||
+           variant->type == C_VARIANT_TYPE_DICT_ENTRY || variant->type == C_VARIANT_TYPE_DICTIONARY ||
+           variant->type == C_VARIANT_TYPE_FIXED_ARRAY || variant->type == C_VARIANT_TYPE_MAYBE ||
+           variant->type == C_VARIANT_TYPE_VARIANT;
+}
+
+bool c_variant_is_of_type (const CVariant* variant, const char* signature)
+{
+    CVariantTypeSpec* type;
+    char*             actual;
+    bool              result;
+
+    if (variant == NULL || signature == NULL || (type = c_variant_type_spec_new (signature)) == NULL)
+        return false;
+    actual = c_variant_dup_type_signature (variant);
+    result = actual != NULL && strcmp (actual, c_variant_type_spec_get_string (type)) == 0;
+    c_free (actual);
+    c_variant_type_spec_free (type);
+    return result;
 }
 
 static int c_variant_append_type_signature (const CVariant* variant, CString* signature)

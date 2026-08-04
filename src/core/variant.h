@@ -74,6 +74,10 @@ C_API void c_variant_unref (CVariant* variant);
 C_API CVariantType c_variant_type (const CVariant* variant);
 /** @brief 返回递归类型签名副本；使用 c_free() 释放。 */
 C_API char* c_variant_dup_type_signature (const CVariant* variant);
+/** @brief 判断 Variant 是否为容器类型。 */
+C_API bool c_variant_is_container (const CVariant* variant);
+/** @brief 判断 Variant 的完整类型签名是否与 signature 相同。 */
+C_API bool c_variant_is_of_type (const CVariant* variant, const char* signature);
 /** @brief 获取布尔值。 */
 C_API int c_variant_get_boolean (const CVariant* variant, bool* value);
 /** @brief 获取双精度浮点值。 */

@@ -1235,6 +1235,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-03 | task | 完成 GLib core G.7 Variant Builder 容器类型扩展首切片 | 增加 DictEntry/Dictionary/Fixed Array Builder 和显式元素类型构造；保留既有 Builder 语义 | Variant Builder 静态/共享定向通过；G4.2/G4.3 全量门禁待完成 |
 | 2026-08-03 | task | 完成 GLib core G.8 Variant equal/compare/hash/print 首切片 | 增加完整值相等、同类型标量比较、稳定 hash 和 canonical 诊断打印 | Variant 静态/共享定向通过；G4.3 全量门禁待完成 |
 | 2026-08-03 | task | 完成 GLib core G.9 Variant G1–G4 首轮收口 | 收口完整标量、Maybe/Variant、Dictionary/Fixed Array、Builder、Iterator、lookup、比较/hash/打印和 canonical 边界 | Variant 定向 21/21、普通/ASan/UBSan/TSan 全量 CTest 301/301、Valgrind memory 10/10、导出/安装消费者和 format-check 通过 |
+| 2026-08-04 | task | 收口 GLib core 233 GVariant 公共语义首轮 | 增加 `c_variant_is_container()`、`c_variant_is_of_type()`，修复 `variant-dict.h` 安装接线；不改变 clib canonical 序列化格式 | Variant/导出/安装消费者 24/24、format-check 和 diff check 通过 |
 | 2026-08-03 | task | 完成 GLib core L2.1 TZif 历史规则查询首切片 | 新增不可变 `CTimeZoneRules`、系统 zoneinfo TZif v2/v3 解析和按 Unix 秒查询 offset/DST；保留旧固定偏移 ABI | TimeZone 静态/共享 DST 向量、导出和安装消费者定向通过；L2.2/L2.3 待完成 |
 | 2026-08-03 | task | 完成 GLib core L2.2 DateTime DST/歧义状态首切片 | 新增按历史规则初始化 DateTime、正常/不存在/歧义状态和失败原子性 | DateTime/TimeZone 静态/共享定向 4/4；L2.3 全量门禁待完成 |
 | 2026-08-03 | task | 完成 GLib core L2.3 DateTime/TimeZone 历史规则首轮收口 | 收口 TZif v2/v3、历史 offset/DST、DateTime 本地时间状态、导出/安装和全量发布门禁 | DateTime/TimeZone 定向、普通/ASan/UBSan/TSan 全量 CTest 301/301、Valgrind memory 10/10、format-check 通过 |

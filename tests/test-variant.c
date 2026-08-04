@@ -85,6 +85,10 @@ int main (void)
     c_variant_unref (value);
     assert (c_variant_dictionary_lookup (dictionary, pathValue, &value) == -1 && value == NULL);
     assert (c_variant_is_normal_form (dictionary));
+    assert (c_variant_is_container (dictionary) && c_variant_is_container (maybeValue) &&
+            !c_variant_is_container (integerValue));
+    assert (c_variant_is_of_type (dictionary, "a{sx}") && c_variant_is_of_type (integerValue, "x") &&
+            !c_variant_is_of_type (integerValue, "u") && !c_variant_is_of_type (integerValue, "invalid"));
     assert (c_variant_equal (integerValue, integerValue) &&
             c_variant_hash (integerValue) == c_variant_hash (integerValue));
     assert (c_variant_compare (integerValue, doubleValue, &compareResult) == -1);

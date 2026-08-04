@@ -22,7 +22,7 @@
 
 | 步骤 | 工作包 | 关键实现 | 必须验证 | 状态 |
 |---|---|---|---|---|
-| 1 | GVariant 完整类型系统 | 已完成七个切片：类型签名模型、字符串键 `CVariantDict`、递归类型签名导出、字典未命中/normal-form、typed builder、serializer 限制、iterator copy/n_children；后续接入更完整 canonical 类型校验 | 类型规范、字典、typed builder、serializer fuzz、iterator、Variant 静态/共享、安装头和导出已通过；完整工作包仍需后续验证 | 进行中 |
+| 1 | GVariant 完整类型系统 | 完成 G1–G4 类型/容器/Builder/Iterator/canonical 首轮；补充容器判断、完整签名匹配和安装头接线 | Variant 定向 24/24（含导出与安装消费者）、format-check、diff check 通过；继续保留 clib 自有序列化格式，不承诺 GLib wire compatibility | 首轮完成 |
 | 2 | DateTime/TimeZone | 已增加 ISO-8601 解析/格式化和命名时区瞬时转换；后续补齐 transition 查询、完整格式语义和时区查询 | 闰年、负 Unix 时间、负偏移、失败原子性定向通过；全量 CTest 329/330，安装消费者存在既有 variant-dict 头文件接线失败 | 进行中 |
 | 3 | MainContext/Source | source vtable、prepare/query/check/dispatch、thread-default、attach/detach、ready time、destroy notify | poll/timeout、跨线程 invoke、销毁竞态、TSan/ASan/UBSan/Valgrind | 待开始 |
 | 4 | FileUtils/Dir/PathBuf | 目录定位、迭代控制、临时文件/目录、完整读写、路径组件和权限工具 | 文件/目录/链接/权限失败、原子写入、路径边界、Sanitizer/Valgrind | 待开始 |

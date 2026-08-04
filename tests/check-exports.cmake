@@ -641,6 +641,8 @@ set(
     c_datetime_format_iso8601
     c_datetime_convert_timezone
     c_variant_get_uint64
+    c_variant_is_container
+    c_variant_is_of_type
     c_variant_new_boolean
     c_variant_new_byte
     c_variant_new_int16
