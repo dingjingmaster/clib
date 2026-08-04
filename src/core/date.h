@@ -17,6 +17,10 @@ typedef struct _CDate
 
 /** 初始化公历日期；年份范围为 1..9999。 */
 C_API bool c_date_init (CDate* date, int32_t year, uint32_t month, uint32_t day);
+/** 按当前 UTC 日期初始化；系统时间失败或输出无效时不修改 date。 */
+C_API bool c_date_init_today_utc (CDate* date);
+/** 按当前本地日期初始化；系统时间失败或输出无效时不修改 date。 */
+C_API bool c_date_init_today_local (CDate* date);
 /** 清零日期。 */
 C_API void c_date_clear (CDate* date);
 /** 判断年份是否为闰年；年份范围外返回 false。 */

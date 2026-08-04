@@ -82,6 +82,10 @@ int main (void)
     assert (!c_date_equal (NULL, &date) && errno == EINVAL);
     errno = 0;
     assert (c_date_hash (NULL) == 0 && errno == EINVAL);
+    assert (c_date_init_today_utc (&date) && c_date_is_valid (&date));
+    assert (c_date_init_today_local (&date) && c_date_is_valid (&date));
+    errno = 0;
+    assert (!c_date_init_today_utc (NULL) && errno == EINVAL);
     c_date_clear (&date);
     assert (!c_date_is_valid (&date));
     return 0;

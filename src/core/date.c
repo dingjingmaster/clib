@@ -2,6 +2,7 @@
 
 #include <errno.h>
 #include <limits.h>
+#include <time.h>
 
 static bool c_date_leap_year (int32_t year)
 {
@@ -64,6 +65,41 @@ bool c_date_init (CDate* date, int32_t year, uint32_t month, uint32_t day)
     date->month = (uint8_t)month;
     date->day = (uint8_t)day;
     return true;
+}
+
+static bool c_date_init_today (CDate* date, bool local)
+{
+    time_t     now;
+    struct tm* brokenDown;
+    CDate      result;
+
+    if (date == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    now = time (NULL);
+    if (now == (time_t)-1) {
+        errno = EIO;
+        return false;
+    }
+    brokenDown = local ? localtime (&now) : gmtime (&now);
+    if (brokenDown == NULL || !c_date_init (&result, brokenDown->tm_year + 1900, (uint32_t)brokenDown->tm_mon + 1,
+                                            (uint32_t)brokenDown->tm_mday)) {
+        errno = EIO;
+        return false;
+    }
+    *date = result;
+    return true;
+}
+
+bool c_date_init_today_utc (CDate* date)
+{
+    return c_date_init_today (date, false);
+}
+
+bool c_date_init_today_local (CDate* date)
+{
+    return c_date_init_today (date, true);
 }
 
 void c_date_clear (CDate* date)

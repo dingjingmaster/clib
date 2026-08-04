@@ -131,6 +131,8 @@ set(
     c_timer_elapsed_us
     c_timer_is_active
     c_date_init
+    c_date_init_today_utc
+    c_date_init_today_local
     c_date_init_julian
     c_date_clear
     c_date_is_leap_year
