@@ -18,6 +18,7 @@ typedef void (*CChildSourceFunc) (int exitCode, void* userData);
 typedef bool (*CSourcePrepareFunc) (CSource* source, int64_t* timeoutUs, void* userData);
 typedef bool (*CSourceCheckFunc) (CSource* source, void* userData);
 typedef bool (*CSourceDispatchFunc) (CSource* source, void* userData);
+typedef void (*CSourceDestroyNotify) (void* userData);
 
 /** @brief 创建并投递一个可重复的 Idle Source。 */
 C_API CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* userData);
@@ -26,6 +27,9 @@ C_API CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* use
 C_API CSource* c_source_new_custom (CContext* context, CSourceFunc func, void* userData);
 C_API CSource* c_source_new_extended (CContext* context, CSourcePrepareFunc prepare, CSourceCheckFunc check,
                                       CSourceDispatchFunc dispatch, void* userData);
+C_API CSource* c_source_new_extended_full (CContext* context, CSourcePrepareFunc prepare, CSourceCheckFunc check,
+                                           CSourceDispatchFunc dispatch, void* userData,
+                                           CSourceDestroyNotify destroyNotify);
 C_API bool     c_source_prepare (CSource* source, int64_t* timeoutUs, bool* ready);
 C_API bool     c_source_check (CSource* source, bool* ready);
 C_API bool     c_source_attach (CSource* source);

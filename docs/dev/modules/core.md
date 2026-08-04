@@ -255,6 +255,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 
 - `c_source_new_custom()` 创建绑定单个 Context 的手动 Source，`c_source_trigger()` 投递一次 dispatch。
 - Custom Source 不自动轮询、不拥有句柄、不支持 attach/detach 或跨 Context 迁移；回调返回值不自动重复调度。
+- `c_source_new_extended_full()` 支持注册 `CSourceDestroyNotify`；回调在 Source 的最后一个内部引用释放时执行，适合释放用户数据，不改变旧 `c_source_new_extended()`。
 - `c_source_new_poll()` 创建绑定单个 Context 的一次性 Poll Source，复用 `c_poll_wait()` 等待调用方提供的句柄，支持 IN/OUT/ERR/HUP；Poll Source 不拥有句柄，回调返回值不自动重复轮询。
 每个导出函数使用 `C_API` 并放在 extern C 宏之间，各模块头不得重复展开
 `#ifdef __cplusplus`。
@@ -1245,6 +1246,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-03 | task | 完成 GLib core L3.1 Source 扩展回调首切片 | 新增 prepare/check/dispatch 扩展 Source、手动触发和活动状态校验，保持旧 Source ABI | Source 静态/共享、导出和安装消费者定向 4/4；L3.2/L3.3 待完成 |
 | 2026-08-03 | task | 完成 GLib core L3.2 Source attach/detach 与 ready time 首切片 | 增加扩展 Source attach/detach、ready time 读写、分离后触发拒绝和跨线程安全投递边界 | Source 静态/共享定向通过；L3.3 全量并发门禁待完成 |
 | 2026-08-03 | task | 完成 GLib core L3.3 MainContext/Source 可扩展模型首轮收口 | 收口扩展 Source 回调、attach/detach、ready time、跨线程 trigger、独立头、导出/安装消费者和生命周期测试 | 普通/ASan/UBSan/TSan 全量 CTest 301/301、Valgrind memory 10/10、format-check、导出和安装消费者通过 |
+| 2026-08-04 | task | 扩展 GLib core 233 Source 生命周期回调 | 增加 `c_source_new_extended_full()` 和最后引用销毁通知，保留旧 Source 构造和销毁语义 | Source/Context 定向 6/6、format-check、diff check 通过 |
 | 2026-08-03 | plan | 启动 GLib core L4 文件类型/符号链接安全模型 | 冻结 `CFileType`、follow/no-follow、链接目标所有权、TOCTOU、POSIX lstat/openat 与 Windows reparse point 边界；按 228 L4.2–L4.4 分步实施 | Research 完成，Plan 进行中；代码阶段尚未开始 |
 | 2026-08-03 | task | 完成 GLib core L4.2 文件类型查询首切片 | 增加 `CFileType` 和显式 follow/no-follow 查询；POSIX 使用 `stat/lstat`，Windows 将 reparse point 显式报告为 REPARSE；不改变 `c_file_size()` | file 静态/共享、独立头、导出和安装消费者定向通过；L4.3 链接目标读取进行中 |
 | 2026-08-03 | task | 完成 GLib core L4.3 链接目标读取首切片 | 增加拥有型 `c_file_read_link()`，POSIX 动态扩容、相对目标原样返回和失败原子性；Windows 首轮明确 ENOTSUP | file 静态/共享、独立头、导出、安装消费者、format-check 和长目标/非链接回归通过；L4.4 收口进行中 |

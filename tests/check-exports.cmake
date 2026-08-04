@@ -222,6 +222,7 @@ set(
     c_main_loop_free
     c_source_new_idle
     c_source_new_custom
+    c_source_new_extended_full
     c_source_trigger
     c_source_new_poll
     c_source_new_timeout

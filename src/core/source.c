@@ -52,24 +52,25 @@ struct _CSource
     bool                  signalSource;
     int                   signalNumber;
     void (*oldSignalHandler) (int);
-    CProcess*           process;
-    CChildSourceFunc    childFunc;
-    int                 exitCode;
-    bool                periodic;
-    CInternalMutex      callbackMutex;
-    CInternalCondition  callbackCondition;
-    bool                callbackDone;
-    bool                callbackInFlight;
-    bool                callbackRepeat;
-    bool                manual;
-    bool                customPoll;
-    short               pollEvents;
-    bool                extended;
-    CSourcePrepareFunc  prepare;
-    CSourceCheckFunc    check;
-    CSourceDispatchFunc dispatch;
-    bool                attached;
-    int64_t             readyTimeUs;
+    CProcess*            process;
+    CChildSourceFunc     childFunc;
+    int                  exitCode;
+    bool                 periodic;
+    CInternalMutex       callbackMutex;
+    CInternalCondition   callbackCondition;
+    bool                 callbackDone;
+    bool                 callbackInFlight;
+    bool                 callbackRepeat;
+    bool                 manual;
+    bool                 customPoll;
+    short                pollEvents;
+    bool                 extended;
+    CSourcePrepareFunc   prepare;
+    CSourceCheckFunc     check;
+    CSourceDispatchFunc  dispatch;
+    CSourceDestroyNotify destroyNotify;
+    bool                 attached;
+    int64_t              readyTimeUs;
 };
 
 static void c_source_dispatch (void* userData);
@@ -100,6 +101,8 @@ static bool c_source_invoke (CSource* source)
 static void c_source_release (CSource* source)
 {
     if (c_internal_atomic_uint32_fetch_add (&source->refs, UINT32_MAX) == 1) {
+        if (source->destroyNotify != NULL)
+            source->destroyNotify (source->userData);
         c_free (source);
     }
 }
@@ -372,6 +375,12 @@ CSource* c_source_new_custom (CContext* context, CSourceFunc func, void* userDat
 CSource* c_source_new_extended (CContext* context, CSourcePrepareFunc prepare, CSourceCheckFunc check,
                                 CSourceDispatchFunc dispatch, void* userData)
 {
+    return c_source_new_extended_full (context, prepare, check, dispatch, userData, NULL);
+}
+
+CSource* c_source_new_extended_full (CContext* context, CSourcePrepareFunc prepare, CSourceCheckFunc check,
+                                     CSourceDispatchFunc dispatch, void* userData, CSourceDestroyNotify destroyNotify)
+{
     CSource* source;
 
     if (context == NULL || dispatch == NULL) {
@@ -389,6 +398,7 @@ CSource* c_source_new_extended (CContext* context, CSourcePrepareFunc prepare, C
     source->prepare = prepare;
     source->check = check;
     source->dispatch = dispatch;
+    source->destroyNotify = destroyNotify;
     source->attached = true;
     source->readyTimeUs = -1;
     c_internal_atomic_uint32_init (&source->active, 1);

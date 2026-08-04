@@ -76,6 +76,11 @@ static bool extended_dispatch (CSource* source, void* userData)
     return false;
 }
 
+static void extended_destroy (void* userData)
+{
+    *(int*)userData += 100;
+}
+
 static bool stop_signal (void* userData)
 {
     int* count = (int*)userData;
@@ -228,6 +233,16 @@ int main (void)
         assert (c_context_iteration (context, false));
         assert (extendedCount == 3);
         assert (c_source_destroy (source));
+    }
+    {
+        int destroyCount = 0;
+        source = c_source_new_extended_full (context, NULL, NULL, extended_dispatch, &destroyCount, extended_destroy);
+        assert (source != NULL);
+        assert (c_source_trigger (source));
+        assert (c_context_iteration (context, false));
+        assert (destroyCount == 1);
+        assert (c_source_destroy (source));
+        assert (destroyCount == 101);
     }
 #if !defined(_WIN32)
     {
