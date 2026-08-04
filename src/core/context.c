@@ -5,6 +5,7 @@
 #include <clib/memory.h>
 #include <clib/once.h>
 #include <clib/thread.h>
+#include <clib/time.h>
 #include <clib/tls.h>
 #include <clib/wakeup.h>
 
@@ -177,30 +178,44 @@ bool c_context_iteration_timeout (CContext* context, uint32_t timeoutMs)
 {
     CContextTask* task;
     int           waitResult;
+    int64_t       nowUs;
+    int64_t       deadlineUs;
 
     if (context == NULL) {
         errno = EINVAL;
         return false;
     }
+    if (c_time_monotonic_us (&nowUs) != 0)
+        return false;
+    if ((int64_t)timeoutMs > (INT64_MAX - nowUs) / 1000)
+        deadlineUs = INT64_MAX;
+    else
+        deadlineUs = nowUs + (int64_t)timeoutMs * 1000;
     c_internal_mutex_lock (&context->mutex);
     (void)c_wakeup_consume (&context->wakeup);
     while (context->head == NULL && !context->closed) {
-        if (timeoutMs == 0) {
+        int64_t  remainingUs;
+        uint32_t remainingMs;
+
+        if (c_time_monotonic_us (&nowUs) != 0) {
+            c_internal_mutex_unlock (&context->mutex);
+            return false;
+        }
+        remainingUs = deadlineUs - nowUs;
+        if (remainingUs <= 0) {
             c_internal_mutex_unlock (&context->mutex);
             errno = ETIMEDOUT;
             return false;
         }
-        waitResult = c_internal_condition_wait_timeout (&context->condition, &context->mutex, timeoutMs);
+        remainingMs = remainingUs > (int64_t)UINT32_MAX * 1000 ? UINT32_MAX : (uint32_t)((remainingUs + 999) / 1000);
+        waitResult = c_internal_condition_wait_timeout (&context->condition, &context->mutex, remainingMs);
         if (waitResult < 0) {
             c_internal_mutex_unlock (&context->mutex);
             errno = EIO;
             return false;
         }
-        if (waitResult == 1 && context->head == NULL && !context->closed) {
-            c_internal_mutex_unlock (&context->mutex);
-            errno = ETIMEDOUT;
-            return false;
-        }
+        if (waitResult == 1 && context->head == NULL && !context->closed)
+            continue;
     }
     if (context->head == NULL) {
         c_internal_mutex_unlock (&context->mutex);

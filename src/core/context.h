@@ -28,7 +28,7 @@ C_API bool c_context_iteration (CContext* context, bool mayBlock);
 /**
  * @brief 在限定时间内等待并执行一个待处理任务。
  * @param context: 有效 Context。
- * @param timeoutMs: 最长等待毫秒数；0 表示只检查当前任务。
+ * @param timeoutMs: 从本次调用开始计算的最长等待毫秒数；0 表示只检查当前任务。
  * @return 执行任务返回 true；超时返回 false 并设置 ETIMEDOUT，关闭空 Context 返回 false。
  */
 C_API bool c_context_iteration_timeout (CContext* context, uint32_t timeoutMs);
