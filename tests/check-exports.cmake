@@ -837,6 +837,7 @@ set(
     c_random_free
     c_random_int_range
     c_random_new
+    c_random_next_double
     c_random_next_uint32
     c_random_next_uint64
     c_random_reset

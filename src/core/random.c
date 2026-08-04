@@ -86,6 +86,19 @@ int c_random_next_uint64 (CRandom* random, uint64_t* value)
     return 0;
 }
 
+int c_random_next_double (CRandom* random, double* value)
+{
+    uint64_t sample;
+
+    if (random == NULL || value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    sample = c_random_next (random) >> 11;
+    *value = (double)sample / 9007199254740992.0;
+    return 0;
+}
+
 int c_random_int_range (CRandom* random, uint32_t begin, uint32_t end, uint32_t* value)
 {
     uint32_t span;
