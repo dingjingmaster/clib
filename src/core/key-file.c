@@ -1,5 +1,6 @@
 #include "key-file.h"
 
+#include "file.h"
 #include "memory.h"
 #include "string.h"
 #include "utf8.h"
@@ -258,6 +259,23 @@ int c_key_file_load (CKeyFile* keyFile, CStringView data, size_t* errorOffset)
     if (errorOffset != NULL)
         *errorOffset = data.size;
     return 0;
+}
+
+int c_key_file_load_from_file (CKeyFile* keyFile, const char* path, size_t* errorOffset)
+{
+    void*  data;
+    size_t size;
+    int    result;
+
+    if (keyFile == NULL || path == NULL || errorOffset == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_file_read_all (path, &data, &size) != 0)
+        return -1;
+    result = c_key_file_load (keyFile, c_string_view_from_data (data, size), errorOffset);
+    c_free (data);
+    return result;
 }
 
 bool c_key_file_has_group (const CKeyFile* keyFile, CStringView group)
@@ -745,4 +763,21 @@ int c_key_file_to_data (const CKeyFile* keyFile, char** data, size_t* size)
 fail:
     c_string_free (output);
     return -1;
+}
+
+int c_key_file_save_to_file (const CKeyFile* keyFile, const char* path)
+{
+    char*  data;
+    size_t size;
+    int    result;
+
+    if (keyFile == NULL || path == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_key_file_to_data (keyFile, &data, &size) != 0)
+        return -1;
+    result = c_file_write_all_atomic (path, data, size);
+    c_free (data);
+    return result;
 }

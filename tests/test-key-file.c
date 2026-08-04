@@ -1,3 +1,4 @@
+#include <clib/file.h>
 #include <clib/key-file.h>
 #include <clib/memory.h>
 #include <clib/string-util.h>
@@ -5,7 +6,31 @@
 #include <assert.h>
 #include <errno.h>
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
+
+static void test_key_file_file_io (void)
+{
+    CKeyFile* source = c_key_file_new ();
+    CKeyFile* loaded = c_key_file_new ();
+    char*     path = NULL;
+    char*     value = NULL;
+    size_t    offset = 0;
+
+    assert (source != NULL && loaded != NULL && c_file_create_temp (&path) == 0);
+    assert (c_key_file_set_string (source, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("key"),
+                                   c_string_view_from_cstr ("value")) == 0);
+    assert (c_key_file_save_to_file (source, path) == 0);
+    assert (c_key_file_load_from_file (loaded, path, &offset) == 0);
+    assert (c_key_file_get_string (loaded, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("key"),
+                                   &value) == 0 &&
+            strcmp (value, "value") == 0);
+    c_free (value);
+    c_key_file_free (source);
+    c_key_file_free (loaded);
+    remove (path);
+    c_free (path);
+}
 
 static void test_key_file_round_trip (void)
 {
@@ -147,5 +172,6 @@ int main (void)
 {
     test_key_file_round_trip ();
     test_key_file_errors ();
+    test_key_file_file_io ();
     return 0;
 }

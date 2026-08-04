@@ -25,6 +25,8 @@ C_API void c_key_file_free (CKeyFile* keyFile);
  * @note 解析失败时保留原内容；注释和空行不会被序列化保留。
  */
 C_API int c_key_file_load (CKeyFile* keyFile, CStringView data, size_t* errorOffset);
+/** 从文件读取 UTF-8 Key File；失败时保持原对象不变。 */
+C_API int c_key_file_load_from_file (CKeyFile* keyFile, const char* path, size_t* errorOffset);
 
 /** @brief 判断组是否存在。 */
 C_API bool c_key_file_has_group (const CKeyFile* keyFile, CStringView group);
@@ -93,6 +95,8 @@ C_API int c_key_file_set_string_list (CKeyFile* keyFile, CStringView group, CStr
  * @note 使用 c_free() 释放 data；输出按首次出现的组和键顺序排列。
  */
 C_API int c_key_file_to_data (const CKeyFile* keyFile, char** data, size_t* size);
+/** 以原子替换方式保存 UTF-8 Key File。 */
+C_API int c_key_file_save_to_file (const CKeyFile* keyFile, const char* path);
 
 C_END_EXTERN_C
 

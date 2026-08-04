@@ -524,6 +524,7 @@ set(
     c_key_file_get_groups
     c_key_file_get_keys
     c_key_file_load
+    c_key_file_load_from_file
     c_key_file_new
     c_key_file_set_string
     c_key_file_set_locale_string
@@ -532,6 +533,7 @@ set(
     c_key_file_set_double
     c_key_file_set_string_list
     c_key_file_to_data
+    c_key_file_save_to_file
     c_bookmark_file_add_item
     c_bookmark_file_free
     c_bookmark_file_get_uris
@@ -540,10 +542,12 @@ set(
     c_bookmark_file_get_title
     c_bookmark_file_has_item
     c_bookmark_file_load
+    c_bookmark_file_load_from_file
     c_bookmark_file_new
     c_bookmark_file_set_description
     c_bookmark_file_set_title
     c_bookmark_file_to_data
+    c_bookmark_file_save_to_file
     c_bookmark_file_set_mime_type
     c_bookmark_file_get_mime_type
     c_bookmark_file_set_app_info

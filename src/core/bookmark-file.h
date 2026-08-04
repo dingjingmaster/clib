@@ -20,8 +20,12 @@ C_API CBookmarkFile* c_bookmark_file_new (void);
 C_API void c_bookmark_file_free (CBookmarkFile* bookmark);
 /** @brief 从 UTF-8 XBEL 子集加载 Bookmark；失败时保留原对象。 */
 C_API int c_bookmark_file_load (CBookmarkFile* bookmark, CStringView data, size_t* errorOffset);
+/** 从文件读取 UTF-8 XBEL；失败时保持原对象不变。 */
+C_API int c_bookmark_file_load_from_file (CBookmarkFile* bookmark, const char* path, size_t* errorOffset);
 /** @brief 序列化为 UTF-8 XBEL 文本，输出使用 c_free() 释放。 */
 C_API int c_bookmark_file_to_data (const CBookmarkFile* bookmark, char** data, size_t* size);
+/** 以原子替换方式保存 UTF-8 XBEL。 */
+C_API int c_bookmark_file_save_to_file (const CBookmarkFile* bookmark, const char* path);
 /** @brief 新增 URI 项；重复 URI 不重复添加。 */
 C_API int c_bookmark_file_add_item (CBookmarkFile* bookmark, CStringView uri);
 /** @brief 判断 URI 项是否存在。 */

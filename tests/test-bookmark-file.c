@@ -1,10 +1,12 @@
 #include <clib/bookmark-file.h>
+#include <clib/file.h>
 #include <clib/memory.h>
 #include <clib/string-util.h>
 
 #include <assert.h>
 #include <errno.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 
 int main (void)
@@ -33,15 +35,15 @@ int main (void)
     assert (c_bookmark_file_to_data (bookmark, &data, &size) == 0);
     assert (strstr (data, "A &amp; B") != NULL && size == strlen (data));
     c_free (data);
-    assert (
-        c_bookmark_file_load (bookmark,
-                              c_string_view_from_cstr ("<xbel><bookmark href=\"https://example.test/a\" private=\"yes\" "
-                                                       "added=\"10\" modified=\"20\" visited=\"30\" "
-                                                       "mime-type=\"text/plain\"><title>A &amp; B</title>"
-                                                       "<description>desc</description><group>work</group>"
-                                                       "<application name=\"clib\" exec=\"clib %u\" count=\"2\" "
-                                                       "stamp=\"123\"/></bookmark></xbel>"),
-                              &errorOffset) == 0);
+    assert (c_bookmark_file_load (
+                bookmark,
+                c_string_view_from_cstr ("<xbel><bookmark href=\"https://example.test/a\" private=\"yes\" "
+                                         "added=\"10\" modified=\"20\" visited=\"30\" "
+                                         "mime-type=\"text/plain\"><title>A &amp; B</title>"
+                                         "<description>desc</description><group>work</group>"
+                                         "<application name=\"clib\" exec=\"clib %u\" count=\"2\" "
+                                         "stamp=\"123\"/></bookmark></xbel>"),
+                &errorOffset) == 0);
     assert (c_bookmark_file_get_title (bookmark, c_string_view_from_cstr ("https://example.test/a"), &title) == 0);
     assert (strcmp (title, "A & B") == 0);
     c_free (title);
@@ -101,6 +103,18 @@ int main (void)
                                           c_string_view_from_cstr ("work")) == 0);
     assert (c_bookmark_file_remove_item (bookmark, c_string_view_from_cstr ("https://example.test/a")) == 0);
     assert (c_bookmark_file_size (bookmark) == 0);
+    {
+        char*          path = NULL;
+        CBookmarkFile* loaded = c_bookmark_file_new ();
+        assert (loaded != NULL && c_file_create_temp (&path) == 0);
+        assert (c_bookmark_file_add_item (bookmark, c_string_view_from_cstr ("https://example.test/b")) == 0);
+        assert (c_bookmark_file_save_to_file (bookmark, path) == 0);
+        assert (c_bookmark_file_load_from_file (loaded, path, &errorOffset) == 0 &&
+                c_bookmark_file_has_item (loaded, c_string_view_from_cstr ("https://example.test/b")));
+        c_bookmark_file_free (loaded);
+        remove (path);
+        c_free (path);
+    }
     assert (c_bookmark_file_load (bookmark, c_string_view_from_cstr ("<xbel><bookmark></xbel>"), &errorOffset) == -1 &&
             errno == EINVAL);
     c_bookmark_file_free (bookmark);

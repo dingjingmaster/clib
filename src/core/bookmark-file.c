@@ -1,5 +1,6 @@
 #include "bookmark-file.h"
 
+#include "file.h"
 #include "markup.h"
 #include "memory.h"
 #include "string-array.h"
@@ -444,6 +445,23 @@ int c_bookmark_file_load (CBookmarkFile* bookmark, CStringView data, size_t* err
     c_bookmark_clear (bookmark);
     *bookmark = parsed;
     return 0;
+}
+
+int c_bookmark_file_load_from_file (CBookmarkFile* bookmark, const char* path, size_t* errorOffset)
+{
+    void*  data;
+    size_t size;
+    int    result;
+
+    if (bookmark == NULL || path == NULL || errorOffset == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_file_read_all (path, &data, &size) != 0)
+        return -1;
+    result = c_bookmark_file_load (bookmark, c_string_view_from_data (data, size), errorOffset);
+    c_free (data);
+    return result;
 }
 
 int c_bookmark_file_add_item (CBookmarkFile* bookmark, CStringView uri)
@@ -947,4 +965,21 @@ int c_bookmark_file_to_data (const CBookmarkFile* bookmark, char** data, size_t*
 fail:
     c_string_free (output);
     return -1;
+}
+
+int c_bookmark_file_save_to_file (const CBookmarkFile* bookmark, const char* path)
+{
+    char*  data;
+    size_t size;
+    int    result;
+
+    if (bookmark == NULL || path == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_bookmark_file_to_data (bookmark, &data, &size) != 0)
+        return -1;
+    result = c_file_write_all_atomic (path, data, size);
+    c_free (data);
+    return result;
 }
