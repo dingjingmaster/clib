@@ -7,7 +7,7 @@ static bool c_date_leap_year (int32_t year)
     return year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
 }
 
-static uint32_t c_date_days_in_month (int32_t year, uint32_t month)
+static uint32_t c_date_days_in_month_impl (int32_t year, uint32_t month)
 {
     static const uint8_t days[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
     if (month == 2 && c_date_leap_year (year))
@@ -57,7 +57,7 @@ static void c_date_civil_from_days (int64_t days, int32_t* year, uint32_t* month
 bool c_date_init (CDate* date, int32_t year, uint32_t month, uint32_t day)
 {
     if (date == NULL || year < 1 || year > 9999 || month < 1 || month > 12 || day < 1 ||
-        day > c_date_days_in_month (year, month))
+        day > c_date_days_in_month_impl (year, month))
         return false;
     date->year = year;
     date->month = (uint8_t)month;
@@ -79,10 +79,17 @@ bool c_date_is_leap_year (int32_t year)
     return year >= 1 && year <= 9999 && c_date_leap_year (year);
 }
 
+uint32_t c_date_days_in_month (int32_t year, uint32_t month)
+{
+    if (year < 1 || year > 9999 || month < 1 || month > 12)
+        return 0;
+    return c_date_days_in_month_impl (year, month);
+}
+
 bool c_date_is_valid (const CDate* date)
 {
     return date != NULL && date->year >= 1 && date->year <= 9999 && date->month >= 1 && date->month <= 12 &&
-           date->day >= 1 && date->day <= c_date_days_in_month (date->year, date->month);
+           date->day >= 1 && date->day <= c_date_days_in_month_impl (date->year, date->month);
 }
 
 int c_date_compare (const CDate* left, const CDate* right)
