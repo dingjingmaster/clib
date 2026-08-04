@@ -63,6 +63,18 @@ static void test_markup_parse (void)
     assert (c_markup_unescape_text (c_string_view_from_cstr ("&lt;&#38;&#x1F600;"), buffer, sizeof (buffer),
                                     &required) == 0 &&
             required == 6 && memcmp (buffer, "<\x26\xF0\x9F\x98\x80", required) == 0);
+    errno = 0;
+    assert (c_markup_unescape_text (c_string_view_from_cstr ("&#xD800;"), buffer, sizeof (buffer), &required) == -1 &&
+            errno == EINVAL);
+    errno = 0;
+    assert (c_markup_unescape_text (c_string_view_from_cstr ("&#0;"), buffer, sizeof (buffer), &required) == -1 &&
+            errno == EINVAL);
+    errno = 0;
+    assert (c_markup_unescape_text (c_string_view_from_cstr ("&unknown;"), buffer, sizeof (buffer), &required) == -1 &&
+            errno == EINVAL);
+    errno = 0;
+    assert (c_markup_unescape_text (c_string_view_from_cstr ("&amp;"), buffer, 0, &required) == -1 && errno == ERANGE &&
+            required == 1);
 }
 
 static void test_markup_errors (void)
