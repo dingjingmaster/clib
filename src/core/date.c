@@ -154,6 +154,9 @@ int c_date_days_between (const CDate* left, const CDate* right, int64_t* days)
 bool c_date_add_days (CDate* date, int64_t days)
 {
     int64_t  serial;
+    int64_t  target;
+    int64_t  minimum;
+    int64_t  maximum;
     int32_t  year;
     uint32_t month;
     uint32_t day;
@@ -163,7 +166,12 @@ bool c_date_add_days (CDate* date, int64_t days)
     serial = c_date_days_from_civil (date->year, date->month, date->day);
     if ((days > 0 && serial > INT64_MAX - days) || (days < 0 && serial < INT64_MIN - days))
         return false;
-    serial += days;
+    target = serial + days;
+    minimum = c_date_days_from_civil (1, 1, 1);
+    maximum = c_date_days_from_civil (9999, 12, 31);
+    if (target < minimum || target > maximum)
+        return false;
+    serial = target;
     c_date_civil_from_days (serial, &year, &month, &day);
     if (year < 1 || year > 9999)
         return false;

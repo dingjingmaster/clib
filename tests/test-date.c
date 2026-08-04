@@ -33,7 +33,9 @@ int main (void)
     assert (date.year == 2000 && date.month == 2 && date.day == 28);
     assert (c_date_add_days (&date, 2));
     assert (c_date_compare (&date, &other) == 0);
+    other = date;
     assert (!c_date_add_days (&date, INT64_MAX));
+    assert (c_date_compare (&date, &other) == 0);
     c_date_clear (&date);
     assert (!c_date_is_valid (&date));
     return 0;
