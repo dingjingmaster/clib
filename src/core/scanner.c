@@ -26,6 +26,7 @@ struct _CScanner
     bool        caseSensitiveSymbols;
     bool        skipWhitespace;
     bool        scanFloat;
+    bool        integerAsFloat;
     bool        scanStringSingle;
     bool        scanStringDouble;
     bool        scanIdentifier;
@@ -176,6 +177,7 @@ CScanner* c_scanner_new (CStringView input)
     scanner->caseSensitiveSymbols = true;
     scanner->skipWhitespace = true;
     scanner->scanFloat = true;
+    scanner->integerAsFloat = false;
     scanner->scanStringSingle = true;
     scanner->scanStringDouble = true;
     scanner->scanIdentifier = true;
@@ -373,6 +375,16 @@ int c_scanner_set_scan_float (CScanner* scanner, bool scanFloat)
     return 0;
 }
 
+int c_scanner_set_integer_as_float (CScanner* scanner, bool integerAsFloat)
+{
+    if (scanner == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    scanner->integerAsFloat = integerAsFloat;
+    return 0;
+}
+
 int c_scanner_set_scan_strings (CScanner* scanner, bool scanSingle, bool scanDouble)
 {
     if (scanner == NULL) {
@@ -559,8 +571,13 @@ int c_scanner_next (CScanner* scanner, CScannerToken* token)
                               &integerValue, &consumed) == 0 &&
             consumed == end - numberParseStart && !isFloat) {
             c_scanner_advance (scanner, end);
-            token->type = C_SCANNER_TOKEN_INTEGER;
-            token->integerValue = integerValue;
+            if (scanner->integerAsFloat) {
+                token->type = C_SCANNER_TOKEN_FLOAT;
+                token->floatValue = (double)integerValue;
+            } else {
+                token->type = C_SCANNER_TOKEN_INTEGER;
+                token->integerValue = integerValue;
+            }
         } else if (isFloat &&
                    c_ascii_to_double ((CStringView){scanner->input.data + start, end - start}, &floatValue,
                                       &consumed) == 0 &&

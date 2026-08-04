@@ -76,6 +76,8 @@ C_API int c_scanner_set_skip_whitespace (CScanner* scanner, bool skipWhitespace)
 C_API int c_scanner_set_skip_characters (CScanner* scanner, CStringView characters);
 /** @brief 设置是否扫描浮点数；默认启用。 */
 C_API int c_scanner_set_scan_float (CScanner* scanner, bool scanFloat);
+/** @brief 设置是否将整数返回为浮点 token；默认关闭。 */
+C_API int c_scanner_set_integer_as_float (CScanner* scanner, bool integerAsFloat);
 /** @brief 设置是否识别单引号和双引号字符串；默认均启用。 */
 C_API int c_scanner_set_scan_strings (CScanner* scanner, bool scanSingle, bool scanDouble);
 /** @brief 设置是否扫描标识符；默认启用。 */

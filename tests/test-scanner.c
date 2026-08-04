@@ -135,6 +135,7 @@ static void test_scanner_configuration (void)
     assert (c_scanner_set_skip_whitespace (NULL, true) == -1 && errno == EINVAL);
     assert (c_scanner_set_skip_characters (NULL, c_string_view_from_cstr (" ")) == -1 && errno == EINVAL);
     assert (c_scanner_set_scan_float (NULL, true) == -1 && errno == EINVAL);
+    assert (c_scanner_set_integer_as_float (NULL, true) == -1 && errno == EINVAL);
     assert (c_scanner_set_scan_strings (NULL, true, true) == -1 && errno == EINVAL);
     assert (c_scanner_set_scan_identifier (NULL, true) == -1 && errno == EINVAL);
     assert (c_scanner_set_scan_symbols (NULL, true) == -1 && errno == EINVAL);
@@ -175,6 +176,17 @@ static void test_scanner_hex_dollar (void)
     assert (c_scanner_set_scan_hex_dollar (scanner, true) == 0);
     assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_INTEGER &&
             token.integerValue == 255);
+    c_scanner_free (scanner);
+}
+
+static void test_scanner_integer_as_float (void)
+{
+    CScanner*     scanner = c_scanner_new (c_string_view_from_cstr ("42"));
+    CScannerToken token;
+
+    assert (scanner != NULL);
+    assert (c_scanner_set_integer_as_float (scanner, true) == 0);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_FLOAT && token.floatValue == 42.0);
     c_scanner_free (scanner);
 }
 
@@ -263,5 +275,6 @@ int main (void)
     test_scanner_character_configuration ();
     test_scanner_skip_characters ();
     test_scanner_hex_dollar ();
+    test_scanner_integer_as_float ();
     return 0;
 }

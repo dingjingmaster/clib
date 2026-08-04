@@ -620,6 +620,7 @@ set(
     c_scanner_set_skip_whitespace
     c_scanner_set_skip_characters
     c_scanner_set_scan_float
+    c_scanner_set_integer_as_float
     c_scanner_set_scan_strings
     c_scanner_set_scan_identifier
     c_scanner_set_scan_symbols
