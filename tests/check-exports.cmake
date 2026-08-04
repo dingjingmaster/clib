@@ -256,6 +256,7 @@ set(
     c_directory_rewind
     c_directory_free
     c_directory_create
+    c_directory_create_with_mode
     c_directory_create_parents
     c_directory_create_temp
     c_directory_remove

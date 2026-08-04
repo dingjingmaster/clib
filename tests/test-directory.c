@@ -11,6 +11,9 @@
 #include <stdlib.h>
 #include <string.h>
 #if !defined(_WIN32)
+#include <sys/stat.h>
+#endif
+#if !defined(_WIN32)
 #include <unistd.h>
 #endif
 
@@ -24,6 +27,22 @@ int main (void)
     const char* nestedPath = "clib-test-directory/a/b";
 
     c_directory_remove (createdPath);
+    if (c_directory_create_with_mode (createdPath, 0750U) != 0) {
+        c_directory_remove (createdPath);
+        return 26;
+    }
+#if !defined(_WIN32)
+    {
+        struct stat status;
+        if (stat (createdPath, &status) != 0 || (status.st_mode & 07777U) != 0750U) {
+            c_directory_remove (createdPath);
+            return 27;
+        }
+    }
+#endif
+    if (c_directory_remove (createdPath) != 0) {
+        return 28;
+    }
     if (c_directory_create (createdPath) != 0 || c_directory_remove (createdPath) != 0) {
         c_directory_remove (createdPath);
         return 6;

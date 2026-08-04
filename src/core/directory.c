@@ -171,14 +171,20 @@ static int c_directory_compare (const void* left, const void* right)
 
 int c_directory_create (const char* path)
 {
+    return c_directory_create_with_mode (path, 0700U);
+}
+
+int c_directory_create_with_mode (const char* path, unsigned int mode)
+{
     if (path == NULL || path[0] == '\0') {
         errno = EINVAL;
         return -1;
     }
 #if defined(_WIN32)
+    (void)mode;
     return _mkdir (path);
 #else
-    return mkdir (path, 0700);
+    return mkdir (path, (mode_t)mode);
 #endif
 }
 

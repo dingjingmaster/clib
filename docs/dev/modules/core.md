@@ -206,6 +206,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 
 - `CDirectory` 持有平台目录句柄，支持打开、逐项读取和显式释放。
 - `c_directory_next()` 过滤 `.`/`..`，返回名称只借用到下一次读取或释放前；迭代顺序不保证排序。
+- `c_directory_create_with_mode()` 支持单层目录创建时指定 POSIX 权限模式；`c_directory_create()` 继续使用 0700 默认值，Windows 忽略 mode。
 - `c_directory_rewind()` 将迭代器重置到首项之前；迭代器不允许并发调用。
 - 迭代器不允许并发调用、不递归、不跟踪符号链接；需要稳定排序时使用 `c_directory_list()`。
 
@@ -1186,6 +1187,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-04 | task | 增加 Option Context 选项分组 | 增加带标题的选项分组和分组帮助输出，保持既有无分组帮助格式 | Option 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 扩展 Option 无符号定宽整数 | 增加 `C_OPTION_ARG_UINT64`，支持完整 uint64 范围和负值拒绝 | Option 静态/共享、独立头、导出和全量 CTest 通过 |
 | 2026-08-04 | task | 增加 File 权限模式查询 | 新增 `c_file_get_mode()` 与既有设置接口配对，明确 POSIX/Windows 权限映射 | File 静态/共享、独立头、导出和全量 CTest 通过 |
+| 2026-08-04 | task | 增加 Directory 创建权限模式 | 新增 `c_directory_create_with_mode()`，保留默认创建的 0700 行为并覆盖 POSIX 权限回归 | Directory 静态/共享、独立头、导出和全量 CTest 通过 |
 | 2026-08-04 | task | 增加 Option 显式布尔参数 | 增加 `C_OPTION_ARG_BOOLEAN`，接受 `true/false` 与 `1/0`，保持无值 flag 兼容并在帮助中显示 BOOLEAN | Option 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-04 | task | 增加 Option 浮点参数 | 增加 `C_OPTION_ARG_DOUBLE`，复用 ASCII 浮点解析，帮助显示 DOUBLE 并保持失败输出不改 | Option 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-04 | task | 增加 Option 32 位整数参数 | 增加 `C_OPTION_ARG_INT32` 和范围校验，溢出返回 ERANGE 且保持目标值不变 | Option 静态/共享、导出和全量 CTest 通过 |
