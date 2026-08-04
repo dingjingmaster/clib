@@ -328,6 +328,21 @@ int c_datetime_from_unix_seconds (CDateTime* dateTime, int64_t unixSeconds)
     return c_datetime_from_unix_us (dateTime, unixSeconds * C_DATETIME_US_PER_SECOND);
 }
 
+int c_datetime_from_unix_seconds_offset (CDateTime* dateTime, int64_t unixSeconds, int32_t utcOffsetSeconds)
+{
+    CDateTime result;
+
+    if (dateTime == NULL || utcOffsetSeconds < -86400 || utcOffsetSeconds > 86400) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_datetime_from_unix_seconds (&result, unixSeconds) != 0)
+        return -1;
+    result.utcOffsetSeconds = utcOffsetSeconds;
+    *dateTime = result;
+    return 0;
+}
+
 int c_datetime_to_unix_us (const CDateTime* dateTime, int64_t* unixUs)
 {
     if (dateTime == NULL || unixUs == NULL) {

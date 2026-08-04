@@ -164,6 +164,7 @@ set(
     c_datetime_from_unix_us
     c_datetime_from_unix_us_offset
     c_datetime_from_unix_seconds
+    c_datetime_from_unix_seconds_offset
     c_datetime_to_unix_us
     c_datetime_to_unix_seconds
     c_datetime_get_date
