@@ -10,7 +10,7 @@ int main (void)
 {
     CTimeZone       timezone;
     int32_t         offset;
-    int32_t         offsets[1];
+    int32_t         offsets[16];
     int32_t         oldOffset;
     int32_t         newOffset;
     int64_t         transition;
@@ -47,6 +47,11 @@ int main (void)
         errno = 0;
         assert (c_timezone_rules_get_offsets (rules, NULL, 0, &required) == -1 && errno == ERANGE && required >= 2);
         assert (c_timezone_rules_get_offsets (rules, offsets, 1, &count) == -1 && errno == ERANGE && count == required);
+        assert (required <= sizeof (offsets) / sizeof (offsets[0]));
+        assert (c_timezone_rules_get_offsets (rules, offsets, required, &count) == 0 && count == required);
+        for (size_t index = 0; index < count; ++index)
+            for (size_t previous = 0; previous < index; ++previous)
+                assert (offsets[index] != offsets[previous]);
     }
     c_timezone_rules_free (rules);
     return 0;
