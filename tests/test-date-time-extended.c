@@ -62,6 +62,12 @@ int main (void)
     assert (c_datetime_format_iso8601 (&value, false, &text, &size) == 0);
     assert (strcmp (text, "1969-12-31T23:59:59-05:30") == 0 && size == strlen (text));
     c_free (text);
+    assert (c_datetime_parse_iso8601 (c_string_view_from_cstr ("2024-01-01T00:00:00+23:59"), &value, &errorOffset) ==
+            0);
+    assert (c_datetime_parse_iso8601 (c_string_view_from_cstr ("2024-01-01T00:00:00-23:59"), &value, &errorOffset) ==
+            0);
+    assert (c_datetime_parse_iso8601 (c_string_view_from_cstr ("2024-01-01T00:00:00+24:00"), &sentinel, &errorOffset) ==
+            -1);
     assert (c_datetime_parse_iso8601 (c_string_view_from_cstr ("2024-01-01T00:00:00.1234567Z"), &sentinel,
                                       &errorOffset) == -1);
     assert (errno == EINVAL && sentinel.unixUs == 123 && sentinel.utcOffsetSeconds == 456);
