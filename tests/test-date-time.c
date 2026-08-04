@@ -34,6 +34,10 @@ int main (void)
     assert (c_date_init (&date, 1970, 1, 1));
     assert (c_datetime_init_utc (&dateTime, &date, 0, 0, 0, 0) == 0);
     assert (c_datetime_now_local (&localNow) == 0);
+    assert (c_datetime_init_today_utc (&localNow) == 0);
+    assert (c_datetime_init_today_local (&localNow) == 0);
+    errno = 0;
+    assert (c_datetime_init_today_utc (NULL) == -1 && errno == EINVAL);
     assert (c_timezone_init_current (&localTimezone) == 0);
     assert (c_datetime_get_offset (&localNow, &offset) == 0);
     assert (c_timezone_get_offset (&localTimezone, &localOffset) == 0 && offset == localOffset);

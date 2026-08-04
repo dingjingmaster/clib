@@ -37,6 +37,10 @@ C_API int c_datetime_init_timezone (CDateTime* dateTime, const CTimeZoneRules* r
 C_API int c_datetime_now_utc (CDateTime* dateTime);
 /** 获取当前本地日期时间；偏移取调用时系统当前固定 UTC 偏移。 */
 C_API int c_datetime_now_local (CDateTime* dateTime);
+/** 初始化当前 UTC 日期的午夜。 */
+C_API int c_datetime_init_today_utc (CDateTime* dateTime);
+/** 初始化当前本地日期的午夜；偏移取调用时系统当前固定 UTC 偏移。 */
+C_API int c_datetime_init_today_local (CDateTime* dateTime);
 /** 从 Unix 微秒时间戳初始化 UTC 日期时间。 */
 C_API int c_datetime_from_unix_us (CDateTime* dateTime, int64_t unixUs);
 /** 从 Unix 秒时间戳初始化 UTC 日期时间；秒值不包含小数。 */

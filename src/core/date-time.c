@@ -264,6 +264,35 @@ int c_datetime_now_local (CDateTime* dateTime)
     return 0;
 }
 
+int c_datetime_init_today_utc (CDateTime* dateTime)
+{
+    CDate date;
+
+    if (dateTime == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (!c_date_init_today_utc (&date))
+        return -1;
+    return c_datetime_init_utc (dateTime, &date, 0, 0, 0, 0);
+}
+
+int c_datetime_init_today_local (CDateTime* dateTime)
+{
+    CDate     date;
+    CTimeZone timezone;
+    int32_t   offsetSeconds;
+
+    if (dateTime == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (!c_date_init_today_local (&date) || c_timezone_init_current (&timezone) != 0 ||
+        c_timezone_get_offset (&timezone, &offsetSeconds) != 0)
+        return -1;
+    return c_datetime_init_offset (dateTime, &date, 0, 0, 0, 0, offsetSeconds);
+}
+
 int c_datetime_from_unix_us (CDateTime* dateTime, int64_t unixUs)
 {
     if (dateTime == NULL) {
