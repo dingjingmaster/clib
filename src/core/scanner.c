@@ -25,6 +25,8 @@ struct _CScanner
     bool        caseSensitiveSymbols;
     bool        skipWhitespace;
     bool        scanFloat;
+    bool        scanStringSingle;
+    bool        scanStringDouble;
     struct
     {
         char*   name;
@@ -168,6 +170,8 @@ CScanner* c_scanner_new (CStringView input)
     scanner->caseSensitiveSymbols = true;
     scanner->skipWhitespace = true;
     scanner->scanFloat = true;
+    scanner->scanStringSingle = true;
+    scanner->scanStringDouble = true;
     return scanner;
 }
 
@@ -332,6 +336,17 @@ int c_scanner_set_scan_float (CScanner* scanner, bool scanFloat)
     return 0;
 }
 
+int c_scanner_set_scan_strings (CScanner* scanner, bool scanSingle, bool scanDouble)
+{
+    if (scanner == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    scanner->scanStringSingle = scanSingle;
+    scanner->scanStringDouble = scanDouble;
+    return 0;
+}
+
 bool c_scanner_is_finished (const CScanner* scanner)
 {
     return scanner != NULL && scanner->finished;
@@ -485,7 +500,8 @@ int c_scanner_next (CScanner* scanner, CScannerToken* token)
         token->endOffset = end;
         return 0;
     }
-    if (scanner->input.data[start] == '\'' || scanner->input.data[start] == '"') {
+    if ((scanner->input.data[start] == '\'' && scanner->scanStringSingle) ||
+        (scanner->input.data[start] == '"' && scanner->scanStringDouble)) {
         char   quote = scanner->input.data[start];
         size_t contentStart = start + 1;
         size_t contentEnd;

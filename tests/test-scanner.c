@@ -134,6 +134,7 @@ static void test_scanner_configuration (void)
     assert (c_scanner_set_case_sensitive_symbols (NULL, true) == -1 && errno == EINVAL);
     assert (c_scanner_set_skip_whitespace (NULL, true) == -1 && errno == EINVAL);
     assert (c_scanner_set_scan_float (NULL, true) == -1 && errno == EINVAL);
+    assert (c_scanner_set_scan_strings (NULL, true, true) == -1 && errno == EINVAL);
     assert (c_scanner_remove_symbol (NULL, c_string_view_from_cstr ("x")) == -1 && errno == EINVAL);
 }
 
@@ -160,6 +161,22 @@ static void test_scanner_number_bases (void)
     assert (c_scanner_set_number_bases (NULL, true, true, true) == -1 && errno == EINVAL);
 }
 
+static void test_scanner_strings (void)
+{
+    CScanner*     scanner = c_scanner_new (c_string_view_from_cstr ("'single' \"double\""));
+    CScannerToken token;
+
+    assert (scanner != NULL);
+    assert (c_scanner_set_scan_strings (scanner, false, true) == 0);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_SYMBOL && token.text.size == 1 &&
+            token.text.data[0] == '\'');
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_IDENTIFIER);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_SYMBOL && token.text.size == 1 &&
+            token.text.data[0] == '\'');
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_STRING);
+    c_scanner_free (scanner);
+}
+
 int main (void)
 {
     test_scanner_tokens ();
@@ -167,5 +184,6 @@ int main (void)
     test_scanner_errors ();
     test_scanner_configuration ();
     test_scanner_number_bases ();
+    test_scanner_strings ();
     return 0;
 }
