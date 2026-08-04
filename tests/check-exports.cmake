@@ -155,6 +155,9 @@ set(
     c_date_is_last_of_month
     c_date_get_iso_week
     c_date_get_week_number
+    c_date_get_monday_week_of_year
+    c_date_get_sunday_week_of_year
+    c_date_get_iso8601_week_of_year
     c_date_get_julian
     c_datetime_init_utc
     c_datetime_init_offset

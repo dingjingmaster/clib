@@ -295,6 +295,21 @@ int c_date_get_week_number (const CDate* date, bool mondayFirst, uint32_t* week)
     return 0;
 }
 
+int c_date_get_monday_week_of_year (const CDate* date, uint32_t* week)
+{
+    return c_date_get_week_number (date, true, week);
+}
+
+int c_date_get_sunday_week_of_year (const CDate* date, uint32_t* week)
+{
+    return c_date_get_week_number (date, false, week);
+}
+
+int c_date_get_iso8601_week_of_year (const CDate* date, uint32_t* week)
+{
+    return c_date_get_iso_week (date, week);
+}
+
 int c_date_get_julian (const CDate* date, uint32_t* julian)
 {
     int64_t value;
