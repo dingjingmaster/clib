@@ -29,6 +29,8 @@ C_API void c_date_clear (CDate* date);
 C_API bool c_date_is_leap_year (int32_t year);
 /** 获取指定年份和月份的天数；年份或月份无效时返回 0。 */
 C_API uint32_t c_date_days_in_month (int32_t year, uint32_t month);
+/** @brief GLib 兼容命名入口：读取指定年份月份的天数。 */
+C_API int c_date_get_days_in_month (int32_t year, uint32_t month, uint32_t* days);
 /** 判断日期是否为合法的公历日期。 */
 C_API bool c_date_is_valid (const CDate* date);
 /** 读取日期年份。 */

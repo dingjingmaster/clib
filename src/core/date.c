@@ -147,6 +147,23 @@ uint32_t c_date_days_in_month (int32_t year, uint32_t month)
     return c_date_days_in_month_impl (year, month);
 }
 
+int c_date_get_days_in_month (int32_t year, uint32_t month, uint32_t* days)
+{
+    uint32_t result;
+
+    if (days == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    result = c_date_days_in_month (year, month);
+    if (result == 0) {
+        errno = EINVAL;
+        return -1;
+    }
+    *days = result;
+    return 0;
+}
+
 bool c_date_is_valid (const CDate* date)
 {
     return date != NULL && date->year >= 1 && date->year <= 9999 && date->month >= 1 && date->month <= 12 &&

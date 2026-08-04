@@ -23,6 +23,7 @@ int main (void)
     assert (c_date_days_in_month (2000, 2) == 29);
     assert (c_date_days_in_month (1900, 2) == 28);
     assert (c_date_days_in_month (2000, 13) == 0);
+    assert (c_date_get_days_in_month (2000, 2, &month) == 0 && month == 29);
     assert (c_date_is_valid (&date));
     assert (c_date_get_year (&date, &year) == 0 && year == 2000);
     assert (c_date_get_month (&date, &month) == 0 && month == 2);
