@@ -49,9 +49,15 @@ static void test_hmac_streaming (void)
     assert (c_checksum_hmac_update (context, "want for nothing?", 17) == 0);
     assert (c_checksum_hmac_final (context, digest) == 0);
     assert (c_checksum_hmac_final (context, repeated) == 0 && memcmp (digest, repeated, sizeof (digest)) == 0);
+    assert (c_checksum_hmac_reset (context) == 0);
+    assert (c_checksum_hmac_update (context, "abc", 3) == 0);
+    assert (c_checksum_hmac_final (context, digest) == 0);
+    assert (c_checksum_hmac_sha256 ("Jefe", 4, "abc", 3, repeated) == 0 &&
+            memcmp (digest, repeated, sizeof (digest)) == 0);
     c_checksum_hmac_free (context);
     errno = 0;
     assert (c_checksum_hmac_update (NULL, NULL, 0) == -1 && errno == EINVAL);
+    assert (c_checksum_hmac_reset (NULL) == -1 && errno == EINVAL);
 }
 
 int main (void)

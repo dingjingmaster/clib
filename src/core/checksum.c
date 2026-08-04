@@ -214,6 +214,21 @@ int c_checksum_hmac_final (const CChecksumHmac* context, unsigned char* digest)
     return 0;
 }
 
+int c_checksum_hmac_reset (CChecksumHmac* context)
+{
+    unsigned char innerPad[64];
+    size_t        index;
+
+    if (context == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    for (index = 0; index != sizeof (innerPad); ++index)
+        innerPad[index] = (unsigned char)(context->outerPad[index] ^ 0x6a);
+    c_checksum_init (&context->inner);
+    return c_checksum_update (&context->inner, innerPad, sizeof (innerPad));
+}
+
 void c_checksum_hmac_free (CChecksumHmac* context)
 {
     if (context != NULL) {
