@@ -14,6 +14,7 @@
 #include <clib/string-util.h>
 
 #include <errno.h>
+#include <locale.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -387,6 +388,24 @@ int c_system_get_codeset (char** value)
     *value = c_strdup (codeset);
     return *value == NULL ? -1 : 0;
 #endif
+}
+
+int c_system_get_locale (char** value)
+{
+    const char* localeName;
+
+    if (value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *value = NULL;
+    localeName = setlocale (LC_ALL, NULL);
+    if (localeName == NULL || localeName[0] == '\0') {
+        errno = ENOENT;
+        return -1;
+    }
+    *value = c_strdup (localeName);
+    return *value == NULL ? -1 : 0;
 }
 
 int c_system_get_charset (char** value, bool* isUtf8)

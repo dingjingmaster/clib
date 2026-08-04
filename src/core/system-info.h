@@ -25,6 +25,8 @@ C_API int c_system_get_current_dir (char** value);
 
 /** @brief 获取当前 locale 的字符集名称副本，使用 c_free() 释放。 */
 C_API int c_system_get_codeset (char** value);
+/** @brief 获取当前进程 locale 名称副本，使用 c_free() 释放。 */
+C_API int c_system_get_locale (char** value);
 
 /** @brief 获取当前字符集副本并报告是否为 UTF-8，副本使用 c_free() 释放。 */
 C_API int c_system_get_charset (char** value, bool* isUtf8);

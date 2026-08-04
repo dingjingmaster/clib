@@ -614,7 +614,7 @@ Default_Ignorable_Code_Point 范围。
 
 `CMoCatalog` 校验并读取 GNU MO little/big endian 目录，支持内存加载和 `c_mo_catalog_load_from_file()` 文件加载，提供单数和双形式复数查询；未命中返回输入消息副本，目录加载失败保持原对象不变。当前不搜索 domain/locale、不自动读取进程 locale，也不求值 GNU plural 表达式。
 
-`c_plural_index()` 按调用方显式传入的 locale 名称计算 gettext 风格复数索引，内置 CJK、French/Portuguese、Slavic、Czech/Slovak 和 Polish 规则；未知语言使用二形式回退，不读取或修改进程 locale。
+`c_plural_index()` 按调用方显式传入的 locale 名称计算 gettext 风格复数索引，内置 CJK、French/Portuguese、Slavic、Czech/Slovak 和 Polish 规则；未知语言使用二形式回退，不读取或修改进程 locale。`c_system_get_locale()` 只复制当前进程 locale 名称，不修改全局 locale 状态。
 
 `c_log_emit()` 校验并同步转发 domain、日志级别、消息和借用键值字段，不保存回调、不产生默认输出，也不访问 syslog 或平台日志后端。
 
@@ -1152,6 +1152,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-04 | task | 增加 Regex literal replace/split | 增加受资源限制的全匹配原样替换和字符串向量分割，覆盖 UTF-8 边界及零长度匹配推进 | Regex 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-02 | task | 完成 M10 GNU MO 内存目录首切片 | 增加 MO 字节序/表校验、单数与双形式复数查询和公共发布接线 | MO 静态/共享、ASan/UBSan、全量 CTest 186/186、格式与安装导出通过 |
 | 2026-08-04 | task | 增加 GNU MO 文件加载 | 增加从文件读取 MO 数据并保持失败原子性的 API，复用既有字节序和表校验 | MO 静态/共享、格式检查和共享库导出测试通过 |
+| 2026-08-04 | task | 增加当前 Locale 名称查询 | 增加不修改进程 locale 的拥有型当前 locale 名称查询，并复用现有 codeset/language API | SystemInfo 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-02 | task | 完成 M10 显式 Locale 复数规则 | 增加无分配 locale 前缀规则和 GNU 形式索引公共 API | Plural 静态/共享、ASan/UBSan、全量 CTest 189/189、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M10 结构化日志同步回调首切片 | 增加日志级别、借用字段校验和无全局状态回调 | Log 静态/共享、ASan/UBSan、全量 CTest 192/192、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M10 非终止断言检查 | 增加条件检查、文件/行号报告和可选回调 | Assert 静态/共享、ASan/UBSan、全量 CTest 195/195、格式与安装导出通过 |

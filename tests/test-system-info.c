@@ -22,6 +22,8 @@ int main (void)
     c_free (value);
     assert (c_system_get_codeset (&value) == 0 && value[0] != '\0');
     c_free (value);
+    assert (c_system_get_locale (&value) == 0 && value[0] != '\0');
+    c_free (value);
     {
         bool isUtf8;
 

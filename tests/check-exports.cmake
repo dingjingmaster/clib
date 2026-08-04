@@ -615,6 +615,7 @@ set(
     c_system_get_temp_dir
     c_system_get_current_dir
     c_system_get_codeset
+    c_system_get_locale
     c_system_get_charset
     c_system_get_console_charset
     c_system_get_language_names
