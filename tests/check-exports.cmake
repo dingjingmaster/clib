@@ -847,6 +847,7 @@ set(
     c_uuid_generate_v4
     c_uuid_compare
     c_uuid_equal
+    c_uuid_hash
     c_uuid_is_nil
     c_uuid_parse
     c_uri_parse

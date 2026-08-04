@@ -121,6 +121,22 @@ int c_uuid_compare (const CUuid* left, const CUuid* right)
     return result < 0 ? -1 : result > 0 ? 1 : 0;
 }
 
+size_t c_uuid_hash (const CUuid* uuid)
+{
+    uint32_t hash = UINT32_C (2166136261);
+    size_t   index;
+
+    if (uuid == NULL) {
+        errno = EINVAL;
+        return 0;
+    }
+    for (index = 0; index < C_UUID_SIZE; ++index) {
+        hash ^= uuid->bytes[index];
+        hash *= UINT32_C (16777619);
+    }
+    return (size_t)hash;
+}
+
 int c_uuid_generate_v4 (CRandom* random, CUuid* uuid)
 {
     uint64_t high;

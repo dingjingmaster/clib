@@ -63,6 +63,13 @@ C_API bool c_uuid_equal (const CUuid* left, const CUuid* right);
 C_API int c_uuid_compare (const CUuid* left, const CUuid* right);
 
 /**
+ * @brief 计算 UUID 内容哈希值。
+ * @param uuid: 有效 UUID，不可为 NULL。
+ * @return 基于全部 16 字节内容的哈希值；参数无效时返回 0 并设置 errno。
+ */
+C_API size_t c_uuid_hash (const CUuid* uuid);
+
+/**
  * @brief 使用调用方提供的伪随机生成器生成 UUID v4。
  * @param random: 有效 CRandom，不可为 NULL。
  * @param uuid: 接收 UUID 的位置，不可为 NULL。
