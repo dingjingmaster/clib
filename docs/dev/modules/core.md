@@ -179,6 +179,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - `c_datetime_parse_iso8601()` 和 `c_datetime_format_iso8601()` 支持固定宽度日期、时分秒、可选微秒和 `Z`/数值偏移；失败时保持 DateTime 输出不变。
 - `c_datetime_format()`/`c_datetime_format_pattern()` 的 `%Z` 对零偏移输出 `UTC`，对固定非零偏移输出 `UTC±HH:MM`；它不伪造命名时区缩写。
 - `c_datetime_convert_timezone()` 保持瞬时值不变，按命名 `CTimeZoneRules` 的历史偏移重新展开；当前仍不承诺 DateTime 跨线程并发访问。
+- `c_datetime_convert_offset()` 和 `c_datetime_to_utc()` 保持瞬时值不变，支持原位或独立结果转换到固定偏移/UTC；由于 `CDateTime` 不保存命名时区身份，不承诺 GLib `get_timezone()` 或历史本地时区对象语义。
 - `c_datetime_add_us()` 只改变瞬时值并保留偏移；负 Unix 时间和负偏移的展开会进行无溢出检查。`c_datetime_add_days()`、`c_datetime_add_weeks()`、`c_datetime_add_months()` 和 `c_datetime_add_years()` 按保存的 UTC 偏移重新展开日历字段，月末和闰日沿用 `CDate` 的截断规则，失败保持原值。`c_datetime_difference()` 返回 `right - left` 的 Unix 微秒差，溢出时保持输出不变。
 - `c_datetime_get_ymd()`、`c_datetime_get_year()`、`c_datetime_get_month()`、`c_datetime_get_day()`/`c_datetime_get_day_of_month()`、`c_datetime_get_hour()` 和 `c_datetime_get_minute()` 提供日期/单字段读取，复用现有保存偏移展开逻辑；`c_datetime_get_day_of_week()` 和 `c_datetime_get_utc_offset()` 提供 GLib 兼容命名入口，`c_datetime_get_week_numbering_year()`/`c_datetime_get_week_of_year()` 提供 ISO 周历年份和周号兼容入口。
 - `c_datetime_get_second()` 和 `c_datetime_get_microsecond()` 提供秒（含微秒小数）及微秒部分读取；旧 `c_datetime_get_seconds()` 保持兼容。
@@ -1329,6 +1330,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-04 | task | 扩展 DateTime 周历格式化 | 增加 `%C/%y/%u/%w/%U/%W/%V/%G/%g` 年份、星期和 ISO 周历字段，保持固定英文输出和失败原子性 | DateTime Extended、format-check 和共享库导出测试通过 |
 | 2026-08-04 | task | 扩展 DateTime 常用组合格式化 | 增加 `%c/%x/%X/%v` 日期时间组合字段，保持固定英文月份/星期输出 | DateTime Extended、format-check 和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 DateTime 命名时区状态查询 | 增加按瞬时查询时区缩写和夏令时状态的只读 API，复用既有 TZif 规则和失败语义 | 普通 CTest 306/306；DateTime/TimeZone、头文件、导出和安装消费者通过 |
+| 2026-08-04 | task | 增加 DateTime 固定偏移转换 | 增加同一瞬时转换到固定 UTC 偏移和 UTC 的结果型入口，支持原位转换并明确不伪造命名时区身份 | DateTime 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-04 | task | 增加 DateTime 日历字段查询 | 增加 ISO 星期和年内日查询，复用保存偏移展开逻辑并保持失败输出不改 | DateTime Extended、导出和全量 CTest 通过 |
 | 2026-08-04 | task | 增加 DateTime 秒数查询 | 增加包含微秒小数的当前分钟秒数查询，复用现有时间展开和错误语义 | DateTime Extended、导出和全量 CTest 通过 |
 | 2026-08-04 | task | 增加 DateTime Unix 秒互操作 | 增加 Unix 秒级构造和输出，明确负微秒按 floor 转换并保持微秒 API 不变 | DateTime 静态/共享、负时间、导出和全量 CTest 通过 |

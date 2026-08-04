@@ -79,6 +79,10 @@ int main (void)
     assert (c_datetime_to_unix_us (&shifted, &unixUs) == 0 && unixUs == 0);
     assert (c_datetime_get_offset (&shifted, &offset) == 0 && offset == 3600);
     assert (c_datetime_get_utc_offset (&shifted, &offset) == 0 && offset == 3600);
+    assert (c_datetime_convert_offset (&shifted, -18000, &shifted) == 0);
+    assert (c_datetime_get_offset (&shifted, &offset) == 0 && offset == -18000);
+    assert (c_datetime_to_utc (&shifted, &shifted) == 0);
+    assert (c_datetime_get_offset (&shifted, &offset) == 0 && offset == 0);
     assert (c_datetime_compare (&dateTime, &shifted) == 0);
     assert (c_datetime_difference (&dateTime, &shifted, &difference) == 0 && difference == 0);
     assert (c_datetime_equal (&dateTime, &shifted));

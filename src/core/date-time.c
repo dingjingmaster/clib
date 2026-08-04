@@ -1139,6 +1139,22 @@ int c_datetime_format (const CDateTime* dateTime, CStringView pattern, char** te
     return c_datetime_format_pattern (dateTime, pattern, text, size);
 }
 
+int c_datetime_convert_offset (const CDateTime* source, int32_t utcOffsetSeconds, CDateTime* result)
+{
+    if (source == NULL || result == NULL || utcOffsetSeconds < -86400 || utcOffsetSeconds > 86400) {
+        errno = EINVAL;
+        return -1;
+    }
+    result->unixUs = source->unixUs;
+    result->utcOffsetSeconds = utcOffsetSeconds;
+    return 0;
+}
+
+int c_datetime_to_utc (const CDateTime* source, CDateTime* result)
+{
+    return c_datetime_convert_offset (source, 0, result);
+}
+
 int c_datetime_convert_timezone (const CDateTime* source, const CTimeZoneRules* rules, CDateTime* result)
 {
     int32_t offset;

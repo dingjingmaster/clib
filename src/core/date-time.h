@@ -124,6 +124,10 @@ C_API int c_datetime_format_iso8601 (const CDateTime* dateTime, bool includeMicr
 C_API int c_datetime_format_pattern (const CDateTime* dateTime, CStringView pattern, char** text, size_t* size);
 /** @brief GLib 兼容命名入口，语义等同于 c_datetime_format_pattern()。 */
 C_API int c_datetime_format (const CDateTime* dateTime, CStringView pattern, char** text, size_t* size);
+/** 将同一瞬时转换到固定 UTC 偏移；结果可与输入使用同一对象。 */
+C_API int c_datetime_convert_offset (const CDateTime* source, int32_t utcOffsetSeconds, CDateTime* result);
+/** 将同一瞬时转换为 UTC；结果可与输入使用同一对象。 */
+C_API int c_datetime_to_utc (const CDateTime* source, CDateTime* result);
 /** @brief 使用同一瞬时值转换到命名时区的当前历史偏移。 */
 C_API int c_datetime_convert_timezone (const CDateTime* source, const CTimeZoneRules* rules, CDateTime* result);
 /** @brief 查询 DateTime 瞬时在命名时区中的缩写；结果借用 rules。 */
