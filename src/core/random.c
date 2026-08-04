@@ -30,6 +30,22 @@ CRandom* c_random_new (uint64_t seed)
     return random;
 }
 
+CRandom* c_random_copy (const CRandom* random)
+{
+    CRandom* copy;
+
+    if (random == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    copy = (CRandom*)c_malloc (sizeof (*copy));
+    if (copy == NULL) {
+        return NULL;
+    }
+    copy->state = random->state;
+    return copy;
+}
+
 void c_random_free (CRandom* random)
 {
     c_free (random);

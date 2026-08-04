@@ -1087,6 +1087,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-01 | task | 完成 M6 CSHA256 子项目 | 完成 SHA-256 单次摘要、标准向量、长度边界与发布接线 | Linux dev 与 ASan/UBSan 138/138；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 完成 M6 HMAC-SHA256 子项目 | 完成一次性 HMAC、RFC 4231 向量、长密钥边界与发布接线 | Linux dev 与 ASan/UBSan 138/138；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 完成 M6 CRandom 子项目 | 完成可复现伪随机、无偏区间采样、生命周期测试与发布接线 | Linux dev 与 ASan/UBSan 141/141；非 Linux 平台仍待验证 |
+| 2026-08-04 | task | 扩展 M6 CRandom 状态复制 | 增加从当前状态复制可复现生成器的公共 API、无效参数测试与导出接线 | 定向构建、全量 CTest、格式和导出检查通过 |
 | 2026-08-01 | task | 完成 M6 CUuid 子项目 | 完成规范 UUID 解析、格式化、UUID v4 生成和发布接线 | Linux dev 与 ASan/UBSan 144/144；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 完成 M7 UTF-8 首个子项目 | 完成 UTF-8 校验、单码点解码、非法序列边界和发布接线 | Linux dev 与 ASan/UBSan 147/147；非 Linux 平台仍待验证 |
 | 2026-08-01 | task | 扩展 M7 UTF-8 基础子项目 | 增加单码点编码、码点计数、容量和非法码点边界 | Linux dev 与 ASan/UBSan 147/147；非 Linux 平台仍待验证 |

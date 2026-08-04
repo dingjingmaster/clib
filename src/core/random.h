@@ -22,6 +22,13 @@ typedef struct _CRandom CRandom;
 C_API CRandom* c_random_new (uint64_t seed);
 
 /**
+ * @brief 复制伪随机生成器的当前状态。
+ * @param random: 有效生成器，不可为 NULL。
+ * @return 成功时返回状态相同的新生成器；参数无效或内存不足时返回 NULL 并设置 errno。
+ */
+C_API CRandom* c_random_copy (const CRandom* random);
+
+/**
  * @brief 释放伪随机生成器。
  * @param random: 生成器，可以为 NULL。
  */
