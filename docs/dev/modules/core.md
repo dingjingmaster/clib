@@ -642,6 +642,8 @@ K.1 增加显式 `CLogRouter`，承载 handler 注册、移除、domain/level �
 
 `c_context_iteration_timeout()` 在指定毫秒内等待并执行 Context 任务；超时返回 `ETIMEDOUT`，关闭空 Context 立即返回 false，任务回调仍在锁外执行。
 
+`c_context_poll()` 将 Context 唤醒句柄与调用方 `CPollFd` 一起等待，返回调用方 fd 的就绪数量并消费 Context 唤醒；该接口只等待，不执行 Context 任务。
+
 `c_main_loop_run_timeout()` 使用单调截止时间在总预算内运行 Loop；收到 quit 返回 0，超时返回 `ETIMEDOUT`，连续任务不会重置总预算。
 
 `c_thread_pool_cancel_pending()` 通过调用方提供的取消回调处理当前仍在队列中的任务，返回实际取消数量；正在执行的任务不被打断，线程池不因此关闭。

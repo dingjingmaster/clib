@@ -9,6 +9,7 @@
 #include <clib/wakeup.h>
 
 #include <errno.h>
+#include <string.h>
 
 typedef struct _CContextDefault
 {
@@ -329,6 +330,49 @@ bool c_context_wakeup (CContext* context)
     c_internal_condition_notify_all (&context->condition);
     c_internal_mutex_unlock (&context->mutex);
     return c_wakeup_signal (&context->wakeup) == 0;
+}
+
+int c_context_poll (CContext* context, CPollFd* fds, size_t count, uint32_t timeoutMs)
+{
+    CPollFd* pollFds;
+    size_t   pollCount;
+    size_t   index;
+    size_t   readyCount = 0;
+    intptr_t wakeupHandle;
+    int      result;
+
+    if (context == NULL || (count != 0 && fds == NULL)) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (count == SIZE_MAX) {
+        errno = EOVERFLOW;
+        return -1;
+    }
+    wakeupHandle = c_wakeup_handle (&context->wakeup);
+    pollCount = count + 1;
+    pollFds = c_malloc_array (pollCount, sizeof (*pollFds));
+    if (pollFds == NULL)
+        return -1;
+    if (count != 0)
+        memcpy (pollFds, fds, count * sizeof (*fds));
+    pollFds[count].handle = wakeupHandle;
+    pollFds[count].events = C_POLL_IN;
+    pollFds[count].revents = 0;
+    result = c_poll_wait (pollFds, pollCount, timeoutMs);
+    if (result < 0) {
+        c_free (pollFds);
+        return -1;
+    }
+    if (count != 0)
+        memcpy (fds, pollFds, count * sizeof (*fds));
+    for (index = 0; index < count; ++index)
+        if (pollFds[index].revents != 0)
+            ++readyCount;
+    if (pollFds[count].revents != 0)
+        (void)c_wakeup_consume (&context->wakeup);
+    c_free (pollFds);
+    return (int)readyCount;
 }
 
 bool c_context_free (CContext* context)

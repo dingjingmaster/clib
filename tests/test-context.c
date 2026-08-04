@@ -3,6 +3,10 @@
 #include <assert.h>
 #include <errno.h>
 
+#if !defined(_WIN32)
+#include <unistd.h>
+#endif
+
 static void increment (void* userData)
 {
     int* value = (int*)userData;
@@ -49,6 +53,21 @@ int main (void)
     assert (c_context_handle (context) != (intptr_t)-1);
     assert (c_context_wakeup (context));
     assert (!c_context_pending (context));
+#if !defined(_WIN32)
+    {
+        int     descriptors[2];
+        CPollFd pollFd = {0};
+
+        assert (pipe (descriptors) == 0);
+        assert (c_context_poll (context, &pollFd, 1, 0) == 0);
+        pollFd.handle = descriptors[0];
+        pollFd.events = C_POLL_IN;
+        assert (write (descriptors[1], "x", 1) == 1);
+        assert (c_context_poll (context, &pollFd, 1, 100) == 1 && (pollFd.revents & C_POLL_IN) != 0);
+        close (descriptors[0]);
+        close (descriptors[1]);
+    }
+#endif
     assert (c_context_acquire (context));
     assert (c_context_is_owner (context));
     errno = 0;

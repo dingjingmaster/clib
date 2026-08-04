@@ -297,6 +297,7 @@ set(
     c_context_close
     c_context_handle
     c_context_wakeup
+    c_context_poll
     c_context_free
     c_context_get_thread_default
     c_context_push_thread_default

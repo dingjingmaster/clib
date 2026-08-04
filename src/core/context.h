@@ -2,6 +2,7 @@
 #define CLIB_CONTEXT_H
 
 #include <clib/macro.h>
+#include <clib/poll.h>
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -50,6 +51,16 @@ C_API intptr_t c_context_handle (const CContext* context);
 
 /** @brief 唤醒等待中的 Context；无效 Context 返回 false。 */
 C_API bool c_context_wakeup (CContext* context);
+
+/**
+ * @brief 等待 Context 唤醒或调用方提供的文件描述符事件。
+ * @param fds: 调用方拥有的 fd 数组；结果事件会原地写回。
+ * @param count: fd 数量。
+ * @param timeoutMs: 最长等待毫秒数。
+ * @return 就绪的调用方 fd 数量；超时返回 0，失败返回 -1。
+ * @note Context 自身唤醒不计入返回值，并在返回前消费；该接口不执行 Context 任务。
+ */
+C_API int c_context_poll (CContext* context, CPollFd* fds, size_t count, uint32_t timeoutMs);
 
 /** @brief 关闭并释放 Context；未执行的任务将被丢弃；调用方须先 destroy 所有绑定的 Source。 */
 C_API bool c_context_free (CContext* context);
