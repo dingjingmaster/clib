@@ -27,6 +27,8 @@ struct _CRegexMatchInfo
     size_t         textSize;
     CRegexCapture* captures;
     size_t         count;
+    pcre2_code*    code;
+    size_t         nextOffset;
     bool           matched;
 };
 
@@ -196,7 +198,8 @@ CRegexMatchInfo* c_regex_match_info_new (const CRegex* regex, CStringView text)
     }
     info->text = c_memdup (text.data, text.size + 1);
     info->captures = c_malloc_array (count, sizeof (*info->captures));
-    if (info->text == NULL || info->captures == NULL) {
+    info->code = pcre2_code_copy (regex->code);
+    if (info->text == NULL || info->captures == NULL || info->code == NULL) {
         c_regex_match_info_free (info);
         return NULL;
     }
@@ -208,6 +211,10 @@ CRegexMatchInfo* c_regex_match_info_new (const CRegex* regex, CStringView text)
     }
     info->textSize = text.size;
     info->matched = true;
+    info->nextOffset = info->captures[0].end;
+    if (info->nextOffset == info->captures[0].start && info->nextOffset < info->textSize)
+        (void)c_utf8_next (c_string_view_from_data (info->text, info->textSize), info->nextOffset, &info->nextOffset,
+                           NULL);
     return info;
 }
 
@@ -216,6 +223,7 @@ void c_regex_match_info_free (CRegexMatchInfo* info)
     if (info != NULL) {
         c_free (info->text);
         c_free (info->captures);
+        pcre2_code_free (info->code);
         c_free (info);
     }
 }
@@ -243,6 +251,74 @@ int c_regex_match_info_get_capture (const CRegexMatchInfo* info, size_t index, C
     } else {
         *value = c_string_view_from_data (info->text + capture->start, capture->end - capture->start);
     }
+    return 0;
+}
+
+int c_regex_match_info_next (CRegexMatchInfo* info, bool* matched)
+{
+    pcre2_match_data*    matchData;
+    pcre2_match_context* matchContext;
+    PCRE2_SIZE*          ovector;
+    CRegexCapture*       captures;
+    size_t               count;
+    size_t               index;
+    int                  result;
+
+    if (info == NULL || matched == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (!info->matched) {
+        *matched = false;
+        return 0;
+    }
+    matchData = pcre2_match_data_create_from_pattern (info->code, NULL);
+    matchContext = pcre2_match_context_create (NULL);
+    if (matchData == NULL || matchContext == NULL) {
+        pcre2_match_data_free (matchData);
+        pcre2_match_context_free (matchContext);
+        errno = ENOMEM;
+        return -1;
+    }
+    pcre2_set_match_limit (matchContext, C_REGEX_MATCH_LIMIT);
+    pcre2_set_depth_limit (matchContext, C_REGEX_DEPTH_LIMIT);
+    pcre2_set_heap_limit (matchContext, C_REGEX_HEAP_LIMIT);
+    result =
+        pcre2_match (info->code, (PCRE2_SPTR)info->text, info->textSize, info->nextOffset, 0, matchData, matchContext);
+    if (result == PCRE2_ERROR_NOMATCH) {
+        info->matched = false;
+        *matched = false;
+        pcre2_match_data_free (matchData);
+        pcre2_match_context_free (matchContext);
+        return 0;
+    }
+    if (result < 0) {
+        pcre2_match_data_free (matchData);
+        pcre2_match_context_free (matchContext);
+        errno = result == PCRE2_ERROR_NOMEMORY ? ENOMEM : ERANGE;
+        return -1;
+    }
+    count = (size_t)pcre2_get_ovector_count (matchData);
+    captures = c_realloc_array (info->captures, count, sizeof (*captures));
+    if (captures == NULL) {
+        pcre2_match_data_free (matchData);
+        pcre2_match_context_free (matchContext);
+        return -1;
+    }
+    info->captures = captures;
+    info->count = count;
+    ovector = pcre2_get_ovector_pointer (matchData);
+    for (index = 0; index < count; ++index) {
+        info->captures[index].start = ovector[index * 2] == PCRE2_UNSET ? SIZE_MAX : (size_t)ovector[index * 2];
+        info->captures[index].end = ovector[index * 2 + 1] == PCRE2_UNSET ? SIZE_MAX : (size_t)ovector[index * 2 + 1];
+    }
+    info->nextOffset = info->captures[0].end;
+    if (info->nextOffset == info->captures[0].start && info->nextOffset < info->textSize)
+        (void)c_utf8_next (c_string_view_from_data (info->text, info->textSize), info->nextOffset, &info->nextOffset,
+                           NULL);
+    *matched = true;
+    pcre2_match_data_free (matchData);
+    pcre2_match_context_free (matchContext);
     return 0;
 }
 

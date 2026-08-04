@@ -86,6 +86,8 @@ C_API size_t c_regex_match_info_count (const CRegexMatchInfo* info);
  */
 C_API int c_regex_match_info_get_capture (const CRegexMatchInfo* info, size_t index, CRegexCapture* capture,
                                           CStringView* value);
+/** 前进到下一个匹配；无后续匹配时 matched 为 false。 */
+C_API int c_regex_match_info_next (CRegexMatchInfo* info, bool* matched);
 
 /** 替换文本中的全部正则匹配；replacement 原样插入，不解释反向引用。 */
 C_API int c_regex_replace (const CRegex* regex, CStringView text, CStringView replacement, char** result,

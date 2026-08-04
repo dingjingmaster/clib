@@ -61,6 +61,26 @@ static void test_regex_match_info (void)
     c_regex_free (regex);
 }
 
+static void test_regex_match_info_next (void)
+{
+    CRegex*          regex;
+    CRegexMatchInfo* info;
+    CRegexCapture    capture;
+    CStringView      value;
+    bool             matched;
+    size_t           errorOffset;
+
+    regex = c_regex_new (c_string_view_from_cstr ("a"), &errorOffset);
+    assert (regex != NULL);
+    info = c_regex_match_info_new (regex, c_string_view_from_cstr ("aba"));
+    c_regex_free (regex);
+    assert (info != NULL && c_regex_match_info_next (info, &matched) == 0 && matched);
+    assert (c_regex_match_info_get_capture (info, 0, &capture, &value) == 0 &&
+            c_string_view_equal (value, c_string_view_from_cstr ("a")) && capture.start == 2);
+    assert (c_regex_match_info_next (info, &matched) == 0 && !matched);
+    c_regex_match_info_free (info);
+}
+
 static void test_regex_replace_split (void)
 {
     CRegex* regex;
@@ -86,6 +106,7 @@ int main (void)
 {
     test_regex ();
     test_regex_match_info ();
+    test_regex_match_info_next ();
     test_regex_replace_split ();
     return 0;
 }

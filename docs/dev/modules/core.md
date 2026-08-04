@@ -571,7 +571,7 @@ Default_Ignorable_Code_Point 范围。
 
 ### 2.22 PCRE2 UTF-8 正则
 
-`c_regex_new()`、`c_regex_match()` 和 `c_regex_match_captures()` 使用仓库内私有静态 PCRE2 10.47 8-bit 库，按 UTF-8/UCP 语义编译并匹配；编译错误返回 `EILSEQ` 和错误偏移，输入 UTF-8 无效同样返回 `EILSEQ`。匹配上下文设置固定 match/depth/heap 上限，资源耗尽返回 `ERANGE`。捕获范围使用文本字节偏移，`captures[0]` 是完整匹配，未参与匹配的可选捕获使用 `SIZE_MAX`；`CRegexMatchInfo` 复制输入文本并拥有捕获结果，可在正则对象释放后继续读取。`c_regex_replace()` 对全部匹配执行原样文本替换，`c_regex_split()` 返回拥有型字符串向量；两者均不暴露 PCRE2 对象或系统依赖符号，replace 当前不解释反向引用。
+`c_regex_new()`、`c_regex_match()` 和 `c_regex_match_captures()` 使用仓库内私有静态 PCRE2 10.47 8-bit 库，按 UTF-8/UCP 语义编译并匹配；编译错误返回 `EILSEQ` 和错误偏移，输入 UTF-8 无效同样返回 `EILSEQ`。匹配上下文设置固定 match/depth/heap 上限，资源耗尽返回 `ERANGE`。捕获范围使用文本字节偏移，`captures[0]` 是完整匹配，未参与匹配的可选捕获使用 `SIZE_MAX`；`CRegexMatchInfo` 复制输入文本和编译模式并拥有捕获结果，可在正则对象释放后通过 `c_regex_match_info_next()` 继续迭代。`c_regex_replace()` 对全部匹配执行原样文本替换，`c_regex_split()` 返回拥有型字符串向量；两者均不暴露 PCRE2 对象或系统依赖符号，replace 当前不解释反向引用。
 
 ### 2.23 严格 IDNA2008 ToASCII
 
@@ -1152,6 +1152,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-04 | task | 增加 Option Context 帮助文本 | 增加摘要、短/长选项和参数类型的确定性帮助文本生成 | Option 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 Regex 拥有型 MatchInfo | 增加复制输入文本、匹配状态、捕获数量和捕获文本视图查询，保持既有一次性匹配 ABI | Regex 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 Regex literal replace/split | 增加受资源限制的全匹配原样替换和字符串向量分割，覆盖 UTF-8 边界及零长度匹配推进 | Regex 静态/共享、格式检查和共享库导出测试通过 |
+| 2026-08-04 | task | 增加 Regex MatchInfo 迭代 | MatchInfo 独立复制编译模式，支持释放 CRegex 后迭代后续匹配 | Regex 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-02 | task | 完成 M10 GNU MO 内存目录首切片 | 增加 MO 字节序/表校验、单数与双形式复数查询和公共发布接线 | MO 静态/共享、ASan/UBSan、全量 CTest 186/186、格式与安装导出通过 |
 | 2026-08-04 | task | 增加 GNU MO 文件加载 | 增加从文件读取 MO 数据并保持失败原子性的 API，复用既有字节序和表校验 | MO 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 GNU MO locale/domain 搜索 | 按 locale variants、`LC_MESSAGES` 和 domain.mo 约定搜索加载，找不到时返回 ENOENT，不修改进程 locale | MO 静态/共享、格式检查和共享库导出测试通过 |

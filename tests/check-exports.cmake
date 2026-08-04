@@ -501,6 +501,7 @@ set(
     c_regex_match_info_has_match
     c_regex_match_info_count
     c_regex_match_info_get_capture
+    c_regex_match_info_next
     c_regex_replace
     c_regex_split
     c_regex_new
