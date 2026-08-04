@@ -19,6 +19,8 @@ typedef struct _CDate
 C_API bool c_date_init (CDate* date, int32_t year, uint32_t month, uint32_t day);
 /** 清零日期。 */
 C_API void c_date_clear (CDate* date);
+/** 判断年份是否为闰年；年份范围外返回 false。 */
+C_API bool c_date_is_leap_year (int32_t year);
 /** 判断日期是否为合法的公历日期。 */
 C_API bool c_date_is_valid (const CDate* date);
 /** 比较两个日期，返回 -1、0 或 1。 */

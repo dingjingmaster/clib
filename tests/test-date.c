@@ -10,6 +10,9 @@ int main (void)
     int64_t days;
 
     assert (c_date_init (&date, 2000, 2, 29));
+    assert (c_date_is_leap_year (2000));
+    assert (!c_date_is_leap_year (1900));
+    assert (!c_date_is_leap_year (0));
     assert (c_date_is_valid (&date));
     assert (!c_date_init (&other, 1900, 2, 29));
     assert (c_date_init (&other, 2000, 3, 1));

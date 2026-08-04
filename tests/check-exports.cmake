@@ -132,6 +132,7 @@ set(
     c_timer_is_active
     c_date_init
     c_date_clear
+    c_date_is_leap_year
     c_date_is_valid
     c_date_compare
     c_date_days_between

@@ -74,6 +74,11 @@ void c_date_clear (CDate* date)
     }
 }
 
+bool c_date_is_leap_year (int32_t year)
+{
+    return year >= 1 && year <= 9999 && c_date_leap_year (year);
+}
+
 bool c_date_is_valid (const CDate* date)
 {
     return date != NULL && date->year >= 1 && date->year <= 9999 && date->month >= 1 && date->month <= 12 &&
