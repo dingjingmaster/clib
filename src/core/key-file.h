@@ -65,6 +65,8 @@ C_API int c_key_file_get_boolean (const CKeyFile* keyFile, CStringView group, CS
 C_API int c_key_file_get_int64 (const CKeyFile* keyFile, CStringView group, CStringView key, int64_t* value);
 /** @brief 获取严格的十进制 int32 值。 */
 C_API int c_key_file_get_int32 (const CKeyFile* keyFile, CStringView group, CStringView key, int32_t* value);
+/** @brief 获取严格的十进制 integer 值；语义等同于 int32。 */
+C_API int c_key_file_get_integer (const CKeyFile* keyFile, CStringView group, CStringView key, int32_t* value);
 /** @brief 获取严格的十进制 uint64 值。 */
 C_API int c_key_file_get_uint64 (const CKeyFile* keyFile, CStringView group, CStringView key, uint64_t* value);
 
@@ -108,6 +110,8 @@ C_API int c_key_file_set_boolean (CKeyFile* keyFile, CStringView group, CStringV
 C_API int c_key_file_set_int64 (CKeyFile* keyFile, CStringView group, CStringView key, int64_t value);
 /** @brief 设置十进制 int32 值。 */
 C_API int c_key_file_set_int32 (CKeyFile* keyFile, CStringView group, CStringView key, int32_t value);
+/** @brief 设置十进制 integer 值；语义等同于 int32。 */
+C_API int c_key_file_set_integer (CKeyFile* keyFile, CStringView group, CStringView key, int32_t value);
 /** @brief 设置十进制 uint64 值。 */
 C_API int c_key_file_set_uint64 (CKeyFile* keyFile, CStringView group, CStringView key, uint64_t value);
 

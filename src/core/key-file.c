@@ -672,6 +672,11 @@ int c_key_file_get_int32 (const CKeyFile* keyFile, CStringView group, CStringVie
     return 0;
 }
 
+int c_key_file_get_integer (const CKeyFile* keyFile, CStringView group, CStringView key, int32_t* value)
+{
+    return c_key_file_get_int32 (keyFile, group, key, value);
+}
+
 int c_key_file_get_uint64 (const CKeyFile* keyFile, CStringView group, CStringView key, uint64_t* value)
 {
     char*    text;
@@ -1101,6 +1106,11 @@ int c_key_file_set_int64 (CKeyFile* keyFile, CStringView group, CStringView key,
 int c_key_file_set_int32 (CKeyFile* keyFile, CStringView group, CStringView key, int32_t value)
 {
     return c_key_file_set_int64 (keyFile, group, key, value);
+}
+
+int c_key_file_set_integer (CKeyFile* keyFile, CStringView group, CStringView key, int32_t value)
+{
+    return c_key_file_set_int32 (keyFile, group, key, value);
 }
 
 int c_key_file_set_uint64 (CKeyFile* keyFile, CStringView group, CStringView key, uint64_t value)
