@@ -17,6 +17,10 @@ int main (void)
 
     assert (firstRandom != NULL && secondRandom != NULL);
     assert (c_uuid_parse (c_string_view_from_cstr ("550e8400-e29b-41d4-a716-446655440000"), &uuid) == 0);
+    assert (c_uuid_equal (&uuid, &uuid));
+    first = uuid;
+    first.bytes[0] ^= 1;
+    assert (!c_uuid_equal (&uuid, &first));
     assert (c_uuid_format (&uuid, text, sizeof (text)) == 0);
     assert (strcmp (text, "550e8400-e29b-41d4-a716-446655440000") == 0);
     beforeInvalid = uuid;
@@ -28,6 +32,8 @@ int main (void)
         errno = 0;
         assert (c_uuid_is_nil (NULL, &isNil) == -1 && errno == EINVAL);
     }
+    errno = 0;
+    assert (!c_uuid_equal (NULL, &uuid) && errno == EINVAL);
     assert (c_uuid_generate_v4 (firstRandom, &first) == 0);
     assert (c_uuid_generate_v4 (secondRandom, &second) == 0);
     assert (memcmp (&first, &second, sizeof (first)) == 0);

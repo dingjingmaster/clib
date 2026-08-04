@@ -1,6 +1,7 @@
 #include "uuid.h"
 
 #include <errno.h>
+#include <string.h>
 
 static int c_uuid_hex_value (unsigned char value)
 {
@@ -97,6 +98,15 @@ int c_uuid_is_nil (const CUuid* uuid, bool* result)
         }
     }
     return 0;
+}
+
+bool c_uuid_equal (const CUuid* left, const CUuid* right)
+{
+    if (left == NULL || right == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    return memcmp (left->bytes, right->bytes, C_UUID_SIZE) == 0;
 }
 
 int c_uuid_generate_v4 (CRandom* random, CUuid* uuid)

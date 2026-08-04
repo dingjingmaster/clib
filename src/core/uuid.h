@@ -47,6 +47,14 @@ C_API int c_uuid_format (const CUuid* uuid, char* buffer, size_t capacity);
 C_API int c_uuid_is_nil (const CUuid* uuid, bool* result);
 
 /**
+ * @brief 判断两个 UUID 是否具有相同内容。
+ * @param left: 左侧 UUID，不可为 NULL。
+ * @param right: 右侧 UUID，不可为 NULL。
+ * @return 内容相同时返回 true；参数无效时返回 false 并设置 errno。
+ */
+C_API bool c_uuid_equal (const CUuid* left, const CUuid* right);
+
+/**
  * @brief 使用调用方提供的伪随机生成器生成 UUID v4。
  * @param random: 有效 CRandom，不可为 NULL。
  * @param uuid: 接收 UUID 的位置，不可为 NULL。
