@@ -1,5 +1,6 @@
 #include "date.h"
 
+#include <errno.h>
 #include <limits.h>
 
 static bool c_date_leap_year (int32_t year)
@@ -90,6 +91,26 @@ bool c_date_is_valid (const CDate* date)
 {
     return date != NULL && date->year >= 1 && date->year <= 9999 && date->month >= 1 && date->month <= 12 &&
            date->day >= 1 && date->day <= c_date_days_in_month_impl (date->year, date->month);
+}
+
+int c_date_get_weekday (const CDate* date, uint32_t* weekday)
+{
+    int32_t              year;
+    uint32_t             month;
+    static const uint8_t offsets[] = {0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4};
+    uint32_t             sundayBased;
+
+    if (!c_date_is_valid (date) || weekday == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    year = date->year;
+    month = date->month;
+    if (month < 3)
+        --year;
+    sundayBased = (uint32_t)((year + year / 4 - year / 100 + year / 400 + offsets[month - 1] + date->day) % 7);
+    *weekday = sundayBased == 0 ? 7 : sundayBased;
+    return 0;
 }
 
 int c_date_compare (const CDate* left, const CDate* right)

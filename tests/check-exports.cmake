@@ -138,6 +138,7 @@ set(
     c_date_compare
     c_date_days_between
     c_date_add_days
+    c_date_get_weekday
     c_datetime_init_utc
     c_datetime_init_offset
     c_datetime_now_utc
