@@ -48,6 +48,8 @@ C_API int c_datetime_get_time (const CDateTime* dateTime, uint32_t* hour, uint32
 C_API int c_datetime_get_weekday (const CDateTime* dateTime, uint32_t* weekday);
 /** @brief 获取日期在当前年份中的序号，范围为 1..366。 */
 C_API int c_datetime_get_day_of_year (const CDateTime* dateTime, uint32_t* dayOfYear);
+/** @brief 获取当前分钟内的秒数，包含微秒小数部分。 */
+C_API int c_datetime_get_seconds (const CDateTime* dateTime, double* seconds);
 /** 读取保存的 UTC 偏移秒数。 */
 C_API int c_datetime_get_offset (const CDateTime* dateTime, int32_t* utcOffsetSeconds);
 /** 将日期时间增加微秒数。 */

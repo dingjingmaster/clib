@@ -319,6 +319,23 @@ int c_datetime_get_day_of_year (const CDateTime* dateTime, uint32_t* dayOfYear)
     return 0;
 }
 
+int c_datetime_get_seconds (const CDateTime* dateTime, double* seconds)
+{
+    uint32_t hour;
+    uint32_t minute;
+    uint32_t second;
+    uint32_t microsecond;
+
+    if (dateTime == NULL || seconds == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_datetime_get_time (dateTime, &hour, &minute, &second, &microsecond) != 0)
+        return -1;
+    *seconds = (double)second + (double)microsecond / 1000000.0;
+    return 0;
+}
+
 int c_datetime_get_offset (const CDateTime* dateTime, int32_t* utcOffsetSeconds)
 {
     if (dateTime == NULL || utcOffsetSeconds == NULL) {
