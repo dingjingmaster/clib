@@ -1134,6 +1134,11 @@ error:
     return -1;
 }
 
+int c_datetime_format (const CDateTime* dateTime, CStringView pattern, char** text, size_t* size)
+{
+    return c_datetime_format_pattern (dateTime, pattern, text, size);
+}
+
 int c_datetime_convert_timezone (const CDateTime* source, const CTimeZoneRules* rules, CDateTime* result)
 {
     int32_t offset;

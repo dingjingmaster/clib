@@ -177,7 +177,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - `CDateTime` 保存 Unix 微秒瞬时值和构造时固定的 UTC 偏移秒数；同一瞬时可由不同偏移表示，比较只比较 Unix 微秒值。支持 Unix 秒/微秒双向互操作、带固定偏移的 Unix 秒/微秒构造以及按命名时区历史规则的 Unix 秒/微秒构造，秒级输出对负小数采用 floor；`c_datetime_add_hours()`/`c_datetime_add_minutes()`/`c_datetime_add_seconds()` 提供带溢出检查的固定时长调整。`c_datetime_now_local()` 获取当前瞬时并附加调用时系统固定 UTC 偏移；`c_datetime_init_today_utc()`/`c_datetime_init_today_local()` 初始化当前日期午夜。
 - UTC/固定偏移构造会校验公历日期和时分秒微秒范围；字段读取按保存偏移展开，支持跨 Unix epoch 的负时间。
 - `c_datetime_parse_iso8601()` 和 `c_datetime_format_iso8601()` 支持固定宽度日期、时分秒、可选微秒和 `Z`/数值偏移；失败时保持 DateTime 输出不变。
-- `c_datetime_format_pattern()` 的 `%Z` 对零偏移输出 `UTC`，对固定非零偏移输出 `UTC±HH:MM`；它不伪造命名时区缩写。
+- `c_datetime_format()`/`c_datetime_format_pattern()` 的 `%Z` 对零偏移输出 `UTC`，对固定非零偏移输出 `UTC±HH:MM`；它不伪造命名时区缩写。
 - `c_datetime_convert_timezone()` 保持瞬时值不变，按命名 `CTimeZoneRules` 的历史偏移重新展开；当前仍不承诺 DateTime 跨线程并发访问。
 - `c_datetime_add_us()` 只改变瞬时值并保留偏移；负 Unix 时间和负偏移的展开会进行无溢出检查。`c_datetime_add_days()`、`c_datetime_add_weeks()`、`c_datetime_add_months()` 和 `c_datetime_add_years()` 按保存的 UTC 偏移重新展开日历字段，月末和闰日沿用 `CDate` 的截断规则，失败保持原值。`c_datetime_difference()` 返回 `right - left` 的 Unix 微秒差，溢出时保持输出不变。
 - `c_datetime_get_ymd()`、`c_datetime_get_year()`、`c_datetime_get_month()`、`c_datetime_get_day()`/`c_datetime_get_day_of_month()`、`c_datetime_get_hour()` 和 `c_datetime_get_minute()` 提供日期/单字段读取，复用现有保存偏移展开逻辑；`c_datetime_get_day_of_week()` 和 `c_datetime_get_utc_offset()` 提供 GLib 兼容命名入口，`c_datetime_get_week_numbering_year()`/`c_datetime_get_week_of_year()` 提供 ISO 周历年份和周号兼容入口。

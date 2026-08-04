@@ -1,8 +1,10 @@
 #include <clib/date-time.h>
+#include <clib/memory.h>
 
 #include <assert.h>
 #include <errno.h>
 #include <stdint.h>
+#include <string.h>
 
 int main (void)
 {
@@ -27,6 +29,8 @@ int main (void)
     size_t               errorOffset;
     int32_t              offset;
     int32_t              localOffset;
+    char*                formatted;
+    size_t               formattedSize;
     double               seconds;
     CTimeZoneRules*      rules = c_timezone_rules_new ("America/New_York");
     CTimeZone            localTimezone;
@@ -68,6 +72,9 @@ int main (void)
     assert (c_datetime_get_iso_week (&dateTime, &isoYear, &isoWeek) == 0 && isoYear == 1970 && isoWeek == 1);
     assert (c_datetime_get_week_numbering_year (&dateTime, &isoYear) == 0 && isoYear == 1970);
     assert (c_datetime_get_week_of_year (&dateTime, &year) == 0 && year == 1);
+    assert (c_datetime_format (&dateTime, c_string_view_from_cstr ("%F %T"), &formatted, &formattedSize) == 0 &&
+            strcmp (formatted, "1970-01-01 00:00:00") == 0 && formattedSize == strlen (formatted));
+    c_free (formatted);
     assert (c_datetime_init_offset (&shifted, &date, 1, 0, 0, 0, 3600) == 0);
     assert (c_datetime_to_unix_us (&shifted, &unixUs) == 0 && unixUs == 0);
     assert (c_datetime_get_offset (&shifted, &offset) == 0 && offset == 3600);
