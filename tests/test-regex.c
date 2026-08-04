@@ -100,6 +100,22 @@ static void test_regex_replace_split (void)
             strcmp (values[0], "a") == 0 && strcmp (values[1], "b") == 0 && strcmp (values[2], "c") == 0);
     c_strv_free (values, count);
     c_regex_free (regex);
+
+    regex = c_regex_new (c_string_view_from_cstr ("(\\w+)-(\\w+)"), &errorOffset);
+    assert (regex != NULL);
+    assert (c_regex_replace (regex, c_string_view_from_cstr ("left-right"), c_string_view_from_cstr ("\\2/\\1"),
+                             &result, &replacements) == 0 &&
+            strcmp (result, "right/left") == 0 && replacements == 1);
+    c_free (result);
+    assert (c_regex_replace (regex, c_string_view_from_cstr ("left-right"), c_string_view_from_cstr ("\\g{2}/\\g{1}"),
+                             &result, NULL) == 0 &&
+            strcmp (result, "right/left") == 0);
+    c_free (result);
+    errno = 0;
+    assert (c_regex_replace (regex, c_string_view_from_cstr ("left-right"), c_string_view_from_cstr ("\\3"), &result,
+                             NULL) == -1 &&
+            errno == EINVAL);
+    c_regex_free (regex);
 }
 
 int main (void)
