@@ -343,6 +343,23 @@ int c_datetime_from_unix_seconds_offset (CDateTime* dateTime, int64_t unixSecond
     return 0;
 }
 
+int c_datetime_from_unix_seconds_timezone (CDateTime* dateTime, int64_t unixSeconds, const CTimeZoneRules* rules)
+{
+    CDateTime source;
+    CDateTime result;
+
+    if (dateTime == NULL || rules == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_datetime_from_unix_seconds (&source, unixSeconds) != 0)
+        return -1;
+    if (c_datetime_convert_timezone (&source, rules, &result) != 0)
+        return -1;
+    *dateTime = result;
+    return 0;
+}
+
 int c_datetime_to_unix_us (const CDateTime* dateTime, int64_t* unixUs)
 {
     if (dateTime == NULL || unixUs == NULL) {

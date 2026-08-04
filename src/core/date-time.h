@@ -49,6 +49,8 @@ C_API int c_datetime_from_unix_us_offset (CDateTime* dateTime, int64_t unixUs, i
 C_API int c_datetime_from_unix_seconds (CDateTime* dateTime, int64_t unixSeconds);
 /** 从 Unix 秒时间戳初始化带固定 UTC 偏移的日期时间。 */
 C_API int c_datetime_from_unix_seconds_offset (CDateTime* dateTime, int64_t unixSeconds, int32_t utcOffsetSeconds);
+/** 从 Unix 秒时间戳初始化命名时区日期时间。 */
+C_API int c_datetime_from_unix_seconds_timezone (CDateTime* dateTime, int64_t unixSeconds, const CTimeZoneRules* rules);
 /** 获取 Unix 微秒时间戳。 */
 C_API int c_datetime_to_unix_us (const CDateTime* dateTime, int64_t* unixUs);
 /** 获取 Unix 秒时间戳；负时间按 floor 取整。 */
