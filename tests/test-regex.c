@@ -24,7 +24,7 @@ static void test_regex (void)
             errno == ERANGE && count == 2);
     c_regex_free (regex);
 
-    regex = c_regex_new (c_string_view_from_cstr ("^(a)?(b)$"), &errorOffset);
+    regex = c_regex_new (c_string_view_from_cstr ("^(?<first>a)?(?<second>b)$"), &errorOffset);
     assert (regex != NULL);
     assert (c_regex_match_captures (regex, c_string_view_from_cstr ("b"), captures, 3, &count) == 0 && count == 3 &&
             captures[0].start == 0 && captures[0].end == 1 && captures[1].start == SIZE_MAX &&
@@ -46,7 +46,7 @@ static void test_regex_match_info (void)
     CStringView      value;
     size_t           errorOffset;
 
-    regex = c_regex_new (c_string_view_from_cstr ("^(a)?(b)$"), &errorOffset);
+    regex = c_regex_new (c_string_view_from_cstr ("^(?<first>a)?(?<second>b)$"), &errorOffset);
     assert (regex != NULL);
     info = c_regex_match_info_new (regex, c_string_view_from_cstr ("b"));
     assert (info != NULL && c_regex_match_info_has_match (info) && c_regex_match_info_count (info) == 3);
@@ -54,6 +54,13 @@ static void test_regex_match_info (void)
             c_string_view_equal (value, c_string_view_from_cstr ("b")));
     assert (c_regex_match_info_get_capture (info, 1, &capture, &value) == 0 && capture.start == SIZE_MAX &&
             capture.end == SIZE_MAX && value.size == 0);
+    assert (c_regex_match_info_get_named_capture (info, c_string_view_from_cstr ("second"), &capture, &value) == 0 &&
+            c_string_view_equal (value, c_string_view_from_cstr ("b")));
+    assert (c_regex_match_info_get_named_capture (info, c_string_view_from_cstr ("first"), &capture, &value) == 0 &&
+            capture.start == SIZE_MAX && value.size == 0);
+    errno = 0;
+    assert (c_regex_match_info_get_named_capture (info, c_string_view_from_cstr ("missing"), &capture, &value) == -1 &&
+            errno == ENOENT);
     c_regex_match_info_free (info);
     info = c_regex_match_info_new (regex, c_string_view_from_cstr ("c"));
     assert (info != NULL && !c_regex_match_info_has_match (info) && c_regex_match_info_count (info) == 0);

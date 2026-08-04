@@ -96,6 +96,9 @@ C_API size_t c_regex_match_info_count (const CRegexMatchInfo* info);
  */
 C_API int c_regex_match_info_get_capture (const CRegexMatchInfo* info, size_t index, CRegexCapture* capture,
                                           CStringView* value);
+/** @brief 按命名捕获组读取范围和文本；未知名称返回 ENOENT。 */
+C_API int c_regex_match_info_get_named_capture (const CRegexMatchInfo* info, CStringView name, CRegexCapture* capture,
+                                                CStringView* value);
 /** 前进到下一个匹配；无后续匹配时 matched 为 false。 */
 C_API int c_regex_match_info_next (CRegexMatchInfo* info, bool* matched);
 

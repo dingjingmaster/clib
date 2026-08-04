@@ -576,7 +576,7 @@ Default_Ignorable_Code_Point 范围。
 
 ### 2.22 PCRE2 UTF-8 正则
 
-`c_regex_new()`、`c_regex_new_full()`、`c_regex_match()` 和 `c_regex_match_captures()` 使用仓库内私有静态 PCRE2 10.47 8-bit 库，按 UTF-8/UCP 语义编译并匹配；`c_regex_new()` 保持默认 flags，`c_regex_new_full()` 支持 caseless、multiline、dotall 和 extended。编译错误返回 `EILSEQ` 和错误偏移，输入 UTF-8 无效同样返回 `EILSEQ`。匹配上下文设置固定 match/depth/heap 上限，资源耗尽返回 `ERANGE`。捕获范围使用文本字节偏移，`captures[0]` 是完整匹配，未参与匹配的可选捕获使用 `SIZE_MAX`；`CRegexMatchInfo` 复制输入文本和编译模式并拥有捕获结果，可在正则对象释放后通过 `c_regex_match_info_next()` 继续迭代。`c_regex_replace()` 对全部匹配执行替换，支持 `\\1` 和 `\\g{1}` 反向引用，未参与匹配的组替换为空；`c_regex_split()` 返回拥有型字符串向量；两者均不暴露 PCRE2 对象或系统依赖符号。
+`c_regex_new()`、`c_regex_new_full()`、`c_regex_match()` 和 `c_regex_match_captures()` 使用仓库内私有静态 PCRE2 10.47 8-bit 库，按 UTF-8/UCP 语义编译并匹配；`c_regex_new()` 保持默认 flags，`c_regex_new_full()` 支持 caseless、multiline、dotall 和 extended。编译错误返回 `EILSEQ` 和错误偏移，输入 UTF-8 无效同样返回 `EILSEQ`。匹配上下文设置固定 match/depth/heap 上限，资源耗尽返回 `ERANGE`。捕获范围使用文本字节偏移，`captures[0]` 是完整匹配，未参与匹配的可选捕获使用 `SIZE_MAX`；`CRegexMatchInfo` 复制输入文本和编译模式并拥有捕获结果，支持按索引或命名组读取，可在正则对象释放后通过 `c_regex_match_info_next()` 继续迭代。`c_regex_replace()` 对全部匹配执行替换，支持 `\\1` 和 `\\g{1}` 反向引用，未参与匹配的组替换为空；`c_regex_split()` 返回拥有型字符串向量；两者均不暴露 PCRE2 对象或系统依赖符号。
 
 ### 2.23 严格 IDNA2008 ToASCII
 

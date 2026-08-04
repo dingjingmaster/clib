@@ -11,6 +11,7 @@
 
 #include <errno.h>
 #include <stdint.h>
+#include <string.h>
 
 #define C_REGEX_MATCH_LIMIT 1000000U
 #define C_REGEX_DEPTH_LIMIT 10000U
@@ -265,6 +266,30 @@ int c_regex_match_info_get_capture (const CRegexMatchInfo* info, size_t index, C
         *value = c_string_view_from_data (info->text + capture->start, capture->end - capture->start);
     }
     return 0;
+}
+
+int c_regex_match_info_get_named_capture (const CRegexMatchInfo* info, CStringView name, CRegexCapture* capture,
+                                          CStringView* value)
+{
+    char* nameData;
+    int   number;
+
+    if (info == NULL || (name.data == NULL && name.size != 0) || name.size == 0 || capture == NULL || value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    nameData = c_malloc (name.size + 1);
+    if (nameData == NULL)
+        return -1;
+    memcpy (nameData, name.data, name.size);
+    nameData[name.size] = '\0';
+    number = pcre2_substring_number_from_name (info->code, (PCRE2_SPTR)nameData);
+    c_free (nameData);
+    if (number < 0) {
+        errno = ENOENT;
+        return -1;
+    }
+    return c_regex_match_info_get_capture (info, (size_t)number, capture, value);
 }
 
 int c_regex_match_info_next (CRegexMatchInfo* info, bool* matched)
