@@ -23,6 +23,8 @@ static void test_format_preservation (void)
     assert (bookmark != NULL);
     assert (c_bookmark_file_get_size (bookmark) == c_bookmark_file_size (bookmark));
     assert (c_bookmark_file_load (bookmark, c_string_view_from_data (source, sizeof (source) - 1), &errorOffset) == 0);
+    assert (c_bookmark_file_load_from_data (bookmark, c_string_view_from_data (source, sizeof (source) - 1),
+                                            &errorOffset) == 0);
     assert (c_bookmark_file_to_data (bookmark, &data, &size) == 0 && size == sizeof (source) - 1 &&
             memcmp (data, source, size) == 0);
     c_free (data);
@@ -218,7 +220,7 @@ int main (void)
         CBookmarkFile* loaded = c_bookmark_file_new ();
         assert (loaded != NULL && c_file_create_temp (&path) == 0);
         assert (c_bookmark_file_add_item (bookmark, c_string_view_from_cstr ("https://example.test/b")) == 0);
-        assert (c_bookmark_file_save_to_file (bookmark, path) == 0);
+        assert (c_bookmark_file_to_file (bookmark, path) == 0);
         assert (c_bookmark_file_load_from_file (loaded, path, &errorOffset) == 0 &&
                 c_bookmark_file_has_item (loaded, c_string_view_from_cstr ("https://example.test/b")));
         c_bookmark_file_free (loaded);

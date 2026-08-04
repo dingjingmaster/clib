@@ -699,12 +699,14 @@ set(
     c_bookmark_file_has_item
     c_bookmark_file_load
     c_bookmark_file_load_from_file
+    c_bookmark_file_load_from_data
     c_bookmark_file_new
     c_bookmark_file_copy
     c_bookmark_file_set_description
     c_bookmark_file_set_title
     c_bookmark_file_to_data
     c_bookmark_file_save_to_file
+    c_bookmark_file_to_file
     c_bookmark_file_set_mime_type
     c_bookmark_file_get_mime_type
     c_bookmark_file_set_icon

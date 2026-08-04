@@ -536,6 +536,11 @@ int c_bookmark_file_load_from_file (CBookmarkFile* bookmark, const char* path, s
     return result;
 }
 
+int c_bookmark_file_load_from_data (CBookmarkFile* bookmark, CStringView data, size_t* errorOffset)
+{
+    return c_bookmark_file_load (bookmark, data, errorOffset);
+}
+
 int c_bookmark_file_add_item (CBookmarkFile* bookmark, CStringView uri)
 {
     CBookmarkItem* item;
@@ -1314,4 +1319,9 @@ int c_bookmark_file_save_to_file (const CBookmarkFile* bookmark, const char* pat
     result = c_file_write_all_atomic (path, data, size);
     c_free (data);
     return result;
+}
+
+int c_bookmark_file_to_file (const CBookmarkFile* bookmark, const char* path)
+{
+    return c_bookmark_file_save_to_file (bookmark, path);
 }
