@@ -617,6 +617,7 @@ set(
     c_key_file_free
     c_key_file_get_string
     c_key_file_get_locale_string
+    c_key_file_get_locale_for_key
     c_key_file_get_boolean
     c_key_file_get_int64
     c_key_file_get_int32

@@ -54,6 +54,9 @@ C_API int c_key_file_get_string (const CKeyFile* keyFile, CStringView group, CSt
 /** @brief 获取 locale 专属字符串；优先读取 key[locale]，不存在时回退到基础 key。 */
 C_API int c_key_file_get_locale_string (const CKeyFile* keyFile, CStringView group, CStringView key, CStringView locale,
                                         char** value);
+/** @brief 获取实际命中的 locale；基础 key 回退时返回空字符串。 */
+C_API int c_key_file_get_locale_for_key (const CKeyFile* keyFile, CStringView group, CStringView key,
+                                         CStringView locale, char** result);
 
 /** @brief 获取严格的布尔值；接受 true/false、yes/no 和 1/0。 */
 C_API int c_key_file_get_boolean (const CKeyFile* keyFile, CStringView group, CStringView key, bool* value);

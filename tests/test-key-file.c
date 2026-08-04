@@ -143,6 +143,11 @@ static void test_key_file_round_trip (void)
                                           c_string_view_from_cstr ("zh_CN.UTF-8"), &value) == 0 &&
             strcmp (value, "中文") == 0);
     c_free (value);
+    assert (c_key_file_get_locale_for_key (keyFile, c_string_view_from_cstr ("group"),
+                                           c_string_view_from_cstr ("title"), c_string_view_from_cstr ("zh_CN.UTF-8"),
+                                           &value) == 0 &&
+            strcmp (value, "zh") == 0);
+    c_free (value);
     assert (c_key_file_remove_group (keyFile, c_string_view_from_cstr ("new")) == 0);
     assert (!c_key_file_has_group (keyFile, c_string_view_from_cstr ("new")));
     c_key_file_free (keyFile);

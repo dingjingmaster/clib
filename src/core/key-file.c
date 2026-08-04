@@ -548,6 +548,66 @@ int c_key_file_get_locale_string (const CKeyFile* keyFile, CStringView group, CS
     return c_key_file_get_string (keyFile, group, key, value);
 }
 
+int c_key_file_get_locale_for_key (const CKeyFile* keyFile, CStringView group, CStringView key, CStringView locale,
+                                   char** result)
+{
+    char** variants = NULL;
+    size_t variantCount = 0;
+    size_t index;
+    char*  localeName = NULL;
+
+    if (result == NULL || (locale.data == NULL && locale.size != 0)) {
+        errno = EINVAL;
+        return -1;
+    }
+    *result = NULL;
+    if (locale.size != 0) {
+        localeName = c_malloc (locale.size + 1);
+        if (localeName == NULL)
+            return -1;
+        memcpy (localeName, locale.data, locale.size);
+        localeName[locale.size] = '\0';
+    }
+    if (c_system_get_locale_variants (locale.size == 0 ? "C" : localeName, &variants, &variantCount) == 0) {
+        for (index = 0; index != variantCount; ++index) {
+            char* localeKey = c_key_locale_name (key, c_string_view_from_cstr (variants[index]));
+            bool  found;
+            if (localeKey == NULL)
+                break;
+            found = c_key_file_has_key (keyFile, group, c_string_view_from_cstr (localeKey));
+            c_free (localeKey);
+            if (found) {
+                *result = c_strdup (variants[index]);
+                c_strv_free (variants, variantCount);
+                c_free (localeName);
+                return *result == NULL ? -1 : 0;
+            }
+        }
+        c_strv_free (variants, variantCount);
+    } else if (locale.size != 0) {
+        char* localeKey = c_key_locale_name (key, locale);
+        bool  found;
+        if (localeKey == NULL) {
+            c_free (localeName);
+            return -1;
+        }
+        found = c_key_file_has_key (keyFile, group, c_string_view_from_cstr (localeKey));
+        c_free (localeKey);
+        if (found) {
+            *result = c_strdup (localeName);
+            c_free (localeName);
+            return *result == NULL ? -1 : 0;
+        }
+    }
+    c_free (localeName);
+    if (c_key_file_has_key (keyFile, group, key)) {
+        *result = c_strdup ("");
+        return *result == NULL ? -1 : 0;
+    }
+    errno = ENOENT;
+    return -1;
+}
+
 int c_key_file_get_boolean (const CKeyFile* keyFile, CStringView group, CStringView key, bool* value)
 {
     char* text;
