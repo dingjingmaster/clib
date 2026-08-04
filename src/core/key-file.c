@@ -594,6 +594,29 @@ int c_key_file_get_int64 (const CKeyFile* keyFile, CStringView group, CStringVie
     return 0;
 }
 
+int c_key_file_get_uint64 (const CKeyFile* keyFile, CStringView group, CStringView key, uint64_t* value)
+{
+    char*    text;
+    uint64_t parsed;
+    size_t   consumed;
+
+    if (value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_key_file_get_string (keyFile, group, key, &text) != 0)
+        return -1;
+    consumed = 0;
+    if (c_ascii_to_uint64 (c_string_view_from_cstr (text), 10, &parsed, &consumed) != 0 || consumed != strlen (text)) {
+        c_free (text);
+        errno = EINVAL;
+        return -1;
+    }
+    c_free (text);
+    *value = parsed;
+    return 0;
+}
+
 int c_key_file_get_double (const CKeyFile* keyFile, CStringView group, CStringView key, double* value)
 {
     char*  text;
@@ -779,6 +802,16 @@ int c_key_file_set_int64 (CKeyFile* keyFile, CStringView group, CStringView key,
     size_t required;
 
     if (c_ascii_from_int64 (value, 10, buffer, sizeof (buffer), &required) != 0)
+        return -1;
+    return c_key_file_set_string (keyFile, group, key, (CStringView){buffer, required});
+}
+
+int c_key_file_set_uint64 (CKeyFile* keyFile, CStringView group, CStringView key, uint64_t value)
+{
+    char   buffer[32];
+    size_t required;
+
+    if (c_ascii_from_uint64 (value, 10, buffer, sizeof (buffer), &required) != 0)
         return -1;
     return c_key_file_set_string (keyFile, group, key, (CStringView){buffer, required});
 }

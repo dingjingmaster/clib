@@ -60,6 +60,8 @@ C_API int c_key_file_get_boolean (const CKeyFile* keyFile, CStringView group, CS
 
 /** @brief 获取严格的十进制 int64 值。 */
 C_API int c_key_file_get_int64 (const CKeyFile* keyFile, CStringView group, CStringView key, int64_t* value);
+/** @brief 获取严格的十进制 uint64 值。 */
+C_API int c_key_file_get_uint64 (const CKeyFile* keyFile, CStringView group, CStringView key, uint64_t* value);
 
 /** @brief 获取严格的 C locale double 值；失败时不修改 value。 */
 C_API int c_key_file_get_double (const CKeyFile* keyFile, CStringView group, CStringView key, double* value);
@@ -84,6 +86,8 @@ C_API int c_key_file_set_boolean (CKeyFile* keyFile, CStringView group, CStringV
 
 /** @brief 设置十进制 int64 值。 */
 C_API int c_key_file_set_int64 (CKeyFile* keyFile, CStringView group, CStringView key, int64_t value);
+/** @brief 设置十进制 uint64 值。 */
+C_API int c_key_file_set_uint64 (CKeyFile* keyFile, CStringView group, CStringView key, uint64_t value);
 
 /** @brief 设置 C locale double 值，文本格式支持 round-trip。 */
 C_API int c_key_file_set_double (CKeyFile* keyFile, CStringView group, CStringView key, double value);

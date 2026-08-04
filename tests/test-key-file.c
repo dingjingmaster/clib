@@ -85,6 +85,7 @@ static void test_key_file_round_trip (void)
     {
         bool    enabled;
         int64_t count;
+        uint64_t unsignedCount;
         double  ratio;
         char*   list[] = {"a;b", "c\\d", ""};
         char**  values;
@@ -100,6 +101,11 @@ static void test_key_file_round_trip (void)
         assert (c_key_file_get_int64 (keyFile, c_string_view_from_cstr ("new"), c_string_view_from_cstr ("count"),
                                       &count) == 0 &&
                 count == 42);
+        assert (c_key_file_set_uint64 (keyFile, c_string_view_from_cstr ("new"), c_string_view_from_cstr ("unsigned"),
+                                       UINT64_MAX) == 0);
+        assert (c_key_file_get_uint64 (keyFile, c_string_view_from_cstr ("new"), c_string_view_from_cstr ("unsigned"),
+                                       &unsignedCount) == 0 &&
+                unsignedCount == UINT64_MAX);
         assert (c_key_file_set_double (keyFile, c_string_view_from_cstr ("new"), c_string_view_from_cstr ("ratio"),
                                        1.25) == 0);
         assert (c_key_file_get_double (keyFile, c_string_view_from_cstr ("new"), c_string_view_from_cstr ("ratio"),
@@ -114,9 +120,9 @@ static void test_key_file_round_trip (void)
         c_strv_free (values, valueCount);
     }
     assert (c_key_file_to_data (keyFile, &data, &size) == 0);
-    assert (size == strlen ("[group]\nkey=updated\n[new]\nanswer=42\nenabled=true\ncount=42\nratio=1."
+    assert (size == strlen ("[group]\nkey=updated\n[new]\nanswer=42\nenabled=true\ncount=42\nunsigned=18446744073709551615\nratio=1."
                             "25\nlist=a\\;b;c\\\\d;\n"));
-    assert (strcmp (data, "[group]\nkey=updated\n[new]\nanswer=42\nenabled=true\ncount=42\nratio=1.25\nlist="
+    assert (strcmp (data, "[group]\nkey=updated\n[new]\nanswer=42\nenabled=true\ncount=42\nunsigned=18446744073709551615\nratio=1.25\nlist="
                           "a\\;b;c\\\\d;\n") == 0);
     c_free (data);
     assert (c_key_file_set_locale_string (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("title"),
