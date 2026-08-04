@@ -44,6 +44,10 @@ C_API int c_datetime_get_date (const CDateTime* dateTime, CDate* date);
 /** 读取按保存偏移展开的时分秒和微秒。 */
 C_API int c_datetime_get_time (const CDateTime* dateTime, uint32_t* hour, uint32_t* minute, uint32_t* second,
                                uint32_t* microsecond);
+/** @brief 获取 ISO 星期编号，周一为 1、周日为 7。 */
+C_API int c_datetime_get_weekday (const CDateTime* dateTime, uint32_t* weekday);
+/** @brief 获取日期在当前年份中的序号，范围为 1..366。 */
+C_API int c_datetime_get_day_of_year (const CDateTime* dateTime, uint32_t* dayOfYear);
 /** 读取保存的 UTC 偏移秒数。 */
 C_API int c_datetime_get_offset (const CDateTime* dateTime, int32_t* utcOffsetSeconds);
 /** 将日期时间增加微秒数。 */

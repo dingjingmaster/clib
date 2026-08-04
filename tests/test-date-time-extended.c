@@ -14,6 +14,8 @@ int main (void)
     const char*     abbreviation = NULL;
     size_t          size = 0;
     size_t          errorOffset = 0;
+    uint32_t        weekday;
+    uint32_t        dayOfYear;
     CDateTime       sentinel = {123, 456};
 
     assert (c_datetime_parse_iso8601 (c_string_view_from_cstr ("2024-02-29T12:34:56.123456+08:00"), &value,
@@ -39,6 +41,8 @@ int main (void)
     assert (c_datetime_format_pattern (&value, c_string_view_from_cstr ("%c|%x|%X|%v"), &text, &size) == 0 &&
             strcmp (text, "Thu Feb 29 12:34:56 2024|02/29/24|12:34:56|29-Feb-2024") == 0);
     c_free (text);
+    assert (c_datetime_get_weekday (&value, &weekday) == 0 && weekday == 4);
+    assert (c_datetime_get_day_of_year (&value, &dayOfYear) == 0 && dayOfYear == 60);
     assert (c_datetime_parse_iso8601 (c_string_view_from_cstr ("2024-02-30T12:00:00Z"), &sentinel, &errorOffset) == -1);
     assert (errno == EINVAL && errorOffset > 0 && sentinel.unixUs == 123 && sentinel.utcOffsetSeconds == 456);
 

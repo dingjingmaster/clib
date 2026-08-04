@@ -283,6 +283,42 @@ int c_datetime_get_time (const CDateTime* dateTime, uint32_t* hour, uint32_t* mi
     return c_datetime_components (dateTime, &date, hour, minute, second, microsecond);
 }
 
+int c_datetime_get_weekday (const CDateTime* dateTime, uint32_t* weekday)
+{
+    CDate    date;
+    uint32_t hour;
+    uint32_t minute;
+    uint32_t second;
+    uint32_t microsecond;
+
+    if (dateTime == NULL || weekday == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_datetime_components (dateTime, &date, &hour, &minute, &second, &microsecond) != 0)
+        return -1;
+    *weekday = c_datetime_iso_weekday (&date);
+    return 0;
+}
+
+int c_datetime_get_day_of_year (const CDateTime* dateTime, uint32_t* dayOfYear)
+{
+    CDate    date;
+    uint32_t hour;
+    uint32_t minute;
+    uint32_t second;
+    uint32_t microsecond;
+
+    if (dateTime == NULL || dayOfYear == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_datetime_components (dateTime, &date, &hour, &minute, &second, &microsecond) != 0)
+        return -1;
+    *dayOfYear = c_datetime_day_of_year (&date);
+    return 0;
+}
+
 int c_datetime_get_offset (const CDateTime* dateTime, int32_t* utcOffsetSeconds)
 {
     if (dateTime == NULL || utcOffsetSeconds == NULL) {
