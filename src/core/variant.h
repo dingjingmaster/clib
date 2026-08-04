@@ -93,15 +93,17 @@ C_API int c_variant_get_int32 (const CVariant* variant, int32_t* value);
 C_API int c_variant_get_uint32 (const CVariant* variant, uint32_t* value);
 C_API int c_variant_get_handle (const CVariant* variant, int32_t* value);
 /** @brief 获取字符串借用视图。 */
-C_API int      c_variant_get_string (const CVariant* variant, CStringView* value);
-C_API int      c_variant_get_object_path (const CVariant* variant, CStringView* value);
-C_API int      c_variant_get_signature (const CVariant* variant, CStringView* value);
-C_API int      c_variant_get_maybe (const CVariant* variant, CVariant** child);
-C_API int      c_variant_get_maybe_child_type (const CVariant* variant, CVariantType* childType);
-C_API int      c_variant_get_variant (const CVariant* variant, CVariant** child);
-C_API int      c_variant_get_dict_entry (const CVariant* variant, CVariant** key, CVariant** value);
-C_API int      c_variant_get_dictionary_types (const CVariant* variant, CVariantType* keyType, CVariantType* valueType);
-C_API int      c_variant_get_fixed_array_element_type (const CVariant* variant, CVariantType* elementType);
+C_API int c_variant_get_string (const CVariant* variant, CStringView* value);
+C_API int c_variant_get_object_path (const CVariant* variant, CStringView* value);
+C_API int c_variant_get_signature (const CVariant* variant, CStringView* value);
+C_API int c_variant_get_maybe (const CVariant* variant, CVariant** child);
+C_API int c_variant_get_maybe_child_type (const CVariant* variant, CVariantType* childType);
+C_API int c_variant_get_variant (const CVariant* variant, CVariant** child);
+C_API int c_variant_get_dict_entry (const CVariant* variant, CVariant** key, CVariant** value);
+C_API int c_variant_get_dictionary_types (const CVariant* variant, CVariantType* keyType, CVariantType* valueType);
+C_API int c_variant_get_fixed_array_element_type (const CVariant* variant, CVariantType* elementType);
+/** 获取普通 Array 的元素类型。 */
+C_API int      c_variant_get_array_element_type (const CVariant* variant, CVariantType* elementType);
 C_API int      c_variant_dictionary_lookup (const CVariant* variant, const CVariant* key, CVariant** value);
 C_API bool     c_variant_is_normal_form (const CVariant* variant);
 C_API bool     c_variant_equal (const CVariant* left, const CVariant* right);

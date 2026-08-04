@@ -863,6 +863,16 @@ int c_variant_get_fixed_array_element_type (const CVariant* variant, CVariantTyp
     return 0;
 }
 
+int c_variant_get_array_element_type (const CVariant* variant, CVariantType* elementType)
+{
+    if (variant == NULL || variant->type != C_VARIANT_TYPE_ARRAY || elementType == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *elementType = variant->value.tuple.elementType;
+    return 0;
+}
+
 static bool c_variant_key_equal (const CVariant* left, const CVariant* right)
 {
     if (left == NULL || right == NULL || left->type != right->type)
