@@ -87,6 +87,9 @@ static void test_markup_errors (void)
             errno == EINVAL);
     errno = 0;
     assert (c_markup_parse (c_string_view_from_cstr ("<a>"), &parser, NULL, &errorOffset) == -1 && errno == EINVAL);
+    errno = 0;
+    assert (c_markup_parse (c_string_view_from_cstr ("<a x=\"1\" x=\"2\"/>"), &parser, NULL, &errorOffset) == -1 &&
+            errno == EINVAL);
 }
 
 static void test_markup_context (void)
@@ -106,6 +109,12 @@ static void test_markup_context (void)
     assert (state.starts == 1 && state.ends == 1 && state.texts == 1);
     errno = 0;
     assert (c_markup_context_parse (context, c_string_view_from_cstr ("x")) == -1 && errno == EINVAL);
+    c_markup_context_free (context);
+    context = c_markup_context_new (&parser, &state);
+    assert (context != NULL);
+    errno = 0;
+    assert (c_markup_context_parse (context, c_string_view_from_cstr ("<a x=\"1\" x=\"2\"/>")) == -1 &&
+            errno == EINVAL);
     c_markup_context_free (context);
 }
 

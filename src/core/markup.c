@@ -17,6 +17,16 @@ static bool c_markup_name_nth (unsigned char value)
     return c_markup_name_first (value) || (value >= '0' && value <= '9') || value == '-' || value == '.';
 }
 
+static bool c_markup_has_attribute (const CStringView* names, size_t count, CStringView name)
+{
+    size_t index;
+
+    for (index = 0; index < count; ++index)
+        if (names[index].size == name.size && memcmp (names[index].data, name.data, name.size) == 0)
+            return true;
+    return false;
+}
+
 static void c_markup_skip_space (CStringView input, size_t* offset)
 {
     while (*offset < input.size && (input.data[*offset] == ' ' || input.data[*offset] == '\t' ||
@@ -241,6 +251,10 @@ int c_markup_parse (CStringView input, const CMarkupParser* parser, void* userDa
             }
             if (end >= input.size) {
                 result = c_markup_fail (errorOffset, offset, C_MARKUP_ERROR_UNEXPECTED_EOF);
+                goto done;
+            }
+            if (c_markup_has_attribute (names, attributeCount, (CStringView){input.data + start, nameEnd - start})) {
+                result = c_markup_fail (errorOffset, start, C_MARKUP_ERROR_PARSE);
                 goto done;
             }
             if (attributeCount == attributeCapacity) {
@@ -500,6 +514,13 @@ static int c_markup_context_consume (CMarkupContext* context)
                 }
                 if (offset >= context->size)
                     break;
+                if (c_markup_has_attribute (
+                        names, attributeCount,
+                        (CStringView){context->data + attributeStart, attributeNameEnd - attributeStart})) {
+                    c_free (names);
+                    c_free (values);
+                    return c_markup_context_fail (context, attributeStart, C_MARKUP_ERROR_PARSE);
+                }
                 if (attributeCount == attributeCapacity) {
                     size_t       nextCapacity = attributeCapacity == 0 ? 4 : attributeCapacity * 2;
                     CStringView* nextNames = c_malloc (nextCapacity * sizeof (*names));
