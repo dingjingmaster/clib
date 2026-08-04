@@ -63,6 +63,8 @@ C_API int c_datetime_get_date (const CDateTime* dateTime, CDate* date);
 C_API int c_datetime_get_year (const CDateTime* dateTime, int32_t* year);
 C_API int c_datetime_get_month (const CDateTime* dateTime, uint32_t* month);
 C_API int c_datetime_get_day (const CDateTime* dateTime, uint32_t* day);
+/** @brief GLib 兼容命名入口：读取月份中的日。 */
+C_API int c_datetime_get_day_of_month (const CDateTime* dateTime, uint32_t* day);
 /** 读取按保存偏移展开的时分秒和微秒。 */
 C_API int c_datetime_get_time (const CDateTime* dateTime, uint32_t* hour, uint32_t* minute, uint32_t* second,
                                uint32_t* microsecond);
@@ -75,6 +77,10 @@ C_API int c_datetime_get_weekday (const CDateTime* dateTime, uint32_t* weekday);
 C_API int c_datetime_get_day_of_year (const CDateTime* dateTime, uint32_t* dayOfYear);
 /** @brief 获取 ISO 周年和周数；周一为每周第一天。 */
 C_API int c_datetime_get_iso_week (const CDateTime* dateTime, int32_t* isoYear, uint32_t* isoWeek);
+/** @brief 获取 ISO 周历年份。 */
+C_API int c_datetime_get_week_numbering_year (const CDateTime* dateTime, int32_t* year);
+/** @brief 获取 ISO 周历周号。 */
+C_API int c_datetime_get_week_of_year (const CDateTime* dateTime, int32_t* week);
 /** @brief 获取当前分钟内的秒数，包含微秒小数部分。 */
 C_API int c_datetime_get_seconds (const CDateTime* dateTime, double* seconds);
 /** @brief 获取当前分钟内的秒数，包含微秒小数部分。 */

@@ -180,6 +180,7 @@ set(
     c_datetime_get_year
     c_datetime_get_month
     c_datetime_get_day
+    c_datetime_get_day_of_month
     c_datetime_get_time
     c_datetime_get_hour
     c_datetime_get_minute
@@ -187,6 +188,8 @@ set(
     c_datetime_get_weekday
     c_datetime_get_day_of_year
     c_datetime_get_iso_week
+    c_datetime_get_week_numbering_year
+    c_datetime_get_week_of_year
     c_datetime_get_seconds
     c_datetime_get_second
     c_datetime_get_microsecond

@@ -180,7 +180,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - `c_datetime_format_pattern()` 的 `%Z` 对零偏移输出 `UTC`，对固定非零偏移输出 `UTC±HH:MM`；它不伪造命名时区缩写。
 - `c_datetime_convert_timezone()` 保持瞬时值不变，按命名 `CTimeZoneRules` 的历史偏移重新展开；当前仍不承诺 DateTime 跨线程并发访问。
 - `c_datetime_add_us()` 只改变瞬时值并保留偏移；负 Unix 时间和负偏移的展开会进行无溢出检查。`c_datetime_add_days()`、`c_datetime_add_weeks()`、`c_datetime_add_months()` 和 `c_datetime_add_years()` 按保存的 UTC 偏移重新展开日历字段，月末和闰日沿用 `CDate` 的截断规则，失败保持原值。`c_datetime_difference()` 返回 `right - left` 的 Unix 微秒差，溢出时保持输出不变。
-- `c_datetime_get_year()`、`c_datetime_get_month()`、`c_datetime_get_day()`、`c_datetime_get_hour()` 和 `c_datetime_get_minute()` 提供单字段读取，复用现有保存偏移展开逻辑。
+- `c_datetime_get_year()`、`c_datetime_get_month()`、`c_datetime_get_day()`/`c_datetime_get_day_of_month()`、`c_datetime_get_hour()` 和 `c_datetime_get_minute()` 提供单字段读取，复用现有保存偏移展开逻辑；`c_datetime_get_week_numbering_year()`/`c_datetime_get_week_of_year()` 提供 ISO 周历年份和周号兼容入口。
 - `c_datetime_get_second()` 和 `c_datetime_get_microsecond()` 提供秒（含微秒小数）及微秒部分读取；旧 `c_datetime_get_seconds()` 保持兼容。
 
 ### 2.6 TimeZone

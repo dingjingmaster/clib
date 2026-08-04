@@ -440,6 +440,11 @@ int c_datetime_get_day (const CDateTime* dateTime, uint32_t* day)
     return 0;
 }
 
+int c_datetime_get_day_of_month (const CDateTime* dateTime, uint32_t* day)
+{
+    return c_datetime_get_day (dateTime, day);
+}
+
 int c_datetime_get_time (const CDateTime* dateTime, uint32_t* hour, uint32_t* minute, uint32_t* second,
                          uint32_t* microsecond)
 {
@@ -525,6 +530,32 @@ int c_datetime_get_iso_week (const CDateTime* dateTime, int32_t* isoYear, uint32
     if (c_datetime_components (dateTime, &date, &hour, &minute, &second, &microsecond) != 0)
         return -1;
     c_datetime_iso_week (&date, isoYear, isoWeek);
+    return 0;
+}
+
+int c_datetime_get_week_numbering_year (const CDateTime* dateTime, int32_t* year)
+{
+    uint32_t week;
+
+    if (year == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    return c_datetime_get_iso_week (dateTime, year, &week);
+}
+
+int c_datetime_get_week_of_year (const CDateTime* dateTime, int32_t* week)
+{
+    int32_t  isoYear;
+    uint32_t isoWeek;
+
+    if (week == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_datetime_get_iso_week (dateTime, &isoYear, &isoWeek) != 0)
+        return -1;
+    *week = (int32_t)isoWeek;
     return 0;
 }
 
