@@ -169,6 +169,8 @@ set(
     c_datetime_get_day_of_year
     c_datetime_get_iso_week
     c_datetime_get_seconds
+    c_datetime_get_second
+    c_datetime_get_microsecond
     c_datetime_add_us
     c_datetime_add_days
     c_datetime_add_weeks

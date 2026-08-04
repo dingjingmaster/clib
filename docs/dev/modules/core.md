@@ -180,6 +180,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - `c_datetime_convert_timezone()` 保持瞬时值不变，按命名 `CTimeZoneRules` 的历史偏移重新展开；当前仍不承诺 DateTime 跨线程并发访问。
 - `c_datetime_add_us()` 只改变瞬时值并保留偏移；负 Unix 时间和负偏移的展开会进行无溢出检查。`c_datetime_add_days()`、`c_datetime_add_weeks()`、`c_datetime_add_months()` 和 `c_datetime_add_years()` 按保存的 UTC 偏移重新展开日历字段，月末和闰日沿用 `CDate` 的截断规则，失败保持原值。`c_datetime_difference()` 返回 `right - left` 的 Unix 微秒差，溢出时保持输出不变。
 - `c_datetime_get_year()`、`c_datetime_get_month()`、`c_datetime_get_day()`、`c_datetime_get_hour()` 和 `c_datetime_get_minute()` 提供单字段读取，复用现有保存偏移展开逻辑。
+- `c_datetime_get_second()` 和 `c_datetime_get_microsecond()` 提供秒（含微秒小数）及微秒部分读取；旧 `c_datetime_get_seconds()` 保持兼容。
 
 ### 2.6 TimeZone
 
@@ -1316,6 +1317,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-04 | task | 增加 DateTime Unix 秒互操作 | 增加 Unix 秒级构造和输出，明确负微秒按 floor 转换并保持微秒 API 不变 | DateTime 静态/共享、负时间、导出和全量 CTest 通过 |
 | 2026-08-04 | task | 增加 DateTime 单字段 getter | 增加 year/month/day/hour/minute 查询并复用现有展开逻辑 | DateTime 静态/共享、独立头、导出和全量 CTest 通过 |
 | 2026-08-04 | task | 增加 DateTime 本地 now 构造 | 增加当前瞬时的系统固定偏移构造，保持 DateTime 输出原子性 | DateTime 静态/共享、独立头、导出和全量 CTest 通过 |
+| 2026-08-04 | task | 增加 DateTime 秒/微秒 getter | 增加单数秒和微秒部分查询，复用现有时间展开逻辑并保留旧 API | DateTime 静态/共享、独立头、导出和全量 CTest 通过 |
 | 2026-08-04 | task | 增加 TimeZone transition 区间查询 | 增加按 Unix 秒查询 `[start, end)` offset/DST 区间，复用 TZif transition 数组 | TimeZone 静态/共享、独立头、导出和全量 CTest 通过 |
 | 2026-08-04 | task | 增加 TimeZone transition 枚举 | 增加 transition 数量和按索引读取前后 offset/DST，复用已有 TZif 数据 | TimeZone 静态/共享、独立头、导出和全量 CTest 通过 |
 | 2026-08-04 | task | 扩展 Scanner C++ 注释配置 | 增加可选 `//` 单行注释跳过，默认关闭并保持原有 `/` 符号语义 | Scanner 静态/共享、独立头、导出和全量 CTest 通过 |

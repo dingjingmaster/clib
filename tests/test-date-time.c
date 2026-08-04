@@ -26,6 +26,7 @@ int main (void)
     size_t               errorOffset;
     int32_t              offset;
     int32_t              localOffset;
+    double               seconds;
     CTimeZoneRules*      rules = c_timezone_rules_new ("America/New_York");
     CTimeZone            localTimezone;
     CDateTimeLocalStatus status;
@@ -45,6 +46,8 @@ int main (void)
     assert (c_datetime_get_day (&dateTime, &day) == 0 && day == 1);
     assert (c_datetime_get_hour (&dateTime, &hour) == 0 && hour == 0);
     assert (c_datetime_get_minute (&dateTime, &minute) == 0 && minute == 0);
+    assert (c_datetime_get_second (&dateTime, &seconds) == 0 && seconds == 0.0);
+    assert (c_datetime_get_microsecond (&dateTime, &microsecond) == 0 && microsecond == 0);
     assert (c_datetime_get_iso_week (&dateTime, &isoYear, &isoWeek) == 0 && isoYear == 1970 && isoWeek == 1);
     assert (c_datetime_init_offset (&shifted, &date, 1, 0, 0, 0, 3600) == 0);
     assert (c_datetime_to_unix_us (&shifted, &unixUs) == 0 && unixUs == 0);

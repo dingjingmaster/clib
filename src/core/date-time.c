@@ -452,6 +452,24 @@ int c_datetime_get_seconds (const CDateTime* dateTime, double* seconds)
     return 0;
 }
 
+int c_datetime_get_second (const CDateTime* dateTime, double* second)
+{
+    return c_datetime_get_seconds (dateTime, second);
+}
+
+int c_datetime_get_microsecond (const CDateTime* dateTime, uint32_t* microsecond)
+{
+    uint32_t hour;
+    uint32_t minute;
+    uint32_t second;
+
+    if (microsecond == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    return c_datetime_get_time (dateTime, &hour, &minute, &second, microsecond);
+}
+
 int c_datetime_get_offset (const CDateTime* dateTime, int32_t* utcOffsetSeconds)
 {
     if (dateTime == NULL || utcOffsetSeconds == NULL) {
