@@ -24,6 +24,7 @@ struct _CScanner
     bool        identifierDash;
     bool        caseSensitiveSymbols;
     bool        skipWhitespace;
+    bool        scanFloat;
     struct
     {
         char*   name;
@@ -166,6 +167,7 @@ CScanner* c_scanner_new (CStringView input)
     scanner->identifierDash = true;
     scanner->caseSensitiveSymbols = true;
     scanner->skipWhitespace = true;
+    scanner->scanFloat = true;
     return scanner;
 }
 
@@ -320,6 +322,16 @@ int c_scanner_set_skip_whitespace (CScanner* scanner, bool skipWhitespace)
     return 0;
 }
 
+int c_scanner_set_scan_float (CScanner* scanner, bool scanFloat)
+{
+    if (scanner == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    scanner->scanFloat = scanFloat;
+    return 0;
+}
+
 bool c_scanner_is_finished (const CScanner* scanner)
 {
     return scanner != NULL && scanner->finished;
@@ -398,7 +410,8 @@ int c_scanner_next (CScanner* scanner, CScannerToken* token)
             }
         return 0;
     }
-    if ((scanner->input.data[start] >= '0' && scanner->input.data[start] <= '9') || scanner->input.data[start] == '.') {
+    if ((scanner->input.data[start] >= '0' && scanner->input.data[start] <= '9') ||
+        (scanner->scanFloat && scanner->input.data[start] == '.')) {
         end = start;
         isFloat = false;
         numberBase = 10;
@@ -430,14 +443,14 @@ int c_scanner_next (CScanner* scanner, CScannerToken* token)
             while (end < scanner->input.size && scanner->input.data[end] >= '0' && scanner->input.data[end] <= '9')
                 ++end;
         }
-        if (numberBase == 10 && end < scanner->input.size && scanner->input.data[end] == '.') {
+        if (scanner->scanFloat && numberBase == 10 && end < scanner->input.size && scanner->input.data[end] == '.') {
             isFloat = true;
             ++end;
             while (end < scanner->input.size && scanner->input.data[end] >= '0' && scanner->input.data[end] <= '9') {
                 ++end;
             }
         }
-        if (numberBase == 10 && end < scanner->input.size &&
+        if (scanner->scanFloat && numberBase == 10 && end < scanner->input.size &&
             (scanner->input.data[end] == 'e' || scanner->input.data[end] == 'E')) {
             isFloat = true;
             ++end;

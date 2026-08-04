@@ -69,7 +69,9 @@ C_API int c_scanner_set_identifier_dash (CScanner* scanner, bool allowDash);
 /** @brief 设置符号表匹配是否区分 ASCII 大小写；默认区分。 */
 C_API int c_scanner_set_case_sensitive_symbols (CScanner* scanner, bool caseSensitive);
 /** @brief 设置是否跳过空白字符；默认跳过。 */
-C_API int  c_scanner_set_skip_whitespace (CScanner* scanner, bool skipWhitespace);
+C_API int c_scanner_set_skip_whitespace (CScanner* scanner, bool skipWhitespace);
+/** @brief 设置是否扫描浮点数；默认启用。 */
+C_API int  c_scanner_set_scan_float (CScanner* scanner, bool scanFloat);
 C_API int  c_scanner_next (CScanner* scanner, CScannerToken* token);
 C_API bool c_scanner_is_finished (const CScanner* scanner);
 
