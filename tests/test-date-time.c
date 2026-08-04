@@ -35,6 +35,7 @@ int main (void)
     assert (c_datetime_get_offset (&shifted, &offset) == 0 && offset == 3600);
     assert (c_datetime_compare (&dateTime, &shifted) == 0);
     assert (c_datetime_equal (&dateTime, &shifted));
+    assert (c_datetime_hash (&dateTime) == c_datetime_hash (&shifted));
     assert (c_datetime_add_us (&dateTime, 1000001) == 0);
     assert (c_datetime_get_time (&dateTime, &hour, &minute, &second, &microsecond) == 0);
     assert (second == 1 && microsecond == 1);
@@ -53,6 +54,8 @@ int main (void)
     assert (c_datetime_get_iso_week (&dateTime, &isoYear, &isoWeek) == 0 && isoYear == 2020 && isoWeek == 3);
     errno = 0;
     assert (!c_datetime_equal (NULL, &dateTime) && errno == EINVAL);
+    errno = 0;
+    assert (c_datetime_hash (NULL) == 0 && errno == EINVAL);
     assert (c_datetime_parse_iso8601 (c_string_view_from_cstr ("2020-01-15T12:00:00-05:00"), &dateTime, &errorOffset) ==
             0);
     beforeParse = dateTime;

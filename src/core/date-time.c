@@ -399,6 +399,24 @@ bool c_datetime_equal (const CDateTime* left, const CDateTime* right)
     return left->unixUs == right->unixUs;
 }
 
+size_t c_datetime_hash (const CDateTime* dateTime)
+{
+    uint64_t value;
+    uint32_t hash;
+
+    if (dateTime == NULL) {
+        errno = EINVAL;
+        return 0;
+    }
+    value = (uint64_t)dateTime->unixUs;
+    hash = UINT32_C (2166136261);
+    hash ^= (uint32_t)value;
+    hash *= UINT32_C (16777619);
+    hash ^= (uint32_t)(value >> 32);
+    hash *= UINT32_C (16777619);
+    return (size_t)hash;
+}
+
 static int c_datetime_digit (char value)
 {
     return value >= '0' && value <= '9' ? value - '0' : -1;

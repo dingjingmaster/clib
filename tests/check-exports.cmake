@@ -157,6 +157,7 @@ set(
     c_datetime_add_us
     c_datetime_compare
     c_datetime_equal
+    c_datetime_hash
     c_timezone_init_utc
     c_timezone_init_fixed
     c_timezone_init_current
