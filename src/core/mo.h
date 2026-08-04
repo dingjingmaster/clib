@@ -30,6 +30,9 @@ C_API int c_mo_catalog_translate_context (const CMoCatalog* catalog, CStringView
 /** @brief 按 n 选择 GNU MO 双形式翻译；未命中时返回对应 msgid 副本。 */
 C_API int c_mo_catalog_translate_plural (const CMoCatalog* catalog, CStringView msgid, CStringView msgidPlural,
                                          uint64_t n, char** translation);
+/** 按 GNU gettext context 查询双形式翻译；未命中时返回对应原文副本。 */
+C_API int c_mo_catalog_translate_context_plural (const CMoCatalog* catalog, CStringView context, CStringView msgid,
+                                                 CStringView msgidPlural, uint64_t n, char** translation);
 
 C_END_EXTERN_C
 

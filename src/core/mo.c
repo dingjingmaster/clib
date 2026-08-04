@@ -298,3 +298,52 @@ int c_mo_catalog_translate_plural (const CMoCatalog* catalog, CStringView msgid,
     return c_mo_copy (n == 1 ? (const unsigned char*)msgid.data : (const unsigned char*)msgidPlural.data,
                       n == 1 ? msgid.size : msgidPlural.size, translation);
 }
+
+int c_mo_catalog_translate_context_plural (const CMoCatalog* catalog, CStringView context, CStringView msgid,
+                                           CStringView msgidPlural, uint64_t n, char** translation)
+{
+    const unsigned char* result;
+    uint32_t             length;
+    char*                contextual;
+    size_t               contextualSize;
+    size_t               form = n == 1 ? 0 : 1;
+    const unsigned char* selected;
+    uint32_t             selectedLength;
+    int                  found;
+    if (catalog == NULL || (context.size != 0 && context.data == NULL) || (msgid.size != 0 && msgid.data == NULL) ||
+        (msgidPlural.size != 0 && msgidPlural.data == NULL) || translation == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (context.size == 0)
+        return c_mo_catalog_translate_plural (catalog, msgid, msgidPlural, n, translation);
+    if (context.size > SIZE_MAX - msgid.size - 1) {
+        errno = EOVERFLOW;
+        return -1;
+    }
+    contextualSize = context.size + 1 + msgid.size;
+    contextual = c_malloc (contextualSize);
+    if (contextual == NULL)
+        return -1;
+    memcpy (contextual, context.data, context.size);
+    contextual[context.size] = '\004';
+    memcpy (contextual + context.size + 1, msgid.data, msgid.size);
+    found = c_mo_find (catalog, (CStringView){contextual, contextualSize}, &result, &length);
+    c_free (contextual);
+    if (found < 0) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (found == 0) {
+        selected = result;
+        selectedLength = length;
+        while (form != 0 && selectedLength != 0) {
+            if (*selected++ == 0)
+                --form;
+            --selectedLength;
+        }
+        return c_mo_copy (selected, selectedLength, translation);
+    }
+    return c_mo_copy (n == 1 ? (const unsigned char*)msgid.data : (const unsigned char*)msgidPlural.data,
+                      n == 1 ? msgid.size : msgidPlural.size, translation);
+}

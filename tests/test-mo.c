@@ -52,6 +52,11 @@ int main (void)
                                            c_string_view_from_cstr ("missings"), 2, &translation) == 0 &&
             strcmp (translation, "missings") == 0);
     c_free (translation);
+    assert (c_mo_catalog_translate_context_plural (catalog, c_string_view_from_cstr ("menu"),
+                                                   c_string_view_from_cstr ("one"), c_string_view_from_cstr ("many"), 2,
+                                                   &translation) == 0 &&
+            strcmp (translation, "many") == 0);
+    c_free (translation);
     {
         char*       path = NULL;
         CMoCatalog* loaded = c_mo_catalog_new ();

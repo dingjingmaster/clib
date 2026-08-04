@@ -592,6 +592,7 @@ set(
     c_mo_catalog_translate
     c_mo_catalog_translate_context
     c_mo_catalog_translate_plural
+    c_mo_catalog_translate_context_plural
     c_plural_index
     c_log_emit
     c_log_router_add
