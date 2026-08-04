@@ -759,6 +759,44 @@ int c_bookmark_file_add_group (CBookmarkFile* bookmark, CStringView uri, CString
     return 0;
 }
 
+int c_bookmark_file_set_groups (CBookmarkFile* bookmark, CStringView uri, const char* const* groups, size_t count)
+{
+    CBookmarkItem* item;
+    CStringArray* replacement;
+    size_t         index;
+
+    if (bookmark == NULL || (groups == NULL && count != 0)) {
+        errno = EINVAL;
+        return -1;
+    }
+    replacement = c_string_array_new ();
+    if (replacement == NULL)
+        return -1;
+    for (index = 0; index < count; ++index) {
+        CStringView group;
+        if (groups[index] == NULL) {
+            c_string_array_free (replacement);
+            errno = EINVAL;
+            return -1;
+        }
+        group = c_string_view_from_cstr (groups[index]);
+        if (group.size == 0 || !c_utf8_validate (group) ||
+            c_string_array_append (replacement, groups[index]) != 0) {
+            c_string_array_free (replacement);
+            return -1;
+        }
+    }
+    item = c_bookmark_find (bookmark, uri);
+    if (item == NULL && c_bookmark_add (bookmark, uri, &item) != 0) {
+        c_string_array_free (replacement);
+        return -1;
+    }
+    c_string_array_free (item->groups);
+    item->groups = replacement;
+    c_bookmark_mark_dirty (bookmark);
+    return 0;
+}
+
 bool c_bookmark_file_has_group (const CBookmarkFile* bookmark, CStringView uri, CStringView group)
 {
     CBookmarkItem* item = bookmark == NULL ? NULL : c_bookmark_find ((CBookmarkFile*)bookmark, uri);

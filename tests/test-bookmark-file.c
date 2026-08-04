@@ -50,6 +50,15 @@ int main (void)
                                            c_string_view_from_cstr ("text/plain")) == 0);
     assert (c_bookmark_file_add_group (bookmark, c_string_view_from_cstr ("https://example.test/a"),
                                        c_string_view_from_cstr ("work")) == 0);
+    {
+        const char* groups[] = {"home", "favorite"};
+        assert (c_bookmark_file_set_groups (bookmark, c_string_view_from_cstr ("https://example.test/a"), groups, 2) ==
+                0);
+        assert (!c_bookmark_file_has_group (bookmark, c_string_view_from_cstr ("https://example.test/a"),
+                                            c_string_view_from_cstr ("work")));
+        assert (c_bookmark_file_has_group (bookmark, c_string_view_from_cstr ("https://example.test/a"),
+                                           c_string_view_from_cstr ("favorite")));
+    }
     assert (c_bookmark_file_set_app_info (bookmark, c_string_view_from_cstr ("https://example.test/a"),
                                           c_string_view_from_cstr ("clib"), c_string_view_from_cstr ("clib %u"), 2,
                                           123) == 0);

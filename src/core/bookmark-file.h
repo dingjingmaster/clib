@@ -64,6 +64,9 @@ C_API int c_bookmark_file_get_applications (const CBookmarkFile* bookmark, CStri
 C_API int c_bookmark_file_remove_application (CBookmarkFile* bookmark, CStringView uri, CStringView name);
 /** @brief 添加 URI 项分组；重复分组不重复添加。 */
 C_API int c_bookmark_file_add_group (CBookmarkFile* bookmark, CStringView uri, CStringView group);
+/** @brief 一次性替换 URI 项分组；count 为 0 时清空分组。 */
+C_API int c_bookmark_file_set_groups (CBookmarkFile* bookmark, CStringView uri, const char* const* groups,
+                                      size_t count);
 /** @brief 判断 URI 项是否属于指定分组。 */
 C_API bool c_bookmark_file_has_group (const CBookmarkFile* bookmark, CStringView uri, CStringView group);
 /** @brief 获取 URI 项分组快照；结果使用 c_strv_free() 释放。 */

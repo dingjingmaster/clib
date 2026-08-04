@@ -660,6 +660,7 @@ set(
     c_bookmark_file_get_applications
     c_bookmark_file_remove_application
     c_bookmark_file_add_group
+    c_bookmark_file_set_groups
     c_bookmark_file_has_group
     c_bookmark_file_get_groups
     c_bookmark_file_remove_group

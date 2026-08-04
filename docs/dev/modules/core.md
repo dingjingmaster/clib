@@ -611,7 +611,7 @@ Default_Ignorable_Code_Point 范围。
 
 `c_key_file_get_boolean()`/`c_key_file_set_boolean()` 和 `c_key_file_get_int64()`/`c_key_file_set_int64()` 提供严格标量转换；`c_key_file_get_double()`/`c_key_file_set_double()` 使用项目自有 C locale 文本转换；`c_key_file_get_string_list()`/`c_key_file_set_string_list()` 使用分号分隔并支持 `\\;`、`\\\\` 转义。locale 专属查询按显式 locale 的变体链逐级尝试，再回退基础 key。解析失败返回 `EINVAL` 或 `EILSEQ` 且不改输出参数；复杂类型列表和 GLib 兼容转义语法仍未实现。
 
-`CBookmarkFile` 在内存中处理 XBEL 子集，支持 URI 项、标题、描述、条目数量、URI 快照、预定义 XML 实体、加载和序列化；`c_bookmark_file_load_from_file()` 从文件读取，`c_bookmark_file_save_to_file()` 使用原子替换保存，加载失败保持原对象不变。加载后未修改时原始 XML 文本可 round-trip 保留；首次成功修改后回退到本库稳定序列化格式。
+`CBookmarkFile` 在内存中处理 XBEL 子集，支持 URI 项、标题、描述、条目数量、URI 快照、分组批量替换、预定义 XML 实体、加载和序列化；`c_bookmark_file_load_from_file()` 从文件读取，`c_bookmark_file_save_to_file()` 使用原子替换保存，加载失败保持原对象不变。加载后未修改时原始 XML 文本可 round-trip 保留；首次成功修改后回退到本库稳定序列化格式。
 
 `c_option_parse()` 使用调用方提供的静态选项表解析布尔、字符串、`int64`、`uint64`、`int32`、`uint32`、浮点和字符串数组参数，支持长短选项、内联值、`--` 和剩余参数压缩；字符串结果由 clib 分配并由调用方释放。`COptionContext` 可复制摘要、选项定义和带标题的选项分组，生成帮助文本，在解析完成后调用应用层 callback、延迟到 parse 时执行，并在解析后冻结上下文；target 仍由调用方拥有。该接口不访问系统 getopt、环境或 Shell。
 
