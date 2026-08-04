@@ -44,6 +44,10 @@ int main (void)
     assert (c_mo_catalog_translate (catalog, c_string_view_from_cstr ("hello"), &translation) == 0 &&
             strcmp (translation, "one\0many") == 0);
     c_free (translation);
+    assert (c_mo_catalog_translate_context (catalog, c_string_view_from_cstr ("menu"),
+                                            c_string_view_from_cstr ("hello"), &translation) == 0 &&
+            strcmp (translation, "hello") == 0);
+    c_free (translation);
     assert (c_mo_catalog_translate_plural (catalog, c_string_view_from_cstr ("missing"),
                                            c_string_view_from_cstr ("missings"), 2, &translation) == 0 &&
             strcmp (translation, "missings") == 0);

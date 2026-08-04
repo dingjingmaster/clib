@@ -590,6 +590,7 @@ set(
     c_mo_catalog_load_domain
     c_mo_catalog_new
     c_mo_catalog_translate
+    c_mo_catalog_translate_context
     c_mo_catalog_translate_plural
     c_plural_index
     c_log_emit

@@ -234,6 +234,43 @@ int c_mo_catalog_translate (const CMoCatalog* catalog, CStringView msgid, char**
     return c_mo_copy ((const unsigned char*)msgid.data, msgid.size, translation);
 }
 
+int c_mo_catalog_translate_context (const CMoCatalog* catalog, CStringView context, CStringView msgid,
+                                    char** translation)
+{
+    const unsigned char* result;
+    uint32_t             length;
+    char*                contextual;
+    size_t               contextualSize;
+    int                  found;
+    if (catalog == NULL || (context.size != 0 && context.data == NULL) || (msgid.size != 0 && msgid.data == NULL) ||
+        translation == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (context.size == 0)
+        return c_mo_catalog_translate (catalog, msgid, translation);
+    if (context.size > SIZE_MAX - msgid.size - 1) {
+        errno = EOVERFLOW;
+        return -1;
+    }
+    contextualSize = context.size + 1 + msgid.size;
+    contextual = c_malloc (contextualSize);
+    if (contextual == NULL)
+        return -1;
+    memcpy (contextual, context.data, context.size);
+    contextual[context.size] = '\004';
+    memcpy (contextual + context.size + 1, msgid.data, msgid.size);
+    found = c_mo_find (catalog, (CStringView){contextual, contextualSize}, &result, &length);
+    c_free (contextual);
+    if (found < 0) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (found == 0)
+        return c_mo_copy (result, length, translation);
+    return c_mo_copy ((const unsigned char*)msgid.data, msgid.size, translation);
+}
+
 int c_mo_catalog_translate_plural (const CMoCatalog* catalog, CStringView msgid, CStringView msgidPlural, uint64_t n,
                                    char** translation)
 {
