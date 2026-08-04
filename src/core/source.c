@@ -10,6 +10,7 @@
 #include "thread.h"
 
 #include <clib/memory.h>
+#include <clib/time.h>
 
 #include <errno.h>
 #include <limits.h>
@@ -91,6 +92,30 @@ static int c_source_decode_priority (uint32_t encoded)
 static int c_source_priority_value (const CSource* source)
 {
     return c_source_decode_priority (c_internal_atomic_uint32_load (&source->priority));
+}
+
+static bool c_source_ready_time_query (CSource* source, int64_t* timeoutUs, bool* ready)
+{
+    int64_t readyTimeUs;
+    int64_t nowUs;
+    int64_t remainingUs;
+
+    c_internal_mutex_lock (&source->callbackMutex);
+    readyTimeUs = source->readyTimeUs;
+    c_internal_mutex_unlock (&source->callbackMutex);
+    if (readyTimeUs < 0)
+        return true;
+    if (c_time_monotonic_us (&nowUs) != 0)
+        return false;
+    if (readyTimeUs <= nowUs) {
+        *ready = true;
+        *timeoutUs = 0;
+        return true;
+    }
+    remainingUs = readyTimeUs - nowUs;
+    if (*timeoutUs < 0 || remainingUs < *timeoutUs)
+        *timeoutUs = remainingUs;
+    return true;
 }
 
 static bool c_source_invoke (CSource* source)
@@ -418,7 +443,7 @@ bool c_source_prepare (CSource* source, int64_t* timeoutUs, bool* ready)
         return false;
     }
     *ready = source->prepare == NULL ? false : source->prepare (source, timeoutUs, source->userData);
-    return true;
+    return c_source_ready_time_query (source, timeoutUs, ready);
 }
 
 bool c_source_query (CSource* source, int64_t* timeoutUs, bool* ready)
@@ -434,7 +459,7 @@ bool c_source_query (CSource* source, int64_t* timeoutUs, bool* ready)
     *ready = source->prepare == NULL ? false : source->prepare (source, timeoutUs, source->userData);
     if (!*ready && source->check != NULL)
         *ready = source->check (source, source->userData);
-    return true;
+    return c_source_ready_time_query (source, timeoutUs, ready);
 }
 
 bool c_source_check (CSource* source, bool* ready)
@@ -523,7 +548,7 @@ bool c_source_set_ready_time (CSource* source, int64_t readyTimeUs)
     c_internal_mutex_lock (&source->callbackMutex);
     source->readyTimeUs = readyTimeUs;
     c_internal_mutex_unlock (&source->callbackMutex);
-    return true;
+    return c_context_wakeup (source->context);
 }
 
 bool c_source_get_ready_time (const CSource* source, int64_t* readyTimeUs)

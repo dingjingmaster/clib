@@ -69,6 +69,21 @@ static bool extended_check (CSource* source, void* userData)
     return true;
 }
 
+static bool extended_never_ready_prepare (CSource* source, int64_t* timeoutUs, void* userData)
+{
+    (void)source;
+    (void)userData;
+    *timeoutUs = 1000000;
+    return false;
+}
+
+static bool extended_never_ready_check (CSource* source, void* userData)
+{
+    (void)source;
+    (void)userData;
+    return false;
+}
+
 static bool extended_dispatch (CSource* source, void* userData)
 {
     (void)source;
@@ -236,6 +251,17 @@ int main (void)
         assert (c_source_trigger (source));
         assert (c_context_iteration (context, false));
         assert (extendedCount == 5);
+        assert (c_source_destroy (source));
+    }
+    {
+        bool    ready = false;
+        int64_t timeoutUs;
+        source = c_source_new_extended (context, extended_never_ready_prepare, extended_never_ready_check,
+                                        extended_dispatch, NULL);
+        assert (source != NULL);
+        assert (c_source_set_ready_time (source, 0));
+        timeoutUs = -1;
+        assert (c_source_query (source, &timeoutUs, &ready) && ready && timeoutUs == 0);
         assert (c_source_destroy (source));
     }
     {
