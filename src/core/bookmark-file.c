@@ -910,6 +910,16 @@ int c_bookmark_file_get_private (const CBookmarkFile* bookmark, CStringView uri,
     return 0;
 }
 
+int c_bookmark_file_set_is_private (CBookmarkFile* bookmark, CStringView uri, bool value)
+{
+    return c_bookmark_file_set_private (bookmark, uri, value);
+}
+
+int c_bookmark_file_get_is_private (const CBookmarkFile* bookmark, CStringView uri, bool* value)
+{
+    return c_bookmark_file_get_private (bookmark, uri, value);
+}
+
 int c_bookmark_file_remove_item (CBookmarkFile* bookmark, CStringView uri)
 {
     CBookmarkItem* item;

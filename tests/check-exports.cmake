@@ -712,6 +712,8 @@ set(
     c_bookmark_file_remove_group
     c_bookmark_file_set_private
     c_bookmark_file_get_private
+    c_bookmark_file_set_is_private
+    c_bookmark_file_get_is_private
     c_bookmark_file_remove_item
     c_bookmark_file_move_item
     c_bookmark_file_set_added

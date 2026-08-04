@@ -84,6 +84,7 @@ int main (void)
                                           c_string_view_from_cstr ("clib"), c_string_view_from_cstr ("clib %u"), 2,
                                           123) == 0);
     assert (c_bookmark_file_set_private (bookmark, c_string_view_from_cstr ("https://example.test/a"), true) == 0);
+    assert (c_bookmark_file_set_is_private (bookmark, c_string_view_from_cstr ("https://example.test/a"), true) == 0);
     assert (c_bookmark_file_set_added (bookmark, c_string_view_from_cstr ("https://example.test/a"), 10) == 0);
     assert (c_bookmark_file_set_modified (bookmark, c_string_view_from_cstr ("https://example.test/a"), 20) == 0);
     assert (c_bookmark_file_set_visited (bookmark, c_string_view_from_cstr ("https://example.test/a"), 30) == 0);
@@ -111,6 +112,10 @@ int main (void)
         char**   values;
         size_t   valueCount;
         bool     privateFlag;
+        bool     privateAlias;
+        assert (c_bookmark_file_get_is_private (bookmark, c_string_view_from_cstr ("https://example.test/a"),
+                                                &privateAlias) == 0 &&
+                privateAlias);
         assert (c_bookmark_file_get_mime_type (bookmark, c_string_view_from_cstr ("https://example.test/a"), &mime) ==
                 0);
         assert (strcmp (mime, "text/plain") == 0);
