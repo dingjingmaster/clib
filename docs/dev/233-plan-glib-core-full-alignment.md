@@ -28,7 +28,7 @@
 | 4 | FileUtils/Dir/PathBuf | 目录定位、迭代控制、临时文件/目录、完整读写、路径组件和权限工具 | 文件/目录/链接/权限失败、原子写入、路径边界、Sanitizer/Valgrind | 待开始 |
 | 5 | Regex/Scanner/Markup/Option | 已增加拥有型可迭代 Regex MatchInfo、literal replace/split/反向引用替换、可分块接收的 Markup Context、Option Context/help/callback/group、Scanner symbol、单行/块注释跳过配置和布尔/浮点/定宽整数/字符串数组参数；后续补齐更完整 scanner 配置、Markup 真正增量回调 | 解析错误位置、UTF-8/资源限制、回调生命周期、fuzz/ASan/UBSan | 进行中 |
 | 6 | KeyFile/BookmarkFile | KeyFile/Bookmark 均已增加未修改原始文本 round-trip 保留、文件加载、原子保存和失败保持对象；后续补齐错误域和更多 GLib 兼容字段 | 文件 round-trip、失败不改对象、路径/权限失败、ASan/UBSan/Valgrind | 进行中 |
-| 7 | HMAC/日志/随机/locale/gettext | 已增加可复用 HMAC-SHA-256 上下文、reset/copy、CRandom 状态复制、reset 与双精度采样、GNU MO 文件加载、locale/domain 搜索、当前 locale 名称查询和基础 Unicode collation；后续补齐显式 locale、printf 扩展和完整 UCA collation | RFC 向量、流式分段/重复 final/reset/copy、重入/并发、随机状态、mo/plural 向量、TSan/ASan/UBSan | 进行中 |
+| 7 | HMAC/日志/随机/locale/gettext | 已增加可复用 HMAC-SHA-256 上下文、reset/copy、CRandom 状态复制、reset、双精度和布尔采样、GNU MO 文件加载、locale/domain 搜索、当前 locale 名称查询和基础 Unicode collation；后续补齐显式 locale、printf 扩展和完整 UCA collation | RFC 向量、流式分段/重复 final/reset/copy、重入/并发、随机状态、mo/plural 向量、TSan/ASan/UBSan | 进行中 |
 | 8 | 阶段收口 | 更新 91 gap 状态、core 模块文档、开发事实和 Summary | 全量 CTest、全量 sanitizer、Valgrind、format、cppcheck/clang-tidy、导出/安装 | 待开始 |
 
 ## 公共契约冻结原则

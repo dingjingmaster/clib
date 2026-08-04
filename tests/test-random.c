@@ -16,6 +16,8 @@ int main (void)
     uint64_t secondWide;
     double   firstDouble;
     double   secondDouble;
+    bool     firstBoolean;
+    bool     secondBoolean;
     size_t   index;
 
     assert (first != NULL && second != NULL && resetReference != NULL);
@@ -31,6 +33,9 @@ int main (void)
         assert (c_random_next_double (second, &secondDouble) == 0);
         assert (firstDouble == secondDouble);
         assert (firstDouble >= 0.0 && firstDouble < 1.0);
+        assert (c_random_next_boolean (first, &firstBoolean) == 0);
+        assert (c_random_next_boolean (second, &secondBoolean) == 0);
+        assert (firstBoolean == secondBoolean);
     }
     copy = c_random_copy (first);
     assert (copy != NULL);
@@ -56,6 +61,8 @@ int main (void)
     assert (c_random_next_uint64 (NULL, NULL) == -1 && errno == EINVAL);
     errno = 0;
     assert (c_random_next_double (NULL, &firstDouble) == -1 && errno == EINVAL);
+    errno = 0;
+    assert (c_random_next_boolean (NULL, &firstBoolean) == -1 && errno == EINVAL);
     {
         unsigned char bytes[32];
         unsigned char other[32];

@@ -99,6 +99,16 @@ int c_random_next_double (CRandom* random, double* value)
     return 0;
 }
 
+int c_random_next_boolean (CRandom* random, bool* value)
+{
+    if (random == NULL || value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *value = (c_random_next (random) & UINT64_C (1)) != 0;
+    return 0;
+}
+
 int c_random_int_range (CRandom* random, uint32_t begin, uint32_t end, uint32_t* value)
 {
     uint32_t span;

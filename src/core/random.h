@@ -67,6 +67,14 @@ C_API int c_random_next_uint64 (CRandom* random, uint64_t* value);
 C_API int c_random_next_double (CRandom* random, double* value);
 
 /**
+ * @brief 生成下一个布尔值。
+ * @param random: 有效生成器，不可为 NULL。
+ * @param value: 接收结果的位置，不可为 NULL。
+ * @return 成功返回 0；参数无效返回 -1 并设置 errno。
+ */
+C_API int c_random_next_boolean (CRandom* random, bool* value);
+
+/**
  * @brief 在半开区间 [begin, end) 中生成无偏无符号 32 位值。
  * @param random: 有效生成器，不可为 NULL。
  * @param begin: 区间下界，包含。
