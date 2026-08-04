@@ -24,18 +24,20 @@ typedef void (*CSourceDestroyNotify) (void* userData);
 C_API CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* userData);
 
 /** @brief 创建手动触发的 Custom Source；Source 只绑定创建时的单个 Context。 */
-C_API CSource* c_source_new_custom (CContext* context, CSourceFunc func, void* userData);
-C_API CSource* c_source_new_extended (CContext* context, CSourcePrepareFunc prepare, CSourceCheckFunc check,
-                                      CSourceDispatchFunc dispatch, void* userData);
-C_API CSource* c_source_new_extended_full (CContext* context, CSourcePrepareFunc prepare, CSourceCheckFunc check,
-                                           CSourceDispatchFunc dispatch, void* userData,
-                                           CSourceDestroyNotify destroyNotify);
-C_API bool     c_source_prepare (CSource* source, int64_t* timeoutUs, bool* ready);
-C_API bool     c_source_check (CSource* source, bool* ready);
-C_API bool     c_source_attach (CSource* source);
-C_API bool     c_source_detach (CSource* source);
-C_API bool     c_source_set_ready_time (CSource* source, int64_t readyTimeUs);
-C_API bool     c_source_get_ready_time (const CSource* source, int64_t* readyTimeUs);
+C_API CSource*  c_source_new_custom (CContext* context, CSourceFunc func, void* userData);
+C_API CSource*  c_source_new_extended (CContext* context, CSourcePrepareFunc prepare, CSourceCheckFunc check,
+                                       CSourceDispatchFunc dispatch, void* userData);
+C_API CSource*  c_source_new_extended_full (CContext* context, CSourcePrepareFunc prepare, CSourceCheckFunc check,
+                                            CSourceDispatchFunc dispatch, void* userData,
+                                            CSourceDestroyNotify destroyNotify);
+C_API bool      c_source_prepare (CSource* source, int64_t* timeoutUs, bool* ready);
+C_API bool      c_source_check (CSource* source, bool* ready);
+C_API bool      c_source_attach (CSource* source);
+C_API bool      c_source_detach (CSource* source);
+C_API CContext* c_source_get_context (const CSource* source);
+C_API bool      c_source_is_attached (const CSource* source);
+C_API bool      c_source_set_ready_time (CSource* source, int64_t readyTimeUs);
+C_API bool      c_source_get_ready_time (const CSource* source, int64_t* readyTimeUs);
 
 /** @brief 创建由 Poll 事件触发一次的 Source；handle 所有权仍归调用方。 */
 C_API CSource* c_source_new_poll (CContext* context, intptr_t handle, short events, CSourceFunc func, void* userData);

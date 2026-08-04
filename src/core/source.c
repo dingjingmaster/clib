@@ -471,6 +471,24 @@ bool c_source_detach (CSource* source)
     return true;
 }
 
+CContext* c_source_get_context (const CSource* source)
+{
+    if (source == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    return source->context;
+}
+
+bool c_source_is_attached (const CSource* source)
+{
+    if (source == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    return source->attached && c_internal_atomic_uint32_load (&source->active) != 0;
+}
+
 bool c_source_set_ready_time (CSource* source, int64_t readyTimeUs)
 {
     if (source == NULL || !source->extended) {

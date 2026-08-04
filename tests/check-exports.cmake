@@ -665,6 +665,8 @@ set(
     c_source_check
     c_source_attach
     c_source_detach
+    c_source_get_context
+    c_source_is_attached
     c_source_set_ready_time
     c_source_get_ready_time
     c_datetime_init_timezone
