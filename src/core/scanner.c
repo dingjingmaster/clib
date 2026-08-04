@@ -21,6 +21,7 @@ struct _CScanner
     bool        scanBinary;
     bool        scanOctal;
     bool        scanHexadecimal;
+    bool        identifierDash;
     struct
     {
         char*   name;
@@ -141,6 +142,7 @@ CScanner* c_scanner_new (CStringView input)
     scanner->scanBinary = true;
     scanner->scanOctal = true;
     scanner->scanHexadecimal = true;
+    scanner->identifierDash = true;
     return scanner;
 }
 
@@ -265,6 +267,16 @@ int c_scanner_set_number_bases (CScanner* scanner, bool scanBinary, bool scanOct
     return 0;
 }
 
+int c_scanner_set_identifier_dash (CScanner* scanner, bool allowDash)
+{
+    if (scanner == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    scanner->identifierDash = allowDash;
+    return 0;
+}
+
 bool c_scanner_is_finished (const CScanner* scanner)
 {
     return scanner != NULL && scanner->finished;
@@ -322,6 +334,7 @@ int c_scanner_next (CScanner* scanner, CScannerToken* token)
                 return c_scanner_set_error (scanner, token, scanner->offset, C_SCANNER_ERROR_INVALID_UTF8);
             }
             if (end - scanner->offset != 1 ||
+                (!scanner->identifierDash && scanner->input.data[scanner->offset] == '-') ||
                 !c_scanner_ascii_identifier_nth ((unsigned char)scanner->input.data[scanner->offset])) {
                 if (codePoint < 0x80) {
                     break;
