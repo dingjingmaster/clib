@@ -637,6 +637,9 @@ set(
     c_source_set_ready_time
     c_source_get_ready_time
     c_datetime_init_timezone
+    c_datetime_parse_iso8601
+    c_datetime_format_iso8601
+    c_datetime_convert_timezone
     c_variant_get_uint64
     c_variant_new_boolean
     c_variant_new_byte

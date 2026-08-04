@@ -23,7 +23,7 @@
 | 步骤 | 工作包 | 关键实现 | 必须验证 | 状态 |
 |---|---|---|---|---|
 | 1 | GVariant 完整类型系统 | 已完成七个切片：类型签名模型、字符串键 `CVariantDict`、递归类型签名导出、字典未命中/normal-form、typed builder、serializer 限制、iterator copy/n_children；后续接入更完整 canonical 类型校验 | 类型规范、字典、typed builder、serializer fuzz、iterator、Variant 静态/共享、安装头和导出已通过；完整工作包仍需后续验证 | 进行中 |
-| 2 | DateTime/TimeZone | ISO 解析/格式化、区间/transition 查询、命名时区转换、DST 边界和错误语义 | 闰年、Unix 边界、DST gap/fold、格式向量、数据哈希、ASan/UBSan | 待开始 |
+| 2 | DateTime/TimeZone | 已增加 ISO-8601 解析/格式化和命名时区瞬时转换；后续补齐 transition 查询、完整格式语义和时区查询 | 闰年、负 Unix 时间、负偏移、失败原子性定向通过；全量 CTest 329/330，安装消费者存在既有 variant-dict 头文件接线失败 | 进行中 |
 | 3 | MainContext/Source | source vtable、prepare/query/check/dispatch、thread-default、attach/detach、ready time、destroy notify | poll/timeout、跨线程 invoke、销毁竞态、TSan/ASan/UBSan/Valgrind | 待开始 |
 | 4 | FileUtils/Dir/PathBuf | 目录定位、迭代控制、临时文件/目录、完整读写、路径组件和权限工具 | 文件/目录/链接/权限失败、原子写入、路径边界、Sanitizer/Valgrind | 待开始 |
 | 5 | Regex/Scanner/Markup/Option | flags、match info、replace/split、scanner 配置/symbol、增量 markup、option context/group/callback | 解析错误位置、UTF-8/资源限制、回调生命周期、fuzz/ASan/UBSan | 待开始 |
@@ -46,4 +46,4 @@
 
 ## 当前状态
 
-Research/Plan 已落盘，步骤 1 进入 Code 前还需针对现有 Variant 实现完成一次接口级差距复核；本文件是本需求的执行计划唯一事实源。
+Research/Plan 已落盘；步骤 2 已进入 Code 并完成 ISO-8601 首切片，步骤 1 的安装头文件问题将在 GVariant 公共语义阶段首先修复。本文件是本需求的执行计划唯一事实源。

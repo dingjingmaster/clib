@@ -176,13 +176,16 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 
 - `CDateTime` 保存 Unix 微秒瞬时值和构造时固定的 UTC 偏移秒数；同一瞬时可由不同偏移表示，比较只比较 Unix 微秒值。
 - UTC/固定偏移构造会校验公历日期和时分秒微秒范围；字段读取按保存偏移展开，支持跨 Unix epoch 的负时间。
-- `c_datetime_add_us()` 只改变瞬时值并保留偏移；当前不承诺历史时区规则、夏令时转换或 DateTime 跨线程并发访问。
+- `c_datetime_parse_iso8601()` 和 `c_datetime_format_iso8601()` 支持固定宽度日期、时分秒、可选微秒和 `Z`/数值偏移；失败时保持 DateTime 输出不变。
+- `c_datetime_convert_timezone()` 保持瞬时值不变，按命名 `CTimeZoneRules` 的历史偏移重新展开；当前仍不承诺 DateTime 跨线程并发访问。
+- `c_datetime_add_us()` 只改变瞬时值并保留偏移；负 Unix 时间和负偏移的展开会进行无溢出检查。
 
 ### 2.6 TimeZone
 
 - `CTimeZone` 是固定偏移值类型，不包含平台时区句柄；支持 UTC、显式偏移和初始化时读取当前系统偏移。
 - 当前系统偏移只在 `c_timezone_init_current()` 调用时采样，之后对象不会自动跟随系统时区变化。
-- 历史偏移、夏令时规则、时区名称解析和独立时区数据库属于后续能力，未进入当前公共契约。
+- `CTimeZoneRules` 从系统 zoneinfo 读取不可变命名规则，支持按 Unix 秒查询历史偏移/DST；DateTime 可使用该规则完成瞬时转换和本地时间初始化。
+- 时区查询的完整 transition 区间、identifier/abbreviation 和更完整格式化语义仍属于本需求后续阶段。
 - C.5 评估确认历史规则需要先冻结数据后端、版本、许可证和歧义本地时间策略；当前固定偏移 ABI 保持不变。
 
 ### 2.7 PathBuf
@@ -1235,6 +1238,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-03 | task | 完成 GLib core L2.1 TZif 历史规则查询首切片 | 新增不可变 `CTimeZoneRules`、系统 zoneinfo TZif v2/v3 解析和按 Unix 秒查询 offset/DST；保留旧固定偏移 ABI | TimeZone 静态/共享 DST 向量、导出和安装消费者定向通过；L2.2/L2.3 待完成 |
 | 2026-08-03 | task | 完成 GLib core L2.2 DateTime DST/歧义状态首切片 | 新增按历史规则初始化 DateTime、正常/不存在/歧义状态和失败原子性 | DateTime/TimeZone 静态/共享定向 4/4；L2.3 全量门禁待完成 |
 | 2026-08-03 | task | 完成 GLib core L2.3 DateTime/TimeZone 历史规则首轮收口 | 收口 TZif v2/v3、历史 offset/DST、DateTime 本地时间状态、导出/安装和全量发布门禁 | DateTime/TimeZone 定向、普通/ASan/UBSan/TSan 全量 CTest 301/301、Valgrind memory 10/10、format-check 通过 |
+| 2026-08-04 | task | 启动 GLib core 233 DateTime/TimeZone 完整语义 | 增加 ISO-8601 解析/格式化、命名时区瞬时转换，并修复负 Unix 时间的偏移溢出判断；保留既有固定偏移 ABI | DateTime 定向 4/4、普通 CTest 329/330；安装消费者的 `variant-dict.h` 接线失败待 GVariant 阶段处理 |
 | 2026-08-03 | task | 完成 GLib core L3.1 Source 扩展回调首切片 | 新增 prepare/check/dispatch 扩展 Source、手动触发和活动状态校验，保持旧 Source ABI | Source 静态/共享、导出和安装消费者定向 4/4；L3.2/L3.3 待完成 |
 | 2026-08-03 | task | 完成 GLib core L3.2 Source attach/detach 与 ready time 首切片 | 增加扩展 Source attach/detach、ready time 读写、分离后触发拒绝和跨线程安全投递边界 | Source 静态/共享定向通过；L3.3 全量并发门禁待完成 |
 | 2026-08-03 | task | 完成 GLib core L3.3 MainContext/Source 可扩展模型首轮收口 | 收口扩展 Source 回调、attach/detach、ready time、跨线程 trigger、独立头、导出/安装消费者和生命周期测试 | 普通/ASan/UBSan/TSan 全量 CTest 301/301、Valgrind memory 10/10、format-check、导出和安装消费者通过 |

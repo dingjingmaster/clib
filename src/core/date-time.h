@@ -3,8 +3,10 @@
 
 #include <clib/date.h>
 #include <clib/macro.h>
+#include <clib/string-view.h>
 #include <clib/time-zone.h>
 
+#include <stddef.h>
 #include <stdint.h>
 
 C_BEGIN_EXTERN_C
@@ -48,6 +50,12 @@ C_API int c_datetime_get_offset (const CDateTime* dateTime, int32_t* utcOffsetSe
 C_API int c_datetime_add_us (CDateTime* dateTime, int64_t microseconds);
 /** 比较两个日期时间，返回 -1、0 或 1。 */
 C_API int c_datetime_compare (const CDateTime* left, const CDateTime* right);
+/** @brief 解析完整 ISO-8601 日期时间和 Z/数值 UTC 偏移。 */
+C_API int c_datetime_parse_iso8601 (CStringView text, CDateTime* dateTime, size_t* errorOffset);
+/** @brief 格式化为 ISO-8601 文本；结果使用 c_free() 释放。 */
+C_API int c_datetime_format_iso8601 (const CDateTime* dateTime, bool includeMicroseconds, char** text, size_t* size);
+/** @brief 使用同一瞬时值转换到命名时区的当前历史偏移。 */
+C_API int c_datetime_convert_timezone (const CDateTime* source, const CTimeZoneRules* rules, CDateTime* result);
 
 C_END_EXTERN_C
 

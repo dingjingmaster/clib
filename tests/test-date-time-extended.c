@@ -1,0 +1,41 @@
+#include <clib/date-time.h>
+#include <clib/memory.h>
+
+#include <assert.h>
+#include <errno.h>
+#include <string.h>
+
+int main (void)
+{
+    CDateTime       value;
+    CDateTime       converted;
+    CTimeZoneRules* rules;
+    char*           text = NULL;
+    size_t          size = 0;
+    size_t          errorOffset = 0;
+    CDateTime       sentinel = { 123, 456 };
+
+    assert (c_datetime_parse_iso8601 (c_string_view_from_cstr ("2024-02-29T12:34:56.123456+08:00"), &value,
+                                      &errorOffset) == 0);
+    assert (c_datetime_format_iso8601 (&value, true, &text, &size) == 0);
+    assert (size == strlen ("2024-02-29T12:34:56.123456+08:00") &&
+            strcmp (text, "2024-02-29T12:34:56.123456+08:00") == 0);
+    c_free (text);
+    assert (c_datetime_parse_iso8601 (c_string_view_from_cstr ("2024-02-30T12:00:00Z"), &sentinel, &errorOffset) == -1);
+    assert (errno == EINVAL && errorOffset > 0 && sentinel.unixUs == 123 && sentinel.utcOffsetSeconds == 456);
+
+    assert (c_datetime_parse_iso8601 (c_string_view_from_cstr ("1969-12-31T23:59:59.1-05:30"), &value,
+                                      &errorOffset) == 0);
+    assert (c_datetime_format_iso8601 (&value, false, &text, &size) == 0);
+    assert (strcmp (text, "1969-12-31T23:59:59-05:30") == 0 && size == strlen (text));
+    c_free (text);
+    assert (c_datetime_parse_iso8601 (c_string_view_from_cstr ("2024-01-01T00:00:00.1234567Z"), &sentinel,
+                                      &errorOffset) == -1);
+    assert (errno == EINVAL && sentinel.unixUs == 123 && sentinel.utcOffsetSeconds == 456);
+
+    assert (c_datetime_parse_iso8601 (c_string_view_from_cstr ("2024-01-01T00:00:00Z"), &value, &errorOffset) == 0);
+    rules = c_timezone_rules_new ("UTC");
+    assert (rules != NULL && c_datetime_convert_timezone (&value, rules, &converted) == 0);
+    c_timezone_rules_free (rules);
+    return 0;
+}

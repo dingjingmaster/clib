@@ -6,6 +6,8 @@
 
 #include <errno.h>
 #include <limits.h>
+#include <stdio.h>
+#include <string.h>
 
 #define C_DATETIME_US_PER_SECOND INT64_C (1000000)
 #define C_DATETIME_US_PER_DAY INT64_C (86400000000)
@@ -39,15 +41,15 @@ static int c_datetime_components (const CDateTime* dateTime, CDate* date, uint32
     int64_t localUs;
     int64_t days;
     int64_t remainder;
+    int64_t offsetUs;
 
     if (dateTime == NULL || date == NULL || hour == NULL || minute == NULL || second == NULL || microsecond == NULL)
         return -1;
-    if ((dateTime->utcOffsetSeconds > 0 &&
-         dateTime->utcOffsetSeconds > (INT64_MAX - dateTime->unixUs) / C_DATETIME_US_PER_SECOND) ||
-        (dateTime->utcOffsetSeconds < 0 &&
-         dateTime->utcOffsetSeconds < (INT64_MIN - dateTime->unixUs) / C_DATETIME_US_PER_SECOND))
+    offsetUs = (int64_t)dateTime->utcOffsetSeconds * C_DATETIME_US_PER_SECOND;
+    if ((offsetUs > 0 && dateTime->unixUs > INT64_MAX - offsetUs) ||
+        (offsetUs < 0 && dateTime->unixUs < INT64_MIN - offsetUs))
         return -1;
-    localUs = dateTime->unixUs + (int64_t)dateTime->utcOffsetSeconds * C_DATETIME_US_PER_SECOND;
+    localUs = dateTime->unixUs + offsetUs;
     days = localUs / C_DATETIME_US_PER_DAY;
     remainder = localUs % C_DATETIME_US_PER_DAY;
     if (remainder < 0) {
@@ -239,5 +241,163 @@ int c_datetime_compare (const CDateTime* left, const CDateTime* right)
         return -1;
     if (left->unixUs > right->unixUs)
         return 1;
+    return 0;
+}
+
+static int c_datetime_digit (char value)
+{
+    return value >= '0' && value <= '9' ? value - '0' : -1;
+}
+
+static bool c_datetime_read_digits (CStringView text, size_t* offset, size_t count, uint32_t* value)
+{
+    size_t   index;
+    uint32_t result = 0;
+    if (*offset > text.size || count > text.size - *offset)
+        return false;
+    for (index = 0; index < count; ++index) {
+        int digit = c_datetime_digit (text.data[*offset + index]);
+        if (digit < 0)
+            return false;
+        result = result * 10u + (uint32_t)digit;
+    }
+    *offset += count;
+    *value = result;
+    return true;
+}
+
+int c_datetime_parse_iso8601 (CStringView text, CDateTime* dateTime, size_t* errorOffset)
+{
+    size_t   offset = 0;
+    uint32_t year;
+    uint32_t month;
+    uint32_t day;
+    uint32_t hour;
+    uint32_t minute;
+    uint32_t second;
+    uint32_t microsecond = 0;
+    int32_t  utcOffset = 0;
+    CDate    date;
+    char     separator;
+
+    if (errorOffset != NULL)
+        *errorOffset = 0;
+    if (dateTime == NULL || text.data == NULL || text.size < 20) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (!c_datetime_read_digits (text, &offset, 4, &year) || offset >= text.size || text.data[offset++] != '-' ||
+        !c_datetime_read_digits (text, &offset, 2, &month) || offset >= text.size || text.data[offset++] != '-' ||
+        !c_datetime_read_digits (text, &offset, 2, &day))
+        goto parse_error;
+    separator = text.data[offset++];
+    if (separator != 'T' && separator != ' ')
+        goto parse_error;
+    if (!c_datetime_read_digits (text, &offset, 2, &hour) || offset >= text.size || text.data[offset++] != ':' ||
+        !c_datetime_read_digits (text, &offset, 2, &minute) || offset >= text.size || text.data[offset++] != ':' ||
+        !c_datetime_read_digits (text, &offset, 2, &second))
+        goto parse_error;
+    if (offset < text.size && text.data[offset] == '.') {
+        size_t fractionStart;
+        size_t fractionCount = 0;
+        ++offset;
+        fractionStart = offset;
+        while (offset < text.size && c_datetime_digit (text.data[offset]) >= 0) {
+            ++offset;
+            ++fractionCount;
+        }
+        if (fractionCount == 0 || fractionCount > 6)
+            goto parse_error;
+        if (!c_datetime_read_digits (text, &fractionStart, fractionCount, &microsecond))
+            goto parse_error;
+        while (fractionCount++ < 6)
+            microsecond *= 10;
+    }
+    if (offset >= text.size)
+        goto parse_error;
+    if (text.data[offset] == 'Z') {
+        ++offset;
+    } else if (text.data[offset] == '+' || text.data[offset] == '-') {
+        bool     negative = text.data[offset++] == '-';
+        uint32_t offsetHour;
+        uint32_t offsetMinute;
+        if (!c_datetime_read_digits (text, &offset, 2, &offsetHour) || offset >= text.size ||
+            text.data[offset++] != ':' || !c_datetime_read_digits (text, &offset, 2, &offsetMinute) ||
+            offsetHour > 23 || offsetMinute > 59)
+            goto parse_error;
+        utcOffset = (int32_t)(offsetHour * 3600u + offsetMinute * 60u);
+        if (negative)
+            utcOffset = -utcOffset;
+    } else {
+        goto parse_error;
+    }
+    if (offset != text.size || !c_date_init (&date, (int32_t)year, month, day) ||
+        c_datetime_init_offset (dateTime, &date, hour, minute, second, microsecond, utcOffset) != 0)
+        goto parse_error;
+    return 0;
+
+parse_error:
+    if (errorOffset != NULL)
+        *errorOffset = offset;
+    errno = EINVAL;
+    return -1;
+}
+
+int c_datetime_format_iso8601 (const CDateTime* dateTime, bool includeMicroseconds, char** text, size_t* size)
+{
+    CDate    date;
+    uint32_t hour;
+    uint32_t minute;
+    uint32_t second;
+    uint32_t microsecond;
+    int32_t  offset;
+    char     buffer[64];
+    int      length;
+    if (dateTime == NULL || text == NULL || size == NULL || c_datetime_get_date (dateTime, &date) != 0 ||
+        c_datetime_get_time (dateTime, &hour, &minute, &second, &microsecond) != 0 ||
+        c_datetime_get_offset (dateTime, &offset) != 0) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (offset == 0)
+        length = includeMicroseconds ? snprintf (buffer, sizeof (buffer), "%04d-%02u-%02uT%02u:%02u:%02u.%06uZ",
+                                                 date.year, date.month, date.day, hour, minute, second, microsecond)
+                                     : snprintf (buffer, sizeof (buffer), "%04d-%02u-%02uT%02u:%02u:%02uZ", date.year,
+                                                 date.month, date.day, hour, minute, second);
+    else {
+        int32_t absolute = offset < 0 ? -offset : offset;
+        length = includeMicroseconds
+                     ? snprintf (buffer, sizeof (buffer), "%04d-%02u-%02uT%02u:%02u:%02u.%06u%c%02d:%02d", date.year,
+                                 date.month, date.day, hour, minute, second, microsecond, offset < 0 ? '-' : '+',
+                                 absolute / 3600, (absolute % 3600) / 60)
+                     : snprintf (buffer, sizeof (buffer), "%04d-%02u-%02uT%02u:%02u:%02u%c%02d:%02d", date.year,
+                                 date.month, date.day, hour, minute, second, offset < 0 ? '-' : '+', absolute / 3600,
+                                 (absolute % 3600) / 60);
+    }
+    if (length < 0 || (size_t)length >= sizeof (buffer)) {
+        errno = EOVERFLOW;
+        return -1;
+    }
+    *text = (char*)c_malloc ((size_t)length + 1);
+    if (*text == NULL)
+        return -1;
+    memcpy (*text, buffer, (size_t)length + 1);
+    *size = (size_t)length;
+    return 0;
+}
+
+int c_datetime_convert_timezone (const CDateTime* source, const CTimeZoneRules* rules, CDateTime* result)
+{
+    int32_t offset;
+    bool    isDst;
+    if (source == NULL || rules == NULL || result == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_timezone_rules_get_offset (rules, source->unixUs / C_DATETIME_US_PER_SECOND, &offset, &isDst) != 0)
+        return -1;
+    (void)isDst;
+    result->unixUs = source->unixUs;
+    result->utcOffsetSeconds = offset;
     return 0;
 }
