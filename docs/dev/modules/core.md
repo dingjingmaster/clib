@@ -1110,6 +1110,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-04 | test | 加强 M2 TimeZone transition 边界回归 | 覆盖恰好命中 transition 秒时 next/previous 的严格前后语义 | 定向构建、全量 CTest、格式和导出检查通过 |
 | 2026-08-04 | test | 加强 M2 CDateTime 格式化失败回归 | 覆盖 ISO 格式化空对象错误及 text/size 输出参数保持不变 | 定向构建、全量 CTest、格式和导出检查通过 |
 | 2026-08-04 | test | 加强 M2 CDateTime pattern 错误回归 | 覆盖未知格式说明符错误及 text/size 输出参数保持不变 | 定向构建、全量 CTest、格式和导出检查通过 |
+| 2026-08-04 | test | 加强 M2 TimeZone 构造错误回归 | 覆盖空名称参数的 EINVAL 错误并保持正常规则加载路径 | 定向构建、全量 CTest、格式和导出检查通过 |
 | 2026-08-04 | task | 扩展 M2 CDateTime 瞬时相等判断 | 增加按 Unix 微秒值判断相等、不同偏移同瞬时和无效参数测试与导出接线 | 定向构建、全量 CTest、格式和导出检查通过 |
 | 2026-08-04 | task | 扩展 M2 CDateTime 瞬时哈希 | 增加基于 Unix 微秒值的稳定哈希、不同偏移一致性和无效参数测试与导出接线 | 定向构建、全量 CTest、格式和导出检查通过 |
 | 2026-08-04 | task | 扩展 M2 CDate 内容相等判断 | 增加日期值 equality、差异值和无效参数测试与导出接线 | 定向构建、全量 CTest、格式和导出检查通过 |

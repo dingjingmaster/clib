@@ -18,6 +18,8 @@ int main (void)
     const char*     abbreviation;
     CTimeZoneRules* rules = c_timezone_rules_new ("America/New_York");
 
+    errno = 0;
+    assert (c_timezone_rules_new (NULL) == NULL && errno == EINVAL);
     assert (c_timezone_init_utc (&timezone) == 0);
     assert (c_timezone_get_offset (&timezone, &offset) == 0 && offset == 0);
     assert (c_timezone_init_fixed (&timezone, 19800) == 0);
