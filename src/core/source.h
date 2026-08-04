@@ -78,6 +78,8 @@ C_API bool c_source_destroy (CSource* source);
  * @note 只影响尚未进入 Context 队列的后续投递；已入队任务和正在执行的回调不变。
  */
 C_API bool c_source_set_priority (CSource* source, int priority);
+/** @brief 获取 Source 当前优先级。 */
+C_API bool c_source_get_priority (const CSource* source, int* priority);
 
 C_END_EXTERN_C
 

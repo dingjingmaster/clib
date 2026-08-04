@@ -267,6 +267,11 @@ int main (void)
 #endif
     source = c_source_new_idle (context, repeat_three_times, &count);
     assert (source != NULL);
+    {
+        int priority;
+        assert (c_source_get_priority (source, &priority) && priority == 0);
+        assert (c_source_set_priority (source, -7) && c_source_get_priority (source, &priority) && priority == -7);
+    }
     assert (c_context_iteration (context, false));
     assert (c_context_iteration (context, false));
     assert (c_context_iteration (context, false));

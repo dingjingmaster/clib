@@ -238,6 +238,7 @@ set(
     c_source_new_child
     c_source_destroy
     c_source_set_priority
+    c_source_get_priority
     c_timezone_current_offset
     c_timezone_rules_get_identifier
     c_timezone_rules_get_next_transition

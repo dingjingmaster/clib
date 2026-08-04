@@ -88,14 +88,14 @@ static int c_source_decode_priority (uint32_t encoded)
     return INT_MIN + (int)(encoded - (uint32_t)INT_MAX - 1);
 }
 
-static int c_source_get_priority (const CSource* source)
+static int c_source_priority_value (const CSource* source)
 {
     return c_source_decode_priority (c_internal_atomic_uint32_load (&source->priority));
 }
 
 static bool c_source_invoke (CSource* source)
 {
-    return c_context_invoke_priority (source->context, c_source_get_priority (source), c_source_dispatch, source);
+    return c_context_invoke_priority (source->context, c_source_priority_value (source), c_source_dispatch, source);
 }
 
 static void c_source_release (CSource* source)
@@ -924,5 +924,15 @@ bool c_source_set_priority (CSource* source, int priority)
         return false;
     }
     c_internal_atomic_uint32_store (&source->priority, c_source_encode_priority (priority));
+    return true;
+}
+
+bool c_source_get_priority (const CSource* source, int* priority)
+{
+    if (source == NULL || priority == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    *priority = c_source_priority_value (source);
     return true;
 }
