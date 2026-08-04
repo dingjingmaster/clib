@@ -163,6 +163,19 @@ static void test_scanner_number_bases (void)
     c_scanner_free (scanner);
     errno = 0;
     assert (c_scanner_set_number_bases (NULL, true, true, true) == -1 && errno == EINVAL);
+    assert (c_scanner_set_scan_hex_dollar (NULL, true) == -1 && errno == EINVAL);
+}
+
+static void test_scanner_hex_dollar (void)
+{
+    CScanner*     scanner = c_scanner_new (c_string_view_from_cstr ("$FF"));
+    CScannerToken token;
+
+    assert (scanner != NULL);
+    assert (c_scanner_set_scan_hex_dollar (scanner, true) == 0);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_INTEGER &&
+            token.integerValue == 255);
+    c_scanner_free (scanner);
 }
 
 static void test_scanner_strings (void)
@@ -249,5 +262,6 @@ int main (void)
     test_scanner_symbol_configuration ();
     test_scanner_character_configuration ();
     test_scanner_skip_characters ();
+    test_scanner_hex_dollar ();
     return 0;
 }

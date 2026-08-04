@@ -21,6 +21,7 @@ struct _CScanner
     bool        scanBinary;
     bool        scanOctal;
     bool        scanHexadecimal;
+    bool        scanHexDollar;
     bool        identifierDash;
     bool        caseSensitiveSymbols;
     bool        skipWhitespace;
@@ -170,6 +171,7 @@ CScanner* c_scanner_new (CStringView input)
     scanner->scanBinary = true;
     scanner->scanOctal = true;
     scanner->scanHexadecimal = true;
+    scanner->scanHexDollar = false;
     scanner->identifierDash = true;
     scanner->caseSensitiveSymbols = true;
     scanner->skipWhitespace = true;
@@ -304,6 +306,16 @@ int c_scanner_set_number_bases (CScanner* scanner, bool scanBinary, bool scanOct
     scanner->scanBinary = scanBinary;
     scanner->scanOctal = scanOctal;
     scanner->scanHexadecimal = scanHexadecimal;
+    return 0;
+}
+
+int c_scanner_set_scan_hex_dollar (CScanner* scanner, bool scanHexDollar)
+{
+    if (scanner == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    scanner->scanHexDollar = scanHexDollar;
     return 0;
 }
 
@@ -483,13 +495,23 @@ int c_scanner_next (CScanner* scanner, CScannerToken* token)
         return 0;
     }
     if ((scanner->input.data[start] >= '0' && scanner->input.data[start] <= '9') ||
-        (scanner->scanFloat && scanner->input.data[start] == '.')) {
+        (scanner->scanFloat && scanner->input.data[start] == '.') ||
+        (scanner->scanHexDollar && scanner->input.data[start] == '$' && start + 1 < scanner->input.size)) {
         end = start;
         isFloat = false;
         numberBase = 10;
         numberParseStart = start;
-        if (scanner->input.data[start] == '0' && end + 1 < scanner->input.size &&
-            (scanner->input.data[end + 1] == 'x' || scanner->input.data[end + 1] == 'X') && scanner->scanHexadecimal) {
+        if (scanner->input.data[start] == '$' && scanner->scanHexDollar) {
+            numberBase = 16;
+            numberParseStart = start + 1;
+            end = start + 1;
+            while (end < scanner->input.size && ((scanner->input.data[end] >= '0' && scanner->input.data[end] <= '9') ||
+                                                 (scanner->input.data[end] >= 'a' && scanner->input.data[end] <= 'f') ||
+                                                 (scanner->input.data[end] >= 'A' && scanner->input.data[end] <= 'F')))
+                ++end;
+        } else if (scanner->input.data[start] == '0' && end + 1 < scanner->input.size &&
+                   (scanner->input.data[end + 1] == 'x' || scanner->input.data[end + 1] == 'X') &&
+                   scanner->scanHexadecimal) {
             numberBase = 16;
             end += 2;
             while (end < scanner->input.size && ((scanner->input.data[end] >= '0' && scanner->input.data[end] <= '9') ||

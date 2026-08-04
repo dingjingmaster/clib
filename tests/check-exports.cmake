@@ -614,6 +614,7 @@ set(
     c_scanner_set_skip_cpp_comments
     c_scanner_set_skip_multi_comments
     c_scanner_set_number_bases
+    c_scanner_set_scan_hex_dollar
     c_scanner_set_identifier_dash
     c_scanner_set_case_sensitive_symbols
     c_scanner_set_skip_whitespace
