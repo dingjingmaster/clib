@@ -35,6 +35,12 @@ C_API int c_date_get_day (const CDate* date, uint32_t* day);
 C_API int c_date_get_weekday (const CDate* date, uint32_t* weekday);
 /** 获取日期在当前年份中的序号，范围为 1..366。 */
 C_API int c_date_get_day_of_year (const CDate* date, uint32_t* dayOfYear);
+/** 判断日期是否为所在月份的第一天。 */
+C_API bool c_date_is_first_of_month (const CDate* date);
+/** 判断日期是否为所在月份的最后一天。 */
+C_API bool c_date_is_last_of_month (const CDate* date);
+/** 获取 ISO 8601 周编号，范围为 1..53。 */
+C_API int c_date_get_iso_week (const CDate* date, uint32_t* week);
 /** 获取 Gregorian Julian day number；公元 1 年 1 月 1 日为 1。 */
 C_API int c_date_get_julian (const CDate* date, uint32_t* julian);
 /** 从 Gregorian Julian day number 初始化日期；无效值不修改输出。 */

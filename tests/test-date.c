@@ -14,6 +14,7 @@ int main (void)
     int32_t  year;
     uint32_t month;
     uint32_t day;
+    uint32_t week;
 
     assert (c_date_init (&date, 2000, 2, 29));
     assert (c_date_is_leap_year (2000));
@@ -28,6 +29,9 @@ int main (void)
     assert (c_date_get_day (&date, &day) == 0 && day == 29);
     assert (c_date_get_weekday (&date, &weekday) == 0 && weekday == 2);
     assert (c_date_get_day_of_year (&date, &weekday) == 0 && weekday == 60);
+    assert (!c_date_is_first_of_month (&date));
+    assert (c_date_is_last_of_month (&date));
+    assert (c_date_get_iso_week (&date, &week) == 0 && week == 9);
     assert (c_date_get_julian (&date, &julian) == 0 && julian == 730179);
     assert (c_date_init_julian (&other, julian));
     assert (c_date_equal (&date, &other));
@@ -45,6 +49,8 @@ int main (void)
     assert (c_date_add_days (&date, 2));
     assert (c_date_compare (&date, &other) == 0);
     assert (c_date_init (&date, 2000, 1, 31));
+    assert (c_date_is_last_of_month (&date));
+    assert (c_date_is_first_of_month (&date) == false);
     assert (c_date_add_months (&date, 1));
     assert (date.year == 2000 && date.month == 2 && date.day == 29);
     assert (c_date_add_months (&date, -1));
@@ -67,6 +73,8 @@ int main (void)
     assert (!c_date_add_days (&date, 1));
     assert (c_date_compare (&date, &other) == 0);
     assert (c_date_init (&date, 1, 1, 1));
+    assert (c_date_is_first_of_month (&date));
+    assert (c_date_get_iso_week (&date, &week) == 0 && week == 1);
     other = date;
     assert (!c_date_add_days (&date, -1));
     assert (c_date_compare (&date, &other) == 0);

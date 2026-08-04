@@ -148,6 +148,9 @@ set(
     c_date_add_years
     c_date_get_weekday
     c_date_get_day_of_year
+    c_date_is_first_of_month
+    c_date_is_last_of_month
+    c_date_get_iso_week
     c_date_get_julian
     c_datetime_init_utc
     c_datetime_init_offset

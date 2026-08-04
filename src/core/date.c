@@ -159,6 +159,60 @@ int c_date_get_day_of_year (const CDate* date, uint32_t* dayOfYear)
     return 0;
 }
 
+bool c_date_is_first_of_month (const CDate* date)
+{
+    if (!c_date_is_valid (date)) {
+        errno = EINVAL;
+        return false;
+    }
+    return date->day == 1;
+}
+
+bool c_date_is_last_of_month (const CDate* date)
+{
+    if (!c_date_is_valid (date)) {
+        errno = EINVAL;
+        return false;
+    }
+    return date->day == c_date_days_in_month_impl (date->year, date->month);
+}
+
+int c_date_get_iso_week (const CDate* date, uint32_t* week)
+{
+    uint32_t dayOfYear;
+    uint32_t weekday;
+    uint32_t daysInYear;
+    int32_t  year;
+    CDate    firstDay;
+    uint32_t firstWeekday;
+
+    if (!c_date_is_valid (date) || week == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_date_get_day_of_year (date, &dayOfYear) != 0 || c_date_get_weekday (date, &weekday) != 0)
+        return -1;
+    *week = (dayOfYear - weekday + 10) / 7;
+    if (*week < 1) {
+        year = date->year - 1;
+        if (!c_date_init (&firstDay, year, 12, 31)) {
+            errno = ERANGE;
+            return -1;
+        }
+        return c_date_get_iso_week (&firstDay, week);
+    }
+    daysInYear = c_date_leap_year (date->year) ? 366 : 365;
+    if (*week == 53) {
+        if (!c_date_init (&firstDay, date->year, 1, 1) || c_date_get_weekday (&firstDay, &firstWeekday) != 0) {
+            errno = ERANGE;
+            return -1;
+        }
+        if (firstWeekday != 4 && !(firstWeekday == 3 && daysInYear == 366))
+            *week = 1;
+    }
+    return 0;
+}
+
 int c_date_get_julian (const CDate* date, uint32_t* julian)
 {
     int64_t value;
