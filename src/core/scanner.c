@@ -18,6 +18,9 @@ struct _CScanner
     bool        skipSingleComments;
     bool        skipCppComments;
     bool        skipMultiComments;
+    bool        scanBinary;
+    bool        scanOctal;
+    bool        scanHexadecimal;
     struct
     {
         char*   name;
@@ -135,6 +138,9 @@ CScanner* c_scanner_new (CStringView input)
     scanner->skipSingleComments = true;
     scanner->skipCppComments = false;
     scanner->skipMultiComments = true;
+    scanner->scanBinary = true;
+    scanner->scanOctal = true;
+    scanner->scanHexadecimal = true;
     return scanner;
 }
 
@@ -247,6 +253,18 @@ int c_scanner_set_skip_multi_comments (CScanner* scanner, bool skipComments)
     return 0;
 }
 
+int c_scanner_set_number_bases (CScanner* scanner, bool scanBinary, bool scanOctal, bool scanHexadecimal)
+{
+    if (scanner == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    scanner->scanBinary = scanBinary;
+    scanner->scanOctal = scanOctal;
+    scanner->scanHexadecimal = scanHexadecimal;
+    return 0;
+}
+
 bool c_scanner_is_finished (const CScanner* scanner)
 {
     return scanner != NULL && scanner->finished;
@@ -262,6 +280,8 @@ int c_scanner_next (CScanner* scanner, CScannerToken* token)
     int64_t  integerValue;
     double   floatValue;
     bool     isFloat;
+    int      numberBase;
+    size_t   numberParseStart;
 
     if (scanner == NULL || token == NULL) {
         errno = EINVAL;
@@ -325,17 +345,44 @@ int c_scanner_next (CScanner* scanner, CScannerToken* token)
     if ((scanner->input.data[start] >= '0' && scanner->input.data[start] <= '9') || scanner->input.data[start] == '.') {
         end = start;
         isFloat = false;
-        while (end < scanner->input.size && scanner->input.data[end] >= '0' && scanner->input.data[end] <= '9') {
-            ++end;
+        numberBase = 10;
+        numberParseStart = start;
+        if (scanner->input.data[start] == '0' && end + 1 < scanner->input.size &&
+            (scanner->input.data[end + 1] == 'x' || scanner->input.data[end + 1] == 'X') && scanner->scanHexadecimal) {
+            numberBase = 16;
+            end += 2;
+            while (end < scanner->input.size && ((scanner->input.data[end] >= '0' && scanner->input.data[end] <= '9') ||
+                                                 (scanner->input.data[end] >= 'a' && scanner->input.data[end] <= 'f') ||
+                                                 (scanner->input.data[end] >= 'A' && scanner->input.data[end] <= 'F')))
+                ++end;
+        } else if (scanner->input.data[start] == '0' && end + 1 < scanner->input.size &&
+                   (scanner->input.data[end + 1] == 'b' || scanner->input.data[end + 1] == 'B') &&
+                   scanner->scanBinary) {
+            numberBase = 2;
+            numberParseStart = start + 2;
+            end += 2;
+            while (end < scanner->input.size && (scanner->input.data[end] == '0' || scanner->input.data[end] == '1'))
+                ++end;
+        } else if (scanner->input.data[start] == '0' && end + 1 < scanner->input.size &&
+                   (scanner->input.data[end + 1] == 'o' || scanner->input.data[end + 1] == 'O') && scanner->scanOctal) {
+            numberBase = 8;
+            numberParseStart = start + 2;
+            end += 2;
+            while (end < scanner->input.size && scanner->input.data[end] >= '0' && scanner->input.data[end] <= '7')
+                ++end;
+        } else {
+            while (end < scanner->input.size && scanner->input.data[end] >= '0' && scanner->input.data[end] <= '9')
+                ++end;
         }
-        if (end < scanner->input.size && scanner->input.data[end] == '.') {
+        if (numberBase == 10 && end < scanner->input.size && scanner->input.data[end] == '.') {
             isFloat = true;
             ++end;
             while (end < scanner->input.size && scanner->input.data[end] >= '0' && scanner->input.data[end] <= '9') {
                 ++end;
             }
         }
-        if (end < scanner->input.size && (scanner->input.data[end] == 'e' || scanner->input.data[end] == 'E')) {
+        if (numberBase == 10 && end < scanner->input.size &&
+            (scanner->input.data[end] == 'e' || scanner->input.data[end] == 'E')) {
             isFloat = true;
             ++end;
             if (end < scanner->input.size && (scanner->input.data[end] == '+' || scanner->input.data[end] == '-')) {
@@ -345,9 +392,9 @@ int c_scanner_next (CScanner* scanner, CScannerToken* token)
                 ++end;
             }
         }
-        if (c_ascii_to_int64 ((CStringView){scanner->input.data + start, end - start}, 10, &integerValue, &consumed) ==
-                0 &&
-            consumed == end - start && !isFloat) {
+        if (c_ascii_to_int64 ((CStringView){scanner->input.data + numberParseStart, end - numberParseStart}, numberBase,
+                              &integerValue, &consumed) == 0 &&
+            consumed == end - numberParseStart && !isFloat) {
             c_scanner_advance (scanner, end);
             token->type = C_SCANNER_TOKEN_INTEGER;
             token->integerValue = integerValue;

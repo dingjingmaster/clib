@@ -103,11 +103,35 @@ static void test_scanner_configuration (void)
     assert (c_scanner_remove_symbol (NULL, c_string_view_from_cstr ("x")) == -1 && errno == EINVAL);
 }
 
+static void test_scanner_number_bases (void)
+{
+    CScanner*     scanner;
+    CScannerToken token;
+
+    scanner = c_scanner_new (c_string_view_from_cstr ("0b101 0o17 0x2a"));
+    assert (scanner != NULL);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_INTEGER && token.integerValue == 5);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_INTEGER && token.integerValue == 15);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_INTEGER && token.integerValue == 42);
+    c_scanner_free (scanner);
+
+    scanner = c_scanner_new (c_string_view_from_cstr ("0x10"));
+    assert (scanner != NULL);
+    assert (c_scanner_set_number_bases (scanner, true, true, false) == 0);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_INTEGER && token.integerValue == 0);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_IDENTIFIER &&
+            c_string_view_equal (token.text, c_string_view_from_cstr ("x10")));
+    c_scanner_free (scanner);
+    errno = 0;
+    assert (c_scanner_set_number_bases (NULL, true, true, true) == -1 && errno == EINVAL);
+}
+
 int main (void)
 {
     test_scanner_tokens ();
     test_scanner_symbols ();
     test_scanner_errors ();
     test_scanner_configuration ();
+    test_scanner_number_bases ();
     return 0;
 }
