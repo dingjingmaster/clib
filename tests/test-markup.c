@@ -99,6 +99,7 @@ static void test_markup_context (void)
     context = c_markup_context_new (&parser, &state);
     assert (context != NULL);
     assert (c_markup_context_parse (context, c_string_view_from_cstr ("<root id=\"7\">")) == 0);
+    assert (state.starts == 1 && state.ends == 0);
     assert (c_markup_context_parse (context, c_string_view_from_cstr ("ok</root>")) == 0);
     assert (c_markup_context_end_parse (context, &errorOffset) == 0 &&
             errorOffset == strlen ("<root id=\"7\">ok</root>"));

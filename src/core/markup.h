@@ -39,14 +39,14 @@ C_API int c_markup_unescape_text (CStringView text, char* buffer, size_t capacit
 
 /**
  * @brief 创建可分块接收输入的 Markup 上下文。
- * @note 上下文复制 parser，但不拥有 userData；回调在 c_markup_context_end_parse() 时统一执行。
+ * @note 上下文复制 parser，但不拥有 userData；完整的文本、标记和 passthrough 片段到达时立即执行回调。
  */
 C_API CMarkupContext* c_markup_context_new (const CMarkupParser* parser, void* userData);
 
 /** @brief 向上下文追加一个输入分块；分块可以位于 UTF-8 字符或标记的中间。 */
 C_API int c_markup_context_parse (CMarkupContext* context, CStringView chunk);
 
-/** @brief 结束解析并执行回调；成功后不能再次追加或结束上下文。 */
+/** @brief 结束解析并检查未完成输入；成功后不能再次追加或结束上下文。 */
 C_API int c_markup_context_end_parse (CMarkupContext* context, size_t* errorOffset);
 
 /** @brief 释放 Markup 上下文。 */

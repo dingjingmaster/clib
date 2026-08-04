@@ -46,7 +46,18 @@ struct _CMarkupContext
     char*         data;
     size_t        size;
     size_t        capacity;
-    bool          ended;
+    size_t        parseOffset;
+    size_t        stackSize;
+    size_t        stackCapacity;
+    struct
+    {
+        size_t start;
+        size_t size;
+    }*     stack;
+    bool   seenRoot;
+    int    error;
+    size_t errorOffset;
+    bool   ended;
 };
 
 int c_markup_parse (CStringView input, const CMarkupParser* parser, void* userData, size_t* errorOffset)
@@ -300,6 +311,262 @@ CMarkupContext* c_markup_context_new (const CMarkupParser* parser, void* userDat
     return context;
 }
 
+static int c_markup_context_fail (CMarkupContext* context, size_t offset, int error)
+{
+    context->error = error;
+    context->errorOffset = offset;
+    errno = error == C_MARKUP_ERROR_INVALID_UTF8 ? EILSEQ : EINVAL;
+    return -1;
+}
+
+static bool c_markup_context_name_first (char value)
+{
+    return c_markup_name_first ((unsigned char)value);
+}
+
+static bool c_markup_context_name_nth (char value)
+{
+    return c_markup_name_nth ((unsigned char)value);
+}
+
+static int c_markup_context_consume (CMarkupContext* context)
+{
+    size_t offset = context->parseOffset;
+
+    while (offset < context->size) {
+        size_t start;
+        size_t end;
+
+        if (context->data[offset] != '<') {
+            start = offset;
+            while (offset < context->size && context->data[offset] != '<')
+                ++offset;
+            if (context->parser.text != NULL && offset != start)
+                context->parser.text ((CStringView){context->data + start, offset - start}, context->userData);
+            continue;
+        }
+        start = offset;
+        if (offset + 4 <= context->size && memcmp (context->data + offset, "<!--", 4) == 0) {
+            end = offset + 4;
+            while (end + 2 < context->size && memcmp (context->data + end, "-->", 3) != 0)
+                ++end;
+            if (end + 2 >= context->size) {
+                offset = start;
+                break;
+            }
+            end += 3;
+            if (context->parser.passthrough != NULL)
+                context->parser.passthrough ((CStringView){context->data + start, end - start}, context->userData);
+            offset = end;
+            continue;
+        }
+        if (offset + 9 <= context->size && memcmp (context->data + offset, "<![CDATA[", 9) == 0) {
+            end = offset + 9;
+            while (end + 2 < context->size && memcmp (context->data + end, "]]>", 3) != 0)
+                ++end;
+            if (end + 2 >= context->size) {
+                offset = start;
+                break;
+            }
+            end += 3;
+            if (context->parser.passthrough != NULL)
+                context->parser.passthrough ((CStringView){context->data + start, end - start}, context->userData);
+            offset = end;
+            continue;
+        }
+        if (offset + 2 <= context->size && context->data[offset + 1] == '?') {
+            end = offset + 2;
+            while (end + 1 < context->size && !(context->data[end] == '?' && context->data[end + 1] == '>'))
+                ++end;
+            if (end + 1 >= context->size) {
+                offset = start;
+                break;
+            }
+            end += 2;
+            if (context->parser.passthrough != NULL)
+                context->parser.passthrough ((CStringView){context->data + start, end - start}, context->userData);
+            offset = end;
+            continue;
+        }
+        ++offset;
+        if (offset < context->size && context->data[offset] == '/') {
+            size_t nameStart;
+            ++offset;
+            nameStart = offset;
+            if (offset >= context->size) {
+                offset = start;
+                break;
+            }
+            if (!c_markup_context_name_first (context->data[offset]))
+                return c_markup_context_fail (context, offset, C_MARKUP_ERROR_PARSE);
+            while (offset < context->size && c_markup_context_name_nth (context->data[offset]))
+                ++offset;
+            end = offset;
+            c_markup_skip_space ((CStringView){context->data, context->size}, &offset);
+            if (offset >= context->size) {
+                offset = start;
+                break;
+            }
+            if (context->data[offset] != '>')
+                return c_markup_context_fail (context, offset, C_MARKUP_ERROR_PARSE);
+            if (context->stackSize == 0 || context->stack[context->stackSize - 1].size != end - nameStart ||
+                memcmp (context->data + context->stack[context->stackSize - 1].start, context->data + nameStart,
+                        end - nameStart) != 0)
+                return c_markup_context_fail (context, nameStart, C_MARKUP_ERROR_MISMATCHED_ELEMENT);
+            if (context->parser.endElement != NULL)
+                context->parser.endElement ((CStringView){context->data + nameStart, end - nameStart},
+                                            context->userData);
+            --context->stackSize;
+            offset += 1;
+            continue;
+        }
+        {
+            size_t       nameStart = offset;
+            size_t       nameEnd;
+            size_t       attributeCount = 0;
+            size_t       attributeCapacity = 0;
+            CStringView* names = NULL;
+            CStringView* values = NULL;
+            bool         selfClosing = false;
+            bool         complete = false;
+            char         quote = 0;
+
+            if (offset >= context->size) {
+                offset = start;
+                break;
+            }
+            if (!c_markup_context_name_first (context->data[offset])) {
+                c_free (names);
+                c_free (values);
+                return c_markup_context_fail (context, offset, C_MARKUP_ERROR_PARSE);
+            }
+            while (offset < context->size && c_markup_context_name_nth (context->data[offset]))
+                ++offset;
+            nameEnd = offset;
+            for (;;) {
+                size_t attributeStart;
+                size_t attributeNameEnd;
+                size_t valueStart;
+
+                c_markup_skip_space ((CStringView){context->data, context->size}, &offset);
+                if (offset >= context->size)
+                    break;
+                if (context->data[offset] == '>') {
+                    ++offset;
+                    complete = true;
+                    break;
+                }
+                if (context->data[offset] == '/' && offset + 1 < context->size && context->data[offset + 1] == '>') {
+                    selfClosing = true;
+                    offset += 2;
+                    complete = true;
+                    break;
+                }
+                attributeStart = offset;
+                if (!c_markup_context_name_first (context->data[offset])) {
+                    c_free (names);
+                    c_free (values);
+                    return c_markup_context_fail (context, offset, C_MARKUP_ERROR_PARSE);
+                }
+                while (offset < context->size && c_markup_context_name_nth (context->data[offset]))
+                    ++offset;
+                attributeNameEnd = offset;
+                c_markup_skip_space ((CStringView){context->data, context->size}, &offset);
+                if (offset >= context->size)
+                    break;
+                if (context->data[offset] != '=') {
+                    c_free (names);
+                    c_free (values);
+                    return c_markup_context_fail (context, offset, C_MARKUP_ERROR_PARSE);
+                }
+                ++offset;
+                c_markup_skip_space ((CStringView){context->data, context->size}, &offset);
+                if (offset >= context->size)
+                    break;
+                if (context->data[offset] != '\'' && context->data[offset] != '"') {
+                    c_free (names);
+                    c_free (values);
+                    return c_markup_context_fail (context, offset, C_MARKUP_ERROR_PARSE);
+                }
+                quote = context->data[offset++];
+                valueStart = offset;
+                while (offset < context->size && context->data[offset] != quote) {
+                    if (context->data[offset] == '<') {
+                        c_free (names);
+                        c_free (values);
+                        return c_markup_context_fail (context, offset, C_MARKUP_ERROR_PARSE);
+                    }
+                    ++offset;
+                }
+                if (offset >= context->size)
+                    break;
+                if (attributeCount == attributeCapacity) {
+                    size_t       nextCapacity = attributeCapacity == 0 ? 4 : attributeCapacity * 2;
+                    CStringView* nextNames = c_malloc (nextCapacity * sizeof (*names));
+                    CStringView* nextValues = c_malloc (nextCapacity * sizeof (*values));
+                    if (nextNames == NULL || nextValues == NULL) {
+                        c_free (nextNames);
+                        c_free (nextValues);
+                        c_free (names);
+                        c_free (values);
+                        return -1;
+                    }
+                    if (attributeCount != 0) {
+                        memcpy (nextNames, names, attributeCount * sizeof (*names));
+                        memcpy (nextValues, values, attributeCount * sizeof (*values));
+                    }
+                    c_free (names);
+                    c_free (values);
+                    names = nextNames;
+                    values = nextValues;
+                    attributeCapacity = nextCapacity;
+                }
+                names[attributeCount] =
+                    (CStringView){context->data + attributeStart, attributeNameEnd - attributeStart};
+                values[attributeCount++] = (CStringView){context->data + valueStart, offset - valueStart};
+                ++offset;
+            }
+            if (!complete) {
+                c_free (names);
+                c_free (values);
+                offset = start;
+                break;
+            }
+            if (context->stackSize == 0 && context->seenRoot) {
+                c_free (names);
+                c_free (values);
+                return c_markup_context_fail (context, start, C_MARKUP_ERROR_PARSE);
+            }
+            context->seenRoot = true;
+            if (context->parser.startElement != NULL)
+                context->parser.startElement ((CStringView){context->data + nameStart, nameEnd - nameStart}, names,
+                                              values, attributeCount, context->userData);
+            c_free (names);
+            c_free (values);
+            if (selfClosing) {
+                if (context->parser.endElement != NULL)
+                    context->parser.endElement ((CStringView){context->data + nameStart, nameEnd - nameStart},
+                                                context->userData);
+            } else {
+                if (context->stackSize == context->stackCapacity) {
+                    size_t nextCapacity = context->stackCapacity == 0 ? 8 : context->stackCapacity * 2;
+                    void*  nextStack = c_realloc (context->stack, nextCapacity * sizeof (*context->stack));
+                    if (nextStack == NULL)
+                        return -1;
+                    context->stack = nextStack;
+                    context->stackCapacity = nextCapacity;
+                }
+                context->stack[context->stackSize].start = nameStart;
+                context->stack[context->stackSize].size = nameEnd - nameStart;
+                ++context->stackSize;
+            }
+            continue;
+        }
+    }
+    context->parseOffset = offset;
+    return 0;
+}
+
 int c_markup_context_parse (CMarkupContext* context, CStringView chunk)
 {
     size_t required;
@@ -336,27 +603,41 @@ int c_markup_context_parse (CMarkupContext* context, CStringView chunk)
         context->size += chunk.size;
     }
     context->data[context->size] = '\0';
-    return 0;
+    if (context->error != 0)
+        return -1;
+    return c_markup_context_consume (context);
 }
 
 int c_markup_context_end_parse (CMarkupContext* context, size_t* errorOffset)
 {
-    int result;
+    size_t invalidOffset;
 
     if (context == NULL || errorOffset == NULL || context->ended) {
         errno = EINVAL;
         return -1;
     }
     context->ended = true;
-    result = c_markup_parse (c_string_view_from_data (context->data, context->size), &context->parser,
-                             context->userData, errorOffset);
-    return result;
+    if (context->error != 0) {
+        *errorOffset = context->errorOffset;
+        errno = context->error == C_MARKUP_ERROR_INVALID_UTF8 ? EILSEQ : EINVAL;
+        return -1;
+    }
+    if (c_utf8_validate_with_error (c_string_view_from_data (context->data, context->size), &invalidOffset) != 0) {
+        (void)c_markup_context_fail (context, invalidOffset, C_MARKUP_ERROR_INVALID_UTF8);
+        *errorOffset = invalidOffset;
+        return -1;
+    }
+    if (context->parseOffset < context->size || context->stackSize != 0 || !context->seenRoot)
+        return c_markup_context_fail (context, context->parseOffset, C_MARKUP_ERROR_UNEXPECTED_EOF);
+    *errorOffset = context->size;
+    return 0;
 }
 
 void c_markup_context_free (CMarkupContext* context)
 {
     if (context != NULL) {
         c_free (context->data);
+        c_free (context->stack);
         c_free (context);
     }
 }
