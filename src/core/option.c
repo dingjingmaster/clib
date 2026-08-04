@@ -48,11 +48,12 @@ static const COptionEntry* c_option_short (const COptionEntry* entries, size_t c
 
 static int c_option_value (const COptionEntry* entry, const char* value)
 {
-    int64_t integerValue;
-    bool    booleanValue;
-    double  doubleValue;
-    size_t  consumed;
-    char*   stringValue;
+    int64_t  integerValue;
+    uint64_t unsignedValue;
+    bool     booleanValue;
+    double   doubleValue;
+    size_t   consumed;
+    char*    stringValue;
     if (entry->arg == C_OPTION_ARG_NONE) {
         if (entry->target != NULL)
             *(bool*)entry->target = true;
@@ -119,6 +120,16 @@ static int c_option_value (const COptionEntry* entry, const char* value)
         }
         if (entry->target != NULL)
             *(double*)entry->target = doubleValue;
+        return 0;
+    }
+    if (entry->arg == C_OPTION_ARG_UINT64) {
+        if (c_ascii_to_uint64 (c_string_view_from_cstr (value), 0, &unsignedValue, &consumed) != 0 ||
+            value[consumed] != '\0') {
+            errno = EINVAL;
+            return -1;
+        }
+        if (entry->target != NULL)
+            *(uint64_t*)entry->target = unsignedValue;
         return 0;
     }
     if (c_ascii_to_int64 (c_string_view_from_cstr (value), 0, &integerValue, &consumed) != 0 ||
@@ -344,6 +355,7 @@ int c_option_context_get_help (const COptionContext* context, char** help)
                        : entry->arg == C_OPTION_ARG_DOUBLE       ? " DOUBLE"
                        : entry->arg == C_OPTION_ARG_INT32        ? " INT32"
                        : entry->arg == C_OPTION_ARG_STRING_ARRAY ? " STRINGS"
+                       : entry->arg == C_OPTION_ARG_UINT64       ? " UINT64"
                                                                  : "";
         if (c_string_append (output, argumentName) != 0 || c_string_append_char (output, '\n') != 0)
             goto error;

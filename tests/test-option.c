@@ -62,6 +62,7 @@ int main (void)
     bool         enabled = false;
     double       ratio = 0.0;
     int32_t      count = 0;
+    uint64_t     size = 0;
     char**       tags = NULL;
     char         arg0[] = "app";
     char         arg1[] = "-v";
@@ -75,18 +76,19 @@ int main (void)
     char         arg9[] = "--tag=one";
     char         arg10[] = "--tag";
     char         arg11[] = "two";
-    char*        arguments[] = {arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, NULL};
+    char         arg12[] = "--size=18446744073709551615";
+    char*        arguments[] = {arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, NULL};
     COptionEntry entries[] = {
         {"verbose", 'v', C_OPTION_ARG_NONE, &verbose},  {"number", 'n', C_OPTION_ARG_INT64, &number},
         {"name", 'N', C_OPTION_ARG_STRING, &name},      {"enabled", 'e', C_OPTION_ARG_BOOLEAN, &enabled},
         {"ratio", 'r', C_OPTION_ARG_DOUBLE, &ratio},    {"count", 'c', C_OPTION_ARG_INT32, &count},
-        {"tag", 't', C_OPTION_ARG_STRING_ARRAY, &tags},
+        {"tag", 't', C_OPTION_ARG_STRING_ARRAY, &tags}, {"size", 's', C_OPTION_ARG_UINT64, &size},
     };
-    int    argumentCount = 12;
+    int    argumentCount = 13;
     char** argumentPointer = arguments;
-    assert (c_option_parse (&argumentCount, &argumentPointer, entries, 7, false) == 0);
+    assert (c_option_parse (&argumentCount, &argumentPointer, entries, 8, false) == 0);
     assert (verbose && number == 42 && name != NULL && strcmp (name, "demo") == 0 && !enabled && ratio == 1.25 &&
-            count == -7);
+            count == -7 && size == UINT64_MAX);
     assert (tags != NULL && strcmp (tags[0], "one") == 0 && strcmp (tags[1], "two") == 0 && tags[2] == NULL);
     assert (argumentCount == 2 && strcmp (arguments[1], "rest") == 0);
     c_free (name);
@@ -96,29 +98,37 @@ int main (void)
         char*  booleanArguments[] = {arg0, "--enabled", "true", NULL};
         char** booleanArgumentPointer = booleanArguments;
         int    booleanArgumentCount = 3;
-        assert (c_option_parse (&booleanArgumentCount, &booleanArgumentPointer, entries, 7, false) == 0 && enabled);
+        assert (c_option_parse (&booleanArgumentCount, &booleanArgumentPointer, entries, 8, false) == 0 && enabled);
     }
     {
         char*  booleanArguments[] = {arg0, "--enabled=maybe", NULL};
         char** booleanArgumentPointer = booleanArguments;
         int    booleanArgumentCount = 2;
         errno = 0;
-        assert (c_option_parse (&booleanArgumentCount, &booleanArgumentPointer, entries, 7, false) == -1 &&
+        assert (c_option_parse (&booleanArgumentCount, &booleanArgumentPointer, entries, 8, false) == -1 &&
                 errno == EINVAL);
     }
     {
         char*  doubleArguments[] = {arg0, "--ratio", "2.5", NULL};
         char** doubleArgumentPointer = doubleArguments;
         int    doubleArgumentCount = 3;
-        assert (c_option_parse (&doubleArgumentCount, &doubleArgumentPointer, entries, 7, false) == 0 && ratio == 2.5);
+        assert (c_option_parse (&doubleArgumentCount, &doubleArgumentPointer, entries, 8, false) == 0 && ratio == 2.5);
     }
     {
         char*  integerArguments[] = {arg0, "--count=2147483648", NULL};
         char** integerArgumentPointer = integerArguments;
         int    integerArgumentCount = 2;
         errno = 0;
-        assert (c_option_parse (&integerArgumentCount, &integerArgumentPointer, entries, 7, false) == -1 &&
+        assert (c_option_parse (&integerArgumentCount, &integerArgumentPointer, entries, 8, false) == -1 &&
                 errno == ERANGE && count == -7);
+    }
+    {
+        char*  unsignedArguments[] = {arg0, "--size=-1", NULL};
+        char** unsignedArgumentPointer = unsignedArguments;
+        int    unsignedArgumentCount = 2;
+        errno = 0;
+        assert (c_option_parse (&unsignedArgumentCount, &unsignedArgumentPointer, entries, 8, false) == -1 &&
+                errno == EINVAL && size == UINT64_MAX);
     }
     test_context ();
     test_group_help ();

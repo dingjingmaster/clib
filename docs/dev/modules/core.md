@@ -609,7 +609,7 @@ Default_Ignorable_Code_Point 范围。
 
 `CBookmarkFile` 在内存中处理 XBEL 子集，支持 URI 项、标题、描述、条目数量、URI 快照、预定义 XML 实体、加载和序列化；`c_bookmark_file_load_from_file()` 从文件读取，`c_bookmark_file_save_to_file()` 使用原子替换保存，加载失败保持原对象不变。加载后未修改时原始 XML 文本可 round-trip 保留；首次成功修改后回退到本库稳定序列化格式。
 
-`c_option_parse()` 使用调用方提供的静态选项表解析布尔、字符串和 `int64` 参数，支持长短选项、内联值、`--` 和剩余参数压缩；字符串结果由 clib 分配并由调用方释放。`COptionContext` 可复制摘要、选项定义和带标题的选项分组，生成帮助文本，在解析完成后调用应用层 callback、延迟到 parse 时执行，并在解析后冻结上下文；target 仍由调用方拥有。该接口不访问系统 getopt、环境或 Shell。
+`c_option_parse()` 使用调用方提供的静态选项表解析布尔、字符串、`int64`、`uint64`、`int32`、浮点和字符串数组参数，支持长短选项、内联值、`--` 和剩余参数压缩；字符串结果由 clib 分配并由调用方释放。`COptionContext` 可复制摘要、选项定义和带标题的选项分组，生成帮助文本，在解析完成后调用应用层 callback、延迟到 parse 时执行，并在解析后冻结上下文；target 仍由调用方拥有。该接口不访问系统 getopt、环境或 Shell。
 
 `CMoCatalog` 校验并读取 GNU MO little/big endian 目录，支持内存加载、`c_mo_catalog_load_from_file()` 文件加载和 `c_mo_catalog_load_domain()` 按 locale variants 搜索 `LC_MESSAGES/domain.mo`，提供单数、context、双形式复数和 context+复数查询；context 使用 GNU gettext 的 `context\\004msgid` 键，未命中返回输入消息副本，目录加载失败保持原对象不变。当前不自动修改进程 locale，也不求值 GNU plural 表达式。
 
@@ -1182,6 +1182,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-04 | task | 增加 Option Context 帮助文本 | 增加摘要、短/长选项和参数类型的确定性帮助文本生成 | Option 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 Option Context 解析回调 | 增加解析后回调，回调可观察已写入选项和压缩后的剩余参数；上下文仍只允许单次解析 | Option 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 Option Context 选项分组 | 增加带标题的选项分组和分组帮助输出，保持既有无分组帮助格式 | Option 静态/共享、格式检查和共享库导出测试通过 |
+| 2026-08-04 | task | 扩展 Option 无符号定宽整数 | 增加 `C_OPTION_ARG_UINT64`，支持完整 uint64 范围和负值拒绝 | Option 静态/共享、独立头、导出和全量 CTest 通过 |
 | 2026-08-04 | task | 增加 Option 显式布尔参数 | 增加 `C_OPTION_ARG_BOOLEAN`，接受 `true/false` 与 `1/0`，保持无值 flag 兼容并在帮助中显示 BOOLEAN | Option 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-04 | task | 增加 Option 浮点参数 | 增加 `C_OPTION_ARG_DOUBLE`，复用 ASCII 浮点解析，帮助显示 DOUBLE 并保持失败输出不改 | Option 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-04 | task | 增加 Option 32 位整数参数 | 增加 `C_OPTION_ARG_INT32` 和范围校验，溢出返回 ERANGE 且保持目标值不变 | Option 静态/共享、导出和全量 CTest 通过 |
