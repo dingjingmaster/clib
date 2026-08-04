@@ -158,6 +158,9 @@ set(
     c_date_get_monday_week_of_year
     c_date_get_sunday_week_of_year
     c_date_get_iso8601_week_of_year
+    c_date_get_weeks_in_year
+    c_date_get_monday_weeks_in_year
+    c_date_get_sunday_weeks_in_year
     c_date_get_julian
     c_datetime_init_utc
     c_datetime_init_offset

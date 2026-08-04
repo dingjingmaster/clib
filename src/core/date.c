@@ -310,6 +310,31 @@ int c_date_get_iso8601_week_of_year (const CDate* date, uint32_t* week)
     return c_date_get_iso_week (date, week);
 }
 
+int c_date_get_weeks_in_year (int32_t year, bool mondayFirst, uint32_t* weeks)
+{
+    CDate    lastDay;
+    uint32_t lastWeek;
+
+    if (weeks == NULL || !c_date_init (&lastDay, year, 12, 31)) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_date_get_week_number (&lastDay, mondayFirst, &lastWeek) != 0)
+        return -1;
+    *weeks = lastWeek;
+    return 0;
+}
+
+int c_date_get_monday_weeks_in_year (int32_t year, uint32_t* weeks)
+{
+    return c_date_get_weeks_in_year (year, true, weeks);
+}
+
+int c_date_get_sunday_weeks_in_year (int32_t year, uint32_t* weeks)
+{
+    return c_date_get_weeks_in_year (year, false, weeks);
+}
+
 int c_date_get_julian (const CDate* date, uint32_t* julian)
 {
     int64_t value;

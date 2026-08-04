@@ -55,6 +55,12 @@ C_API int c_date_get_monday_week_of_year (const CDate* date, uint32_t* week);
 C_API int c_date_get_sunday_week_of_year (const CDate* date, uint32_t* week);
 /** @brief GLib 兼容命名入口：获取 ISO 8601 年度周号。 */
 C_API int c_date_get_iso8601_week_of_year (const CDate* date, uint32_t* week);
+/** @brief 获取指定年份的周数；mondayFirst 为 true 时周一为周起点。 */
+C_API int c_date_get_weeks_in_year (int32_t year, bool mondayFirst, uint32_t* weeks);
+/** @brief 获取指定年份的周一开始周数。 */
+C_API int c_date_get_monday_weeks_in_year (int32_t year, uint32_t* weeks);
+/** @brief 获取指定年份的周日开始周数。 */
+C_API int c_date_get_sunday_weeks_in_year (int32_t year, uint32_t* weeks);
 /** 获取 Gregorian Julian day number；公元 1 年 1 月 1 日为 1。 */
 C_API int c_date_get_julian (const CDate* date, uint32_t* julian);
 /** 从 Gregorian Julian day number 初始化日期；无效值不修改输出。 */

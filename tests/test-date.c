@@ -37,6 +37,8 @@ int main (void)
     assert (c_date_get_monday_week_of_year (&date, &week) == 0 && week == 9);
     assert (c_date_get_sunday_week_of_year (&date, &week) == 0 && week == 9);
     assert (c_date_get_iso8601_week_of_year (&date, &week) == 0 && week == 9);
+    assert (c_date_get_monday_weeks_in_year (2024, &week) == 0 && week == 53);
+    assert (c_date_get_sunday_weeks_in_year (2023, &week) == 0 && week == 53);
     assert (c_date_get_julian (&date, &julian) == 0 && julian == 730179);
     assert (c_date_init_julian (&other, julian));
     assert (c_date_equal (&date, &other));
