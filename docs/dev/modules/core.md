@@ -571,7 +571,7 @@ Default_Ignorable_Code_Point 范围。
 
 ### 2.22 PCRE2 UTF-8 正则
 
-`c_regex_new()`、`c_regex_match()` 和 `c_regex_match_captures()` 使用仓库内私有静态 PCRE2 10.47 8-bit 库，按 UTF-8/UCP 语义编译并匹配；编译错误返回 `EILSEQ` 和错误偏移，输入 UTF-8 无效同样返回 `EILSEQ`。匹配上下文设置固定 match/depth/heap 上限，资源耗尽返回 `ERANGE`。捕获范围使用文本字节偏移，`captures[0]` 是完整匹配，未参与匹配的可选捕获使用 `SIZE_MAX`；接口不暴露 PCRE2 对象或系统依赖符号。
+`c_regex_new()`、`c_regex_match()` 和 `c_regex_match_captures()` 使用仓库内私有静态 PCRE2 10.47 8-bit 库，按 UTF-8/UCP 语义编译并匹配；编译错误返回 `EILSEQ` 和错误偏移，输入 UTF-8 无效同样返回 `EILSEQ`。匹配上下文设置固定 match/depth/heap 上限，资源耗尽返回 `ERANGE`。捕获范围使用文本字节偏移，`captures[0]` 是完整匹配，未参与匹配的可选捕获使用 `SIZE_MAX`；`CRegexMatchInfo` 复制输入文本并拥有捕获结果，可在正则对象释放后继续读取；接口不暴露 PCRE2 对象或系统依赖符号。
 
 ### 2.23 严格 IDNA2008 ToASCII
 
@@ -1145,6 +1145,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-02 | task | 完成 M9 Key File 内存解析 | 增加 UTF-8 组/键值解析、查询、修改、确定性序列化和失败原子性 | Key File 静态/共享、ASan/UBSan、全量 CTest 177/177、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M9 Bookmark 内存 XBEL 子集 | 增加 URI 项、标题/描述、实体编码、加载和序列化 | Bookmark 静态/共享、ASan/UBSan、全量 CTest 180/180、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M9 Option 无依赖命令行解析 | 增加长短选项、布尔/字符串/int64、剩余参数压缩和公共发布接线 | Option 静态/共享、ASan/UBSan、全量 CTest 183/183、格式与安装导出通过 |
+| 2026-08-04 | task | 增加 Regex 拥有型 MatchInfo | 增加复制输入文本、匹配状态、捕获数量和捕获文本视图查询，保持既有一次性匹配 ABI | Regex 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-02 | task | 完成 M10 GNU MO 内存目录首切片 | 增加 MO 字节序/表校验、单数与双形式复数查询和公共发布接线 | MO 静态/共享、ASan/UBSan、全量 CTest 186/186、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M10 显式 Locale 复数规则 | 增加无分配 locale 前缀规则和 GNU 形式索引公共 API | Plural 静态/共享、ASan/UBSan、全量 CTest 189/189、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M10 结构化日志同步回调首切片 | 增加日志级别、借用字段校验和无全局状态回调 | Log 静态/共享、ASan/UBSan、全量 CTest 192/192、格式与安装导出通过 |

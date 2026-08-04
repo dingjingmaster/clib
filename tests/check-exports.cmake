@@ -493,6 +493,11 @@ set(
     c_regex_free
     c_regex_match
     c_regex_match_captures
+    c_regex_match_info_new
+    c_regex_match_info_free
+    c_regex_match_info_has_match
+    c_regex_match_info_count
+    c_regex_match_info_get_capture
     c_regex_new
     c_scanner_free
     c_scanner_is_finished

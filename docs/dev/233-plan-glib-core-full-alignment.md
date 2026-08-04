@@ -26,7 +26,7 @@
 | 2 | DateTime/TimeZone | 已增加 ISO-8601 解析/格式化、命名时区瞬时转换、规则 identifier 和下一次 transition 查询；后续补齐 abbreviation 与更完整格式语义 | DateTime/TimeZone 定向 6/6、format-check、diff check 通过；transition 向量覆盖 New York 2020 DST 切换 | 进行中 |
 | 3 | MainContext/Source | 已增加 Extended Source 的 destroy notify，回调只在最后一个 Source 引用释放时执行；thread-default 和完整 query/poll 集成仍待补齐 | Source/Context 定向 6/6、format-check、diff check 通过；跨线程 destroy 既有回归保持通过 | 进行中 |
 | 4 | FileUtils/Dir/PathBuf | 目录定位、迭代控制、临时文件/目录、完整读写、路径组件和权限工具 | 文件/目录/链接/权限失败、原子写入、路径边界、Sanitizer/Valgrind | 待开始 |
-| 5 | Regex/Scanner/Markup/Option | flags、match info、replace/split、scanner 配置/symbol、增量 markup、option context/group/callback | 解析错误位置、UTF-8/资源限制、回调生命周期、fuzz/ASan/UBSan | 待开始 |
+| 5 | Regex/Scanner/Markup/Option | 已增加拥有型 Regex MatchInfo；后续补齐 flags、replace/split、scanner 配置/symbol、增量 markup、option context/group/callback | 解析错误位置、UTF-8/资源限制、回调生命周期、fuzz/ASan/UBSan | 进行中 |
 | 6 | KeyFile/BookmarkFile | 文件加载保存、错误域、include/注释策略、完整 XBEL 字段、原子写入 | 格式 round-trip、失败不改对象、路径/权限失败、ASan/UBSan/Valgrind | 待开始 |
 | 7 | HMAC/日志/随机/locale/gettext | 增量 HMAC、writer 链、随机对象状态、显式 locale 查询和 gettext/mo 补齐 | RFC 向量、重入/并发、随机状态、mo/plural 向量、TSan/ASan/UBSan | 待开始 |
 | 8 | 阶段收口 | 更新 91 gap 状态、core 模块文档、开发事实和 Summary | 全量 CTest、全量 sanitizer、Valgrind、format、cppcheck/clang-tidy、导出/安装 | 待开始 |

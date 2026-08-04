@@ -36,8 +36,32 @@ static void test_regex (void)
             errorOffset == 0);
 }
 
+static void test_regex_match_info (void)
+{
+    CRegex*          regex;
+    CRegexMatchInfo* info;
+    CRegexCapture    capture;
+    CStringView      value;
+    size_t           errorOffset;
+
+    regex = c_regex_new (c_string_view_from_cstr ("^(a)?(b)$"), &errorOffset);
+    assert (regex != NULL);
+    info = c_regex_match_info_new (regex, c_string_view_from_cstr ("b"));
+    assert (info != NULL && c_regex_match_info_has_match (info) && c_regex_match_info_count (info) == 3);
+    assert (c_regex_match_info_get_capture (info, 2, &capture, &value) == 0 && capture.start == 0 && capture.end == 1 &&
+            c_string_view_equal (value, c_string_view_from_cstr ("b")));
+    assert (c_regex_match_info_get_capture (info, 1, &capture, &value) == 0 && capture.start == SIZE_MAX &&
+            capture.end == SIZE_MAX && value.size == 0);
+    c_regex_match_info_free (info);
+    info = c_regex_match_info_new (regex, c_string_view_from_cstr ("c"));
+    assert (info != NULL && !c_regex_match_info_has_match (info) && c_regex_match_info_count (info) == 0);
+    c_regex_match_info_free (info);
+    c_regex_free (regex);
+}
+
 int main (void)
 {
     test_regex ();
+    test_regex_match_info ();
     return 0;
 }

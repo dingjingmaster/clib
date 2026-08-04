@@ -10,7 +10,8 @@
 
 C_BEGIN_EXTERN_C
 
-typedef struct _CRegex CRegex;
+typedef struct _CRegex          CRegex;
+typedef struct _CRegexMatchInfo CRegexMatchInfo;
 
 typedef struct
 {
@@ -55,6 +56,36 @@ C_API int c_regex_match (const CRegex* regex, CStringView text, bool* matched);
  */
 C_API int c_regex_match_captures (const CRegex* regex, CStringView text, CRegexCapture* captures, size_t capacity,
                                   size_t* count);
+
+/**
+ * @brief 创建一个拥有输入文本和捕获范围的匹配结果对象。
+ * @param regex: 已编译正则对象，不可为 NULL。
+ * @param text: UTF-8 待匹配文本视图。
+ * @return 成功时返回结果对象；未匹配时返回对象但 c_regex_match_info_has_match() 为 false；失败时返回 NULL。
+ * @note 结果对象复制 text，因此其生命周期独立于输入视图和 regex。
+ */
+C_API CRegexMatchInfo* c_regex_match_info_new (const CRegex* regex, CStringView text);
+
+/** @brief 释放匹配结果对象。 */
+C_API void c_regex_match_info_free (CRegexMatchInfo* info);
+
+/** @brief 判断结果对象是否包含匹配。 */
+C_API bool c_regex_match_info_has_match (const CRegexMatchInfo* info);
+
+/** @brief 获取完整匹配及所有捕获组的数量。 */
+C_API size_t c_regex_match_info_count (const CRegexMatchInfo* info);
+
+/**
+ * @brief 获取指定捕获组的范围和文本。
+ * @param info: 匹配结果对象，不可为 NULL。
+ * @param index: 捕获组索引，0 表示完整匹配。
+ * @param capture: 接收范围的位置，不可为 NULL。
+ * @param value: 接收匹配文本视图的位置，不可为 NULL；未参与匹配的组返回空视图。
+ * @return 成功返回 0；参数或索引无效时返回 -1 并设置 errno。
+ * @note 返回的文本视图仅在 info 存活期间有效。
+ */
+C_API int c_regex_match_info_get_capture (const CRegexMatchInfo* info, size_t index, CRegexCapture* capture,
+                                          CStringView* value);
 
 C_END_EXTERN_C
 

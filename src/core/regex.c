@@ -19,6 +19,15 @@ struct _CRegex
     pcre2_code* code;
 };
 
+struct _CRegexMatchInfo
+{
+    char*          text;
+    size_t         textSize;
+    CRegexCapture* captures;
+    size_t         count;
+    bool           matched;
+};
+
 CRegex* c_regex_new (CStringView pattern, size_t* errorOffset)
 {
     CRegex*     regex;
@@ -156,5 +165,81 @@ int c_regex_match_captures (const CRegex* regex, CStringView text, CRegexCapture
     }
     pcre2_match_data_free (matchData);
     pcre2_match_context_free (matchContext);
+    return 0;
+}
+
+CRegexMatchInfo* c_regex_match_info_new (const CRegex* regex, CStringView text)
+{
+    CRegexMatchInfo* info;
+    size_t           count;
+
+    if (regex == NULL || (text.data == NULL && text.size != 0)) {
+        errno = EINVAL;
+        return NULL;
+    }
+    if (c_regex_match_captures (regex, text, NULL, 0, &count) == 0) {
+        info = c_malloc0 (sizeof (*info));
+        if (info == NULL) {
+            return NULL;
+        }
+        info->matched = false;
+        return info;
+    }
+    if (errno != ERANGE) {
+        return NULL;
+    }
+    info = c_malloc0 (sizeof (*info));
+    if (info == NULL) {
+        return NULL;
+    }
+    info->text = c_memdup (text.data, text.size + 1);
+    info->captures = c_malloc_array (count, sizeof (*info->captures));
+    if (info->text == NULL || info->captures == NULL) {
+        c_regex_match_info_free (info);
+        return NULL;
+    }
+    info->text[text.size] = '\0';
+    if (c_regex_match_captures (regex, c_string_view_from_data (info->text, text.size), info->captures, count,
+                                &info->count) != 0) {
+        c_regex_match_info_free (info);
+        return NULL;
+    }
+    info->textSize = text.size;
+    info->matched = true;
+    return info;
+}
+
+void c_regex_match_info_free (CRegexMatchInfo* info)
+{
+    if (info != NULL) {
+        c_free (info->text);
+        c_free (info->captures);
+        c_free (info);
+    }
+}
+
+bool c_regex_match_info_has_match (const CRegexMatchInfo* info)
+{
+    return info != NULL && info->matched;
+}
+
+size_t c_regex_match_info_count (const CRegexMatchInfo* info)
+{
+    return info == NULL ? 0 : info->count;
+}
+
+int c_regex_match_info_get_capture (const CRegexMatchInfo* info, size_t index, CRegexCapture* capture,
+                                    CStringView* value)
+{
+    if (info == NULL || capture == NULL || value == NULL || !info->matched || index >= info->count) {
+        errno = EINVAL;
+        return -1;
+    }
+    *capture = info->captures[index];
+    if (capture->start == SIZE_MAX) {
+        *value = c_string_view_from_data (NULL, 0);
+    } else {
+        *value = c_string_view_from_data (info->text + capture->start, capture->end - capture->start);
+    }
     return 0;
 }
