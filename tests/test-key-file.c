@@ -123,6 +123,12 @@ static void test_key_file_round_trip (void)
                                           c_string_view_from_cstr ("en"), &value) == 0 &&
             strcmp (value, "English") == 0);
     c_free (value);
+    assert (c_key_file_set_locale_string (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("title"),
+                                          c_string_view_from_cstr ("zh"), c_string_view_from_cstr ("中文")) == 0);
+    assert (c_key_file_get_locale_string (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("title"),
+                                          c_string_view_from_cstr ("zh_CN.UTF-8"), &value) == 0 &&
+            strcmp (value, "中文") == 0);
+    c_free (value);
     c_key_file_free (keyFile);
 }
 

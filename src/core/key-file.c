@@ -7,6 +7,7 @@
 
 #include <clib/ascii.h>
 #include <clib/string-util.h>
+#include <clib/system-info.h>
 
 #include <errno.h>
 #include <string.h>
@@ -434,22 +435,62 @@ static char* c_key_locale_name (CStringView key, CStringView locale)
 int c_key_file_get_locale_string (const CKeyFile* keyFile, CStringView group, CStringView key, CStringView locale,
                                   char** value)
 {
-    char* localeKey;
-    char* localeValue = NULL;
+    char** variants = NULL;
+    size_t variantCount = 0;
+    size_t index;
+    char*  localeName = NULL;
 
     if (value == NULL) {
         errno = EINVAL;
         return -1;
     }
-    localeKey = c_key_locale_name (key, locale);
-    if (localeKey == NULL)
-        return -1;
-    if (c_key_file_get_string (keyFile, group, c_string_view_from_cstr (localeKey), &localeValue) == 0) {
-        c_free (localeKey);
-        *value = localeValue;
-        return 0;
+    if (locale.size != 0) {
+        localeName = c_malloc (locale.size + 1);
+        if (localeName == NULL)
+            return -1;
+        memcpy (localeName, locale.data, locale.size);
+        localeName[locale.size] = '\0';
     }
-    c_free (localeKey);
+    if (c_system_get_locale_variants (locale.size == 0 ? "C" : localeName, &variants, &variantCount) == 0) {
+        for (index = 0; index != variantCount; ++index) {
+            char* localeKey = c_key_locale_name (key, c_string_view_from_cstr (variants[index]));
+            char* localeValue = NULL;
+            int   result;
+            if (localeKey == NULL) {
+                c_strv_free (variants, variantCount);
+                c_free (localeName);
+                return -1;
+            }
+            result = c_key_file_get_string (keyFile, group, c_string_view_from_cstr (localeKey), &localeValue);
+            c_free (localeKey);
+            if (result == 0) {
+                c_strv_free (variants, variantCount);
+                c_free (localeName);
+                *value = localeValue;
+                return 0;
+            }
+            if (errno != ENOENT) {
+                c_strv_free (variants, variantCount);
+                c_free (localeName);
+                return -1;
+            }
+        }
+        c_strv_free (variants, variantCount);
+    } else if (locale.size != 0) {
+        char* localeKey = c_key_locale_name (key, locale);
+        int   result;
+        if (localeKey == NULL) {
+            c_free (localeName);
+            return -1;
+        }
+        result = c_key_file_get_string (keyFile, group, c_string_view_from_cstr (localeKey), value);
+        c_free (localeKey);
+        if (result == 0 || errno != ENOENT) {
+            c_free (localeName);
+            return result;
+        }
+    }
+    c_free (localeName);
     return c_key_file_get_string (keyFile, group, key, value);
 }
 

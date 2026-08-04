@@ -606,7 +606,7 @@ Default_Ignorable_Code_Point 范围。
 
 `CKeyFile` 在内存中解析 UTF-8 的组/键值文本，支持注释、空行、CRLF、重复键替换、查询、修改和确定性序列化；`c_key_file_load_from_file()` 从文件读取，`c_key_file_save_to_file()` 使用原子替换保存，加载失败保持原对象不变。加载后未发生修改时，`c_key_file_to_data()`/文件保存原样保留注释、空白和换行；首次成功修改后回退到确定性序列化。类型转换和列表转义仅实现下文明确的稳定子集。
 
-`c_key_file_get_boolean()`/`c_key_file_set_boolean()` 和 `c_key_file_get_int64()`/`c_key_file_set_int64()` 提供严格标量转换；`c_key_file_get_double()`/`c_key_file_set_double()` 使用项目自有 C locale 文本转换；`c_key_file_get_string_list()`/`c_key_file_set_string_list()` 使用分号分隔并支持 `\\;`、`\\\\` 转义。解析失败返回 `EINVAL` 或 `EILSEQ` 且不改输出参数；locale 变体、复杂类型列表和 GLib 兼容转义语法仍未实现。
+`c_key_file_get_boolean()`/`c_key_file_set_boolean()` 和 `c_key_file_get_int64()`/`c_key_file_set_int64()` 提供严格标量转换；`c_key_file_get_double()`/`c_key_file_set_double()` 使用项目自有 C locale 文本转换；`c_key_file_get_string_list()`/`c_key_file_set_string_list()` 使用分号分隔并支持 `\\;`、`\\\\` 转义。locale 专属查询按显式 locale 的变体链逐级尝试，再回退基础 key。解析失败返回 `EINVAL` 或 `EILSEQ` 且不改输出参数；复杂类型列表和 GLib 兼容转义语法仍未实现。
 
 `CBookmarkFile` 在内存中处理 XBEL 子集，支持 URI 项、标题、描述、条目数量、URI 快照、预定义 XML 实体、加载和序列化；`c_bookmark_file_load_from_file()` 从文件读取，`c_bookmark_file_save_to_file()` 使用原子替换保存，加载失败保持原对象不变。加载后未修改时原始 XML 文本可 round-trip 保留；首次成功修改后回退到本库稳定序列化格式。
 
@@ -1284,6 +1284,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-03 | plan | 启动 GLib core L6 容器、KeyFile/Bookmark 补齐 | 冻结容器现有能力不重复造 ABI，按 groups/keys/locale、Bookmark 元数据/时间/删除和稳定格式边界分步实现 | Research 完成，Plan 进行中；代码阶段尚未开始 |
 | 2026-08-03 | task | 完成 GLib core L6.2 容器能力审计 | 确认现有容器已覆盖排序、lower/upper bound、批量移动/删除、查找和 destroy 组合；不新增重复公共 ABI | 普通/ASan/UBSan/TSan 受影响容器套件 22/22 通过；L6.3 KeyFile 进行中 |
 | 2026-08-03 | task | 完成 GLib core L6.3 KeyFile groups/keys 与 locale 首切片 | 增加拥有型 groups/keys 快照、locale 专属键读写和基础 key 回退；不改变既有转义/序列化格式 | KeyFile 静态/共享、ASan/UBSan/TSan、独立头、导出和安装消费者定向通过；L6.4 Bookmark 已完成，进入阶段验证 |
+| 2026-08-04 | task | 扩展 KeyFile locale 变体回退 | 使用显式 locale variants 链查找 locale 专属键，再回退基础键 | KeyFile 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-03 | task | 完成 GLib core L6.4 Bookmark 元数据与时间字段 | 增加 MIME、应用信息、分组、private、删除及 Unix 秒字段；XBEL 保持稳定顺序并支持 round-trip | Bookmark 静态/共享、独立头、导出、安装消费者和格式定向通过；L6.5 全量验证进行中 |
 | 2026-08-04 | task | 增加 KeyFile/Bookmark 文件 I/O | 增加 UTF-8 文件加载和原子保存 API，失败保持对象状态；明确当前不保留原始注释/空白 | KeyFile/Bookmark 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 KeyFile 未修改格式保留 | 加载后缓存原始 UTF-8 文本，未修改序列化时保留注释、CRLF 和空白；修改后继续使用既有确定性序列化 | KeyFile 静态/共享、格式检查和共享库导出测试通过 |
