@@ -48,6 +48,16 @@ int main (void)
             strcmp (abbreviation, "EDT") == 0);
     assert (c_timezone_rules_get_next_transition (rules, 1577836800, &transition, &oldOffset, &newOffset, &isDst) == 0);
     assert (transition > 1577836800 && oldOffset == -18000 && newOffset == -14400 && isDst);
+    {
+        int64_t firstTransition = transition;
+
+        assert (c_timezone_rules_get_next_transition (rules, firstTransition, &transition, &oldOffset, &newOffset,
+                                                      &isDst) == 0);
+        assert (transition > firstTransition);
+        assert (c_timezone_rules_get_previous_transition (rules, firstTransition, &transition, &oldOffset, &newOffset,
+                                                          &isDst) == 0);
+        assert (transition < firstTransition);
+    }
     assert (c_timezone_rules_get_previous_transition (rules, 1593561600, &transition, &oldOffset, &newOffset, &isDst) ==
             0);
     assert (transition < 1593561600 && oldOffset == -18000 && newOffset == -14400 && isDst);
