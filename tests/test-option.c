@@ -6,12 +6,20 @@
 #include <stdint.h>
 #include <string.h>
 
+static bool check_callback (int* argc, char*** argv, void* userData)
+{
+    bool* called = userData;
+    *called = *argc == 1 && (*argv)[0] != NULL;
+    return *called;
+}
+
 static void test_context (void)
 {
     bool            verbose = false;
     COptionContext* context;
     COptionEntry    entry = {"verbose", 'v', C_OPTION_ARG_NONE, &verbose};
     char*           help;
+    bool            called = false;
     char            arg0[] = "app";
     char            arg1[] = "-v";
     char*           arguments[] = {arg0, arg1, NULL};
@@ -21,10 +29,11 @@ static void test_context (void)
     context = c_option_context_new ("context summary");
     assert (context != NULL && strcmp (c_option_context_get_summary (context), "context summary") == 0);
     assert (c_option_context_add_entries (context, &entry, 1) == 0);
+    assert (c_option_context_set_callback (context, check_callback, &called) == 0);
     assert (c_option_context_get_help (context, &help) == 0 &&
             strcmp (help, "context summary\n  -v, --verbose\n") == 0);
     c_free (help);
-    assert (c_option_context_parse (context, &argumentCount, &argumentPointer, false) == 0 && verbose &&
+    assert (c_option_context_parse (context, &argumentCount, &argumentPointer, false) == 0 && verbose && called &&
             argumentCount == 1);
     errno = 0;
     assert (c_option_context_parse (context, &argumentCount, &argumentPointer, false) == -1 && errno == EINVAL);

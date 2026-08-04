@@ -17,6 +17,7 @@ typedef enum
 } COptionArg;
 
 typedef struct _COptionContext COptionContext;
+typedef bool (*COptionContextCallback) (int* argc, char*** argv, void* userData);
 
 typedef struct
 {
@@ -37,6 +38,7 @@ C_API int             c_option_context_add_entries (COptionContext* context, con
 C_API const char*     c_option_context_get_summary (const COptionContext* context);
 /** 生成上下文帮助文本；结果使用 c_free() 释放。 */
 C_API int  c_option_context_get_help (const COptionContext* context, char** help);
+C_API int  c_option_context_set_callback (COptionContext* context, COptionContextCallback callback, void* userData);
 C_API int  c_option_context_parse (COptionContext* context, int* argc, char*** argv, bool ignoreUnknown);
 C_API void c_option_context_free (COptionContext* context);
 

@@ -12,10 +12,12 @@
 
 struct _COptionContext
 {
-    char*         summary;
-    COptionEntry* entries;
-    size_t        count;
-    bool          parsed;
+    char*                  summary;
+    COptionEntry*          entries;
+    size_t                 count;
+    bool                   parsed;
+    COptionContextCallback callback;
+    void*                  callbackData;
 };
 
 static const COptionEntry* c_option_long (const COptionEntry* entries, size_t count, const char* name, size_t size)
@@ -247,6 +249,17 @@ error:
     return -1;
 }
 
+int c_option_context_set_callback (COptionContext* context, COptionContextCallback callback, void* userData)
+{
+    if (context == NULL || context->parsed) {
+        errno = EINVAL;
+        return -1;
+    }
+    context->callback = callback;
+    context->callbackData = userData;
+    return 0;
+}
+
 int c_option_context_parse (COptionContext* context, int* argc, char*** argv, bool ignoreUnknown)
 {
     if (context == NULL || context->parsed) {
@@ -256,6 +269,10 @@ int c_option_context_parse (COptionContext* context, int* argc, char*** argv, bo
     if (c_option_parse (argc, argv, context->entries, context->count, ignoreUnknown) != 0)
         return -1;
     context->parsed = true;
+    if (context->callback != NULL && !context->callback (argc, argv, context->callbackData)) {
+        errno = EINVAL;
+        return -1;
+    }
     return 0;
 }
 
