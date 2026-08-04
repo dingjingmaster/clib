@@ -7,6 +7,7 @@
 int main (void)
 {
     CDateTime            dateTime;
+    CDateTime            beforeParse;
     CDateTime            shifted;
     CDate                date;
     CDate                resultDate;
@@ -17,6 +18,7 @@ int main (void)
     uint32_t             microsecond;
     uint32_t             isoWeek;
     int32_t              isoYear;
+    size_t               errorOffset;
     int32_t              offset;
     CTimeZoneRules*      rules = c_timezone_rules_new ("America/New_York");
     CDateTimeLocalStatus status;
@@ -47,6 +49,12 @@ int main (void)
             status == C_DATETIME_LOCAL_NORMAL);
     assert (c_datetime_get_offset (&dateTime, &offset) == 0 && offset == -18000);
     assert (c_datetime_get_iso_week (&dateTime, &isoYear, &isoWeek) == 0 && isoYear == 2020 && isoWeek == 3);
+    assert (c_datetime_parse_iso8601 (c_string_view_from_cstr ("2020-01-15T12:00:00-05:00"), &dateTime, &errorOffset) ==
+            0);
+    beforeParse = dateTime;
+    assert (c_datetime_parse_iso8601 (c_string_view_from_cstr ("2020-02-30T12:00:00-05:00"), &dateTime, &errorOffset) ==
+            -1);
+    assert (errorOffset > 0 && c_datetime_compare (&dateTime, &beforeParse) == 0);
     assert (c_date_init (&date, 2020, 3, 8));
     assert (c_datetime_init_timezone (&dateTime, rules, &date, 2, 30, 0, 0, &status) == -1 &&
             status == C_DATETIME_LOCAL_NONEXISTENT);
