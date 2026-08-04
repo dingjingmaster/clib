@@ -90,6 +90,9 @@ C_API int c_key_file_get_int64_list (const CKeyFile* keyFile, CStringView group,
 /** @brief 获取分号分隔的严格 int32 列表；结果使用 c_free() 释放。 */
 C_API int c_key_file_get_int32_list (const CKeyFile* keyFile, CStringView group, CStringView key, int32_t** values,
                                      size_t* count);
+/** @brief 获取分号分隔的严格 uint64 列表；结果使用 c_free() 释放。 */
+C_API int c_key_file_get_uint64_list (const CKeyFile* keyFile, CStringView group, CStringView key, uint64_t** values,
+                                      size_t* count);
 
 /** @brief 新增或替换键值；不存在的组会自动创建。 */
 C_API int c_key_file_set_string (CKeyFile* keyFile, CStringView group, CStringView key, CStringView value);
@@ -129,6 +132,9 @@ C_API int c_key_file_set_int64_list (CKeyFile* keyFile, CStringView group, CStri
 /** @brief 设置分号分隔的十进制 int32 列表。 */
 C_API int c_key_file_set_int32_list (CKeyFile* keyFile, CStringView group, CStringView key, const int32_t* values,
                                      size_t count);
+/** @brief 设置分号分隔的十进制 uint64 列表。 */
+C_API int c_key_file_set_uint64_list (CKeyFile* keyFile, CStringView group, CStringView key, const uint64_t* values,
+                                      size_t count);
 
 /**
  * @brief 将内容序列化为 UTF-8 文本。

@@ -83,26 +83,29 @@ static void test_key_file_round_trip (void)
     assert (c_key_file_set_string (keyFile, c_string_view_from_cstr ("new"), c_string_view_from_cstr ("answer"),
                                    c_string_view_from_cstr ("42")) == 0);
     {
-        bool     enabled;
-        int64_t  count;
-        int32_t  smallCount;
-        uint64_t unsignedCount;
-        double   ratio;
-        int64_t  numbers[] = {INT64_C (-7), INT64_C (0), INT64_C (42)};
-        int64_t* numberValues;
-        size_t   numberCount;
-        int32_t  smallNumbers[] = {INT32_MIN, INT32_C (0), INT32_MAX};
-        int32_t* smallNumberValues;
-        size_t   smallNumberCount;
-        bool     flags[] = {true, false, true};
-        bool*    flagValues;
-        size_t   flagCount;
-        double   ratios[] = {1.25, -0.5, 3.0};
-        double*  ratioValues;
-        size_t   ratioCount;
-        char*    list[] = {"a;b", "c\\d", ""};
-        char**   values;
-        size_t   valueCount;
+        bool      enabled;
+        int64_t   count;
+        int32_t   smallCount;
+        uint64_t  unsignedCount;
+        double    ratio;
+        int64_t   numbers[] = {INT64_C (-7), INT64_C (0), INT64_C (42)};
+        int64_t*  numberValues;
+        size_t    numberCount;
+        int32_t   smallNumbers[] = {INT32_MIN, INT32_C (0), INT32_MAX};
+        int32_t*  smallNumberValues;
+        size_t    smallNumberCount;
+        bool      flags[] = {true, false, true};
+        bool*     flagValues;
+        size_t    flagCount;
+        double    ratios[] = {1.25, -0.5, 3.0};
+        double*   ratioValues;
+        size_t    ratioCount;
+        uint64_t  unsignedNumbers[] = {UINT64_C (0), UINT64_MAX};
+        uint64_t* unsignedNumberValues;
+        size_t    unsignedNumberCount;
+        char*     list[] = {"a;b", "c\\d", ""};
+        char**    values;
+        size_t    valueCount;
 
         assert (c_key_file_set_boolean (keyFile, c_string_view_from_cstr ("new"), c_string_view_from_cstr ("enabled"),
                                         true) == 0);
@@ -149,6 +152,13 @@ static void test_key_file_round_trip (void)
                 ratioCount == 3 && fabs (ratioValues[0] - 1.25) < 0.000001 && fabs (ratioValues[1] + 0.5) < 0.000001 &&
                 fabs (ratioValues[2] - 3.0) < 0.000001);
         c_free (ratioValues);
+        assert (c_key_file_set_uint64_list (keyFile, c_string_view_from_cstr ("new"),
+                                            c_string_view_from_cstr ("unsigned-numbers"), unsignedNumbers, 2) == 0);
+        assert (c_key_file_get_uint64_list (keyFile, c_string_view_from_cstr ("new"),
+                                            c_string_view_from_cstr ("unsigned-numbers"), &unsignedNumberValues,
+                                            &unsignedNumberCount) == 0 &&
+                unsignedNumberCount == 2 && unsignedNumberValues[0] == 0 && unsignedNumberValues[1] == UINT64_MAX);
+        c_free (unsignedNumberValues);
         assert (c_key_file_set_int64_list (keyFile, c_string_view_from_cstr ("new"),
                                            c_string_view_from_cstr ("numbers"), numbers, 3) == 0);
         assert (c_key_file_get_int64_list (keyFile, c_string_view_from_cstr ("new"),
@@ -177,12 +187,14 @@ static void test_key_file_round_trip (void)
     assert (size == strlen ("[group]\nkey=updated\n[new]\nanswer=42\nenabled=true\ncount=42\nsmall=-"
                             "2147483648\nunsigned=18446744073709551615\nratio=1."
                             "25\nlist=a\\;b;c\\\\d;\nflags=true;false;true\nratios=1.25;-0.5;3\n"
+                            "unsigned-numbers=0;18446744073709551615\n"
                             "numbers=-7;0;42\n"
                             "small-numbers=-2147483648;0;2147483647\n"
                             "overflow=2147483648\n"));
     assert (strcmp (data, "[group]\nkey=updated\n[new]\nanswer=42\nenabled=true\ncount=42\nsmall=-2147483648\nunsigned="
                           "18446744073709551615\nratio=1.25\nlist="
                           "a\\;b;c\\\\d;\nflags=true;false;true\nratios=1.25;-0.5;3\n"
+                          "unsigned-numbers=0;18446744073709551615\n"
                           "numbers=-7;0;42\n"
                           "small-numbers=-2147483648;0;2147483647\n"
                           "overflow=2147483648\n") == 0);
