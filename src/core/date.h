@@ -59,6 +59,8 @@ C_API bool c_date_is_last_of_month (const CDate* date);
 C_API int c_date_get_iso_week (const CDate* date, uint32_t* week);
 /** 获取年度周号；mondayFirst 为 true 时周一为每周第一天，否则周日为每周第一天。 */
 C_API int c_date_get_week_number (const CDate* date, bool mondayFirst, uint32_t* week);
+/** @brief 按指定 ISO 星期起始日（1..7）获取年度周号。 */
+C_API int c_date_get_week_of_year (const CDate* date, uint32_t firstWeekday, uint32_t* week);
 /** @brief GLib 兼容命名入口：获取周一开始的年度周号。 */
 C_API int c_date_get_monday_week_of_year (const CDate* date, uint32_t* week);
 /** @brief GLib 兼容命名入口：获取周日开始的年度周号。 */

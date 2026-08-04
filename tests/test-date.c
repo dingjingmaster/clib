@@ -39,6 +39,7 @@ int main (void)
     assert (c_date_get_iso_week (&date, &week) == 0 && week == 9);
     assert (c_date_get_week_number (&date, false, &week) == 0 && week == 9);
     assert (c_date_get_week_number (&date, true, &week) == 0 && week == 9);
+    assert (c_date_get_week_of_year (&date, 3, &week) == 0 && week == 8);
     assert (c_date_get_monday_week_of_year (&date, &week) == 0 && week == 9);
     assert (c_date_get_sunday_week_of_year (&date, &week) == 0 && week == 9);
     assert (c_date_get_iso8601_week_of_year (&date, &week) == 0 && week == 9);

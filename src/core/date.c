@@ -332,6 +332,28 @@ int c_date_get_week_number (const CDate* date, bool mondayFirst, uint32_t* week)
     return 0;
 }
 
+int c_date_get_week_of_year (const CDate* date, uint32_t firstWeekday, uint32_t* week)
+{
+    CDate    firstDay;
+    uint32_t firstDayWeekday;
+    uint32_t firstWeek;
+    uint32_t dayOfYear;
+
+    if (!c_date_is_valid (date) || !c_date_is_valid_weekday (firstWeekday) || week == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (!c_date_init (&firstDay, date->year, 1, 1) || c_date_get_weekday (&firstDay, &firstDayWeekday) != 0 ||
+        c_date_get_day_of_year (date, &dayOfYear) != 0) {
+        errno = ERANGE;
+        return -1;
+    }
+    firstWeek = (firstWeekday + 7 - firstDayWeekday) % 7;
+    dayOfYear--;
+    *week = dayOfYear < firstWeek ? 0 : (dayOfYear - firstWeek) / 7 + 1;
+    return 0;
+}
+
 int c_date_get_monday_week_of_year (const CDate* date, uint32_t* week)
 {
     return c_date_get_week_number (date, true, week);
