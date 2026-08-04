@@ -18,6 +18,12 @@ struct _COptionContext
     bool                   parsed;
     COptionContextCallback callback;
     void*                  callbackData;
+    struct
+    {
+        char*  title;
+        size_t first;
+    }*     groups;
+    size_t groupCount;
 };
 
 static const COptionEntry* c_option_long (const COptionEntry* entries, size_t count, const char* name, size_t size)
@@ -198,6 +204,33 @@ int c_option_context_add_entries (COptionContext* context, const COptionEntry* e
     return 0;
 }
 
+int c_option_context_add_group (COptionContext* context, const char* title, const COptionEntry* entries, size_t count)
+{
+    char* groupTitle;
+    void* groups;
+    if (context == NULL || title == NULL || (count != 0 && entries == NULL) || context->parsed) {
+        errno = EINVAL;
+        return -1;
+    }
+    groupTitle = c_strdup (title);
+    if (groupTitle == NULL)
+        return -1;
+    groups = c_realloc_array (context->groups, context->groupCount + 1, sizeof (*context->groups));
+    if (groups == NULL) {
+        c_free (groupTitle);
+        return -1;
+    }
+    context->groups = groups;
+    context->groups[context->groupCount].title = groupTitle;
+    context->groups[context->groupCount].first = context->count;
+    if (count != 0 && c_option_context_add_entries (context, entries, count) != 0) {
+        c_free (groupTitle);
+        return -1;
+    }
+    context->groupCount++;
+    return 0;
+}
+
 const char* c_option_context_get_summary (const COptionContext* context)
 {
     return context == NULL ? NULL : context->summary;
@@ -221,6 +254,14 @@ int c_option_context_get_help (const COptionContext* context, char** help)
         goto error;
     for (index = 0; index != context->count; ++index) {
         const COptionEntry* entry = &context->entries[index];
+        size_t              groupIndex;
+        for (groupIndex = 0; groupIndex != context->groupCount; ++groupIndex)
+            if (context->groups[groupIndex].first == index) {
+                if (c_string_append (output, context->groups[groupIndex].title) != 0 ||
+                    c_string_append_char (output, ':') != 0 || c_string_append_char (output, '\n') != 0)
+                    goto error;
+                break;
+            }
         if (c_string_append (output, "  ") != 0)
             goto error;
         if (entry->shortName != '\0') {
@@ -279,8 +320,12 @@ int c_option_context_parse (COptionContext* context, int* argc, char*** argv, bo
 void c_option_context_free (COptionContext* context)
 {
     if (context != NULL) {
+        size_t index;
         c_free (context->summary);
         c_free (context->entries);
+        for (index = 0; index != context->groupCount; ++index)
+            c_free (context->groups[index].title);
+        c_free (context->groups);
         c_free (context);
     }
 }

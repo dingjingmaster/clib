@@ -35,7 +35,9 @@ C_API int c_option_parse (int* argc, char*** argv, const COptionEntry* entries, 
 
 C_API COptionContext* c_option_context_new (const char* summary);
 C_API int             c_option_context_add_entries (COptionContext* context, const COptionEntry* entries, size_t count);
-C_API const char*     c_option_context_get_summary (const COptionContext* context);
+C_API int         c_option_context_add_group (COptionContext* context, const char* title, const COptionEntry* entries,
+                                              size_t count);
+C_API const char* c_option_context_get_summary (const COptionContext* context);
 /** 生成上下文帮助文本；结果使用 c_free() 释放。 */
 C_API int  c_option_context_get_help (const COptionContext* context, char** help);
 C_API int  c_option_context_set_callback (COptionContext* context, COptionContextCallback callback, void* userData);

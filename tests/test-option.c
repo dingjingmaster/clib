@@ -40,6 +40,19 @@ static void test_context (void)
     c_option_context_free (context);
 }
 
+static void test_group_help (void)
+{
+    COptionContext* context = c_option_context_new ("summary");
+    COptionEntry    entry = {"quiet", 'q', C_OPTION_ARG_NONE, NULL};
+    char*           help;
+    assert (context != NULL);
+    assert (c_option_context_add_group (context, "Output", &entry, 1) == 0);
+    assert (c_option_context_get_help (context, &help) == 0);
+    assert (strcmp (help, "summary\nOutput:\n  -q, --quiet\n") == 0);
+    c_free (help);
+    c_option_context_free (context);
+}
+
 int main (void)
 {
     bool         verbose = false;
@@ -64,5 +77,6 @@ int main (void)
     assert (argumentCount == 2 && strcmp (arguments[1], "rest") == 0);
     c_free (name);
     test_context ();
+    test_group_help ();
     return 0;
 }
