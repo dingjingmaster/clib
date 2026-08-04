@@ -644,6 +644,7 @@ set(
     c_key_file_get_string
     c_key_file_get_value
     c_key_file_get_locale_string
+    c_key_file_get_locale_string_list
     c_key_file_get_locale_for_key
     c_key_file_get_boolean
     c_key_file_get_int64
@@ -672,6 +673,7 @@ set(
     c_key_file_set_string
     c_key_file_set_value
     c_key_file_set_locale_string
+    c_key_file_set_locale_string_list
     c_key_file_set_boolean
     c_key_file_set_int64
     c_key_file_set_int32

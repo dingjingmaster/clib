@@ -86,6 +86,9 @@ C_API int c_key_file_get_double (const CKeyFile* keyFile, CStringView group, CSt
  */
 C_API int c_key_file_get_string_list (const CKeyFile* keyFile, CStringView group, CStringView key, char*** values,
                                       size_t* count);
+/** @brief 获取 locale 回退后的字符串列表；结果使用 c_strv_free() 释放。 */
+C_API int c_key_file_get_locale_string_list (const CKeyFile* keyFile, CStringView group, CStringView key,
+                                             CStringView locale, char*** values, size_t* count);
 /** @brief 获取分号分隔的严格布尔列表；结果使用 c_free() 释放。 */
 C_API int c_key_file_get_boolean_list (const CKeyFile* keyFile, CStringView group, CStringView key, bool** values,
                                        size_t* count);
@@ -135,6 +138,9 @@ C_API int c_key_file_set_double (CKeyFile* keyFile, CStringView group, CStringVi
  */
 C_API int c_key_file_set_string_list (CKeyFile* keyFile, CStringView group, CStringView key, const char* const* values,
                                       size_t count);
+/** @brief 设置 locale 专属字符串列表，键名序列化为 key[locale]。 */
+C_API int c_key_file_set_locale_string_list (CKeyFile* keyFile, CStringView group, CStringView key, CStringView locale,
+                                             const char* const* values, size_t count);
 /** @brief 设置分号分隔的布尔列表，序列化为 true/false。 */
 C_API int c_key_file_set_boolean_list (CKeyFile* keyFile, CStringView group, CStringView key, const bool* values,
                                        size_t count);

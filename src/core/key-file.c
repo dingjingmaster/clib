@@ -882,6 +882,34 @@ int c_key_file_get_string_list (const CKeyFile* keyFile, CStringView group, CStr
     return 0;
 }
 
+int c_key_file_get_locale_string_list (const CKeyFile* keyFile, CStringView group, CStringView key, CStringView locale,
+                                       char*** values, size_t* count)
+{
+    char* localeName = NULL;
+    char* localeKey = NULL;
+    int   result;
+
+    if (values == NULL || count == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    result = c_key_file_get_locale_for_key (keyFile, group, key, locale, &localeName);
+    if (result != 0)
+        return -1;
+    if (localeName[0] != '\0') {
+        localeKey = c_key_locale_name (key, c_string_view_from_cstr (localeName));
+        if (localeKey == NULL) {
+            c_free (localeName);
+            return -1;
+        }
+    }
+    result = c_key_file_get_string_list (keyFile, group, localeKey == NULL ? key : c_string_view_from_cstr (localeKey),
+                                         values, count);
+    c_free (localeKey);
+    c_free (localeName);
+    return result;
+}
+
 int c_key_file_get_boolean_list (const CKeyFile* keyFile, CStringView group, CStringView key, bool** values,
                                  size_t* count)
 {
@@ -1235,6 +1263,20 @@ int c_key_file_set_string_list (CKeyFile* keyFile, CStringView group, CStringVie
     text[offset] = '\0';
     result = c_key_file_set_string (keyFile, group, key, (CStringView){text, length});
     c_free (text);
+    return result;
+}
+
+int c_key_file_set_locale_string_list (CKeyFile* keyFile, CStringView group, CStringView key, CStringView locale,
+                                       const char* const* values, size_t count)
+{
+    char* localeKey;
+    int   result;
+
+    localeKey = c_key_locale_name (key, locale);
+    if (localeKey == NULL)
+        return -1;
+    result = c_key_file_set_string_list (keyFile, group, c_string_view_from_cstr (localeKey), values, count);
+    c_free (localeKey);
     return result;
 }
 

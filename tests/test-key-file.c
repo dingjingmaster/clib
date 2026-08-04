@@ -153,6 +153,18 @@ static void test_key_file_round_trip (void)
                 valueCount == 3);
         assert (strcmp (values[0], "a;b") == 0 && strcmp (values[1], "c\\d") == 0 && strcmp (values[2], "") == 0);
         c_strv_free (values, valueCount);
+        {
+            const char* localized[] = {"bonjour", "salut"};
+
+            assert (c_key_file_set_locale_string_list (keyFile, c_string_view_from_cstr ("new"),
+                                                       c_string_view_from_cstr ("greeting"),
+                                                       c_string_view_from_cstr ("fr"), localized, 2) == 0);
+            assert (c_key_file_get_locale_string_list (keyFile, c_string_view_from_cstr ("new"),
+                                                       c_string_view_from_cstr ("greeting"),
+                                                       c_string_view_from_cstr ("fr"), &values, &valueCount) == 0 &&
+                    valueCount == 2 && strcmp (values[0], "bonjour") == 0 && strcmp (values[1], "salut") == 0);
+            c_strv_free (values, valueCount);
+        }
         assert (c_key_file_set_boolean_list (keyFile, c_string_view_from_cstr ("new"),
                                              c_string_view_from_cstr ("flags"), flags, 3) == 0);
         assert (c_key_file_get_boolean_list (keyFile, c_string_view_from_cstr ("new"),
@@ -212,18 +224,19 @@ static void test_key_file_round_trip (void)
         assert (c_key_file_get_start_group (keyFile, &startGroup) == 0 && strcmp (startGroup, "group") == 0);
         c_free (startGroup);
     }
-    assert (size == strlen ("[group]\nkey=updated\n[new]\nanswer=42\nenabled=true\ncount=42\nsmall=-"
-                            "2147483648\ninteger=456\nvalue=raw\nunsigned=18446744073709551615\nratio=1."
-                            "25\nlist=a\\;b;c\\\\d;\nflags=true;false;true\nratios=1.25;-0.5;3\n"
-                            "unsigned-numbers=0;18446744073709551615\n"
-                            "numbers=-7;0;42\n"
-                            "small-numbers=-2147483648;0;2147483647\n"
-                            "integer-numbers=-1;0;1\n"
-                            "overflow=2147483648\n"));
+    assert (size ==
+            strlen ("[group]\nkey=updated\n[new]\nanswer=42\nenabled=true\ncount=42\nsmall=-"
+                    "2147483648\ninteger=456\nvalue=raw\nunsigned=18446744073709551615\nratio=1."
+                    "25\nlist=a\\;b;c\\\\d;\ngreeting[fr]=bonjour;salut\nflags=true;false;true\nratios=1.25;-0.5;3\n"
+                    "unsigned-numbers=0;18446744073709551615\n"
+                    "numbers=-7;0;42\n"
+                    "small-numbers=-2147483648;0;2147483647\n"
+                    "integer-numbers=-1;0;1\n"
+                    "overflow=2147483648\n"));
     assert (strcmp (data, "[group]\nkey=updated\n[new]\nanswer=42\nenabled=true\ncount=42\nsmall=-2147483648\ninteger="
                           "456\nvalue=raw\nunsigned="
                           "18446744073709551615\nratio=1.25\nlist="
-                          "a\\;b;c\\\\d;\nflags=true;false;true\nratios=1.25;-0.5;3\n"
+                          "a\\;b;c\\\\d;\ngreeting[fr]=bonjour;salut\nflags=true;false;true\nratios=1.25;-0.5;3\n"
                           "unsigned-numbers=0;18446744073709551615\n"
                           "numbers=-7;0;42\n"
                           "small-numbers=-2147483648;0;2147483647\n"
