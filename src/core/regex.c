@@ -1,6 +1,8 @@
 #include "regex.h"
 
 #include <clib/memory.h>
+#include <clib/string.h>
+#include <clib/strv-builder.h>
 
 #include "utf8.h"
 
@@ -242,4 +244,177 @@ int c_regex_match_info_get_capture (const CRegexMatchInfo* info, size_t index, C
         *value = c_string_view_from_data (info->text + capture->start, capture->end - capture->start);
     }
     return 0;
+}
+
+static int c_regex_match_context_new (const CRegex* regex, pcre2_match_data** matchData,
+                                      pcre2_match_context** matchContext)
+{
+    *matchData = pcre2_match_data_create_from_pattern (regex->code, NULL);
+    *matchContext = pcre2_match_context_create (NULL);
+    if (*matchData == NULL || *matchContext == NULL) {
+        pcre2_match_data_free (*matchData);
+        pcre2_match_context_free (*matchContext);
+        errno = ENOMEM;
+        return -1;
+    }
+    pcre2_set_match_limit (*matchContext, C_REGEX_MATCH_LIMIT);
+    pcre2_set_depth_limit (*matchContext, C_REGEX_DEPTH_LIMIT);
+    pcre2_set_heap_limit (*matchContext, C_REGEX_HEAP_LIMIT);
+    return 0;
+}
+
+static int c_regex_match_next (const CRegex* regex, CStringView text, size_t offset, pcre2_match_data* matchData,
+                               pcre2_match_context* matchContext, size_t* start, size_t* end)
+{
+    int         result;
+    PCRE2_SIZE* ovector;
+
+    result = pcre2_match (regex->code, (PCRE2_SPTR)text.data, text.size, offset, 0, matchData, matchContext);
+    if (result == PCRE2_ERROR_NOMATCH)
+        return 1;
+    if (result < 0) {
+        errno = result == PCRE2_ERROR_NOMEMORY ? ENOMEM : ERANGE;
+        return -1;
+    }
+    ovector = pcre2_get_ovector_pointer (matchData);
+    *start = (size_t)ovector[0];
+    *end = (size_t)ovector[1];
+    return 0;
+}
+
+int c_regex_replace (const CRegex* regex, CStringView text, CStringView replacement, char** result,
+                     size_t* replacements)
+{
+    const char*          textData = text.data == NULL ? "" : text.data;
+    const char*          replacementData = replacement.data == NULL ? "" : replacement.data;
+    CString*             output;
+    pcre2_match_data*    matchData;
+    pcre2_match_context* matchContext;
+    size_t               searchOffset = 0;
+    size_t               sourceOffset = 0;
+    size_t               start;
+    size_t               end;
+    size_t               nextOffset;
+    size_t               count = 0;
+    size_t               outputSize;
+    int                  matchResult = 1;
+
+    if (regex == NULL || (text.data == NULL && text.size != 0) || (replacement.data == NULL && replacement.size != 0) ||
+        result == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_utf8_validate_with_error (text, &nextOffset) != 0 ||
+        c_utf8_validate_with_error (replacement, &nextOffset) != 0)
+        return -1;
+    output = c_string_new (NULL);
+    if (output == NULL)
+        return -1;
+    if (c_regex_match_context_new (regex, &matchData, &matchContext) != 0) {
+        c_string_free (output);
+        return -1;
+    }
+    for (;;) {
+        matchResult = c_regex_match_next (regex, c_string_view_from_data (textData, text.size), searchOffset, matchData,
+                                          matchContext, &start, &end);
+        if (matchResult == 1)
+            break;
+        if (matchResult != 0 || start < sourceOffset || end < start ||
+            c_string_append_length (output, textData + sourceOffset, start - sourceOffset) != 0 ||
+            c_string_append_length (output, replacementData, replacement.size) != 0) {
+            c_string_free (output);
+            pcre2_match_data_free (matchData);
+            pcre2_match_context_free (matchContext);
+            return -1;
+        }
+        sourceOffset = end;
+        ++count;
+        if (end > searchOffset)
+            searchOffset = end;
+        else if (end == text.size)
+            break;
+        else if (c_utf8_next (c_string_view_from_data (textData, text.size), end, &nextOffset, NULL) != 0)
+            goto replace_error;
+        else
+            searchOffset = nextOffset;
+    }
+    if (c_string_append_length (output, textData + sourceOffset, text.size - sourceOffset) != 0 ||
+        c_string_free_to_data (output, result, &outputSize) != 0)
+        goto replace_error;
+    pcre2_match_data_free (matchData);
+    pcre2_match_context_free (matchContext);
+    if (replacements != NULL)
+        *replacements = count;
+    (void)outputSize;
+    return 0;
+
+replace_error:
+    c_string_free (output);
+    pcre2_match_data_free (matchData);
+    pcre2_match_context_free (matchContext);
+    return -1;
+}
+
+int c_regex_split (const CRegex* regex, CStringView text, char*** values, size_t* count)
+{
+    const char*          textData = text.data == NULL ? "" : text.data;
+    CStrvBuilder*        builder;
+    pcre2_match_data*    matchData;
+    pcre2_match_context* matchContext;
+    size_t               searchOffset = 0;
+    size_t               sourceOffset = 0;
+    size_t               start;
+    size_t               end;
+    size_t               nextOffset;
+    char*                part = NULL;
+    int                  matchResult;
+
+    if (regex == NULL || (text.data == NULL && text.size != 0) || values == NULL || count == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_utf8_validate_with_error (text, &nextOffset) != 0)
+        return -1;
+    builder = c_strv_builder_new ();
+    if (builder == NULL)
+        return -1;
+    if (c_regex_match_context_new (regex, &matchData, &matchContext) != 0) {
+        c_strv_builder_unref (builder);
+        return -1;
+    }
+    for (;;) {
+        matchResult = c_regex_match_next (regex, c_string_view_from_data (textData, text.size), searchOffset, matchData,
+                                          matchContext, &start, &end);
+        if (matchResult == 1)
+            break;
+        if (matchResult != 0 || start < sourceOffset || end < start)
+            goto split_error;
+        part = c_string_view_to_cstr (c_string_view_from_data (textData + sourceOffset, start - sourceOffset));
+        if (part == NULL || c_strv_builder_add_take (builder, part) != 0)
+            goto split_error;
+        part = NULL;
+        sourceOffset = end;
+        if (end > searchOffset)
+            searchOffset = end;
+        else if (end == text.size)
+            break;
+        else if (c_utf8_next (c_string_view_from_data (textData, text.size), end, &nextOffset, NULL) != 0)
+            goto split_error;
+        else
+            searchOffset = nextOffset;
+    }
+    part = c_string_view_to_cstr (c_string_view_from_data (textData + sourceOffset, text.size - sourceOffset));
+    if (part == NULL || c_strv_builder_add_take (builder, part) != 0)
+        goto split_error;
+    part = NULL;
+    pcre2_match_data_free (matchData);
+    pcre2_match_context_free (matchContext);
+    return c_strv_builder_end (builder, values, count);
+
+split_error:
+    c_free (part);
+    pcre2_match_data_free (matchData);
+    pcre2_match_context_free (matchContext);
+    c_strv_builder_unref (builder);
+    return -1;
 }

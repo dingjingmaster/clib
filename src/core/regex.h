@@ -87,6 +87,13 @@ C_API size_t c_regex_match_info_count (const CRegexMatchInfo* info);
 C_API int c_regex_match_info_get_capture (const CRegexMatchInfo* info, size_t index, CRegexCapture* capture,
                                           CStringView* value);
 
+/** 替换文本中的全部正则匹配；replacement 原样插入，不解释反向引用。 */
+C_API int c_regex_replace (const CRegex* regex, CStringView text, CStringView replacement, char** result,
+                           size_t* replacements);
+
+/** 按全部正则匹配分割文本；结果使用 c_strv_free() 释放。 */
+C_API int c_regex_split (const CRegex* regex, CStringView text, char*** values, size_t* count);
+
 C_END_EXTERN_C
 
 #endif

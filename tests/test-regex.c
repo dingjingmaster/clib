@@ -3,7 +3,9 @@
 #include <stdint.h>
 #include <string.h>
 
+#include <clib/memory.h>
 #include <clib/regex.h>
+#include <clib/string-util.h>
 
 static void test_regex (void)
 {
@@ -59,9 +61,31 @@ static void test_regex_match_info (void)
     c_regex_free (regex);
 }
 
+static void test_regex_replace_split (void)
+{
+    CRegex* regex;
+    char*   result;
+    char**  values;
+    size_t  count;
+    size_t  replacements;
+    size_t  errorOffset;
+
+    regex = c_regex_new (c_string_view_from_cstr ("[,;]+"), &errorOffset);
+    assert (regex != NULL);
+    assert (c_regex_replace (regex, c_string_view_from_cstr ("a,b;c"), c_string_view_from_cstr ("|"), &result,
+                             &replacements) == 0 &&
+            strcmp (result, "a|b|c") == 0 && replacements == 2);
+    c_free (result);
+    assert (c_regex_split (regex, c_string_view_from_cstr ("a,b;c"), &values, &count) == 0 && count == 3 &&
+            strcmp (values[0], "a") == 0 && strcmp (values[1], "b") == 0 && strcmp (values[2], "c") == 0);
+    c_strv_free (values, count);
+    c_regex_free (regex);
+}
+
 int main (void)
 {
     test_regex ();
     test_regex_match_info ();
+    test_regex_replace_split ();
     return 0;
 }
