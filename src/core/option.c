@@ -122,14 +122,20 @@ static int c_option_value (const COptionEntry* entry, const char* value)
             *(double*)entry->target = doubleValue;
         return 0;
     }
-    if (entry->arg == C_OPTION_ARG_UINT64) {
+    if (entry->arg == C_OPTION_ARG_UINT64 || entry->arg == C_OPTION_ARG_UINT32) {
         if (c_ascii_to_uint64 (c_string_view_from_cstr (value), 0, &unsignedValue, &consumed) != 0 ||
             value[consumed] != '\0') {
             errno = EINVAL;
             return -1;
         }
-        if (entry->target != NULL)
+        if (entry->arg == C_OPTION_ARG_UINT32 && unsignedValue > UINT32_MAX) {
+            errno = ERANGE;
+            return -1;
+        }
+        if (entry->target != NULL && entry->arg == C_OPTION_ARG_UINT64)
             *(uint64_t*)entry->target = unsignedValue;
+        else if (entry->target != NULL)
+            *(uint32_t*)entry->target = (uint32_t)unsignedValue;
         return 0;
     }
     if (c_ascii_to_int64 (c_string_view_from_cstr (value), 0, &integerValue, &consumed) != 0 ||
@@ -356,6 +362,7 @@ int c_option_context_get_help (const COptionContext* context, char** help)
                        : entry->arg == C_OPTION_ARG_INT32        ? " INT32"
                        : entry->arg == C_OPTION_ARG_STRING_ARRAY ? " STRINGS"
                        : entry->arg == C_OPTION_ARG_UINT64       ? " UINT64"
+                       : entry->arg == C_OPTION_ARG_UINT32       ? " UINT32"
                                                                  : "";
         if (c_string_append (output, argumentName) != 0 || c_string_append_char (output, '\n') != 0)
             goto error;

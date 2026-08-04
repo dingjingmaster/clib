@@ -56,39 +56,42 @@ static void test_group_help (void)
 
 int main (void)
 {
-    bool         verbose = false;
-    int64_t      number = 0;
-    char*        name = NULL;
-    bool         enabled = false;
-    double       ratio = 0.0;
-    int32_t      count = 0;
-    uint64_t     size = 0;
-    char**       tags = NULL;
-    char         arg0[] = "app";
-    char         arg1[] = "-v";
-    char         arg2[] = "--number=42";
-    char         arg3[] = "--name";
-    char         arg4[] = "demo";
-    char         arg5[] = "rest";
-    char         arg6[] = "--enabled=false";
-    char         arg7[] = "--ratio=1.25";
-    char         arg8[] = "--count=-7";
-    char         arg9[] = "--tag=one";
-    char         arg10[] = "--tag";
-    char         arg11[] = "two";
-    char         arg12[] = "--size=18446744073709551615";
-    char*        arguments[] = {arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, NULL};
+    bool     verbose = false;
+    int64_t  number = 0;
+    char*    name = NULL;
+    bool     enabled = false;
+    double   ratio = 0.0;
+    int32_t  count = 0;
+    uint64_t size = 0;
+    uint32_t port = 0;
+    char**   tags = NULL;
+    char     arg0[] = "app";
+    char     arg1[] = "-v";
+    char     arg2[] = "--number=42";
+    char     arg3[] = "--name";
+    char     arg4[] = "demo";
+    char     arg5[] = "rest";
+    char     arg6[] = "--enabled=false";
+    char     arg7[] = "--ratio=1.25";
+    char     arg8[] = "--count=-7";
+    char     arg9[] = "--tag=one";
+    char     arg10[] = "--tag";
+    char     arg11[] = "two";
+    char     arg12[] = "--size=18446744073709551615";
+    char     arg13[] = "--port=65535";
+    char* arguments[] = {arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, NULL};
     COptionEntry entries[] = {
         {"verbose", 'v', C_OPTION_ARG_NONE, &verbose},  {"number", 'n', C_OPTION_ARG_INT64, &number},
         {"name", 'N', C_OPTION_ARG_STRING, &name},      {"enabled", 'e', C_OPTION_ARG_BOOLEAN, &enabled},
         {"ratio", 'r', C_OPTION_ARG_DOUBLE, &ratio},    {"count", 'c', C_OPTION_ARG_INT32, &count},
         {"tag", 't', C_OPTION_ARG_STRING_ARRAY, &tags}, {"size", 's', C_OPTION_ARG_UINT64, &size},
+        {"port", 'p', C_OPTION_ARG_UINT32, &port},
     };
-    int    argumentCount = 13;
+    int    argumentCount = 14;
     char** argumentPointer = arguments;
-    assert (c_option_parse (&argumentCount, &argumentPointer, entries, 8, false) == 0);
+    assert (c_option_parse (&argumentCount, &argumentPointer, entries, 9, false) == 0);
     assert (verbose && number == 42 && name != NULL && strcmp (name, "demo") == 0 && !enabled && ratio == 1.25 &&
-            count == -7 && size == UINT64_MAX);
+            count == -7 && size == UINT64_MAX && port == UINT32_C (65535));
     assert (tags != NULL && strcmp (tags[0], "one") == 0 && strcmp (tags[1], "two") == 0 && tags[2] == NULL);
     assert (argumentCount == 2 && strcmp (arguments[1], "rest") == 0);
     c_free (name);
@@ -98,28 +101,28 @@ int main (void)
         char*  booleanArguments[] = {arg0, "--enabled", "true", NULL};
         char** booleanArgumentPointer = booleanArguments;
         int    booleanArgumentCount = 3;
-        assert (c_option_parse (&booleanArgumentCount, &booleanArgumentPointer, entries, 8, false) == 0 && enabled);
+        assert (c_option_parse (&booleanArgumentCount, &booleanArgumentPointer, entries, 9, false) == 0 && enabled);
     }
     {
         char*  booleanArguments[] = {arg0, "--enabled=maybe", NULL};
         char** booleanArgumentPointer = booleanArguments;
         int    booleanArgumentCount = 2;
         errno = 0;
-        assert (c_option_parse (&booleanArgumentCount, &booleanArgumentPointer, entries, 8, false) == -1 &&
+        assert (c_option_parse (&booleanArgumentCount, &booleanArgumentPointer, entries, 9, false) == -1 &&
                 errno == EINVAL);
     }
     {
         char*  doubleArguments[] = {arg0, "--ratio", "2.5", NULL};
         char** doubleArgumentPointer = doubleArguments;
         int    doubleArgumentCount = 3;
-        assert (c_option_parse (&doubleArgumentCount, &doubleArgumentPointer, entries, 8, false) == 0 && ratio == 2.5);
+        assert (c_option_parse (&doubleArgumentCount, &doubleArgumentPointer, entries, 9, false) == 0 && ratio == 2.5);
     }
     {
         char*  integerArguments[] = {arg0, "--count=2147483648", NULL};
         char** integerArgumentPointer = integerArguments;
         int    integerArgumentCount = 2;
         errno = 0;
-        assert (c_option_parse (&integerArgumentCount, &integerArgumentPointer, entries, 8, false) == -1 &&
+        assert (c_option_parse (&integerArgumentCount, &integerArgumentPointer, entries, 9, false) == -1 &&
                 errno == ERANGE && count == -7);
     }
     {
@@ -127,8 +130,16 @@ int main (void)
         char** unsignedArgumentPointer = unsignedArguments;
         int    unsignedArgumentCount = 2;
         errno = 0;
-        assert (c_option_parse (&unsignedArgumentCount, &unsignedArgumentPointer, entries, 8, false) == -1 &&
+        assert (c_option_parse (&unsignedArgumentCount, &unsignedArgumentPointer, entries, 9, false) == -1 &&
                 errno == EINVAL && size == UINT64_MAX);
+    }
+    {
+        char*  wideArguments[] = {arg0, "--port=4294967296", NULL};
+        char** wideArgumentPointer = wideArguments;
+        int    wideArgumentCount = 2;
+        errno = 0;
+        assert (c_option_parse (&wideArgumentCount, &wideArgumentPointer, entries, 9, false) == -1 && errno == ERANGE &&
+                port == UINT32_C (65535));
     }
     test_context ();
     test_group_help ();
