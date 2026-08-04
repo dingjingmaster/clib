@@ -5,6 +5,8 @@
 
 int main (void)
 {
+    assert (c_unicode_collate_compare (c_string_view_from_cstr ("Alpha"), c_string_view_from_cstr ("alpha")) == 0);
+    assert (c_unicode_collate_compare (c_string_view_from_cstr ("a"), c_string_view_from_cstr ("b")) < 0);
     assert (c_unicode_is_scalar (0));
     assert (c_unicode_is_scalar (0x10ffff));
     assert (!c_unicode_is_scalar (0xd800));

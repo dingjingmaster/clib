@@ -5,6 +5,7 @@
 
 #include <errno.h>
 #include <stddef.h>
+#include <string.h>
 
 typedef struct
 {
@@ -604,6 +605,71 @@ int c_unicode_normalize (CStringView text, CUnicodeNormalizationForm form, char*
 cleanup:
     c_free (codePoints);
     return result;
+}
+
+static char* c_unicode_collate_key (CStringView text)
+{
+    char*    normalized;
+    char*    result;
+    size_t   normalizedSize;
+    size_t   offset = 0;
+    size_t   resultOffset = 0;
+    size_t   inputWidth;
+    size_t   outputWidth;
+    uint32_t codePoint;
+
+    if (c_unicode_normalize (text, C_UNICODE_NORMALIZATION_NFKD, NULL, 0, &normalizedSize) != 0 && errno != ERANGE)
+        return NULL;
+    normalized = c_malloc (normalizedSize == 0 ? 1 : normalizedSize);
+    if (normalized == NULL)
+        return NULL;
+    if (c_unicode_normalize (text, C_UNICODE_NORMALIZATION_NFKD, normalized, normalizedSize, &normalizedSize) != 0) {
+        c_free (normalized);
+        return NULL;
+    }
+    result = c_malloc (normalizedSize + 1);
+    if (result == NULL) {
+        c_free (normalized);
+        return NULL;
+    }
+    while (offset < normalizedSize) {
+        if (c_utf8_decode ((CStringView){normalized + offset, normalizedSize - offset}, &codePoint, &inputWidth) != 0 ||
+            c_utf8_encode (c_unicode_to_lowercase (codePoint), result + resultOffset, normalizedSize + 1 - resultOffset,
+                           &outputWidth) != 0) {
+            c_free (normalized);
+            c_free (result);
+            errno = EILSEQ;
+            return NULL;
+        }
+        resultOffset += outputWidth;
+        offset += inputWidth;
+    }
+    result[resultOffset] = '\0';
+    c_free (normalized);
+    return result;
+}
+
+int c_unicode_collate_compare (CStringView left, CStringView right)
+{
+    char* leftKey;
+    char* rightKey;
+    int   result;
+
+    if ((left.data == NULL && left.size != 0) || (right.data == NULL && right.size != 0)) {
+        errno = EINVAL;
+        return 0;
+    }
+    leftKey = c_unicode_collate_key (left);
+    rightKey = c_unicode_collate_key (right);
+    if (leftKey == NULL || rightKey == NULL) {
+        c_free (leftKey);
+        c_free (rightKey);
+        return 0;
+    }
+    result = strcmp (leftKey, rightKey);
+    c_free (leftKey);
+    c_free (rightKey);
+    return result < 0 ? -1 : result > 0 ? 1 : 0;
 }
 
 static size_t c_unicode_decomposition_length (uint32_t codePoint, bool compatibility)

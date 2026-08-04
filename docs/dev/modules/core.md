@@ -616,6 +616,8 @@ Default_Ignorable_Code_Point 范围。
 
 `c_plural_index()` 按调用方显式传入的 locale 名称计算 gettext 风格复数索引，内置 CJK、French/Portuguese、Slavic、Czech/Slovak 和 Polish 规则；未知语言使用二形式回退，不读取或修改进程 locale。`c_system_get_locale()` 只复制当前进程 locale 名称，不修改全局 locale 状态。
 
+`c_unicode_collate_compare()` 使用 Unicode 17.0.0 NFKD、简单小写映射和 UTF-8 码元顺序提供确定性基础比较，不读取 locale；它不承诺 ICU/UCA 的多级权重、语言特定排序或标点忽略。
+
 `c_log_emit()` 校验并同步转发 domain、日志级别、消息和借用键值字段，不保存回调、不产生默认输出，也不访问 syslog 或平台日志后端。
 
 K.1 增加显式 `CLogRouter`，承载 handler 注册、移除、domain/level 过滤、fatal mask 和同步分发；全局日志状态、fatal 自动终止、printf 族和系统日志后端暂不实现。
@@ -1153,6 +1155,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-02 | task | 完成 M10 GNU MO 内存目录首切片 | 增加 MO 字节序/表校验、单数与双形式复数查询和公共发布接线 | MO 静态/共享、ASan/UBSan、全量 CTest 186/186、格式与安装导出通过 |
 | 2026-08-04 | task | 增加 GNU MO 文件加载 | 增加从文件读取 MO 数据并保持失败原子性的 API，复用既有字节序和表校验 | MO 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加当前 Locale 名称查询 | 增加不修改进程 locale 的拥有型当前 locale 名称查询，并复用现有 codeset/language API | SystemInfo 静态/共享、格式检查和共享库导出测试通过 |
+| 2026-08-04 | task | 增加基础 Unicode collation | 基于内置 Unicode 17.0.0 NFKD 和简单小写映射提供无 locale 的确定性比较 API，明确与完整 UCA 的边界 | Unicode 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-02 | task | 完成 M10 显式 Locale 复数规则 | 增加无分配 locale 前缀规则和 GNU 形式索引公共 API | Plural 静态/共享、ASan/UBSan、全量 CTest 189/189、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M10 结构化日志同步回调首切片 | 增加日志级别、借用字段校验和无全局状态回调 | Log 静态/共享、ASan/UBSan、全量 CTest 192/192、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M10 非终止断言检查 | 增加条件检查、文件/行号报告和可选回调 | Assert 静态/共享、ASan/UBSan、全量 CTest 195/195、格式与安装导出通过 |

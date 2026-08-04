@@ -353,6 +353,12 @@ C_API int c_unicode_normalize (CStringView text, CUnicodeNormalizationForm form,
                                size_t* required);
 
 /**
+ * @brief 按 Unicode NFKD + 简单小写映射后的 UTF-8 码元顺序比较文本。
+ * @note 这是确定性的基础 collation，不读取 locale，不承诺 ICU/UCA 多级权重。
+ */
+C_API int c_unicode_collate_compare (CStringView left, CStringView right);
+
+/**
  * @brief 获取 Unicode Line_Break 类别。
  * @param codePoint: 待查询的码点。
  * @return Unicode 17.0.0 Line_Break 类别；未覆盖码点返回 XX。
