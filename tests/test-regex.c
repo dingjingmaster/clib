@@ -118,6 +118,13 @@ static void test_regex_replace_split (void)
                              &result, NULL) == 0 &&
             strcmp (result, "right/left") == 0);
     c_free (result);
+    c_regex_free (regex);
+    regex = c_regex_new (c_string_view_from_cstr ("(?<left>\\w+)-(?<right>\\w+)"), &errorOffset);
+    assert (regex != NULL);
+    assert (c_regex_replace (regex, c_string_view_from_cstr ("left-right"),
+                             c_string_view_from_cstr ("\\g{right}/\\g{left}"), &result, NULL) == 0 &&
+            strcmp (result, "right/left") == 0);
+    c_free (result);
     errno = 0;
     assert (c_regex_replace (regex, c_string_view_from_cstr ("left-right"), c_string_view_from_cstr ("\\3"), &result,
                              NULL) == -1 &&

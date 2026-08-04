@@ -397,7 +397,8 @@ static int c_regex_match_next (const CRegex* regex, CStringView text, size_t off
 }
 
 static int c_regex_append_replacement (CString* output, const char* replacement, size_t replacementSize,
-                                       const char* text, const PCRE2_SIZE* ovector, size_t captureCount)
+                                       const char* text, const PCRE2_SIZE* ovector, size_t captureCount,
+                                       pcre2_code* code)
 {
     size_t index = 0;
     size_t literal = 0;
@@ -437,6 +438,31 @@ static int c_regex_append_replacement (CString* output, const char* replacement,
             else {
                 reference = true;
                 digits = digitIndex - index;
+            }
+            if (!reference) {
+                size_t nameEnd = index + 3;
+                char*  name;
+                int    namedCapture;
+                while (nameEnd < replacementSize && replacement[nameEnd] != '}')
+                    ++nameEnd;
+                if (nameEnd == index + 3 || nameEnd >= replacementSize)
+                    capture = SIZE_MAX;
+                else {
+                    name = c_malloc (nameEnd - (index + 3) + 1);
+                    if (name == NULL)
+                        return -1;
+                    memcpy (name, replacement + index + 3, nameEnd - (index + 3));
+                    name[nameEnd - (index + 3)] = '\0';
+                    namedCapture = pcre2_substring_number_from_name (code, (PCRE2_SPTR)name);
+                    c_free (name);
+                    if (namedCapture < 0)
+                        capture = SIZE_MAX;
+                    else {
+                        capture = (size_t)namedCapture;
+                        reference = true;
+                        digits = nameEnd - index;
+                    }
+                }
             }
         }
         if (!reference)
@@ -504,7 +530,7 @@ int c_regex_replace (const CRegex* regex, CStringView text, CStringView replacem
         if (matchResult != 0 || start < sourceOffset || end < start ||
             c_string_append_length (output, textData + sourceOffset, start - sourceOffset) != 0 ||
             c_regex_append_replacement (output, replacementData, replacement.size, textData,
-                                        pcre2_get_ovector_pointer (matchData), captureCount) != 0) {
+                                        pcre2_get_ovector_pointer (matchData), captureCount, regex->code) != 0) {
             c_string_free (output);
             pcre2_match_data_free (matchData);
             pcre2_match_context_free (matchContext);
