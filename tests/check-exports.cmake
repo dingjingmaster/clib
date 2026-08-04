@@ -642,6 +642,7 @@ set(
     c_markup_context_free
     c_key_file_free
     c_key_file_get_string
+    c_key_file_get_value
     c_key_file_get_locale_string
     c_key_file_get_locale_for_key
     c_key_file_get_boolean
@@ -666,6 +667,7 @@ set(
     c_key_file_load_from_file
     c_key_file_new
     c_key_file_set_string
+    c_key_file_set_value
     c_key_file_set_locale_string
     c_key_file_set_boolean
     c_key_file_set_int64

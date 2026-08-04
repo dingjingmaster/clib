@@ -127,6 +127,15 @@ static void test_key_file_round_trip (void)
         assert (c_key_file_get_integer (keyFile, c_string_view_from_cstr ("new"), c_string_view_from_cstr ("integer"),
                                         &smallCount) == 0 &&
                 smallCount == 456);
+        assert (c_key_file_set_value (keyFile, c_string_view_from_cstr ("new"), c_string_view_from_cstr ("value"),
+                                      c_string_view_from_cstr ("raw")) == 0);
+        {
+            char* valueCopy = NULL;
+            assert (c_key_file_get_value (keyFile, c_string_view_from_cstr ("new"), c_string_view_from_cstr ("value"),
+                                          &valueCopy) == 0 &&
+                    strcmp (valueCopy, "raw") == 0);
+            c_free (valueCopy);
+        }
         assert (c_key_file_set_uint64 (keyFile, c_string_view_from_cstr ("new"), c_string_view_from_cstr ("unsigned"),
                                        UINT64_MAX) == 0);
         assert (c_key_file_get_uint64 (keyFile, c_string_view_from_cstr ("new"), c_string_view_from_cstr ("unsigned"),
@@ -190,22 +199,20 @@ static void test_key_file_round_trip (void)
     }
     assert (c_key_file_to_data (keyFile, &data, &size) == 0);
     assert (size == strlen ("[group]\nkey=updated\n[new]\nanswer=42\nenabled=true\ncount=42\nsmall=-"
-                            "2147483648\ninteger=456\nunsigned=18446744073709551615\nratio=1."
+                            "2147483648\ninteger=456\nvalue=raw\nunsigned=18446744073709551615\nratio=1."
                             "25\nlist=a\\;b;c\\\\d;\nflags=true;false;true\nratios=1.25;-0.5;3\n"
                             "unsigned-numbers=0;18446744073709551615\n"
                             "numbers=-7;0;42\n"
                             "small-numbers=-2147483648;0;2147483647\n"
                             "overflow=2147483648\n"));
-    assert (
-        strcmp (
-            data,
-            "[group]\nkey=updated\n[new]\nanswer=42\nenabled=true\ncount=42\nsmall=-2147483648\ninteger=456\nunsigned="
-            "18446744073709551615\nratio=1.25\nlist="
-            "a\\;b;c\\\\d;\nflags=true;false;true\nratios=1.25;-0.5;3\n"
-            "unsigned-numbers=0;18446744073709551615\n"
-            "numbers=-7;0;42\n"
-            "small-numbers=-2147483648;0;2147483647\n"
-            "overflow=2147483648\n") == 0);
+    assert (strcmp (data, "[group]\nkey=updated\n[new]\nanswer=42\nenabled=true\ncount=42\nsmall=-2147483648\ninteger="
+                          "456\nvalue=raw\nunsigned="
+                          "18446744073709551615\nratio=1.25\nlist="
+                          "a\\;b;c\\\\d;\nflags=true;false;true\nratios=1.25;-0.5;3\n"
+                          "unsigned-numbers=0;18446744073709551615\n"
+                          "numbers=-7;0;42\n"
+                          "small-numbers=-2147483648;0;2147483647\n"
+                          "overflow=2147483648\n") == 0);
     c_free (data);
     assert (c_key_file_set_locale_string (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("title"),
                                           c_string_view_from_cstr ("en"), c_string_view_from_cstr ("English")) == 0);

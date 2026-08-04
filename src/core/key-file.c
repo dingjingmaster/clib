@@ -460,6 +460,11 @@ int c_key_file_get_string (const CKeyFile* keyFile, CStringView group, CStringVi
     return -1;
 }
 
+int c_key_file_get_value (const CKeyFile* keyFile, CStringView group, CStringView key, char** value)
+{
+    return c_key_file_get_string (keyFile, group, key, value);
+}
+
 static char* c_key_locale_name (CStringView key, CStringView locale)
 {
     char*  result;
@@ -1072,6 +1077,11 @@ int c_key_file_set_string (CKeyFile* keyFile, CStringView group, CStringView key
         return -1;
     }
     return c_key_set (keyFile, group, key, value);
+}
+
+int c_key_file_set_value (CKeyFile* keyFile, CStringView group, CStringView key, CStringView value)
+{
+    return c_key_file_set_string (keyFile, group, key, value);
 }
 
 int c_key_file_set_locale_string (CKeyFile* keyFile, CStringView group, CStringView key, CStringView locale,

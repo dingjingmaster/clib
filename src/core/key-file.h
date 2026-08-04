@@ -50,6 +50,8 @@ C_API int c_key_file_get_keys (const CKeyFile* keyFile, CStringView group, char*
  * @note 使用 c_free() 释放 value；找不到组或键时返回 -1 并设置 errno=ENOENT。
  */
 C_API int c_key_file_get_string (const CKeyFile* keyFile, CStringView group, CStringView key, char** value);
+/** @brief 获取原始键值副本；语义等同于 get_string。 */
+C_API int c_key_file_get_value (const CKeyFile* keyFile, CStringView group, CStringView key, char** value);
 
 /** @brief 获取 locale 专属字符串；优先读取 key[locale]，不存在时回退到基础 key。 */
 C_API int c_key_file_get_locale_string (const CKeyFile* keyFile, CStringView group, CStringView key, CStringView locale,
@@ -98,6 +100,8 @@ C_API int c_key_file_get_uint64_list (const CKeyFile* keyFile, CStringView group
 
 /** @brief 新增或替换键值；不存在的组会自动创建。 */
 C_API int c_key_file_set_string (CKeyFile* keyFile, CStringView group, CStringView key, CStringView value);
+/** @brief 设置原始键值；语义等同于 set_string。 */
+C_API int c_key_file_set_value (CKeyFile* keyFile, CStringView group, CStringView key, CStringView value);
 
 /** @brief 设置 locale 专属字符串，序列化键名为 key[locale]。 */
 C_API int c_key_file_set_locale_string (CKeyFile* keyFile, CStringView group, CStringView key, CStringView locale,
