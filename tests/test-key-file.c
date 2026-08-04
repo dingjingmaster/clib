@@ -187,6 +187,15 @@ static void test_key_file_round_trip (void)
                 smallNumberCount == 3 && smallNumberValues[0] == INT32_MIN && smallNumberValues[1] == 0 &&
                 smallNumberValues[2] == INT32_MAX);
         c_free (smallNumberValues);
+        assert (c_key_file_set_integer_list (keyFile, c_string_view_from_cstr ("new"),
+                                             c_string_view_from_cstr ("integer-numbers"), (const int32_t[]){-1, 0, 1},
+                                             3) == 0);
+        smallNumberValues = NULL;
+        assert (c_key_file_get_integer_list (keyFile, c_string_view_from_cstr ("new"),
+                                             c_string_view_from_cstr ("integer-numbers"), &smallNumberValues,
+                                             &smallNumberCount) == 0 &&
+                smallNumberCount == 3 && smallNumberValues[2] == 1);
+        c_free (smallNumberValues);
         assert (c_key_file_set_string (keyFile, c_string_view_from_cstr ("new"), c_string_view_from_cstr ("overflow"),
                                        c_string_view_from_cstr ("2147483648")) == 0);
         smallNumberValues = NULL;
@@ -204,6 +213,7 @@ static void test_key_file_round_trip (void)
                             "unsigned-numbers=0;18446744073709551615\n"
                             "numbers=-7;0;42\n"
                             "small-numbers=-2147483648;0;2147483647\n"
+                            "integer-numbers=-1;0;1\n"
                             "overflow=2147483648\n"));
     assert (strcmp (data, "[group]\nkey=updated\n[new]\nanswer=42\nenabled=true\ncount=42\nsmall=-2147483648\ninteger="
                           "456\nvalue=raw\nunsigned="
@@ -212,6 +222,7 @@ static void test_key_file_round_trip (void)
                           "unsigned-numbers=0;18446744073709551615\n"
                           "numbers=-7;0;42\n"
                           "small-numbers=-2147483648;0;2147483647\n"
+                          "integer-numbers=-1;0;1\n"
                           "overflow=2147483648\n") == 0);
     c_free (data);
     assert (c_key_file_set_locale_string (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("title"),

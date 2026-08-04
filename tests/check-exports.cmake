@@ -656,6 +656,7 @@ set(
     c_key_file_get_double_list
     c_key_file_get_int64_list
     c_key_file_get_int32_list
+    c_key_file_get_integer_list
     c_key_file_get_uint64_list
     c_key_file_has_group
     c_key_file_has_key
@@ -680,6 +681,7 @@ set(
     c_key_file_set_double_list
     c_key_file_set_int64_list
     c_key_file_set_int32_list
+    c_key_file_set_integer_list
     c_key_file_set_uint64_list
     c_key_file_to_data
     c_key_file_save_to_file

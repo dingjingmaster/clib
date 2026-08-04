@@ -1021,6 +1021,12 @@ int c_key_file_get_int32_list (const CKeyFile* keyFile, CStringView group, CStri
     return 0;
 }
 
+int c_key_file_get_integer_list (const CKeyFile* keyFile, CStringView group, CStringView key, int32_t** values,
+                                 size_t* count)
+{
+    return c_key_file_get_int32_list (keyFile, group, key, values, count);
+}
+
 int c_key_file_get_uint64_list (const CKeyFile* keyFile, CStringView group, CStringView key, uint64_t** values,
                                 size_t* count)
 {
@@ -1429,4 +1435,10 @@ int c_key_file_save_to_file (const CKeyFile* keyFile, const char* path)
     result = c_file_write_all_atomic (path, data, size);
     c_free (data);
     return result;
+}
+
+int c_key_file_set_integer_list (CKeyFile* keyFile, CStringView group, CStringView key, const int32_t* values,
+                                 size_t count)
+{
+    return c_key_file_set_int32_list (keyFile, group, key, values, count);
 }
