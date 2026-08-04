@@ -20,6 +20,7 @@ int main (void)
     uint32_t             microsecond;
     uint32_t             month;
     uint32_t             day;
+    uint32_t             weekday;
     uint32_t             isoWeek;
     int32_t              year;
     int32_t              isoYear;
@@ -58,6 +59,8 @@ int main (void)
     assert (c_datetime_get_month (&dateTime, &month) == 0 && month == 1);
     assert (c_datetime_get_day (&dateTime, &day) == 0 && day == 1);
     assert (c_datetime_get_day_of_month (&dateTime, &day) == 0 && day == 1);
+    assert (c_datetime_get_ymd (&dateTime, &year, &month, &day) == 0 && year == 1970 && month == 1 && day == 1);
+    assert (c_datetime_get_day_of_week (&dateTime, &weekday) == 0 && weekday == 4);
     assert (c_datetime_get_hour (&dateTime, &hour) == 0 && hour == 0);
     assert (c_datetime_get_minute (&dateTime, &minute) == 0 && minute == 0);
     assert (c_datetime_get_second (&dateTime, &seconds) == 0 && seconds == 0.0);
@@ -68,6 +71,7 @@ int main (void)
     assert (c_datetime_init_offset (&shifted, &date, 1, 0, 0, 0, 3600) == 0);
     assert (c_datetime_to_unix_us (&shifted, &unixUs) == 0 && unixUs == 0);
     assert (c_datetime_get_offset (&shifted, &offset) == 0 && offset == 3600);
+    assert (c_datetime_get_utc_offset (&shifted, &offset) == 0 && offset == 3600);
     assert (c_datetime_compare (&dateTime, &shifted) == 0);
     assert (c_datetime_difference (&dateTime, &shifted, &difference) == 0 && difference == 0);
     assert (c_datetime_equal (&dateTime, &shifted));

@@ -59,6 +59,8 @@ C_API int c_datetime_to_unix_us (const CDateTime* dateTime, int64_t* unixUs);
 C_API int c_datetime_to_unix_seconds (const CDateTime* dateTime, int64_t* unixSeconds);
 /** 读取按保存偏移展开的日期。 */
 C_API int c_datetime_get_date (const CDateTime* dateTime, CDate* date);
+/** @brief 一次读取年份、月份和月份日。 */
+C_API int c_datetime_get_ymd (const CDateTime* dateTime, int32_t* year, uint32_t* month, uint32_t* day);
 /** 读取按保存偏移展开的年份、月份和日。 */
 C_API int c_datetime_get_year (const CDateTime* dateTime, int32_t* year);
 C_API int c_datetime_get_month (const CDateTime* dateTime, uint32_t* month);
@@ -73,6 +75,8 @@ C_API int c_datetime_get_hour (const CDateTime* dateTime, uint32_t* hour);
 C_API int c_datetime_get_minute (const CDateTime* dateTime, uint32_t* minute);
 /** @brief 获取 ISO 星期编号，周一为 1、周日为 7。 */
 C_API int c_datetime_get_weekday (const CDateTime* dateTime, uint32_t* weekday);
+/** @brief GLib 兼容命名入口：读取星期。 */
+C_API int c_datetime_get_day_of_week (const CDateTime* dateTime, uint32_t* weekday);
 /** @brief 获取日期在当前年份中的序号，范围为 1..366。 */
 C_API int c_datetime_get_day_of_year (const CDateTime* dateTime, uint32_t* dayOfYear);
 /** @brief 获取 ISO 周年和周数；周一为每周第一天。 */
@@ -89,6 +93,8 @@ C_API int c_datetime_get_second (const CDateTime* dateTime, double* second);
 C_API int c_datetime_get_microsecond (const CDateTime* dateTime, uint32_t* microsecond);
 /** 读取保存的 UTC 偏移秒数。 */
 C_API int c_datetime_get_offset (const CDateTime* dateTime, int32_t* utcOffsetSeconds);
+/** @brief GLib 兼容命名入口：读取固定 UTC 偏移秒数。 */
+C_API int c_datetime_get_utc_offset (const CDateTime* dateTime, int32_t* utcOffsetSeconds);
 /** 将日期时间增加微秒数。 */
 C_API int c_datetime_add_us (CDateTime* dateTime, int64_t microseconds);
 C_API int c_datetime_add_hours (CDateTime* dateTime, int64_t hours);

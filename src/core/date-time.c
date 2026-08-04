@@ -413,6 +413,22 @@ int c_datetime_get_date (const CDateTime* dateTime, CDate* date)
     return c_datetime_components (dateTime, date, &hour, &minute, &second, &microsecond);
 }
 
+int c_datetime_get_ymd (const CDateTime* dateTime, int32_t* year, uint32_t* month, uint32_t* day)
+{
+    CDate date;
+
+    if (year == NULL || month == NULL || day == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_datetime_get_date (dateTime, &date) != 0)
+        return -1;
+    *year = date.year;
+    *month = date.month;
+    *day = date.day;
+    return 0;
+}
+
 int c_datetime_get_year (const CDateTime* dateTime, int32_t* year)
 {
     CDate date;
@@ -495,6 +511,11 @@ int c_datetime_get_weekday (const CDateTime* dateTime, uint32_t* weekday)
         return -1;
     *weekday = c_datetime_iso_weekday (&date);
     return 0;
+}
+
+int c_datetime_get_day_of_week (const CDateTime* dateTime, uint32_t* weekday)
+{
+    return c_datetime_get_weekday (dateTime, weekday);
 }
 
 int c_datetime_get_day_of_year (const CDateTime* dateTime, uint32_t* dayOfYear)
@@ -602,6 +623,11 @@ int c_datetime_get_offset (const CDateTime* dateTime, int32_t* utcOffsetSeconds)
     }
     *utcOffsetSeconds = dateTime->utcOffsetSeconds;
     return 0;
+}
+
+int c_datetime_get_utc_offset (const CDateTime* dateTime, int32_t* utcOffsetSeconds)
+{
+    return c_datetime_get_offset (dateTime, utcOffsetSeconds);
 }
 
 int c_datetime_add_us (CDateTime* dateTime, int64_t microseconds)

@@ -177,6 +177,7 @@ set(
     c_datetime_to_unix_us
     c_datetime_to_unix_seconds
     c_datetime_get_date
+    c_datetime_get_ymd
     c_datetime_get_year
     c_datetime_get_month
     c_datetime_get_day
@@ -185,7 +186,9 @@ set(
     c_datetime_get_hour
     c_datetime_get_minute
     c_datetime_get_offset
+    c_datetime_get_utc_offset
     c_datetime_get_weekday
+    c_datetime_get_day_of_week
     c_datetime_get_day_of_year
     c_datetime_get_iso_week
     c_datetime_get_week_numbering_year
