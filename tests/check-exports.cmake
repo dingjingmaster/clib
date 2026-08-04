@@ -617,6 +617,7 @@ set(
     c_scanner_set_identifier_dash
     c_scanner_set_case_sensitive_symbols
     c_scanner_set_skip_whitespace
+    c_scanner_set_skip_characters
     c_scanner_set_scan_float
     c_scanner_set_scan_strings
     c_scanner_set_scan_identifier

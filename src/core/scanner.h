@@ -70,6 +70,8 @@ C_API int c_scanner_set_identifier_dash (CScanner* scanner, bool allowDash);
 C_API int c_scanner_set_case_sensitive_symbols (CScanner* scanner, bool caseSensitive);
 /** @brief 设置是否跳过空白字符；默认跳过。 */
 C_API int c_scanner_set_skip_whitespace (CScanner* scanner, bool skipWhitespace);
+/** @brief 设置跳过空白时使用的字节集合；默认为空格、制表、回车和换行。 */
+C_API int c_scanner_set_skip_characters (CScanner* scanner, CStringView characters);
 /** @brief 设置是否扫描浮点数；默认启用。 */
 C_API int c_scanner_set_scan_float (CScanner* scanner, bool scanFloat);
 /** @brief 设置是否识别单引号和双引号字符串；默认均启用。 */

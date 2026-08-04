@@ -30,6 +30,7 @@ struct _CScanner
     bool        scanIdentifier;
     bool        scanSymbols;
     bool        scanCharacter;
+    bool        skipCharacters[256];
     struct
     {
         char*   name;
@@ -110,7 +111,7 @@ static int c_scanner_skip (CScanner* scanner)
     for (;;) {
         while (scanner->skipWhitespace && scanner->offset < scanner->input.size) {
             unsigned char value = (unsigned char)scanner->input.data[scanner->offset];
-            if (value != ' ' && value != '\t' && value != '\r' && value != '\n') {
+            if (!scanner->skipCharacters[value]) {
                 break;
             }
             c_scanner_advance (scanner, scanner->offset + 1);
@@ -178,6 +179,10 @@ CScanner* c_scanner_new (CStringView input)
     scanner->scanIdentifier = true;
     scanner->scanSymbols = true;
     scanner->scanCharacter = true;
+    scanner->skipCharacters[(unsigned char)' '] = true;
+    scanner->skipCharacters[(unsigned char)'\t'] = true;
+    scanner->skipCharacters[(unsigned char)'\r'] = true;
+    scanner->skipCharacters[(unsigned char)'\n'] = true;
     return scanner;
 }
 
@@ -329,6 +334,20 @@ int c_scanner_set_skip_whitespace (CScanner* scanner, bool skipWhitespace)
         return -1;
     }
     scanner->skipWhitespace = skipWhitespace;
+    return 0;
+}
+
+int c_scanner_set_skip_characters (CScanner* scanner, CStringView characters)
+{
+    size_t index;
+
+    if (scanner == NULL || (characters.data == NULL && characters.size != 0)) {
+        errno = EINVAL;
+        return -1;
+    }
+    memset (scanner->skipCharacters, 0, sizeof (scanner->skipCharacters));
+    for (index = 0; index != characters.size; ++index)
+        scanner->skipCharacters[(unsigned char)characters.data[index]] = true;
     return 0;
 }
 

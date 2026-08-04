@@ -133,6 +133,7 @@ static void test_scanner_configuration (void)
     assert (c_scanner_set_identifier_dash (NULL, true) == -1 && errno == EINVAL);
     assert (c_scanner_set_case_sensitive_symbols (NULL, true) == -1 && errno == EINVAL);
     assert (c_scanner_set_skip_whitespace (NULL, true) == -1 && errno == EINVAL);
+    assert (c_scanner_set_skip_characters (NULL, c_string_view_from_cstr (" ")) == -1 && errno == EINVAL);
     assert (c_scanner_set_scan_float (NULL, true) == -1 && errno == EINVAL);
     assert (c_scanner_set_scan_strings (NULL, true, true) == -1 && errno == EINVAL);
     assert (c_scanner_set_scan_identifier (NULL, true) == -1 && errno == EINVAL);
@@ -224,6 +225,18 @@ static void test_scanner_character_configuration (void)
     c_scanner_free (scanner);
 }
 
+static void test_scanner_skip_characters (void)
+{
+    CScanner*     scanner = c_scanner_new (c_string_view_from_cstr ("\fvalue"));
+    CScannerToken token;
+
+    assert (scanner != NULL);
+    assert (c_scanner_set_skip_characters (scanner, c_string_view_from_cstr ("\f")) == 0);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_IDENTIFIER &&
+            c_string_view_equal (token.text, c_string_view_from_cstr ("value")));
+    c_scanner_free (scanner);
+}
+
 int main (void)
 {
     test_scanner_tokens ();
@@ -235,5 +248,6 @@ int main (void)
     test_scanner_identifier_configuration ();
     test_scanner_symbol_configuration ();
     test_scanner_character_configuration ();
+    test_scanner_skip_characters ();
     return 0;
 }
