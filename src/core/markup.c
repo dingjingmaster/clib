@@ -438,3 +438,137 @@ int c_markup_escape_text (CStringView text, char* buffer, size_t capacity, size_
     }
     return 0;
 }
+
+static int c_markup_entity (CStringView text, size_t offset, uint32_t* value, size_t* consumed)
+{
+    size_t       end = offset + 1;
+    size_t       index;
+    uint64_t     number = 0;
+    unsigned int base = 10;
+    if (end >= text.size || text.data[offset] != '&') {
+        errno = EINVAL;
+        return -1;
+    }
+    while (end < text.size && text.data[end] != ';')
+        ++end;
+    if (end == text.size) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_markup_equal ((CStringView){text.data + offset, end - offset + 1}, c_string_view_from_cstr ("&amp;")))
+        *value = '&';
+    else if (c_markup_equal ((CStringView){text.data + offset, end - offset + 1}, c_string_view_from_cstr ("&lt;")))
+        *value = '<';
+    else if (c_markup_equal ((CStringView){text.data + offset, end - offset + 1}, c_string_view_from_cstr ("&gt;")))
+        *value = '>';
+    else if (c_markup_equal ((CStringView){text.data + offset, end - offset + 1}, c_string_view_from_cstr ("&quot;")))
+        *value = '"';
+    else if (c_markup_equal ((CStringView){text.data + offset, end - offset + 1}, c_string_view_from_cstr ("&apos;")))
+        *value = '\'';
+    else {
+        index = offset + 1;
+        if (index >= end || text.data[index++] != '#') {
+            errno = EINVAL;
+            return -1;
+        }
+        if (index < end && (text.data[index] == 'x' || text.data[index] == 'X')) {
+            base = 16;
+            ++index;
+        }
+        if (index == end) {
+            errno = EINVAL;
+            return -1;
+        }
+        for (; index < end; ++index) {
+            unsigned int digit;
+            if (text.data[index] >= '0' && text.data[index] <= '9')
+                digit = (unsigned int)(text.data[index] - '0');
+            else if (base == 16 && text.data[index] >= 'a' && text.data[index] <= 'f')
+                digit = (unsigned int)(text.data[index] - 'a' + 10);
+            else if (base == 16 && text.data[index] >= 'A' && text.data[index] <= 'F')
+                digit = (unsigned int)(text.data[index] - 'A' + 10);
+            else {
+                errno = EINVAL;
+                return -1;
+            }
+            if (number > (UINT32_MAX - digit) / base) {
+                errno = ERANGE;
+                return -1;
+            }
+            number = number * base + digit;
+        }
+        if (number == 0 || number > 0x10FFFF || (number >= 0xD800 && number <= 0xDFFF)) {
+            errno = EINVAL;
+            return -1;
+        }
+        *value = (uint32_t)number;
+    }
+    *consumed = end - offset + 1;
+    return 0;
+}
+
+int c_markup_unescape_text (CStringView text, char* buffer, size_t capacity, size_t* required)
+{
+    size_t offset;
+    size_t needed = 0;
+    if ((text.data == NULL && text.size != 0) || required == NULL || (buffer == NULL && capacity != 0)) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_utf8_validate_with_error (text, &offset) != 0)
+        return -1;
+    for (offset = 0; offset < text.size;) {
+        uint32_t value;
+        size_t   consumed;
+        size_t   bytes;
+        if (text.data[offset] == '&') {
+            if (c_markup_entity (text, offset, &value, &consumed) != 0)
+                return -1;
+        } else if (c_utf8_next (text, offset, &consumed, &value) != 0) {
+            return -1;
+        }
+        bytes = value < 0x80 ? 1 : value <= 0x7FF ? 2 : value <= 0xFFFF ? 3 : 4;
+        if (needed > SIZE_MAX - bytes) {
+            errno = EOVERFLOW;
+            return -1;
+        }
+        needed += bytes;
+        offset += consumed;
+    }
+    *required = needed;
+    if (capacity < needed) {
+        errno = ERANGE;
+        return -1;
+    }
+    if (buffer == NULL)
+        return 0;
+    offset = 0;
+    needed = 0;
+    while (offset < text.size) {
+        uint32_t value;
+        size_t   consumed;
+        if (text.data[offset] == '&') {
+            if (c_markup_entity (text, offset, &value, &consumed) != 0)
+                return -1;
+        } else if (c_utf8_next (text, offset, &consumed, &value) != 0) {
+            return -1;
+        }
+        if (value < 0x80)
+            buffer[needed++] = (char)value;
+        else if (value <= 0x7FF) {
+            buffer[needed++] = (char)(0xC0 | (value >> 6));
+            buffer[needed++] = (char)(0x80 | (value & 0x3F));
+        } else if (value <= 0xFFFF) {
+            buffer[needed++] = (char)(0xE0 | (value >> 12));
+            buffer[needed++] = (char)(0x80 | ((value >> 6) & 0x3F));
+            buffer[needed++] = (char)(0x80 | (value & 0x3F));
+        } else {
+            buffer[needed++] = (char)(0xF0 | (value >> 18));
+            buffer[needed++] = (char)(0x80 | ((value >> 12) & 0x3F));
+            buffer[needed++] = (char)(0x80 | ((value >> 6) & 0x3F));
+            buffer[needed++] = (char)(0x80 | (value & 0x3F));
+        }
+        offset += consumed;
+    }
+    return 0;
+}

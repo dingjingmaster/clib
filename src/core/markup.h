@@ -34,6 +34,8 @@ struct _CMarkupParser
 
 C_API int c_markup_parse (CStringView input, const CMarkupParser* parser, void* userData, size_t* errorOffset);
 C_API int c_markup_escape_text (CStringView text, char* buffer, size_t capacity, size_t* required);
+/** 解码预定义和数字字符实体；required 为不含结尾 NUL 的字节数。 */
+C_API int c_markup_unescape_text (CStringView text, char* buffer, size_t capacity, size_t* required);
 
 /**
  * @brief 创建可分块接收输入的 Markup 上下文。

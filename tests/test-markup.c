@@ -60,6 +60,9 @@ static void test_markup_parse (void)
             state.ends == 2 && state.texts == 1 && state.passthrough == 2);
     assert (c_markup_escape_text (c_string_view_from_cstr ("<&\"'"), buffer, sizeof (buffer), &required) == 0 &&
             required == 21 && memcmp (buffer, "&lt;&amp;&quot;&apos;", required) == 0);
+    assert (c_markup_unescape_text (c_string_view_from_cstr ("&lt;&#38;&#x1F600;"), buffer, sizeof (buffer),
+                                    &required) == 0 &&
+            required == 6 && memcmp (buffer, "<\x26\xF0\x9F\x98\x80", required) == 0);
 }
 
 static void test_markup_errors (void)

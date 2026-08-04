@@ -517,6 +517,7 @@ set(
     c_shell_quote
     c_shell_unquote
     c_markup_escape_text
+    c_markup_unescape_text
     c_markup_parse
     c_markup_context_new
     c_markup_context_parse
