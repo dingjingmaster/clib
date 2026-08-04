@@ -133,6 +133,7 @@ set(
     c_date_init
     c_date_init_today_utc
     c_date_init_today_local
+    c_date_init_unix_seconds
     c_date_init_julian
     c_date_clear
     c_date_is_leap_year

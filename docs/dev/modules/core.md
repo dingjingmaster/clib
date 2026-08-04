@@ -169,7 +169,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 
 ### 2.4 公历日期
 
-- `CDate` 是不依赖 locale 和时区的公历值类型，支持年份 1..9999；`c_date_init_today_utc()`/`c_date_init_today_local()` 从当前系统时间生成当天日期；无效值可由 `c_date_clear()` 表示。
+- `CDate` 是不依赖 locale 和时区的公历值类型，支持年份 1..9999；`c_date_init_today_utc()`/`c_date_init_today_local()` 从当前系统时间生成当天日期，`c_date_init_unix_seconds()` 按 Unix 秒生成 UTC 日期；无效值可由 `c_date_clear()` 表示。
 - 日期运算使用项目内置的公历序列算法，`c_date_days_between()` 返回 `right - left` 的天数，`c_date_add_days()` 超出年份范围时保持原值并失败。`c_date_get_julian()`/`c_date_init_julian()` 使用公元 1 年 1 月 1 日为 1 的 Gregorian Julian day number；`c_date_is_first_of_month()`/`c_date_is_last_of_month()` 提供月边界判断，`c_date_get_iso_week()` 提供 ISO 8601 周编号；`c_date_add_months()` 和 `c_date_add_years()` 在目标月份没有原日时截断到月末，越界时保持原值并失败。
 
 ### 2.5 DateTime

@@ -102,6 +102,30 @@ bool c_date_init_today_local (CDate* date)
     return c_date_init_today (date, true);
 }
 
+bool c_date_init_unix_seconds (CDate* date, int64_t unixSeconds)
+{
+    CDate    result;
+    int64_t  days;
+    int32_t  year;
+    uint32_t month;
+    uint32_t day;
+
+    if (date == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    days = unixSeconds / 86400;
+    if (unixSeconds < 0 && unixSeconds % 86400 != 0)
+        --days;
+    c_date_civil_from_days (days, &year, &month, &day);
+    if (!c_date_init (&result, year, month, day)) {
+        errno = ERANGE;
+        return false;
+    }
+    *date = result;
+    return true;
+}
+
 void c_date_clear (CDate* date)
 {
     if (date != NULL) {

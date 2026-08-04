@@ -84,8 +84,17 @@ int main (void)
     assert (c_date_hash (NULL) == 0 && errno == EINVAL);
     assert (c_date_init_today_utc (&date) && c_date_is_valid (&date));
     assert (c_date_init_today_local (&date) && c_date_is_valid (&date));
+    assert (c_date_init_unix_seconds (&date, 0) && date.year == 1970 && date.month == 1 && date.day == 1);
+    assert (c_date_init_unix_seconds (&date, -1) && date.year == 1969 && date.month == 12 && date.day == 31);
+    {
+        CDate before = date;
+        errno = 0;
+        assert (!c_date_init_unix_seconds (&date, INT64_MAX) && errno == ERANGE && c_date_equal (&date, &before));
+    }
     errno = 0;
     assert (!c_date_init_today_utc (NULL) && errno == EINVAL);
+    errno = 0;
+    assert (!c_date_init_unix_seconds (NULL, 0) && errno == EINVAL);
     c_date_clear (&date);
     assert (!c_date_is_valid (&date));
     return 0;
