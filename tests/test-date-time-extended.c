@@ -18,6 +18,7 @@ int main (void)
     uint32_t        dayOfYear;
     double          seconds;
     CDateTime       sentinel = {123, 456};
+    char            sentinelText[] = "keep";
 
     assert (c_datetime_parse_iso8601 (c_string_view_from_cstr ("2024-02-29T12:34:56.123456+08:00"), &value,
                                       &errorOffset) == 0);
@@ -45,6 +46,11 @@ int main (void)
     assert (c_datetime_get_weekday (&value, &weekday) == 0 && weekday == 4);
     assert (c_datetime_get_day_of_year (&value, &dayOfYear) == 0 && dayOfYear == 60);
     assert (c_datetime_get_seconds (&value, &seconds) == 0 && seconds == 56.123456);
+    text = sentinelText;
+    size = 4;
+    errno = 0;
+    assert (c_datetime_format_iso8601 (NULL, false, &text, &size) == -1 && errno == EINVAL);
+    assert (text == sentinelText && size == 4);
     assert (c_datetime_parse_iso8601 (c_string_view_from_cstr ("2024-02-30T12:00:00Z"), &sentinel, &errorOffset) == -1);
     assert (errno == EINVAL && errorOffset > 0 && sentinel.unixUs == 123 && sentinel.utcOffsetSeconds == 456);
 
