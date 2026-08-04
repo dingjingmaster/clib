@@ -114,6 +114,7 @@ int main (void)
     assert (printed != NULL && strcmp (printed, "a{sx}") == 0);
     c_free (printed);
     assert (c_variant_n_children (tuple, &childCount) == 0 && childCount == 2);
+    assert (c_variant_get_child_type (tuple, 1, &childType) == 0 && childType == C_VARIANT_TYPE_BOOLEAN);
     assert (c_variant_get_child (tuple, 1, &child) == 0 && c_variant_type (child) == C_VARIANT_TYPE_BOOLEAN);
     c_variant_unref (child);
     assert (c_variant_ref (stringValue) == stringValue);

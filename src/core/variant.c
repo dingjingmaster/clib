@@ -1174,3 +1174,18 @@ int c_variant_get_child (const CVariant* variant, size_t index, CVariant** child
     }
     return *child == NULL ? -1 : 0;
 }
+
+int c_variant_get_child_type (const CVariant* variant, size_t index, CVariantType* childType)
+{
+    size_t count;
+    if (variant == NULL || childType == NULL || c_variant_n_children (variant, &count) != 0 || index >= count) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (variant->type == C_VARIANT_TYPE_MAYBE || variant->type == C_VARIANT_TYPE_VARIANT)
+        *childType = variant->value.wrapper.child == NULL ? variant->value.wrapper.childType
+                                                          : variant->value.wrapper.child->type;
+    else
+        *childType = variant->value.tuple.children[index]->type;
+    return 0;
+}

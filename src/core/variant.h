@@ -113,6 +113,8 @@ C_API int      c_variant_compare (const CVariant* left, const CVariant* right, i
 C_API int c_variant_n_children (const CVariant* variant, size_t* count);
 /** @brief 获取 Tuple 子值的新引用。 */
 C_API int c_variant_get_child (const CVariant* variant, size_t index, CVariant** child);
+/** @brief 获取容器指定子值的类型。 */
+C_API int c_variant_get_child_type (const CVariant* variant, size_t index, CVariantType* childType);
 
 C_END_EXTERN_C
 

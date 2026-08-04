@@ -636,6 +636,7 @@ set(
     c_backtrace_capture
     c_variant_get_boolean
     c_variant_get_child
+    c_variant_get_child_type
     c_variant_get_int64
     c_variant_get_byte
     c_variant_get_int16
