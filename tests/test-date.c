@@ -36,6 +36,14 @@ int main (void)
     other = date;
     assert (!c_date_add_days (&date, INT64_MAX));
     assert (c_date_compare (&date, &other) == 0);
+    assert (c_date_init (&date, 9999, 12, 31));
+    other = date;
+    assert (!c_date_add_days (&date, 1));
+    assert (c_date_compare (&date, &other) == 0);
+    assert (c_date_init (&date, 1, 1, 1));
+    other = date;
+    assert (!c_date_add_days (&date, -1));
+    assert (c_date_compare (&date, &other) == 0);
     c_date_clear (&date);
     assert (!c_date_is_valid (&date));
     return 0;
