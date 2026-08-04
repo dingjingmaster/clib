@@ -340,6 +340,7 @@ int c_context_poll (CContext* context, CPollFd* fds, size_t count, uint32_t time
     size_t   readyCount = 0;
     intptr_t wakeupHandle;
     int      result;
+    bool     pending;
 
     if (context == NULL || (count != 0 && fds == NULL)) {
         errno = EINVAL;
@@ -349,6 +350,11 @@ int c_context_poll (CContext* context, CPollFd* fds, size_t count, uint32_t time
         errno = EOVERFLOW;
         return -1;
     }
+    c_internal_mutex_lock (&context->mutex);
+    pending = context->head != NULL;
+    c_internal_mutex_unlock (&context->mutex);
+    if (pending)
+        timeoutMs = 0;
     wakeupHandle = c_wakeup_handle (&context->wakeup);
     pollCount = count + 1;
     pollFds = c_malloc_array (pollCount, sizeof (*pollFds));

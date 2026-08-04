@@ -58,7 +58,7 @@ C_API bool c_context_wakeup (CContext* context);
  * @param count: fd 数量。
  * @param timeoutMs: 最长等待毫秒数。
  * @return 就绪的调用方 fd 数量；超时返回 0，失败返回 -1。
- * @note Context 自身唤醒不计入返回值，并在返回前消费；该接口不执行 Context 任务。
+ * @note Context 自身唤醒不计入返回值，并在返回前消费；队列已有任务时不会阻塞；该接口不执行 Context 任务。
  */
 C_API int c_context_poll (CContext* context, CPollFd* fds, size_t count, uint32_t timeoutMs);
 

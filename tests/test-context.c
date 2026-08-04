@@ -85,8 +85,14 @@ int main (void)
     assert (c_context_iteration (context, false));
     assert (value == 1);
     assert (c_context_invoke (context, increment, &value));
+    assert (c_context_invoke (context, increment, &value));
+    assert (c_context_iteration (context, false));
+    assert (c_context_poll (context, NULL, 0, 100) == 0);
+    assert (c_context_iteration (context, false));
+    assert (value == 3);
+    assert (c_context_invoke (context, increment, &value));
     assert (c_context_iteration_timeout (context, 0));
-    assert (value == 2);
+    assert (value == 4);
     assert (!c_context_pending (context));
     assert (c_context_invoke_priority (context, 10, record, &first));
     assert (c_context_invoke_priority (context, -10, record, &high));
@@ -101,6 +107,6 @@ int main (void)
     assert (c_context_is_closed (context));
     assert (!c_context_invoke (context, increment, &value));
     assert (c_context_free (context));
-    assert (value == 2);
+    assert (value == 4);
     return 0;
 }
