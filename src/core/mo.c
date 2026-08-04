@@ -3,6 +3,10 @@
 #include "file.h"
 #include "memory.h"
 
+#include <clib/path.h>
+#include <clib/string-util.h>
+#include <clib/system-info.h>
+
 #include <errno.h>
 #include <stdbool.h>
 #include <string.h>
@@ -133,6 +137,62 @@ int c_mo_catalog_load_from_file (CMoCatalog* catalog, const char* path, size_t* 
     result = c_mo_catalog_load (catalog, c_string_view_from_data (data, size), errorOffset);
     c_free (data);
     return result;
+}
+
+int c_mo_catalog_load_domain (CMoCatalog* catalog, const char* localeDir, const char* locale, const char* domain,
+                              size_t* errorOffset)
+{
+    char** variants;
+    size_t variantCount;
+    size_t index;
+    int    result;
+
+    if (catalog == NULL || localeDir == NULL || localeDir[0] == '\0' || locale == NULL || locale[0] == '\0' ||
+        domain == NULL || domain[0] == '\0' || strchr (domain, '/') != NULL || strchr (domain, '\\') != NULL ||
+        errorOffset == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_system_get_locale_variants (locale, &variants, &variantCount) != 0)
+        return -1;
+    for (index = 0; index < variantCount; ++index) {
+        char* localePath = c_path_join (localeDir, variants[index]);
+        char* messagesPath;
+        char* fileName;
+
+        if (localePath == NULL)
+            goto error;
+        messagesPath = c_path_join (localePath, "LC_MESSAGES");
+        c_free (localePath);
+        if (messagesPath == NULL)
+            goto error;
+        fileName = c_malloc (strlen (domain) + strlen (".mo") + 1);
+        if (fileName == NULL) {
+            c_free (messagesPath);
+            goto error;
+        }
+        strcpy (fileName, domain);
+        strcat (fileName, ".mo");
+        localePath = c_path_join (messagesPath, fileName);
+        c_free (fileName);
+        c_free (messagesPath);
+        if (localePath == NULL)
+            goto error;
+        result = c_mo_catalog_load_from_file (catalog, localePath, errorOffset);
+        c_free (localePath);
+        if (result == 0) {
+            c_strv_free (variants, variantCount);
+            return 0;
+        }
+        if (errno != ENOENT)
+            goto error;
+    }
+    errno = ENOENT;
+    *errorOffset = 0;
+
+error:
+    c_strv_free (variants, variantCount);
+    return -1;
 }
 
 static int c_mo_find (const CMoCatalog* catalog, CStringView msgid, const unsigned char** translation, uint32_t* length)

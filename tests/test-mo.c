@@ -3,6 +3,7 @@
 #include <clib/mo.h>
 
 #include <assert.h>
+#include <errno.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -36,6 +37,9 @@ int main (void)
     memcpy (mo + 76, "\0hello\0", 7);
     memcpy (mo + 83, "\0one\0many\0", 11);
     assert (catalog != NULL);
+    errno = 0;
+    assert (c_mo_catalog_load_domain (catalog, "/tmp", "C", "clib-no-such-domain", &errorOffset) == -1 &&
+            errno == ENOENT);
     assert (c_mo_catalog_load (catalog, c_string_view_from_data ((const char*)mo, sizeof (mo)), &errorOffset) == 0);
     assert (c_mo_catalog_translate (catalog, c_string_view_from_cstr ("hello"), &translation) == 0 &&
             strcmp (translation, "one\0many") == 0);
