@@ -16,6 +16,9 @@ struct _CTimeZoneRules
     uint8_t* transitionTypes;
     int32_t* offsets;
     bool*    daylight;
+    char*    abbreviations;
+    uint8_t* abbreviationIndices;
+    uint32_t abbreviationCount;
     uint32_t transitionCount;
     uint32_t typeCount;
 };
@@ -181,12 +184,19 @@ CTimeZoneRules* c_timezone_rules_new (const char* name)
         transitionCount == 0 ? NULL : c_malloc (transitionCount * sizeof (*rules->transitionTypes));
     rules->offsets = c_malloc (typeCount * sizeof (*rules->offsets));
     rules->daylight = c_malloc (typeCount * sizeof (*rules->daylight));
+    rules->abbreviationIndices = c_malloc (typeCount * sizeof (*rules->abbreviationIndices));
+    rules->abbreviationCount = charCount;
+    rules->abbreviations = charCount == 0 ? NULL : c_malloc (charCount + 1);
     if ((transitionCount != 0 && (rules->transitions == NULL || rules->transitionTypes == NULL)) ||
-        rules->offsets == NULL || rules->daylight == NULL) {
+        rules->offsets == NULL || rules->daylight == NULL || rules->abbreviationIndices == NULL ||
+        (charCount != 0 && rules->abbreviations == NULL)) {
         c_timezone_rules_free (rules);
         c_free (data);
         return NULL;
     }
+    if (charCount != 0)
+        memcpy (rules->abbreviations,
+                data + cursor + (size_t)transitionCount * 8 + transitionCount + (size_t)typeCount * 6, charCount);
     for (index = 0; index != transitionCount; ++index)
         rules->transitions[index] = c_timezone_be64 (data + cursor + index * 8);
     cursor += (size_t)transitionCount * 8;
@@ -195,8 +205,11 @@ CTimeZoneRules* c_timezone_rules_new (const char* name)
     for (index = 0; index != typeCount; ++index) {
         rules->offsets[index] = (int32_t)c_timezone_be32 (data + cursor);
         rules->daylight[index] = data[cursor + 4] != 0;
+        rules->abbreviationIndices[index] = data[cursor + 5];
         cursor += 6;
     }
+    if (charCount != 0)
+        rules->abbreviations[charCount] = '\0';
     c_free (data);
     return rules;
 }
@@ -210,12 +223,55 @@ void c_timezone_rules_free (CTimeZoneRules* rules)
     c_free (rules->transitionTypes);
     c_free (rules->offsets);
     c_free (rules->daylight);
+    c_free (rules->abbreviations);
+    c_free (rules->abbreviationIndices);
     c_free (rules);
 }
 
 const char* c_timezone_rules_get_identifier (const CTimeZoneRules* rules)
 {
     return rules == NULL ? NULL : rules->identifier;
+}
+
+int c_timezone_rules_get_abbreviation (const CTimeZoneRules* rules, int64_t unixSeconds, const char** abbreviation)
+{
+    uint32_t left;
+    uint32_t right;
+    uint32_t typeIndex = 0;
+    uint8_t  index;
+    int32_t  offset;
+    bool     isDst;
+
+    if (rules == NULL || abbreviation == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_timezone_rules_get_offset (rules, unixSeconds, &offset, &isDst) != 0)
+        return -1;
+    (void)offset;
+    (void)isDst;
+    left = 0;
+    right = rules->transitionCount;
+    while (left < right) {
+        uint32_t middle = left + (right - left) / 2;
+        if (rules->transitions[middle] <= unixSeconds) {
+            typeIndex = rules->transitionTypes[middle];
+            left = middle + 1;
+        } else {
+            right = middle;
+        }
+    }
+    if (typeIndex >= rules->typeCount || rules->abbreviations == NULL) {
+        errno = ENOENT;
+        return -1;
+    }
+    index = rules->abbreviationIndices[typeIndex];
+    if (index >= rules->abbreviationCount) {
+        errno = EINVAL;
+        return -1;
+    }
+    *abbreviation = rules->abbreviations + index;
+    return 0;
 }
 
 int c_timezone_rules_get_offset (const CTimeZoneRules* rules, int64_t unixSeconds, int32_t* offsetSeconds, bool* isDst)
@@ -248,9 +304,8 @@ int c_timezone_rules_get_offset (const CTimeZoneRules* rules, int64_t unixSecond
     return 0;
 }
 
-int c_timezone_rules_get_next_transition (const CTimeZoneRules* rules, int64_t unixSeconds,
-                                           int64_t* transitionSeconds, int32_t* oldOffsetSeconds,
-                                           int32_t* newOffsetSeconds, bool* newIsDst)
+int c_timezone_rules_get_next_transition (const CTimeZoneRules* rules, int64_t unixSeconds, int64_t* transitionSeconds,
+                                          int32_t* oldOffsetSeconds, int32_t* newOffsetSeconds, bool* newIsDst)
 {
     uint32_t left;
     uint32_t right;
