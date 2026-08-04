@@ -423,48 +423,46 @@ static int c_regex_append_replacement (CString* output, const char* replacement,
             } while (index + 1 + digits < replacementSize && replacement[index + 1 + digits] >= '0' &&
                      replacement[index + 1 + digits] <= '9');
         } else if (index + 4 < replacementSize && replacement[index + 1] == 'g' && replacement[index + 2] == '{') {
-            size_t digitIndex = index + 3;
-            capture = 0;
-            while (digitIndex < replacementSize && replacement[digitIndex] >= '0' && replacement[digitIndex] <= '9') {
-                if (capture > (SIZE_MAX - (size_t)(replacement[digitIndex] - '0')) / 10) {
-                    errno = EINVAL;
-                    return -1;
-                }
-                capture = capture * 10 + (size_t)(replacement[digitIndex] - '0');
-                ++digitIndex;
-            }
-            if (digitIndex == index + 3 || digitIndex >= replacementSize || replacement[digitIndex] != '}')
+            size_t nameEnd = index + 3;
+            char*  name;
+            int    namedCapture;
+            bool   numericName = true;
+            reference = true;
+            while (nameEnd < replacementSize && replacement[nameEnd] != '}')
+                ++nameEnd;
+            if (nameEnd == index + 3 || nameEnd >= replacementSize) {
                 capture = SIZE_MAX;
-            else {
-                reference = true;
-                digits = digitIndex - index;
-            }
-            if (!reference) {
-                size_t nameEnd = index + 3;
-                char*  name;
-                int    namedCapture;
-                while (nameEnd < replacementSize && replacement[nameEnd] != '}')
-                    ++nameEnd;
-                if (nameEnd == index + 3 || nameEnd >= replacementSize)
-                    capture = SIZE_MAX;
-                else {
-                    name = c_malloc (nameEnd - (index + 3) + 1);
-                    if (name == NULL)
-                        return -1;
-                    memcpy (name, replacement + index + 3, nameEnd - (index + 3));
-                    name[nameEnd - (index + 3)] = '\0';
-                    namedCapture = pcre2_substring_number_from_name (code, (PCRE2_SPTR)name);
-                    c_free (name);
-                    if (namedCapture < 0)
-                        capture = SIZE_MAX;
-                    else {
-                        capture = (size_t)namedCapture;
-                        reference = true;
-                        digits = nameEnd - index;
+                digits = replacementSize - index - 1;
+            } else {
+                size_t digitIndex;
+                capture = 0;
+                for (digitIndex = index + 3; digitIndex < nameEnd; ++digitIndex) {
+                    if (replacement[digitIndex] < '0' || replacement[digitIndex] > '9') {
+                        numericName = false;
+                        break;
                     }
+                    if (capture > (SIZE_MAX - (size_t)(replacement[digitIndex] - '0')) / 10) {
+                        errno = EINVAL;
+                        return -1;
+                    }
+                    capture = capture * 10 + (size_t)(replacement[digitIndex] - '0');
                 }
+                if (numericName) {
+                    digits = nameEnd - index;
+                    goto replacement_reference_ready;
+                }
+                name = c_malloc (nameEnd - (index + 3) + 1);
+                if (name == NULL)
+                    return -1;
+                memcpy (name, replacement + index + 3, nameEnd - (index + 3));
+                name[nameEnd - (index + 3)] = '\0';
+                namedCapture = pcre2_substring_number_from_name (code, (PCRE2_SPTR)name);
+                c_free (name);
+                capture = namedCapture < 0 ? SIZE_MAX : (size_t)namedCapture;
+                digits = nameEnd - index;
             }
         }
+    replacement_reference_ready:
         if (!reference)
             ++index;
         else {

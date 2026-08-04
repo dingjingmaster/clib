@@ -126,6 +126,10 @@ static void test_regex_replace_split (void)
             strcmp (result, "right/left") == 0);
     c_free (result);
     errno = 0;
+    assert (c_regex_replace (regex, c_string_view_from_cstr ("left-right"), c_string_view_from_cstr ("\\g{missing}"),
+                             &result, NULL) == -1 &&
+            errno == EINVAL);
+    errno = 0;
     assert (c_regex_replace (regex, c_string_view_from_cstr ("left-right"), c_string_view_from_cstr ("\\3"), &result,
                              NULL) == -1 &&
             errno == EINVAL);
