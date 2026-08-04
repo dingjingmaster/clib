@@ -30,6 +30,7 @@ struct _CScanner
     bool        scanStringSingle;
     bool        scanStringDouble;
     bool        scanIdentifier;
+    bool        identifierAsString;
     bool        scanSymbols;
     bool        scanCharacter;
     bool        skipCharacters[256];
@@ -181,6 +182,7 @@ CScanner* c_scanner_new (CStringView input)
     scanner->scanStringSingle = true;
     scanner->scanStringDouble = true;
     scanner->scanIdentifier = true;
+    scanner->identifierAsString = false;
     scanner->scanSymbols = true;
     scanner->scanCharacter = true;
     scanner->skipCharacters[(unsigned char)' '] = true;
@@ -406,6 +408,16 @@ int c_scanner_set_scan_identifier (CScanner* scanner, bool scanIdentifier)
     return 0;
 }
 
+int c_scanner_set_identifier_as_string (CScanner* scanner, bool identifierAsString)
+{
+    if (scanner == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    scanner->identifierAsString = identifierAsString;
+    return 0;
+}
+
 int c_scanner_set_scan_symbols (CScanner* scanner, bool scanSymbols)
 {
     if (scanner == NULL) {
@@ -492,11 +504,11 @@ int c_scanner_next (CScanner* scanner, CScannerToken* token)
             }
             c_scanner_advance (scanner, end);
         }
-        token->type = C_SCANNER_TOKEN_IDENTIFIER;
+        token->type = scanner->identifierAsString ? C_SCANNER_TOKEN_STRING : C_SCANNER_TOKEN_IDENTIFIER;
         token->text = (CStringView){scanner->input.data + start, scanner->offset - start};
         token->startOffset = start;
         token->endOffset = scanner->offset;
-        if (scanner->scanSymbols)
+        if (scanner->scanSymbols && !scanner->identifierAsString)
             for (size_t index = 0; index != scanner->symbolCount; ++index)
                 if (c_scanner_symbol_equal (scanner, token->text, scanner->symbols[index].name,
                                             scanner->symbols[index].size)) {

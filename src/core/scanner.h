@@ -82,6 +82,8 @@ C_API int c_scanner_set_integer_as_float (CScanner* scanner, bool integerAsFloat
 C_API int c_scanner_set_scan_strings (CScanner* scanner, bool scanSingle, bool scanDouble);
 /** @brief 设置是否扫描标识符；默认启用。 */
 C_API int c_scanner_set_scan_identifier (CScanner* scanner, bool scanIdentifier);
+/** @brief 设置是否将标识符返回为字符串 token；默认关闭。 */
+C_API int c_scanner_set_identifier_as_string (CScanner* scanner, bool identifierAsString);
 /** @brief 设置是否匹配符号表；默认启用。 */
 C_API int c_scanner_set_scan_symbols (CScanner* scanner, bool scanSymbols);
 /** @brief 设置是否扫描反斜杠字符转义；默认启用。 */

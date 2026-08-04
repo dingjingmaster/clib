@@ -623,6 +623,7 @@ set(
     c_scanner_set_integer_as_float
     c_scanner_set_scan_strings
     c_scanner_set_scan_identifier
+    c_scanner_set_identifier_as_string
     c_scanner_set_scan_symbols
     c_scanner_set_scan_character
     c_scanner_is_finished
