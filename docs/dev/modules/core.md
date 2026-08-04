@@ -579,7 +579,7 @@ Default_Ignorable_Code_Point 范围。
 
 ### 2.24 CScanner 词法扫描
 
-`CScanner` 借用 UTF-8 输入视图，不复制输入；`c_scanner_next()` 输出带字节范围、1-based 行列和数值字段的 token，当前支持 EOF、错误、标识符、整数、浮点数、字符串、字符和单字节符号。空白、`#` 单行注释和 `/* */` 多行注释默认跳过；输入、数值、转义和未闭合结构错误终止扫描并保留错误 token。扫描器不执行文件/环境访问，不依赖 locale 或第三方库。
+`CScanner` 借用 UTF-8 输入视图，不复制输入；`c_scanner_next()` 输出带字节范围、1-based 行列和数值字段的 token，当前支持 EOF、错误、标识符、整数、浮点数、字符串、字符和单字节符号。空白、`#` 单行注释和 `/* */` 多行注释默认跳过；输入、数值、转义和未闭合结构错误终止扫描并保留错误 token。`c_scanner_add_symbol()` 可将标识符注册为带 `symbolValue` 的 `SYMBOL` token，重复注册更新值；未注册标识符保持原语义。扫描器不执行文件/环境访问，不依赖 locale 或第三方库。
 
 ### 2.25 所有权词汇
 
@@ -1156,6 +1156,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-04 | task | 增加 Regex literal replace/split | 增加受资源限制的全匹配原样替换和字符串向量分割，覆盖 UTF-8 边界及零长度匹配推进 | Regex 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 Regex MatchInfo 迭代 | MatchInfo 独立复制编译模式，支持释放 CRegex 后迭代后续匹配 | Regex 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 Regex 反向引用替换 | `c_regex_replace()` 支持 `\\1` 与 `\\g{1}` 捕获组引用，并覆盖无效组号失败语义 | Regex 静态/共享、格式检查和共享库导出测试通过 |
+| 2026-08-04 | task | 增加 Scanner symbol 表 | 增加标识符到整数值的注册、更新和 token 命中语义，保持未注册标识符兼容 | Scanner 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-02 | task | 完成 M10 GNU MO 内存目录首切片 | 增加 MO 字节序/表校验、单数与双形式复数查询和公共发布接线 | MO 静态/共享、ASan/UBSan、全量 CTest 186/186、格式与安装导出通过 |
 | 2026-08-04 | task | 增加 GNU MO 文件加载 | 增加从文件读取 MO 数据并保持失败原子性的 API，复用既有字节序和表校验 | MO 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 GNU MO locale/domain 搜索 | 按 locale variants、`LC_MESSAGES` 和 domain.mo 约定搜索加载，找不到时返回 ENOENT，不修改进程 locale | MO 静态/共享、格式检查和共享库导出测试通过 |

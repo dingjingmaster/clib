@@ -46,11 +46,13 @@ struct _CScannerToken
     int64_t           integerValue;
     double            floatValue;
     uint32_t          characterValue;
+    int64_t           symbolValue;
     CScannerError     error;
 };
 
 C_API CScanner* c_scanner_new (CStringView input);
 C_API void      c_scanner_free (CScanner* scanner);
+C_API int       c_scanner_add_symbol (CScanner* scanner, CStringView name, int64_t value);
 C_API int       c_scanner_next (CScanner* scanner, CScannerToken* token);
 C_API bool      c_scanner_is_finished (const CScanner* scanner);
 

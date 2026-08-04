@@ -19,6 +19,20 @@ static void test_scanner_tokens (void)
     c_scanner_free (scanner);
 }
 
+static void test_scanner_symbols (void)
+{
+    CScanner*     scanner;
+    CScannerToken token;
+    scanner = c_scanner_new (c_string_view_from_cstr ("if other if"));
+    assert (scanner != NULL);
+    assert (c_scanner_add_symbol (scanner, c_string_view_from_cstr ("if"), 7) == 0);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_SYMBOL && token.symbolValue == 7);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_IDENTIFIER);
+    assert (c_scanner_add_symbol (scanner, c_string_view_from_cstr ("if"), 9) == 0);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_SYMBOL && token.symbolValue == 9);
+    c_scanner_free (scanner);
+}
+
 static void test_scanner_errors (void)
 {
     CScanner*     scanner;
@@ -44,6 +58,7 @@ static void test_scanner_errors (void)
 int main (void)
 {
     test_scanner_tokens ();
+    test_scanner_symbols ();
     test_scanner_errors ();
     return 0;
 }

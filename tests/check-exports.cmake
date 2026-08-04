@@ -506,6 +506,7 @@ set(
     c_regex_split
     c_regex_new
     c_scanner_free
+    c_scanner_add_symbol
     c_scanner_is_finished
     c_scanner_new
     c_scanner_next

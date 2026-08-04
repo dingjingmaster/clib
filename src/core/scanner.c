@@ -15,6 +15,13 @@ struct _CScanner
     size_t      line;
     size_t      column;
     bool        finished;
+    struct
+    {
+        char*   name;
+        size_t  size;
+        int64_t value;
+    }*     symbols;
+    size_t symbolCount;
 };
 
 static bool c_scanner_ascii_identifier_first (unsigned char value)
@@ -119,7 +126,46 @@ CScanner* c_scanner_new (CStringView input)
 
 void c_scanner_free (CScanner* scanner)
 {
-    c_free (scanner);
+    size_t index;
+    if (scanner != NULL) {
+        for (index = 0; index != scanner->symbolCount; ++index)
+            c_free (scanner->symbols[index].name);
+        c_free (scanner->symbols);
+        c_free (scanner);
+    }
+}
+
+int c_scanner_add_symbol (CScanner* scanner, CStringView name, int64_t value)
+{
+    char*  symbolName;
+    void*  symbols;
+    size_t index;
+    if (scanner == NULL || (name.data == NULL && name.size != 0) || name.size == 0) {
+        errno = EINVAL;
+        return -1;
+    }
+    for (index = 0; index != scanner->symbolCount; ++index)
+        if (scanner->symbols[index].size == name.size &&
+            memcmp (scanner->symbols[index].name, name.data, name.size) == 0) {
+            scanner->symbols[index].value = value;
+            return 0;
+        }
+    symbolName = c_malloc (name.size + 1);
+    if (symbolName == NULL)
+        return -1;
+    memcpy (symbolName, name.data, name.size);
+    symbolName[name.size] = '\0';
+    symbols = c_realloc_array (scanner->symbols, scanner->symbolCount + 1, sizeof (*scanner->symbols));
+    if (symbols == NULL) {
+        c_free (symbolName);
+        return -1;
+    }
+    scanner->symbols = symbols;
+    scanner->symbols[scanner->symbolCount].name = symbolName;
+    scanner->symbols[scanner->symbolCount].size = name.size;
+    scanner->symbols[scanner->symbolCount].value = value;
+    ++scanner->symbolCount;
+    return 0;
 }
 
 bool c_scanner_is_finished (const CScanner* scanner)
@@ -188,6 +234,13 @@ int c_scanner_next (CScanner* scanner, CScannerToken* token)
         token->text = (CStringView){scanner->input.data + start, scanner->offset - start};
         token->startOffset = start;
         token->endOffset = scanner->offset;
+        for (size_t index = 0; index != scanner->symbolCount; ++index)
+            if (scanner->symbols[index].size == token->text.size &&
+                memcmp (scanner->symbols[index].name, token->text.data, token->text.size) == 0) {
+                token->type = C_SCANNER_TOKEN_SYMBOL;
+                token->symbolValue = scanner->symbols[index].value;
+                break;
+            }
         return 0;
     }
     if ((scanner->input.data[start] >= '0' && scanner->input.data[start] <= '9') || scanner->input.data[start] == '.') {
