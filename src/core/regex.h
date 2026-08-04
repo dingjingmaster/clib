@@ -19,6 +19,14 @@ typedef struct
     size_t end;
 } CRegexCapture;
 
+enum
+{
+    C_REGEX_CASELESS = 1u << 0,
+    C_REGEX_MULTILINE = 1u << 1,
+    C_REGEX_DOTALL = 1u << 2,
+    C_REGEX_EXTENDED = 1u << 3
+};
+
 /**
  * @brief 编译 UTF-8 PCRE2 正则表达式。
  * @param pattern: UTF-8 正则表达式视图。
@@ -27,6 +35,8 @@ typedef struct
  * @note PCRE2 以固定版本私有静态源码内置，不依赖系统正则库。
  */
 C_API CRegex* c_regex_new (CStringView pattern, size_t* errorOffset);
+/** @brief 按 flags 编译 UTF-8 PCRE2 正则表达式。 */
+C_API CRegex* c_regex_new_full (CStringView pattern, unsigned int flags, size_t* errorOffset);
 
 /**
  * @brief 释放正则对象。

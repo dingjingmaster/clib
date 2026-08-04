@@ -34,6 +34,11 @@ struct _CRegexMatchInfo
 
 CRegex* c_regex_new (CStringView pattern, size_t* errorOffset)
 {
+    return c_regex_new_full (pattern, 0, errorOffset);
+}
+
+CRegex* c_regex_new_full (CStringView pattern, unsigned int flags, size_t* errorOffset)
+{
     CRegex*     regex;
     pcre2_code* code;
     PCRE2_SIZE  pcreErrorOffset;
@@ -46,8 +51,16 @@ CRegex* c_regex_new (CStringView pattern, size_t* errorOffset)
     if (c_utf8_validate_with_error (pattern, errorOffset) != 0) {
         return NULL;
     }
-    code = pcre2_compile ((PCRE2_SPTR)pattern.data, pattern.size, PCRE2_UTF | PCRE2_UCP, &pcreError, &pcreErrorOffset,
-                          NULL);
+    if ((flags & ~(unsigned int)(C_REGEX_CASELESS | C_REGEX_MULTILINE | C_REGEX_DOTALL | C_REGEX_EXTENDED)) != 0) {
+        errno = EINVAL;
+        return NULL;
+    }
+    code = pcre2_compile ((PCRE2_SPTR)pattern.data, pattern.size,
+                          PCRE2_UTF | PCRE2_UCP | ((flags & C_REGEX_CASELESS) != 0 ? PCRE2_CASELESS : 0) |
+                              ((flags & C_REGEX_MULTILINE) != 0 ? PCRE2_MULTILINE : 0) |
+                              ((flags & C_REGEX_DOTALL) != 0 ? PCRE2_DOTALL : 0) |
+                              ((flags & C_REGEX_EXTENDED) != 0 ? PCRE2_EXTENDED : 0),
+                          &pcreError, &pcreErrorOffset, NULL);
     if (code == NULL) {
         *errorOffset = (size_t)pcreErrorOffset;
         errno = pcreError == PCRE2_ERROR_NOMEMORY ? ENOMEM : EILSEQ;

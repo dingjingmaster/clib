@@ -118,11 +118,27 @@ static void test_regex_replace_split (void)
     c_regex_free (regex);
 }
 
+static void test_regex_flags (void)
+{
+    CRegex* regex;
+    bool    matched;
+    size_t  errorOffset;
+    regex = c_regex_new_full (c_string_view_from_cstr ("^abc$"), C_REGEX_CASELESS, &errorOffset);
+    assert (regex != NULL && c_regex_match (regex, c_string_view_from_cstr ("ABC"), &matched) == 0 && matched);
+    c_regex_free (regex);
+    regex = c_regex_new_full (c_string_view_from_cstr ("a.b"), C_REGEX_DOTALL, &errorOffset);
+    assert (regex != NULL && c_regex_match (regex, c_string_view_from_cstr ("a\nb"), &matched) == 0 && matched);
+    c_regex_free (regex);
+    errno = 0;
+    assert (c_regex_new_full (c_string_view_from_cstr ("a"), 1u << 20, &errorOffset) == NULL && errno == EINVAL);
+}
+
 int main (void)
 {
     test_regex ();
     test_regex_match_info ();
     test_regex_match_info_next ();
     test_regex_replace_split ();
+    test_regex_flags ();
     return 0;
 }

@@ -571,7 +571,7 @@ Default_Ignorable_Code_Point 范围。
 
 ### 2.22 PCRE2 UTF-8 正则
 
-`c_regex_new()`、`c_regex_match()` 和 `c_regex_match_captures()` 使用仓库内私有静态 PCRE2 10.47 8-bit 库，按 UTF-8/UCP 语义编译并匹配；编译错误返回 `EILSEQ` 和错误偏移，输入 UTF-8 无效同样返回 `EILSEQ`。匹配上下文设置固定 match/depth/heap 上限，资源耗尽返回 `ERANGE`。捕获范围使用文本字节偏移，`captures[0]` 是完整匹配，未参与匹配的可选捕获使用 `SIZE_MAX`；`CRegexMatchInfo` 复制输入文本和编译模式并拥有捕获结果，可在正则对象释放后通过 `c_regex_match_info_next()` 继续迭代。`c_regex_replace()` 对全部匹配执行替换，支持 `\\1` 和 `\\g{1}` 反向引用，未参与匹配的组替换为空；`c_regex_split()` 返回拥有型字符串向量；两者均不暴露 PCRE2 对象或系统依赖符号。
+`c_regex_new()`、`c_regex_new_full()`、`c_regex_match()` 和 `c_regex_match_captures()` 使用仓库内私有静态 PCRE2 10.47 8-bit 库，按 UTF-8/UCP 语义编译并匹配；`c_regex_new()` 保持默认 flags，`c_regex_new_full()` 支持 caseless、multiline、dotall 和 extended。编译错误返回 `EILSEQ` 和错误偏移，输入 UTF-8 无效同样返回 `EILSEQ`。匹配上下文设置固定 match/depth/heap 上限，资源耗尽返回 `ERANGE`。捕获范围使用文本字节偏移，`captures[0]` 是完整匹配，未参与匹配的可选捕获使用 `SIZE_MAX`；`CRegexMatchInfo` 复制输入文本和编译模式并拥有捕获结果，可在正则对象释放后通过 `c_regex_match_info_next()` 继续迭代。`c_regex_replace()` 对全部匹配执行替换，支持 `\\1` 和 `\\g{1}` 反向引用，未参与匹配的组替换为空；`c_regex_split()` 返回拥有型字符串向量；两者均不暴露 PCRE2 对象或系统依赖符号。
 
 ### 2.23 严格 IDNA2008 ToASCII
 
@@ -1156,6 +1156,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-04 | task | 增加 Regex literal replace/split | 增加受资源限制的全匹配原样替换和字符串向量分割，覆盖 UTF-8 边界及零长度匹配推进 | Regex 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 Regex MatchInfo 迭代 | MatchInfo 独立复制编译模式，支持释放 CRegex 后迭代后续匹配 | Regex 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 Regex 反向引用替换 | `c_regex_replace()` 支持 `\\1` 与 `\\g{1}` 捕获组引用，并覆盖无效组号失败语义 | Regex 静态/共享、格式检查和共享库导出测试通过 |
+| 2026-08-04 | task | 增加 Regex 编译 flags | 新增 `c_regex_new_full()`，支持 caseless、multiline、dotall、extended flags，旧构造保持默认行为 | Regex 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 Scanner symbol 表 | 增加标识符到整数值的注册、更新和 token 命中语义，保持未注册标识符兼容 | Scanner 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | fix | 修正 TimeZone offset 列表去重 | 容量不足时按规则类型完整去重并返回准确所需容量 | TimeZone 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-02 | task | 完成 M10 GNU MO 内存目录首切片 | 增加 MO 字节序/表校验、单数与双形式复数查询和公共发布接线 | MO 静态/共享、ASan/UBSan、全量 CTest 186/186、格式与安装导出通过 |
