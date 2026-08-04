@@ -304,6 +304,21 @@ int c_datetime_from_unix_us (CDateTime* dateTime, int64_t unixUs)
     return 0;
 }
 
+int c_datetime_from_unix_us_offset (CDateTime* dateTime, int64_t unixUs, int32_t utcOffsetSeconds)
+{
+    CDateTime result;
+
+    if (dateTime == NULL || utcOffsetSeconds < -86400 || utcOffsetSeconds > 86400) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_datetime_from_unix_us (&result, unixUs) != 0)
+        return -1;
+    result.utcOffsetSeconds = utcOffsetSeconds;
+    *dateTime = result;
+    return 0;
+}
+
 int c_datetime_from_unix_seconds (CDateTime* dateTime, int64_t unixSeconds)
 {
     if (unixSeconds > INT64_MAX / C_DATETIME_US_PER_SECOND || unixSeconds < INT64_MIN / C_DATETIME_US_PER_SECOND) {
