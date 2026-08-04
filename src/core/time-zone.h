@@ -30,8 +30,12 @@ C_API bool c_timezone_equal (const CTimeZone* left, const CTimeZone* right);
 C_API size_t c_timezone_hash (const CTimeZone* timezone);
 /** 创建系统 zoneinfo 中的不可变命名时区规则对象。 */
 C_API CTimeZoneRules* c_timezone_rules_new (const char* name);
+/** 增加命名时区规则对象引用。 */
+C_API CTimeZoneRules* c_timezone_rules_ref (CTimeZoneRules* rules);
 /** 释放命名时区规则对象。 */
 C_API void c_timezone_rules_free (CTimeZoneRules* rules);
+/** 释放命名时区规则对象一个引用；与 free 具有相同的单引用行为。 */
+C_API void c_timezone_rules_unref (CTimeZoneRules* rules);
 /** 返回规则对象中的时区名借用字符串，直到 rules 释放前有效。 */
 C_API const char* c_timezone_rules_get_identifier (const CTimeZoneRules* rules);
 /** 按 Unix 秒查询历史偏移和夏令时状态。 */

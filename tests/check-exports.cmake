@@ -853,7 +853,9 @@ set(
     c_variant_compare
     c_variant_print
     c_timezone_rules_new
+    c_timezone_rules_ref
     c_timezone_rules_free
+    c_timezone_rules_unref
     c_timezone_rules_get_offset
     c_timezone_rules_get_abbreviation
     c_timezone_rules_get_offsets

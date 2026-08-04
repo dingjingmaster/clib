@@ -3,6 +3,7 @@
 #include "timezone.h"
 
 #include "memory.h"
+#include "ref-count.h"
 #include "string-util.h"
 
 #include <errno.h>
@@ -11,16 +12,17 @@
 
 struct _CTimeZoneRules
 {
-    char*    identifier;
-    int64_t* transitions;
-    uint8_t* transitionTypes;
-    int32_t* offsets;
-    bool*    daylight;
-    char*    abbreviations;
-    uint8_t* abbreviationIndices;
-    uint32_t abbreviationCount;
-    uint32_t transitionCount;
-    uint32_t typeCount;
+    CAtomicRefCount references;
+    char*           identifier;
+    int64_t*        transitions;
+    uint8_t*        transitionTypes;
+    int32_t*        offsets;
+    bool*           daylight;
+    char*           abbreviations;
+    uint8_t*        abbreviationIndices;
+    uint32_t        abbreviationCount;
+    uint32_t        transitionCount;
+    uint32_t        typeCount;
 };
 
 static uint32_t c_timezone_be32 (const unsigned char* data)
@@ -194,6 +196,7 @@ CTimeZoneRules* c_timezone_rules_new (const char* name)
         c_free (data);
         return NULL;
     }
+    c_atomic_ref_count_init (&rules->references);
     rules->identifier = c_strdup (name);
     if (rules->identifier == NULL) {
         c_timezone_rules_free (rules);
@@ -237,9 +240,21 @@ CTimeZoneRules* c_timezone_rules_new (const char* name)
     return rules;
 }
 
-void c_timezone_rules_free (CTimeZoneRules* rules)
+CTimeZoneRules* c_timezone_rules_ref (CTimeZoneRules* rules)
+{
+    if (rules == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    c_atomic_ref_count_inc (&rules->references);
+    return rules;
+}
+
+void c_timezone_rules_unref (CTimeZoneRules* rules)
 {
     if (rules == NULL)
+        return;
+    if (!c_atomic_ref_count_dec (&rules->references))
         return;
     c_free (rules->identifier);
     c_free (rules->transitions);
@@ -249,6 +264,11 @@ void c_timezone_rules_free (CTimeZoneRules* rules)
     c_free (rules->abbreviations);
     c_free (rules->abbreviationIndices);
     c_free (rules);
+}
+
+void c_timezone_rules_free (CTimeZoneRules* rules)
+{
+    c_timezone_rules_unref (rules);
 }
 
 const char* c_timezone_rules_get_identifier (const CTimeZoneRules* rules)

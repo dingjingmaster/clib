@@ -187,7 +187,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 
 - `CTimeZone` 是固定偏移值类型，不包含平台时区句柄；支持 UTC、显式偏移和初始化时读取当前系统偏移。
 - 当前系统偏移只在 `c_timezone_init_current()` 调用时采样，之后对象不会自动跟随系统时区变化。
-- `CTimeZoneRules` 从系统 zoneinfo 读取不可变命名规则，支持按 Unix 秒查询历史偏移/DST/缩写、下一次 transition 和去重后的可用 offset 列表；容量不足时返回 `ERANGE` 并报告所需数量；DateTime 可使用该规则完成瞬时转换和本地时间初始化。
+- `CTimeZoneRules` 从系统 zoneinfo 读取不可变命名规则，支持按 Unix 秒查询历史偏移/DST/缩写、下一次 transition 和去重后的可用 offset 列表；容量不足时返回 `ERANGE` 并报告所需数量；规则对象支持 `c_timezone_rules_ref()`/`c_timezone_rules_unref()` 共享引用，`c_timezone_rules_free()` 释放一个引用；DateTime 可使用该规则完成瞬时转换和本地时间初始化。
 - `c_timezone_rules_get_interval()` 返回查询瞬时所在的 `[start, end)` transition 区间，以及该区间的 offset/DST 状态；无边界时分别使用 `INT64_MIN` 和 `INT64_MAX`。`c_timezone_rules_get_transition_count()` 与 `c_timezone_rules_get_transition()` 提供稳定索引的完整 transition 枚举。
 - `c_timezone_rules_get_identifier()` 返回规则名借用字符串；`c_timezone_rules_get_next_transition()` 返回下一次切换时间、前后 offset 和新 DST 状态；无后续切换返回 `ENOENT`。
 - 完整 transition 区间枚举和更完整格式化语义仍属于本需求后续阶段。
@@ -1349,6 +1349,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-04 | task | 增加 SHA-1 增量上下文 | 统一 `CChecksum` 的 SHA-1 分段 update/final/reset/copy 路径，复用既有 SHA-1 状态机并增加标准向量 | Checksum 静态/共享、分段标准向量、独立头和共享库导出通过 |
 | 2026-08-04 | fix | 收口统一 Checksum 状态存储 | 移除已不再使用的消息缓存，六种统一摘要上下文均只保留按块增量状态 | Checksum 静态/共享、copy/reset/free、格式和全量 CTest 通过 |
 | 2026-08-04 | task | 增加 TimeZone abbreviation 查询 | 保留 TZif ttinfo 缩写表并按 Unix 瞬时查询 EST/EDT 等时区缩写 | TimeZone 定向 8/8、format-check 和共享库导出测试通过 |
+| 2026-08-04 | task | 扩展 TimeZone 规则引用计数 | 增加原子 `ref/unref` 生命周期入口，保留 `free` 单引用兼容行为并覆盖共享引用释放 | TimeZone 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-03 | task | 完成 GLib core L3.1 Source 扩展回调首切片 | 新增 prepare/check/dispatch 扩展 Source、手动触发和活动状态校验，保持旧 Source ABI | Source 静态/共享、导出和安装消费者定向 4/4；L3.2/L3.3 待完成 |
 | 2026-08-03 | task | 完成 GLib core L3.2 Source attach/detach 与 ready time 首切片 | 增加扩展 Source attach/detach、ready time 读写、分离后触发拒绝和跨线程安全投递边界 | Source 静态/共享定向通过；L3.3 全量并发门禁待完成 |
 | 2026-08-03 | task | 完成 GLib core L3.3 MainContext/Source 可扩展模型首轮收口 | 收口扩展 Source 回调、attach/detach、ready time、跨线程 trigger、独立头、导出/安装消费者和生命周期测试 | 普通/ASan/UBSan/TSan 全量 CTest 301/301、Valgrind memory 10/10、format-check、导出和安装消费者通过 |

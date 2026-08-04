@@ -50,6 +50,7 @@ int main (void)
     assert (c_timezone_get_offset (&timezone, &offset) == 0);
     assert (offset >= -86400 && offset <= 86400);
     assert (rules != NULL);
+    assert (c_timezone_rules_ref (rules) == rules);
     assert (c_timezone_rules_get_identifier (rules) != NULL);
     assert (strcmp (c_timezone_rules_get_identifier (rules), "America/New_York") == 0);
     assert (c_timezone_rules_get_offset (rules, 1577836800, &offset, &isDst) == 0 && offset == -18000 && !isDst);
@@ -97,5 +98,6 @@ int main (void)
                 assert (offsets[index] != offsets[previous]);
     }
     c_timezone_rules_free (rules);
+    c_timezone_rules_unref (rules);
     return 0;
 }

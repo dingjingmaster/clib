@@ -16,6 +16,8 @@
 
 ## 索引
 
+| 2026-08-04 | L4 | memory, lifecycle, concurrency, public-contract, release | core | task | - | 已完成 | 扩展 M2 CTimeZone 规则引用计数，增加原子 `ref/unref` 生命周期入口，保留 `free` 单引用兼容行为并覆盖共享引用释放；定向构建、全量 CTest、格式和导出检查通过 |
+
 | 2026-08-03 | L3 | public-contract, memory, concurrency, release | core/variant | research | [222-research-glib-core-gvariant-full.md](222-research-glib-core-gvariant-full.md) | 已完成 | 对照 GLib GVariant 类型集合，拆分 G1 标量、G2 Maybe/Variant、G3 Dictionary、G4 canonical 扩展 |
 | 2026-08-03 | L3 | public-contract, memory, concurrency, release | core/variant | plan | [222-plan-glib-core-gvariant-full.md](222-plan-glib-core-gvariant-full.md) | 进行中 | 当前先实现 G1 标量与 object-path/signature 类型签名，按子步独立提交 |
 | 2026-08-03 | L3 | public-contract, memory, concurrency, release | core/variant | summary | [222-summary-glib-core-gvariant-g1.md](222-summary-glib-core-gvariant-g1.md) | 已完成 | G1 标量与 object-path/signature 完成；Variant 定向 21/21，后续进入 G2 Maybe/Variant 包装 |
