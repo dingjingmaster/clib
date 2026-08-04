@@ -734,6 +734,12 @@ set(
     c_bookmark_file_get_added
     c_bookmark_file_get_modified
     c_bookmark_file_get_visited
+    c_bookmark_file_set_added_date_time
+    c_bookmark_file_set_modified_date_time
+    c_bookmark_file_set_visited_date_time
+    c_bookmark_file_get_added_date_time
+    c_bookmark_file_get_modified_date_time
+    c_bookmark_file_get_visited_date_time
     c_option_parse
     c_option_context_new
     c_option_context_add_entries

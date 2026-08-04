@@ -63,6 +63,8 @@ int main (void)
     char*          data;
     size_t         size;
     size_t         errorOffset;
+    CDateTime      dateTime;
+    CDateTime      restoredDateTime;
     assert (bookmark != NULL);
     assert (c_bookmark_file_set_title (bookmark, c_string_view_from_cstr ("https://example.test/a"),
                                        c_string_view_from_cstr ("A & B")) == 0);
@@ -95,6 +97,12 @@ int main (void)
     assert (c_bookmark_file_set_added (bookmark, c_string_view_from_cstr ("https://example.test/a"), 10) == 0);
     assert (c_bookmark_file_set_modified (bookmark, c_string_view_from_cstr ("https://example.test/a"), 20) == 0);
     assert (c_bookmark_file_set_visited (bookmark, c_string_view_from_cstr ("https://example.test/a"), 30) == 0);
+    assert (c_datetime_from_unix_seconds (&dateTime, 123456789) == 0);
+    assert (c_bookmark_file_set_added_date_time (bookmark, c_string_view_from_cstr ("https://example.test/a"),
+                                                 &dateTime) == 0);
+    assert (c_bookmark_file_get_added_date_time (bookmark, c_string_view_from_cstr ("https://example.test/a"),
+                                                 &restoredDateTime) == 0 &&
+            restoredDateTime.unixUs == dateTime.unixUs && restoredDateTime.utcOffsetSeconds == 0);
     assert (c_bookmark_file_to_data (bookmark, &data, &size) == 0);
     assert (strstr (data, "A &amp; B") != NULL && size == strlen (data));
     c_free (data);

@@ -1,6 +1,7 @@
 #ifndef CLIB_BOOKMARK_FILE_H
 #define CLIB_BOOKMARK_FILE_H
 
+#include <clib/date-time.h>
 #include <clib/macro.h>
 #include <clib/string-view.h>
 
@@ -110,6 +111,14 @@ C_API int c_bookmark_file_set_visited (CBookmarkFile* bookmark, CStringView uri,
 C_API int c_bookmark_file_get_added (const CBookmarkFile* bookmark, CStringView uri, int64_t* value);
 C_API int c_bookmark_file_get_modified (const CBookmarkFile* bookmark, CStringView uri, int64_t* value);
 C_API int c_bookmark_file_get_visited (const CBookmarkFile* bookmark, CStringView uri, int64_t* value);
+/** @brief 使用 DateTime 的 Unix 秒字段设置时间；Bookmark 格式按秒保存。 */
+C_API int c_bookmark_file_set_added_date_time (CBookmarkFile* bookmark, CStringView uri, const CDateTime* value);
+C_API int c_bookmark_file_set_modified_date_time (CBookmarkFile* bookmark, CStringView uri, const CDateTime* value);
+C_API int c_bookmark_file_set_visited_date_time (CBookmarkFile* bookmark, CStringView uri, const CDateTime* value);
+/** @brief 读取按 UTC Unix 秒构造的 DateTime。 */
+C_API int c_bookmark_file_get_added_date_time (const CBookmarkFile* bookmark, CStringView uri, CDateTime* value);
+C_API int c_bookmark_file_get_modified_date_time (const CBookmarkFile* bookmark, CStringView uri, CDateTime* value);
+C_API int c_bookmark_file_get_visited_date_time (const CBookmarkFile* bookmark, CStringView uri, CDateTime* value);
 
 C_END_EXTERN_C
 

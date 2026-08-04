@@ -1133,6 +1133,62 @@ int c_bookmark_file_get_visited (const CBookmarkFile* bookmark, CStringView uri,
     return c_bookmark_get_time (bookmark, uri, value, 2);
 }
 
+static int c_bookmark_set_date_time (CBookmarkFile* bookmark, CStringView uri, const CDateTime* value, int field)
+{
+    int64_t unixSeconds;
+
+    if (value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_datetime_to_unix_seconds (value, &unixSeconds) != 0)
+        return -1;
+    return c_bookmark_set_time (bookmark, uri, unixSeconds, field);
+}
+
+static int c_bookmark_get_date_time (const CBookmarkFile* bookmark, CStringView uri, CDateTime* value, int field)
+{
+    int64_t unixSeconds;
+
+    if (value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_bookmark_get_time (bookmark, uri, &unixSeconds, field) != 0)
+        return -1;
+    return c_datetime_from_unix_seconds (value, unixSeconds);
+}
+
+int c_bookmark_file_set_added_date_time (CBookmarkFile* bookmark, CStringView uri, const CDateTime* value)
+{
+    return c_bookmark_set_date_time (bookmark, uri, value, 0);
+}
+
+int c_bookmark_file_set_modified_date_time (CBookmarkFile* bookmark, CStringView uri, const CDateTime* value)
+{
+    return c_bookmark_set_date_time (bookmark, uri, value, 1);
+}
+
+int c_bookmark_file_set_visited_date_time (CBookmarkFile* bookmark, CStringView uri, const CDateTime* value)
+{
+    return c_bookmark_set_date_time (bookmark, uri, value, 2);
+}
+
+int c_bookmark_file_get_added_date_time (const CBookmarkFile* bookmark, CStringView uri, CDateTime* value)
+{
+    return c_bookmark_get_date_time (bookmark, uri, value, 0);
+}
+
+int c_bookmark_file_get_modified_date_time (const CBookmarkFile* bookmark, CStringView uri, CDateTime* value)
+{
+    return c_bookmark_get_date_time (bookmark, uri, value, 1);
+}
+
+int c_bookmark_file_get_visited_date_time (const CBookmarkFile* bookmark, CStringView uri, CDateTime* value)
+{
+    return c_bookmark_get_date_time (bookmark, uri, value, 2);
+}
+
 static int c_bookmark_append_escaped (CString* output, CStringView text)
 {
     size_t required;
