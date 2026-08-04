@@ -22,6 +22,16 @@ int main (void)
     assert (c_timezone_get_offset (&timezone, &offset) == 0 && offset == 0);
     assert (c_timezone_init_fixed (&timezone, 19800) == 0);
     assert (c_timezone_get_offset (&timezone, &offset) == 0 && offset == 19800);
+    {
+        CTimeZone same;
+
+        assert (c_timezone_init_fixed (&same, 19800) == 0);
+        assert (c_timezone_equal (&timezone, &same));
+        assert (c_timezone_init_utc (&same) == 0);
+        assert (!c_timezone_equal (&timezone, &same));
+        errno = 0;
+        assert (!c_timezone_equal (NULL, &same) && errno == EINVAL);
+    }
     assert (c_timezone_init_fixed (&timezone, 86401) == -1);
     assert (c_timezone_init_current (&timezone) == 0);
     assert (c_timezone_get_offset (&timezone, &offset) == 0);

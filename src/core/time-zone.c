@@ -83,6 +83,15 @@ int c_timezone_get_offset (const CTimeZone* timezone, int32_t* offsetSeconds)
     return 0;
 }
 
+bool c_timezone_equal (const CTimeZone* left, const CTimeZone* right)
+{
+    if (left == NULL || right == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    return left->offsetSeconds == right->offsetSeconds;
+}
+
 CTimeZoneRules* c_timezone_rules_new (const char* name)
 {
     char*                path;

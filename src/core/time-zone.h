@@ -24,6 +24,8 @@ C_API int c_timezone_init_fixed (CTimeZone* timezone, int32_t offsetSeconds);
 C_API int c_timezone_init_current (CTimeZone* timezone);
 /** 读取固定偏移秒数。 */
 C_API int c_timezone_get_offset (const CTimeZone* timezone, int32_t* offsetSeconds);
+/** 判断两个固定时区是否具有相同偏移；参数无效时返回 false 并设置 errno。 */
+C_API bool c_timezone_equal (const CTimeZone* left, const CTimeZone* right);
 /** 创建系统 zoneinfo 中的不可变命名时区规则对象。 */
 C_API CTimeZoneRules* c_timezone_rules_new (const char* name);
 /** 释放命名时区规则对象。 */
