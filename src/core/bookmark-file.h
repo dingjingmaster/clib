@@ -53,6 +53,10 @@ C_API int c_bookmark_file_get_description (const CBookmarkFile* bookmark, CStrin
 C_API int c_bookmark_file_set_mime_type (CBookmarkFile* bookmark, CStringView uri, CStringView mimeType);
 /** @brief 获取 URI 项 MIME 类型副本；未设置返回 ENOENT。 */
 C_API int c_bookmark_file_get_mime_type (const CBookmarkFile* bookmark, CStringView uri, char** mimeType);
+/** @brief 设置 URI 项图标 href 和 MIME 类型；空 href 清除图标。 */
+C_API int c_bookmark_file_set_icon (CBookmarkFile* bookmark, CStringView uri, CStringView href, CStringView mimeType);
+/** @brief 获取 URI 项图标 href 和 MIME 类型副本；未设置返回 ENOENT。 */
+C_API int c_bookmark_file_get_icon (const CBookmarkFile* bookmark, CStringView uri, char** href, char** mimeType);
 /** @brief 设置 URI 项应用信息；重复应用名更新原记录。 */
 C_API int c_bookmark_file_set_app_info (CBookmarkFile* bookmark, CStringView uri, CStringView name, CStringView exec,
                                         unsigned count, int64_t stamp);

@@ -70,6 +70,9 @@ int main (void)
                                              c_string_view_from_cstr ("desc")) == 0);
     assert (c_bookmark_file_set_mime_type (bookmark, c_string_view_from_cstr ("https://example.test/a"),
                                            c_string_view_from_cstr ("text/plain")) == 0);
+    assert (c_bookmark_file_set_icon (bookmark, c_string_view_from_cstr ("https://example.test/a"),
+                                      c_string_view_from_cstr ("file:///tmp/icon.png"),
+                                      c_string_view_from_cstr ("image/png")) == 0);
     assert (c_bookmark_file_add_group (bookmark, c_string_view_from_cstr ("https://example.test/a"),
                                        c_string_view_from_cstr ("work")) == 0);
     {
@@ -95,21 +98,26 @@ int main (void)
     assert (c_bookmark_file_to_data (bookmark, &data, &size) == 0);
     assert (strstr (data, "A &amp; B") != NULL && size == strlen (data));
     c_free (data);
-    assert (c_bookmark_file_load (
-                bookmark,
-                c_string_view_from_cstr ("<xbel><bookmark href=\"https://example.test/a\" private=\"yes\" "
-                                         "added=\"10\" modified=\"20\" visited=\"30\" "
-                                         "mime-type=\"text/plain\"><title>A &amp; B</title>"
-                                         "<description>desc</description><group>work</group>"
-                                         "<application name=\"clib\" exec=\"clib %u\" count=\"2\" "
-                                         "stamp=\"123\"/><application name=\"clib2\" exec=\"clib2 %u\" count=\"3\" "
-                                         "stamp=\"456\"/></bookmark></xbel>"),
-                &errorOffset) == 0);
+    assert (
+        c_bookmark_file_load (
+            bookmark,
+            c_string_view_from_cstr ("<xbel><bookmark href=\"https://example.test/a\" private=\"yes\" "
+                                     "added=\"10\" modified=\"20\" visited=\"30\" "
+                                     "mime-type=\"text/plain\"><title>A &amp; B</title>"
+                                     "<description>desc</description><group>work</group>"
+                                     "<info><metadata><bookmark:icon href=\"file:///tmp/icon.png\" type=\"image/png\"/>"
+                                     "</metadata></info>"
+                                     "<application name=\"clib\" exec=\"clib %u\" count=\"2\" "
+                                     "stamp=\"123\"/><application name=\"clib2\" exec=\"clib2 %u\" count=\"3\" "
+                                     "stamp=\"456\"/></bookmark></xbel>"),
+            &errorOffset) == 0);
     assert (c_bookmark_file_get_title (bookmark, c_string_view_from_cstr ("https://example.test/a"), &title) == 0);
     assert (strcmp (title, "A & B") == 0);
     c_free (title);
     {
         char*    mime;
+        char*    iconHref;
+        char*    iconMime;
         char*    exec;
         unsigned count;
         int64_t  stamp;
@@ -125,6 +133,11 @@ int main (void)
                 0);
         assert (strcmp (mime, "text/plain") == 0);
         c_free (mime);
+        assert (c_bookmark_file_get_icon (bookmark, c_string_view_from_cstr ("https://example.test/a"), &iconHref,
+                                          &iconMime) == 0);
+        assert (strcmp (iconHref, "file:///tmp/icon.png") == 0 && strcmp (iconMime, "image/png") == 0);
+        c_free (iconHref);
+        c_free (iconMime);
         assert (c_bookmark_file_get_app_info (bookmark, c_string_view_from_cstr ("https://example.test/a"),
                                               c_string_view_from_cstr ("clib"), &exec, &count, &stamp) == 0);
         assert (strcmp (exec, "clib %u") == 0 && count == 2 && stamp == 123);

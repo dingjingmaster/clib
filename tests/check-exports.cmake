@@ -705,6 +705,8 @@ set(
     c_bookmark_file_save_to_file
     c_bookmark_file_set_mime_type
     c_bookmark_file_get_mime_type
+    c_bookmark_file_set_icon
+    c_bookmark_file_get_icon
     c_bookmark_file_set_app_info
     c_bookmark_file_get_app_info
     c_bookmark_file_set_application_info

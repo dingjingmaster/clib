@@ -32,6 +32,8 @@ typedef struct
     CString*              title;
     CString*              description;
     CString*              mimeType;
+    CString*              iconHref;
+    CString*              iconMimeType;
     CStringArray*         groups;
     CBookmarkApplication* applications;
     size_t                applicationsSize;
@@ -65,6 +67,8 @@ static void c_bookmark_item_clear (CBookmarkItem* item)
     c_string_free (item->title);
     c_string_free (item->description);
     c_string_free (item->mimeType);
+    c_string_free (item->iconHref);
+    c_string_free (item->iconMimeType);
     c_string_array_free (item->groups);
     for (index = 0; index < item->applicationsSize; ++index) {
         c_free (item->applications[index].name);
@@ -152,9 +156,11 @@ static int c_bookmark_add (CBookmarkFile* bookmark, CStringView uri, CBookmarkIt
     item->title = c_string_new (NULL);
     item->description = c_string_new (NULL);
     item->mimeType = c_string_new (NULL);
+    item->iconHref = c_string_new (NULL);
+    item->iconMimeType = c_string_new (NULL);
     item->groups = c_string_array_new ();
     if (item->uri == NULL || item->title == NULL || item->description == NULL || item->mimeType == NULL ||
-        item->groups == NULL) {
+        item->iconHref == NULL || item->iconMimeType == NULL || item->groups == NULL) {
         c_bookmark_item_clear (item);
         bookmark->size--;
         return -1;
@@ -391,6 +397,20 @@ static void c_bookmark_start (CStringView element, const CStringView* names, con
         if (context->current == NULL || name.data == NULL || exec.data == NULL || applicationStamp == 0 ||
             context->error != 0 ||
             c_bookmark_add_application (context->current, name, exec, applicationCount, parsed) != 0)
+            context->error = context->error == 0 ? EINVAL : context->error;
+    } else if (c_bookmark_name (element, "bookmark:icon") || c_bookmark_name (element, "icon")) {
+        CStringView href = {NULL, 0};
+        CStringView mimeType = {NULL, 0};
+
+        for (index = 0; index < count; ++index) {
+            if (c_bookmark_name (names[index], "href"))
+                href = values[index];
+            else if (c_bookmark_name (names[index], "type"))
+                mimeType = values[index];
+        }
+        if (context->current == NULL || href.data == NULL || !c_utf8_validate (href) || !c_utf8_validate (mimeType) ||
+            c_string_assign_length (context->current->iconHref, href.data, href.size) != 0 ||
+            c_string_assign_length (context->current->iconMimeType, mimeType.data, mimeType.size) != 0)
             context->error = context->error == 0 ? EINVAL : context->error;
     }
 }
@@ -655,6 +675,49 @@ int c_bookmark_file_get_mime_type (const CBookmarkFile* bookmark, CStringView ur
     }
     *mimeType = c_bookmark_dup (c_string_view (item->mimeType));
     return *mimeType == NULL ? -1 : 0;
+}
+
+int c_bookmark_file_set_icon (CBookmarkFile* bookmark, CStringView uri, CStringView href, CStringView mimeType)
+{
+    CBookmarkItem* item;
+
+    if (!c_utf8_validate (href) || !c_utf8_validate (mimeType)) {
+        errno = EILSEQ;
+        return -1;
+    }
+    if (bookmark == NULL || c_bookmark_add (bookmark, uri, &item) != 0)
+        return -1;
+    if (c_string_assign_length (item->iconHref, href.data, href.size) != 0 ||
+        c_string_assign_length (item->iconMimeType, mimeType.data, mimeType.size) != 0)
+        return -1;
+    c_bookmark_mark_dirty (bookmark);
+    return 0;
+}
+
+int c_bookmark_file_get_icon (const CBookmarkFile* bookmark, CStringView uri, char** href, char** mimeType)
+{
+    CBookmarkItem* item = bookmark == NULL ? NULL : c_bookmark_find ((CBookmarkFile*)bookmark, uri);
+
+    if (href == NULL || mimeType == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *href = NULL;
+    *mimeType = NULL;
+    if (item == NULL || c_string_view (item->iconHref).size == 0) {
+        errno = ENOENT;
+        return -1;
+    }
+    *href = c_bookmark_dup (c_string_view (item->iconHref));
+    *mimeType = c_bookmark_dup (c_string_view (item->iconMimeType));
+    if (*href == NULL || *mimeType == NULL) {
+        c_free (*href);
+        c_free (*mimeType);
+        *href = NULL;
+        *mimeType = NULL;
+        return -1;
+    }
+    return 0;
 }
 
 int c_bookmark_file_set_app_info (CBookmarkFile* bookmark, CStringView uri, CStringView name, CStringView exec,
@@ -1098,6 +1161,7 @@ int c_bookmark_file_to_data (const CBookmarkFile* bookmark, char** data, size_t*
 {
     CString* output;
     size_t   index;
+    bool     hasIcon = false;
     if (bookmark == NULL || data == NULL || size == NULL) {
         errno = EINVAL;
         return -1;
@@ -1114,7 +1178,13 @@ int c_bookmark_file_to_data (const CBookmarkFile* bookmark, char** data, size_t*
         *size = bookmark->rawSize;
         return 0;
     }
-    output = c_string_new ("<xbel version=\"1.0\">\n");
+    for (index = 0; index < bookmark->size; ++index)
+        if (c_string_view (bookmark->items[index].iconHref).size != 0) {
+            hasIcon = true;
+            break;
+        }
+    output = c_string_new (hasIcon ? "<xbel version=\"1.0\" xmlns:bookmark=\"http://www.gnome.org/bookmark/1.0\">\n"
+                                   : "<xbel version=\"1.0\">\n");
     if (output == NULL)
         return -1;
     for (index = 0; index < bookmark->size; ++index) {
@@ -1136,6 +1206,13 @@ int c_bookmark_file_to_data (const CBookmarkFile* bookmark, char** data, size_t*
             c_string_append (output, "</title>\n") != 0 || c_string_append (output, "    <description>") != 0 ||
             c_bookmark_append_escaped (output, c_string_view (bookmark->items[index].description)) != 0 ||
             c_string_append (output, "</description>\n") != 0)
+            goto fail;
+        if (c_string_view (bookmark->items[index].iconHref).size != 0 &&
+            (c_string_append (output, "    <info><metadata><bookmark:icon href=\"") != 0 ||
+             c_bookmark_append_escaped (output, c_string_view (bookmark->items[index].iconHref)) != 0 ||
+             c_string_append (output, "\" type=\"") != 0 ||
+             c_bookmark_append_escaped (output, c_string_view (bookmark->items[index].iconMimeType)) != 0 ||
+             c_string_append (output, "\"/></metadata></info>\n") != 0))
             goto fail;
         for (size_t groupIndex = 0; groupIndex < c_string_array_size (bookmark->items[index].groups); ++groupIndex)
             if (c_string_append (output, "    <group>") != 0 ||
