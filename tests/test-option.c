@@ -2,8 +2,30 @@
 #include <clib/option.h>
 
 #include <assert.h>
+#include <errno.h>
 #include <stdint.h>
 #include <string.h>
+
+static void test_context (void)
+{
+    bool            verbose = false;
+    COptionContext* context;
+    COptionEntry    entry = {"verbose", 'v', C_OPTION_ARG_NONE, &verbose};
+    char            arg0[] = "app";
+    char            arg1[] = "-v";
+    char*           arguments[] = {arg0, arg1, NULL};
+    char**          argumentPointer = arguments;
+    int             argumentCount = 2;
+
+    context = c_option_context_new ("context summary");
+    assert (context != NULL && strcmp (c_option_context_get_summary (context), "context summary") == 0);
+    assert (c_option_context_add_entries (context, &entry, 1) == 0);
+    assert (c_option_context_parse (context, &argumentCount, &argumentPointer, false) == 0 && verbose &&
+            argumentCount == 1);
+    errno = 0;
+    assert (c_option_context_parse (context, &argumentCount, &argumentPointer, false) == -1 && errno == EINVAL);
+    c_option_context_free (context);
+}
 
 int main (void)
 {
@@ -28,5 +50,6 @@ int main (void)
     assert (verbose && number == 42 && name != NULL && strcmp (name, "demo") == 0);
     assert (argumentCount == 2 && strcmp (arguments[1], "rest") == 0);
     c_free (name);
+    test_context ();
     return 0;
 }

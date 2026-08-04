@@ -2,10 +2,19 @@
 
 #include "ascii.h"
 #include "memory.h"
+#include "string-util.h"
 #include "string-view.h"
 
 #include <errno.h>
 #include <string.h>
+
+struct _COptionContext
+{
+    char*         summary;
+    COptionEntry* entries;
+    size_t        count;
+    bool          parsed;
+};
 
 static const COptionEntry* c_option_long (const COptionEntry* entries, size_t count, const char* name, size_t size)
 {
@@ -150,4 +159,63 @@ int c_option_parse (int* argc, char*** argv, const COptionEntry* entries, size_t
     arguments[writeIndex] = NULL;
     *argc = writeIndex;
     return 0;
+}
+
+COptionContext* c_option_context_new (const char* summary)
+{
+    COptionContext* context = c_malloc0 (sizeof (*context));
+    if (context == NULL)
+        return NULL;
+    if (summary != NULL) {
+        context->summary = c_strdup (summary);
+        if (context->summary == NULL) {
+            c_option_context_free (context);
+            return NULL;
+        }
+    }
+    return context;
+}
+
+int c_option_context_add_entries (COptionContext* context, const COptionEntry* entries, size_t count)
+{
+    COptionEntry* copy;
+    if (context == NULL || (count != 0 && entries == NULL) || context->parsed) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (count == 0)
+        return 0;
+    copy = c_realloc_array (context->entries, context->count + count, sizeof (*copy));
+    if (copy == NULL)
+        return -1;
+    memcpy (copy + context->count, entries, count * sizeof (*copy));
+    context->entries = copy;
+    context->count += count;
+    return 0;
+}
+
+const char* c_option_context_get_summary (const COptionContext* context)
+{
+    return context == NULL ? NULL : context->summary;
+}
+
+int c_option_context_parse (COptionContext* context, int* argc, char*** argv, bool ignoreUnknown)
+{
+    if (context == NULL || context->parsed) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_option_parse (argc, argv, context->entries, context->count, ignoreUnknown) != 0)
+        return -1;
+    context->parsed = true;
+    return 0;
+}
+
+void c_option_context_free (COptionContext* context)
+{
+    if (context != NULL) {
+        c_free (context->summary);
+        c_free (context->entries);
+        c_free (context);
+    }
 }

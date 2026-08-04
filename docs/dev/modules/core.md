@@ -610,7 +610,7 @@ Default_Ignorable_Code_Point 范围。
 
 `CBookmarkFile` 在内存中处理 XBEL 子集，支持 URI 项、标题、描述、条目数量、URI 快照、预定义 XML 实体、加载和序列化；加载失败保持原对象不变。当前不提供文件读写、应用、分组、图标、MIME 或时间字段。
 
-`c_option_parse()` 使用调用方提供的静态选项表解析布尔、字符串和 `int64` 参数，支持长短选项、内联值、`--` 和剩余参数压缩；字符串结果由 clib 分配并由调用方释放。该接口不访问系统 getopt、环境或 Shell。
+`c_option_parse()` 使用调用方提供的静态选项表解析布尔、字符串和 `int64` 参数，支持长短选项、内联值、`--` 和剩余参数压缩；字符串结果由 clib 分配并由调用方释放。`COptionContext` 可复制摘要和选项定义、延迟到 parse 时执行，并在解析后冻结上下文；target 仍由调用方拥有。该接口不访问系统 getopt、环境或 Shell。
 
 `CMoCatalog` 在内存中校验并读取 GNU MO little/big endian 目录，提供单数和双形式复数查询；未命中返回输入消息副本，目录加载失败保持原对象不变。当前不搜索 domain/locale、不读取文件，也不求值 GNU plural 表达式。
 
@@ -1146,6 +1146,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-02 | task | 完成 M9 Key File 内存解析 | 增加 UTF-8 组/键值解析、查询、修改、确定性序列化和失败原子性 | Key File 静态/共享、ASan/UBSan、全量 CTest 177/177、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M9 Bookmark 内存 XBEL 子集 | 增加 URI 项、标题/描述、实体编码、加载和序列化 | Bookmark 静态/共享、ASan/UBSan、全量 CTest 180/180、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M9 Option 无依赖命令行解析 | 增加长短选项、布尔/字符串/int64、剩余参数压缩和公共发布接线 | Option 静态/共享、ASan/UBSan、全量 CTest 183/183、格式与安装导出通过 |
+| 2026-08-04 | task | 增加 Option Context | 增加摘要、选项定义复制、单次解析冻结和上下文释放 API，保持 `c_option_parse()` 兼容 | Option 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 Regex 拥有型 MatchInfo | 增加复制输入文本、匹配状态、捕获数量和捕获文本视图查询，保持既有一次性匹配 ABI | Regex 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-02 | task | 完成 M10 GNU MO 内存目录首切片 | 增加 MO 字节序/表校验、单数与双形式复数查询和公共发布接线 | MO 静态/共享、ASan/UBSan、全量 CTest 186/186、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M10 显式 Locale 复数规则 | 增加无分配 locale 前缀规则和 GNU 形式索引公共 API | Plural 静态/共享、ASan/UBSan、全量 CTest 189/189、格式与安装导出通过 |

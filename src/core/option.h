@@ -16,6 +16,8 @@ typedef enum
     C_OPTION_ARG_INT64
 } COptionArg;
 
+typedef struct _COptionContext COptionContext;
+
 typedef struct
 {
     const char* longName;
@@ -29,6 +31,12 @@ typedef struct
  * @note 支持 `--long`, `--long=value`, `-x`, 短选项组合和 `--`；不访问环境或系统 Shell。
  */
 C_API int c_option_parse (int* argc, char*** argv, const COptionEntry* entries, size_t count, bool ignoreUnknown);
+
+C_API COptionContext* c_option_context_new (const char* summary);
+C_API int             c_option_context_add_entries (COptionContext* context, const COptionEntry* entries, size_t count);
+C_API const char*     c_option_context_get_summary (const COptionContext* context);
+C_API int             c_option_context_parse (COptionContext* context, int* argc, char*** argv, bool ignoreUnknown);
+C_API void            c_option_context_free (COptionContext* context);
 
 C_END_EXTERN_C
 
