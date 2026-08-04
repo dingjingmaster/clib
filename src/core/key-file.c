@@ -34,6 +34,7 @@ struct _CKeyFile
     char*      rawData;
     size_t     rawSize;
     bool       preserveRaw;
+    char       listSeparator;
 };
 
 static void c_key_group_clear (CKeyGroup* group)
@@ -218,7 +219,21 @@ parse_error:
 
 CKeyFile* c_key_file_new (void)
 {
-    return c_calloc (1, sizeof (CKeyFile));
+    CKeyFile* keyFile = c_calloc (1, sizeof (CKeyFile));
+    if (keyFile != NULL)
+        keyFile->listSeparator = ';';
+    return keyFile;
+}
+
+int c_key_file_set_list_separator (CKeyFile* keyFile, char separator)
+{
+    if (keyFile == NULL || separator == '\0' || separator == '\\') {
+        errno = EINVAL;
+        return -1;
+    }
+    keyFile->listSeparator = separator;
+    keyFile->preserveRaw = false;
+    return 0;
 }
 
 void c_key_file_free (CKeyFile* keyFile)
@@ -239,6 +254,7 @@ int c_key_file_load (CKeyFile* keyFile, CStringView data, size_t* errorOffset)
     size_t      utf8Offset;
     char*       rawCopy = NULL;
     int         result;
+    parsed.listSeparator = keyFile->listSeparator == '\0' ? ';' : keyFile->listSeparator;
     if (keyFile == NULL || (data.size != 0 && data.data == NULL)) {
         errno = EINVAL;
         return -1;
@@ -743,7 +759,7 @@ int c_key_file_get_double (const CKeyFile* keyFile, CStringView group, CStringVi
     return 0;
 }
 
-static int c_key_file_list_count (const char* text, size_t* count)
+static int c_key_file_list_count (const char* text, char separator, size_t* count)
 {
     size_t index;
     size_t result = 1;
@@ -751,14 +767,14 @@ static int c_key_file_list_count (const char* text, size_t* count)
 
     for (index = 0; text[index] != '\0'; index++) {
         if (escaped) {
-            if (text[index] != ';' && text[index] != '\\') {
+            if (text[index] != separator && text[index] != '\\') {
                 errno = EILSEQ;
                 return -1;
             }
             escaped = false;
         } else if (text[index] == '\\') {
             escaped = true;
-        } else if (text[index] == ';') {
+        } else if (text[index] == separator) {
             if (result == SIZE_MAX) {
                 errno = EOVERFLOW;
                 return -1;
@@ -791,7 +807,7 @@ int c_key_file_get_string_list (const CKeyFile* keyFile, CStringView group, CStr
     }
     if (c_key_file_get_string (keyFile, group, key, &text) != 0)
         return -1;
-    if (c_key_file_list_count (text, &fieldCount) != 0) {
+    if (c_key_file_list_count (text, keyFile->listSeparator, &fieldCount) != 0) {
         c_free (text);
         return -1;
     }
@@ -813,7 +829,7 @@ int c_key_file_get_string_list (const CKeyFile* keyFile, CStringView group, CStr
             fieldLength++;
         } else if (character == '\\') {
             escaped = true;
-        } else if (character == ';' || character == '\0') {
+        } else if (character == keyFile->listSeparator || character == '\0') {
             if (fieldLength == SIZE_MAX) {
                 c_strv_free (result, fieldIndex);
                 c_free (text);
@@ -850,7 +866,7 @@ int c_key_file_get_string_list (const CKeyFile* keyFile, CStringView group, CStr
             escaped = false;
         } else if (character == '\\') {
             escaped = true;
-        } else if (character == ';' || character == '\0') {
+        } else if (character == keyFile->listSeparator || character == '\0') {
             result[fieldIndex][fieldLength] = '\0';
             fieldIndex++;
             fieldLength = 0;
@@ -1194,7 +1210,9 @@ int c_key_file_set_string_list (CKeyFile* keyFile, CStringView group, CStringVie
                 errno = EOVERFLOW;
                 return -1;
             }
-            length += values[index][characterIndex] == ';' || values[index][characterIndex] == '\\' ? 2 : 1;
+            length += values[index][characterIndex] == keyFile->listSeparator || values[index][characterIndex] == '\\'
+                          ? 2
+                          : 1;
         }
     }
     if (length == SIZE_MAX) {
@@ -1207,9 +1225,9 @@ int c_key_file_set_string_list (CKeyFile* keyFile, CStringView group, CStringVie
     for (index = 0; index < count; index++) {
         size_t characterIndex;
         if (index != 0)
-            text[offset++] = ';';
+            text[offset++] = keyFile->listSeparator;
         for (characterIndex = 0; values[index][characterIndex] != '\0'; characterIndex++) {
-            if (values[index][characterIndex] == ';' || values[index][characterIndex] == '\\')
+            if (values[index][characterIndex] == keyFile->listSeparator || values[index][characterIndex] == '\\')
                 text[offset++] = '\\';
             text[offset++] = values[index][characterIndex];
         }
@@ -1235,7 +1253,7 @@ int c_key_file_set_boolean_list (CKeyFile* keyFile, CStringView group, CStringVi
         return -1;
     for (index = 0; index < count; ++index) {
         const char* text = values[index] ? "true" : "false";
-        if ((index != 0 && c_string_append_char (output, ';') != 0) ||
+        if ((index != 0 && c_string_append_char (output, keyFile->listSeparator) != 0) ||
             c_string_append_length (output, text, strlen (text)) != 0) {
             c_string_free (output);
             return -1;
@@ -1269,7 +1287,7 @@ int c_key_file_set_double_list (CKeyFile* keyFile, CStringView group, CStringVie
     for (index = 0; index < count; ++index) {
         char   buffer[128];
         size_t required;
-        if ((index != 0 && c_string_append_char (output, ';') != 0) ||
+        if ((index != 0 && c_string_append_char (output, keyFile->listSeparator) != 0) ||
             c_ascii_from_double (values[index], buffer, sizeof (buffer), &required) != 0 ||
             c_string_append_length (output, buffer, required) != 0) {
             c_string_free (output);
@@ -1304,7 +1322,7 @@ int c_key_file_set_int64_list (CKeyFile* keyFile, CStringView group, CStringView
     for (index = 0; index < count; ++index) {
         char   buffer[32];
         size_t required;
-        if ((index != 0 && c_string_append_char (output, ';') != 0) ||
+        if ((index != 0 && c_string_append_char (output, keyFile->listSeparator) != 0) ||
             c_ascii_from_int64 (values[index], 10, buffer, sizeof (buffer), &required) != 0 ||
             c_string_append_length (output, buffer, required) != 0) {
             c_string_free (output);
@@ -1339,7 +1357,7 @@ int c_key_file_set_int32_list (CKeyFile* keyFile, CStringView group, CStringView
     for (index = 0; index < count; ++index) {
         char   buffer[32];
         size_t required;
-        if ((index != 0 && c_string_append_char (output, ';') != 0) ||
+        if ((index != 0 && c_string_append_char (output, keyFile->listSeparator) != 0) ||
             c_ascii_from_int64 (values[index], 10, buffer, sizeof (buffer), &required) != 0 ||
             c_string_append_length (output, buffer, required) != 0) {
             c_string_free (output);
@@ -1374,7 +1392,7 @@ int c_key_file_set_uint64_list (CKeyFile* keyFile, CStringView group, CStringVie
     for (index = 0; index < count; ++index) {
         char   buffer[32];
         size_t required;
-        if ((index != 0 && c_string_append_char (output, ';') != 0) ||
+        if ((index != 0 && c_string_append_char (output, keyFile->listSeparator) != 0) ||
             c_ascii_from_uint64 (values[index], 10, buffer, sizeof (buffer), &required) != 0 ||
             c_string_append_length (output, buffer, required) != 0) {
             c_string_free (output);

@@ -16,6 +16,8 @@ typedef struct _CKeyFile CKeyFile;
 
 /** @brief 创建空的内存 Key File。 */
 C_API CKeyFile* c_key_file_new (void);
+/** @brief 设置列表分隔符；默认是分号，不能使用 NUL 或反斜杠。 */
+C_API int c_key_file_set_list_separator (CKeyFile* keyFile, char separator);
 
 /** @brief 释放 Key File。 */
 C_API void c_key_file_free (CKeyFile* keyFile);

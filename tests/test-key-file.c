@@ -317,6 +317,20 @@ static void test_key_file_errors (void)
                 count == 1 && strcmp (values[0], "") == 0);
         c_strv_free (values, count);
     }
+    assert (c_key_file_set_list_separator (keyFile, '|') == 0);
+    assert (c_key_file_set_string_list (keyFile, c_string_view_from_cstr ("group"),
+                                        c_string_view_from_cstr ("custom-list"), (const char*[]){"a|b", "c\\d"},
+                                        2) == 0);
+    {
+        char** values;
+        size_t count;
+        assert (c_key_file_get_string_list (keyFile, c_string_view_from_cstr ("group"),
+                                            c_string_view_from_cstr ("custom-list"), &values, &count) == 0 &&
+                count == 2 && strcmp (values[0], "a|b") == 0 && strcmp (values[1], "c\\d") == 0);
+        c_strv_free (values, count);
+    }
+    errno = 0;
+    assert (c_key_file_set_list_separator (keyFile, '\\') == -1 && errno == EINVAL);
     c_key_file_free (keyFile);
 }
 
