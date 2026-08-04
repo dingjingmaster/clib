@@ -28,6 +28,7 @@ struct _CScanner
     bool        scanStringSingle;
     bool        scanStringDouble;
     bool        scanIdentifier;
+    bool        scanSymbols;
     struct
     {
         char*   name;
@@ -174,6 +175,7 @@ CScanner* c_scanner_new (CStringView input)
     scanner->scanStringSingle = true;
     scanner->scanStringDouble = true;
     scanner->scanIdentifier = true;
+    scanner->scanSymbols = true;
     return scanner;
 }
 
@@ -359,6 +361,16 @@ int c_scanner_set_scan_identifier (CScanner* scanner, bool scanIdentifier)
     return 0;
 }
 
+int c_scanner_set_scan_symbols (CScanner* scanner, bool scanSymbols)
+{
+    if (scanner == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    scanner->scanSymbols = scanSymbols;
+    return 0;
+}
+
 bool c_scanner_is_finished (const CScanner* scanner)
 {
     return scanner != NULL && scanner->finished;
@@ -429,13 +441,14 @@ int c_scanner_next (CScanner* scanner, CScannerToken* token)
         token->text = (CStringView){scanner->input.data + start, scanner->offset - start};
         token->startOffset = start;
         token->endOffset = scanner->offset;
-        for (size_t index = 0; index != scanner->symbolCount; ++index)
-            if (c_scanner_symbol_equal (scanner, token->text, scanner->symbols[index].name,
-                                        scanner->symbols[index].size)) {
-                token->type = C_SCANNER_TOKEN_SYMBOL;
-                token->symbolValue = scanner->symbols[index].value;
-                break;
-            }
+        if (scanner->scanSymbols)
+            for (size_t index = 0; index != scanner->symbolCount; ++index)
+                if (c_scanner_symbol_equal (scanner, token->text, scanner->symbols[index].name,
+                                            scanner->symbols[index].size)) {
+                    token->type = C_SCANNER_TOKEN_SYMBOL;
+                    token->symbolValue = scanner->symbols[index].value;
+                    break;
+                }
         return 0;
     }
     if ((scanner->input.data[start] >= '0' && scanner->input.data[start] <= '9') ||
