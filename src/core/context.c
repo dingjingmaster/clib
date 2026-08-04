@@ -396,7 +396,9 @@ bool c_context_iteration_timeout (CContext* context, uint32_t timeoutMs)
 
 bool c_context_pending (const CContext* context)
 {
-    bool result;
+    CContextSource* source;
+    bool            result;
+    int64_t         timeoutUs;
 
     if (context == NULL) {
         errno = EINVAL;
@@ -405,7 +407,13 @@ bool c_context_pending (const CContext* context)
     c_internal_mutex_lock ((CInternalMutex*)&context->mutex);
     result = context->head != NULL;
     c_internal_mutex_unlock ((CInternalMutex*)&context->mutex);
-    return result;
+    if (result)
+        return true;
+    source = c_context_find_ready_source ((CContext*)context, &timeoutUs);
+    if (source == NULL)
+        return false;
+    c_context_source_unref (source);
+    return true;
 }
 
 bool c_context_acquire (CContext* context)
