@@ -54,6 +54,8 @@ C_API int c_datetime_compare (const CDateTime* left, const CDateTime* right);
 C_API int c_datetime_parse_iso8601 (CStringView text, CDateTime* dateTime, size_t* errorOffset);
 /** @brief 格式化为 ISO-8601 文本；结果使用 c_free() 释放。 */
 C_API int c_datetime_format_iso8601 (const CDateTime* dateTime, bool includeMicroseconds, char** text, size_t* size);
+/** 按受限 strftime 风格模板格式化；结果使用 c_free() 释放。 */
+C_API int c_datetime_format_pattern (const CDateTime* dateTime, CStringView pattern, char** text, size_t* size);
 /** @brief 使用同一瞬时值转换到命名时区的当前历史偏移。 */
 C_API int c_datetime_convert_timezone (const CDateTime* source, const CTimeZoneRules* rules, CDateTime* result);
 

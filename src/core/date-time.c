@@ -4,6 +4,8 @@
 
 #include "memory.h"
 
+#include <clib/string.h>
+
 #include <errno.h>
 #include <limits.h>
 #include <stdio.h>
@@ -384,6 +386,85 @@ int c_datetime_format_iso8601 (const CDateTime* dateTime, bool includeMicrosecon
     memcpy (*text, buffer, (size_t)length + 1);
     *size = (size_t)length;
     return 0;
+}
+
+int c_datetime_format_pattern (const CDateTime* dateTime, CStringView pattern, char** text, size_t* size)
+{
+    CDate    date;
+    uint32_t hour;
+    uint32_t minute;
+    uint32_t second;
+    uint32_t microsecond;
+    CString* output;
+    size_t   index;
+    char     part[64];
+    int      length;
+
+    if (dateTime == NULL || (pattern.data == NULL && pattern.size != 0) || text == NULL || size == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_datetime_components (dateTime, &date, &hour, &minute, &second, &microsecond) != 0) {
+        errno = ERANGE;
+        return -1;
+    }
+    output = c_string_new (NULL);
+    if (output == NULL)
+        return -1;
+    for (index = 0; index < pattern.size; ++index) {
+        if (pattern.data[index] != '%') {
+            if (c_string_append_char (output, pattern.data[index]) != 0)
+                goto error;
+            continue;
+        }
+        if (++index == pattern.size) {
+            errno = EINVAL;
+            goto error;
+        }
+        switch (pattern.data[index]) {
+        case '%':
+            length = snprintf (part, sizeof (part), "%%");
+            break;
+        case 'Y':
+            length = snprintf (part, sizeof (part), "%04d", date.year);
+            break;
+        case 'm':
+            length = snprintf (part, sizeof (part), "%02u", date.month);
+            break;
+        case 'd':
+            length = snprintf (part, sizeof (part), "%02u", date.day);
+            break;
+        case 'H':
+            length = snprintf (part, sizeof (part), "%02u", hour);
+            break;
+        case 'M':
+            length = snprintf (part, sizeof (part), "%02u", minute);
+            break;
+        case 'S':
+            length = snprintf (part, sizeof (part), "%02u", second);
+            break;
+        case 'f':
+            length = snprintf (part, sizeof (part), "%06u", microsecond);
+            break;
+        case 'z': {
+            int32_t  offset = dateTime->utcOffsetSeconds;
+            char     sign = offset < 0 ? '-' : '+';
+            uint32_t absolute = (uint32_t)(offset < 0 ? -((int64_t)offset) : offset);
+            length = snprintf (part, sizeof (part), "%c%02u%02u", sign, absolute / 3600, (absolute % 3600) / 60);
+            break;
+        }
+        default:
+            errno = EINVAL;
+            goto error;
+        }
+        if (length < 0 || (size_t)length >= sizeof (part) || c_string_append_length (output, part, (size_t)length) != 0)
+            goto error;
+    }
+    return c_string_free_to_data (output, text, size);
+
+error:
+    c_string_free (output);
+    return -1;
 }
 
 int c_datetime_convert_timezone (const CDateTime* source, const CTimeZoneRules* rules, CDateTime* result)

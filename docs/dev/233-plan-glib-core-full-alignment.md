@@ -23,7 +23,7 @@
 | 步骤 | 工作包 | 关键实现 | 必须验证 | 状态 |
 |---|---|---|---|---|
 | 1 | GVariant 完整类型系统 | 完成 G1–G4 类型/容器/Builder/Iterator/canonical 首轮；补充容器判断、完整签名匹配、Array 元素类型查询和安装头接线 | Variant 定向 24/24（含导出与安装消费者）、format-check、diff check 通过；继续保留 clib 自有序列化格式，不承诺 GLib wire compatibility | 首轮完成 |
-| 2 | DateTime/TimeZone | 已增加 ISO-8601 解析/格式化、命名时区瞬时转换、规则 identifier、下一次 transition 和 abbreviation 查询；后续补齐更完整格式语义 | DateTime/TimeZone 定向 8/8、format-check、diff check 通过；transition/abbreviation 向量覆盖 New York 2020 DST 切换 | 进行中 |
+| 2 | DateTime/TimeZone | 已增加 ISO-8601、pattern 格式化、命名时区瞬时转换、规则 identifier、下一次 transition 和 abbreviation 查询；后续补齐更完整格式语义 | DateTime/TimeZone 定向 10/10、format-check、diff check 通过；transition/abbreviation/pattern 向量覆盖 New York 2020 DST 切换 | 进行中 |
 | 3 | MainContext/Source | 已增加 Extended Source 的 destroy notify 和 Context thread-default 栈；完整 query/poll 集成、Source attach/detach 线程模型仍待补齐 | Source/Context 定向 9/9、format-check、diff check 通过；跨线程 destroy 既有回归保持通过 | 进行中 |
 | 4 | FileUtils/Dir/PathBuf | 目录定位、迭代控制、临时文件/目录、完整读写、路径组件和权限工具 | 文件/目录/链接/权限失败、原子写入、路径边界、Sanitizer/Valgrind | 待开始 |
 | 5 | Regex/Scanner/Markup/Option | 已增加拥有型 Regex MatchInfo、literal replace/split、可分块接收的 Markup Context、Option Context/help；后续补齐 Regex flags/反向引用替换、scanner 配置/symbol、Markup 真正增量回调、Option group/callback | 解析错误位置、UTF-8/资源限制、回调生命周期、fuzz/ASan/UBSan | 进行中 |

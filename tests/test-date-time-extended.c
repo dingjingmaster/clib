@@ -13,7 +13,7 @@ int main (void)
     char*           text = NULL;
     size_t          size = 0;
     size_t          errorOffset = 0;
-    CDateTime       sentinel = { 123, 456 };
+    CDateTime       sentinel = {123, 456};
 
     assert (c_datetime_parse_iso8601 (c_string_view_from_cstr ("2024-02-29T12:34:56.123456+08:00"), &value,
                                       &errorOffset) == 0);
@@ -21,11 +21,15 @@ int main (void)
     assert (size == strlen ("2024-02-29T12:34:56.123456+08:00") &&
             strcmp (text, "2024-02-29T12:34:56.123456+08:00") == 0);
     c_free (text);
+    assert (c_datetime_format_pattern (&value, c_string_view_from_cstr ("%Y/%m/%d %H:%M:%S.%f %z"), &text, &size) ==
+                0 &&
+            strcmp (text, "2024/02/29 12:34:56.123456 +0800") == 0);
+    c_free (text);
     assert (c_datetime_parse_iso8601 (c_string_view_from_cstr ("2024-02-30T12:00:00Z"), &sentinel, &errorOffset) == -1);
     assert (errno == EINVAL && errorOffset > 0 && sentinel.unixUs == 123 && sentinel.utcOffsetSeconds == 456);
 
-    assert (c_datetime_parse_iso8601 (c_string_view_from_cstr ("1969-12-31T23:59:59.1-05:30"), &value,
-                                      &errorOffset) == 0);
+    assert (c_datetime_parse_iso8601 (c_string_view_from_cstr ("1969-12-31T23:59:59.1-05:30"), &value, &errorOffset) ==
+            0);
     assert (c_datetime_format_iso8601 (&value, false, &text, &size) == 0);
     assert (strcmp (text, "1969-12-31T23:59:59-05:30") == 0 && size == strlen (text));
     c_free (text);
