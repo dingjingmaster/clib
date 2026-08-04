@@ -9,6 +9,7 @@ int main (void)
     CUuid    uuid;
     CUuid    first;
     CUuid    second;
+    CUuid    beforeInvalid;
     CRandom* firstRandom = c_random_new (7);
     CRandom* secondRandom = c_random_new (7);
     char     text[C_UUID_STRING_SIZE];
@@ -17,6 +18,7 @@ int main (void)
     assert (c_uuid_parse (c_string_view_from_cstr ("550e8400-e29b-41d4-a716-446655440000"), &uuid) == 0);
     assert (c_uuid_format (&uuid, text, sizeof (text)) == 0);
     assert (strcmp (text, "550e8400-e29b-41d4-a716-446655440000") == 0);
+    beforeInvalid = uuid;
     assert (c_uuid_generate_v4 (firstRandom, &first) == 0);
     assert (c_uuid_generate_v4 (secondRandom, &second) == 0);
     assert (memcmp (&first, &second, sizeof (first)) == 0);
@@ -24,6 +26,7 @@ int main (void)
     errno = 0;
     assert (c_uuid_parse (c_string_view_from_cstr ("550e8400-e29b-41d4-a716-44665544000"), &uuid) == -1 &&
             errno == EINVAL);
+    assert (memcmp (&uuid, &beforeInvalid, sizeof (uuid)) == 0);
     errno = 0;
     assert (c_uuid_format (&uuid, text, 36) == -1 && errno == ERANGE);
     c_random_free (firstRandom);

@@ -19,6 +19,7 @@ static int c_uuid_hex_value (unsigned char value)
 int c_uuid_parse (CStringView text, CUuid* uuid)
 {
     static const size_t hyphens[] = {8, 13, 18, 23};
+    CUuid               parsed;
     size_t              textIndex = 0;
     size_t              byteIndex = 0;
     size_t              hyphenIndex = 0;
@@ -45,12 +46,13 @@ int c_uuid_parse (CStringView text, CUuid* uuid)
             errno = EINVAL;
             return -1;
         }
-        uuid->bytes[byteIndex++] = (unsigned char)((high << 4) | low);
+        parsed.bytes[byteIndex++] = (unsigned char)((high << 4) | low);
     }
     if (byteIndex != C_UUID_SIZE || hyphenIndex != sizeof (hyphens) / sizeof (hyphens[0])) {
         errno = EINVAL;
         return -1;
     }
+    *uuid = parsed;
     return 0;
 }
 
