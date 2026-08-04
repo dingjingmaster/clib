@@ -327,6 +327,81 @@ int c_timezone_rules_get_offset (const CTimeZoneRules* rules, int64_t unixSecond
     return 0;
 }
 
+int c_timezone_rules_get_interval (const CTimeZoneRules* rules, int64_t unixSeconds, int64_t* startSeconds,
+                                   int64_t* endSeconds, int32_t* offsetSeconds, bool* isDst)
+{
+    uint32_t left;
+    uint32_t right;
+    uint32_t typeIndex = 0;
+    int64_t  start = INT64_MIN;
+    int64_t  end = INT64_MAX;
+
+    if (rules == NULL || startSeconds == NULL || endSeconds == NULL || offsetSeconds == NULL || isDst == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    left = 0;
+    right = rules->transitionCount;
+    while (left < right) {
+        uint32_t middle = left + (right - left) / 2;
+        if (rules->transitions[middle] <= unixSeconds) {
+            typeIndex = rules->transitionTypes[middle];
+            start = rules->transitions[middle];
+            left = middle + 1;
+        } else {
+            end = rules->transitions[middle];
+            right = middle;
+        }
+    }
+    if (typeIndex >= rules->typeCount) {
+        errno = EINVAL;
+        return -1;
+    }
+    *startSeconds = start;
+    *endSeconds = end;
+    *offsetSeconds = rules->offsets[typeIndex];
+    *isDst = rules->daylight[typeIndex];
+    return 0;
+}
+
+int c_timezone_rules_get_transition_count (const CTimeZoneRules* rules, size_t* count)
+{
+    if (rules == NULL || count == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *count = rules->transitionCount;
+    return 0;
+}
+
+int c_timezone_rules_get_transition (const CTimeZoneRules* rules, size_t index, int64_t* transitionSeconds,
+                                     int32_t* oldOffsetSeconds, int32_t* newOffsetSeconds, bool* newIsDst)
+{
+    uint32_t oldType;
+    uint32_t newType;
+
+    if (rules == NULL || transitionSeconds == NULL || oldOffsetSeconds == NULL || newOffsetSeconds == NULL ||
+        newIsDst == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (index >= rules->transitionCount) {
+        errno = ERANGE;
+        return -1;
+    }
+    newType = rules->transitionTypes[index];
+    oldType = index == 0 ? 0 : rules->transitionTypes[index - 1];
+    if (oldType >= rules->typeCount || newType >= rules->typeCount) {
+        errno = EINVAL;
+        return -1;
+    }
+    *transitionSeconds = rules->transitions[index];
+    *oldOffsetSeconds = rules->offsets[oldType];
+    *newOffsetSeconds = rules->offsets[newType];
+    *newIsDst = rules->daylight[newType];
+    return 0;
+}
+
 int c_timezone_rules_get_next_transition (const CTimeZoneRules* rules, int64_t unixSeconds, int64_t* transitionSeconds,
                                           int32_t* oldOffsetSeconds, int32_t* newOffsetSeconds, bool* newIsDst)
 {

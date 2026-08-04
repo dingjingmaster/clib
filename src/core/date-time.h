@@ -35,15 +35,28 @@ C_API int c_datetime_init_timezone (CDateTime* dateTime, const CTimeZoneRules* r
                                     CDateTimeLocalStatus* status);
 /** 获取当前 UTC 日期时间。 */
 C_API int c_datetime_now_utc (CDateTime* dateTime);
+/** 获取当前本地日期时间；偏移取调用时系统当前固定 UTC 偏移。 */
+C_API int c_datetime_now_local (CDateTime* dateTime);
 /** 从 Unix 微秒时间戳初始化 UTC 日期时间。 */
 C_API int c_datetime_from_unix_us (CDateTime* dateTime, int64_t unixUs);
+/** 从 Unix 秒时间戳初始化 UTC 日期时间；秒值不包含小数。 */
+C_API int c_datetime_from_unix_seconds (CDateTime* dateTime, int64_t unixSeconds);
 /** 获取 Unix 微秒时间戳。 */
 C_API int c_datetime_to_unix_us (const CDateTime* dateTime, int64_t* unixUs);
+/** 获取 Unix 秒时间戳；负时间按 floor 取整。 */
+C_API int c_datetime_to_unix_seconds (const CDateTime* dateTime, int64_t* unixSeconds);
 /** 读取按保存偏移展开的日期。 */
 C_API int c_datetime_get_date (const CDateTime* dateTime, CDate* date);
+/** 读取按保存偏移展开的年份、月份和日。 */
+C_API int c_datetime_get_year (const CDateTime* dateTime, int32_t* year);
+C_API int c_datetime_get_month (const CDateTime* dateTime, uint32_t* month);
+C_API int c_datetime_get_day (const CDateTime* dateTime, uint32_t* day);
 /** 读取按保存偏移展开的时分秒和微秒。 */
 C_API int c_datetime_get_time (const CDateTime* dateTime, uint32_t* hour, uint32_t* minute, uint32_t* second,
                                uint32_t* microsecond);
+/** 读取按保存偏移展开的小时和分钟。 */
+C_API int c_datetime_get_hour (const CDateTime* dateTime, uint32_t* hour);
+C_API int c_datetime_get_minute (const CDateTime* dateTime, uint32_t* minute);
 /** @brief 获取 ISO 星期编号，周一为 1、周日为 7。 */
 C_API int c_datetime_get_weekday (const CDateTime* dateTime, uint32_t* weekday);
 /** @brief 获取日期在当前年份中的序号，范围为 1..366。 */
@@ -56,8 +69,18 @@ C_API int c_datetime_get_seconds (const CDateTime* dateTime, double* seconds);
 C_API int c_datetime_get_offset (const CDateTime* dateTime, int32_t* utcOffsetSeconds);
 /** 将日期时间增加微秒数。 */
 C_API int c_datetime_add_us (CDateTime* dateTime, int64_t microseconds);
+/** 按保存的 UTC 偏移增加日历天数。 */
+C_API int c_datetime_add_days (CDateTime* dateTime, int64_t days);
+/** 按保存的 UTC 偏移增加日历周数。 */
+C_API int c_datetime_add_weeks (CDateTime* dateTime, int64_t weeks);
+/** 按保存的 UTC 偏移增加日历月数；目标月份没有原日时截断到月末。 */
+C_API int c_datetime_add_months (CDateTime* dateTime, int64_t months);
+/** 按保存的 UTC 偏移增加日历年数；闰日迁移到目标年份二月末。 */
+C_API int c_datetime_add_years (CDateTime* dateTime, int64_t years);
 /** 比较两个日期时间，返回 -1、0 或 1。 */
 C_API int c_datetime_compare (const CDateTime* left, const CDateTime* right);
+/** 计算 right 减 left 的 Unix 微秒数；溢出时失败且不修改输出。 */
+C_API int c_datetime_difference (const CDateTime* left, const CDateTime* right, int64_t* microseconds);
 /** 判断两个日期时间是否表示同一瞬时；参数无效时返回 false 并设置 errno。 */
 C_API bool c_datetime_equal (const CDateTime* left, const CDateTime* right);
 /** 计算日期时间瞬时值哈希；参数无效时返回 0 并设置 errno。 */

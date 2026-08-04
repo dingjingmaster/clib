@@ -1,16 +1,28 @@
 #include <clib/channel.h>
+#include <clib/memory.h>
 
+#include <assert.h>
 #include <errno.h>
 #include <stdio.h>
 #include <string.h>
+
+#if defined(_WIN32)
+#include <fcntl.h>
+#include <io.h>
+#else
+#include <fcntl.h>
+#include <unistd.h>
+#endif
 
 int main (void)
 {
     const char path[] = "clib-test-channel.bin";
     const char expected[] = "channel";
     char       buffer[sizeof (expected)] = {0};
+    char*      line = NULL;
     CChannel*  channel;
     size_t     transferred;
+    long       offset;
 
     channel = c_channel_open (path, C_CHANNEL_WRITE);
     if (channel == NULL) {
@@ -33,10 +45,99 @@ int main (void)
         remove (path);
         return 2;
     }
+    channel = c_channel_open (path, C_CHANNEL_WRITE);
+    if (channel == NULL || c_channel_write (channel, "first\nsecond", 12, &transferred) != 0 || transferred != 12 ||
+        c_channel_flush (channel) != 0 || c_channel_close (channel) == false) {
+        c_channel_close (channel);
+        remove (path);
+        return 4;
+    }
+    channel = c_channel_open (path, C_CHANNEL_READ);
+    if (channel == NULL || c_channel_read_line (channel, &line, &transferred) != 0 || transferred != 6 ||
+        strcmp (line, "first\n") != 0 || c_channel_eof (channel) || c_channel_seek (channel, 0, SEEK_SET) != 0) {
+        c_free (line);
+        c_channel_close (channel);
+        remove (path);
+        return 5;
+    }
+    c_free (line);
+    line = NULL;
+    assert (c_channel_tell (channel, &offset) == 0 && offset == 0);
+    if (c_channel_read_line (channel, &line, &transferred) != 0 || strcmp (line, "first\n") != 0) {
+        c_free (line);
+        c_channel_close (channel);
+        remove (path);
+        return 5;
+    }
+    c_free (line);
+    line = NULL;
+    assert (c_channel_tell (channel, &offset) == 0 && offset == 6);
+    c_channel_seek (channel, 0, SEEK_END);
+    if (c_channel_read_line (channel, &line, &transferred) == 0 || errno != ENOENT || !c_channel_eof (channel)) {
+        c_free (line);
+        c_channel_close (channel);
+        remove (path);
+        return 6;
+    }
+    c_channel_close (channel);
+    channel = c_channel_open (path, C_CHANNEL_READ_WRITE);
+    if (channel == NULL || c_channel_read (channel, buffer, 5, &transferred) != 0 || transferred != 5 ||
+        memcmp (buffer, "first", 5) != 0 || c_channel_seek (channel, 0, SEEK_END) != 0 ||
+        c_channel_write (channel, "!", 1, &transferred) != 0 || transferred != 1 || !c_channel_close (channel)) {
+        c_channel_close (channel);
+        remove (path);
+        return 7;
+    }
+    {
+        int descriptor;
+#if defined(_WIN32)
+        descriptor = _open (path, _O_RDONLY | _O_BINARY);
+#else
+        descriptor = open (path, O_RDONLY);
+#endif
+        if (descriptor < 0 || (channel = c_channel_open_fd (descriptor, C_CHANNEL_READ)) == NULL ||
+            c_channel_read (channel, buffer, 5, &transferred) != 0 || transferred != 5 ||
+            memcmp (buffer, "first", 5) != 0 || !c_channel_close (channel)) {
+#if defined(_WIN32)
+            _close (descriptor);
+#else
+            close (descriptor);
+#endif
+            remove (path);
+            return 8;
+        }
+#if defined(_WIN32)
+        if (_close (descriptor) != 0) {
+#else
+        if (close (descriptor) != 0) {
+#endif
+            remove (path);
+            return 8;
+        }
+    }
+    channel = c_channel_open (path, C_CHANNEL_WRITE);
+    if (channel == NULL ||
+        c_channel_write_utf8 (channel, C_CHARSET_WINDOWS_1252, c_string_view_from_cstr ("Euro: €\n"), &transferred) !=
+            0 ||
+        transferred != 8 || !c_channel_close (channel)) {
+        c_channel_close (channel);
+        remove (path);
+        return 10;
+    }
+    channel = c_channel_open (path, C_CHANNEL_READ);
+    if (channel == NULL || c_channel_read_line_utf8 (channel, C_CHARSET_WINDOWS_1252, &line, &transferred) != 0 ||
+        strcmp (line, "Euro: €\n") != 0) {
+        c_free (line);
+        c_channel_close (channel);
+        remove (path);
+        return 9;
+    }
+    c_free (line);
+    c_channel_close (channel);
     remove (path);
     errno = 0;
     if (c_channel_open (NULL, C_CHANNEL_READ) != NULL || errno != EINVAL) {
-        return 3;
+        return 10;
     }
     return 0;
 }

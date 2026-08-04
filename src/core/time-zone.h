@@ -37,6 +37,14 @@ C_API const char* c_timezone_rules_get_identifier (const CTimeZoneRules* rules);
 /** 按 Unix 秒查询历史偏移和夏令时状态。 */
 C_API int c_timezone_rules_get_offset (const CTimeZoneRules* rules, int64_t unixSeconds, int32_t* offsetSeconds,
                                        bool* isDst);
+/** 查询 unixSeconds 所在的 offset/DST 区间，区间为 [startSeconds, endSeconds)。 */
+C_API int c_timezone_rules_get_interval (const CTimeZoneRules* rules, int64_t unixSeconds, int64_t* startSeconds,
+                                         int64_t* endSeconds, int32_t* offsetSeconds, bool* isDst);
+/** 获取 transition 数量。 */
+C_API int c_timezone_rules_get_transition_count (const CTimeZoneRules* rules, size_t* count);
+/** 按索引读取 transition；索引从 0 开始，返回切换时间、前后 offset 和新 DST 状态。 */
+C_API int c_timezone_rules_get_transition (const CTimeZoneRules* rules, size_t index, int64_t* transitionSeconds,
+                                           int32_t* oldOffsetSeconds, int32_t* newOffsetSeconds, bool* newIsDst);
 /** 返回指定瞬时对应的时区缩写，例如 EST/EDT；结果借用 rules。 */
 C_API int c_timezone_rules_get_abbreviation (const CTimeZoneRules* rules, int64_t unixSeconds,
                                              const char** abbreviation);

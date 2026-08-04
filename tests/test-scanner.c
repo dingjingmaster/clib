@@ -72,6 +72,20 @@ static void test_scanner_configuration (void)
     assert (c_scanner_set_skip_single_comments (scanner, false) == 0);
     assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_SYMBOL && token.text.data[0] == '#');
     c_scanner_free (scanner);
+
+    scanner = c_scanner_new (c_string_view_from_cstr ("// ignored\nvalue"));
+    assert (scanner != NULL);
+    assert (c_scanner_set_skip_cpp_comments (scanner, true) == 0);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_IDENTIFIER && token.text.size == 5 &&
+            token.line == 2 && token.column == 1);
+    c_scanner_free (scanner);
+
+    scanner = c_scanner_new (c_string_view_from_cstr ("// text\nvalue"));
+    assert (scanner != NULL);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_SYMBOL && token.text.size == 1 &&
+            token.text.data[0] == '/');
+    assert (c_scanner_set_skip_cpp_comments (scanner, true) == 0);
+    c_scanner_free (scanner);
     scanner = c_scanner_new (c_string_view_from_cstr ("/* block */ value"));
     assert (scanner != NULL);
     assert (c_scanner_set_skip_multi_comments (scanner, false) == 0);
@@ -80,6 +94,7 @@ static void test_scanner_configuration (void)
     errno = 0;
     assert (c_scanner_set_skip_comments (NULL, true) == -1 && errno == EINVAL);
     assert (c_scanner_set_skip_single_comments (NULL, true) == -1 && errno == EINVAL);
+    assert (c_scanner_set_skip_cpp_comments (NULL, true) == -1 && errno == EINVAL);
     assert (c_scanner_set_skip_multi_comments (NULL, true) == -1 && errno == EINVAL);
 }
 

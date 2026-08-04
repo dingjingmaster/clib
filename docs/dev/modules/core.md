@@ -170,21 +170,23 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 ### 2.4 公历日期
 
 - `CDate` 是不依赖 locale 和时区的公历值类型，支持年份 1..9999；无效值可由 `c_date_clear()` 表示。
-- 日期运算使用项目内置的公历序列算法，`c_date_days_between()` 返回 `right - left` 的天数，`c_date_add_days()` 超出年份范围时保持原值并失败。
+- 日期运算使用项目内置的公历序列算法，`c_date_days_between()` 返回 `right - left` 的天数，`c_date_add_days()` 超出年份范围时保持原值并失败。`c_date_get_julian()`/`c_date_init_julian()` 使用公元 1 年 1 月 1 日为 1 的 Gregorian Julian day number；`c_date_add_months()` 和 `c_date_add_years()` 在目标月份没有原日时截断到月末，越界时保持原值并失败。
 
 ### 2.5 DateTime
 
-- `CDateTime` 保存 Unix 微秒瞬时值和构造时固定的 UTC 偏移秒数；同一瞬时可由不同偏移表示，比较只比较 Unix 微秒值。
+- `CDateTime` 保存 Unix 微秒瞬时值和构造时固定的 UTC 偏移秒数；同一瞬时可由不同偏移表示，比较只比较 Unix 微秒值。支持 Unix 秒/微秒双向互操作，秒级输出对负小数采用 floor。`c_datetime_now_local()` 获取当前瞬时并附加调用时系统固定 UTC 偏移。
 - UTC/固定偏移构造会校验公历日期和时分秒微秒范围；字段读取按保存偏移展开，支持跨 Unix epoch 的负时间。
 - `c_datetime_parse_iso8601()` 和 `c_datetime_format_iso8601()` 支持固定宽度日期、时分秒、可选微秒和 `Z`/数值偏移；失败时保持 DateTime 输出不变。
 - `c_datetime_convert_timezone()` 保持瞬时值不变，按命名 `CTimeZoneRules` 的历史偏移重新展开；当前仍不承诺 DateTime 跨线程并发访问。
-- `c_datetime_add_us()` 只改变瞬时值并保留偏移；负 Unix 时间和负偏移的展开会进行无溢出检查。
+- `c_datetime_add_us()` 只改变瞬时值并保留偏移；负 Unix 时间和负偏移的展开会进行无溢出检查。`c_datetime_add_days()`、`c_datetime_add_weeks()`、`c_datetime_add_months()` 和 `c_datetime_add_years()` 按保存的 UTC 偏移重新展开日历字段，月末和闰日沿用 `CDate` 的截断规则，失败保持原值。`c_datetime_difference()` 返回 `right - left` 的 Unix 微秒差，溢出时保持输出不变。
+- `c_datetime_get_year()`、`c_datetime_get_month()`、`c_datetime_get_day()`、`c_datetime_get_hour()` 和 `c_datetime_get_minute()` 提供单字段读取，复用现有保存偏移展开逻辑。
 
 ### 2.6 TimeZone
 
 - `CTimeZone` 是固定偏移值类型，不包含平台时区句柄；支持 UTC、显式偏移和初始化时读取当前系统偏移。
 - 当前系统偏移只在 `c_timezone_init_current()` 调用时采样，之后对象不会自动跟随系统时区变化。
 - `CTimeZoneRules` 从系统 zoneinfo 读取不可变命名规则，支持按 Unix 秒查询历史偏移/DST/缩写、下一次 transition 和去重后的可用 offset 列表；容量不足时返回 `ERANGE` 并报告所需数量；DateTime 可使用该规则完成瞬时转换和本地时间初始化。
+- `c_timezone_rules_get_interval()` 返回查询瞬时所在的 `[start, end)` transition 区间，以及该区间的 offset/DST 状态；无边界时分别使用 `INT64_MIN` 和 `INT64_MAX`。`c_timezone_rules_get_transition_count()` 与 `c_timezone_rules_get_transition()` 提供稳定索引的完整 transition 枚举。
 - `c_timezone_rules_get_identifier()` 返回规则名借用字符串；`c_timezone_rules_get_next_transition()` 返回下一次切换时间、前后 offset 和新 DST 状态；无后续切换返回 `ENOENT`。
 - 完整 transition 区间枚举和更完整格式化语义仍属于本需求后续阶段。
 - C.5 评估确认历史规则需要先冻结数据后端、版本、许可证和歧义本地时间策略；当前固定偏移 ABI 保持不变。
@@ -480,10 +482,7 @@ Hook，返回 false 的检查型 Hook 会被摘除。调用中追加的新 Hook 
 
 ### 2.14 CSHA256 摘要
 
-`c_checksum_sha256()` 使用标准 SHA-256 压缩函数计算一次性摘要，输出固定
-`C_SHA256_DIGEST_SIZE`（32）字节。输入使用显式长度，空输入有效；输出由调用方提供，
-函数不分配内存。`c_checksum_hmac_sha256()` 使用同一 SHA-256 核心计算一次性 HMAC，
-支持任意长度密钥和输入。当前公共边界不承诺流式上下文、密码学随机源或其他摘要算法。
+`c_checksum_md5()`、`c_checksum_sha1()`、`c_checksum_sha384()`、`c_checksum_sha512()`、`c_checksum_crc32()` 和 `c_checksum_sha256()` 使用标准压缩函数计算一次性摘要，分别输出固定 16/20/48/64/4/32 字节；CRC32 输出 IEEE 标准值的大端字节序。输入使用显式长度，空输入有效；输出由调用方提供，函数不分配内存。MD5/SHA-1 仅用于兼容已有格式或协议。SHA-1 另提供专用上下文；`CChecksum` 提供覆盖六种算法的统一 update/final/reset/copy/free 接口，六种算法上下文均按块增量计算。`c_checksum_hmac_sha256()` 使用同一 SHA-256 核心计算一次性 HMAC，支持任意长度密钥和输入。
 
 ### 2.15 CUuid UUID
 
@@ -540,7 +539,7 @@ Default_Ignorable_Code_Point 范围。
 
 ### 2.18 基础字符集转换
 
-`c_charset_convert()` 在 ASCII、ISO-8859-1、ISO-8859-2、ISO-8859-5、ISO-8859-7、ISO-8859-9、ISO-8859-15、UTF-8、UTF-16LE/BE、UTF-32LE/BE、Windows-1252 和 Windows-1251 之间转换完整字节视图。ASCII、ISO-8859-1/2/5/7/9/15、Windows-1252 和 Windows-1251 使用单字节映射，UTF-8/UTF-16/UTF-32 使用严格的 Unicode 标量值编码；UTF-16/UTF-32 使用显式固定端序且不自动处理 BOM。目标无法表示码点或代码页输入为未定义字节时返回 `EILSEQ`，容量不足返回 `ERANGE` 并写入所需字节数。接口不依赖 locale，不支持其他平台代码页。
+`c_charset_convert()` 在 ASCII、ISO-8859-1、ISO-8859-2、ISO-8859-5、ISO-8859-7、ISO-8859-9、ISO-8859-15、UTF-8、UTF-16LE/BE、UTF-32LE/BE、Windows-1252 和 Windows-1251 之间转换完整字节视图。ASCII、ISO-8859-1/2/5/7/9/15、Windows-1252 和 Windows-1251 使用单字节映射，UTF-8/UTF-16/UTF-32 使用严格的 Unicode 标量值编码；UTF-16/UTF-32 使用显式固定端序且不自动处理 BOM。目标无法表示码点或代码页输入为未定义字节时返回 `EILSEQ`，容量不足返回 `ERANGE` 并写入所需字节数。`c_charset_convert_with_error()` 在 `EILSEQ` 时额外报告首个源字节错误偏移。接口不依赖 locale，不支持其他平台代码页。
 
 ### 2.19 简单 glob 匹配
 
@@ -579,7 +578,7 @@ Default_Ignorable_Code_Point 范围。
 
 ### 2.24 CScanner 词法扫描
 
-`CScanner` 借用 UTF-8 输入视图，不复制输入；`c_scanner_next()` 输出带字节范围、1-based 行列和数值字段的 token，当前支持 EOF、错误、标识符、整数、浮点数、字符串、字符和单字节符号。空白、`#` 单行注释和 `/* */` 多行注释默认跳过；输入、数值、转义和未闭合结构错误终止扫描并保留错误 token。`c_scanner_add_symbol()` 可将标识符注册为带 `symbolValue` 的 `SYMBOL` token，重复注册更新值；未注册标识符保持原语义。扫描器不执行文件/环境访问，不依赖 locale 或第三方库。
+`CScanner` 借用 UTF-8 输入视图，不复制输入；`c_scanner_next()` 输出带字节范围、1-based 行列和数值字段的 token，当前支持 EOF、错误、标识符、整数、浮点数、字符串、字符和单字节符号。空白、`#` 单行注释和 `/* */` 多行注释默认跳过，`//` C++ 风格单行注释可显式开启；输入、数值、转义和未闭合结构错误终止扫描并保留错误 token。`c_scanner_add_symbol()` 可将标识符注册为带 `symbolValue` 的 `SYMBOL` token，重复注册更新值；未注册标识符保持原语义。扫描器不执行文件/环境访问，不依赖 locale 或第三方库。
 
 ### 2.25 所有权词汇
 
@@ -666,8 +665,8 @@ K.1 增加显式 `CLogRouter`，承载 handler 注册、移除、domain/level �
 
 `c_process_spawn_search_path()` 和 `c_process_spawn_search_path_with_pipes()` 显式允许使用不带目录的 executable；POSIX 复用 `execvp()` 搜索父进程 PATH，Windows 复用平台路径解析。自定义环境不会改变 POSIX 的搜索路径来源。
 
-`CChannel` 使用标准 C 二进制文件流提供同步 read/write/close；不提供非阻塞、pipe/socket、事件循环或跨线程共享对象语义。`CFile` 的每次调用独立打开和关闭文件；并发访问同一路径遵循平台文件系统语义，不提供业务级互斥或多写者顺序保证。文件变化通知和异步 I/O 当前没有 API，继续暂不实现。`c_timezone_current_offset()` 只查询当前时刻的本地 UTC 偏移，夏令时和时区数据更新交由平台数据库处理，不内置历史时区数据。
-`CChannel` 使用标准 C 二进制文件流提供同步 read/write/close；不提供非阻塞、pipe/socket、事件循环或跨线程共享对象语义。`CFile` 的每次调用独立打开和关闭文件；并发访问同一路径遵循平台文件系统语义，不提供业务级互斥或多写者顺序保证。文件变化通知和异步 I/O 当前没有 API，继续暂不实现；独立 watcher 的句柄所有权、取消和回调线程模型待后续设计。`c_timezone_current_offset()` 只查询当前时刻的本地 UTC 偏移，夏令时和时区数据更新交由平台数据库处理，不内置历史时区数据。
+`CChannel` 使用标准 C 二进制文件流提供同步 path/FD read/write/flush/seek/tell/EOF/close，支持只读、只写、追加和读写复合模式，并提供拥有型按行读取、指定内置源编码到 UTF-8 的按行转换以及 UTF-8 到指定内置编码的写入；FD 构造会复制调用方 descriptor，因此 Channel 关闭不关闭原 descriptor。行读取保留 `\n`，空 EOF 返回 `ENOENT`，编码无法表示或输入非法时返回 `EILSEQ`。不提供非阻塞、pipe/socket、事件循环或跨线程共享对象语义。`CFile` 的每次调用独立打开和关闭文件；并发访问同一路径遵循平台文件系统语义，不提供业务级互斥或多写者顺序保证。文件变化通知和异步 I/O 当前没有 API，继续暂不实现。`c_timezone_current_offset()` 只查询当前时刻的本地 UTC 偏移，夏令时和时区数据更新交由平台数据库处理，不内置历史时区数据。
+`CChannel` 使用标准 C 二进制文件流提供同步 read/write/flush/seek/EOF/close 和拥有型按行读取；不提供非阻塞、pipe/socket、事件循环或跨线程共享对象语义。`CFile` 的每次调用独立打开和关闭文件；并发访问同一路径遵循平台文件系统语义，不提供业务级互斥或多写者顺序保证。文件变化通知和异步 I/O 当前没有 API，继续暂不实现；独立 watcher 的句柄所有权、取消和回调线程模型待后续设计。`c_timezone_current_offset()` 只查询当前时刻的本地 UTC 偏移，夏令时和时区数据更新交由平台数据库处理，不内置历史时区数据。
 
 | `ref` | 获得新的共享引用 |
 | `unref` | 释放一个共享引用 |
@@ -1240,6 +1239,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-02 | task | 完成 M13 递归目录创建首切片 | 增加跨平台逐层创建父目录、已有目录复用和普通文件冲突错误 | 静态/共享、目录/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 263/263、格式通过 |
 | 2026-08-02 | task | 完成 M13 文件映射首切片 | 增加跨平台只读文件映射、长度查询和显式释放 | 静态/共享、映射/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 245/245、格式通过 |
 | 2026-08-02 | task | 完成 M13 Channel 首切片 | 增加同步文件 Channel、读写模式、传输量和显式关闭 | 静态/共享、Channel/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 248/248、格式通过 |
+| 2026-08-04 | task | 扩展 Channel 同步流能力 | 增加 FD 复制包装、读写复合模式、flush、EOF、seek/tell、拥有型按行读取、双向内置编码转换，固化 descriptor 所有权、空 EOF、行尾和 EILSEQ 语义 | Channel 静态/共享、FD/读写/编码/定位/行读取/导出、格式和全量 CTest 通过 |
 | 2026-08-02 | task | 完成 M13 时区基础首切片 | 增加基于平台时区数据库的当前本地 UTC 偏移查询 | 静态/共享、时区/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 251/251、格式通过 |
 | 2026-08-02 | task | 完成 M13 目录修改首切片 | 增加单层目录创建和空目录删除 | 静态/共享、目录/导出/安装消费者 TSan 5/5、ASan/UBSan 5/5、全量 CTest 251/251、格式通过 |
 | 2026-08-02 | task | 完成 M13 文件大小首切片 | 增加普通文件大小查询和非普通文件拒绝语义 | 静态/共享、文件/映射/导出/安装消费者 TSan 14/14、ASan/UBSan 14/14、全量 CTest 251/251、格式通过 |
@@ -1310,12 +1310,29 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-04 | task | 增加 DateTime 命名时区状态查询 | 增加按瞬时查询时区缩写和夏令时状态的只读 API，复用既有 TZif 规则和失败语义 | 普通 CTest 306/306；DateTime/TimeZone、头文件、导出和安装消费者通过 |
 | 2026-08-04 | task | 增加 DateTime 日历字段查询 | 增加 ISO 星期和年内日查询，复用保存偏移展开逻辑并保持失败输出不改 | DateTime Extended、导出和全量 CTest 通过 |
 | 2026-08-04 | task | 增加 DateTime 秒数查询 | 增加包含微秒小数的当前分钟秒数查询，复用现有时间展开和错误语义 | DateTime Extended、导出和全量 CTest 通过 |
+| 2026-08-04 | task | 增加 DateTime Unix 秒互操作 | 增加 Unix 秒级构造和输出，明确负微秒按 floor 转换并保持微秒 API 不变 | DateTime 静态/共享、负时间、导出和全量 CTest 通过 |
+| 2026-08-04 | task | 增加 DateTime 单字段 getter | 增加 year/month/day/hour/minute 查询并复用现有展开逻辑 | DateTime 静态/共享、独立头、导出和全量 CTest 通过 |
+| 2026-08-04 | task | 增加 DateTime 本地 now 构造 | 增加当前瞬时的系统固定偏移构造，保持 DateTime 输出原子性 | DateTime 静态/共享、独立头、导出和全量 CTest 通过 |
+| 2026-08-04 | task | 增加 TimeZone transition 区间查询 | 增加按 Unix 秒查询 `[start, end)` offset/DST 区间，复用 TZif transition 数组 | TimeZone 静态/共享、独立头、导出和全量 CTest 通过 |
+| 2026-08-04 | task | 增加 TimeZone transition 枚举 | 增加 transition 数量和按索引读取前后 offset/DST，复用已有 TZif 数据 | TimeZone 静态/共享、独立头、导出和全量 CTest 通过 |
+| 2026-08-04 | task | 扩展 Scanner C++ 注释配置 | 增加可选 `//` 单行注释跳过，默认关闭并保持原有 `/` 符号语义 | Scanner 静态/共享、独立头、导出和全量 CTest 通过 |
+| 2026-08-04 | task | 增加 Charset 错误偏移查询 | 保留原转换 API，新增 EILSEQ 源字节偏移输出并覆盖不可表示码点与非法字节 | UTF-8/Charset 静态/共享、独立头、导出和全量 CTest 通过 |
+| 2026-08-04 | task | 增加 Date 字段 getter | 增加 year/month/day 输出参数查询并复用日期有效性校验 | Date 静态/共享、独立头、导出和全量 CTest 通过 |
 | 2026-08-04 | task | 增加可复用 HMAC-SHA-256 上下文 | 增加拥有型流式 HMAC 对象、分段 update、可重复 final/reset/copy 和安全清零释放，保留一次性 API | Checksum 静态/共享、RFC 向量、导出和全量 CTest 通过 |
+| 2026-08-04 | task | 增加 SHA-384/SHA-512 摘要 | 增加标准 SHA-384/SHA-512 一次性摘要 API、固定长度常量、标准向量和导出检查 | Checksum 静态/共享、标准向量、独立头和共享库导出通过 |
+| 2026-08-04 | task | 增加 CRC32 摘要 | 增加 IEEE CRC32 一次性摘要、统一上下文算法枚举、按块增量状态、标准向量和导出检查 | Checksum 静态/共享、分段标准向量、独立头和共享库导出通过 |
+| 2026-08-04 | task | 增加 MD5 增量上下文 | 统一 `CChecksum` 的 MD5 分段 update/final/reset/copy 路径，复用现有 MD5 压缩函数并增加标准向量 | Checksum 静态/共享、分段标准向量、独立头和共享库导出通过 |
+| 2026-08-04 | task | 增加 SHA-256 增量上下文 | 统一 `CChecksum` 的 SHA-256 分段 update/final/reset/copy 路径，复用现有 SHA-256 压缩函数并增加标准向量 | Checksum 静态/共享、分段标准向量、独立头和共享库导出通过 |
+| 2026-08-04 | task | 增加 SHA-384/SHA-512 增量上下文 | 统一 `CChecksum` 的 SHA-384/SHA-512 分段 update/final/reset/copy 路径，复用 128 字节压缩函数并处理 128 位长度编码 | Checksum 静态/共享、分段标准向量、独立头和共享库导出通过 |
+| 2026-08-04 | task | 增加 SHA-1 增量上下文 | 统一 `CChecksum` 的 SHA-1 分段 update/final/reset/copy 路径，复用既有 SHA-1 状态机并增加标准向量 | Checksum 静态/共享、分段标准向量、独立头和共享库导出通过 |
+| 2026-08-04 | fix | 收口统一 Checksum 状态存储 | 移除已不再使用的消息缓存，六种统一摘要上下文均只保留按块增量状态 | Checksum 静态/共享、copy/reset/free、格式和全量 CTest 通过 |
 | 2026-08-04 | task | 增加 TimeZone abbreviation 查询 | 保留 TZif ttinfo 缩写表并按 Unix 瞬时查询 EST/EDT 等时区缩写 | TimeZone 定向 8/8、format-check 和共享库导出测试通过 |
 | 2026-08-03 | task | 完成 GLib core L3.1 Source 扩展回调首切片 | 新增 prepare/check/dispatch 扩展 Source、手动触发和活动状态校验，保持旧 Source ABI | Source 静态/共享、导出和安装消费者定向 4/4；L3.2/L3.3 待完成 |
 | 2026-08-03 | task | 完成 GLib core L3.2 Source attach/detach 与 ready time 首切片 | 增加扩展 Source attach/detach、ready time 读写、分离后触发拒绝和跨线程安全投递边界 | Source 静态/共享定向通过；L3.3 全量并发门禁待完成 |
 | 2026-08-03 | task | 完成 GLib core L3.3 MainContext/Source 可扩展模型首轮收口 | 收口扩展 Source 回调、attach/detach、ready time、跨线程 trigger、独立头、导出/安装消费者和生命周期测试 | 普通/ASan/UBSan/TSan 全量 CTest 301/301、Valgrind memory 10/10、format-check、导出和安装消费者通过 |
 | 2026-08-04 | task | 增加 Context thread-default 栈 | 增加 TLS 支持的嵌套 push/pop/get API，线程退出时清理栈记录并校验逆序弹出 | Context 静态/共享、格式检查和共享库导出测试通过 |
+| 2026-08-04 | task | 增加 Context ownership 子集 | 增加 acquire/release/is_owner 线程所有权 API，关闭 Context 拒绝获取，非所有者释放返回 EPERM | Context 静态/共享、独立头、导出和全量 CTest 通过 |
+| 2026-08-04 | task | 加固 Source ready time 并发访问 | 使用 Source 回调锁保护 Extended Source ready time 的跨线程 set/get，保持回调不持锁执行 | Source 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 Source 生命周期状态查询 | 增加绑定 Context 和 attached 状态的只读查询，保持 destroy、attach/detach 和回调引用语义不变 | Source 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | fix | 加固 Source attach 状态线程安全 | 将 Extended Source attached 状态改为原子状态，attach/detach 使用 CAS，避免跨线程状态竞争 | Source 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | feat | 增加 Context close 生命周期 | 增加显式 close/closed 查询，关闭时拒绝新任务并唤醒等待者，最终释放仍由 free 完成 | Context 静态/共享、格式检查和共享库导出测试通过 |

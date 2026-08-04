@@ -14,7 +14,7 @@
 
 继续保持：C99、`c_` 命名、C ABI、不依赖系统 GLib/ICU/libidn/PCRE2 运行时、现有 ABI 默认不变、现有 clib canonical Variant 格式不改写为 GLib wire format。
 
-明确不包含：GObject/GType、GIO 文件对象和网络栈、GLib 测试框架、私有头、deprecated 兼容别名、非 Linux 实际验证。
+明确不包含：GObject/GType、GIO 文件对象和网络栈、GLib 测试框架、私有头、deprecated 兼容别名、非 Linux 实际验证；本轮纳入 GIOChannel 这一独立的同步流/编码/缓冲能力，不纳入完整 GIO。
 
 ## 现状与主要差距
 
@@ -24,7 +24,7 @@
 4. File/Directory/PathBuf 已有安全类型查询、符号链接读取和递归删除，但缺少目录定位、完整临时文件、路径操作、权限/文件工具和平台编码语义。
 5. Regex/Scanner/Markup/Option 只有稳定子集，缺少配置、增量、回调、替换、完整错误和命令行上下文模型。
 6. KeyFile/BookmarkFile 已有内存模型和部分 XBEL/KeyFile round-trip，但缺少文件 I/O、格式注释/include、完整错误域和剩余字段语义。
-7. Checksum 只有一次性 HMAC；日志只有显式 router；随机和 locale/gettext 仍缺少 GLib 风格完整模型。
+7. Checksum 只有 SHA-256/HMAC 子集；字符集转换是固定编码子集；日志只有显式 router；随机和 locale/gettext 仍缺少 GLib 风格完整模型。
 
 ## 推荐技术路线
 
@@ -35,6 +35,10 @@
 ### DateTime/TimeZone
 
 复用现有 TZif 解析器，增加 transition interval 查询和命名时区对象；DateTime 继续用 Unix 微秒作为瞬时值，另存时区/offset 展开信息。解析和格式化先固定 ISO-8601/C locale 子集，locale 本地化格式另作为明确能力，不依赖全局 locale 状态。
+
+### Checksum/Charset/GIOChannel
+
+Checksum 采用 clib 自有算法上下文和追加式 API，补齐 MD5、SHA-1、SHA-384、SHA-512、CRC32 及统一 digest 输出；保留既有 SHA-256/HMAC API。Charset 继续使用显式编码名，不把进程全局 locale 隐式引入公共 API。GIOChannel 仅实现同步文件/FD 流、缓冲、编码和行读取模型，保留与 CChannel 的边界，不扩展为 GIO 文件对象或网络栈。
 
 ### MainContext/Source
 
@@ -58,7 +62,7 @@ Regex 增加编译 flags、match info、replace/split；Scanner 增加配置和 
 - 序列化和配置格式属于持久化边界，必须保留旧格式读取并为新格式增加 round-trip 向量。
 - Source、HMAC、日志和随机对象均涉及生命周期或并发；不得把回调执行期间的销毁隐式安全化。
 - 文件系统操作存在路径竞态和平台差异；无法证明安全的能力应标记为受限，而不是扩大承诺。
-- “完整”按本 Research 列出的稳定子集定义；GObject/GIO、deprecated 和跨平台验证继续排除。
+- “完整”按本 Research 列出的稳定子集定义；GObject/GIO 文件对象和网络栈、deprecated 和跨平台验证继续排除；GIOChannel 按新增稳定子集纳入。
 
 ## Research 结论
 

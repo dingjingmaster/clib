@@ -4,12 +4,60 @@
 #include <clib/macro.h>
 
 #include <stddef.h>
+#include <stdint.h>
 
 #define C_SHA256_DIGEST_SIZE 32
+#define C_SHA1_DIGEST_SIZE 20
+#define C_MD5_DIGEST_SIZE 16
+#define C_SHA384_DIGEST_SIZE 48
+#define C_SHA512_DIGEST_SIZE 64
+#define C_CRC32_DIGEST_SIZE 4
 
 C_BEGIN_EXTERN_C
 
+/**
+ * @brief 计算输入数据的 SHA-1 摘要。
+ * @note SHA-1 仅用于兼容已有格式或协议，不适用于新的安全设计。
+ */
+C_API int c_checksum_sha1 (const void* data, size_t size, unsigned char* digest);
+/** @brief 计算 MD5 摘要；仅用于兼容已有格式或协议。 */
+C_API int c_checksum_md5 (const void* data, size_t size, unsigned char* digest);
+/** @brief 计算 SHA-384 摘要。 */
+C_API int c_checksum_sha384 (const void* data, size_t size, unsigned char* digest);
+/** @brief 计算 SHA-512 摘要。 */
+C_API int c_checksum_sha512 (const void* data, size_t size, unsigned char* digest);
+/** @brief 计算标准 IEEE CRC32；输出按大端字节序写入四字节 digest。 */
+C_API int c_checksum_crc32 (const void* data, size_t size, unsigned char* digest);
+
 typedef struct _CChecksumHmac CChecksumHmac;
+typedef struct _CChecksumSha1 CChecksumSha1;
+typedef struct _CChecksum     CChecksum;
+
+/** @brief 可复用摘要上下文支持的算法。 */
+typedef enum
+{
+    C_CHECKSUM_MD5,
+    C_CHECKSUM_SHA1,
+    C_CHECKSUM_SHA256,
+    C_CHECKSUM_SHA384,
+    C_CHECKSUM_SHA512,
+    C_CHECKSUM_CRC32
+} CChecksumType;
+
+/** @brief 返回算法输出的摘要字节数；非法算法返回 0。 */
+C_API size_t c_checksum_get_digest_size (CChecksumType type);
+/** @brief 创建通用可复用摘要上下文。 */
+C_API CChecksum* c_checksum_new (CChecksumType type);
+/** @brief 向通用摘要上下文追加数据。 */
+C_API int c_checksum_update (CChecksum* context, const void* data, size_t size);
+/** @brief 获取当前摘要；可重复调用而不改变上下文。 */
+C_API int c_checksum_final (const CChecksum* context, unsigned char* digest);
+/** @brief 清空消息并保留算法类型。 */
+C_API int c_checksum_reset (CChecksum* context);
+/** @brief 深复制通用摘要上下文。 */
+C_API CChecksum* c_checksum_copy (const CChecksum* context);
+/** @brief 释放通用摘要上下文。 */
+C_API void c_checksum_free (CChecksum* context);
 
 /**
  * @brief 计算输入数据的 SHA-256 摘要。
@@ -20,6 +68,19 @@ typedef struct _CChecksumHmac CChecksumHmac;
  * @note 输出按标准 SHA-256 大端字节序提供；函数不会分配内存。
  */
 C_API int c_checksum_sha256 (const void* data, size_t size, unsigned char* digest);
+
+/** @brief 创建可复用的 SHA-1 上下文；SHA-1 仅用于兼容已有格式或协议。 */
+C_API CChecksumSha1* c_checksum_sha1_new (void);
+/** @brief 向 SHA-1 上下文追加数据。 */
+C_API int c_checksum_sha1_update (CChecksumSha1* context, const void* data, size_t size);
+/** @brief 获取当前 SHA-1 摘要；可重复调用而不改变上下文。 */
+C_API int c_checksum_sha1_final (const CChecksumSha1* context, unsigned char* digest);
+/** @brief 清空 SHA-1 消息并保留上下文。 */
+C_API int c_checksum_sha1_reset (CChecksumSha1* context);
+/** @brief 复制 SHA-1 上下文。 */
+C_API CChecksumSha1* c_checksum_sha1_copy (const CChecksumSha1* context);
+/** @brief 释放 SHA-1 上下文。 */
+C_API void c_checksum_sha1_free (CChecksumSha1* context);
 
 /**
  * @brief 计算 HMAC-SHA-256 摘要。

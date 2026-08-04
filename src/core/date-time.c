@@ -244,6 +244,26 @@ int c_datetime_now_utc (CDateTime* dateTime)
     return c_datetime_from_unix_us (dateTime, unixUs);
 }
 
+int c_datetime_now_local (CDateTime* dateTime)
+{
+    CDateTime local;
+    CTimeZone timezone;
+    int64_t   unixUs;
+    int32_t   offsetSeconds;
+
+    if (dateTime == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_time_real_us (&unixUs) != 0 || c_timezone_init_current (&timezone) != 0 ||
+        c_timezone_get_offset (&timezone, &offsetSeconds) != 0)
+        return -1;
+    local.unixUs = unixUs;
+    local.utcOffsetSeconds = offsetSeconds;
+    *dateTime = local;
+    return 0;
+}
+
 int c_datetime_from_unix_us (CDateTime* dateTime, int64_t unixUs)
 {
     if (dateTime == NULL) {
@@ -255,6 +275,15 @@ int c_datetime_from_unix_us (CDateTime* dateTime, int64_t unixUs)
     return 0;
 }
 
+int c_datetime_from_unix_seconds (CDateTime* dateTime, int64_t unixSeconds)
+{
+    if (unixSeconds > INT64_MAX / C_DATETIME_US_PER_SECOND || unixSeconds < INT64_MIN / C_DATETIME_US_PER_SECOND) {
+        errno = ERANGE;
+        return -1;
+    }
+    return c_datetime_from_unix_us (dateTime, unixSeconds * C_DATETIME_US_PER_SECOND);
+}
+
 int c_datetime_to_unix_us (const CDateTime* dateTime, int64_t* unixUs)
 {
     if (dateTime == NULL || unixUs == NULL) {
@@ -262,6 +291,22 @@ int c_datetime_to_unix_us (const CDateTime* dateTime, int64_t* unixUs)
         return -1;
     }
     *unixUs = dateTime->unixUs;
+    return 0;
+}
+
+int c_datetime_to_unix_seconds (const CDateTime* dateTime, int64_t* unixSeconds)
+{
+    int64_t unixUs;
+
+    if (unixSeconds == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_datetime_to_unix_us (dateTime, &unixUs) != 0)
+        return -1;
+    *unixSeconds = unixUs / C_DATETIME_US_PER_SECOND;
+    if (unixUs < 0 && unixUs % C_DATETIME_US_PER_SECOND != 0)
+        --*unixSeconds;
     return 0;
 }
 
@@ -275,12 +320,65 @@ int c_datetime_get_date (const CDateTime* dateTime, CDate* date)
     return c_datetime_components (dateTime, date, &hour, &minute, &second, &microsecond);
 }
 
+int c_datetime_get_year (const CDateTime* dateTime, int32_t* year)
+{
+    CDate date;
+    if (year == NULL || c_datetime_get_date (dateTime, &date) != 0)
+        return -1;
+    *year = date.year;
+    return 0;
+}
+
+int c_datetime_get_month (const CDateTime* dateTime, uint32_t* month)
+{
+    CDate date;
+    if (month == NULL || c_datetime_get_date (dateTime, &date) != 0)
+        return -1;
+    *month = date.month;
+    return 0;
+}
+
+int c_datetime_get_day (const CDateTime* dateTime, uint32_t* day)
+{
+    CDate date;
+    if (day == NULL || c_datetime_get_date (dateTime, &date) != 0)
+        return -1;
+    *day = date.day;
+    return 0;
+}
+
 int c_datetime_get_time (const CDateTime* dateTime, uint32_t* hour, uint32_t* minute, uint32_t* second,
                          uint32_t* microsecond)
 {
     CDate date;
 
     return c_datetime_components (dateTime, &date, hour, minute, second, microsecond);
+}
+
+int c_datetime_get_hour (const CDateTime* dateTime, uint32_t* hour)
+{
+    uint32_t minute;
+    uint32_t second;
+    uint32_t microsecond;
+
+    if (hour == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    return c_datetime_get_time (dateTime, hour, &minute, &second, &microsecond);
+}
+
+int c_datetime_get_minute (const CDateTime* dateTime, uint32_t* minute)
+{
+    uint32_t hour;
+    uint32_t second;
+    uint32_t microsecond;
+
+    if (minute == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    return c_datetime_get_time (dateTime, &hour, minute, &second, &microsecond);
 }
 
 int c_datetime_get_weekday (const CDateTime* dateTime, uint32_t* weekday)
@@ -379,6 +477,66 @@ int c_datetime_add_us (CDateTime* dateTime, int64_t microseconds)
     return 0;
 }
 
+static int c_datetime_adjust_date (CDateTime* dateTime, int64_t value, int mode)
+{
+    CDate     date;
+    CDateTime result;
+    uint32_t  hour;
+    uint32_t  minute;
+    uint32_t  second;
+    uint32_t  microsecond;
+    bool      success;
+
+    if (dateTime == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_datetime_get_date (dateTime, &date) != 0 ||
+        c_datetime_get_time (dateTime, &hour, &minute, &second, &microsecond) != 0)
+        return -1;
+    if (mode == 0)
+        success = c_date_add_days (&date, value);
+    else if (mode == 1) {
+        if ((value > 0 && value > INT64_MAX / 7) || (value < 0 && value < INT64_MIN / 7)) {
+            errno = ERANGE;
+            return -1;
+        }
+        success = c_date_add_days (&date, value * 7);
+    } else if (mode == 2)
+        success = c_date_add_months (&date, value);
+    else
+        success = c_date_add_years (&date, value);
+    if (!success) {
+        if (errno == 0)
+            errno = ERANGE;
+        return -1;
+    }
+    if (c_datetime_init_offset (&result, &date, hour, minute, second, microsecond, dateTime->utcOffsetSeconds) != 0)
+        return -1;
+    *dateTime = result;
+    return 0;
+}
+
+int c_datetime_add_days (CDateTime* dateTime, int64_t days)
+{
+    return c_datetime_adjust_date (dateTime, days, 0);
+}
+
+int c_datetime_add_weeks (CDateTime* dateTime, int64_t weeks)
+{
+    return c_datetime_adjust_date (dateTime, weeks, 1);
+}
+
+int c_datetime_add_months (CDateTime* dateTime, int64_t months)
+{
+    return c_datetime_adjust_date (dateTime, months, 2);
+}
+
+int c_datetime_add_years (CDateTime* dateTime, int64_t years)
+{
+    return c_datetime_adjust_date (dateTime, years, 3);
+}
+
 int c_datetime_compare (const CDateTime* left, const CDateTime* right)
 {
     if (left == NULL || right == NULL)
@@ -387,6 +545,21 @@ int c_datetime_compare (const CDateTime* left, const CDateTime* right)
         return -1;
     if (left->unixUs > right->unixUs)
         return 1;
+    return 0;
+}
+
+int c_datetime_difference (const CDateTime* left, const CDateTime* right, int64_t* microseconds)
+{
+    if (left == NULL || right == NULL || microseconds == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if ((right->unixUs >= 0 && left->unixUs < INT64_MIN + right->unixUs) ||
+        (right->unixUs < 0 && left->unixUs > INT64_MAX + right->unixUs)) {
+        errno = ERANGE;
+        return -1;
+    }
+    *microseconds = right->unixUs - left->unixUs;
     return 0;
 }
 

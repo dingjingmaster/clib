@@ -44,6 +44,12 @@ typedef enum
  */
 C_API int c_charset_convert (CStringView text, CCharsetEncoding from, CCharsetEncoding to, char* buffer,
                              size_t capacity, size_t* required);
+/**
+ * @brief 在字符集转换失败时报告源字节错误偏移。
+ * @param errorOffset: 接收首个 EILSEQ 源字节偏移的位置；其他错误不修改该值。
+ */
+C_API int c_charset_convert_with_error (CStringView text, CCharsetEncoding from, CCharsetEncoding to, char* buffer,
+                                        size_t capacity, size_t* required, size_t* errorOffset);
 
 C_END_EXTERN_C
 

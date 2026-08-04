@@ -93,6 +93,36 @@ bool c_date_is_valid (const CDate* date)
            date->day >= 1 && date->day <= c_date_days_in_month_impl (date->year, date->month);
 }
 
+int c_date_get_year (const CDate* date, int32_t* year)
+{
+    if (!c_date_is_valid (date) || year == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *year = date->year;
+    return 0;
+}
+
+int c_date_get_month (const CDate* date, uint32_t* month)
+{
+    if (!c_date_is_valid (date) || month == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *month = date->month;
+    return 0;
+}
+
+int c_date_get_day (const CDate* date, uint32_t* day)
+{
+    if (!c_date_is_valid (date) || day == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *day = date->day;
+    return 0;
+}
+
 int c_date_get_weekday (const CDate* date, uint32_t* weekday)
 {
     int32_t              year;
@@ -127,6 +157,50 @@ int c_date_get_day_of_year (const CDate* date, uint32_t* dayOfYear)
         result += c_date_days_in_month_impl (date->year, month);
     *dayOfYear = result;
     return 0;
+}
+
+int c_date_get_julian (const CDate* date, uint32_t* julian)
+{
+    int64_t value;
+
+    if (!c_date_is_valid (date) || julian == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    value = c_date_days_from_civil (date->year, date->month, date->day) + INT64_C (719163);
+    if (value < 1 || value > UINT32_MAX) {
+        errno = ERANGE;
+        return -1;
+    }
+    *julian = (uint32_t)value;
+    return 0;
+}
+
+bool c_date_init_julian (CDate* date, uint32_t julian)
+{
+    int64_t  serial;
+    int64_t  minimum;
+    int64_t  maximum;
+    int32_t  year;
+    uint32_t month;
+    uint32_t day;
+
+    if (date == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    minimum = c_date_days_from_civil (1, 1, 1) + INT64_C (719163);
+    maximum = c_date_days_from_civil (9999, 12, 31) + INT64_C (719163);
+    if (julian < (uint32_t)minimum || julian > (uint32_t)maximum) {
+        errno = ERANGE;
+        return false;
+    }
+    serial = (int64_t)julian - INT64_C (719163);
+    c_date_civil_from_days (serial, &year, &month, &day);
+    date->year = year;
+    date->month = (uint8_t)month;
+    date->day = (uint8_t)day;
+    return true;
 }
 
 int c_date_compare (const CDate* left, const CDate* right)
@@ -205,5 +279,64 @@ bool c_date_add_days (CDate* date, int64_t days)
     date->year = year;
     date->month = (uint8_t)month;
     date->day = (uint8_t)day;
+    return true;
+}
+
+bool c_date_add_months (CDate* date, int64_t months)
+{
+    int64_t  monthIndex;
+    int64_t  targetIndex;
+    int64_t  targetYear;
+    uint32_t targetMonth;
+    uint32_t targetDay;
+
+    if (!c_date_is_valid (date)) {
+        errno = EINVAL;
+        return false;
+    }
+    monthIndex = ((int64_t)date->year - 1) * 12 + ((int64_t)date->month - 1);
+    if ((months > 0 && monthIndex > INT64_MAX - months) || (months < 0 && monthIndex < INT64_MIN - months)) {
+        errno = ERANGE;
+        return false;
+    }
+    targetIndex = monthIndex + months;
+    targetYear = targetIndex / 12 + 1;
+    targetMonth = (uint32_t)(targetIndex % 12) + 1;
+    if (targetYear < 1 || targetYear > 9999) {
+        errno = ERANGE;
+        return false;
+    }
+    targetDay = date->day;
+    if (targetDay > c_date_days_in_month ((int32_t)targetYear, targetMonth))
+        targetDay = c_date_days_in_month ((int32_t)targetYear, targetMonth);
+    date->year = (int32_t)targetYear;
+    date->month = (uint8_t)targetMonth;
+    date->day = (uint8_t)targetDay;
+    return true;
+}
+
+bool c_date_add_years (CDate* date, int64_t years)
+{
+    int64_t  targetYear;
+    uint32_t targetDay;
+
+    if (!c_date_is_valid (date)) {
+        errno = EINVAL;
+        return false;
+    }
+    if ((years > 0 && date->year > INT64_MAX - years) || (years < 0 && date->year < INT64_MIN - years)) {
+        errno = ERANGE;
+        return false;
+    }
+    targetYear = (int64_t)date->year + years;
+    if (targetYear < 1 || targetYear > 9999) {
+        errno = ERANGE;
+        return false;
+    }
+    targetDay = date->day;
+    if (targetDay > c_date_days_in_month ((int32_t)targetYear, date->month))
+        targetDay = c_date_days_in_month ((int32_t)targetYear, date->month);
+    date->year = (int32_t)targetYear;
+    date->day = (uint8_t)targetDay;
     return true;
 }

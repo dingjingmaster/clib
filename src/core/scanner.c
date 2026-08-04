@@ -16,6 +16,7 @@ struct _CScanner
     size_t      column;
     bool        finished;
     bool        skipSingleComments;
+    bool        skipCppComments;
     bool        skipMultiComments;
     struct
     {
@@ -90,6 +91,13 @@ static int c_scanner_skip (CScanner* scanner)
             }
             continue;
         }
+        if (scanner->skipCppComments && scanner->offset + 1 < scanner->input.size &&
+            scanner->input.data[scanner->offset] == '/' && scanner->input.data[scanner->offset + 1] == '/') {
+            c_scanner_advance (scanner, scanner->offset + 2);
+            while (scanner->offset < scanner->input.size && scanner->input.data[scanner->offset] != '\n')
+                c_scanner_advance (scanner, scanner->offset + 1);
+            continue;
+        }
         if (scanner->skipMultiComments && scanner->offset + 1 < scanner->input.size &&
             scanner->input.data[scanner->offset] == '/' && scanner->input.data[scanner->offset + 1] == '*') {
             size_t start = scanner->offset;
@@ -125,6 +133,7 @@ CScanner* c_scanner_new (CStringView input)
     scanner->line = 1;
     scanner->column = 1;
     scanner->skipSingleComments = true;
+    scanner->skipCppComments = false;
     scanner->skipMultiComments = true;
     return scanner;
 }
@@ -180,6 +189,7 @@ int c_scanner_set_skip_comments (CScanner* scanner, bool skipComments)
         return -1;
     }
     scanner->skipSingleComments = skipComments;
+    scanner->skipCppComments = skipComments;
     scanner->skipMultiComments = skipComments;
     return 0;
 }
@@ -191,6 +201,16 @@ int c_scanner_set_skip_single_comments (CScanner* scanner, bool skipComments)
         return -1;
     }
     scanner->skipSingleComments = skipComments;
+    return 0;
+}
+
+int c_scanner_set_skip_cpp_comments (CScanner* scanner, bool skipComments)
+{
+    if (scanner == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    scanner->skipCppComments = skipComments;
     return 0;
 }
 

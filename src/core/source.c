@@ -504,7 +504,9 @@ bool c_source_set_ready_time (CSource* source, int64_t readyTimeUs)
         errno = EPIPE;
         return false;
     }
+    c_internal_mutex_lock (&source->callbackMutex);
     source->readyTimeUs = readyTimeUs;
+    c_internal_mutex_unlock (&source->callbackMutex);
     return true;
 }
 
@@ -514,7 +516,9 @@ bool c_source_get_ready_time (const CSource* source, int64_t* readyTimeUs)
         errno = EINVAL;
         return false;
     }
+    c_internal_mutex_lock ((CInternalMutex*)&source->callbackMutex);
     *readyTimeUs = source->readyTimeUs;
+    c_internal_mutex_unlock ((CInternalMutex*)&source->callbackMutex);
     return true;
 }
 

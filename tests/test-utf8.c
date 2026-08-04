@@ -152,6 +152,7 @@ static void test_charset_convert (void)
     static const char iso88599_utf8[] = "\xc4\x9e\xc4\xb0\xc5\x9e\xc4\x9f\xc4\xb1\xc5\x9f";
     char              buffer[16];
     size_t            required;
+    size_t            errorOffset;
 
     assert (c_charset_convert (c_string_view_from_data (latin, sizeof (latin)), C_CHARSET_ISO_8859_1, C_CHARSET_UTF8,
                                buffer, sizeof (buffer), &required) == 0 &&
@@ -163,6 +164,12 @@ static void test_charset_convert (void)
     assert (c_charset_convert (c_string_view_from_data (euro, sizeof (euro) - 1), C_CHARSET_UTF8, C_CHARSET_ISO_8859_1,
                                buffer, sizeof (buffer), &required) == -1 &&
             errno == EILSEQ);
+    errorOffset = 17;
+    errno = 0;
+    assert (c_charset_convert_with_error (c_string_view_from_data ("A\xe2\x82\xac", 4), C_CHARSET_UTF8,
+                                          C_CHARSET_ISO_8859_1, buffer, sizeof (buffer), &required,
+                                          &errorOffset) == -1 &&
+            errno == EILSEQ && errorOffset == 1);
     errno = 0;
     assert (c_charset_convert (c_string_view_from_data (utf8, sizeof (utf8) - 1), C_CHARSET_UTF8, C_CHARSET_ISO_8859_1,
                                buffer, 1, &required) == -1 &&
@@ -171,6 +178,11 @@ static void test_charset_convert (void)
     assert (c_charset_convert (c_string_view_from_data ("\x80", 1), C_CHARSET_ASCII, C_CHARSET_UTF8, buffer,
                                sizeof (buffer), &required) == -1 &&
             errno == EILSEQ);
+    errorOffset = 17;
+    errno = 0;
+    assert (c_charset_convert_with_error (c_string_view_from_data ("A\x80", 2), C_CHARSET_ASCII, C_CHARSET_UTF8, buffer,
+                                          sizeof (buffer), &required, &errorOffset) == -1 &&
+            errno == EILSEQ && errorOffset == 1);
     assert (c_charset_convert (c_string_view_from_data (NULL, 0), C_CHARSET_ASCII, C_CHARSET_UTF8, NULL, 0,
                                &required) == 0 &&
             required == 0);

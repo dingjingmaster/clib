@@ -131,31 +131,51 @@ set(
     c_timer_elapsed_us
     c_timer_is_active
     c_date_init
+    c_date_init_julian
     c_date_clear
     c_date_is_leap_year
     c_date_days_in_month
     c_date_is_valid
+    c_date_get_year
+    c_date_get_month
+    c_date_get_day
     c_date_compare
     c_date_equal
     c_date_hash
     c_date_days_between
     c_date_add_days
+    c_date_add_months
+    c_date_add_years
     c_date_get_weekday
     c_date_get_day_of_year
+    c_date_get_julian
     c_datetime_init_utc
     c_datetime_init_offset
     c_datetime_now_utc
+    c_datetime_now_local
     c_datetime_from_unix_us
+    c_datetime_from_unix_seconds
     c_datetime_to_unix_us
+    c_datetime_to_unix_seconds
     c_datetime_get_date
+    c_datetime_get_year
+    c_datetime_get_month
+    c_datetime_get_day
     c_datetime_get_time
+    c_datetime_get_hour
+    c_datetime_get_minute
     c_datetime_get_offset
     c_datetime_get_weekday
     c_datetime_get_day_of_year
     c_datetime_get_iso_week
     c_datetime_get_seconds
     c_datetime_add_us
+    c_datetime_add_days
+    c_datetime_add_weeks
+    c_datetime_add_months
+    c_datetime_add_years
     c_datetime_compare
+    c_datetime_difference
     c_datetime_equal
     c_datetime_hash
     c_timezone_init_utc
@@ -172,6 +192,7 @@ set(
     c_path_buf_get
     c_path_buf_size
     c_charset_convert
+    c_charset_convert_with_error
     c_bytes_unref_to_data
     c_calloc
     c_malloc0
@@ -183,6 +204,24 @@ set(
     c_checksum_hmac_copy
     c_checksum_hmac_free
     c_checksum_sha256
+    c_checksum_sha1
+    c_checksum_get_digest_size
+    c_checksum_new
+    c_checksum_update
+    c_checksum_final
+    c_checksum_reset
+    c_checksum_copy
+    c_checksum_free
+    c_checksum_md5
+    c_checksum_sha1_new
+    c_checksum_sha1_update
+    c_checksum_sha1_final
+    c_checksum_sha1_reset
+    c_checksum_sha1_copy
+    c_checksum_sha1_free
+    c_checksum_sha384
+    c_checksum_sha512
+    c_checksum_crc32
     c_error_cause
     c_error_clear
     c_error_code
@@ -223,8 +262,16 @@ set(
     c_file_mapping_size
     c_file_mapping_free
     c_channel_open
+    c_channel_open_fd
     c_channel_read
     c_channel_write
+    c_channel_flush
+    c_channel_eof
+    c_channel_seek
+    c_channel_tell
+    c_channel_read_line
+    c_channel_read_line_utf8
+    c_channel_write_utf8
     c_channel_close
     c_context_new
     c_context_invoke
@@ -232,6 +279,9 @@ set(
     c_context_iteration
     c_context_iteration_timeout
     c_context_pending
+    c_context_acquire
+    c_context_release
+    c_context_is_owner
     c_context_is_closed
     c_context_close
     c_context_handle
@@ -261,6 +311,9 @@ set(
     c_source_get_priority
     c_timezone_current_offset
     c_timezone_rules_get_identifier
+    c_timezone_rules_get_interval
+    c_timezone_rules_get_transition_count
+    c_timezone_rules_get_transition
     c_timezone_rules_get_next_transition
     c_timezone_rules_get_previous_transition
     c_process_spawn
@@ -534,6 +587,7 @@ set(
     c_scanner_add_symbol
     c_scanner_set_skip_comments
     c_scanner_set_skip_single_comments
+    c_scanner_set_skip_cpp_comments
     c_scanner_set_skip_multi_comments
     c_scanner_is_finished
     c_scanner_new

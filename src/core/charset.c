@@ -716,8 +716,8 @@ static int c_charset_encode (uint32_t codePoint, CCharsetEncoding encoding, char
     return 0;
 }
 
-int c_charset_convert (CStringView text, CCharsetEncoding from, CCharsetEncoding to, char* buffer, size_t capacity,
-                       size_t* required)
+static int c_charset_convert_internal (CStringView text, CCharsetEncoding from, CCharsetEncoding to, char* buffer,
+                                       size_t capacity, size_t* required, size_t* errorOffset)
 {
     size_t inputOffset = 0;
     size_t outputSize = 0;
@@ -735,6 +735,8 @@ int c_charset_convert (CStringView text, CCharsetEncoding from, CCharsetEncoding
 
         if (c_charset_decode (text, from, inputOffset, &nextOffset, &codePoint) != 0 ||
             c_charset_width (codePoint, to, &width) != 0) {
+            if (errorOffset != NULL && errno == EILSEQ)
+                *errorOffset = inputOffset;
             return -1;
         }
         if (outputSize > SIZE_MAX - width) {
@@ -759,12 +761,38 @@ int c_charset_convert (CStringView text, CCharsetEncoding from, CCharsetEncoding
         size_t   nextOffset;
         size_t   width;
 
-        if (buffer == NULL || c_charset_decode (text, from, inputOffset, &nextOffset, &codePoint) != 0 ||
-            c_charset_encode (codePoint, to, buffer + outputOffset, capacity - outputOffset, &width) != 0) {
+        if (buffer == NULL) {
+            errno = EINVAL;
+            return -1;
+        }
+        if (c_charset_decode (text, from, inputOffset, &nextOffset, &codePoint) != 0) {
+            if (errorOffset != NULL && errno == EILSEQ)
+                *errorOffset = inputOffset;
+            return -1;
+        }
+        if (c_charset_encode (codePoint, to, buffer + outputOffset, capacity - outputOffset, &width) != 0) {
+            if (errorOffset != NULL && errno == EILSEQ)
+                *errorOffset = inputOffset;
             return -1;
         }
         outputOffset += width;
         inputOffset = nextOffset;
     }
     return 0;
+}
+
+int c_charset_convert (CStringView text, CCharsetEncoding from, CCharsetEncoding to, char* buffer, size_t capacity,
+                       size_t* required)
+{
+    return c_charset_convert_internal (text, from, to, buffer, capacity, required, NULL);
+}
+
+int c_charset_convert_with_error (CStringView text, CCharsetEncoding from, CCharsetEncoding to, char* buffer,
+                                  size_t capacity, size_t* required, size_t* errorOffset)
+{
+    if (errorOffset == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    return c_charset_convert_internal (text, from, to, buffer, capacity, required, errorOffset);
 }

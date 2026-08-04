@@ -1,6 +1,7 @@
 #ifndef CLIB_CHANNEL_H
 #define CLIB_CHANNEL_H
 
+#include <clib/charset.h>
 #include <clib/macro.h>
 
 #include <stdbool.h>
@@ -14,17 +15,48 @@ typedef enum
 {
     C_CHANNEL_READ,
     C_CHANNEL_WRITE,
-    C_CHANNEL_APPEND
+    C_CHANNEL_APPEND,
+    C_CHANNEL_READ_WRITE
 } CChannelMode;
 
 /** @brief 打开同步文件 Channel。 */
 C_API CChannel* c_channel_open (const char* path, CChannelMode mode);
+
+/** @brief 从文件描述符创建同步 Channel；内部复制 descriptor，关闭 Channel 不关闭原 descriptor。 */
+C_API CChannel* c_channel_open_fd (int descriptor, CChannelMode mode);
 
 /** @brief 读取最多 size 字节，并通过 transferred 返回实际读取量。 */
 C_API int c_channel_read (CChannel* channel, void* data, size_t size, size_t* transferred);
 
 /** @brief 写入最多 size 字节，并通过 transferred 返回实际写入量。 */
 C_API int c_channel_write (CChannel* channel, const void* data, size_t size, size_t* transferred);
+
+/** @brief 刷新写缓冲。 */
+C_API int c_channel_flush (CChannel* channel);
+
+/** @brief 查询最近一次读取是否到达 EOF。 */
+C_API bool c_channel_eof (const CChannel* channel);
+
+/** @brief 按 origin 移动文件位置；仅支持可定位的普通文件 Channel。 */
+C_API int c_channel_seek (CChannel* channel, long offset, int origin);
+/** @brief 获取当前文件位置。 */
+C_API int c_channel_tell (const CChannel* channel, long* offset);
+
+/**
+ * @brief 读取一行并返回拥有型 NUL 终止字符串。
+ * @note 返回的字符串由调用方使用 c_free() 释放；行尾的 `\\n` 会被保留，`\\r` 不特殊处理。
+ *       EOF 且没有任何字节时返回 -1 并设置 `ENOENT`。
+ */
+C_API int c_channel_read_line (CChannel* channel, char** line, size_t* length);
+
+/**
+ * @brief 按行读取并将指定源编码转换为 UTF-8。
+ * @note 返回的字符串由调用方使用 c_free() 释放，行尾的 `\\n` 会被保留。
+ */
+C_API int c_channel_read_line_utf8 (CChannel* channel, CCharsetEncoding encoding, char** line, size_t* length);
+
+/** @brief 将 UTF-8 字节视图转换为指定内置编码后写入 Channel。 */
+C_API int c_channel_write_utf8 (CChannel* channel, CCharsetEncoding encoding, CStringView text, size_t* transferred);
 
 /** @brief 关闭并释放 Channel，可以传入 NULL。 */
 C_API bool c_channel_close (CChannel* channel);

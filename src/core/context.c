@@ -4,6 +4,7 @@
 
 #include <clib/memory.h>
 #include <clib/once.h>
+#include <clib/thread.h>
 #include <clib/tls.h>
 #include <clib/wakeup.h>
 
@@ -60,6 +61,8 @@ struct _CContext
     CInternalCondition condition;
     CWakeup            wakeup;
     bool               closed;
+    CThreadId          owner;
+    bool               acquired;
 };
 
 static void c_context_task_list_free (CContextTask* task)
@@ -98,6 +101,8 @@ CContext* c_context_new (void)
         return NULL;
     }
     context->closed = false;
+    context->owner = C_THREAD_ID_INVALID;
+    context->acquired = false;
     return context;
 }
 
@@ -218,6 +223,61 @@ bool c_context_pending (const CContext* context)
     }
     c_internal_mutex_lock ((CInternalMutex*)&context->mutex);
     result = context->head != NULL;
+    c_internal_mutex_unlock ((CInternalMutex*)&context->mutex);
+    return result;
+}
+
+bool c_context_acquire (CContext* context)
+{
+    if (context == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    c_internal_mutex_lock (&context->mutex);
+    if (context->closed) {
+        c_internal_mutex_unlock (&context->mutex);
+        errno = EPIPE;
+        return false;
+    }
+    if (context->acquired) {
+        c_internal_mutex_unlock (&context->mutex);
+        errno = EBUSY;
+        return false;
+    }
+    context->owner = c_thread_self ();
+    context->acquired = true;
+    c_internal_mutex_unlock (&context->mutex);
+    return true;
+}
+
+bool c_context_release (CContext* context)
+{
+    if (context == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    c_internal_mutex_lock (&context->mutex);
+    if (!context->acquired || !c_thread_equal (context->owner, c_thread_self ())) {
+        c_internal_mutex_unlock (&context->mutex);
+        errno = EPERM;
+        return false;
+    }
+    context->owner = C_THREAD_ID_INVALID;
+    context->acquired = false;
+    c_internal_mutex_unlock (&context->mutex);
+    return true;
+}
+
+bool c_context_is_owner (const CContext* context)
+{
+    bool result;
+
+    if (context == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    c_internal_mutex_lock ((CInternalMutex*)&context->mutex);
+    result = context->acquired && c_thread_equal (context->owner, c_thread_self ());
     c_internal_mutex_unlock ((CInternalMutex*)&context->mutex);
     return result;
 }

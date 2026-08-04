@@ -57,6 +57,8 @@ C_API int       c_scanner_add_symbol (CScanner* scanner, CStringView name, int64
 C_API int c_scanner_set_skip_comments (CScanner* scanner, bool skipComments);
 /** @brief 设置是否跳过 `#` 单行注释。 */
 C_API int c_scanner_set_skip_single_comments (CScanner* scanner, bool skipComments);
+/** @brief 设置是否跳过 `//` C++ 风格单行注释；默认关闭。 */
+C_API int c_scanner_set_skip_cpp_comments (CScanner* scanner, bool skipComments);
 /** @brief 设置是否跳过块注释。 */
 C_API int  c_scanner_set_skip_multi_comments (CScanner* scanner, bool skipComments);
 C_API int  c_scanner_next (CScanner* scanner, CScannerToken* token);

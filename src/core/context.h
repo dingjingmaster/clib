@@ -34,6 +34,12 @@ C_API bool c_context_iteration_timeout (CContext* context, uint32_t timeoutMs);
 
 /** @brief 判断 Context 是否有待处理任务。 */
 C_API bool c_context_pending (const CContext* context);
+/** @brief 尝试获取 Context 的线程所有权。 */
+C_API bool c_context_acquire (CContext* context);
+/** @brief 释放当前线程持有的 Context 所有权。 */
+C_API bool c_context_release (CContext* context);
+/** @brief 判断当前线程是否持有 Context 所有权。 */
+C_API bool c_context_is_owner (const CContext* context);
 /** @brief 判断 Context 是否已关闭；结果在调用期间受内部锁保护。 */
 C_API bool c_context_is_closed (const CContext* context);
 /** @brief 关闭 Context，拒绝新任务并唤醒等待者；对象仍由 free 释放。 */

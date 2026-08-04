@@ -49,6 +49,12 @@ int main (void)
     assert (c_context_handle (context) != (intptr_t)-1);
     assert (c_context_wakeup (context));
     assert (!c_context_pending (context));
+    assert (c_context_acquire (context));
+    assert (c_context_is_owner (context));
+    errno = 0;
+    assert (!c_context_acquire (context) && errno == EBUSY);
+    assert (c_context_release (context));
+    assert (!c_context_is_owner (context));
     assert (!c_context_is_closed (context));
     assert (!c_context_iteration (context, false));
     errno = 0;

@@ -25,10 +25,20 @@ C_API bool c_date_is_leap_year (int32_t year);
 C_API uint32_t c_date_days_in_month (int32_t year, uint32_t month);
 /** 判断日期是否为合法的公历日期。 */
 C_API bool c_date_is_valid (const CDate* date);
+/** 读取日期年份。 */
+C_API int c_date_get_year (const CDate* date, int32_t* year);
+/** 读取日期月份。 */
+C_API int c_date_get_month (const CDate* date, uint32_t* month);
+/** 读取日期日。 */
+C_API int c_date_get_day (const CDate* date, uint32_t* day);
 /** 获取 ISO 星期编号，周一为 1、周日为 7。 */
 C_API int c_date_get_weekday (const CDate* date, uint32_t* weekday);
 /** 获取日期在当前年份中的序号，范围为 1..366。 */
 C_API int c_date_get_day_of_year (const CDate* date, uint32_t* dayOfYear);
+/** 获取 Gregorian Julian day number；公元 1 年 1 月 1 日为 1。 */
+C_API int c_date_get_julian (const CDate* date, uint32_t* julian);
+/** 从 Gregorian Julian day number 初始化日期；无效值不修改输出。 */
+C_API bool c_date_init_julian (CDate* date, uint32_t julian);
 /** 比较两个日期，返回 -1、0 或 1。 */
 C_API int c_date_compare (const CDate* left, const CDate* right);
 /** 判断两个日期是否具有相同内容；参数无效时返回 false 并设置 errno。 */
@@ -39,6 +49,10 @@ C_API size_t c_date_hash (const CDate* date);
 C_API int c_date_days_between (const CDate* left, const CDate* right, int64_t* days);
 /** 将日期增加 days 天。 */
 C_API bool c_date_add_days (CDate* date, int64_t days);
+/** 将日期增加 months 个月；目标月份没有原日时截断到月末。 */
+C_API bool c_date_add_months (CDate* date, int64_t months);
+/** 将日期增加 years 年；闰日迁移到目标年份二月末。 */
+C_API bool c_date_add_years (CDate* date, int64_t years);
 
 C_END_EXTERN_C
 

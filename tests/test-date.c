@@ -10,6 +10,10 @@ int main (void)
     CDate    other;
     int64_t  days;
     uint32_t weekday;
+    uint32_t julian;
+    int32_t  year;
+    uint32_t month;
+    uint32_t day;
 
     assert (c_date_init (&date, 2000, 2, 29));
     assert (c_date_is_leap_year (2000));
@@ -19,8 +23,14 @@ int main (void)
     assert (c_date_days_in_month (1900, 2) == 28);
     assert (c_date_days_in_month (2000, 13) == 0);
     assert (c_date_is_valid (&date));
+    assert (c_date_get_year (&date, &year) == 0 && year == 2000);
+    assert (c_date_get_month (&date, &month) == 0 && month == 2);
+    assert (c_date_get_day (&date, &day) == 0 && day == 29);
     assert (c_date_get_weekday (&date, &weekday) == 0 && weekday == 2);
     assert (c_date_get_day_of_year (&date, &weekday) == 0 && weekday == 60);
+    assert (c_date_get_julian (&date, &julian) == 0 && julian == 730179);
+    assert (c_date_init_julian (&other, julian));
+    assert (c_date_equal (&date, &other));
     errno = 0;
     assert (c_date_get_weekday (NULL, &weekday) == -1 && errno == EINVAL);
     errno = 0;
@@ -34,6 +44,19 @@ int main (void)
     assert (date.year == 2000 && date.month == 2 && date.day == 28);
     assert (c_date_add_days (&date, 2));
     assert (c_date_compare (&date, &other) == 0);
+    assert (c_date_init (&date, 2000, 1, 31));
+    assert (c_date_add_months (&date, 1));
+    assert (date.year == 2000 && date.month == 2 && date.day == 29);
+    assert (c_date_add_months (&date, -1));
+    assert (date.year == 2000 && date.month == 1 && date.day == 29);
+    assert (c_date_add_years (&date, 1));
+    assert (date.year == 2001 && date.month == 1 && date.day == 29);
+    assert (c_date_init (&date, 2000, 2, 29));
+    assert (c_date_add_years (&date, 1));
+    assert (date.year == 2001 && date.month == 2 && date.day == 28);
+    other = date;
+    assert (!c_date_add_years (&date, INT64_MAX));
+    assert (c_date_equal (&date, &other));
     assert (c_date_equal (&date, &other));
     assert (c_date_hash (&date) == c_date_hash (&other));
     other = date;
