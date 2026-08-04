@@ -631,6 +631,7 @@ set(
     c_key_file_get_double
     c_key_file_get_string_list
     c_key_file_get_boolean_list
+    c_key_file_get_double_list
     c_key_file_get_int64_list
     c_key_file_get_int32_list
     c_key_file_has_group
@@ -651,6 +652,7 @@ set(
     c_key_file_set_double
     c_key_file_set_string_list
     c_key_file_set_boolean_list
+    c_key_file_set_double_list
     c_key_file_set_int64_list
     c_key_file_set_int32_list
     c_key_file_to_data

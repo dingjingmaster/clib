@@ -81,6 +81,9 @@ C_API int c_key_file_get_string_list (const CKeyFile* keyFile, CStringView group
 /** @brief 获取分号分隔的严格布尔列表；结果使用 c_free() 释放。 */
 C_API int c_key_file_get_boolean_list (const CKeyFile* keyFile, CStringView group, CStringView key, bool** values,
                                        size_t* count);
+/** @brief 获取分号分隔的严格 C locale double 列表；结果使用 c_free() 释放。 */
+C_API int c_key_file_get_double_list (const CKeyFile* keyFile, CStringView group, CStringView key, double** values,
+                                      size_t* count);
 /** @brief 获取分号分隔的严格 int64 列表；结果使用 c_free() 释放。 */
 C_API int c_key_file_get_int64_list (const CKeyFile* keyFile, CStringView group, CStringView key, int64_t** values,
                                      size_t* count);
@@ -117,6 +120,9 @@ C_API int c_key_file_set_string_list (CKeyFile* keyFile, CStringView group, CStr
 /** @brief 设置分号分隔的布尔列表，序列化为 true/false。 */
 C_API int c_key_file_set_boolean_list (CKeyFile* keyFile, CStringView group, CStringView key, const bool* values,
                                        size_t count);
+/** @brief 设置分号分隔的 C locale double 列表。 */
+C_API int c_key_file_set_double_list (CKeyFile* keyFile, CStringView group, CStringView key, const double* values,
+                                      size_t count);
 /** @brief 设置分号分隔的十进制 int64 列表。 */
 C_API int c_key_file_set_int64_list (CKeyFile* keyFile, CStringView group, CStringView key, const int64_t* values,
                                      size_t count);
