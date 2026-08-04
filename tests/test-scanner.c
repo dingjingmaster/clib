@@ -30,6 +30,10 @@ static void test_scanner_symbols (void)
     assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_IDENTIFIER);
     assert (c_scanner_add_symbol (scanner, c_string_view_from_cstr ("if"), 9) == 0);
     assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_SYMBOL && token.symbolValue == 9);
+    assert (c_scanner_remove_symbol (scanner, c_string_view_from_cstr ("if")) == 0);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_EOF);
+    errno = 0;
+    assert (c_scanner_remove_symbol (scanner, c_string_view_from_cstr ("if")) == -1 && errno == ENOENT);
     c_scanner_free (scanner);
 }
 
@@ -96,6 +100,7 @@ static void test_scanner_configuration (void)
     assert (c_scanner_set_skip_single_comments (NULL, true) == -1 && errno == EINVAL);
     assert (c_scanner_set_skip_cpp_comments (NULL, true) == -1 && errno == EINVAL);
     assert (c_scanner_set_skip_multi_comments (NULL, true) == -1 && errno == EINVAL);
+    assert (c_scanner_remove_symbol (NULL, c_string_view_from_cstr ("x")) == -1 && errno == EINVAL);
 }
 
 int main (void)

@@ -182,6 +182,29 @@ int c_scanner_add_symbol (CScanner* scanner, CStringView name, int64_t value)
     return 0;
 }
 
+int c_scanner_remove_symbol (CScanner* scanner, CStringView name)
+{
+    size_t index;
+
+    if (scanner == NULL || (name.data == NULL && name.size != 0) || name.size == 0) {
+        errno = EINVAL;
+        return -1;
+    }
+    for (index = 0; index != scanner->symbolCount; ++index) {
+        if (scanner->symbols[index].size == name.size &&
+            memcmp (scanner->symbols[index].name, name.data, name.size) == 0) {
+            c_free (scanner->symbols[index].name);
+            if (index + 1 < scanner->symbolCount)
+                memmove (&scanner->symbols[index], &scanner->symbols[index + 1],
+                         (scanner->symbolCount - index - 1) * sizeof (*scanner->symbols));
+            --scanner->symbolCount;
+            return 0;
+        }
+    }
+    errno = ENOENT;
+    return -1;
+}
+
 int c_scanner_set_skip_comments (CScanner* scanner, bool skipComments)
 {
     if (scanner == NULL) {
