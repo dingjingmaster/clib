@@ -20,6 +20,10 @@ int main (void)
     assert (c_date_is_leap_year (2000));
     assert (!c_date_is_leap_year (1900));
     assert (!c_date_is_leap_year (0));
+    assert (c_date_is_valid_year (2000) && !c_date_is_valid_year (0));
+    assert (c_date_is_valid_month (12) && !c_date_is_valid_month (13));
+    assert (c_date_is_valid_day (31) && !c_date_is_valid_day (32));
+    assert (c_date_is_valid_weekday (7) && !c_date_is_valid_weekday (8));
     assert (c_date_days_in_month (2000, 2) == 29);
     assert (c_date_days_in_month (1900, 2) == 28);
     assert (c_date_days_in_month (2000, 13) == 0);

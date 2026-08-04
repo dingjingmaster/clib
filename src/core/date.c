@@ -140,6 +140,26 @@ bool c_date_is_leap_year (int32_t year)
     return year >= 1 && year <= 9999 && c_date_leap_year (year);
 }
 
+bool c_date_is_valid_year (int32_t year)
+{
+    return year >= 1 && year <= 9999;
+}
+
+bool c_date_is_valid_month (uint32_t month)
+{
+    return month >= 1 && month <= 12;
+}
+
+bool c_date_is_valid_day (uint32_t day)
+{
+    return day >= 1 && day <= 31;
+}
+
+bool c_date_is_valid_weekday (uint32_t weekday)
+{
+    return weekday >= 1 && weekday <= 7;
+}
+
 uint32_t c_date_days_in_month (int32_t year, uint32_t month)
 {
     if (year < 1 || year > 9999 || month < 1 || month > 12)

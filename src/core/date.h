@@ -27,6 +27,14 @@ C_API bool c_date_init_unix_seconds (CDate* date, int64_t unixSeconds);
 C_API void c_date_clear (CDate* date);
 /** 判断年份是否为闰年；年份范围外返回 false。 */
 C_API bool c_date_is_leap_year (int32_t year);
+/** @brief 判断年份字段是否在支持范围内。 */
+C_API bool c_date_is_valid_year (int32_t year);
+/** @brief 判断月份字段是否在 1..12。 */
+C_API bool c_date_is_valid_month (uint32_t month);
+/** @brief 判断月份日字段是否在 1..31。 */
+C_API bool c_date_is_valid_day (uint32_t day);
+/** @brief 判断星期字段是否在 ISO 1..7。 */
+C_API bool c_date_is_valid_weekday (uint32_t weekday);
 /** 获取指定年份和月份的天数；年份或月份无效时返回 0。 */
 C_API uint32_t c_date_days_in_month (int32_t year, uint32_t month);
 /** @brief GLib 兼容命名入口：读取指定年份月份的天数。 */

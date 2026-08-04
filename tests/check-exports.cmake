@@ -137,6 +137,10 @@ set(
     c_date_init_julian
     c_date_clear
     c_date_is_leap_year
+    c_date_is_valid_year
+    c_date_is_valid_month
+    c_date_is_valid_day
+    c_date_is_valid_weekday
     c_date_days_in_month
     c_date_get_days_in_month
     c_date_is_valid
