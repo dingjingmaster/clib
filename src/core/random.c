@@ -11,6 +11,11 @@ struct _CRandom
     uint64_t state;
 };
 
+static uint64_t c_random_seed_state (uint64_t seed)
+{
+    return seed == 0 ? UINT64_C (0x9e3779b97f4a7c15) : seed;
+}
+
 static uint64_t c_random_next (CRandom* random)
 {
     random->state ^= random->state >> 12;
@@ -26,7 +31,7 @@ CRandom* c_random_new (uint64_t seed)
     if (random == NULL) {
         return NULL;
     }
-    random->state = seed == 0 ? UINT64_C (0x9e3779b97f4a7c15) : seed;
+    random->state = c_random_seed_state (seed);
     return random;
 }
 
@@ -44,6 +49,16 @@ CRandom* c_random_copy (const CRandom* random)
     }
     copy->state = random->state;
     return copy;
+}
+
+int c_random_reset (CRandom* random, uint64_t seed)
+{
+    if (random == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    random->state = c_random_seed_state (seed);
+    return 0;
 }
 
 void c_random_free (CRandom* random)

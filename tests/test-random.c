@@ -7,6 +7,7 @@ int main (void)
 {
     CRandom* first = c_random_new (UINT64_C (12345));
     CRandom* second = c_random_new (UINT64_C (12345));
+    CRandom* resetReference = c_random_new (UINT64_C (54321));
     CRandom* copy;
     uint32_t firstValue;
     uint32_t secondValue;
@@ -15,7 +16,7 @@ int main (void)
     uint64_t secondWide;
     size_t   index;
 
-    assert (first != NULL && second != NULL);
+    assert (first != NULL && second != NULL && resetReference != NULL);
     for (index = 0; index < 100; ++index) {
         assert (c_random_next_uint32 (first, &firstValue) == 0);
         assert (c_random_next_uint32 (second, &secondValue) == 0);
@@ -35,6 +36,14 @@ int main (void)
     c_random_free (copy);
     errno = 0;
     assert (c_random_copy (NULL) == NULL && errno == EINVAL);
+    assert (c_random_reset (first, UINT64_C (54321)) == 0);
+    for (index = 0; index < 100; ++index) {
+        assert (c_random_next_uint64 (first, &firstWide) == 0);
+        assert (c_random_next_uint64 (resetReference, &secondWide) == 0);
+        assert (firstWide == secondWide);
+    }
+    errno = 0;
+    assert (c_random_reset (NULL, 1) == -1 && errno == EINVAL);
     errno = 0;
     assert (c_random_int_range (first, 1, 1, &rangeValue) == -1 && errno == EINVAL);
     errno = 0;
@@ -55,6 +64,7 @@ int main (void)
     }
     c_random_free (first);
     c_random_free (second);
+    c_random_free (resetReference);
     c_random_free (NULL);
     return 0;
 }
