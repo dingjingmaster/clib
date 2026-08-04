@@ -3,7 +3,9 @@
 #include "ascii.h"
 #include "memory.h"
 #include "string-util.h"
+
 #include "string-view.h"
+#include <clib/string.h>
 
 #include <errno.h>
 #include <string.h>
@@ -197,6 +199,52 @@ int c_option_context_add_entries (COptionContext* context, const COptionEntry* e
 const char* c_option_context_get_summary (const COptionContext* context)
 {
     return context == NULL ? NULL : context->summary;
+}
+
+int c_option_context_get_help (const COptionContext* context, char** help)
+{
+    CString*    output;
+    size_t      index;
+    char        shortName[3];
+    const char* argumentName;
+
+    if (context == NULL || help == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    output = c_string_new (context->summary == NULL ? "" : context->summary);
+    if (output == NULL)
+        return -1;
+    if (context->summary != NULL && c_string_append_char (output, '\n') != 0)
+        goto error;
+    for (index = 0; index != context->count; ++index) {
+        const COptionEntry* entry = &context->entries[index];
+        if (c_string_append (output, "  ") != 0)
+            goto error;
+        if (entry->shortName != '\0') {
+            shortName[0] = '-';
+            shortName[1] = entry->shortName;
+            shortName[2] = '\0';
+            if (c_string_append (output, shortName) != 0)
+                goto error;
+        } else if (entry->longName != NULL && c_string_append (output, "  ") != 0) {
+            goto error;
+        }
+        if (entry->longName != NULL) {
+            if (entry->shortName != '\0' && c_string_append (output, ", ") != 0)
+                goto error;
+            if (c_string_append (output, "--") != 0 || c_string_append (output, entry->longName) != 0)
+                goto error;
+        }
+        argumentName = entry->arg == C_OPTION_ARG_STRING ? " STRING" : entry->arg == C_OPTION_ARG_INT64 ? " INT64" : "";
+        if (c_string_append (output, argumentName) != 0 || c_string_append_char (output, '\n') != 0)
+            goto error;
+    }
+    return c_string_free_to_data (output, help, &index);
+
+error:
+    c_string_free (output);
+    return -1;
 }
 
 int c_option_context_parse (COptionContext* context, int* argc, char*** argv, bool ignoreUnknown)

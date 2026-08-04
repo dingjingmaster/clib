@@ -577,6 +577,7 @@ set(
     c_option_context_new
     c_option_context_add_entries
     c_option_context_get_summary
+    c_option_context_get_help
     c_option_context_parse
     c_option_context_free
     c_mo_catalog_free
