@@ -207,6 +207,11 @@ static void test_key_file_round_trip (void)
                 errno == ERANGE && smallNumberValues == NULL && smallNumberCount == 99);
     }
     assert (c_key_file_to_data (keyFile, &data, &size) == 0);
+    {
+        char* startGroup = NULL;
+        assert (c_key_file_get_start_group (keyFile, &startGroup) == 0 && strcmp (startGroup, "group") == 0);
+        c_free (startGroup);
+    }
     assert (size == strlen ("[group]\nkey=updated\n[new]\nanswer=42\nenabled=true\ncount=42\nsmall=-"
                             "2147483648\ninteger=456\nvalue=raw\nunsigned=18446744073709551615\nratio=1."
                             "25\nlist=a\\;b;c\\\\d;\nflags=true;false;true\nratios=1.25;-0.5;3\n"

@@ -411,6 +411,21 @@ int c_key_file_get_groups (const CKeyFile* keyFile, char*** values, size_t* coun
     return result;
 }
 
+int c_key_file_get_start_group (const CKeyFile* keyFile, char** value)
+{
+    if (keyFile == NULL || value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *value = NULL;
+    if (keyFile->size == 0) {
+        errno = ENOENT;
+        return -1;
+    }
+    *value = c_key_dup (c_string_view_from_cstr (keyFile->groups[0].name));
+    return *value == NULL ? -1 : 0;
+}
+
 int c_key_file_get_keys (const CKeyFile* keyFile, CStringView group, char*** values, size_t* count)
 {
     CKeyGroup*   found;

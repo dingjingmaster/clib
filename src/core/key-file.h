@@ -41,6 +41,8 @@ C_API int c_key_file_remove_group (CKeyFile* keyFile, CStringView group);
 
 /** @brief 获取组名称快照；结果使用 c_strv_free() 释放。 */
 C_API int c_key_file_get_groups (const CKeyFile* keyFile, char*** values, size_t* count);
+/** @brief 获取首个组名称副本；空文件返回 ENOENT。 */
+C_API int c_key_file_get_start_group (const CKeyFile* keyFile, char** value);
 
 /** @brief 获取组内键名称快照；结果使用 c_strv_free() 释放。 */
 C_API int c_key_file_get_keys (const CKeyFile* keyFile, CStringView group, char*** values, size_t* count);
