@@ -91,6 +91,9 @@ static void test_key_file_round_trip (void)
         int64_t  numbers[] = {INT64_C (-7), INT64_C (0), INT64_C (42)};
         int64_t* numberValues;
         size_t   numberCount;
+        int32_t  smallNumbers[] = {INT32_MIN, INT32_C (0), INT32_MAX};
+        int32_t* smallNumberValues;
+        size_t   smallNumberCount;
         char*    list[] = {"a;b", "c\\d", ""};
         char**   values;
         size_t   valueCount;
@@ -133,14 +136,33 @@ static void test_key_file_round_trip (void)
                                            c_string_view_from_cstr ("numbers"), &numberValues, &numberCount) == 0 &&
                 numberCount == 3 && numberValues[0] == -7 && numberValues[1] == 0 && numberValues[2] == 42);
         c_free (numberValues);
+        assert (c_key_file_set_int32_list (keyFile, c_string_view_from_cstr ("new"),
+                                           c_string_view_from_cstr ("small-numbers"), smallNumbers, 3) == 0);
+        assert (c_key_file_get_int32_list (keyFile, c_string_view_from_cstr ("new"),
+                                           c_string_view_from_cstr ("small-numbers"), &smallNumberValues,
+                                           &smallNumberCount) == 0 &&
+                smallNumberCount == 3 && smallNumberValues[0] == INT32_MIN && smallNumberValues[1] == 0 &&
+                smallNumberValues[2] == INT32_MAX);
+        c_free (smallNumberValues);
+        assert (c_key_file_set_string (keyFile, c_string_view_from_cstr ("new"), c_string_view_from_cstr ("overflow"),
+                                       c_string_view_from_cstr ("2147483648")) == 0);
+        smallNumberValues = NULL;
+        smallNumberCount = 99;
+        errno = 0;
+        assert (c_key_file_get_int32_list (keyFile, c_string_view_from_cstr ("new"),
+                                           c_string_view_from_cstr ("overflow"), &smallNumberValues,
+                                           &smallNumberCount) == -1 &&
+                errno == ERANGE && smallNumberValues == NULL && smallNumberCount == 99);
     }
     assert (c_key_file_to_data (keyFile, &data, &size) == 0);
     assert (size == strlen ("[group]\nkey=updated\n[new]\nanswer=42\nenabled=true\ncount=42\nsmall=-"
                             "2147483648\nunsigned=18446744073709551615\nratio=1."
-                            "25\nlist=a\\;b;c\\\\d;\nnumbers=-7;0;42\n"));
+                            "25\nlist=a\\;b;c\\\\d;\nnumbers=-7;0;42\nsmall-numbers=-2147483648;0;2147483647\n"
+                            "overflow=2147483648\n"));
     assert (strcmp (data, "[group]\nkey=updated\n[new]\nanswer=42\nenabled=true\ncount=42\nsmall=-2147483648\nunsigned="
                           "18446744073709551615\nratio=1.25\nlist="
-                          "a\\;b;c\\\\d;\nnumbers=-7;0;42\n") == 0);
+                          "a\\;b;c\\\\d;\nnumbers=-7;0;42\nsmall-numbers=-2147483648;0;2147483647\n"
+                          "overflow=2147483648\n") == 0);
     c_free (data);
     assert (c_key_file_set_locale_string (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("title"),
                                           c_string_view_from_cstr ("en"), c_string_view_from_cstr ("English")) == 0);

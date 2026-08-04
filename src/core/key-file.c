@@ -885,6 +885,40 @@ int c_key_file_get_int64_list (const CKeyFile* keyFile, CStringView group, CStri
     return 0;
 }
 
+int c_key_file_get_int32_list (const CKeyFile* keyFile, CStringView group, CStringView key, int32_t** values,
+                               size_t* count)
+{
+    int64_t* wideValues;
+    size_t   valueCount;
+    int32_t* result;
+    size_t   index;
+
+    if (values == NULL || count == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_key_file_get_int64_list (keyFile, group, key, &wideValues, &valueCount) != 0)
+        return -1;
+    result = c_malloc_array (valueCount, sizeof (*result));
+    if (result == NULL) {
+        c_free (wideValues);
+        return -1;
+    }
+    for (index = 0; index < valueCount; ++index) {
+        if (wideValues[index] < INT32_MIN || wideValues[index] > INT32_MAX) {
+            c_free (result);
+            c_free (wideValues);
+            errno = ERANGE;
+            return -1;
+        }
+        result[index] = (int32_t)wideValues[index];
+    }
+    c_free (wideValues);
+    *values = result;
+    *count = valueCount;
+    return 0;
+}
+
 int c_key_file_set_string (CKeyFile* keyFile, CStringView group, CStringView key, CStringView value)
 {
     if (keyFile == NULL || group.size == 0 || group.data == NULL || key.size == 0 || key.data == NULL ||
@@ -1010,6 +1044,41 @@ int c_key_file_set_string_list (CKeyFile* keyFile, CStringView group, CStringVie
 }
 
 int c_key_file_set_int64_list (CKeyFile* keyFile, CStringView group, CStringView key, const int64_t* values,
+                               size_t count)
+{
+    CString* output;
+    size_t   index;
+
+    if (count != 0 && values == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    output = c_string_new (NULL);
+    if (output == NULL)
+        return -1;
+    for (index = 0; index < count; ++index) {
+        char   buffer[32];
+        size_t required;
+        if ((index != 0 && c_string_append_char (output, ';') != 0) ||
+            c_ascii_from_int64 (values[index], 10, buffer, sizeof (buffer), &required) != 0 ||
+            c_string_append_length (output, buffer, required) != 0) {
+            c_string_free (output);
+            return -1;
+        }
+    }
+    {
+        char*  data;
+        size_t size;
+        int    result = c_string_free_to_data (output, &data, &size);
+        if (result != 0)
+            return -1;
+        result = c_key_file_set_string (keyFile, group, key, (CStringView){data, size});
+        c_free (data);
+        return result;
+    }
+}
+
+int c_key_file_set_int32_list (CKeyFile* keyFile, CStringView group, CStringView key, const int32_t* values,
                                size_t count)
 {
     CString* output;
