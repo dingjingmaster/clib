@@ -845,6 +845,7 @@ set(
     c_random_system_bytes
     c_uuid_format
     c_uuid_generate_v4
+    c_uuid_compare
     c_uuid_equal
     c_uuid_is_nil
     c_uuid_parse

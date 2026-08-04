@@ -55,6 +55,14 @@ C_API int c_uuid_is_nil (const CUuid* uuid, bool* result);
 C_API bool c_uuid_equal (const CUuid* left, const CUuid* right);
 
 /**
+ * @brief 按 16 字节无符号字典序比较两个 UUID。
+ * @param left: 左侧 UUID，不可为 NULL。
+ * @param right: 右侧 UUID，不可为 NULL。
+ * @return left 小于、等于或大于 right 时分别返回负数、0 或正数；参数无效时返回 0 并设置 errno。
+ */
+C_API int c_uuid_compare (const CUuid* left, const CUuid* right);
+
+/**
  * @brief 使用调用方提供的伪随机生成器生成 UUID v4。
  * @param random: 有效 CRandom，不可为 NULL。
  * @param uuid: 接收 UUID 的位置，不可为 NULL。

@@ -109,6 +109,18 @@ bool c_uuid_equal (const CUuid* left, const CUuid* right)
     return memcmp (left->bytes, right->bytes, C_UUID_SIZE) == 0;
 }
 
+int c_uuid_compare (const CUuid* left, const CUuid* right)
+{
+    int result;
+
+    if (left == NULL || right == NULL) {
+        errno = EINVAL;
+        return 0;
+    }
+    result = memcmp (left->bytes, right->bytes, C_UUID_SIZE);
+    return result < 0 ? -1 : result > 0 ? 1 : 0;
+}
+
 int c_uuid_generate_v4 (CRandom* random, CUuid* uuid)
 {
     uint64_t high;
