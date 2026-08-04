@@ -132,6 +132,13 @@ int main (void)
                                                       c_string_view_from_cstr ("clib2"), &exec, &count, &stamp) == 0 &&
                 strcmp (exec, "clib2 %u") == 0 && count == 3 && stamp == 456);
         c_free (exec);
+        assert (c_bookmark_file_add_application (bookmark, c_string_view_from_cstr ("https://example.test/a"),
+                                                 c_string_view_from_cstr ("clib2"),
+                                                 c_string_view_from_cstr ("clib2 %u")) == 0);
+        assert (c_bookmark_file_get_application_info (bookmark, c_string_view_from_cstr ("https://example.test/a"),
+                                                      c_string_view_from_cstr ("clib2"), &exec, &count, &stamp) == 0 &&
+                count == 4 && stamp == 456);
+        c_free (exec);
         assert (c_bookmark_file_has_group (bookmark, c_string_view_from_cstr ("https://example.test/a"),
                                            c_string_view_from_cstr ("work")));
         assert (c_bookmark_file_get_groups (bookmark, c_string_view_from_cstr ("https://example.test/a"), &values,

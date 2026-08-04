@@ -703,6 +703,30 @@ int c_bookmark_file_get_application_info (const CBookmarkFile* bookmark, CString
     return c_bookmark_file_get_app_info (bookmark, uri, name, exec, count, stamp);
 }
 
+int c_bookmark_file_add_application (CBookmarkFile* bookmark, CStringView uri, CStringView name, CStringView exec)
+{
+    char*    oldExec = NULL;
+    unsigned count = 0;
+    int64_t  stamp = 0;
+    int      result;
+
+    result = c_bookmark_file_get_app_info (bookmark, uri, name, &oldExec, &count, &stamp);
+    if (result != 0 && errno != ENOENT)
+        return -1;
+    if (result == 0) {
+        c_free (oldExec);
+        if (count == UINT_MAX) {
+            errno = EOVERFLOW;
+            return -1;
+        }
+        ++count;
+    } else {
+        count = 1;
+        stamp = 0;
+    }
+    return c_bookmark_file_set_app_info (bookmark, uri, name, exec, count, stamp);
+}
+
 bool c_bookmark_file_has_application (const CBookmarkFile* bookmark, CStringView uri, CStringView name)
 {
     CBookmarkItem* item = bookmark == NULL ? NULL : c_bookmark_find ((CBookmarkFile*)bookmark, uri);
