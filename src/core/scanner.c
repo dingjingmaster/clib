@@ -23,6 +23,7 @@ struct _CScanner
     bool        scanHexadecimal;
     bool        identifierDash;
     bool        caseSensitiveSymbols;
+    bool        skipWhitespace;
     struct
     {
         char*   name;
@@ -101,7 +102,7 @@ static bool c_scanner_escape (unsigned char value)
 static int c_scanner_skip (CScanner* scanner)
 {
     for (;;) {
-        while (scanner->offset < scanner->input.size) {
+        while (scanner->skipWhitespace && scanner->offset < scanner->input.size) {
             unsigned char value = (unsigned char)scanner->input.data[scanner->offset];
             if (value != ' ' && value != '\t' && value != '\r' && value != '\n') {
                 break;
@@ -164,6 +165,7 @@ CScanner* c_scanner_new (CStringView input)
     scanner->scanHexadecimal = true;
     scanner->identifierDash = true;
     scanner->caseSensitiveSymbols = true;
+    scanner->skipWhitespace = true;
     return scanner;
 }
 
@@ -305,6 +307,16 @@ int c_scanner_set_case_sensitive_symbols (CScanner* scanner, bool caseSensitive)
         return -1;
     }
     scanner->caseSensitiveSymbols = caseSensitive;
+    return 0;
+}
+
+int c_scanner_set_skip_whitespace (CScanner* scanner, bool skipWhitespace)
+{
+    if (scanner == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    scanner->skipWhitespace = skipWhitespace;
     return 0;
 }
 

@@ -614,6 +614,7 @@ set(
     c_scanner_set_number_bases
     c_scanner_set_identifier_dash
     c_scanner_set_case_sensitive_symbols
+    c_scanner_set_skip_whitespace
     c_scanner_is_finished
     c_scanner_new
     c_scanner_next
