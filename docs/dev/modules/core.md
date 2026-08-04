@@ -184,7 +184,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 
 - `CTimeZone` 是固定偏移值类型，不包含平台时区句柄；支持 UTC、显式偏移和初始化时读取当前系统偏移。
 - 当前系统偏移只在 `c_timezone_init_current()` 调用时采样，之后对象不会自动跟随系统时区变化。
-- `CTimeZoneRules` 从系统 zoneinfo 读取不可变命名规则，支持按 Unix 秒查询历史偏移/DST/缩写，以及下一次 transition；DateTime 可使用该规则完成瞬时转换和本地时间初始化。
+- `CTimeZoneRules` 从系统 zoneinfo 读取不可变命名规则，支持按 Unix 秒查询历史偏移/DST/缩写、下一次 transition 和去重后的可用 offset 列表；容量不足时返回 `ERANGE` 并报告所需数量；DateTime 可使用该规则完成瞬时转换和本地时间初始化。
 - `c_timezone_rules_get_identifier()` 返回规则名借用字符串；`c_timezone_rules_get_next_transition()` 返回下一次切换时间、前后 offset 和新 DST 状态；无后续切换返回 `ENOENT`。
 - 完整 transition 区间枚举和更完整格式化语义仍属于本需求后续阶段。
 - C.5 评估确认历史规则需要先冻结数据后端、版本、许可证和歧义本地时间策略；当前固定偏移 ABI 保持不变。
@@ -1157,6 +1157,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-04 | task | 增加 Regex MatchInfo 迭代 | MatchInfo 独立复制编译模式，支持释放 CRegex 后迭代后续匹配 | Regex 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 Regex 反向引用替换 | `c_regex_replace()` 支持 `\\1` 与 `\\g{1}` 捕获组引用，并覆盖无效组号失败语义 | Regex 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 Scanner symbol 表 | 增加标识符到整数值的注册、更新和 token 命中语义，保持未注册标识符兼容 | Scanner 静态/共享、格式检查和共享库导出测试通过 |
+| 2026-08-04 | fix | 修正 TimeZone offset 列表去重 | 容量不足时按规则类型完整去重并返回准确所需容量 | TimeZone 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-02 | task | 完成 M10 GNU MO 内存目录首切片 | 增加 MO 字节序/表校验、单数与双形式复数查询和公共发布接线 | MO 静态/共享、ASan/UBSan、全量 CTest 186/186、格式与安装导出通过 |
 | 2026-08-04 | task | 增加 GNU MO 文件加载 | 增加从文件读取 MO 数据并保持失败原子性的 API，复用既有字节序和表校验 | MO 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 GNU MO locale/domain 搜索 | 按 locale variants、`LC_MESSAGES` 和 domain.mo 约定搜索加载，找不到时返回 ENOENT，不修改进程 locale | MO 静态/共享、格式检查和共享库导出测试通过 |

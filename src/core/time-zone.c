@@ -357,8 +357,8 @@ int c_timezone_rules_get_offsets (const CTimeZoneRules* rules, int32_t* offsets,
     for (index = 0; index != rules->typeCount; ++index) {
         size_t previous;
         bool   seen = false;
-        for (previous = 0; previous != unique; ++previous)
-            if (offsets != NULL && previous < capacity && offsets[previous] == rules->offsets[index])
+        for (previous = 0; previous != index; ++previous)
+            if (rules->offsets[previous] == rules->offsets[index])
                 seen = true;
         if (seen)
             continue;
