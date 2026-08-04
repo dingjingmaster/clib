@@ -586,6 +586,8 @@ Default_Ignorable_Code_Point 范围。
 
 `c_scanner_set_skip_characters()` 可替换默认的空格、制表、回车和换行跳过集合。
 `c_scanner_set_scan_hex_dollar()` 可选开启 `$FF` 形式的十六进制整数。
+
+`c_checksum_final_hex()` 将六种通用摘要上下文的当前结果输出为小写十六进制文本，支持容量查询和 `ERANGE` 截断语义。
 `c_scanner_set_integer_as_float()` 可选将整数 token 返回为浮点 token。
 `c_scanner_set_identifier_as_string()` 可选将标识符 token 返回为字符串 token。
 

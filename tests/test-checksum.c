@@ -201,6 +201,22 @@ static void test_crc32_vector (void)
     }
 }
 
+static void test_checksum_hex (void)
+{
+    CChecksum* context = c_checksum_new (C_CHECKSUM_SHA256);
+    char       text[65];
+    size_t     required = 0;
+
+    assert (context != NULL);
+    assert (c_checksum_update (context, "abc", 3) == 0);
+    assert (c_checksum_final_hex (context, text, sizeof (text), &required) == 0);
+    assert (required == 64 && strcmp (text, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad") == 0);
+    errno = 0;
+    assert (c_checksum_final_hex (context, text, 4, &required) == -1 && errno == ERANGE && required == 64 &&
+            text[3] == '\0');
+    c_checksum_free (context);
+}
+
 static void test_hmac_vector (const void* key, size_t keySize, const void* input, size_t inputSize,
                               const char* expected)
 {
@@ -274,6 +290,7 @@ int main (void)
     test_hmac_vector ("Jefe", 4, "what do ya want for nothing?", 28,
                       "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843");
     test_hmac_streaming ();
+    test_checksum_hex ();
     errno = 0;
     assert (c_checksum_sha256 (NULL, 1, digest) == -1 && errno == EINVAL);
     errno = 0;

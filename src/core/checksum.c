@@ -419,6 +419,45 @@ int c_checksum_final (const CChecksum* context, unsigned char* digest)
     }
 }
 
+int c_checksum_final_hex (const CChecksum* context, char* buffer, size_t capacity, size_t* required)
+{
+    static const char digits[] = "0123456789abcdef";
+    unsigned char     digest[C_SHA512_DIGEST_SIZE];
+    size_t            digestSize;
+    size_t            index;
+
+    if (context == NULL || required == NULL || (buffer == NULL && capacity != 0)) {
+        errno = EINVAL;
+        return -1;
+    }
+    digestSize = c_checksum_get_digest_size (context->type);
+    if (digestSize == 0) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_checksum_final (context, digest) != 0)
+        return -1;
+    *required = digestSize * 2;
+    if (capacity == 0 || capacity <= *required) {
+        if (capacity != 0 && buffer != NULL) {
+            size_t copySize = capacity - 1;
+            if (copySize > *required)
+                copySize = *required;
+            for (index = 0; index < copySize; ++index)
+                buffer[index] = digits[index % 2 == 0 ? digest[index / 2] >> 4 : digest[index / 2] & 0x0f];
+            buffer[copySize] = '\0';
+        }
+        errno = ERANGE;
+        return -1;
+    }
+    for (index = 0; index < digestSize; ++index) {
+        buffer[index * 2] = digits[digest[index] >> 4];
+        buffer[index * 2 + 1] = digits[digest[index] & 0x0f];
+    }
+    buffer[*required] = '\0';
+    return 0;
+}
+
 int c_checksum_reset (CChecksum* context)
 {
     if (context == NULL) {

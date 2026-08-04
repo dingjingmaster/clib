@@ -52,6 +52,8 @@ C_API CChecksum* c_checksum_new (CChecksumType type);
 C_API int c_checksum_update (CChecksum* context, const void* data, size_t size);
 /** @brief 获取当前摘要；可重复调用而不改变上下文。 */
 C_API int c_checksum_final (const CChecksum* context, unsigned char* digest);
+/** @brief 获取当前摘要的小写十六进制文本；required 不含结尾 NUL。 */
+C_API int c_checksum_final_hex (const CChecksum* context, char* buffer, size_t capacity, size_t* required);
 /** @brief 清空消息并保留算法类型。 */
 C_API int c_checksum_reset (CChecksum* context);
 /** @brief 深复制通用摘要上下文。 */
