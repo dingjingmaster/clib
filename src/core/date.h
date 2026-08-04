@@ -27,6 +27,8 @@ C_API uint32_t c_date_days_in_month (int32_t year, uint32_t month);
 C_API bool c_date_is_valid (const CDate* date);
 /** 获取 ISO 星期编号，周一为 1、周日为 7。 */
 C_API int c_date_get_weekday (const CDate* date, uint32_t* weekday);
+/** 获取日期在当前年份中的序号，范围为 1..366。 */
+C_API int c_date_get_day_of_year (const CDate* date, uint32_t* dayOfYear);
 /** 比较两个日期，返回 -1、0 或 1。 */
 C_API int c_date_compare (const CDate* left, const CDate* right);
 /** 计算 right 减 left 的天数。 */

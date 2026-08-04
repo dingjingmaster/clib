@@ -20,8 +20,11 @@ int main (void)
     assert (c_date_days_in_month (2000, 13) == 0);
     assert (c_date_is_valid (&date));
     assert (c_date_get_weekday (&date, &weekday) == 0 && weekday == 2);
+    assert (c_date_get_day_of_year (&date, &weekday) == 0 && weekday == 60);
     errno = 0;
     assert (c_date_get_weekday (NULL, &weekday) == -1 && errno == EINVAL);
+    errno = 0;
+    assert (c_date_get_day_of_year (NULL, &weekday) == -1 && errno == EINVAL);
     assert (!c_date_init (&other, 1900, 2, 29));
     assert (c_date_init (&other, 2000, 3, 1));
     assert (c_date_compare (&date, &other) < 0);

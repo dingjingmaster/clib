@@ -113,6 +113,22 @@ int c_date_get_weekday (const CDate* date, uint32_t* weekday)
     return 0;
 }
 
+int c_date_get_day_of_year (const CDate* date, uint32_t* dayOfYear)
+{
+    uint32_t result;
+    uint32_t month;
+
+    if (!c_date_is_valid (date) || dayOfYear == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    result = date->day;
+    for (month = 1; month < date->month; ++month)
+        result += c_date_days_in_month_impl (date->year, month);
+    *dayOfYear = result;
+    return 0;
+}
+
 int c_date_compare (const CDate* left, const CDate* right)
 {
     if (left == NULL || right == NULL)
