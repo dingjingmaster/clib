@@ -163,6 +163,7 @@ set(
     c_timezone_init_current
     c_timezone_get_offset
     c_timezone_equal
+    c_timezone_hash
     c_path_buf_new
     c_path_buf_free
     c_path_buf_push

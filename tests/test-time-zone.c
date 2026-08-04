@@ -27,10 +27,13 @@ int main (void)
 
         assert (c_timezone_init_fixed (&same, 19800) == 0);
         assert (c_timezone_equal (&timezone, &same));
+        assert (c_timezone_hash (&timezone) == c_timezone_hash (&same));
         assert (c_timezone_init_utc (&same) == 0);
         assert (!c_timezone_equal (&timezone, &same));
         errno = 0;
         assert (!c_timezone_equal (NULL, &same) && errno == EINVAL);
+        errno = 0;
+        assert (c_timezone_hash (NULL) == 0 && errno == EINVAL);
     }
     assert (c_timezone_init_fixed (&timezone, 86401) == -1);
     assert (c_timezone_init_current (&timezone) == 0);

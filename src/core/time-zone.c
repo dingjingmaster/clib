@@ -92,6 +92,20 @@ bool c_timezone_equal (const CTimeZone* left, const CTimeZone* right)
     return left->offsetSeconds == right->offsetSeconds;
 }
 
+size_t c_timezone_hash (const CTimeZone* timezone)
+{
+    uint32_t hash;
+
+    if (timezone == NULL) {
+        errno = EINVAL;
+        return 0;
+    }
+    hash = UINT32_C (2166136261);
+    hash ^= (uint32_t)timezone->offsetSeconds;
+    hash *= UINT32_C (16777619);
+    return (size_t)hash;
+}
+
 CTimeZoneRules* c_timezone_rules_new (const char* name)
 {
     char*                path;
