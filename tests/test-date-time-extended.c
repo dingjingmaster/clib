@@ -31,6 +31,10 @@ int main (void)
     assert (c_datetime_format_pattern (&value, c_string_view_from_cstr ("%F %D %R %T %r%n%t"), &text, &size) == 0 &&
             strcmp (text, "2024-02-29 02/29/24 12:34 12:34:56 12:34:56 PM\n\t") == 0);
     c_free (text);
+    assert (c_datetime_format_pattern (&value, c_string_view_from_cstr ("%C %y %u %w %U %W %V %G %g"), &text, &size) ==
+                0 &&
+            strcmp (text, "20 24 4 4 08 09 09 2024 24") == 0);
+    c_free (text);
     assert (c_datetime_parse_iso8601 (c_string_view_from_cstr ("2024-02-30T12:00:00Z"), &sentinel, &errorOffset) == -1);
     assert (errno == EINVAL && errorOffset > 0 && sentinel.unixUs == 123 && sentinel.utcOffsetSeconds == 456);
 

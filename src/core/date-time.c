@@ -30,6 +30,58 @@ static uint32_t c_datetime_weekday (const CDate* date)
         --year;
     return (uint32_t)((year + year / 4 - year / 100 + year / 400 + offsets[month - 1] + date->day) % 7);
 }
+
+static uint32_t c_datetime_iso_weekday (const CDate* date)
+{
+    uint32_t weekday = c_datetime_weekday (date);
+    return weekday == 0 ? 7 : weekday;
+}
+
+static uint32_t c_datetime_iso_weeks_in_year (int32_t year)
+{
+    CDate    first;
+    uint32_t weekday;
+
+    c_date_init (&first, year, 1, 1);
+    weekday = c_datetime_iso_weekday (&first);
+    return weekday == 4 || (weekday == 3 && year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)) ? 53 : 52;
+}
+
+static void c_datetime_iso_week (const CDate* date, int32_t* year, uint32_t* week)
+{
+    uint32_t dayOfYear = c_datetime_day_of_year (date);
+    uint32_t weekday = c_datetime_iso_weekday (date);
+    int32_t  resultYear = date->year;
+    int32_t  resultWeek = (int32_t)((dayOfYear - weekday + 10) / 7);
+
+    if (resultWeek < 1) {
+        resultYear--;
+        resultWeek = (int32_t)c_datetime_iso_weeks_in_year (resultYear);
+    } else if (resultWeek > (int32_t)c_datetime_iso_weeks_in_year (resultYear)) {
+        resultYear++;
+        resultWeek = 1;
+    }
+    *year = resultYear;
+    *week = (uint32_t)resultWeek;
+}
+
+static uint32_t c_datetime_week_number (const CDate* date, bool mondayFirst)
+{
+    CDate    first;
+    uint32_t firstWeekday;
+    uint32_t firstWeek;
+    uint32_t dayOfYear;
+
+    c_date_init (&first, date->year, 1, 1);
+    firstWeekday = c_datetime_weekday (&first);
+    if (mondayFirst) {
+        firstWeek = (1 + 7 - firstWeekday) % 7;
+    } else {
+        firstWeek = (7 - firstWeekday) % 7;
+    }
+    dayOfYear = c_datetime_day_of_year (date) - 1;
+    return dayOfYear < firstWeek ? 0 : (dayOfYear - firstWeek) / 7 + 1;
+}
 #include <string.h>
 
 #define C_DATETIME_US_PER_SECOND INT64_C (1000000)
@@ -420,6 +472,8 @@ int c_datetime_format_pattern (const CDateTime* dateTime, CStringView pattern, c
     size_t   index;
     char     part[64];
     int      length;
+    int32_t  isoYear;
+    uint32_t isoWeek;
 
     if (dateTime == NULL || (pattern.data == NULL && pattern.size != 0) || text == NULL || size == NULL) {
         errno = EINVAL;
@@ -458,6 +512,12 @@ int c_datetime_format_pattern (const CDateTime* dateTime, CStringView pattern, c
         case 'D':
             length = snprintf (part, sizeof (part), "%02u/%02u/%02d", date.month, date.day, date.year % 100);
             break;
+        case 'C':
+            length = snprintf (part, sizeof (part), "%02d", date.year / 100);
+            break;
+        case 'y':
+            length = snprintf (part, sizeof (part), "%02d", date.year % 100);
+            break;
         case 'Y':
             length = snprintf (part, sizeof (part), "%04d", date.year);
             break;
@@ -472,6 +532,30 @@ int c_datetime_format_pattern (const CDateTime* dateTime, CStringView pattern, c
             break;
         case 'j':
             length = snprintf (part, sizeof (part), "%03u", c_datetime_day_of_year (&date));
+            break;
+        case 'u':
+            length = snprintf (part, sizeof (part), "%u", c_datetime_iso_weekday (&date));
+            break;
+        case 'w':
+            length = snprintf (part, sizeof (part), "%u", c_datetime_weekday (&date));
+            break;
+        case 'U':
+            length = snprintf (part, sizeof (part), "%02u", c_datetime_week_number (&date, false));
+            break;
+        case 'W':
+            length = snprintf (part, sizeof (part), "%02u", c_datetime_week_number (&date, true));
+            break;
+        case 'V':
+            c_datetime_iso_week (&date, &isoYear, &isoWeek);
+            length = snprintf (part, sizeof (part), "%02u", isoWeek);
+            break;
+        case 'G':
+            c_datetime_iso_week (&date, &isoYear, &isoWeek);
+            length = snprintf (part, sizeof (part), "%04d", isoYear);
+            break;
+        case 'g':
+            c_datetime_iso_week (&date, &isoYear, &isoWeek);
+            length = snprintf (part, sizeof (part), "%02d", isoYear % 100);
             break;
         case 'a': {
             static const char* names[] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};

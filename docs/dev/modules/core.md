@@ -1270,6 +1270,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-04 | task | 增加 DateTime pattern 格式化 | 增加 `%Y/%m/%d/%H/%M/%S/%f/%z/%%` 模板字段，按保存偏移展开并保持失败原子性 | DateTime 定向 10/10、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 扩展 DateTime pattern 格式化 | 增加星期、月份、年内日、12/24 小时制、AM/PM 和 Unix 秒字段，保持未知字段失败 | DateTime Extended 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 DateTime pattern 组合字段 | 增加 `%F/%D/%R/%T/%r/%n/%t` 常用组合和空白字段 | DateTime Extended 静态/共享、格式检查和共享库导出测试通过 |
+| 2026-08-04 | task | 扩展 DateTime 周历格式化 | 增加 `%C/%y/%u/%w/%U/%W/%V/%G/%g` 年份、星期和 ISO 周历字段，保持固定英文输出和失败原子性 | DateTime Extended、format-check 和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 TimeZone abbreviation 查询 | 保留 TZif ttinfo 缩写表并按 Unix 瞬时查询 EST/EDT 等时区缩写 | TimeZone 定向 8/8、format-check 和共享库导出测试通过 |
 | 2026-08-03 | task | 完成 GLib core L3.1 Source 扩展回调首切片 | 新增 prepare/check/dispatch 扩展 Source、手动触发和活动状态校验，保持旧 Source ABI | Source 静态/共享、导出和安装消费者定向 4/4；L3.2/L3.3 待完成 |
 | 2026-08-03 | task | 完成 GLib core L3.2 Source attach/detach 与 ready time 首切片 | 增加扩展 Source attach/detach、ready time 读写、分离后触发拒绝和跨线程安全投递边界 | Source 静态/共享定向通过；L3.3 全量并发门禁待完成 |
