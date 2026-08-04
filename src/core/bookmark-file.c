@@ -905,6 +905,36 @@ int c_bookmark_file_remove_item (CBookmarkFile* bookmark, CStringView uri)
     return 0;
 }
 
+int c_bookmark_file_move_item (CBookmarkFile* bookmark, CStringView uri, CStringView newUri)
+{
+    CBookmarkItem* item;
+    CUri           parsed;
+    size_t         errorOffset;
+    char*          replacement;
+
+    if (bookmark == NULL || uri.size == 0 || newUri.size == 0 || !c_utf8_validate (newUri) ||
+        c_uri_parse (newUri, &parsed, &errorOffset) != 0) {
+        errno = EINVAL;
+        return -1;
+    }
+    item = c_bookmark_find (bookmark, uri);
+    if (item == NULL) {
+        errno = ENOENT;
+        return -1;
+    }
+    if (c_bookmark_find (bookmark, newUri) != NULL) {
+        errno = EEXIST;
+        return -1;
+    }
+    replacement = c_bookmark_dup (newUri);
+    if (replacement == NULL)
+        return -1;
+    c_free (item->uri);
+    item->uri = replacement;
+    c_bookmark_mark_dirty (bookmark);
+    return 0;
+}
+
 static int c_bookmark_set_time (CBookmarkFile* bookmark, CStringView uri, int64_t value, int field)
 {
     CBookmarkItem* item;

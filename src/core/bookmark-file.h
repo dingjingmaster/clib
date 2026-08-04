@@ -79,6 +79,8 @@ C_API int c_bookmark_file_set_private (CBookmarkFile* bookmark, CStringView uri,
 C_API int c_bookmark_file_get_private (const CBookmarkFile* bookmark, CStringView uri, bool* value);
 /** @brief 删除 URI 项。 */
 C_API int c_bookmark_file_remove_item (CBookmarkFile* bookmark, CStringView uri);
+/** @brief 将 URI 项移动到新 URI；目标已存在时返回 EEXIST。 */
+C_API int c_bookmark_file_move_item (CBookmarkFile* bookmark, CStringView uri, CStringView newUri);
 /** @brief 设置 URI 项 Unix 秒时间字段。 */
 C_API int c_bookmark_file_set_added (CBookmarkFile* bookmark, CStringView uri, int64_t value);
 C_API int c_bookmark_file_set_modified (CBookmarkFile* bookmark, CStringView uri, int64_t value);

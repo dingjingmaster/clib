@@ -137,6 +137,18 @@ int main (void)
                                           c_string_view_from_cstr ("work")) == 0);
     assert (c_bookmark_file_remove_item (bookmark, c_string_view_from_cstr ("https://example.test/a")) == 0);
     assert (c_bookmark_file_size (bookmark) == 0);
+    assert (c_bookmark_file_add_item (bookmark, c_string_view_from_cstr ("https://example.test/a")) == 0);
+    assert (c_bookmark_file_set_title (bookmark, c_string_view_from_cstr ("https://example.test/a"),
+                                       c_string_view_from_cstr ("moved")) == 0);
+    assert (c_bookmark_file_move_item (bookmark, c_string_view_from_cstr ("https://example.test/a"),
+                                       c_string_view_from_cstr ("https://example.test/c")) == 0);
+    assert (!c_bookmark_file_has_item (bookmark, c_string_view_from_cstr ("https://example.test/a")));
+    assert (c_bookmark_file_get_title (bookmark, c_string_view_from_cstr ("https://example.test/c"), &title) == 0 &&
+            strcmp (title, "moved") == 0);
+    c_free (title);
+    errno = 0;
+    assert (c_bookmark_file_move_item (bookmark, c_string_view_from_cstr ("https://example.test/missing"),
+                                       c_string_view_from_cstr ("https://example.test/d")) == -1 && errno == ENOENT);
     {
         char*          path = NULL;
         CBookmarkFile* loaded = c_bookmark_file_new ();

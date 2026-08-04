@@ -667,6 +667,7 @@ set(
     c_bookmark_file_set_private
     c_bookmark_file_get_private
     c_bookmark_file_remove_item
+    c_bookmark_file_move_item
     c_bookmark_file_set_added
     c_bookmark_file_set_modified
     c_bookmark_file_set_visited
