@@ -47,7 +47,16 @@ struct _CBookmarkFile
     CBookmarkItem* items;
     size_t         size;
     size_t         capacity;
+    char*          rawData;
+    size_t         rawSize;
+    bool           preserveRaw;
 };
+
+static void c_bookmark_mark_dirty (CBookmarkFile* bookmark)
+{
+    if (bookmark != NULL)
+        bookmark->preserveRaw = false;
+}
 
 static void c_bookmark_item_clear (CBookmarkItem* item)
 {
@@ -70,9 +79,13 @@ static void c_bookmark_clear (CBookmarkFile* bookmark)
     for (index = 0; index < bookmark->size; ++index)
         c_bookmark_item_clear (&bookmark->items[index]);
     c_free (bookmark->items);
+    c_free (bookmark->rawData);
     bookmark->items = NULL;
     bookmark->size = 0;
     bookmark->capacity = 0;
+    bookmark->rawData = NULL;
+    bookmark->rawSize = 0;
+    bookmark->preserveRaw = false;
 }
 
 static bool c_bookmark_equal (const char* text, CStringView view)
@@ -146,6 +159,7 @@ static int c_bookmark_add (CBookmarkFile* bookmark, CStringView uri, CBookmarkIt
         bookmark->size--;
         return -1;
     }
+    c_bookmark_mark_dirty (bookmark);
     *result = item;
     return 0;
 }
@@ -428,6 +442,7 @@ int c_bookmark_file_load (CBookmarkFile* bookmark, CStringView data, size_t* err
     CBookmarkFile         parsed = {0};
     CBookmarkParseContext context = {&parsed, NULL, 0, 0};
     CMarkupParser         parser = {c_bookmark_start, c_bookmark_end, c_bookmark_text, NULL};
+    char*                 rawCopy = NULL;
     int                   result;
     if (bookmark == NULL || errorOffset == NULL) {
         errno = EINVAL;
@@ -442,8 +457,18 @@ int c_bookmark_file_load (CBookmarkFile* bookmark, CStringView data, size_t* err
         }
         return -1;
     }
+    if (data.size != 0) {
+        rawCopy = c_memdup (data.data, data.size);
+        if (rawCopy == NULL) {
+            c_bookmark_clear (&parsed);
+            return -1;
+        }
+    }
     c_bookmark_clear (bookmark);
     *bookmark = parsed;
+    bookmark->rawData = rawCopy;
+    bookmark->rawSize = data.size;
+    bookmark->preserveRaw = true;
     return 0;
 }
 
@@ -509,13 +534,17 @@ int c_bookmark_file_get_uris (const CBookmarkFile* bookmark, char*** values, siz
 static int c_bookmark_set_text (CBookmarkFile* bookmark, CStringView uri, CStringView text, bool title)
 {
     CBookmarkItem* item;
+    int            result;
     if (bookmark == NULL || !c_utf8_validate (uri) || !c_utf8_validate (text)) {
         errno = EILSEQ;
         return -1;
     }
     if (c_bookmark_add (bookmark, uri, &item) != 0)
         return -1;
-    return c_string_assign_length (title ? item->title : item->description, text.data, text.size);
+    result = c_string_assign_length (title ? item->title : item->description, text.data, text.size);
+    if (result == 0)
+        c_bookmark_mark_dirty (bookmark);
+    return result;
 }
 
 int c_bookmark_file_set_title (CBookmarkFile* bookmark, CStringView uri, CStringView title)
@@ -567,13 +596,17 @@ static CBookmarkItem* c_bookmark_require_item (CBookmarkFile* bookmark, CStringV
 int c_bookmark_file_set_mime_type (CBookmarkFile* bookmark, CStringView uri, CStringView mimeType)
 {
     CBookmarkItem* item;
+    int            result;
     if (!c_utf8_validate (mimeType)) {
         errno = EILSEQ;
         return -1;
     }
     if (bookmark == NULL || c_bookmark_add (bookmark, uri, &item) != 0)
         return -1;
-    return c_string_assign_length (item->mimeType, mimeType.data, mimeType.size);
+    result = c_string_assign_length (item->mimeType, mimeType.data, mimeType.size);
+    if (result == 0)
+        c_bookmark_mark_dirty (bookmark);
+    return result;
 }
 
 int c_bookmark_file_get_mime_type (const CBookmarkFile* bookmark, CStringView uri, char** mimeType)
@@ -598,7 +631,10 @@ int c_bookmark_file_set_app_info (CBookmarkFile* bookmark, CStringView uri, CStr
     CBookmarkItem* item;
     if (bookmark == NULL || c_bookmark_add (bookmark, uri, &item) != 0)
         return -1;
-    return c_bookmark_add_application (item, name, exec, count, stamp);
+    if (c_bookmark_add_application (item, name, exec, count, stamp) != 0)
+        return -1;
+    c_bookmark_mark_dirty (bookmark);
+    return 0;
 }
 
 int c_bookmark_file_get_app_info (const CBookmarkFile* bookmark, CStringView uri, CStringView name, char** exec,
@@ -693,6 +729,7 @@ int c_bookmark_file_remove_application (CBookmarkFile* bookmark, CStringView uri
     index = (size_t)(application - item->applications);
     memmove (application, application + 1, (item->applicationsSize - index - 1) * sizeof (*application));
     item->applicationsSize--;
+    c_bookmark_mark_dirty (bookmark);
     return 0;
 }
 
@@ -718,6 +755,7 @@ int c_bookmark_file_add_group (CBookmarkFile* bookmark, CStringView uri, CString
             return -1;
         }
     }
+    c_bookmark_mark_dirty (bookmark);
     return 0;
 }
 
@@ -778,6 +816,7 @@ int c_bookmark_file_remove_group (CBookmarkFile* bookmark, CStringView uri, CStr
                 }
             c_string_array_free (item->groups);
             item->groups = replacement;
+            c_bookmark_mark_dirty (bookmark);
             return 0;
         }
     errno = ENOENT;
@@ -790,6 +829,7 @@ int c_bookmark_file_set_private (CBookmarkFile* bookmark, CStringView uri, bool 
     if (bookmark == NULL || c_bookmark_add (bookmark, uri, &item) != 0)
         return -1;
     item->privateFlag = value;
+    c_bookmark_mark_dirty (bookmark);
     return 0;
 }
 
@@ -823,6 +863,7 @@ int c_bookmark_file_remove_item (CBookmarkFile* bookmark, CStringView uri)
     c_bookmark_item_clear (item);
     memmove (item, item + 1, (bookmark->size - index - 1) * sizeof (*item));
     bookmark->size--;
+    c_bookmark_mark_dirty (bookmark);
     return 0;
 }
 
@@ -837,6 +878,7 @@ static int c_bookmark_set_time (CBookmarkFile* bookmark, CStringView uri, int64_
         item->modified = value;
     else
         item->visited = value;
+    c_bookmark_mark_dirty (bookmark);
     return 0;
 }
 
@@ -914,6 +956,18 @@ int c_bookmark_file_to_data (const CBookmarkFile* bookmark, char** data, size_t*
     if (bookmark == NULL || data == NULL || size == NULL) {
         errno = EINVAL;
         return -1;
+    }
+    *data = NULL;
+    *size = 0;
+    if (bookmark->preserveRaw) {
+        *data = c_malloc (bookmark->rawSize + 1);
+        if (*data == NULL)
+            return -1;
+        if (bookmark->rawSize != 0)
+            memcpy (*data, bookmark->rawData, bookmark->rawSize);
+        (*data)[bookmark->rawSize] = '\0';
+        *size = bookmark->rawSize;
+        return 0;
     }
     output = c_string_new ("<xbel version=\"1.0\">\n");
     if (output == NULL)

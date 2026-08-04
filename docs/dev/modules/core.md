@@ -608,7 +608,7 @@ Default_Ignorable_Code_Point 范围。
 
 `c_key_file_get_boolean()`/`c_key_file_set_boolean()` 和 `c_key_file_get_int64()`/`c_key_file_set_int64()` 提供严格标量转换；`c_key_file_get_double()`/`c_key_file_set_double()` 使用项目自有 C locale 文本转换；`c_key_file_get_string_list()`/`c_key_file_set_string_list()` 使用分号分隔并支持 `\\;`、`\\\\` 转义。解析失败返回 `EINVAL` 或 `EILSEQ` 且不改输出参数；locale 变体、复杂类型列表和 GLib 兼容转义语法仍未实现。
 
-`CBookmarkFile` 在内存中处理 XBEL 子集，支持 URI 项、标题、描述、条目数量、URI 快照、预定义 XML 实体、加载和序列化；`c_bookmark_file_load_from_file()` 从文件读取，`c_bookmark_file_save_to_file()` 使用原子替换保存，加载失败保持原对象不变。当前不保留输入 XML 注释/原始空白，格式稳定性以本库序列化为准。
+`CBookmarkFile` 在内存中处理 XBEL 子集，支持 URI 项、标题、描述、条目数量、URI 快照、预定义 XML 实体、加载和序列化；`c_bookmark_file_load_from_file()` 从文件读取，`c_bookmark_file_save_to_file()` 使用原子替换保存，加载失败保持原对象不变。加载后未修改时原始 XML 文本可 round-trip 保留；首次成功修改后回退到本库稳定序列化格式。
 
 `c_option_parse()` 使用调用方提供的静态选项表解析布尔、字符串和 `int64` 参数，支持长短选项、内联值、`--` 和剩余参数压缩；字符串结果由 clib 分配并由调用方释放。`COptionContext` 可复制摘要和选项定义、生成帮助文本、延迟到 parse 时执行，并在解析后冻结上下文；target 仍由调用方拥有。该接口不访问系统 getopt、环境或 Shell。
 
@@ -1271,6 +1271,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-03 | task | 完成 GLib core L6.4 Bookmark 元数据与时间字段 | 增加 MIME、应用信息、分组、private、删除及 Unix 秒字段；XBEL 保持稳定顺序并支持 round-trip | Bookmark 静态/共享、独立头、导出、安装消费者和格式定向通过；L6.5 全量验证进行中 |
 | 2026-08-04 | task | 增加 KeyFile/Bookmark 文件 I/O | 增加 UTF-8 文件加载和原子保存 API，失败保持对象状态；明确当前不保留原始注释/空白 | KeyFile/Bookmark 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 KeyFile 未修改格式保留 | 加载后缓存原始 UTF-8 文本，未修改序列化时保留注释、CRLF 和空白；修改后继续使用既有确定性序列化 | KeyFile 静态/共享、格式检查和共享库导出测试通过 |
+| 2026-08-04 | task | 增加 Bookmark 未修改格式保留 | 加载后缓存原始 XBEL 文本，未修改序列化时保留输入字节；各类成功修改后回退到稳定 XBEL 序列化 | Bookmark 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-03 | summary | 完成 GLib core L6 容器、KeyFile/Bookmark 补齐 | L6.2 容器审计无新增 ABI；L6.3 KeyFile groups/keys/locale；L6.4 Bookmark 元数据/应用/分组/private/删除/Unix 秒 | 普通/ASan/UBSan/TSan 全量 CTest 301/301、Valgrind 10/10、格式/cppcheck/导出/安装消费者通过；clang-tidy 仅保留既有 time-zone/variant 基线问题，详见 230 Summary |
 | 2026-08-03 | task | 完成 GLib core B.3 TLS destructor 首切片 | 增加带 `CDestroyNotify` 的 TLS key、4 轮线程退出析构、外部线程显式清理，并接入 CThread 自动收尾 | TLS 静态/共享、独立头、导出和安装消费者定向通过；阶段级验证进行中 |
 | 2026-08-03 | summary | 完成 GLib core B.3 TLS destructor | 固化 key destructor、析构前清空、4 轮重入收口、CThread 自动清理和外部线程显式清理边界 | 普通 CTest 301/301；ASan/UBSan、TSan、Valgrind TLS 定向、格式、导出和安装消费者通过；clang-tidy 仅剩既有 time-zone/variant 基线问题 |

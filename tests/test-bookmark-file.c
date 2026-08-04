@@ -9,8 +9,33 @@
 #include <stdio.h>
 #include <string.h>
 
+static void test_format_preservation (void)
+{
+    static const char source[] = "<xbel><bookmark href=\"https://example.test/a\" private=\"yes\" added=\"10\" "
+                                 "modified=\"20\" visited=\"30\" mime-type=\"text/plain\"><title>A &amp; B</title>"
+                                 "<description>desc</description><group>work</group><application name=\"clib\" "
+                                 "exec=\"clib %u\" count=\"2\" stamp=\"123\"/></bookmark></xbel>";
+    CBookmarkFile*    bookmark = c_bookmark_file_new ();
+    char*             data;
+    size_t            size;
+    size_t            errorOffset;
+
+    assert (bookmark != NULL);
+    assert (c_bookmark_file_load (bookmark, c_string_view_from_data (source, sizeof (source) - 1), &errorOffset) == 0);
+    assert (c_bookmark_file_to_data (bookmark, &data, &size) == 0 && size == sizeof (source) - 1 &&
+            memcmp (data, source, size) == 0);
+    c_free (data);
+    assert (c_bookmark_file_set_title (bookmark, c_string_view_from_cstr ("https://example.test/a"),
+                                       c_string_view_from_cstr ("changed")) == 0);
+    assert (c_bookmark_file_to_data (bookmark, &data, &size) == 0 && strstr (data, "changed") != NULL);
+    c_free (data);
+    c_bookmark_file_free (bookmark);
+}
+#include <string.h>
+
 int main (void)
 {
+    test_format_preservation ();
     CBookmarkFile* bookmark = c_bookmark_file_new ();
     char*          title;
     char*          data;
