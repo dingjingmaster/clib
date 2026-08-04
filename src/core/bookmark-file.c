@@ -429,6 +429,33 @@ CBookmarkFile* c_bookmark_file_new (void)
     return c_calloc (1, sizeof (CBookmarkFile));
 }
 
+CBookmarkFile* c_bookmark_file_copy (const CBookmarkFile* bookmark)
+{
+    CBookmarkFile* copy;
+    char*          data = NULL;
+    size_t         size = 0;
+    size_t         errorOffset = 0;
+
+    if (bookmark == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    if (c_bookmark_file_to_data (bookmark, &data, &size) != 0)
+        return NULL;
+    copy = c_bookmark_file_new ();
+    if (copy == NULL) {
+        c_free (data);
+        return NULL;
+    }
+    if (c_bookmark_file_load (copy, (CStringView){data, size}, &errorOffset) != 0) {
+        c_bookmark_file_free (copy);
+        c_free (data);
+        return NULL;
+    }
+    c_free (data);
+    return copy;
+}
+
 void c_bookmark_file_free (CBookmarkFile* bookmark)
 {
     if (bookmark == NULL)
@@ -762,7 +789,7 @@ int c_bookmark_file_add_group (CBookmarkFile* bookmark, CStringView uri, CString
 int c_bookmark_file_set_groups (CBookmarkFile* bookmark, CStringView uri, const char* const* groups, size_t count)
 {
     CBookmarkItem* item;
-    CStringArray* replacement;
+    CStringArray*  replacement;
     size_t         index;
 
     if (bookmark == NULL || (groups == NULL && count != 0)) {
@@ -780,8 +807,7 @@ int c_bookmark_file_set_groups (CBookmarkFile* bookmark, CStringView uri, const 
             return -1;
         }
         group = c_string_view_from_cstr (groups[index]);
-        if (group.size == 0 || !c_utf8_validate (group) ||
-            c_string_array_append (replacement, groups[index]) != 0) {
+        if (group.size == 0 || !c_utf8_validate (group) || c_string_array_append (replacement, groups[index]) != 0) {
             c_string_array_free (replacement);
             return -1;
         }

@@ -31,11 +31,32 @@ static void test_format_preservation (void)
     c_free (data);
     c_bookmark_file_free (bookmark);
 }
+
+static void test_copy (void)
+{
+    CBookmarkFile* bookmark = c_bookmark_file_new ();
+    CBookmarkFile* copy;
+    char*          title;
+
+    assert (bookmark != NULL);
+    assert (c_bookmark_file_set_title (bookmark, c_string_view_from_cstr ("https://example.test/copy"),
+                                       c_string_view_from_cstr ("original")) == 0);
+    copy = c_bookmark_file_copy (bookmark);
+    assert (copy != NULL);
+    assert (c_bookmark_file_set_title (copy, c_string_view_from_cstr ("https://example.test/copy"),
+                                       c_string_view_from_cstr ("changed")) == 0);
+    assert (c_bookmark_file_get_title (bookmark, c_string_view_from_cstr ("https://example.test/copy"), &title) == 0);
+    assert (strcmp (title, "original") == 0);
+    c_free (title);
+    c_bookmark_file_free (copy);
+    c_bookmark_file_free (bookmark);
+}
 #include <string.h>
 
 int main (void)
 {
     test_format_preservation ();
+    test_copy ();
     CBookmarkFile* bookmark = c_bookmark_file_new ();
     char*          title;
     char*          data;
@@ -148,7 +169,8 @@ int main (void)
     c_free (title);
     errno = 0;
     assert (c_bookmark_file_move_item (bookmark, c_string_view_from_cstr ("https://example.test/missing"),
-                                       c_string_view_from_cstr ("https://example.test/d")) == -1 && errno == ENOENT);
+                                       c_string_view_from_cstr ("https://example.test/d")) == -1 &&
+            errno == ENOENT);
     {
         char*          path = NULL;
         CBookmarkFile* loaded = c_bookmark_file_new ();

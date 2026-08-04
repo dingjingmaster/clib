@@ -16,6 +16,8 @@ typedef struct _CBookmarkFile CBookmarkFile;
 
 /** @brief 创建空的内存 Bookmark 文件。 */
 C_API CBookmarkFile* c_bookmark_file_new (void);
+/** @brief 深复制 Bookmark 文件；结果使用 c_bookmark_file_free() 释放。 */
+C_API CBookmarkFile* c_bookmark_file_copy (const CBookmarkFile* bookmark);
 /** @brief 释放 Bookmark 文件。 */
 C_API void c_bookmark_file_free (CBookmarkFile* bookmark);
 /** @brief 从 UTF-8 XBEL 子集加载 Bookmark；失败时保留原对象。 */
