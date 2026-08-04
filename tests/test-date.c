@@ -35,6 +35,7 @@ int main (void)
     assert (c_date_add_days (&date, 2));
     assert (c_date_compare (&date, &other) == 0);
     assert (c_date_equal (&date, &other));
+    assert (c_date_hash (&date) == c_date_hash (&other));
     other = date;
     assert (!c_date_add_days (&date, INT64_MAX));
     assert (c_date_compare (&date, &other) == 0);
@@ -48,6 +49,8 @@ int main (void)
     assert (c_date_compare (&date, &other) == 0);
     errno = 0;
     assert (!c_date_equal (NULL, &date) && errno == EINVAL);
+    errno = 0;
+    assert (c_date_hash (NULL) == 0 && errno == EINVAL);
     c_date_clear (&date);
     assert (!c_date_is_valid (&date));
     return 0;

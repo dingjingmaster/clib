@@ -151,6 +151,24 @@ bool c_date_equal (const CDate* left, const CDate* right)
     return left->year == right->year && left->month == right->month && left->day == right->day;
 }
 
+size_t c_date_hash (const CDate* date)
+{
+    uint32_t hash;
+
+    if (date == NULL) {
+        errno = EINVAL;
+        return 0;
+    }
+    hash = UINT32_C (2166136261);
+    hash ^= (uint32_t)date->year;
+    hash *= UINT32_C (16777619);
+    hash ^= date->month;
+    hash *= UINT32_C (16777619);
+    hash ^= date->day;
+    hash *= UINT32_C (16777619);
+    return (size_t)hash;
+}
+
 int c_date_days_between (const CDate* left, const CDate* right, int64_t* days)
 {
     if (!c_date_is_valid (left) || !c_date_is_valid (right) || days == NULL)

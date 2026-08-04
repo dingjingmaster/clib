@@ -137,6 +137,7 @@ set(
     c_date_is_valid
     c_date_compare
     c_date_equal
+    c_date_hash
     c_date_days_between
     c_date_add_days
     c_date_get_weekday
