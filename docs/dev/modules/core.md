@@ -604,7 +604,7 @@ Default_Ignorable_Code_Point 范围。
 
 `c_markup_parse()` 对有效 UTF-8 输入执行 XML-like 元素、属性、文本、注释、CDATA 和处理指令解析，回调收到输入视图内借用切片；结构错误报告首个字节偏移。`CMarkupContext` 可接收跨 UTF-8 字符和标记边界的多个分块，并在结束时统一解析和派发回调；上下文复制 parser 但借用 userData。`c_markup_escape_text()` 将 `&`、`<`、`>`、引号和撇号编码为预定义实体，容量不足返回 `ERANGE`。该模块不访问文件/网络，不处理 DTD 或外部实体。
 
-`CKeyFile` 在内存中解析 UTF-8 的组/键值文本，支持注释、空行、CRLF、重复键替换、查询、修改和确定性序列化；`c_key_file_load_from_file()` 从文件读取，`c_key_file_save_to_file()` 使用原子替换保存，加载失败保持原对象不变。当前序列化不保留注释/原始空白；类型转换和列表转义仅实现下文明确的稳定子集。
+`CKeyFile` 在内存中解析 UTF-8 的组/键值文本，支持注释、空行、CRLF、重复键替换、查询、修改和确定性序列化；`c_key_file_load_from_file()` 从文件读取，`c_key_file_save_to_file()` 使用原子替换保存，加载失败保持原对象不变。加载后未发生修改时，`c_key_file_to_data()`/文件保存原样保留注释、空白和换行；首次成功修改后回退到确定性序列化。类型转换和列表转义仅实现下文明确的稳定子集。
 
 `c_key_file_get_boolean()`/`c_key_file_set_boolean()` 和 `c_key_file_get_int64()`/`c_key_file_set_int64()` 提供严格标量转换；`c_key_file_get_double()`/`c_key_file_set_double()` 使用项目自有 C locale 文本转换；`c_key_file_get_string_list()`/`c_key_file_set_string_list()` 使用分号分隔并支持 `\\;`、`\\\\` 转义。解析失败返回 `EINVAL` 或 `EILSEQ` 且不改输出参数；locale 变体、复杂类型列表和 GLib 兼容转义语法仍未实现。
 
@@ -1270,6 +1270,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-03 | task | 完成 GLib core L6.3 KeyFile groups/keys 与 locale 首切片 | 增加拥有型 groups/keys 快照、locale 专属键读写和基础 key 回退；不改变既有转义/序列化格式 | KeyFile 静态/共享、ASan/UBSan/TSan、独立头、导出和安装消费者定向通过；L6.4 Bookmark 已完成，进入阶段验证 |
 | 2026-08-03 | task | 完成 GLib core L6.4 Bookmark 元数据与时间字段 | 增加 MIME、应用信息、分组、private、删除及 Unix 秒字段；XBEL 保持稳定顺序并支持 round-trip | Bookmark 静态/共享、独立头、导出、安装消费者和格式定向通过；L6.5 全量验证进行中 |
 | 2026-08-04 | task | 增加 KeyFile/Bookmark 文件 I/O | 增加 UTF-8 文件加载和原子保存 API，失败保持对象状态；明确当前不保留原始注释/空白 | KeyFile/Bookmark 静态/共享、格式检查和共享库导出测试通过 |
+| 2026-08-04 | task | 增加 KeyFile 未修改格式保留 | 加载后缓存原始 UTF-8 文本，未修改序列化时保留注释、CRLF 和空白；修改后继续使用既有确定性序列化 | KeyFile 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-03 | summary | 完成 GLib core L6 容器、KeyFile/Bookmark 补齐 | L6.2 容器审计无新增 ABI；L6.3 KeyFile groups/keys/locale；L6.4 Bookmark 元数据/应用/分组/private/删除/Unix 秒 | 普通/ASan/UBSan/TSan 全量 CTest 301/301、Valgrind 10/10、格式/cppcheck/导出/安装消费者通过；clang-tidy 仅保留既有 time-zone/variant 基线问题，详见 230 Summary |
 | 2026-08-03 | task | 完成 GLib core B.3 TLS destructor 首切片 | 增加带 `CDestroyNotify` 的 TLS key、4 轮线程退出析构、外部线程显式清理，并接入 CThread 自动收尾 | TLS 静态/共享、独立头、导出和安装消费者定向通过；阶段级验证进行中 |
 | 2026-08-03 | summary | 完成 GLib core B.3 TLS destructor | 固化 key destructor、析构前清空、4 轮重入收口、CThread 自动清理和外部线程显式清理边界 | 普通 CTest 301/301；ASan/UBSan、TSan、Valgrind TLS 定向、格式、导出和安装消费者通过；clang-tidy 仅剩既有 time-zone/variant 基线问题 |

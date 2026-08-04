@@ -32,6 +32,26 @@ static void test_key_file_file_io (void)
     c_free (path);
 }
 
+static void test_key_file_format_preservation (void)
+{
+    CKeyFile*         keyFile = c_key_file_new ();
+    char*             data;
+    size_t            size;
+    static const char source[] = "; comment\r\n[group]\r\nkey = value\r\n\r\n";
+
+    assert (keyFile != NULL);
+    assert (c_key_file_load (keyFile, c_string_view_from_data (source, sizeof (source) - 1), NULL) == 0);
+    assert (c_key_file_to_data (keyFile, &data, &size) == 0 && size == sizeof (source) - 1 &&
+            memcmp (data, source, size) == 0);
+    c_free (data);
+    assert (c_key_file_set_string (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("key"),
+                                   c_string_view_from_cstr ("changed")) == 0);
+    assert (c_key_file_to_data (keyFile, &data, &size) == 0 && strstr (data, "changed") != NULL &&
+            strstr (data, "; comment") == NULL);
+    c_free (data);
+    c_key_file_free (keyFile);
+}
+
 static void test_key_file_round_trip (void)
 {
     CKeyFile* keyFile = c_key_file_new ();
@@ -173,5 +193,6 @@ int main (void)
     test_key_file_round_trip ();
     test_key_file_errors ();
     test_key_file_file_io ();
+    test_key_file_format_preservation ();
     return 0;
 }

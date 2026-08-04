@@ -30,6 +30,9 @@ struct _CKeyFile
     CKeyGroup* groups;
     size_t     size;
     size_t     capacity;
+    char*      rawData;
+    size_t     rawSize;
+    bool       preserveRaw;
 };
 
 static void c_key_group_clear (CKeyGroup* group)
@@ -51,9 +54,13 @@ static void c_key_file_clear (CKeyFile* keyFile)
     for (index = 0; index < keyFile->size; index++)
         c_key_group_clear (&keyFile->groups[index]);
     c_free (keyFile->groups);
+    c_free (keyFile->rawData);
     keyFile->groups = NULL;
     keyFile->size = 0;
     keyFile->capacity = 0;
+    keyFile->rawData = NULL;
+    keyFile->rawSize = 0;
+    keyFile->preserveRaw = false;
 }
 
 static int c_key_reserve_groups (CKeyFile* keyFile, size_t capacity)
@@ -142,6 +149,7 @@ static int c_key_set (CKeyFile* keyFile, CStringView groupName, CStringView key,
                 return -1;
             c_free (group->entries[index].value);
             group->entries[index].value = valueCopy;
+            keyFile->preserveRaw = false;
             return 0;
         }
     }
@@ -158,6 +166,7 @@ static int c_key_set (CKeyFile* keyFile, CStringView groupName, CStringView key,
         return -1;
     }
     group->size++;
+    keyFile->preserveRaw = false;
     return 0;
 }
 
@@ -227,6 +236,7 @@ int c_key_file_load (CKeyFile* keyFile, CStringView data, size_t* errorOffset)
     size_t      lineEnd;
     const char* lineData;
     size_t      utf8Offset;
+    char*       rawCopy = NULL;
     int         result;
     if (keyFile == NULL || (data.size != 0 && data.data == NULL)) {
         errno = EINVAL;
@@ -254,8 +264,19 @@ int c_key_file_load (CKeyFile* keyFile, CStringView data, size_t* errorOffset)
             break;
         lineStart = lineEnd + 1;
     }
+    if (data.size != 0) {
+        rawCopy = c_memdup (data.data, data.size);
+        if (rawCopy == NULL) {
+            c_key_file_clear (&parsed);
+            errno = ENOMEM;
+            return -1;
+        }
+    }
     c_key_file_clear (keyFile);
     *keyFile = parsed;
+    keyFile->rawData = rawCopy;
+    keyFile->rawSize = data.size;
+    keyFile->preserveRaw = true;
     if (errorOffset != NULL)
         *errorOffset = data.size;
     return 0;
@@ -744,6 +765,16 @@ int c_key_file_to_data (const CKeyFile* keyFile, char** data, size_t* size)
     }
     *data = NULL;
     *size = 0;
+    if (keyFile->preserveRaw) {
+        *data = c_malloc (keyFile->rawSize + 1);
+        if (*data == NULL)
+            return -1;
+        if (keyFile->rawSize != 0)
+            memcpy (*data, keyFile->rawData, keyFile->rawSize);
+        (*data)[keyFile->rawSize] = '\0';
+        *size = keyFile->rawSize;
+        return 0;
+    }
     output = c_string_new (NULL);
     if (output == NULL)
         return -1;
