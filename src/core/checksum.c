@@ -229,6 +229,21 @@ int c_checksum_hmac_reset (CChecksumHmac* context)
     return c_checksum_update (&context->inner, innerPad, sizeof (innerPad));
 }
 
+CChecksumHmac* c_checksum_hmac_copy (const CChecksumHmac* context)
+{
+    CChecksumHmac* result;
+
+    if (context == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    result = c_malloc (sizeof (*result));
+    if (result == NULL)
+        return NULL;
+    memcpy (result, context, sizeof (*result));
+    return result;
+}
+
 void c_checksum_hmac_free (CChecksumHmac* context)
 {
     if (context != NULL) {

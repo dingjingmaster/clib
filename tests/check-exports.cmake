@@ -169,6 +169,7 @@ set(
     c_checksum_hmac_update
     c_checksum_hmac_final
     c_checksum_hmac_reset
+    c_checksum_hmac_copy
     c_checksum_hmac_free
     c_checksum_sha256
     c_error_cause

@@ -41,6 +41,8 @@ C_API int c_checksum_hmac_update (CChecksumHmac* context, const void* data, size
 C_API int c_checksum_hmac_final (const CChecksumHmac* context, unsigned char* digest);
 /** @brief 保留密钥并清空当前消息，准备开始下一次 HMAC。 */
 C_API int c_checksum_hmac_reset (CChecksumHmac* context);
+/** @brief 复制当前 HMAC 上下文；结果使用 c_checksum_hmac_free() 释放。 */
+C_API CChecksumHmac* c_checksum_hmac_copy (const CChecksumHmac* context);
 /** @brief 释放 HMAC 上下文。 */
 C_API void c_checksum_hmac_free (CChecksumHmac* context);
 
