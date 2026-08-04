@@ -233,6 +233,8 @@ set(
     c_source_destroy
     c_source_set_priority
     c_timezone_current_offset
+    c_timezone_rules_get_identifier
+    c_timezone_rules_get_next_transition
     c_process_spawn
     c_process_spawn_with_environment
     c_process_spawn_with_directory

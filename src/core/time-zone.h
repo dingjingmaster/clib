@@ -4,6 +4,7 @@
 #include <clib/macro.h>
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 C_BEGIN_EXTERN_C
@@ -27,9 +28,15 @@ C_API int c_timezone_get_offset (const CTimeZone* timezone, int32_t* offsetSecon
 C_API CTimeZoneRules* c_timezone_rules_new (const char* name);
 /** 释放命名时区规则对象。 */
 C_API void c_timezone_rules_free (CTimeZoneRules* rules);
+/** 返回规则对象中的时区名借用字符串，直到 rules 释放前有效。 */
+C_API const char* c_timezone_rules_get_identifier (const CTimeZoneRules* rules);
 /** 按 Unix 秒查询历史偏移和夏令时状态。 */
 C_API int c_timezone_rules_get_offset (const CTimeZoneRules* rules, int64_t unixSeconds, int32_t* offsetSeconds,
                                        bool* isDst);
+/** 查询 unixSeconds 之后的下一次 transition；没有后续 transition 时返回 -1/ENOENT。 */
+C_API int c_timezone_rules_get_next_transition (const CTimeZoneRules* rules, int64_t unixSeconds,
+                                                int64_t* transitionSeconds, int32_t* oldOffsetSeconds,
+                                                int32_t* newOffsetSeconds, bool* newIsDst);
 C_API int c_timezone_rules_get_offsets (const CTimeZoneRules* rules, int32_t* offsets, size_t capacity, size_t* count);
 
 C_END_EXTERN_C

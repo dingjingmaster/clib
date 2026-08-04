@@ -185,7 +185,8 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - `CTimeZone` 是固定偏移值类型，不包含平台时区句柄；支持 UTC、显式偏移和初始化时读取当前系统偏移。
 - 当前系统偏移只在 `c_timezone_init_current()` 调用时采样，之后对象不会自动跟随系统时区变化。
 - `CTimeZoneRules` 从系统 zoneinfo 读取不可变命名规则，支持按 Unix 秒查询历史偏移/DST；DateTime 可使用该规则完成瞬时转换和本地时间初始化。
-- 时区查询的完整 transition 区间、identifier/abbreviation 和更完整格式化语义仍属于本需求后续阶段。
+- `c_timezone_rules_get_identifier()` 返回规则名借用字符串；`c_timezone_rules_get_next_transition()` 返回下一次切换时间、前后 offset 和新 DST 状态；无后续切换返回 `ENOENT`。
+- abbreviation、完整 transition 区间枚举和更完整格式化语义仍属于本需求后续阶段。
 - C.5 评估确认历史规则需要先冻结数据后端、版本、许可证和歧义本地时间策略；当前固定偏移 ABI 保持不变。
 
 ### 2.7 PathBuf
@@ -1240,6 +1241,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-03 | task | 完成 GLib core L2.2 DateTime DST/歧义状态首切片 | 新增按历史规则初始化 DateTime、正常/不存在/歧义状态和失败原子性 | DateTime/TimeZone 静态/共享定向 4/4；L2.3 全量门禁待完成 |
 | 2026-08-03 | task | 完成 GLib core L2.3 DateTime/TimeZone 历史规则首轮收口 | 收口 TZif v2/v3、历史 offset/DST、DateTime 本地时间状态、导出/安装和全量发布门禁 | DateTime/TimeZone 定向、普通/ASan/UBSan/TSan 全量 CTest 301/301、Valgrind memory 10/10、format-check 通过 |
 | 2026-08-04 | task | 启动 GLib core 233 DateTime/TimeZone 完整语义 | 增加 ISO-8601 解析/格式化、命名时区瞬时转换，并修复负 Unix 时间的偏移溢出判断；保留既有固定偏移 ABI | DateTime 定向 4/4、普通 CTest 329/330；安装消费者的 `variant-dict.h` 接线失败待 GVariant 阶段处理 |
+| 2026-08-04 | task | 扩展 GLib core 233 TimeZone transition 查询 | 增加规则 identifier 和下一次 transition 查询，返回前后 offset/DST；不改变既有 TZif 解析和固定偏移 ABI | DateTime/TimeZone 定向 6/6、format-check、diff check 通过 |
 | 2026-08-03 | task | 完成 GLib core L3.1 Source 扩展回调首切片 | 新增 prepare/check/dispatch 扩展 Source、手动触发和活动状态校验，保持旧 Source ABI | Source 静态/共享、导出和安装消费者定向 4/4；L3.2/L3.3 待完成 |
 | 2026-08-03 | task | 完成 GLib core L3.2 Source attach/detach 与 ready time 首切片 | 增加扩展 Source attach/detach、ready time 读写、分离后触发拒绝和跨线程安全投递边界 | Source 静态/共享定向通过；L3.3 全量并发门禁待完成 |
 | 2026-08-03 | task | 完成 GLib core L3.3 MainContext/Source 可扩展模型首轮收口 | 收口扩展 Source 回调、attach/detach、ready time、跨线程 trigger、独立头、导出/安装消费者和生命周期测试 | 普通/ASan/UBSan/TSan 全量 CTest 301/301、Valgrind memory 10/10、format-check、导出和安装消费者通过 |

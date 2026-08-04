@@ -3,6 +3,7 @@
 #include "timezone.h"
 
 #include "memory.h"
+#include "string-util.h"
 
 #include <errno.h>
 #include <stdio.h>
@@ -10,6 +11,7 @@
 
 struct _CTimeZoneRules
 {
+    char*    identifier;
     int64_t* transitions;
     uint8_t* transitionTypes;
     int32_t* offsets;
@@ -166,6 +168,12 @@ CTimeZoneRules* c_timezone_rules_new (const char* name)
         c_free (data);
         return NULL;
     }
+    rules->identifier = c_strdup (name);
+    if (rules->identifier == NULL) {
+        c_timezone_rules_free (rules);
+        c_free (data);
+        return NULL;
+    }
     rules->transitionCount = transitionCount;
     rules->typeCount = typeCount;
     rules->transitions = transitionCount == 0 ? NULL : c_malloc (transitionCount * sizeof (*rules->transitions));
@@ -197,11 +205,17 @@ void c_timezone_rules_free (CTimeZoneRules* rules)
 {
     if (rules == NULL)
         return;
+    c_free (rules->identifier);
     c_free (rules->transitions);
     c_free (rules->transitionTypes);
     c_free (rules->offsets);
     c_free (rules->daylight);
     c_free (rules);
+}
+
+const char* c_timezone_rules_get_identifier (const CTimeZoneRules* rules)
+{
+    return rules == NULL ? NULL : rules->identifier;
 }
 
 int c_timezone_rules_get_offset (const CTimeZoneRules* rules, int64_t unixSeconds, int32_t* offsetSeconds, bool* isDst)
@@ -231,6 +245,48 @@ int c_timezone_rules_get_offset (const CTimeZoneRules* rules, int64_t unixSecond
     }
     *offsetSeconds = rules->offsets[typeIndex];
     *isDst = rules->daylight[typeIndex];
+    return 0;
+}
+
+int c_timezone_rules_get_next_transition (const CTimeZoneRules* rules, int64_t unixSeconds,
+                                           int64_t* transitionSeconds, int32_t* oldOffsetSeconds,
+                                           int32_t* newOffsetSeconds, bool* newIsDst)
+{
+    uint32_t left;
+    uint32_t right;
+    uint32_t index;
+    uint32_t oldType;
+    uint32_t newType;
+
+    if (rules == NULL || transitionSeconds == NULL || oldOffsetSeconds == NULL || newOffsetSeconds == NULL ||
+        newIsDst == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    left = 0;
+    right = rules->transitionCount;
+    while (left < right) {
+        uint32_t middle = left + (right - left) / 2;
+        if (rules->transitions[middle] <= unixSeconds)
+            left = middle + 1;
+        else
+            right = middle;
+    }
+    if (left == rules->transitionCount) {
+        errno = ENOENT;
+        return -1;
+    }
+    index = left;
+    newType = rules->transitionTypes[index];
+    oldType = index == 0 ? 0 : rules->transitionTypes[index - 1];
+    if (oldType >= rules->typeCount || newType >= rules->typeCount) {
+        errno = EINVAL;
+        return -1;
+    }
+    *transitionSeconds = rules->transitions[index];
+    *oldOffsetSeconds = rules->offsets[oldType];
+    *newOffsetSeconds = rules->offsets[newType];
+    *newIsDst = rules->daylight[newType];
     return 0;
 }
 
