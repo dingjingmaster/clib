@@ -55,10 +55,39 @@ static void test_scanner_errors (void)
     c_scanner_free (scanner);
 }
 
+static void test_scanner_configuration (void)
+{
+    CScanner*     scanner;
+    CScannerToken token;
+
+    scanner = c_scanner_new (c_string_view_from_cstr ("# comment"));
+    assert (scanner != NULL);
+    assert (c_scanner_set_skip_comments (scanner, false) == 0);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_SYMBOL && token.text.data[0] == '#');
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_IDENTIFIER);
+    c_scanner_free (scanner);
+
+    scanner = c_scanner_new (c_string_view_from_cstr ("# line\n/* block */ value"));
+    assert (scanner != NULL);
+    assert (c_scanner_set_skip_single_comments (scanner, false) == 0);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_SYMBOL && token.text.data[0] == '#');
+    c_scanner_free (scanner);
+    scanner = c_scanner_new (c_string_view_from_cstr ("/* block */ value"));
+    assert (scanner != NULL);
+    assert (c_scanner_set_skip_multi_comments (scanner, false) == 0);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_SYMBOL && token.text.data[0] == '/');
+    c_scanner_free (scanner);
+    errno = 0;
+    assert (c_scanner_set_skip_comments (NULL, true) == -1 && errno == EINVAL);
+    assert (c_scanner_set_skip_single_comments (NULL, true) == -1 && errno == EINVAL);
+    assert (c_scanner_set_skip_multi_comments (NULL, true) == -1 && errno == EINVAL);
+}
+
 int main (void)
 {
     test_scanner_tokens ();
     test_scanner_symbols ();
     test_scanner_errors ();
+    test_scanner_configuration ();
     return 0;
 }

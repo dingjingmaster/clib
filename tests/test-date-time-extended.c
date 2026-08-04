@@ -11,6 +11,7 @@ int main (void)
     CDateTime       converted;
     CTimeZoneRules* rules;
     char*           text = NULL;
+    const char*     abbreviation = NULL;
     size_t          size = 0;
     size_t          errorOffset = 0;
     CDateTime       sentinel = {123, 456};
@@ -54,5 +55,20 @@ int main (void)
     rules = c_timezone_rules_new ("UTC");
     assert (rules != NULL && c_datetime_convert_timezone (&value, rules, &converted) == 0);
     c_timezone_rules_free (rules);
+
+    {
+        bool isDst;
+        rules = c_timezone_rules_new ("America/New_York");
+        assert (rules != NULL);
+        assert (c_datetime_parse_iso8601 (c_string_view_from_cstr ("2020-01-15T12:00:00Z"), &value, &errorOffset) == 0);
+        assert (c_datetime_get_timezone_abbreviation (&value, rules, &abbreviation) == 0 &&
+                strcmp (abbreviation, "EST") == 0);
+        assert (c_datetime_is_daylight_savings (&value, rules, &isDst) == 0 && !isDst);
+        assert (c_datetime_parse_iso8601 (c_string_view_from_cstr ("2020-07-15T12:00:00Z"), &value, &errorOffset) == 0);
+        assert (c_datetime_get_timezone_abbreviation (&value, rules, &abbreviation) == 0 &&
+                strcmp (abbreviation, "EDT") == 0);
+        assert (c_datetime_is_daylight_savings (&value, rules, &isDst) == 0 && isDst);
+        c_timezone_rules_free (rules);
+    }
     return 0;
 }

@@ -1153,12 +1153,17 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-04 | task | 增加 Option Context 帮助文本 | 增加摘要、短/长选项和参数类型的确定性帮助文本生成 | Option 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 Option Context 解析回调 | 增加解析后回调，回调可观察已写入选项和压缩后的剩余参数；上下文仍只允许单次解析 | Option 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 Option Context 选项分组 | 增加带标题的选项分组和分组帮助输出，保持既有无分组帮助格式 | Option 静态/共享、格式检查和共享库导出测试通过 |
+| 2026-08-04 | task | 增加 Option 显式布尔参数 | 增加 `C_OPTION_ARG_BOOLEAN`，接受 `true/false` 与 `1/0`，保持无值 flag 兼容并在帮助中显示 BOOLEAN | Option 静态/共享、导出和全量 CTest 通过 |
+| 2026-08-04 | task | 增加 Option 浮点参数 | 增加 `C_OPTION_ARG_DOUBLE`，复用 ASCII 浮点解析，帮助显示 DOUBLE 并保持失败输出不改 | Option 静态/共享、导出和全量 CTest 通过 |
+| 2026-08-04 | task | 增加 Option 32 位整数参数 | 增加 `C_OPTION_ARG_INT32` 和范围校验，溢出返回 ERANGE 且保持目标值不变 | Option 静态/共享、导出和全量 CTest 通过 |
+| 2026-08-04 | task | 增加 Option 字符串数组参数 | 增加可重复出现的 `C_OPTION_ARG_STRING_ARRAY`，追加拥有型副本并按 `c_strv_free()` 释放 | Option 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-04 | task | 增加 Regex 拥有型 MatchInfo | 增加复制输入文本、匹配状态、捕获数量和捕获文本视图查询，保持既有一次性匹配 ABI | Regex 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 Regex literal replace/split | 增加受资源限制的全匹配原样替换和字符串向量分割，覆盖 UTF-8 边界及零长度匹配推进 | Regex 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 Regex MatchInfo 迭代 | MatchInfo 独立复制编译模式，支持释放 CRegex 后迭代后续匹配 | Regex 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 Regex 反向引用替换 | `c_regex_replace()` 支持 `\\1` 与 `\\g{1}` 捕获组引用，并覆盖无效组号失败语义 | Regex 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 Regex 编译 flags | 新增 `c_regex_new_full()`，支持 caseless、multiline、dotall、extended flags，旧构造保持默认行为 | Regex 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 Scanner symbol 表 | 增加标识符到整数值的注册、更新和 token 命中语义，保持未注册标识符兼容 | Scanner 静态/共享、格式检查和共享库导出测试通过 |
+| 2026-08-04 | task | 增加 Scanner 注释跳过配置 | 增加默认启用、可分别关闭的单行/块注释跳过开关，关闭时保持原始 token 扫描 | Scanner 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-04 | fix | 修正 TimeZone offset 列表去重 | 容量不足时按规则类型完整去重并返回准确所需容量 | TimeZone 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-02 | task | 完成 M10 GNU MO 内存目录首切片 | 增加 MO 字节序/表校验、单数与双形式复数查询和公共发布接线 | MO 静态/共享、ASan/UBSan、全量 CTest 186/186、格式与安装导出通过 |
 | 2026-08-04 | task | 增加 GNU MO 文件加载 | 增加从文件读取 MO 数据并保持失败原子性的 API，复用既有字节序和表校验 | MO 静态/共享、格式检查和共享库导出测试通过 |
@@ -1272,6 +1277,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-04 | task | 增加 DateTime pattern 组合字段 | 增加 `%F/%D/%R/%T/%r/%n/%t` 常用组合和空白字段 | DateTime Extended 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 扩展 DateTime 周历格式化 | 增加 `%C/%y/%u/%w/%U/%W/%V/%G/%g` 年份、星期和 ISO 周历字段，保持固定英文输出和失败原子性 | DateTime Extended、format-check 和共享库导出测试通过 |
 | 2026-08-04 | task | 扩展 DateTime 常用组合格式化 | 增加 `%c/%x/%X/%v` 日期时间组合字段，保持固定英文月份/星期输出 | DateTime Extended、format-check 和共享库导出测试通过 |
+| 2026-08-04 | task | 增加 DateTime 命名时区状态查询 | 增加按瞬时查询时区缩写和夏令时状态的只读 API，复用既有 TZif 规则和失败语义 | 普通 CTest 306/306；DateTime/TimeZone、头文件、导出和安装消费者通过 |
 | 2026-08-04 | task | 增加 TimeZone abbreviation 查询 | 保留 TZif ttinfo 缩写表并按 Unix 瞬时查询 EST/EDT 等时区缩写 | TimeZone 定向 8/8、format-check 和共享库导出测试通过 |
 | 2026-08-03 | task | 完成 GLib core L3.1 Source 扩展回调首切片 | 新增 prepare/check/dispatch 扩展 Source、手动触发和活动状态校验，保持旧 Source ABI | Source 静态/共享、导出和安装消费者定向 4/4；L3.2/L3.3 待完成 |
 | 2026-08-03 | task | 完成 GLib core L3.2 Source attach/detach 与 ready time 首切片 | 增加扩展 Source attach/detach、ready time 读写、分离后触发拒绝和跨线程安全投递边界 | Source 静态/共享定向通过；L3.3 全量并发门禁待完成 |

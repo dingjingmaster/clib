@@ -677,3 +677,33 @@ int c_datetime_convert_timezone (const CDateTime* source, const CTimeZoneRules* 
     result->utcOffsetSeconds = offset;
     return 0;
 }
+
+int c_datetime_get_timezone_abbreviation (const CDateTime* dateTime, const CTimeZoneRules* rules,
+                                          const char** abbreviation)
+{
+    int64_t unixSeconds;
+
+    if (dateTime == NULL || rules == NULL || abbreviation == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    unixSeconds = dateTime->unixUs / C_DATETIME_US_PER_SECOND;
+    if (dateTime->unixUs < 0 && dateTime->unixUs % C_DATETIME_US_PER_SECOND != 0)
+        --unixSeconds;
+    return c_timezone_rules_get_abbreviation (rules, unixSeconds, abbreviation);
+}
+
+int c_datetime_is_daylight_savings (const CDateTime* dateTime, const CTimeZoneRules* rules, bool* isDst)
+{
+    int64_t unixSeconds;
+    int32_t offset;
+
+    if (dateTime == NULL || rules == NULL || isDst == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    unixSeconds = dateTime->unixUs / C_DATETIME_US_PER_SECOND;
+    if (dateTime->unixUs < 0 && dateTime->unixUs % C_DATETIME_US_PER_SECOND != 0)
+        --unixSeconds;
+    return c_timezone_rules_get_offset (rules, unixSeconds, &offset, isDst);
+}

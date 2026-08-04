@@ -13,7 +13,11 @@ typedef enum
 {
     C_OPTION_ARG_NONE,
     C_OPTION_ARG_STRING,
-    C_OPTION_ARG_INT64
+    C_OPTION_ARG_INT64,
+    C_OPTION_ARG_BOOLEAN,
+    C_OPTION_ARG_DOUBLE,
+    C_OPTION_ARG_INT32,
+    C_OPTION_ARG_STRING_ARRAY
 } COptionArg;
 
 typedef struct _COptionContext COptionContext;

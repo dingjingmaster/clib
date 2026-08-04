@@ -58,6 +58,11 @@ C_API int c_datetime_format_iso8601 (const CDateTime* dateTime, bool includeMicr
 C_API int c_datetime_format_pattern (const CDateTime* dateTime, CStringView pattern, char** text, size_t* size);
 /** @brief 使用同一瞬时值转换到命名时区的当前历史偏移。 */
 C_API int c_datetime_convert_timezone (const CDateTime* source, const CTimeZoneRules* rules, CDateTime* result);
+/** @brief 查询 DateTime 瞬时在命名时区中的缩写；结果借用 rules。 */
+C_API int c_datetime_get_timezone_abbreviation (const CDateTime* dateTime, const CTimeZoneRules* rules,
+                                                const char** abbreviation);
+/** @brief 查询 DateTime 瞬时在命名时区中是否处于夏令时。 */
+C_API int c_datetime_is_daylight_savings (const CDateTime* dateTime, const CTimeZoneRules* rules, bool* isDst);
 
 C_END_EXTERN_C
 

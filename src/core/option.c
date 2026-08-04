@@ -8,6 +8,7 @@
 #include <clib/string.h>
 
 #include <errno.h>
+#include <limits.h>
 #include <string.h>
 
 struct _COptionContext
@@ -48,6 +49,8 @@ static const COptionEntry* c_option_short (const COptionEntry* entries, size_t c
 static int c_option_value (const COptionEntry* entry, const char* value)
 {
     int64_t integerValue;
+    bool    booleanValue;
+    double  doubleValue;
     size_t  consumed;
     char*   stringValue;
     if (entry->arg == C_OPTION_ARG_NONE) {
@@ -71,10 +74,66 @@ static int c_option_value (const COptionEntry* entry, const char* value)
             c_free (stringValue);
         return 0;
     }
+    if (entry->arg == C_OPTION_ARG_STRING_ARRAY) {
+        char** values;
+        size_t count = 0;
+        stringValue = c_strdup (value);
+        if (stringValue == NULL)
+            return -1;
+        if (entry->target == NULL) {
+            c_free (stringValue);
+            return 0;
+        }
+        values = *(char***)entry->target;
+        if (values != NULL)
+            while (values[count] != NULL)
+                ++count;
+        values = c_realloc_array (values, count + 2, sizeof (*values));
+        if (values == NULL) {
+            c_free (stringValue);
+            return -1;
+        }
+        values[count] = stringValue;
+        values[count + 1] = NULL;
+        *(char***)entry->target = values;
+        return 0;
+    }
+    if (entry->arg == C_OPTION_ARG_BOOLEAN) {
+        if (strcmp (value, "true") == 0 || strcmp (value, "1") == 0)
+            booleanValue = true;
+        else if (strcmp (value, "false") == 0 || strcmp (value, "0") == 0)
+            booleanValue = false;
+        else {
+            errno = EINVAL;
+            return -1;
+        }
+        if (entry->target != NULL)
+            *(bool*)entry->target = booleanValue;
+        return 0;
+    }
+    if (entry->arg == C_OPTION_ARG_DOUBLE) {
+        if (c_ascii_to_double (c_string_view_from_cstr (value), &doubleValue, &consumed) != 0 ||
+            value[consumed] != '\0') {
+            errno = EINVAL;
+            return -1;
+        }
+        if (entry->target != NULL)
+            *(double*)entry->target = doubleValue;
+        return 0;
+    }
     if (c_ascii_to_int64 (c_string_view_from_cstr (value), 0, &integerValue, &consumed) != 0 ||
         value[consumed] != '\0') {
         errno = EINVAL;
         return -1;
+    }
+    if (entry->arg == C_OPTION_ARG_INT32) {
+        if (integerValue < INT32_MIN || integerValue > INT32_MAX) {
+            errno = ERANGE;
+            return -1;
+        }
+        if (entry->target != NULL)
+            *(int32_t*)entry->target = (int32_t)integerValue;
+        return 0;
     }
     if (entry->target != NULL)
         *(int64_t*)entry->target = integerValue;
@@ -279,7 +338,13 @@ int c_option_context_get_help (const COptionContext* context, char** help)
             if (c_string_append (output, "--") != 0 || c_string_append (output, entry->longName) != 0)
                 goto error;
         }
-        argumentName = entry->arg == C_OPTION_ARG_STRING ? " STRING" : entry->arg == C_OPTION_ARG_INT64 ? " INT64" : "";
+        argumentName = entry->arg == C_OPTION_ARG_STRING         ? " STRING"
+                       : entry->arg == C_OPTION_ARG_INT64        ? " INT64"
+                       : entry->arg == C_OPTION_ARG_BOOLEAN      ? " BOOLEAN"
+                       : entry->arg == C_OPTION_ARG_DOUBLE       ? " DOUBLE"
+                       : entry->arg == C_OPTION_ARG_INT32        ? " INT32"
+                       : entry->arg == C_OPTION_ARG_STRING_ARRAY ? " STRINGS"
+                                                                 : "";
         if (c_string_append (output, argumentName) != 0 || c_string_append_char (output, '\n') != 0)
             goto error;
     }

@@ -53,8 +53,14 @@ struct _CScannerToken
 C_API CScanner* c_scanner_new (CStringView input);
 C_API void      c_scanner_free (CScanner* scanner);
 C_API int       c_scanner_add_symbol (CScanner* scanner, CStringView name, int64_t value);
-C_API int       c_scanner_next (CScanner* scanner, CScannerToken* token);
-C_API bool      c_scanner_is_finished (const CScanner* scanner);
+/** @brief 设置是否跳过单行和块注释；默认启用。 */
+C_API int c_scanner_set_skip_comments (CScanner* scanner, bool skipComments);
+/** @brief 设置是否跳过 `#` 单行注释。 */
+C_API int c_scanner_set_skip_single_comments (CScanner* scanner, bool skipComments);
+/** @brief 设置是否跳过块注释。 */
+C_API int  c_scanner_set_skip_multi_comments (CScanner* scanner, bool skipComments);
+C_API int  c_scanner_next (CScanner* scanner, CScannerToken* token);
+C_API bool c_scanner_is_finished (const CScanner* scanner);
 
 C_END_EXTERN_C
 

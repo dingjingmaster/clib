@@ -15,6 +15,8 @@ struct _CScanner
     size_t      line;
     size_t      column;
     bool        finished;
+    bool        skipSingleComments;
+    bool        skipMultiComments;
     struct
     {
         char*   name;
@@ -81,14 +83,15 @@ static int c_scanner_skip (CScanner* scanner)
             }
             c_scanner_advance (scanner, scanner->offset + 1);
         }
-        if (scanner->offset < scanner->input.size && scanner->input.data[scanner->offset] == '#') {
+        if (scanner->skipSingleComments && scanner->offset < scanner->input.size &&
+            scanner->input.data[scanner->offset] == '#') {
             while (scanner->offset < scanner->input.size && scanner->input.data[scanner->offset] != '\n') {
                 c_scanner_advance (scanner, scanner->offset + 1);
             }
             continue;
         }
-        if (scanner->offset + 1 < scanner->input.size && scanner->input.data[scanner->offset] == '/' &&
-            scanner->input.data[scanner->offset + 1] == '*') {
+        if (scanner->skipMultiComments && scanner->offset + 1 < scanner->input.size &&
+            scanner->input.data[scanner->offset] == '/' && scanner->input.data[scanner->offset + 1] == '*') {
             size_t start = scanner->offset;
             c_scanner_advance (scanner, scanner->offset + 2);
             while (scanner->offset + 1 < scanner->input.size &&
@@ -121,6 +124,8 @@ CScanner* c_scanner_new (CStringView input)
     scanner->input = input;
     scanner->line = 1;
     scanner->column = 1;
+    scanner->skipSingleComments = true;
+    scanner->skipMultiComments = true;
     return scanner;
 }
 
@@ -165,6 +170,37 @@ int c_scanner_add_symbol (CScanner* scanner, CStringView name, int64_t value)
     scanner->symbols[scanner->symbolCount].size = name.size;
     scanner->symbols[scanner->symbolCount].value = value;
     ++scanner->symbolCount;
+    return 0;
+}
+
+int c_scanner_set_skip_comments (CScanner* scanner, bool skipComments)
+{
+    if (scanner == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    scanner->skipSingleComments = skipComments;
+    scanner->skipMultiComments = skipComments;
+    return 0;
+}
+
+int c_scanner_set_skip_single_comments (CScanner* scanner, bool skipComments)
+{
+    if (scanner == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    scanner->skipSingleComments = skipComments;
+    return 0;
+}
+
+int c_scanner_set_skip_multi_comments (CScanner* scanner, bool skipComments)
+{
+    if (scanner == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    scanner->skipMultiComments = skipComments;
     return 0;
 }
 

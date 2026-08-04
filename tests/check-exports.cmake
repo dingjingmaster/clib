@@ -512,6 +512,9 @@ set(
     c_regex_new_full
     c_scanner_free
     c_scanner_add_symbol
+    c_scanner_set_skip_comments
+    c_scanner_set_skip_single_comments
+    c_scanner_set_skip_multi_comments
     c_scanner_is_finished
     c_scanner_new
     c_scanner_next
@@ -688,6 +691,8 @@ set(
     c_datetime_format_iso8601
     c_datetime_format_pattern
     c_datetime_convert_timezone
+    c_datetime_get_timezone_abbreviation
+    c_datetime_is_daylight_savings
     c_variant_get_uint64
     c_variant_is_container
     c_variant_is_of_type

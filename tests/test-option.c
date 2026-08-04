@@ -1,5 +1,6 @@
 #include <clib/memory.h>
 #include <clib/option.h>
+#include <clib/string-util.h>
 
 #include <assert.h>
 #include <errno.h>
@@ -58,24 +59,67 @@ int main (void)
     bool         verbose = false;
     int64_t      number = 0;
     char*        name = NULL;
+    bool         enabled = false;
+    double       ratio = 0.0;
+    int32_t      count = 0;
+    char**       tags = NULL;
     char         arg0[] = "app";
     char         arg1[] = "-v";
     char         arg2[] = "--number=42";
     char         arg3[] = "--name";
     char         arg4[] = "demo";
     char         arg5[] = "rest";
-    char*        arguments[] = {arg0, arg1, arg2, arg3, arg4, arg5, NULL};
+    char         arg6[] = "--enabled=false";
+    char         arg7[] = "--ratio=1.25";
+    char         arg8[] = "--count=-7";
+    char         arg9[] = "--tag=one";
+    char         arg10[] = "--tag";
+    char         arg11[] = "two";
+    char*        arguments[] = {arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, NULL};
     COptionEntry entries[] = {
-        {"verbose", 'v', C_OPTION_ARG_NONE, &verbose},
-        {"number", 'n', C_OPTION_ARG_INT64, &number},
-        {"name", 'N', C_OPTION_ARG_STRING, &name},
+        {"verbose", 'v', C_OPTION_ARG_NONE, &verbose},  {"number", 'n', C_OPTION_ARG_INT64, &number},
+        {"name", 'N', C_OPTION_ARG_STRING, &name},      {"enabled", 'e', C_OPTION_ARG_BOOLEAN, &enabled},
+        {"ratio", 'r', C_OPTION_ARG_DOUBLE, &ratio},    {"count", 'c', C_OPTION_ARG_INT32, &count},
+        {"tag", 't', C_OPTION_ARG_STRING_ARRAY, &tags},
     };
-    int    argumentCount = 6;
+    int    argumentCount = 12;
     char** argumentPointer = arguments;
-    assert (c_option_parse (&argumentCount, &argumentPointer, entries, 3, false) == 0);
-    assert (verbose && number == 42 && name != NULL && strcmp (name, "demo") == 0);
+    assert (c_option_parse (&argumentCount, &argumentPointer, entries, 7, false) == 0);
+    assert (verbose && number == 42 && name != NULL && strcmp (name, "demo") == 0 && !enabled && ratio == 1.25 &&
+            count == -7);
+    assert (tags != NULL && strcmp (tags[0], "one") == 0 && strcmp (tags[1], "two") == 0 && tags[2] == NULL);
     assert (argumentCount == 2 && strcmp (arguments[1], "rest") == 0);
     c_free (name);
+    c_strv_free (tags, 2);
+    enabled = true;
+    {
+        char*  booleanArguments[] = {arg0, "--enabled", "true", NULL};
+        char** booleanArgumentPointer = booleanArguments;
+        int    booleanArgumentCount = 3;
+        assert (c_option_parse (&booleanArgumentCount, &booleanArgumentPointer, entries, 7, false) == 0 && enabled);
+    }
+    {
+        char*  booleanArguments[] = {arg0, "--enabled=maybe", NULL};
+        char** booleanArgumentPointer = booleanArguments;
+        int    booleanArgumentCount = 2;
+        errno = 0;
+        assert (c_option_parse (&booleanArgumentCount, &booleanArgumentPointer, entries, 7, false) == -1 &&
+                errno == EINVAL);
+    }
+    {
+        char*  doubleArguments[] = {arg0, "--ratio", "2.5", NULL};
+        char** doubleArgumentPointer = doubleArguments;
+        int    doubleArgumentCount = 3;
+        assert (c_option_parse (&doubleArgumentCount, &doubleArgumentPointer, entries, 7, false) == 0 && ratio == 2.5);
+    }
+    {
+        char*  integerArguments[] = {arg0, "--count=2147483648", NULL};
+        char** integerArgumentPointer = integerArguments;
+        int    integerArgumentCount = 2;
+        errno = 0;
+        assert (c_option_parse (&integerArgumentCount, &integerArgumentPointer, entries, 7, false) == -1 &&
+                errno == ERANGE && count == -7);
+    }
     test_context ();
     test_group_help ();
     return 0;
