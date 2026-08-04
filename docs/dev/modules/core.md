@@ -584,7 +584,7 @@ Default_Ignorable_Code_Point 范围。
 
 ### 2.24 CScanner 词法扫描
 
-`CScanner` 借用 UTF-8 输入视图，不复制输入；`c_scanner_next()` 输出带字节范围、1-based 行列和数值字段的 token，当前支持 EOF、错误、标识符、整数、浮点数、字符串、字符和单字节符号。空白默认跳过，可通过 `c_scanner_set_skip_whitespace()` 关闭；`#` 单行注释和 `/* */` 多行注释默认跳过，`//` C++ 风格单行注释可显式开启；整数默认识别十进制、`0b` 二进制、`0o` 八进制和 `0x` 十六进制，可通过 `c_scanner_set_number_bases()` 独立关闭后三种进制；浮点扫描默认开启，可通过 `c_scanner_set_scan_float()` 关闭；单引号和双引号字符串可通过 `c_scanner_set_scan_strings()` 独立关闭；标识符连字符默认开启，可通过 `c_scanner_set_identifier_dash()` 关闭。符号表默认大小写敏感，可通过 `c_scanner_set_case_sensitive_symbols()` 关闭并启用 ASCII 大小写折叠。输入、数值、转义和未闭合结构错误终止扫描并保留错误 token。`c_scanner_add_symbol()`/`c_scanner_remove_symbol()` 可增删带 `symbolValue` 的 `SYMBOL` token，重复注册更新值，删除不存在的符号返回 `ENOENT`；未注册标识符保持原语义。扫描器不执行文件/环境访问，不依赖 locale 或第三方库。
+`CScanner` 借用 UTF-8 输入视图，不复制输入；`c_scanner_next()` 输出带字节范围、1-based 行列和数值字段的 token，当前支持 EOF、错误、标识符、整数、浮点数、字符串、字符和单字节符号。空白默认跳过，可通过 `c_scanner_set_skip_whitespace()` 关闭；`#` 单行注释和 `/* */` 多行注释默认跳过，`//` C++ 风格单行注释可显式开启；整数默认识别十进制、`0b` 二进制、`0o` 八进制和 `0x` 十六进制，可通过 `c_scanner_set_number_bases()` 独立关闭后三种进制；浮点扫描默认开启，可通过 `c_scanner_set_scan_float()` 关闭；单引号和双引号字符串可通过 `c_scanner_set_scan_strings()` 独立关闭；标识符扫描默认开启，可通过 `c_scanner_set_scan_identifier()` 关闭；标识符连字符默认开启，可通过 `c_scanner_set_identifier_dash()` 关闭。符号表默认大小写敏感，可通过 `c_scanner_set_case_sensitive_symbols()` 关闭并启用 ASCII 大小写折叠。输入、数值、转义和未闭合结构错误终止扫描并保留错误 token。`c_scanner_add_symbol()`/`c_scanner_remove_symbol()` 可增删带 `symbolValue` 的 `SYMBOL` token，重复注册更新值，删除不存在的符号返回 `ENOENT`；未注册标识符保持原语义。扫描器不执行文件/环境访问，不依赖 locale 或第三方库。
 
 ### 2.25 所有权词汇
 

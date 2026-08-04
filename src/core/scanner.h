@@ -73,7 +73,9 @@ C_API int c_scanner_set_skip_whitespace (CScanner* scanner, bool skipWhitespace)
 /** @brief 设置是否扫描浮点数；默认启用。 */
 C_API int c_scanner_set_scan_float (CScanner* scanner, bool scanFloat);
 /** @brief 设置是否识别单引号和双引号字符串；默认均启用。 */
-C_API int  c_scanner_set_scan_strings (CScanner* scanner, bool scanSingle, bool scanDouble);
+C_API int c_scanner_set_scan_strings (CScanner* scanner, bool scanSingle, bool scanDouble);
+/** @brief 设置是否扫描标识符；默认启用。 */
+C_API int  c_scanner_set_scan_identifier (CScanner* scanner, bool scanIdentifier);
 C_API int  c_scanner_next (CScanner* scanner, CScannerToken* token);
 C_API bool c_scanner_is_finished (const CScanner* scanner);
 

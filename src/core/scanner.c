@@ -27,6 +27,7 @@ struct _CScanner
     bool        scanFloat;
     bool        scanStringSingle;
     bool        scanStringDouble;
+    bool        scanIdentifier;
     struct
     {
         char*   name;
@@ -172,6 +173,7 @@ CScanner* c_scanner_new (CStringView input)
     scanner->scanFloat = true;
     scanner->scanStringSingle = true;
     scanner->scanStringDouble = true;
+    scanner->scanIdentifier = true;
     return scanner;
 }
 
@@ -347,6 +349,16 @@ int c_scanner_set_scan_strings (CScanner* scanner, bool scanSingle, bool scanDou
     return 0;
 }
 
+int c_scanner_set_scan_identifier (CScanner* scanner, bool scanIdentifier)
+{
+    if (scanner == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    scanner->scanIdentifier = scanIdentifier;
+    return 0;
+}
+
 bool c_scanner_is_finished (const CScanner* scanner)
 {
     return scanner != NULL && scanner->finished;
@@ -397,7 +409,8 @@ int c_scanner_next (CScanner* scanner, CScannerToken* token)
     if (c_utf8_next (scanner->input, start, &end, &codePoint) != 0) {
         return c_scanner_set_error (scanner, token, start, C_SCANNER_ERROR_INVALID_UTF8);
     }
-    if (c_scanner_ascii_identifier_first ((unsigned char)scanner->input.data[start]) || codePoint >= 0x80) {
+    if (scanner->scanIdentifier &&
+        (c_scanner_ascii_identifier_first ((unsigned char)scanner->input.data[start]) || codePoint >= 0x80)) {
         c_scanner_advance (scanner, end);
         while (scanner->offset < scanner->input.size) {
             if (c_utf8_next (scanner->input, scanner->offset, &end, &codePoint) != 0) {
