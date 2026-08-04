@@ -21,6 +21,7 @@ static void test_format_preservation (void)
     size_t            errorOffset;
 
     assert (bookmark != NULL);
+    assert (c_bookmark_file_get_size (bookmark) == c_bookmark_file_size (bookmark));
     assert (c_bookmark_file_load (bookmark, c_string_view_from_data (source, sizeof (source) - 1), &errorOffset) == 0);
     assert (c_bookmark_file_to_data (bookmark, &data, &size) == 0 && size == sizeof (source) - 1 &&
             memcmp (data, source, size) == 0);

@@ -534,6 +534,11 @@ size_t c_bookmark_file_size (const CBookmarkFile* bookmark)
     return bookmark == NULL ? 0 : bookmark->size;
 }
 
+size_t c_bookmark_file_get_size (const CBookmarkFile* bookmark)
+{
+    return c_bookmark_file_size (bookmark);
+}
+
 int c_bookmark_file_get_uris (const CBookmarkFile* bookmark, char*** values, size_t* count)
 {
     char** result;

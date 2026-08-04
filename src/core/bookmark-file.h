@@ -34,6 +34,8 @@ C_API int c_bookmark_file_add_item (CBookmarkFile* bookmark, CStringView uri);
 C_API bool c_bookmark_file_has_item (const CBookmarkFile* bookmark, CStringView uri);
 /** @brief 获取 Bookmark 条目数量。 */
 C_API size_t c_bookmark_file_size (const CBookmarkFile* bookmark);
+/** @brief 获取 Bookmark 条目数量；GLib 兼容命名入口。 */
+C_API size_t c_bookmark_file_get_size (const CBookmarkFile* bookmark);
 /**
  * @brief 获取 URI 快照；结果使用 c_strv_free() 释放。
  * @note 结果按文件中的条目顺序返回；失败时不修改输出参数。

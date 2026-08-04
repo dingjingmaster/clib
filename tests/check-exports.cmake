@@ -692,6 +692,7 @@ set(
     c_bookmark_file_get_uris
     c_bookmark_file_get_description
     c_bookmark_file_size
+    c_bookmark_file_get_size
     c_bookmark_file_get_title
     c_bookmark_file_has_item
     c_bookmark_file_load
