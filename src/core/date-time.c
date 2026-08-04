@@ -9,6 +9,27 @@
 #include <errno.h>
 #include <limits.h>
 #include <stdio.h>
+
+static uint32_t c_datetime_day_of_year (const CDate* date)
+{
+    static const uint8_t days[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    uint32_t             result = date->day;
+    uint32_t             month;
+    for (month = 1; month < date->month; ++month)
+        result += (uint32_t)days[month - 1] +
+                  (uint32_t)(month == 2 && date->year % 4 == 0 && (date->year % 100 != 0 || date->year % 400 == 0));
+    return result;
+}
+
+static uint32_t c_datetime_weekday (const CDate* date)
+{
+    int32_t              year = date->year;
+    uint32_t             month = date->month;
+    static const uint8_t offsets[] = {0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4};
+    if (month < 3)
+        --year;
+    return (uint32_t)((year + year / 4 - year / 100 + year / 400 + offsets[month - 1] + date->day) % 7);
+}
 #include <string.h>
 
 #define C_DATETIME_US_PER_SECOND INT64_C (1000000)
@@ -434,8 +455,46 @@ int c_datetime_format_pattern (const CDateTime* dateTime, CStringView pattern, c
         case 'd':
             length = snprintf (part, sizeof (part), "%02u", date.day);
             break;
+        case 'e':
+            length = snprintf (part, sizeof (part), "%2u", date.day);
+            break;
+        case 'j':
+            length = snprintf (part, sizeof (part), "%03u", c_datetime_day_of_year (&date));
+            break;
+        case 'a': {
+            static const char* names[] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
+            length = snprintf (part, sizeof (part), "%s", names[c_datetime_weekday (&date)]);
+            break;
+        }
+        case 'A': {
+            static const char* names[] = {"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"};
+            length = snprintf (part, sizeof (part), "%s", names[c_datetime_weekday (&date)]);
+            break;
+        }
+        case 'b':
+        case 'h': {
+            static const char* names[] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun",
+                                          "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+            length = snprintf (part, sizeof (part), "%s", names[date.month - 1]);
+            break;
+        }
+        case 'B': {
+            static const char* names[] = {"January", "February", "March",     "April",   "May",      "June",
+                                          "July",    "August",   "September", "October", "November", "December"};
+            length = snprintf (part, sizeof (part), "%s", names[date.month - 1]);
+            break;
+        }
         case 'H':
             length = snprintf (part, sizeof (part), "%02u", hour);
+            break;
+        case 'k':
+            length = snprintf (part, sizeof (part), "%2u", hour);
+            break;
+        case 'I':
+            length = snprintf (part, sizeof (part), "%02u", hour % 12 == 0 ? 12 : hour % 12);
+            break;
+        case 'l':
+            length = snprintf (part, sizeof (part), "%2u", hour % 12 == 0 ? 12 : hour % 12);
             break;
         case 'M':
             length = snprintf (part, sizeof (part), "%02u", minute);
@@ -446,6 +505,16 @@ int c_datetime_format_pattern (const CDateTime* dateTime, CStringView pattern, c
         case 'f':
             length = snprintf (part, sizeof (part), "%06u", microsecond);
             break;
+        case 'p':
+            length = snprintf (part, sizeof (part), "%s", hour < 12 ? "AM" : "PM");
+            break;
+        case 's': {
+            int64_t seconds = dateTime->unixUs / 1000000;
+            if (dateTime->unixUs < 0 && dateTime->unixUs % 1000000 != 0)
+                --seconds;
+            length = snprintf (part, sizeof (part), "%lld", (long long)seconds);
+            break;
+        }
         case 'z': {
             int32_t  offset = dateTime->utcOffsetSeconds;
             char     sign = offset < 0 ? '-' : '+';
