@@ -841,6 +841,50 @@ int c_key_file_get_string_list (const CKeyFile* keyFile, CStringView group, CStr
     return 0;
 }
 
+int c_key_file_get_int64_list (const CKeyFile* keyFile, CStringView group, CStringView key, int64_t** values,
+                               size_t* count)
+{
+    char**   strings;
+    size_t   stringCount;
+    int64_t* result;
+    size_t   index;
+
+    if (values == NULL || count == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_key_file_get_string_list (keyFile, group, key, &strings, &stringCount) != 0)
+        return -1;
+    if (stringCount == 1 && strings[0][0] == '\0') {
+        result = c_malloc (sizeof (*result));
+        c_strv_free (strings, stringCount);
+        if (result == NULL)
+            return -1;
+        *values = result;
+        *count = 0;
+        return 0;
+    }
+    result = c_malloc_array (stringCount, sizeof (*result));
+    if (result == NULL) {
+        c_strv_free (strings, stringCount);
+        return -1;
+    }
+    for (index = 0; index < stringCount; ++index) {
+        size_t consumed;
+        if (c_ascii_to_int64 (c_string_view_from_cstr (strings[index]), 10, &result[index], &consumed) != 0 ||
+            consumed != strlen (strings[index])) {
+            c_free (result);
+            c_strv_free (strings, stringCount);
+            errno = EINVAL;
+            return -1;
+        }
+    }
+    c_strv_free (strings, stringCount);
+    *values = result;
+    *count = stringCount;
+    return 0;
+}
+
 int c_key_file_set_string (CKeyFile* keyFile, CStringView group, CStringView key, CStringView value)
 {
     if (keyFile == NULL || group.size == 0 || group.data == NULL || key.size == 0 || key.data == NULL ||
@@ -963,6 +1007,41 @@ int c_key_file_set_string_list (CKeyFile* keyFile, CStringView group, CStringVie
     result = c_key_file_set_string (keyFile, group, key, (CStringView){text, length});
     c_free (text);
     return result;
+}
+
+int c_key_file_set_int64_list (CKeyFile* keyFile, CStringView group, CStringView key, const int64_t* values,
+                               size_t count)
+{
+    CString* output;
+    size_t   index;
+
+    if (count != 0 && values == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    output = c_string_new (NULL);
+    if (output == NULL)
+        return -1;
+    for (index = 0; index < count; ++index) {
+        char   buffer[32];
+        size_t required;
+        if ((index != 0 && c_string_append_char (output, ';') != 0) ||
+            c_ascii_from_int64 (values[index], 10, buffer, sizeof (buffer), &required) != 0 ||
+            c_string_append_length (output, buffer, required) != 0) {
+            c_string_free (output);
+            return -1;
+        }
+    }
+    {
+        char*  data;
+        size_t size;
+        int    result = c_string_free_to_data (output, &data, &size);
+        if (result != 0)
+            return -1;
+        result = c_key_file_set_string (keyFile, group, key, (CStringView){data, size});
+        c_free (data);
+        return result;
+    }
 }
 
 int c_key_file_to_data (const CKeyFile* keyFile, char** data, size_t* size)

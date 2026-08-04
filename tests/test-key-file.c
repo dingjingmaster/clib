@@ -83,14 +83,17 @@ static void test_key_file_round_trip (void)
     assert (c_key_file_set_string (keyFile, c_string_view_from_cstr ("new"), c_string_view_from_cstr ("answer"),
                                    c_string_view_from_cstr ("42")) == 0);
     {
-        bool    enabled;
-        int64_t count;
-        int32_t smallCount;
+        bool     enabled;
+        int64_t  count;
+        int32_t  smallCount;
         uint64_t unsignedCount;
-        double  ratio;
-        char*   list[] = {"a;b", "c\\d", ""};
-        char**  values;
-        size_t  valueCount;
+        double   ratio;
+        int64_t  numbers[] = {INT64_C (-7), INT64_C (0), INT64_C (42)};
+        int64_t* numberValues;
+        size_t   numberCount;
+        char*    list[] = {"a;b", "c\\d", ""};
+        char**   values;
+        size_t   valueCount;
 
         assert (c_key_file_set_boolean (keyFile, c_string_view_from_cstr ("new"), c_string_view_from_cstr ("enabled"),
                                         true) == 0);
@@ -124,12 +127,20 @@ static void test_key_file_round_trip (void)
                 valueCount == 3);
         assert (strcmp (values[0], "a;b") == 0 && strcmp (values[1], "c\\d") == 0 && strcmp (values[2], "") == 0);
         c_strv_free (values, valueCount);
+        assert (c_key_file_set_int64_list (keyFile, c_string_view_from_cstr ("new"),
+                                           c_string_view_from_cstr ("numbers"), numbers, 3) == 0);
+        assert (c_key_file_get_int64_list (keyFile, c_string_view_from_cstr ("new"),
+                                           c_string_view_from_cstr ("numbers"), &numberValues, &numberCount) == 0 &&
+                numberCount == 3 && numberValues[0] == -7 && numberValues[1] == 0 && numberValues[2] == 42);
+        c_free (numberValues);
     }
     assert (c_key_file_to_data (keyFile, &data, &size) == 0);
-    assert (size == strlen ("[group]\nkey=updated\n[new]\nanswer=42\nenabled=true\ncount=42\nsmall=-2147483648\nunsigned=18446744073709551615\nratio=1."
-                            "25\nlist=a\\;b;c\\\\d;\n"));
-    assert (strcmp (data, "[group]\nkey=updated\n[new]\nanswer=42\nenabled=true\ncount=42\nsmall=-2147483648\nunsigned=18446744073709551615\nratio=1.25\nlist="
-                          "a\\;b;c\\\\d;\n") == 0);
+    assert (size == strlen ("[group]\nkey=updated\n[new]\nanswer=42\nenabled=true\ncount=42\nsmall=-"
+                            "2147483648\nunsigned=18446744073709551615\nratio=1."
+                            "25\nlist=a\\;b;c\\\\d;\nnumbers=-7;0;42\n"));
+    assert (strcmp (data, "[group]\nkey=updated\n[new]\nanswer=42\nenabled=true\ncount=42\nsmall=-2147483648\nunsigned="
+                          "18446744073709551615\nratio=1.25\nlist="
+                          "a\\;b;c\\\\d;\nnumbers=-7;0;42\n") == 0);
     c_free (data);
     assert (c_key_file_set_locale_string (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("title"),
                                           c_string_view_from_cstr ("en"), c_string_view_from_cstr ("English")) == 0);
@@ -163,7 +174,8 @@ static void test_key_file_errors (void)
     assert (c_key_file_remove_group (keyFile, c_string_view_from_cstr ("missing")) == -1 && errno == ENOENT);
     errno = 0;
     assert (c_key_file_remove_key (keyFile, c_string_view_from_cstr ("missing"), c_string_view_from_cstr ("key")) ==
-            -1 && errno == ENOENT);
+                -1 &&
+            errno == ENOENT);
     assert (c_key_file_load (keyFile, c_string_view_from_cstr ("[group]\nkey=value\n"), NULL) == 0);
     assert (c_key_file_load (keyFile, c_string_view_from_cstr ("key=value\n"), &offset) == -1 && errno == EINVAL &&
             offset == 0);
