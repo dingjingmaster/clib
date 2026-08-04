@@ -77,7 +77,9 @@ C_API int c_scanner_set_scan_strings (CScanner* scanner, bool scanSingle, bool s
 /** @brief 设置是否扫描标识符；默认启用。 */
 C_API int c_scanner_set_scan_identifier (CScanner* scanner, bool scanIdentifier);
 /** @brief 设置是否匹配符号表；默认启用。 */
-C_API int  c_scanner_set_scan_symbols (CScanner* scanner, bool scanSymbols);
+C_API int c_scanner_set_scan_symbols (CScanner* scanner, bool scanSymbols);
+/** @brief 设置是否扫描反斜杠字符转义；默认启用。 */
+C_API int  c_scanner_set_scan_character (CScanner* scanner, bool scanCharacter);
 C_API int  c_scanner_next (CScanner* scanner, CScannerToken* token);
 C_API bool c_scanner_is_finished (const CScanner* scanner);
 

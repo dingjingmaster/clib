@@ -137,6 +137,7 @@ static void test_scanner_configuration (void)
     assert (c_scanner_set_scan_strings (NULL, true, true) == -1 && errno == EINVAL);
     assert (c_scanner_set_scan_identifier (NULL, true) == -1 && errno == EINVAL);
     assert (c_scanner_set_scan_symbols (NULL, true) == -1 && errno == EINVAL);
+    assert (c_scanner_set_scan_character (NULL, true) == -1 && errno == EINVAL);
     assert (c_scanner_remove_symbol (NULL, c_string_view_from_cstr ("x")) == -1 && errno == EINVAL);
 }
 
@@ -209,6 +210,20 @@ static void test_scanner_symbol_configuration (void)
     c_scanner_free (scanner);
 }
 
+static void test_scanner_character_configuration (void)
+{
+    CScanner*     scanner = c_scanner_new (c_string_view_from_cstr ("\\n"));
+    CScannerToken token;
+
+    assert (scanner != NULL);
+    assert (c_scanner_set_scan_character (scanner, false) == 0);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_SYMBOL && token.text.size == 1 &&
+            token.text.data[0] == '\\');
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_IDENTIFIER && token.text.size == 1 &&
+            token.text.data[0] == 'n');
+    c_scanner_free (scanner);
+}
+
 int main (void)
 {
     test_scanner_tokens ();
@@ -219,5 +234,6 @@ int main (void)
     test_scanner_strings ();
     test_scanner_identifier_configuration ();
     test_scanner_symbol_configuration ();
+    test_scanner_character_configuration ();
     return 0;
 }

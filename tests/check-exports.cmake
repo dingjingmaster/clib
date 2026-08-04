@@ -621,6 +621,7 @@ set(
     c_scanner_set_scan_strings
     c_scanner_set_scan_identifier
     c_scanner_set_scan_symbols
+    c_scanner_set_scan_character
     c_scanner_is_finished
     c_scanner_new
     c_scanner_next

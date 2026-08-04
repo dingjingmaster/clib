@@ -29,6 +29,7 @@ struct _CScanner
     bool        scanStringDouble;
     bool        scanIdentifier;
     bool        scanSymbols;
+    bool        scanCharacter;
     struct
     {
         char*   name;
@@ -176,6 +177,7 @@ CScanner* c_scanner_new (CStringView input)
     scanner->scanStringDouble = true;
     scanner->scanIdentifier = true;
     scanner->scanSymbols = true;
+    scanner->scanCharacter = true;
     return scanner;
 }
 
@@ -371,6 +373,16 @@ int c_scanner_set_scan_symbols (CScanner* scanner, bool scanSymbols)
     return 0;
 }
 
+int c_scanner_set_scan_character (CScanner* scanner, bool scanCharacter)
+{
+    if (scanner == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    scanner->scanCharacter = scanCharacter;
+    return 0;
+}
+
 bool c_scanner_is_finished (const CScanner* scanner)
 {
     return scanner != NULL && scanner->finished;
@@ -558,7 +570,7 @@ int c_scanner_next (CScanner* scanner, CScannerToken* token)
         token->endOffset = scanner->offset;
         return 0;
     }
-    if (scanner->input.data[start] == '\\') {
+    if (scanner->input.data[start] == '\\' && scanner->scanCharacter) {
         c_scanner_advance (scanner, start + 1);
         if (scanner->offset == scanner->input.size ||
             c_utf8_next (scanner->input, scanner->offset, &end, &escaped) != 0) {
