@@ -28,6 +28,9 @@ int main (void)
     assert (c_datetime_format_pattern (&value, c_string_view_from_cstr ("%A %B %j %I:%M %p %s"), &text, &size) == 0 &&
             strcmp (text, "Thursday February 060 12:34 PM 1709181296") == 0);
     c_free (text);
+    assert (c_datetime_format_pattern (&value, c_string_view_from_cstr ("%F %D %R %T %r%n%t"), &text, &size) == 0 &&
+            strcmp (text, "2024-02-29 02/29/24 12:34 12:34:56 12:34:56 PM\n\t") == 0);
+    c_free (text);
     assert (c_datetime_parse_iso8601 (c_string_view_from_cstr ("2024-02-30T12:00:00Z"), &sentinel, &errorOffset) == -1);
     assert (errno == EINVAL && errorOffset > 0 && sentinel.unixUs == 123 && sentinel.utcOffsetSeconds == 456);
 

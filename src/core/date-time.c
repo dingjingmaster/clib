@@ -446,6 +446,18 @@ int c_datetime_format_pattern (const CDateTime* dateTime, CStringView pattern, c
         case '%':
             length = snprintf (part, sizeof (part), "%%");
             break;
+        case 'n':
+            length = snprintf (part, sizeof (part), "\n");
+            break;
+        case 't':
+            length = snprintf (part, sizeof (part), "\t");
+            break;
+        case 'F':
+            length = snprintf (part, sizeof (part), "%04d-%02u-%02u", date.year, date.month, date.day);
+            break;
+        case 'D':
+            length = snprintf (part, sizeof (part), "%02u/%02u/%02d", date.month, date.day, date.year % 100);
+            break;
         case 'Y':
             length = snprintf (part, sizeof (part), "%04d", date.year);
             break;
@@ -499,8 +511,18 @@ int c_datetime_format_pattern (const CDateTime* dateTime, CStringView pattern, c
         case 'M':
             length = snprintf (part, sizeof (part), "%02u", minute);
             break;
+        case 'R':
+            length = snprintf (part, sizeof (part), "%02u:%02u", hour, minute);
+            break;
         case 'S':
             length = snprintf (part, sizeof (part), "%02u", second);
+            break;
+        case 'T':
+            length = snprintf (part, sizeof (part), "%02u:%02u:%02u", hour, minute, second);
+            break;
+        case 'r':
+            length = snprintf (part, sizeof (part), "%02u:%02u:%02u %s", hour % 12 == 0 ? 12 : hour % 12, minute,
+                               second, hour < 12 ? "AM" : "PM");
             break;
         case 'f':
             length = snprintf (part, sizeof (part), "%06u", microsecond);
