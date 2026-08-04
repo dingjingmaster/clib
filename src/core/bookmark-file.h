@@ -57,6 +57,12 @@ C_API int c_bookmark_file_set_app_info (CBookmarkFile* bookmark, CStringView uri
 /** @brief 获取 URI 项应用信息副本。 */
 C_API int c_bookmark_file_get_app_info (const CBookmarkFile* bookmark, CStringView uri, CStringView name, char** exec,
                                         unsigned* count, int64_t* stamp);
+/** @brief 设置 URI 项应用信息；GLib 当前命名入口。 */
+C_API int c_bookmark_file_set_application_info (CBookmarkFile* bookmark, CStringView uri, CStringView name,
+                                                CStringView exec, unsigned count, int64_t stamp);
+/** @brief 获取 URI 项应用信息；GLib 当前命名入口。 */
+C_API int c_bookmark_file_get_application_info (const CBookmarkFile* bookmark, CStringView uri, CStringView name,
+                                                char** exec, unsigned* count, int64_t* stamp);
 /** @brief 判断 URI 项是否记录指定应用。 */
 C_API bool c_bookmark_file_has_application (const CBookmarkFile* bookmark, CStringView uri, CStringView name);
 /** @brief 获取 URI 项应用名快照；结果使用 c_strv_free() 释放。 */

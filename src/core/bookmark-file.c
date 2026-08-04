@@ -691,6 +691,18 @@ int c_bookmark_file_get_app_info (const CBookmarkFile* bookmark, CStringView uri
     return 0;
 }
 
+int c_bookmark_file_set_application_info (CBookmarkFile* bookmark, CStringView uri, CStringView name, CStringView exec,
+                                          unsigned count, int64_t stamp)
+{
+    return c_bookmark_file_set_app_info (bookmark, uri, name, exec, count, stamp);
+}
+
+int c_bookmark_file_get_application_info (const CBookmarkFile* bookmark, CStringView uri, CStringView name, char** exec,
+                                          unsigned* count, int64_t* stamp)
+{
+    return c_bookmark_file_get_app_info (bookmark, uri, name, exec, count, stamp);
+}
+
 bool c_bookmark_file_has_application (const CBookmarkFile* bookmark, CStringView uri, CStringView name)
 {
     CBookmarkItem* item = bookmark == NULL ? NULL : c_bookmark_find ((CBookmarkFile*)bookmark, uri);

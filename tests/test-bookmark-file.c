@@ -83,6 +83,9 @@ int main (void)
     assert (c_bookmark_file_set_app_info (bookmark, c_string_view_from_cstr ("https://example.test/a"),
                                           c_string_view_from_cstr ("clib"), c_string_view_from_cstr ("clib %u"), 2,
                                           123) == 0);
+    assert (c_bookmark_file_set_application_info (bookmark, c_string_view_from_cstr ("https://example.test/a"),
+                                                  c_string_view_from_cstr ("clib2"),
+                                                  c_string_view_from_cstr ("clib2 %u"), 3, 456) == 0);
     assert (c_bookmark_file_set_private (bookmark, c_string_view_from_cstr ("https://example.test/a"), true) == 0);
     assert (c_bookmark_file_set_is_private (bookmark, c_string_view_from_cstr ("https://example.test/a"), true) == 0);
     assert (c_bookmark_file_set_added (bookmark, c_string_view_from_cstr ("https://example.test/a"), 10) == 0);
@@ -98,7 +101,8 @@ int main (void)
                                          "mime-type=\"text/plain\"><title>A &amp; B</title>"
                                          "<description>desc</description><group>work</group>"
                                          "<application name=\"clib\" exec=\"clib %u\" count=\"2\" "
-                                         "stamp=\"123\"/></bookmark></xbel>"),
+                                         "stamp=\"123\"/><application name=\"clib2\" exec=\"clib2 %u\" count=\"3\" "
+                                         "stamp=\"456\"/></bookmark></xbel>"),
                 &errorOffset) == 0);
     assert (c_bookmark_file_get_title (bookmark, c_string_view_from_cstr ("https://example.test/a"), &title) == 0);
     assert (strcmp (title, "A & B") == 0);
@@ -124,6 +128,10 @@ int main (void)
                                               c_string_view_from_cstr ("clib"), &exec, &count, &stamp) == 0);
         assert (strcmp (exec, "clib %u") == 0 && count == 2 && stamp == 123);
         c_free (exec);
+        assert (c_bookmark_file_get_application_info (bookmark, c_string_view_from_cstr ("https://example.test/a"),
+                                                      c_string_view_from_cstr ("clib2"), &exec, &count, &stamp) == 0 &&
+                strcmp (exec, "clib2 %u") == 0 && count == 3 && stamp == 456);
+        c_free (exec);
         assert (c_bookmark_file_has_group (bookmark, c_string_view_from_cstr ("https://example.test/a"),
                                            c_string_view_from_cstr ("work")));
         assert (c_bookmark_file_get_groups (bookmark, c_string_view_from_cstr ("https://example.test/a"), &values,
@@ -132,7 +140,7 @@ int main (void)
         c_strv_free (values, valueCount);
         assert (c_bookmark_file_get_applications (bookmark, c_string_view_from_cstr ("https://example.test/a"), &values,
                                                   &valueCount) == 0 &&
-                valueCount == 1);
+                valueCount == 2);
         c_strv_free (values, valueCount);
         assert (c_bookmark_file_get_private (bookmark, c_string_view_from_cstr ("https://example.test/a"),
                                              &privateFlag) == 0 &&
