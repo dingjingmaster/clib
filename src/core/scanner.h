@@ -65,7 +65,9 @@ C_API int c_scanner_set_skip_multi_comments (CScanner* scanner, bool skipComment
 /** @brief 设置是否识别二进制、八进制和十六进制整数。 */
 C_API int c_scanner_set_number_bases (CScanner* scanner, bool scanBinary, bool scanOctal, bool scanHexadecimal);
 /** @brief 设置标识符中是否允许连字符；默认允许。 */
-C_API int  c_scanner_set_identifier_dash (CScanner* scanner, bool allowDash);
+C_API int c_scanner_set_identifier_dash (CScanner* scanner, bool allowDash);
+/** @brief 设置符号表匹配是否区分 ASCII 大小写；默认区分。 */
+C_API int  c_scanner_set_case_sensitive_symbols (CScanner* scanner, bool caseSensitive);
 C_API int  c_scanner_next (CScanner* scanner, CScannerToken* token);
 C_API bool c_scanner_is_finished (const CScanner* scanner);
 

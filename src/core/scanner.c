@@ -22,6 +22,7 @@ struct _CScanner
     bool        scanOctal;
     bool        scanHexadecimal;
     bool        identifierDash;
+    bool        caseSensitiveSymbols;
     struct
     {
         char*   name;
@@ -39,6 +40,25 @@ static bool c_scanner_ascii_identifier_first (unsigned char value)
 static bool c_scanner_ascii_identifier_nth (unsigned char value)
 {
     return c_scanner_ascii_identifier_first (value) || (value >= '0' && value <= '9') || value == '-';
+}
+
+static bool c_scanner_symbol_equal (const CScanner* scanner, CStringView text, const char* symbol, size_t symbolSize)
+{
+    size_t index;
+
+    if (text.size != symbolSize)
+        return false;
+    for (index = 0; index < text.size; ++index) {
+        unsigned char left = (unsigned char)text.data[index];
+        unsigned char right = (unsigned char)symbol[index];
+        if (!scanner->caseSensitiveSymbols && left >= 'A' && left <= 'Z')
+            left = (unsigned char)(left - 'A' + 'a');
+        if (!scanner->caseSensitiveSymbols && right >= 'A' && right <= 'Z')
+            right = (unsigned char)(right - 'A' + 'a');
+        if (left != right)
+            return false;
+    }
+    return true;
 }
 
 static void c_scanner_advance (CScanner* scanner, size_t end)
@@ -143,6 +163,7 @@ CScanner* c_scanner_new (CStringView input)
     scanner->scanOctal = true;
     scanner->scanHexadecimal = true;
     scanner->identifierDash = true;
+    scanner->caseSensitiveSymbols = true;
     return scanner;
 }
 
@@ -277,6 +298,16 @@ int c_scanner_set_identifier_dash (CScanner* scanner, bool allowDash)
     return 0;
 }
 
+int c_scanner_set_case_sensitive_symbols (CScanner* scanner, bool caseSensitive)
+{
+    if (scanner == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    scanner->caseSensitiveSymbols = caseSensitive;
+    return 0;
+}
+
 bool c_scanner_is_finished (const CScanner* scanner)
 {
     return scanner != NULL && scanner->finished;
@@ -347,8 +378,8 @@ int c_scanner_next (CScanner* scanner, CScannerToken* token)
         token->startOffset = start;
         token->endOffset = scanner->offset;
         for (size_t index = 0; index != scanner->symbolCount; ++index)
-            if (scanner->symbols[index].size == token->text.size &&
-                memcmp (scanner->symbols[index].name, token->text.data, token->text.size) == 0) {
+            if (c_scanner_symbol_equal (scanner, token->text, scanner->symbols[index].name,
+                                        scanner->symbols[index].size)) {
                 token->type = C_SCANNER_TOKEN_SYMBOL;
                 token->symbolValue = scanner->symbols[index].value;
                 break;

@@ -17,6 +17,13 @@ static void test_scanner_tokens (void)
     assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_SYMBOL && token.text.data[0] == '+');
     assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_EOF);
     c_scanner_free (scanner);
+    scanner = c_scanner_new (c_string_view_from_cstr ("IF if"));
+    assert (scanner != NULL);
+    assert (c_scanner_add_symbol (scanner, c_string_view_from_cstr ("if"), 11) == 0);
+    assert (c_scanner_set_case_sensitive_symbols (scanner, false) == 0);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_SYMBOL && token.symbolValue == 11);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_SYMBOL && token.symbolValue == 11);
+    c_scanner_free (scanner);
     scanner = c_scanner_new (c_string_view_from_cstr ("foo-bar"));
     assert (scanner != NULL);
     assert (c_scanner_set_identifier_dash (scanner, false) == 0);
@@ -110,6 +117,7 @@ static void test_scanner_configuration (void)
     assert (c_scanner_set_skip_cpp_comments (NULL, true) == -1 && errno == EINVAL);
     assert (c_scanner_set_skip_multi_comments (NULL, true) == -1 && errno == EINVAL);
     assert (c_scanner_set_identifier_dash (NULL, true) == -1 && errno == EINVAL);
+    assert (c_scanner_set_case_sensitive_symbols (NULL, true) == -1 && errno == EINVAL);
     assert (c_scanner_remove_symbol (NULL, c_string_view_from_cstr ("x")) == -1 && errno == EINVAL);
 }
 
