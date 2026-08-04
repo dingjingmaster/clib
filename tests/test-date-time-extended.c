@@ -26,6 +26,9 @@ int main (void)
     assert (size == strlen ("2024-02-29T12:34:56.123456+08:00") &&
             strcmp (text, "2024-02-29T12:34:56.123456+08:00") == 0);
     c_free (text);
+    assert (c_datetime_format_pattern (&value, c_string_view_from_cstr ("%Z"), &text, &size) == 0 &&
+            strcmp (text, "UTC+08:00") == 0);
+    c_free (text);
     assert (c_datetime_format_pattern (&value, c_string_view_from_cstr ("%Y/%m/%d %H:%M:%S.%f %z"), &text, &size) ==
                 0 &&
             strcmp (text, "2024/02/29 12:34:56.123456 +0800") == 0);

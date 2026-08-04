@@ -990,6 +990,15 @@ int c_datetime_format_pattern (const CDateTime* dateTime, CStringView pattern, c
             length = snprintf (part, sizeof (part), "%c%02u%02u", sign, absolute / 3600, (absolute % 3600) / 60);
             break;
         }
+        case 'Z': {
+            int32_t  offset = dateTime->utcOffsetSeconds;
+            char     sign = offset < 0 ? '-' : '+';
+            uint32_t absolute = (uint32_t)(offset < 0 ? -((int64_t)offset) : offset);
+            length = offset == 0 ? snprintf (part, sizeof (part), "UTC")
+                                 : snprintf (part, sizeof (part), "UTC%c%02u:%02u", sign, absolute / 3600,
+                                             (absolute % 3600) / 60);
+            break;
+        }
         default:
             errno = EINVAL;
             goto error;
