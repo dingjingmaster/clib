@@ -1,8 +1,10 @@
+#include <clib/file.h>
 #include <clib/memory.h>
 #include <clib/mo.h>
 
 #include <assert.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 
 static void put32 (unsigned char* data, uint32_t value)
@@ -42,6 +44,19 @@ int main (void)
                                            c_string_view_from_cstr ("missings"), 2, &translation) == 0 &&
             strcmp (translation, "missings") == 0);
     c_free (translation);
+    {
+        char*       path = NULL;
+        CMoCatalog* loaded = c_mo_catalog_new ();
+        assert (loaded != NULL && c_file_create_temp (&path) == 0);
+        assert (c_file_write_all (path, mo, sizeof (mo)) == 0);
+        assert (c_mo_catalog_load_from_file (loaded, path, &errorOffset) == 0);
+        assert (c_mo_catalog_translate (loaded, c_string_view_from_cstr ("hello"), &translation) == 0 &&
+                strcmp (translation, "one\0many") == 0);
+        c_free (translation);
+        c_mo_catalog_free (loaded);
+        remove (path);
+        c_free (path);
+    }
     c_mo_catalog_free (catalog);
     return 0;
 }

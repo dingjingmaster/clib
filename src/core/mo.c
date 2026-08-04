@@ -1,5 +1,6 @@
 #include "mo.h"
 
+#include "file.h"
 #include "memory.h"
 
 #include <errno.h>
@@ -115,6 +116,23 @@ parse_error:
         *errorOffset = 0;
     errno = EINVAL;
     return -1;
+}
+
+int c_mo_catalog_load_from_file (CMoCatalog* catalog, const char* path, size_t* errorOffset)
+{
+    void*  data;
+    size_t size;
+    int    result;
+
+    if (catalog == NULL || path == NULL || errorOffset == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_file_read_all (path, &data, &size) != 0)
+        return -1;
+    result = c_mo_catalog_load (catalog, c_string_view_from_data (data, size), errorOffset);
+    c_free (data);
+    return result;
 }
 
 static int c_mo_find (const CMoCatalog* catalog, CStringView msgid, const unsigned char** translation, uint32_t* length)

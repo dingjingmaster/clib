@@ -612,7 +612,7 @@ Default_Ignorable_Code_Point 范围。
 
 `c_option_parse()` 使用调用方提供的静态选项表解析布尔、字符串和 `int64` 参数，支持长短选项、内联值、`--` 和剩余参数压缩；字符串结果由 clib 分配并由调用方释放。`COptionContext` 可复制摘要和选项定义、延迟到 parse 时执行，并在解析后冻结上下文；target 仍由调用方拥有。该接口不访问系统 getopt、环境或 Shell。
 
-`CMoCatalog` 在内存中校验并读取 GNU MO little/big endian 目录，提供单数和双形式复数查询；未命中返回输入消息副本，目录加载失败保持原对象不变。当前不搜索 domain/locale、不读取文件，也不求值 GNU plural 表达式。
+`CMoCatalog` 校验并读取 GNU MO little/big endian 目录，支持内存加载和 `c_mo_catalog_load_from_file()` 文件加载，提供单数和双形式复数查询；未命中返回输入消息副本，目录加载失败保持原对象不变。当前不搜索 domain/locale、不自动读取进程 locale，也不求值 GNU plural 表达式。
 
 `c_plural_index()` 按调用方显式传入的 locale 名称计算 gettext 风格复数索引，内置 CJK、French/Portuguese、Slavic、Czech/Slovak 和 Polish 规则；未知语言使用二形式回退，不读取或修改进程 locale。
 
@@ -1149,6 +1149,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-04 | task | 增加 Option Context | 增加摘要、选项定义复制、单次解析冻结和上下文释放 API，保持 `c_option_parse()` 兼容 | Option 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 Regex 拥有型 MatchInfo | 增加复制输入文本、匹配状态、捕获数量和捕获文本视图查询，保持既有一次性匹配 ABI | Regex 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-02 | task | 完成 M10 GNU MO 内存目录首切片 | 增加 MO 字节序/表校验、单数与双形式复数查询和公共发布接线 | MO 静态/共享、ASan/UBSan、全量 CTest 186/186、格式与安装导出通过 |
+| 2026-08-04 | task | 增加 GNU MO 文件加载 | 增加从文件读取 MO 数据并保持失败原子性的 API，复用既有字节序和表校验 | MO 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-02 | task | 完成 M10 显式 Locale 复数规则 | 增加无分配 locale 前缀规则和 GNU 形式索引公共 API | Plural 静态/共享、ASan/UBSan、全量 CTest 189/189、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M10 结构化日志同步回调首切片 | 增加日志级别、借用字段校验和无全局状态回调 | Log 静态/共享、ASan/UBSan、全量 CTest 192/192、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M10 非终止断言检查 | 增加条件检查、文件/行号报告和可选回调 | Assert 静态/共享、ASan/UBSan、全量 CTest 195/195、格式与安装导出通过 |

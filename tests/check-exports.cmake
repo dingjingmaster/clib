@@ -576,6 +576,7 @@ set(
     c_option_context_free
     c_mo_catalog_free
     c_mo_catalog_load
+    c_mo_catalog_load_from_file
     c_mo_catalog_new
     c_mo_catalog_translate
     c_mo_catalog_translate_plural
