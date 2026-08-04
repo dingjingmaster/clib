@@ -61,11 +61,9 @@ int c_file_query_type (const char* path, bool follow, CFileType* type)
     }
     if ((attributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0) {
         *type = C_FILE_TYPE_REPARSE;
-    }
-    else if ((attributes & FILE_ATTRIBUTE_DIRECTORY) != 0) {
+    } else if ((attributes & FILE_ATTRIBUTE_DIRECTORY) != 0) {
         *type = C_FILE_TYPE_DIRECTORY;
-    }
-    else {
+    } else {
         *type = C_FILE_TYPE_REGULAR;
     }
     (void)follow;
@@ -95,8 +93,8 @@ int c_file_read_link (const char* path, char** target)
     errno = ENOTSUP;
     return -1;
 #else
-    char*  buffer;
-    size_t bufferSize;
+    char*   buffer;
+    size_t  bufferSize;
     ssize_t readSize;
 
     if (path == NULL || target == NULL) {
@@ -406,5 +404,34 @@ int c_file_set_mode (const char* path, unsigned int mode)
     return _chmod (path, (mode & 0200U) != 0U ? _S_IREAD | _S_IWRITE : _S_IREAD);
 #else
     return chmod (path, (mode_t)mode);
+#endif
+}
+
+int c_file_get_mode (const char* path, unsigned int* mode)
+{
+#if defined(_WIN32)
+    struct _stat status;
+
+    if (path == NULL || path[0] == '\0' || mode == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (_stat (path, &status) != 0)
+        return -1;
+    *mode = (status.st_mode & _S_IREAD) != 0 ? 0400U : 0U;
+    if ((status.st_mode & _S_IWRITE) != 0)
+        *mode |= 0200U;
+    return 0;
+#else
+    struct stat status;
+
+    if (path == NULL || path[0] == '\0' || mode == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (stat (path, &status) != 0)
+        return -1;
+    *mode = (unsigned int)(status.st_mode & 07777U);
+    return 0;
 #endif
 }

@@ -93,6 +93,8 @@ C_API int c_file_rename (const char* source, const char* destination);
  * @return 成功返回 0；参数或平台操作失败返回 -1 并设置 errno。
  */
 C_API int c_file_set_mode (const char* path, unsigned int mode);
+/** @brief 获取文件权限模式；Windows 返回可读/可写映射。 */
+C_API int c_file_get_mode (const char* path, unsigned int* mode);
 
 C_END_EXTERN_C
 

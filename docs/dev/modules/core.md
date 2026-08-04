@@ -228,6 +228,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 ### 2.11 文件权限
 
 - `c_file_set_mode()` 在 POSIX 使用权限位，在 Windows 仅映射可读/可写属性。
+- `c_file_get_mode()` 读取普通路径权限；POSIX 返回 `07777` 权限位，Windows 返回可读/可写映射。
 - 不承诺跨平台权限位完全等价，也不递归修改目录或改变文件所有权。
 
 ### 2.12 Variant 类型签名
@@ -1183,6 +1184,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-04 | task | 增加 Option Context 解析回调 | 增加解析后回调，回调可观察已写入选项和压缩后的剩余参数；上下文仍只允许单次解析 | Option 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 Option Context 选项分组 | 增加带标题的选项分组和分组帮助输出，保持既有无分组帮助格式 | Option 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 扩展 Option 无符号定宽整数 | 增加 `C_OPTION_ARG_UINT64`，支持完整 uint64 范围和负值拒绝 | Option 静态/共享、独立头、导出和全量 CTest 通过 |
+| 2026-08-04 | task | 增加 File 权限模式查询 | 新增 `c_file_get_mode()` 与既有设置接口配对，明确 POSIX/Windows 权限映射 | File 静态/共享、独立头、导出和全量 CTest 通过 |
 | 2026-08-04 | task | 增加 Option 显式布尔参数 | 增加 `C_OPTION_ARG_BOOLEAN`，接受 `true/false` 与 `1/0`，保持无值 flag 兼容并在帮助中显示 BOOLEAN | Option 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-04 | task | 增加 Option 浮点参数 | 增加 `C_OPTION_ARG_DOUBLE`，复用 ASCII 浮点解析，帮助显示 DOUBLE 并保持失败输出不改 | Option 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-04 | task | 增加 Option 32 位整数参数 | 增加 `C_OPTION_ARG_INT32` 和范围校验，溢出返回 ERANGE 且保持目标值不变 | Option 静态/共享、导出和全量 CTest 通过 |

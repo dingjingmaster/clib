@@ -25,16 +25,17 @@ int main (void)
     char        longTargetInput[300];
     char*       longTarget = NULL;
 #endif
-    char*       temporaryPath = NULL;
-    const char  expected[] = "clib-file";
-    const char  replacement[] = "clib-write";
-    const char  atomic[] = "clib-atomic";
-    FILE*       stream;
-    void*       data = NULL;
-    size_t      size;
-    char        sentinel;
-    struct stat status;
-    CFileType   type;
+    char*        temporaryPath = NULL;
+    const char   expected[] = "clib-file";
+    const char   replacement[] = "clib-write";
+    const char   atomic[] = "clib-atomic";
+    FILE*        stream;
+    void*        data = NULL;
+    size_t       size;
+    unsigned int mode;
+    char         sentinel;
+    struct stat  status;
+    CFileType    type;
 
     errno = 0;
     if (c_file_read_all (NULL, &data, &size) != -1 || errno != EINVAL) {
@@ -177,9 +178,23 @@ int main (void)
         return 20;
     }
     if (c_file_write_all (renamedPath, expected, sizeof (expected) - 1) != 0 ||
-        c_file_set_mode (renamedPath, 0600U) != 0 || stat (renamedPath, &status) != 0) {
+        c_file_set_mode (renamedPath, 0600U) != 0 || c_file_get_mode (renamedPath, &mode) != 0 ||
+        stat (renamedPath, &status) != 0) {
         remove (renamedPath);
         return 21;
+    }
+#if defined(_WIN32)
+    if ((mode & 0600U) != 0600U) {
+#else
+    if (mode != (unsigned int)(status.st_mode & 07777U)) {
+#endif
+        remove (renamedPath);
+        return 28;
+    }
+    errno = 0;
+    if (c_file_get_mode (NULL, &mode) != -1 || errno != EINVAL) {
+        remove (renamedPath);
+        return 29;
     }
     remove (renamedPath);
     return 0;
