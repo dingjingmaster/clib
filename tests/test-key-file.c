@@ -85,6 +85,7 @@ static void test_key_file_round_trip (void)
     {
         bool    enabled;
         int64_t count;
+        int32_t smallCount;
         uint64_t unsignedCount;
         double  ratio;
         char*   list[] = {"a;b", "c\\d", ""};
@@ -101,6 +102,11 @@ static void test_key_file_round_trip (void)
         assert (c_key_file_get_int64 (keyFile, c_string_view_from_cstr ("new"), c_string_view_from_cstr ("count"),
                                       &count) == 0 &&
                 count == 42);
+        assert (c_key_file_set_int32 (keyFile, c_string_view_from_cstr ("new"), c_string_view_from_cstr ("small"),
+                                      INT32_MIN) == 0);
+        assert (c_key_file_get_int32 (keyFile, c_string_view_from_cstr ("new"), c_string_view_from_cstr ("small"),
+                                      &smallCount) == 0 &&
+                smallCount == INT32_MIN);
         assert (c_key_file_set_uint64 (keyFile, c_string_view_from_cstr ("new"), c_string_view_from_cstr ("unsigned"),
                                        UINT64_MAX) == 0);
         assert (c_key_file_get_uint64 (keyFile, c_string_view_from_cstr ("new"), c_string_view_from_cstr ("unsigned"),
@@ -120,9 +126,9 @@ static void test_key_file_round_trip (void)
         c_strv_free (values, valueCount);
     }
     assert (c_key_file_to_data (keyFile, &data, &size) == 0);
-    assert (size == strlen ("[group]\nkey=updated\n[new]\nanswer=42\nenabled=true\ncount=42\nunsigned=18446744073709551615\nratio=1."
+    assert (size == strlen ("[group]\nkey=updated\n[new]\nanswer=42\nenabled=true\ncount=42\nsmall=-2147483648\nunsigned=18446744073709551615\nratio=1."
                             "25\nlist=a\\;b;c\\\\d;\n"));
-    assert (strcmp (data, "[group]\nkey=updated\n[new]\nanswer=42\nenabled=true\ncount=42\nunsigned=18446744073709551615\nratio=1.25\nlist="
+    assert (strcmp (data, "[group]\nkey=updated\n[new]\nanswer=42\nenabled=true\ncount=42\nsmall=-2147483648\nunsigned=18446744073709551615\nratio=1.25\nlist="
                           "a\\;b;c\\\\d;\n") == 0);
     c_free (data);
     assert (c_key_file_set_locale_string (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("title"),

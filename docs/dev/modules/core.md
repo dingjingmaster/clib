@@ -609,7 +609,7 @@ Default_Ignorable_Code_Point 范围。
 
 `CKeyFile` 在内存中解析 UTF-8 的组/键值文本，支持注释、空行、CRLF、重复键替换、查询、组/键删除、修改和确定性序列化；`c_key_file_load_from_file()` 从文件读取，`c_key_file_save_to_file()` 使用原子替换保存，加载失败保持原对象不变。加载后未发生修改时，`c_key_file_to_data()`/文件保存原样保留注释、空白和换行；首次成功修改后回退到确定性序列化。类型转换和列表转义仅实现下文明确的稳定子集。
 
-`c_key_file_get_boolean()`/`c_key_file_set_boolean()`、`c_key_file_get_int64()`/`c_key_file_set_int64()` 和 `c_key_file_get_uint64()`/`c_key_file_set_uint64()` 提供严格标量转换；`c_key_file_get_double()`/`c_key_file_set_double()` 使用项目自有 C locale 文本转换；`c_key_file_get_string_list()`/`c_key_file_set_string_list()` 使用分号分隔并支持 `\\;`、`\\\\` 转义。locale 专属查询按显式 locale 的变体链逐级尝试，再回退基础 key。解析失败返回 `EINVAL` 或 `EILSEQ` 且不改输出参数；复杂类型列表和 GLib 兼容转义语法仍未实现。
+`c_key_file_get_boolean()`/`c_key_file_set_boolean()`、`c_key_file_get_int32()`/`c_key_file_set_int32()`、`c_key_file_get_int64()`/`c_key_file_set_int64()` 和 `c_key_file_get_uint64()`/`c_key_file_set_uint64()` 提供严格标量转换；`c_key_file_get_double()`/`c_key_file_set_double()` 使用项目自有 C locale 文本转换；`c_key_file_get_string_list()`/`c_key_file_set_string_list()` 使用分号分隔并支持 `\\;`、`\\\\` 转义。locale 专属查询按显式 locale 的变体链逐级尝试，再回退基础 key。解析失败返回 `EINVAL` 或 `EILSEQ` 且不改输出参数；复杂类型列表和 GLib 兼容转义语法仍未实现。
 
 `CBookmarkFile` 在内存中处理 XBEL 子集，支持 URI 项、标题、描述、条目数量、URI 快照、分组批量替换、URI 移动、预定义 XML 实体、加载和序列化；`c_bookmark_file_load_from_file()` 从文件读取，`c_bookmark_file_save_to_file()` 使用原子替换保存，加载失败保持原对象不变。加载后未修改时原始 XML 文本可 round-trip 保留；首次成功修改后回退到本库稳定序列化格式。
 
