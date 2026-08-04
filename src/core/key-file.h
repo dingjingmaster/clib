@@ -24,7 +24,7 @@ C_API void c_key_file_free (CKeyFile* keyFile);
 
 /**
  * @brief 从 UTF-8 文本加载组和键值。
- * @note 解析失败时保留原内容；注释和空行不会被序列化保留。
+ * @note 解析失败时保留原内容；未修改时保留原始文本，修改后保留已关联的组/键注释。
  */
 C_API int c_key_file_load (CKeyFile* keyFile, CStringView data, size_t* errorOffset);
 /** 从文件读取 UTF-8 Key File；失败时保持原对象不变。 */
@@ -159,6 +159,13 @@ C_API int c_key_file_set_integer_list (CKeyFile* keyFile, CStringView group, CSt
 /** @brief 设置分号分隔的十进制 uint64 列表。 */
 C_API int c_key_file_set_uint64_list (CKeyFile* keyFile, CStringView group, CStringView key, const uint64_t* values,
                                       size_t count);
+
+/** @brief 设置组或键注释；key 为空时设置组注释。 */
+C_API int c_key_file_set_comment (CKeyFile* keyFile, CStringView group, CStringView key, CStringView comment);
+/** @brief 获取组或键注释副本；结果使用 c_free() 释放。 */
+C_API int c_key_file_get_comment (const CKeyFile* keyFile, CStringView group, CStringView key, char** comment);
+/** @brief 删除组或键注释。 */
+C_API int c_key_file_remove_comment (CKeyFile* keyFile, CStringView group, CStringView key);
 
 /**
  * @brief 将内容序列化为 UTF-8 文本。

@@ -16,11 +16,13 @@ typedef struct
 {
     char* key;
     char* value;
+    char* comment;
 } CKeyEntry;
 
 typedef struct
 {
     char*      name;
+    char*      comment;
     CKeyEntry* entries;
     size_t     size;
     size_t     capacity;
@@ -43,9 +45,11 @@ static void c_key_group_clear (CKeyGroup* group)
     if (group == NULL)
         return;
     c_free (group->name);
+    c_free (group->comment);
     for (index = 0; index < group->size; index++) {
         c_free (group->entries[index].key);
         c_free (group->entries[index].value);
+        c_free (group->entries[index].comment);
     }
     c_free (group->entries);
 }
@@ -100,6 +104,31 @@ static char* c_key_dup (CStringView text)
         memcpy (result, text.data, text.size);
     result[text.size] = '\0';
     return result;
+}
+
+static int c_key_comment_append (char** comment, CStringView text)
+{
+    size_t oldSize = *comment == NULL ? 0 : strlen (*comment);
+    size_t separator = oldSize == 0 ? 0 : 1;
+    char*  result;
+
+    if (text.size > SIZE_MAX - oldSize - separator - 1) {
+        errno = EOVERFLOW;
+        return -1;
+    }
+    result = c_malloc (oldSize + separator + text.size + 1);
+    if (result == NULL)
+        return -1;
+    if (oldSize != 0)
+        memcpy (result, *comment, oldSize);
+    if (separator != 0)
+        result[oldSize] = '\n';
+    if (text.size != 0)
+        memcpy (result + oldSize + separator, text.data, text.size);
+    result[oldSize + separator + text.size] = '\0';
+    c_free (*comment);
+    *comment = result;
+    return 0;
 }
 
 static bool c_key_equal (const char* text, CStringView view)
@@ -160,6 +189,7 @@ static int c_key_set (CKeyFile* keyFile, CStringView groupName, CStringView key,
         if (capacity < group->capacity || c_key_reserve_entries (group, capacity) != 0)
             return -1;
     }
+    group->entries[group->size].comment = NULL;
     group->entries[group->size].key = c_key_dup (key);
     group->entries[group->size].value = c_key_dup (value);
     if (group->entries[group->size].key == NULL || group->entries[group->size].value == NULL) {
@@ -183,13 +213,17 @@ static CStringView c_key_trim (CStringView text)
     return text;
 }
 
-static int c_key_parse_line (CKeyFile* keyFile, CStringView line, CStringView* group, size_t offset,
-                             size_t* errorOffset)
+static int c_key_parse_line (CKeyFile* keyFile, CStringView line, CStringView* group, char** pendingComment,
+                             size_t offset, size_t* errorOffset)
 {
     size_t      equals;
     CStringView item;
-    if (line.size == 0 || line.data[0] == '#' || line.data[0] == ';')
+    if (line.size == 0)
         return 0;
+    if (line.data[0] == '#' || line.data[0] == ';') {
+        item = c_key_trim ((CStringView){line.data + 1, line.size - 1});
+        return c_key_comment_append (pendingComment, item);
+    }
     item = c_key_trim (line);
     if (item.size >= 2 && item.data[0] == '[' && item.data[item.size - 1] == ']') {
         item.data++;
@@ -197,6 +231,14 @@ static int c_key_parse_line (CKeyFile* keyFile, CStringView line, CStringView* g
         if (item.size == 0 || memchr (item.data, ']', item.size) != NULL)
             goto parse_error;
         *group = item;
+        {
+            CKeyGroup* found = c_key_find_group (keyFile, item);
+            if (found == NULL && c_key_add_group (keyFile, item, &found) != 0)
+                return -1;
+            c_free (found->comment);
+            found->comment = *pendingComment;
+            *pendingComment = NULL;
+        }
         return 0;
     }
     if (group->data == NULL)
@@ -209,6 +251,23 @@ static int c_key_parse_line (CKeyFile* keyFile, CStringView line, CStringView* g
     item = c_key_trim ((CStringView){line.data, equals});
     if (c_key_set (keyFile, *group, item, (CStringView){line.data + equals + 1, line.size - equals - 1}) != 0)
         return -1;
+    if (*pendingComment != NULL) {
+        CKeyGroup* found = c_key_find_group (keyFile, *group);
+        CKeyEntry* entry = found == NULL ? NULL : &found->entries[found->size - 1];
+        size_t     index;
+        if (entry != NULL && !c_key_equal (entry->key, item)) {
+            for (index = 0; index < found->size; ++index)
+                if (c_key_equal (found->entries[index].key, item)) {
+                    entry = &found->entries[index];
+                    break;
+                }
+        }
+        if (entry == NULL)
+            return -1;
+        c_free (entry->comment);
+        entry->comment = *pendingComment;
+        *pendingComment = NULL;
+    }
     return 0;
 parse_error:
     if (errorOffset != NULL)
@@ -253,6 +312,7 @@ int c_key_file_load (CKeyFile* keyFile, CStringView data, size_t* errorOffset)
     const char* lineData;
     size_t      utf8Offset;
     char*       rawCopy = NULL;
+    char*       pendingComment = NULL;
     int         result;
     parsed.listSeparator = keyFile->listSeparator == '\0' ? ';' : keyFile->listSeparator;
     if (keyFile == NULL || (data.size != 0 && data.data == NULL)) {
@@ -271,9 +331,10 @@ int c_key_file_load (CKeyFile* keyFile, CStringView data, size_t* errorOffset)
         if (lineEnd > lineStart && data.data[lineEnd - 1] == '\r')
             lineEnd--;
         lineData = data.data == NULL ? "" : data.data + lineStart;
-        result =
-            c_key_parse_line (&parsed, (CStringView){lineData, lineEnd - lineStart}, &group, lineStart, errorOffset);
+        result = c_key_parse_line (&parsed, (CStringView){lineData, lineEnd - lineStart}, &group, &pendingComment,
+                                   lineStart, errorOffset);
         if (result != 0) {
+            c_free (pendingComment);
             c_key_file_clear (&parsed);
             return -1;
         }
@@ -281,6 +342,7 @@ int c_key_file_load (CKeyFile* keyFile, CStringView data, size_t* errorOffset)
             break;
         lineStart = lineEnd + 1;
     }
+    c_free (pendingComment);
     if (data.size != 0) {
         rawCopy = c_memdup (data.data, data.size);
         if (rawCopy == NULL) {
@@ -1453,6 +1515,147 @@ int c_key_file_set_uint64_list (CKeyFile* keyFile, CStringView group, CStringVie
     }
 }
 
+int c_key_file_set_comment (CKeyFile* keyFile, CStringView groupName, CStringView key, CStringView comment)
+{
+    CKeyGroup* group;
+    CKeyEntry* entry = NULL;
+    size_t     index;
+    char*      copy;
+
+    if (keyFile == NULL || groupName.size == 0 || (groupName.data == NULL && groupName.size != 0) ||
+        (key.data == NULL && key.size != 0) || !c_utf8_validate (comment)) {
+        errno = EINVAL;
+        return -1;
+    }
+    group = c_key_find_group (keyFile, groupName);
+    if (group == NULL) {
+        errno = ENOENT;
+        return -1;
+    }
+    if (key.size != 0) {
+        for (index = 0; index < group->size; ++index)
+            if (c_key_equal (group->entries[index].key, key)) {
+                entry = &group->entries[index];
+                break;
+            }
+        if (entry == NULL) {
+            errno = ENOENT;
+            return -1;
+        }
+    }
+    copy = c_key_dup (comment);
+    if (copy == NULL)
+        return -1;
+    if (entry == NULL) {
+        c_free (group->comment);
+        group->comment = copy;
+    } else {
+        c_free (entry->comment);
+        entry->comment = copy;
+    }
+    keyFile->preserveRaw = false;
+    return 0;
+}
+
+int c_key_file_get_comment (const CKeyFile* keyFile, CStringView groupName, CStringView key, char** comment)
+{
+    CKeyGroup*  group;
+    CKeyEntry*  entry = NULL;
+    size_t      index;
+    const char* value;
+
+    if (comment == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *comment = NULL;
+    if (keyFile == NULL || groupName.size == 0 || (groupName.data == NULL && groupName.size != 0) ||
+        (key.data == NULL && key.size != 0)) {
+        errno = EINVAL;
+        return -1;
+    }
+    group = c_key_find_group ((CKeyFile*)keyFile, groupName);
+    if (group == NULL) {
+        errno = ENOENT;
+        return -1;
+    }
+    if (key.size != 0) {
+        for (index = 0; index < group->size; ++index)
+            if (c_key_equal (group->entries[index].key, key)) {
+                entry = &group->entries[index];
+                break;
+            }
+        if (entry == NULL) {
+            errno = ENOENT;
+            return -1;
+        }
+    }
+    value = entry == NULL ? group->comment : entry->comment;
+    if (value == NULL) {
+        errno = ENOENT;
+        return -1;
+    }
+    *comment = c_strdup (value);
+    return *comment == NULL ? -1 : 0;
+}
+
+int c_key_file_remove_comment (CKeyFile* keyFile, CStringView groupName, CStringView key)
+{
+    CKeyGroup* group;
+    CKeyEntry* entry = NULL;
+    size_t     index;
+    char**     value;
+
+    if (keyFile == NULL || groupName.size == 0 || (groupName.data == NULL && groupName.size != 0) ||
+        (key.data == NULL && key.size != 0)) {
+        errno = EINVAL;
+        return -1;
+    }
+    group = c_key_find_group (keyFile, groupName);
+    if (group == NULL) {
+        errno = ENOENT;
+        return -1;
+    }
+    if (key.size != 0) {
+        for (index = 0; index < group->size; ++index)
+            if (c_key_equal (group->entries[index].key, key)) {
+                entry = &group->entries[index];
+                break;
+            }
+        if (entry == NULL) {
+            errno = ENOENT;
+            return -1;
+        }
+    }
+    value = entry == NULL ? &group->comment : &entry->comment;
+    if (*value == NULL) {
+        errno = ENOENT;
+        return -1;
+    }
+    c_free (*value);
+    *value = NULL;
+    keyFile->preserveRaw = false;
+    return 0;
+}
+
+static int c_key_append_comment (CString* output, const char* comment)
+{
+    const char* line = comment;
+
+    if (comment == NULL)
+        return 0;
+    for (;;) {
+        const char* end = strchr (line, '\n');
+        size_t      length = end == NULL ? strlen (line) : (size_t)(end - line);
+        if (c_string_append (output, "# ") != 0 || c_string_append_length (output, line, length) != 0 ||
+            c_string_append_char (output, '\n') != 0)
+            return -1;
+        if (end == NULL)
+            return 0;
+        line = end + 1;
+    }
+}
+
 int c_key_file_to_data (const CKeyFile* keyFile, char** data, size_t* size)
 {
     CString* output;
@@ -1478,11 +1681,13 @@ int c_key_file_to_data (const CKeyFile* keyFile, char** data, size_t* size)
     if (output == NULL)
         return -1;
     for (groupIndex = 0; groupIndex < keyFile->size; groupIndex++) {
-        if (c_string_append_char (output, '[') != 0 ||
+        if (c_key_append_comment (output, keyFile->groups[groupIndex].comment) != 0 ||
+            c_string_append_char (output, '[') != 0 ||
             c_string_append (output, keyFile->groups[groupIndex].name) != 0 || c_string_append (output, "]\n") != 0)
             goto fail;
         for (entryIndex = 0; entryIndex < keyFile->groups[groupIndex].size; entryIndex++) {
-            if (c_string_append (output, keyFile->groups[groupIndex].entries[entryIndex].key) != 0 ||
+            if (c_key_append_comment (output, keyFile->groups[groupIndex].entries[entryIndex].comment) != 0 ||
+                c_string_append (output, keyFile->groups[groupIndex].entries[entryIndex].key) != 0 ||
                 c_string_append_char (output, '=') != 0 ||
                 c_string_append (output, keyFile->groups[groupIndex].entries[entryIndex].value) != 0 ||
                 c_string_append_char (output, '\n') != 0)

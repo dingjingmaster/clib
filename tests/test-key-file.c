@@ -225,7 +225,7 @@ static void test_key_file_round_trip (void)
         c_free (startGroup);
     }
     assert (size ==
-            strlen ("[group]\nkey=updated\n[new]\nanswer=42\nenabled=true\ncount=42\nsmall=-"
+            strlen ("# comment\n[group]\nkey=updated\n[new]\nanswer=42\nenabled=true\ncount=42\nsmall=-"
                     "2147483648\ninteger=456\nvalue=raw\nunsigned=18446744073709551615\nratio=1."
                     "25\nlist=a\\;b;c\\\\d;\ngreeting[fr]=bonjour;salut\nflags=true;false;true\nratios=1.25;-0.5;3\n"
                     "unsigned-numbers=0;18446744073709551615\n"
@@ -233,15 +233,17 @@ static void test_key_file_round_trip (void)
                     "small-numbers=-2147483648;0;2147483647\n"
                     "integer-numbers=-1;0;1\n"
                     "overflow=2147483648\n"));
-    assert (strcmp (data, "[group]\nkey=updated\n[new]\nanswer=42\nenabled=true\ncount=42\nsmall=-2147483648\ninteger="
-                          "456\nvalue=raw\nunsigned="
-                          "18446744073709551615\nratio=1.25\nlist="
-                          "a\\;b;c\\\\d;\ngreeting[fr]=bonjour;salut\nflags=true;false;true\nratios=1.25;-0.5;3\n"
-                          "unsigned-numbers=0;18446744073709551615\n"
-                          "numbers=-7;0;42\n"
-                          "small-numbers=-2147483648;0;2147483647\n"
-                          "integer-numbers=-1;0;1\n"
-                          "overflow=2147483648\n") == 0);
+    assert (
+        strcmp (data,
+                "# comment\n[group]\nkey=updated\n[new]\nanswer=42\nenabled=true\ncount=42\nsmall=-2147483648\ninteger="
+                "456\nvalue=raw\nunsigned="
+                "18446744073709551615\nratio=1.25\nlist="
+                "a\\;b;c\\\\d;\ngreeting[fr]=bonjour;salut\nflags=true;false;true\nratios=1.25;-0.5;3\n"
+                "unsigned-numbers=0;18446744073709551615\n"
+                "numbers=-7;0;42\n"
+                "small-numbers=-2147483648;0;2147483647\n"
+                "integer-numbers=-1;0;1\n"
+                "overflow=2147483648\n") == 0);
     c_free (data);
     assert (c_key_file_set_locale_string (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("title"),
                                           c_string_view_from_cstr ("en"), c_string_view_from_cstr ("English")) == 0);
@@ -262,6 +264,41 @@ static void test_key_file_round_trip (void)
     c_free (value);
     assert (c_key_file_remove_group (keyFile, c_string_view_from_cstr ("new")) == 0);
     assert (!c_key_file_has_group (keyFile, c_string_view_from_cstr ("new")));
+    c_key_file_free (keyFile);
+}
+
+static void test_key_file_comments (void)
+{
+    CKeyFile* keyFile = c_key_file_new ();
+    char*     comment = NULL;
+    char*     data = NULL;
+    size_t    size = 0;
+
+    assert (keyFile != NULL);
+    assert (c_key_file_set_string (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("key"),
+                                   c_string_view_from_cstr ("value")) == 0);
+    assert (c_key_file_set_comment (keyFile, c_string_view_from_cstr ("group"), (CStringView){NULL, 0},
+                                    c_string_view_from_cstr ("group comment")) == 0);
+    assert (c_key_file_set_comment (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("key"),
+                                    c_string_view_from_cstr ("key comment\nsecond line")) == 0);
+    assert (c_key_file_get_comment (keyFile, c_string_view_from_cstr ("group"), (CStringView){NULL, 0}, &comment) ==
+                0 &&
+            strcmp (comment, "group comment") == 0);
+    c_free (comment);
+    assert (c_key_file_get_comment (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("key"),
+                                    &comment) == 0 &&
+            strcmp (comment, "key comment\nsecond line") == 0);
+    c_free (comment);
+    assert (c_key_file_to_data (keyFile, &data, &size) == 0 && strstr (data, "# group comment\n[group]\n") != NULL &&
+            strstr (data, "# key comment\n# second line\nkey=value\n") != NULL);
+    c_free (data);
+    assert (c_key_file_remove_comment (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("key")) ==
+            0);
+    assert (c_key_file_remove_comment (keyFile, c_string_view_from_cstr ("group"), (CStringView){NULL, 0}) == 0);
+    errno = 0;
+    assert (c_key_file_get_comment (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("key"),
+                                    &comment) == -1 &&
+            errno == ENOENT);
     c_key_file_free (keyFile);
 }
 
@@ -350,6 +387,7 @@ static void test_key_file_errors (void)
 int main (void)
 {
     test_key_file_round_trip ();
+    test_key_file_comments ();
     test_key_file_errors ();
     test_key_file_file_io ();
     test_key_file_format_preservation ();

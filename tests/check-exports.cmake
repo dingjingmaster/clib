@@ -687,6 +687,9 @@ set(
     c_key_file_set_int32_list
     c_key_file_set_integer_list
     c_key_file_set_uint64_list
+    c_key_file_set_comment
+    c_key_file_get_comment
+    c_key_file_remove_comment
     c_key_file_to_data
     c_key_file_save_to_file
     c_bookmark_file_add_item
