@@ -51,6 +51,9 @@ int main (void)
     errno = 0;
     assert (c_datetime_format_iso8601 (NULL, false, &text, &size) == -1 && errno == EINVAL);
     assert (text == sentinelText && size == 4);
+    errno = 0;
+    assert (c_datetime_format_pattern (&value, c_string_view_from_cstr ("%Q"), &text, &size) == -1 && errno == EINVAL);
+    assert (text == sentinelText && size == 4);
     assert (c_datetime_parse_iso8601 (c_string_view_from_cstr ("2024-02-30T12:00:00Z"), &sentinel, &errorOffset) == -1);
     assert (errno == EINVAL && errorOffset > 0 && sentinel.unixUs == 123 && sentinel.utcOffsetSeconds == 456);
 
