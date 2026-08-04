@@ -175,6 +175,9 @@ set(
     c_datetime_get_second
     c_datetime_get_microsecond
     c_datetime_add_us
+    c_datetime_add_hours
+    c_datetime_add_minutes
+    c_datetime_add_seconds
     c_datetime_add_days
     c_datetime_add_weeks
     c_datetime_add_months

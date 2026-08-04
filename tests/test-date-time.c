@@ -60,6 +60,11 @@ int main (void)
     assert (c_datetime_difference (&shifted, &dateTime, &difference) == 0 && difference == 1000001);
     assert (c_datetime_get_time (&dateTime, &hour, &minute, &second, &microsecond) == 0);
     assert (second == 1 && microsecond == 1);
+    assert (c_datetime_add_seconds (&dateTime, 59) == 0);
+    assert (c_datetime_add_minutes (&dateTime, 1) == 0);
+    assert (c_datetime_add_hours (&dateTime, 1) == 0);
+    assert (c_datetime_get_time (&dateTime, &hour, &minute, &second, &microsecond) == 0);
+    assert (hour == 1 && minute == 2 && second == 0 && microsecond == 1);
     assert (!c_datetime_equal (&dateTime, &shifted));
     assert (c_date_init (&date, 2000, 1, 31));
     assert (c_datetime_init_offset (&dateTime, &date, 12, 0, 0, 0, 3600) == 0);
@@ -76,6 +81,9 @@ int main (void)
     assert (c_datetime_get_date (&dateTime, &resultDate) == 0);
     assert (resultDate.year == 2001 && resultDate.month == 2 && resultDate.day == 28);
     beforeParse = dateTime;
+    errno = 0;
+    assert (c_datetime_add_hours (&dateTime, INT64_MAX) == -1 && errno == ERANGE);
+    assert (c_datetime_equal (&dateTime, &beforeParse));
     errno = 0;
     assert (c_datetime_add_years (&dateTime, INT64_MAX) == -1 && errno == ERANGE);
     assert (c_datetime_equal (&dateTime, &beforeParse));

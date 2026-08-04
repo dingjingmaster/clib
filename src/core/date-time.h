@@ -73,6 +73,9 @@ C_API int c_datetime_get_microsecond (const CDateTime* dateTime, uint32_t* micro
 C_API int c_datetime_get_offset (const CDateTime* dateTime, int32_t* utcOffsetSeconds);
 /** 将日期时间增加微秒数。 */
 C_API int c_datetime_add_us (CDateTime* dateTime, int64_t microseconds);
+C_API int c_datetime_add_hours (CDateTime* dateTime, int64_t hours);
+C_API int c_datetime_add_minutes (CDateTime* dateTime, int64_t minutes);
+C_API int c_datetime_add_seconds (CDateTime* dateTime, int64_t seconds);
 /** 按保存的 UTC 偏移增加日历天数。 */
 C_API int c_datetime_add_days (CDateTime* dateTime, int64_t days);
 /** 按保存的 UTC 偏移增加日历周数。 */

@@ -495,6 +495,30 @@ int c_datetime_add_us (CDateTime* dateTime, int64_t microseconds)
     return 0;
 }
 
+static int c_datetime_add_scaled (CDateTime* dateTime, int64_t value, int64_t scale)
+{
+    if ((value > 0 && value > INT64_MAX / scale) || (value < 0 && value < INT64_MIN / scale)) {
+        errno = ERANGE;
+        return -1;
+    }
+    return c_datetime_add_us (dateTime, value * scale);
+}
+
+int c_datetime_add_hours (CDateTime* dateTime, int64_t hours)
+{
+    return c_datetime_add_scaled (dateTime, hours, INT64_C (3600000000));
+}
+
+int c_datetime_add_minutes (CDateTime* dateTime, int64_t minutes)
+{
+    return c_datetime_add_scaled (dateTime, minutes, INT64_C (60000000));
+}
+
+int c_datetime_add_seconds (CDateTime* dateTime, int64_t seconds)
+{
+    return c_datetime_add_scaled (dateTime, seconds, INT64_C (1000000));
+}
+
 static int c_datetime_adjust_date (CDateTime* dateTime, int64_t value, int mode)
 {
     CDate     date;
