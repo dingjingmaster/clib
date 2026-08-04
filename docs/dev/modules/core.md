@@ -1274,6 +1274,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-04 | task | 增加 Context thread-default 栈 | 增加 TLS 支持的嵌套 push/pop/get API，线程退出时清理栈记录并校验逆序弹出 | Context 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 Source 生命周期状态查询 | 增加绑定 Context 和 attached 状态的只读查询，保持 destroy、attach/detach 和回调引用语义不变 | Source 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | fix | 加固 Source attach 状态线程安全 | 将 Extended Source attached 状态改为原子状态，attach/detach 使用 CAS，避免跨线程状态竞争 | Source 静态/共享、格式检查和共享库导出测试通过 |
+| 2026-08-04 | feat | 增加 Context close 生命周期 | 增加显式 close/closed 查询，关闭时拒绝新任务并唤醒等待者，最终释放仍由 free 完成 | Context 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 扩展 GLib core 233 Source 生命周期回调 | 增加 `c_source_new_extended_full()` 和最后引用销毁通知，保留旧 Source 构造和销毁语义 | Source/Context 定向 6/6、format-check、diff check 通过 |
 | 2026-08-03 | plan | 启动 GLib core L4 文件类型/符号链接安全模型 | 冻结 `CFileType`、follow/no-follow、链接目标所有权、TOCTOU、POSIX lstat/openat 与 Windows reparse point 边界；按 228 L4.2–L4.4 分步实施 | Research 完成，Plan 进行中；代码阶段尚未开始 |
 | 2026-08-03 | task | 完成 GLib core L4.2 文件类型查询首切片 | 增加 `CFileType` 和显式 follow/no-follow 查询；POSIX 使用 `stat/lstat`，Windows 将 reparse point 显式报告为 REPARSE；不改变 `c_file_size()` | file 静态/共享、独立头、导出和安装消费者定向通过；L4.3 链接目标读取进行中 |

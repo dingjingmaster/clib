@@ -49,6 +49,7 @@ int main (void)
     assert (c_context_handle (context) != (intptr_t)-1);
     assert (c_context_wakeup (context));
     assert (!c_context_pending (context));
+    assert (!c_context_is_closed (context));
     assert (!c_context_iteration (context, false));
     errno = 0;
     assert (!c_context_iteration_timeout (context, 0) && errno == ETIMEDOUT);
@@ -71,7 +72,9 @@ int main (void)
     assert (orderValues[0] == 2);
     assert (orderValues[1] == 1);
     assert (orderValues[2] == 3);
-    assert (c_context_invoke (context, increment, &value));
+    assert (c_context_close (context));
+    assert (c_context_is_closed (context));
+    assert (!c_context_invoke (context, increment, &value));
     assert (c_context_free (context));
     assert (value == 2);
     return 0;

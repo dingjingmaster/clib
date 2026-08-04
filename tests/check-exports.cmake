@@ -212,6 +212,8 @@ set(
     c_context_iteration
     c_context_iteration_timeout
     c_context_pending
+    c_context_is_closed
+    c_context_close
     c_context_handle
     c_context_wakeup
     c_context_free

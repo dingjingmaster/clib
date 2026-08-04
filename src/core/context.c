@@ -222,6 +222,34 @@ bool c_context_pending (const CContext* context)
     return result;
 }
 
+bool c_context_is_closed (const CContext* context)
+{
+    bool result;
+    if (context == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    c_internal_mutex_lock ((CInternalMutex*)&context->mutex);
+    result = context->closed;
+    c_internal_mutex_unlock ((CInternalMutex*)&context->mutex);
+    return result;
+}
+
+bool c_context_close (CContext* context)
+{
+    if (context == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    c_internal_mutex_lock (&context->mutex);
+    if (!context->closed) {
+        context->closed = true;
+        c_internal_condition_notify_all (&context->condition);
+    }
+    c_internal_mutex_unlock (&context->mutex);
+    return c_wakeup_signal (&context->wakeup) == 0;
+}
+
 intptr_t c_context_handle (const CContext* context)
 {
     if (context == NULL) {
@@ -248,11 +276,9 @@ bool c_context_free (CContext* context)
     if (context == NULL) {
         return true;
     }
+    if (!c_context_close (context))
+        return false;
     c_internal_mutex_lock (&context->mutex);
-    if (!context->closed) {
-        context->closed = true;
-        c_internal_condition_notify_all (&context->condition);
-    }
     c_context_task_list_free (context->head);
     context->head = NULL;
     c_internal_mutex_unlock (&context->mutex);
