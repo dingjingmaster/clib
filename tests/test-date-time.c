@@ -40,6 +40,16 @@ int main (void)
     assert (c_datetime_get_time (&dateTime, &hour, &minute, &second, &microsecond) == 0);
     assert (second == 1 && microsecond == 1);
     assert (!c_datetime_equal (&dateTime, &shifted));
+    assert (c_datetime_from_unix_us (&dateTime, INT64_MAX) == 0);
+    beforeParse = dateTime;
+    errno = 0;
+    assert (c_datetime_add_us (&dateTime, 1) == -1 && errno == ERANGE);
+    assert (c_datetime_equal (&dateTime, &beforeParse));
+    assert (c_datetime_from_unix_us (&dateTime, INT64_MIN) == 0);
+    beforeParse = dateTime;
+    errno = 0;
+    assert (c_datetime_add_us (&dateTime, -1) == -1 && errno == ERANGE);
+    assert (c_datetime_equal (&dateTime, &beforeParse));
     assert (c_datetime_from_unix_us (&shifted, -1) == 0);
     assert (c_datetime_get_date (&shifted, &resultDate) == 0);
     assert (resultDate.year == 1969 && resultDate.month == 12 && resultDate.day == 31);
