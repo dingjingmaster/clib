@@ -258,6 +258,7 @@ set(
     c_directory_create
     c_directory_create_with_mode
     c_directory_create_parents
+    c_directory_create_parents_with_mode
     c_directory_create_temp
     c_directory_remove
     c_directory_remove_recursive

@@ -188,9 +188,9 @@ int c_directory_create_with_mode (const char* path, unsigned int mode)
 #endif
 }
 
-static int c_directory_ensure (const char* path)
+static int c_directory_ensure (const char* path, unsigned int mode)
 {
-    if (c_directory_create (path) == 0) {
+    if (c_directory_create_with_mode (path, mode) == 0) {
         return 0;
     }
     if (errno != EEXIST) {
@@ -219,6 +219,11 @@ static int c_directory_ensure (const char* path)
 
 int c_directory_create_parents (const char* path)
 {
+    return c_directory_create_parents_with_mode (path, 0700U);
+}
+
+int c_directory_create_parents_with_mode (const char* path, unsigned int mode)
+{
     char* buffer;
     char* cursor;
 
@@ -242,9 +247,10 @@ int c_directory_create_parents (const char* path)
 
             *cursor = '\0';
 #if defined(_WIN32)
-            if (!(cursor == buffer + 2 && buffer[1] == ':') && buffer[0] != '\0' && c_directory_ensure (buffer) != 0) {
+            if (!(cursor == buffer + 2 && buffer[1] == ':') && buffer[0] != '\0' &&
+                c_directory_ensure (buffer, mode) != 0) {
 #else
-            if (buffer[0] != '\0' && c_directory_ensure (buffer) != 0) {
+            if (buffer[0] != '\0' && c_directory_ensure (buffer, mode) != 0) {
 #endif
                 c_free (buffer);
                 return -1;
@@ -252,7 +258,7 @@ int c_directory_create_parents (const char* path)
             *cursor = saved;
         }
     }
-    if (c_directory_ensure (buffer) != 0) {
+    if (c_directory_ensure (buffer, mode) != 0) {
         c_free (buffer);
         return -1;
     }

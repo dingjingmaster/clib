@@ -58,6 +58,18 @@ int main (void)
     if (c_directory_create (createdPath) != 0) {
         return 7;
     }
+    if (c_directory_create_parents_with_mode (nestedPath, 0750U) != 0) {
+        c_directory_remove (nestedPath);
+        c_directory_remove ("clib-test-directory/a");
+        c_directory_remove (createdPath);
+        return 30;
+    }
+    if (c_directory_remove (nestedPath) != 0 || c_directory_remove ("clib-test-directory/a") != 0) {
+        c_directory_remove (nestedPath);
+        c_directory_remove ("clib-test-directory/a");
+        c_directory_remove (createdPath);
+        return 31;
+    }
     {
         FILE* stream = fopen ("clib-test-directory/a-file", "wb");
 

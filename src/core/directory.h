@@ -43,6 +43,8 @@ C_API int c_directory_create_with_mode (const char* path, unsigned int mode);
 
 /** @brief 递归创建目录及缺失的父目录；已有目录视为成功。 */
 C_API int c_directory_create_parents (const char* path);
+/** @brief 递归创建目录及缺失父目录并指定 POSIX 权限模式；Windows 忽略 mode。 */
+C_API int c_directory_create_parents_with_mode (const char* path, unsigned int mode);
 
 /**
  * @brief 创建唯一的空临时目录。
