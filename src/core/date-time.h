@@ -58,6 +58,8 @@ C_API int c_datetime_get_offset (const CDateTime* dateTime, int32_t* utcOffsetSe
 C_API int c_datetime_add_us (CDateTime* dateTime, int64_t microseconds);
 /** 比较两个日期时间，返回 -1、0 或 1。 */
 C_API int c_datetime_compare (const CDateTime* left, const CDateTime* right);
+/** 判断两个日期时间是否表示同一瞬时；参数无效时返回 false 并设置 errno。 */
+C_API bool c_datetime_equal (const CDateTime* left, const CDateTime* right);
 /** @brief 解析完整 ISO-8601 日期时间和 Z/数值 UTC 偏移。 */
 C_API int c_datetime_parse_iso8601 (CStringView text, CDateTime* dateTime, size_t* errorOffset);
 /** @brief 格式化为 ISO-8601 文本；结果使用 c_free() 释放。 */

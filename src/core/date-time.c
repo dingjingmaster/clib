@@ -390,6 +390,15 @@ int c_datetime_compare (const CDateTime* left, const CDateTime* right)
     return 0;
 }
 
+bool c_datetime_equal (const CDateTime* left, const CDateTime* right)
+{
+    if (left == NULL || right == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    return left->unixUs == right->unixUs;
+}
+
 static int c_datetime_digit (char value)
 {
     return value >= '0' && value <= '9' ? value - '0' : -1;
