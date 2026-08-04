@@ -1,5 +1,7 @@
 #include "checksum.h"
 
+#include <clib/memory.h>
+
 #include <errno.h>
 #include <stdint.h>
 #include <string.h>
@@ -137,6 +139,86 @@ static void c_checksum_finish (CChecksumContext* context, unsigned char* digest)
         digest[index * 4 + 1] = (unsigned char)(context->state[index] >> 16);
         digest[index * 4 + 2] = (unsigned char)(context->state[index] >> 8);
         digest[index * 4 + 3] = (unsigned char)context->state[index];
+    }
+}
+
+struct _CChecksumHmac
+{
+    CChecksumContext inner;
+    unsigned char    outerPad[64];
+};
+
+CChecksumHmac* c_checksum_hmac_new (const void* key, size_t keySize)
+{
+    unsigned char        keyBlock[64] = {0};
+    unsigned char        innerPad[64];
+    unsigned char        keyDigest[C_SHA256_DIGEST_SIZE];
+    CChecksumHmac*       context;
+    const unsigned char* keyBytes = (const unsigned char*)key;
+    size_t               index;
+
+    if (key == NULL && keySize != 0) {
+        errno = EINVAL;
+        return NULL;
+    }
+    context = c_malloc (sizeof (*context));
+    if (context == NULL)
+        return NULL;
+    if (keySize > sizeof (keyBlock)) {
+        if (c_checksum_sha256 (key, keySize, keyDigest) != 0) {
+            c_free (context);
+            return NULL;
+        }
+        memcpy (keyBlock, keyDigest, sizeof (keyDigest));
+    } else if (keySize != 0) {
+        memcpy (keyBlock, keyBytes, keySize);
+    }
+    for (index = 0; index != sizeof (keyBlock); ++index) {
+        innerPad[index] = (unsigned char)(keyBlock[index] ^ 0x36);
+        context->outerPad[index] = (unsigned char)(keyBlock[index] ^ 0x5c);
+    }
+    c_checksum_init (&context->inner);
+    if (c_checksum_update (&context->inner, innerPad, sizeof (innerPad)) != 0) {
+        c_checksum_hmac_free (context);
+        return NULL;
+    }
+    return context;
+}
+
+int c_checksum_hmac_update (CChecksumHmac* context, const void* data, size_t size)
+{
+    if (context == NULL || (data == NULL && size != 0)) {
+        errno = EINVAL;
+        return -1;
+    }
+    return c_checksum_update (&context->inner, data, size);
+}
+
+int c_checksum_hmac_final (const CChecksumHmac* context, unsigned char* digest)
+{
+    CChecksumContext inner;
+    CChecksumContext outer;
+    unsigned char    innerDigest[C_SHA256_DIGEST_SIZE];
+
+    if (context == NULL || digest == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    inner = context->inner;
+    c_checksum_finish (&inner, innerDigest);
+    c_checksum_init (&outer);
+    if (c_checksum_update (&outer, context->outerPad, sizeof (context->outerPad)) != 0 ||
+        c_checksum_update (&outer, innerDigest, sizeof (innerDigest)) != 0)
+        return -1;
+    c_checksum_finish (&outer, digest);
+    return 0;
+}
+
+void c_checksum_hmac_free (CChecksumHmac* context)
+{
+    if (context != NULL) {
+        memset (context, 0, sizeof (*context));
+        c_free (context);
     }
 }
 

@@ -37,6 +37,23 @@ static void test_hmac_vector (const void* key, size_t keySize, const void* input
     assert (strcmp (actual, expected) == 0);
 }
 
+static void test_hmac_streaming (void)
+{
+    CChecksumHmac* context;
+    unsigned char  digest[C_SHA256_DIGEST_SIZE];
+    unsigned char  repeated[C_SHA256_DIGEST_SIZE];
+
+    context = c_checksum_hmac_new ("Jefe", 4);
+    assert (context != NULL);
+    assert (c_checksum_hmac_update (context, "what do ya ", 11) == 0);
+    assert (c_checksum_hmac_update (context, "want for nothing?", 17) == 0);
+    assert (c_checksum_hmac_final (context, digest) == 0);
+    assert (c_checksum_hmac_final (context, repeated) == 0 && memcmp (digest, repeated, sizeof (digest)) == 0);
+    c_checksum_hmac_free (context);
+    errno = 0;
+    assert (c_checksum_hmac_update (NULL, NULL, 0) == -1 && errno == EINVAL);
+}
+
 int main (void)
 {
     static const unsigned char repeatedKey[20] = {0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b,
@@ -49,6 +66,7 @@ int main (void)
                       "b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7");
     test_hmac_vector ("Jefe", 4, "what do ya want for nothing?", 28,
                       "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843");
+    test_hmac_streaming ();
     errno = 0;
     assert (c_checksum_sha256 (NULL, 1, digest) == -1 && errno == EINVAL);
     errno = 0;

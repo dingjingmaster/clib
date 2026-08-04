@@ -165,6 +165,10 @@ set(
     c_calloc
     c_malloc0
     c_checksum_hmac_sha256
+    c_checksum_hmac_new
+    c_checksum_hmac_update
+    c_checksum_hmac_final
+    c_checksum_hmac_free
     c_checksum_sha256
     c_error_cause
     c_error_clear

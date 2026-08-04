@@ -9,6 +9,8 @@
 
 C_BEGIN_EXTERN_C
 
+typedef struct _CChecksumHmac CChecksumHmac;
+
 /**
  * @brief 计算输入数据的 SHA-256 摘要。
  * @param data: 输入数据；size 为 0 时可以为 NULL。
@@ -31,6 +33,14 @@ C_API int c_checksum_sha256 (const void* data, size_t size, unsigned char* diges
  */
 C_API int c_checksum_hmac_sha256 (const void* key, size_t keySize, const void* data, size_t size,
                                   unsigned char* digest);
+/** @brief 创建可复用的 HMAC-SHA-256 上下文。 */
+C_API CChecksumHmac* c_checksum_hmac_new (const void* key, size_t keySize);
+/** @brief 向 HMAC 上下文追加数据。 */
+C_API int c_checksum_hmac_update (CChecksumHmac* context, const void* data, size_t size);
+/** @brief 获取当前 HMAC 摘要；可重复调用而不改变上下文。 */
+C_API int c_checksum_hmac_final (const CChecksumHmac* context, unsigned char* digest);
+/** @brief 释放 HMAC 上下文。 */
+C_API void c_checksum_hmac_free (CChecksumHmac* context);
 
 C_END_EXTERN_C
 
