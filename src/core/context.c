@@ -522,13 +522,14 @@ bool c_context_wakeup (CContext* context)
 
 int c_context_poll (CContext* context, CPollFd* fds, size_t count, uint32_t timeoutMs)
 {
-    CPollFd* pollFds;
-    size_t   pollCount;
-    size_t   index;
-    size_t   readyCount = 0;
-    intptr_t wakeupHandle;
-    int      result;
-    bool     pending;
+    CPollFd*        pollFds;
+    size_t          pollCount;
+    size_t          index;
+    size_t          readyCount = 0;
+    intptr_t        wakeupHandle;
+    int             result;
+    bool            pending;
+    CContextSource* source;
 
     if (context == NULL || (count != 0 && fds == NULL)) {
         errno = EINVAL;
@@ -541,6 +542,12 @@ int c_context_poll (CContext* context, CPollFd* fds, size_t count, uint32_t time
     c_internal_mutex_lock (&context->mutex);
     pending = context->head != NULL;
     c_internal_mutex_unlock (&context->mutex);
+    if (!pending) {
+        source = c_context_find_ready_source (context, &(int64_t){0});
+        pending = source != NULL;
+        if (source != NULL)
+            c_context_source_unref (source);
+    }
     if (pending)
         timeoutMs = 0;
     wakeupHandle = c_wakeup_handle (&context->wakeup);

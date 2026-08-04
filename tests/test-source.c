@@ -6,6 +6,7 @@
 #include <clib/context.h>
 #include <clib/source.h>
 #include <clib/thread.h>
+#include <clib/time.h>
 
 #include <assert.h>
 #include <errno.h>
@@ -232,13 +233,18 @@ int main (void)
     assert (c_source_destroy (source));
 
     {
-        int autoCount = 0;
+        int     autoCount = 0;
+        int64_t started;
+        int64_t finished;
 
         source = c_source_new_extended (context, extended_prepare, extended_check, extended_dispatch, &autoCount);
         assert (source != NULL);
         assert (c_context_pending (context));
+        assert (c_time_monotonic_us (&started) == 0);
+        assert (c_context_poll (context, NULL, 0, 1000) == 0);
+        assert (c_time_monotonic_us (&finished) == 0 && finished - started < 500000);
         assert (c_context_iteration_timeout (context, 0));
-        assert (autoCount == 5);
+        assert (autoCount == 7);
         assert (c_source_destroy (source));
     }
     {

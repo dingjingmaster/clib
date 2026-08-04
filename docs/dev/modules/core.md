@@ -651,7 +651,7 @@ K.1 增加显式 `CLogRouter`，承载 handler 注册、移除、domain/level �
 
 `c_context_iteration_timeout()` 在指定毫秒内等待并执行 Context 任务或已注册 Extended Source；Source 的最早 ready time 会收敛等待上限，超时返回 `ETIMEDOUT`，关闭空 Context 立即返回 false，回调仍在锁外执行。`c_context_pending()` 同时报告已有任务或当前已 ready 的 Extended Source。
 
-`c_context_poll()` 将 Context 唤醒句柄与调用方 `CPollFd` 一起等待，返回调用方 fd 的就绪数量并消费 Context 唤醒；该接口只等待，不执行 Context 任务。
+`c_context_poll()` 将 Context 唤醒句柄与调用方 `CPollFd` 一起等待，已有任务或已 ready 的 Extended Source 时不阻塞，返回调用方 fd 的就绪数量并消费 Context 唤醒；该接口只等待，不执行 Context 任务。
 
 `c_main_loop_run_timeout()` 使用单调截止时间在总预算内运行 Loop；收到 quit 返回 0，超时返回 `ETIMEDOUT`，连续任务不会重置总预算。
 
