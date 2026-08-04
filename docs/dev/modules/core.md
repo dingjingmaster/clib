@@ -602,7 +602,7 @@ Default_Ignorable_Code_Point 范围。
 
 ### 2.27 Markup 回调解析
 
-`c_markup_parse()` 对有效 UTF-8 输入执行 XML-like 元素、属性、文本、注释、CDATA 和处理指令解析，回调收到输入视图内借用切片；结构错误报告首个字节偏移。`c_markup_escape_text()` 将 `&`、`<`、`>`、引号和撇号编码为预定义实体，容量不足返回 `ERANGE`。该模块不访问文件/网络，不处理 DTD 或外部实体。
+`c_markup_parse()` 对有效 UTF-8 输入执行 XML-like 元素、属性、文本、注释、CDATA 和处理指令解析，回调收到输入视图内借用切片；结构错误报告首个字节偏移。`CMarkupContext` 可接收跨 UTF-8 字符和标记边界的多个分块，并在结束时统一解析和派发回调；上下文复制 parser 但借用 userData。`c_markup_escape_text()` 将 `&`、`<`、`>`、引号和撇号编码为预定义实体，容量不足返回 `ERANGE`。该模块不访问文件/网络，不处理 DTD 或外部实体。
 
 `CKeyFile` 在内存中解析 UTF-8 的组/键值文本，支持注释、空行、CRLF、重复键替换、查询、修改和确定性序列化；加载失败保持原对象不变。该切片不执行文件系统读写，不保留注释；类型转换和列表转义仅实现下文明确的稳定子集。
 
@@ -1142,6 +1142,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-02 | task | 完成 M9 CScanner 首切片 | 增加 UTF-8 视图扫描、token 位置、注释/数值/转义错误和公共发布接线 | Scanner 定向 5/5、ASan/UBSan 1/1、全量 CTest 168/168、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M9 Shell 参数处理 | 增加纯文本 quote/unquote/argv 分词、坏引号错误和公共发布接线 | Shell 定向 5/5、ASan/UBSan 1/1、全量 CTest 171/171、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M9 Markup 回调解析 | 增加 UTF-8 XML-like 嵌套解析、属性/注释/CDATA 回调、转义和公共发布接线 | Markup 定向、ASan/UBSan、全量 CTest 173/173、格式与安装导出通过 |
+| 2026-08-04 | task | 增加 Markup 分块 Context | 增加可跨 UTF-8/标记边界追加输入的拥有型上下文、结束解析和生命周期校验，保持原有一次性 API | Markup 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-02 | task | 完成 M9 Key File 内存解析 | 增加 UTF-8 组/键值解析、查询、修改、确定性序列化和失败原子性 | Key File 静态/共享、ASan/UBSan、全量 CTest 177/177、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M9 Bookmark 内存 XBEL 子集 | 增加 URI 项、标题/描述、实体编码、加载和序列化 | Bookmark 静态/共享、ASan/UBSan、全量 CTest 180/180、格式与安装导出通过 |
 | 2026-08-02 | task | 完成 M9 Option 无依赖命令行解析 | 增加长短选项、布尔/字符串/int64、剩余参数压缩和公共发布接线 | Option 静态/共享、ASan/UBSan、全量 CTest 183/183、格式与安装导出通过 |

@@ -39,6 +39,16 @@ static bool c_markup_equal (CStringView left, CStringView right)
     return left.size == right.size && memcmp (left.data, right.data, left.size) == 0;
 }
 
+struct _CMarkupContext
+{
+    CMarkupParser parser;
+    void*         userData;
+    char*         data;
+    size_t        size;
+    size_t        capacity;
+    bool          ended;
+};
+
 int c_markup_parse (CStringView input, const CMarkupParser* parser, void* userData, size_t* errorOffset)
 {
     CStringView* stack = NULL;
@@ -271,6 +281,84 @@ done:
     c_free (names);
     c_free (values);
     return result;
+}
+
+CMarkupContext* c_markup_context_new (const CMarkupParser* parser, void* userData)
+{
+    CMarkupContext* context;
+
+    if (parser == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    context = c_malloc0 (sizeof (*context));
+    if (context == NULL) {
+        return NULL;
+    }
+    context->parser = *parser;
+    context->userData = userData;
+    return context;
+}
+
+int c_markup_context_parse (CMarkupContext* context, CStringView chunk)
+{
+    size_t required;
+    size_t capacity;
+    char*  data;
+
+    if (context == NULL || (chunk.data == NULL && chunk.size != 0) || context->ended) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (chunk.size > SIZE_MAX - context->size - 1) {
+        errno = EOVERFLOW;
+        return -1;
+    }
+    required = context->size + chunk.size + 1;
+    if (required > context->capacity) {
+        capacity = context->capacity == 0 ? 64 : context->capacity;
+        while (capacity < required) {
+            if (capacity > SIZE_MAX / 2) {
+                capacity = required;
+                break;
+            }
+            capacity *= 2;
+        }
+        data = c_realloc (context->data, capacity);
+        if (data == NULL) {
+            return -1;
+        }
+        context->data = data;
+        context->capacity = capacity;
+    }
+    if (chunk.size != 0) {
+        memcpy (context->data + context->size, chunk.data, chunk.size);
+        context->size += chunk.size;
+    }
+    context->data[context->size] = '\0';
+    return 0;
+}
+
+int c_markup_context_end_parse (CMarkupContext* context, size_t* errorOffset)
+{
+    int result;
+
+    if (context == NULL || errorOffset == NULL || context->ended) {
+        errno = EINVAL;
+        return -1;
+    }
+    context->ended = true;
+    result = c_markup_parse (c_string_view_from_data (context->data, context->size), &context->parser,
+                             context->userData, errorOffset);
+    return result;
+}
+
+void c_markup_context_free (CMarkupContext* context)
+{
+    if (context != NULL) {
+        c_free (context->data);
+        c_free (context);
+    }
 }
 
 int c_markup_escape_text (CStringView text, char* buffer, size_t capacity, size_t* required)

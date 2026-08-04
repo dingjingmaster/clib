@@ -22,7 +22,8 @@ typedef void (*CMarkupEndFunc) (CStringView element, void* userData);
 typedef void (*CMarkupTextFunc) (CStringView text, void* userData);
 typedef void (*CMarkupPassthroughFunc) (CStringView text, void* userData);
 
-typedef struct _CMarkupParser CMarkupParser;
+typedef struct _CMarkupParser  CMarkupParser;
+typedef struct _CMarkupContext CMarkupContext;
 struct _CMarkupParser
 {
     CMarkupStartFunc       startElement;
@@ -33,6 +34,21 @@ struct _CMarkupParser
 
 C_API int c_markup_parse (CStringView input, const CMarkupParser* parser, void* userData, size_t* errorOffset);
 C_API int c_markup_escape_text (CStringView text, char* buffer, size_t capacity, size_t* required);
+
+/**
+ * @brief 创建可分块接收输入的 Markup 上下文。
+ * @note 上下文复制 parser，但不拥有 userData；回调在 c_markup_context_end_parse() 时统一执行。
+ */
+C_API CMarkupContext* c_markup_context_new (const CMarkupParser* parser, void* userData);
+
+/** @brief 向上下文追加一个输入分块；分块可以位于 UTF-8 字符或标记的中间。 */
+C_API int c_markup_context_parse (CMarkupContext* context, CStringView chunk);
+
+/** @brief 结束解析并执行回调；成功后不能再次追加或结束上下文。 */
+C_API int c_markup_context_end_parse (CMarkupContext* context, size_t* errorOffset);
+
+/** @brief 释放 Markup 上下文。 */
+C_API void c_markup_context_free (CMarkupContext* context);
 
 C_END_EXTERN_C
 

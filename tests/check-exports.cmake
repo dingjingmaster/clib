@@ -508,6 +508,10 @@ set(
     c_shell_unquote
     c_markup_escape_text
     c_markup_parse
+    c_markup_context_new
+    c_markup_context_parse
+    c_markup_context_end_parse
+    c_markup_context_free
     c_key_file_free
     c_key_file_get_string
     c_key_file_get_locale_string

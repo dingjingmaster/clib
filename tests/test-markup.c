@@ -74,9 +74,29 @@ static void test_markup_errors (void)
     assert (c_markup_parse (c_string_view_from_cstr ("<a>"), &parser, NULL, &errorOffset) == -1 && errno == EINVAL);
 }
 
+static void test_markup_context (void)
+{
+    static const CMarkupParser parser = {on_start, on_end, on_text, on_passthrough};
+    CMarkupContext*            context;
+    MarkupState                state = {0};
+    size_t                     errorOffset;
+
+    context = c_markup_context_new (&parser, &state);
+    assert (context != NULL);
+    assert (c_markup_context_parse (context, c_string_view_from_cstr ("<root id=\"7\">")) == 0);
+    assert (c_markup_context_parse (context, c_string_view_from_cstr ("ok</root>")) == 0);
+    assert (c_markup_context_end_parse (context, &errorOffset) == 0 &&
+            errorOffset == strlen ("<root id=\"7\">ok</root>"));
+    assert (state.starts == 1 && state.ends == 1 && state.texts == 1);
+    errno = 0;
+    assert (c_markup_context_parse (context, c_string_view_from_cstr ("x")) == -1 && errno == EINVAL);
+    c_markup_context_free (context);
+}
+
 int main (void)
 {
     test_markup_parse ();
     test_markup_errors ();
+    test_markup_context ();
     return 0;
 }
