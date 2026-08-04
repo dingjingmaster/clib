@@ -30,6 +30,8 @@
 static CInternalAtomicUint32  gsSignalPending[C_SOURCE_SIGNAL_LIMIT];
 static CInternalAtomicPointer gsSignalOwners[C_SOURCE_SIGNAL_LIMIT];
 
+static void c_source_release (CSource* source);
+
 static void c_source_signal_handler (int signalNumber)
 {
     if (signalNumber > 0 && signalNumber < C_SOURCE_SIGNAL_LIMIT)
@@ -72,9 +74,45 @@ struct _CSource
     CSourceDestroyNotify  destroyNotify;
     CInternalAtomicUint32 attached;
     int64_t               readyTimeUs;
+    bool                  registered;
 };
 
 static void c_source_dispatch (void* userData);
+
+static bool c_source_context_query (void* userData, int64_t* timeoutUs, bool* ready)
+{
+    CSource* source = (CSource*)userData;
+
+    if (c_internal_atomic_uint32_load (&source->attached) == 0) {
+        *ready = false;
+        return true;
+    }
+    return c_source_query (source, timeoutUs, ready);
+}
+
+static bool c_source_context_dispatch (void* userData)
+{
+    CSource* source = (CSource*)userData;
+    bool     repeat;
+
+    if (c_internal_atomic_uint32_load (&source->active) == 0)
+        return false;
+    repeat = source->dispatch (source, source->userData);
+    if (!repeat)
+        (void)c_internal_atomic_uint32_store (&source->attached, 0);
+    return repeat;
+}
+
+static void c_source_ref_callback (void* userData)
+{
+    CSource* source = (CSource*)userData;
+    (void)c_internal_atomic_uint32_fetch_add (&source->refs, 1);
+}
+
+static void c_source_unref_callback (void* userData)
+{
+    c_source_release ((CSource*)userData);
+}
 
 static uint32_t c_source_encode_priority (int priority)
 {
@@ -429,6 +467,12 @@ CSource* c_source_new_extended_full (CContext* context, CSourcePrepareFunc prepa
     c_internal_atomic_uint32_init (&source->active, 1);
     c_internal_atomic_uint32_init (&source->refs, 1);
     c_internal_atomic_uint32_init (&source->priority, c_source_encode_priority (0));
+    if (!c_context_source_register (context, source, c_source_context_query, c_source_context_dispatch,
+                                    c_source_ref_callback, c_source_unref_callback)) {
+        c_source_release (source);
+        return NULL;
+    }
+    source->registered = true;
     return source;
 }
 
@@ -969,6 +1013,10 @@ bool c_source_destroy (CSource* source)
         (void)c_thread_join (source->timerThread);
         (void)c_thread_free (source->timerThread);
         source->timerThread = NULL;
+    }
+    if (source->registered) {
+        source->registered = false;
+        (void)c_context_source_unregister (source->context, source);
     }
     if (source->signalSource)
         (void)signal (source->signalNumber, source->oldSignalHandler);

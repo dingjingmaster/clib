@@ -9,9 +9,18 @@
 
 C_BEGIN_EXTERN_C
 
-typedef struct _CContext CContext;
+typedef struct _CContext       CContext;
+typedef struct _CContextSource CContextSource;
 
 typedef void (*CContextTaskFunc) (void* userData);
+typedef bool (*CContextSourceQueryFunc) (void* source, int64_t* timeoutUs, bool* ready);
+typedef bool (*CContextSourceDispatchFunc) (void* source);
+typedef void (*CContextSourceRefFunc) (void* source);
+
+bool c_context_source_register (CContext* context, void* source, CContextSourceQueryFunc query,
+                                CContextSourceDispatchFunc dispatch, CContextSourceRefFunc ref,
+                                CContextSourceRefFunc unref);
+bool c_context_source_unregister (CContext* context, void* source);
 
 /** @brief 创建线程安全的任务 Context。 */
 C_API CContext* c_context_new (void);

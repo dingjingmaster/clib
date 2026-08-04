@@ -232,6 +232,16 @@ int main (void)
     assert (c_source_destroy (source));
 
     {
+        int autoCount = 0;
+
+        source = c_source_new_extended (context, extended_prepare, extended_check, extended_dispatch, &autoCount);
+        assert (source != NULL);
+        assert (!c_context_pending (context));
+        assert (c_context_iteration (context, false));
+        assert (autoCount == 3);
+        assert (c_source_destroy (source));
+    }
+    {
         int     extendedCount = 0;
         int64_t timeoutUs = 0;
         bool    ready = true;

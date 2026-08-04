@@ -1,5 +1,6 @@
 #include "context.h"
 
+#include "internal/portability/atomic.h"
 #include "internal/portability/wait.h"
 
 #include <clib/memory.h>
@@ -56,9 +57,21 @@ typedef struct _CContextTask
     struct _CContextTask* next;
 } CContextTask;
 
+struct _CContextSource
+{
+    void*                      source;
+    CContextSourceQueryFunc    query;
+    CContextSourceDispatchFunc dispatch;
+    CContextSourceRefFunc      ref;
+    CContextSourceRefFunc      unref;
+    CInternalAtomicUint32      refs;
+    struct _CContextSource*    next;
+};
+
 struct _CContext
 {
     CContextTask*      head;
+    CContextSource*    sources;
     CInternalMutex     mutex;
     CInternalCondition condition;
     CWakeup            wakeup;
@@ -66,6 +79,81 @@ struct _CContext
     CThreadId          owner;
     bool               acquired;
 };
+
+static CContextSource* c_context_source_ref (CContext* context, CContextSource* entry)
+{
+    (void)context;
+    (void)c_internal_atomic_uint32_fetch_add (&entry->refs, 1);
+    entry->ref (entry->source);
+    return entry;
+}
+
+static void c_context_source_unref (CContextSource* entry)
+{
+    entry->unref (entry->source);
+    if (c_internal_atomic_uint32_fetch_add (&entry->refs, UINT32_MAX) == 1)
+        c_free (entry);
+}
+
+bool c_context_source_register (CContext* context, void* source, CContextSourceQueryFunc query,
+                                CContextSourceDispatchFunc dispatch, CContextSourceRefFunc ref,
+                                CContextSourceRefFunc unref)
+{
+    CContextSource* entry;
+
+    if (context == NULL || source == NULL || query == NULL || dispatch == NULL || ref == NULL || unref == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    entry = c_malloc (sizeof (*entry));
+    if (entry == NULL)
+        return false;
+    entry->source = source;
+    entry->query = query;
+    entry->dispatch = dispatch;
+    entry->ref = ref;
+    entry->unref = unref;
+    c_internal_atomic_uint32_init (&entry->refs, 1);
+    c_internal_mutex_lock (&context->mutex);
+    if (context->closed) {
+        c_internal_mutex_unlock (&context->mutex);
+        c_free (entry);
+        errno = EPIPE;
+        return false;
+    }
+    entry->next = context->sources;
+    context->sources = entry;
+    ref (source);
+    c_internal_mutex_unlock (&context->mutex);
+    (void)c_context_wakeup (context);
+    return true;
+}
+
+bool c_context_source_unregister (CContext* context, void* source)
+{
+    CContextSource** cursor;
+    CContextSource*  entry;
+
+    if (context == NULL || source == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    c_internal_mutex_lock (&context->mutex);
+    cursor = &context->sources;
+    while (*cursor != NULL && (*cursor)->source != source)
+        cursor = &(*cursor)->next;
+    if (*cursor == NULL) {
+        c_internal_mutex_unlock (&context->mutex);
+        errno = ENOENT;
+        return false;
+    }
+    entry = *cursor;
+    *cursor = entry->next;
+    c_internal_mutex_unlock (&context->mutex);
+    c_context_source_unref (entry);
+    (void)c_context_wakeup (context);
+    return true;
+}
 
 static void c_context_task_list_free (CContextTask* task)
 {
@@ -77,6 +165,47 @@ static void c_context_task_list_free (CContextTask* task)
     }
 }
 
+static CContextSource* c_context_find_ready_source (CContext* context, int64_t* timeoutUs)
+{
+    CContextSource** entries;
+    CContextSource*  entry;
+    CContextSource*  ready = NULL;
+    size_t           count = 0;
+    size_t           index;
+    bool             isReady;
+
+    *timeoutUs = -1;
+    c_internal_mutex_lock (&context->mutex);
+    for (entry = context->sources; entry != NULL; entry = entry->next)
+        ++count;
+    entries = count == 0 ? NULL : c_malloc_array (count, sizeof (*entries));
+    if (count != 0 && entries == NULL) {
+        c_internal_mutex_unlock (&context->mutex);
+        return NULL;
+    }
+    index = 0;
+    for (entry = context->sources; entry != NULL; entry = entry->next)
+        entries[index++] = c_context_source_ref (context, entry);
+    c_internal_mutex_unlock (&context->mutex);
+    for (index = 0; index < count; ++index) {
+        isReady = false;
+        if (entries[index]->query (entries[index]->source, timeoutUs, &isReady) && isReady && ready == NULL)
+            ready = entries[index];
+        else
+            c_context_source_unref (entries[index]);
+    }
+    c_free (entries);
+    return ready;
+}
+
+static bool c_context_dispatch_source (CContextSource* source)
+{
+    bool repeat = source->dispatch (source->source);
+
+    c_context_source_unref (source);
+    return repeat;
+}
+
 CContext* c_context_new (void)
 {
     CContext* context = (CContext*)c_malloc (sizeof (*context));
@@ -85,6 +214,7 @@ CContext* c_context_new (void)
         return NULL;
     }
     context->head = NULL;
+    context->sources = NULL;
     if (!c_internal_mutex_init (&context->mutex)) {
         c_free (context);
         errno = EAGAIN;
@@ -150,28 +280,49 @@ bool c_context_invoke_priority (CContext* context, int priority, CContextTaskFun
 
 bool c_context_iteration (CContext* context, bool mayBlock)
 {
-    CContextTask* task;
+    CContextTask*   task;
+    CContextSource* source;
+    int64_t         timeoutUs;
 
     if (context == NULL) {
         errno = EINVAL;
         return false;
     }
-    c_internal_mutex_lock (&context->mutex);
-    (void)c_wakeup_consume (&context->wakeup);
-    if (mayBlock) {
-        while (context->head == NULL && !context->closed)
-            c_internal_condition_wait (&context->condition, &context->mutex);
-    }
-    if (context->head == NULL) {
+    for (;;) {
+        c_internal_mutex_lock (&context->mutex);
+        (void)c_wakeup_consume (&context->wakeup);
+        if (context->head != NULL) {
+            task = context->head;
+            context->head = task->next;
+            c_internal_mutex_unlock (&context->mutex);
+            task->func (task->userData);
+            c_free (task);
+            return true;
+        }
+        if (context->closed) {
+            c_internal_mutex_unlock (&context->mutex);
+            return false;
+        }
         c_internal_mutex_unlock (&context->mutex);
-        return false;
+        source = c_context_find_ready_source (context, &timeoutUs);
+        if (source != NULL) {
+            (void)c_context_dispatch_source (source);
+            return true;
+        }
+        if (!mayBlock)
+            return false;
+        c_internal_mutex_lock (&context->mutex);
+        if (context->head == NULL && !context->closed) {
+            if (timeoutUs < 0)
+                c_internal_condition_wait (&context->condition, &context->mutex);
+            else {
+                uint32_t timeoutMs =
+                    timeoutUs > (int64_t)UINT32_MAX * 1000 ? UINT32_MAX : (uint32_t)((timeoutUs + 999) / 1000);
+                (void)c_internal_condition_wait_timeout (&context->condition, &context->mutex, timeoutMs);
+            }
+        }
+        c_internal_mutex_unlock (&context->mutex);
     }
-    task = context->head;
-    context->head = task->next;
-    c_internal_mutex_unlock (&context->mutex);
-    task->func (task->userData);
-    c_free (task);
-    return true;
 }
 
 bool c_context_iteration_timeout (CContext* context, uint32_t timeoutMs)
