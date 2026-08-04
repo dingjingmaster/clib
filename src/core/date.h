@@ -31,6 +31,8 @@ C_API int c_date_get_weekday (const CDate* date, uint32_t* weekday);
 C_API int c_date_get_day_of_year (const CDate* date, uint32_t* dayOfYear);
 /** 比较两个日期，返回 -1、0 或 1。 */
 C_API int c_date_compare (const CDate* left, const CDate* right);
+/** 判断两个日期是否具有相同内容；参数无效时返回 false 并设置 errno。 */
+C_API bool c_date_equal (const CDate* left, const CDate* right);
 /** 计算 right 减 left 的天数。 */
 C_API int c_date_days_between (const CDate* left, const CDate* right, int64_t* days);
 /** 将日期增加 days 天。 */

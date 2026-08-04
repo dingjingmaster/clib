@@ -142,6 +142,15 @@ int c_date_compare (const CDate* left, const CDate* right)
     return 0;
 }
 
+bool c_date_equal (const CDate* left, const CDate* right)
+{
+    if (left == NULL || right == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    return left->year == right->year && left->month == right->month && left->day == right->day;
+}
+
 int c_date_days_between (const CDate* left, const CDate* right, int64_t* days)
 {
     if (!c_date_is_valid (left) || !c_date_is_valid (right) || days == NULL)

@@ -28,11 +28,13 @@ int main (void)
     assert (!c_date_init (&other, 1900, 2, 29));
     assert (c_date_init (&other, 2000, 3, 1));
     assert (c_date_compare (&date, &other) < 0);
+    assert (!c_date_equal (&date, &other));
     assert (c_date_days_between (&date, &other, &days) == 0 && days == 1);
     assert (c_date_add_days (&date, -1));
     assert (date.year == 2000 && date.month == 2 && date.day == 28);
     assert (c_date_add_days (&date, 2));
     assert (c_date_compare (&date, &other) == 0);
+    assert (c_date_equal (&date, &other));
     other = date;
     assert (!c_date_add_days (&date, INT64_MAX));
     assert (c_date_compare (&date, &other) == 0);
@@ -44,6 +46,8 @@ int main (void)
     other = date;
     assert (!c_date_add_days (&date, -1));
     assert (c_date_compare (&date, &other) == 0);
+    errno = 0;
+    assert (!c_date_equal (NULL, &date) && errno == EINVAL);
     c_date_clear (&date);
     assert (!c_date_is_valid (&date));
     return 0;
