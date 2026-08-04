@@ -317,6 +317,60 @@ bool c_key_file_has_key (const CKeyFile* keyFile, CStringView group, CStringView
     return false;
 }
 
+int c_key_file_remove_key (CKeyFile* keyFile, CStringView groupName, CStringView key)
+{
+    CKeyGroup* group;
+    size_t     index;
+
+    if (keyFile == NULL || (groupName.data == NULL && groupName.size != 0) || (key.data == NULL && key.size != 0) ||
+        groupName.size == 0 || key.size == 0) {
+        errno = EINVAL;
+        return -1;
+    }
+    group = c_key_find_group (keyFile, groupName);
+    if (group == NULL) {
+        errno = ENOENT;
+        return -1;
+    }
+    for (index = 0; index < group->size; index++) {
+        if (c_key_equal (group->entries[index].key, key)) {
+            c_free (group->entries[index].key);
+            c_free (group->entries[index].value);
+            if (index + 1 < group->size)
+                memmove (&group->entries[index], &group->entries[index + 1],
+                         (group->size - index - 1) * sizeof (*group->entries));
+            --group->size;
+            keyFile->preserveRaw = false;
+            return 0;
+        }
+    }
+    errno = ENOENT;
+    return -1;
+}
+
+int c_key_file_remove_group (CKeyFile* keyFile, CStringView groupName)
+{
+    size_t index;
+
+    if (keyFile == NULL || (groupName.data == NULL && groupName.size != 0) || groupName.size == 0) {
+        errno = EINVAL;
+        return -1;
+    }
+    for (index = 0; index < keyFile->size; index++) {
+        if (c_key_equal (keyFile->groups[index].name, groupName)) {
+            c_key_group_clear (&keyFile->groups[index]);
+            if (index + 1 < keyFile->size)
+                memmove (&keyFile->groups[index], &keyFile->groups[index + 1],
+                         (keyFile->size - index - 1) * sizeof (*keyFile->groups));
+            --keyFile->size;
+            keyFile->preserveRaw = false;
+            return 0;
+        }
+    }
+    errno = ENOENT;
+    return -1;
+}
+
 static int c_key_copy_names (const char* const* names, size_t count, char*** values, size_t* resultCount)
 {
     char** result;

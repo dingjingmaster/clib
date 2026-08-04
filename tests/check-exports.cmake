@@ -623,6 +623,8 @@ set(
     c_key_file_get_string_list
     c_key_file_has_group
     c_key_file_has_key
+    c_key_file_remove_key
+    c_key_file_remove_group
     c_key_file_get_groups
     c_key_file_get_keys
     c_key_file_load

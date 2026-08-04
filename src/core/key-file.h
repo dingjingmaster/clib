@@ -34,6 +34,11 @@ C_API bool c_key_file_has_group (const CKeyFile* keyFile, CStringView group);
 /** @brief 判断组中的键是否存在。 */
 C_API bool c_key_file_has_key (const CKeyFile* keyFile, CStringView group, CStringView key);
 
+/** @brief 删除组中的键；不存在时返回 -1 并设置 errno=ENOENT。 */
+C_API int c_key_file_remove_key (CKeyFile* keyFile, CStringView group, CStringView key);
+/** @brief 删除整个组；不存在时返回 -1 并设置 errno=ENOENT。 */
+C_API int c_key_file_remove_group (CKeyFile* keyFile, CStringView group);
+
 /** @brief 获取组名称快照；结果使用 c_strv_free() 释放。 */
 C_API int c_key_file_get_groups (const CKeyFile* keyFile, char*** values, size_t* count);
 
