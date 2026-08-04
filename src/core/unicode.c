@@ -607,7 +607,7 @@ cleanup:
     return result;
 }
 
-static char* c_unicode_collate_key (CStringView text)
+static char* c_unicode_make_collate_key (CStringView text)
 {
     char*    normalized;
     char*    result;
@@ -649,6 +649,20 @@ static char* c_unicode_collate_key (CStringView text)
     return result;
 }
 
+int c_unicode_collate_key (CStringView text, char** key)
+{
+    char* result;
+    if ((text.data == NULL && text.size != 0) || key == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    result = c_unicode_make_collate_key (text);
+    if (result == NULL)
+        return -1;
+    *key = result;
+    return 0;
+}
+
 int c_unicode_collate_compare (CStringView left, CStringView right)
 {
     char* leftKey;
@@ -659,8 +673,8 @@ int c_unicode_collate_compare (CStringView left, CStringView right)
         errno = EINVAL;
         return 0;
     }
-    leftKey = c_unicode_collate_key (left);
-    rightKey = c_unicode_collate_key (right);
+    leftKey = c_unicode_make_collate_key (left);
+    rightKey = c_unicode_make_collate_key (right);
     if (leftKey == NULL || rightKey == NULL) {
         c_free (leftKey);
         c_free (rightKey);

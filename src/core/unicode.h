@@ -357,6 +357,8 @@ C_API int c_unicode_normalize (CStringView text, CUnicodeNormalizationForm form,
  * @note 这是确定性的基础 collation，不读取 locale，不承诺 ICU/UCA 多级权重。
  */
 C_API int c_unicode_collate_compare (CStringView left, CStringView right);
+/** 获取基础 collation key；结果使用 c_free() 释放。 */
+C_API int c_unicode_collate_key (CStringView text, char** key);
 
 /**
  * @brief 获取 Unicode Line_Break 类别。

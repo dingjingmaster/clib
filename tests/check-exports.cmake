@@ -887,6 +887,7 @@ set(
     c_unicode_compose
     c_unicode_normalize
     c_unicode_collate_compare
+    c_unicode_collate_key
     c_unicode_line_break_class
     c_unicode_east_asian_width
     c_unicode_bidi_class
