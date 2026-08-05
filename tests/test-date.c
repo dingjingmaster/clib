@@ -63,6 +63,14 @@ int main (void)
     assert (date.year == 2000 && date.month == 2 && date.day == 28);
     assert (c_date_add_days (&date, 2));
     assert (c_date_compare (&date, &other) == 0);
+    assert (c_date_init (&date, 1999, 12, 31));
+    assert (c_date_init (&other, 2000, 1, 1));
+    assert (c_date_clamp (&date, &other, &other) && c_date_equal (&date, &other));
+    assert (c_date_init (&date, 2000, 3, 1));
+    assert (c_date_init (&other, 2000, 2, 1));
+    assert (c_date_order (&date, &other) && date.month == 2 && other.month == 3);
+    errno = 0;
+    assert (!c_date_clamp (&date, &other, &date) && errno == EINVAL);
     assert (c_date_init (&date, 2000, 1, 31));
     assert (c_date_is_last_of_month (&date));
     assert (c_date_is_first_of_month (&date) == false);

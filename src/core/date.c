@@ -487,6 +487,39 @@ int c_date_days_between (const CDate* left, const CDate* right, int64_t* days)
     return 0;
 }
 
+bool c_date_clamp (CDate* date, const CDate* minimum, const CDate* maximum)
+{
+    if (!c_date_is_valid (date) || !c_date_is_valid (minimum) || !c_date_is_valid (maximum)) {
+        errno = EINVAL;
+        return false;
+    }
+    if (c_date_compare (minimum, maximum) > 0) {
+        errno = EINVAL;
+        return false;
+    }
+    if (c_date_compare (date, minimum) < 0)
+        *date = *minimum;
+    else if (c_date_compare (date, maximum) > 0)
+        *date = *maximum;
+    return true;
+}
+
+bool c_date_order (CDate* left, CDate* right)
+{
+    CDate temporary;
+
+    if (!c_date_is_valid (left) || !c_date_is_valid (right)) {
+        errno = EINVAL;
+        return false;
+    }
+    if (c_date_compare (left, right) <= 0)
+        return true;
+    temporary = *left;
+    *left = *right;
+    *right = temporary;
+    return true;
+}
+
 bool c_date_add_days (CDate* date, int64_t days)
 {
     int64_t  serial;
