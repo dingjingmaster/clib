@@ -713,6 +713,11 @@ int c_date_parse_iso8601 (CStringView text, CDate* date, size_t* errorOffset)
     return 0;
 }
 
+int c_date_from_iso8601 (CStringView text, CDate* date, size_t* errorOffset)
+{
+    return c_date_parse_iso8601 (text, date, errorOffset);
+}
+
 bool c_date_add_days (CDate* date, int64_t days)
 {
     int64_t  serial;

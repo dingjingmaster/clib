@@ -54,6 +54,8 @@ int main (void)
     c_free (formatted);
     assert (c_date_parse_iso8601 (c_string_view_from_cstr ("2000-02-29"), &other, &errorOffset) == 0 &&
             c_date_equal (&date, &other) && errorOffset == 10);
+    assert (c_date_from_iso8601 (c_string_view_from_cstr ("2000-02-29"), &other, &errorOffset) == 0 &&
+            c_date_equal (&date, &other));
     other = date;
     assert (c_date_parse_iso8601 (c_string_view_from_cstr ("2000-02-30"), &other, &errorOffset) == -1 &&
             c_date_equal (&date, &other) && errorOffset == 5);
