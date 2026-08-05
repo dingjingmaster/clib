@@ -174,6 +174,18 @@ static void test_charset_convert (void)
     assert (c_charset_convert (c_string_view_from_data (utf8, sizeof (utf8) - 1), C_CHARSET_UTF8, C_CHARSET_ISO_8859_1,
                                buffer, 1, &required) == -1 &&
             errno == ERANGE && required == 2);
+    memset (buffer, 0xa5, sizeof (buffer));
+    required = 23;
+    errorOffset = 31;
+    errno = 0;
+    assert (c_charset_convert_with_error (c_string_view_from_data (utf8, sizeof (utf8) - 1), C_CHARSET_UTF8,
+                                          C_CHARSET_ISO_8859_1, buffer, 1, &required, &errorOffset) == -1 &&
+            errno == ERANGE && required == 2 && errorOffset == 31 && (unsigned char)buffer[0] == 0xa5);
+    required = 23;
+    errno = 0;
+    assert (c_charset_convert (c_string_view_from_data ("A", 1), (CCharsetEncoding)99, C_CHARSET_UTF8, buffer,
+                               sizeof (buffer), &required) == -1 &&
+            errno == EINVAL && required == 23);
     errno = 0;
     assert (c_charset_convert (c_string_view_from_data ("\x80", 1), C_CHARSET_ASCII, C_CHARSET_UTF8, buffer,
                                sizeof (buffer), &required) == -1 &&

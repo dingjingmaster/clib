@@ -121,6 +121,9 @@ static void test_generic_streaming (void)
 
         context = c_checksum_new (types[index]);
         assert (context != NULL);
+        memset (actual, 0xa5, sizeof (actual));
+        assert (c_checksum_final (context, actual) == 0);
+        assert (c_checksum_final (context, expected) == 0 && memcmp (actual, expected, digestSize) == 0);
         assert (c_checksum_update (context, "a", 1) == 0);
         copy = c_checksum_copy (context);
         assert (copy != NULL);
@@ -132,6 +135,7 @@ static void test_generic_streaming (void)
         assert (c_checksum_reset (context) == 0);
         assert (c_checksum_update (context, "abc", 3) == 0);
         assert (c_checksum_final (context, actual) == 0);
+        assert (c_checksum_final (context, expected) == 0 && memcmp (actual, expected, digestSize) == 0);
         c_checksum_free (copy);
         c_checksum_free (context);
     }

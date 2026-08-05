@@ -30,6 +30,7 @@
 - 修复 KeyFile 解析成功替换对象时覆盖引用计数的泄漏。
 - 修复无 transition 的 TZif 规则对空指针执行零长度 `memcpy` 的 UBSan 诊断。
 - Source 的 I/O 快照测试在 I/O 场景后重建 Context，避免已取消的队列任务干扰后续 Idle 计数。
+- Checksum/Charset 定向契约测试覆盖六种统一摘要的空消息、重复 `final`、`reset`/`copy` 分支，以及 Charset 容量不足和非法参数时的输出保持。
 - 全量 `analyze` 仍被既有 clang-tidy 基线诊断阻断，主要集中于 `variant.c`、`variant-type.c` 和 `variant-serialize.c`。
 
 ## 审视与残余风险

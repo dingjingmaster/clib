@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Checksum/Charset 契约收口：六种摘要空消息、重复 final/reset/copy 与 Charset 失败输出保持测试通过；普通/ASan/UBSan/TSan 定向 4/4，Valgrind Checksum/UTF-8 通过 |
 | 2026-08-05 | L4 | memory, lifecycle, concurrency, system, public-contract, release | core | task | - | 进行中 | 233 阶段验证：普通 CTest 306/306、ASan/UBSan/TSan CTest 330/330、Valgrind 10/10、format-check 和导出/安装消费者通过；修复 Regex Builder/KeyFile 引用计数泄漏与无 transition TZif 的 UBSan 诊断，analyze 仍受既有 variant clang-tidy 基线阻断 |
 | 2026-08-04 | L4 | memory, public-contract, abi, release | core | task | - | 已完成 | 增加 DateTime 固定偏移/UTC 转换入口，保持瞬时值不变并明确命名时区身份边界；定向构建、全量 CTest、格式和导出检查通过 |
 | 2026-08-05 | L4 | memory, lifecycle, public-contract, abi, release | core | task | - | 已完成 | 扩展 TimeZone 标识符、UTC 和固定偏移构造入口；定向构建、全量 CTest、格式和导出检查通过 |

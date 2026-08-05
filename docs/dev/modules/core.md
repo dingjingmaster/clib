@@ -497,7 +497,7 @@ Hook，返回 false 的检查型 Hook 会被摘除。调用中追加的新 Hook 
 
 ### 2.14 CSHA256 摘要
 
-`c_checksum_md5()`、`c_checksum_sha1()`、`c_checksum_sha384()`、`c_checksum_sha512()`、`c_checksum_crc32()` 和 `c_checksum_sha256()` 使用标准压缩函数计算一次性摘要，分别输出固定 16/20/48/64/4/32 字节；CRC32 输出 IEEE 标准值的大端字节序。输入使用显式长度，空输入有效；输出由调用方提供，函数不分配内存。MD5/SHA-1 仅用于兼容已有格式或协议。SHA-1 另提供专用上下文；`CChecksum` 提供覆盖六种算法的统一 update/final/reset/copy/free 接口，六种算法上下文均按块增量计算。`c_checksum_hmac_sha256()` 使用同一 SHA-256 核心计算一次性 HMAC，支持任意长度密钥和输入。
+`c_checksum_md5()`、`c_checksum_sha1()`、`c_checksum_sha384()`、`c_checksum_sha512()`、`c_checksum_crc32()` 和 `c_checksum_sha256()` 使用标准压缩函数计算一次性摘要，分别输出固定 16/20/48/64/4/32 字节；CRC32 输出 IEEE 标准值的大端字节序。输入使用显式长度，空输入有效；输出由调用方提供，函数不分配内存。MD5/SHA-1 仅用于兼容已有格式或协议。SHA-1 另提供专用上下文；`CChecksum` 提供覆盖六种算法的统一 update/final/reset/copy/free 接口，六种算法上下文均按块增量计算，空消息和 `final` 重复查询不改变上下文，`reset` 保留算法类型，`copy` 产生独立分支。`c_checksum_hmac_sha256()` 使用同一 SHA-256 核心计算一次性 HMAC，支持任意长度密钥和输入。
 
 ### 2.15 CUuid UUID
 
@@ -554,7 +554,7 @@ Default_Ignorable_Code_Point 范围。
 
 ### 2.18 基础字符集转换
 
-`c_charset_convert()` 在 ASCII、ISO-8859-1、ISO-8859-2、ISO-8859-5、ISO-8859-7、ISO-8859-9、ISO-8859-15、UTF-8、UTF-16LE/BE、UTF-32LE/BE、Windows-1252 和 Windows-1251 之间转换完整字节视图。ASCII、ISO-8859-1/2/5/7/9/15、Windows-1252 和 Windows-1251 使用单字节映射，UTF-8/UTF-16/UTF-32 使用严格的 Unicode 标量值编码；UTF-16/UTF-32 使用显式固定端序且不自动处理 BOM。目标无法表示码点或代码页输入为未定义字节时返回 `EILSEQ`，容量不足返回 `ERANGE` 并写入所需字节数。`c_charset_convert_with_error()` 在 `EILSEQ` 时额外报告首个源字节错误偏移。接口不依赖 locale，不支持其他平台代码页。
+`c_charset_convert()` 在 ASCII、ISO-8859-1、ISO-8859-2、ISO-8859-5、ISO-8859-7、ISO-8859-9、ISO-8859-15、UTF-8、UTF-16LE/BE、UTF-32LE/BE、Windows-1252 和 Windows-1251 之间转换完整字节视图。ASCII、ISO-8859-1/2/5/7/9/15、Windows-1252 和 Windows-1251 使用单字节映射，UTF-8/UTF-16/UTF-32 使用严格的 Unicode 标量值编码；UTF-16/UTF-32 使用显式固定端序且不自动处理 BOM。目标无法表示码点或代码页输入为未定义字节时返回 `EILSEQ`，容量不足返回 `ERANGE` 并写入所需字节数，失败时不写入目标缓冲区；非法编码参数返回 `EINVAL` 且保留输出参数。`c_charset_convert_with_error()` 在 `EILSEQ` 时额外报告首个源字节错误偏移，其他失败不改错误偏移。接口不依赖 locale，不支持其他平台代码页。
 
 ### 2.19 简单 glob 匹配
 
