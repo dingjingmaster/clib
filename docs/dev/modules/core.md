@@ -203,6 +203,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 
 ### 2.7 PathBuf
 
+- `c_file_read_all()` 打开或读取失败时保持调用方的 `data`/`size` 输出；`c_directory_list()` 枚举失败时保持 `count` 输出；`CChannel` 参数错误返回 `EINVAL` 且不修改 `transferred`。
 - `CPathBuf` 拥有可变路径字符串，`push/pop` 只执行字符串拼接和末段移除，不访问文件系统。
 - `c_path_buf_normalize()` 只执行纯字符串规范化：折叠 `.`、相对 `..` 和重复分隔符，绝对路径不越过根；失败保持原值。
 - `c_path_basename()` 和 `c_path_dirname()` 返回路径分量的拥有型副本；空路径、根路径和尾分隔符按固定纯字符串规则处理。

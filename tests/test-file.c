@@ -196,6 +196,14 @@ int main (void)
         remove (renamedPath);
         return 29;
     }
+    data = (void*)&sentinel;
+    size = 23;
+    errno = 0;
+    if (c_file_read_all ("clib-no-such-file", &data, &size) != -1 || errno == 0 || data != (void*)&sentinel ||
+        size != 23) {
+        remove (renamedPath);
+        return 30;
+    }
     remove (renamedPath);
     return 0;
 }

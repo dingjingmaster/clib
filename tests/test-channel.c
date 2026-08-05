@@ -139,5 +139,10 @@ int main (void)
     if (c_channel_open (NULL, C_CHANNEL_READ) != NULL || errno != EINVAL) {
         return 10;
     }
+    transferred = 23;
+    errno = 0;
+    if (c_channel_read (NULL, buffer, 1, &transferred) != -1 || errno != EINVAL || transferred != 23) {
+        return 11;
+    }
     return 0;
 }
