@@ -285,6 +285,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 ### 2.11 文件权限
 
 - `c_file_set_mode()` 在 POSIX 使用权限位，在 Windows 仅映射可读/可写属性。
+- `c_file_set_mode()` 对 NULL 路径返回 `EINVAL`。
 - `c_file_get_mode()` 读取普通路径权限；POSIX 返回 `07777` 权限位，Windows 返回可读/可写映射。
 - 不承诺跨平台权限位完全等价，也不递归修改目录或改变文件所有权。
 

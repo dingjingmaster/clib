@@ -249,6 +249,11 @@ int main (void)
     }
     mode = 0123U;
     errno = 0;
+    if (c_file_set_mode (NULL, 0600U) != -1 || errno != EINVAL) {
+        remove (renamedPath);
+        return 50;
+    }
+    errno = 0;
     if (c_file_get_mode (NULL, &mode) != -1 || errno != EINVAL || mode != 0123U) {
         remove (renamedPath);
         return 29;
