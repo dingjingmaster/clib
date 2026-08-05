@@ -45,6 +45,12 @@ int main (void)
 
     context = c_context_new ();
     assert (context != NULL);
+    errno = 0;
+    assert (c_context_invoke (context, NULL, NULL) == false && errno == EINVAL);
+    errno = 0;
+    assert (c_context_handle (NULL) == (intptr_t)-1 && errno == EINVAL);
+    errno = 0;
+    assert (c_context_poll (context, NULL, 1, 0) == -1 && errno == EINVAL);
     assert (c_context_get_thread_default () == NULL);
     assert (c_context_push_thread_default (context));
     assert (c_context_get_thread_default () == context);

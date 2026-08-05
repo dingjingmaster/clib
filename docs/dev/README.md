@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-05 | L4 | concurrency, public-contract, release | core/context-source | task | - | 进行中 | 233 Context 参数契约收口：覆盖 NULL 任务回调、NULL handle 查询和非零数量 NULL poll 数组；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | fix | - | 进行中 | 233 修正 DateTime 多输出 getter NULL 参数错误契约：`get_ymd`/`get_time` 失败时保持输出并设置 EINVAL；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 DateTime 结果型构造/转换失败原子性收口：固定偏移转换和 Unix 秒构造失败时目标保持不变；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 TimeZone 输出参数契约收口：覆盖固定时区 NULL 输出、规则偏移 NULL 输出和越界 transition 失败时输出保持；普通/ASan+UBSan/TSan 定向 2/2，待后续统一门禁复验 |
