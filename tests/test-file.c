@@ -103,10 +103,17 @@ int main (void)
     remove (longLinkPath);
     remove (linkPath);
 #endif
+    type = C_FILE_TYPE_SPECIAL;
     errno = 0;
-    if (c_file_query_type (NULL, true, &type) != -1 || errno != EINVAL) {
+    if (c_file_query_type (NULL, true, &type) != -1 || errno != EINVAL || type != C_FILE_TYPE_SPECIAL) {
         remove (path);
         return 23;
+    }
+    type = C_FILE_TYPE_SPECIAL;
+    errno = 0;
+    if (c_file_query_type ("clib-no-such-file", true, &type) != -1 || errno == 0 || type != C_FILE_TYPE_SPECIAL) {
+        remove (path);
+        return 31;
     }
     if (c_file_write_all (path, replacement, sizeof (replacement) - 1) != 0 ||
         c_file_read_all (path, &data, &size) != 0 || size != sizeof (replacement) - 1 ||
@@ -191,10 +198,23 @@ int main (void)
         remove (renamedPath);
         return 28;
     }
+    mode = 0123U;
     errno = 0;
-    if (c_file_get_mode (NULL, &mode) != -1 || errno != EINVAL) {
+    if (c_file_get_mode (NULL, &mode) != -1 || errno != EINVAL || mode != 0123U) {
         remove (renamedPath);
         return 29;
+    }
+    size = 23;
+    errno = 0;
+    if (c_file_size ("clib-no-such-file", &size) != -1 || errno == 0 || size != 23) {
+        remove (renamedPath);
+        return 32;
+    }
+    mode = 0123U;
+    errno = 0;
+    if (c_file_get_mode ("clib-no-such-file", &mode) != -1 || errno == 0 || mode != 0123U) {
+        remove (renamedPath);
+        return 33;
     }
     data = (void*)&sentinel;
     size = 23;

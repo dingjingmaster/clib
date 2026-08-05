@@ -204,8 +204,9 @@ int main (void)
         return 12;
     }
 
+    count = 23;
     errno = 0;
-    if (c_directory_list (NULL, &count) != NULL || errno != EINVAL) {
+    if (c_directory_list (NULL, &count) != NULL || errno != EINVAL || count != 23) {
         return 1;
     }
     count = 23;
