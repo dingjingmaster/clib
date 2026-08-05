@@ -73,7 +73,8 @@ int main (void)
         CPollFd pollFd = {0};
 
         assert (pipe (descriptors) == 0);
-        assert (c_context_poll (context, &pollFd, 1, 0) == 0);
+        pollFd.revents = C_POLL_IN;
+        assert (c_context_poll (context, &pollFd, 1, 0) == 0 && pollFd.revents == 0);
         pollFd.handle = descriptors[0];
         pollFd.events = C_POLL_IN;
         assert (write (descriptors[1], "x", 1) == 1);
