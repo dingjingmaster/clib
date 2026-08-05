@@ -44,6 +44,15 @@ int main (void)
     CMainLoop* loop;
     CThread*   thread;
 
+    errno = 0;
+    assert (c_main_loop_new (NULL) == NULL && errno == EINVAL);
+    errno = 0;
+    assert (!c_main_loop_run (NULL) && errno == EINVAL);
+    errno = 0;
+    assert (c_main_loop_run_timeout (NULL, 0) == -1 && errno == EINVAL);
+    errno = 0;
+    assert (!c_main_loop_quit (NULL) && errno == EINVAL);
+    assert (c_main_loop_free (NULL));
     context = c_context_new ();
     assert (context != NULL);
     loop = c_main_loop_new (context);
