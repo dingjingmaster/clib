@@ -1583,6 +1583,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 - CUriObject 保存构造 flags 并提供查询；构造时支持全局/路径/查询的已编码标记，未标记组件会执行 percent 编码并保留 URI 结构分隔符；`C_URI_FLAGS_SCHEME_NORMALIZE` 规范化 scheme 大小写。
 - `c_uri_build()` 的 host 组件在未设置 `C_URI_FLAGS_ENCODED` 时执行 host-safe percent 编码，保留 unreserved、sub-delims、`:` 和 IPv6 字面量括号，非法空白等字节转为 `%HH`。
 - `CForwardList` 与 `CPointerArray` 的 sort 回调统一按实际元素指针调用，和 `CList` 保持一致；foreach 入口继续复用 visit 语义。
+- `CHashTable` 增加 `ref/unref`、`lookup_extended`、`steal_extended`、`foreach`/`foreach_remove`/`foreach_steal` 兼容别名，以及借用 keys/values 列表和 NULL 结尾 keys 数组导出入口。
 - File、Spawn、Convert 错误域增加 `c_*_error_from_errno()` 映射入口，统一常见平台错误到公共枚举；原始 errno 返回契约不变。
 - `c_file_open_temp()` 提供创建并保持打开的临时文件入口，返回拥有型路径和调用方负责关闭的文件描述符；`c_file_create_temp()` 复用该入口后关闭 fd，保持原有返回路径语义。
 - `CTestRunner` 增加结果回调及 `run_full()`，显式统计 PASS/FAIL/SKIP/INCOMPLETE，同时保持旧 `CTestFunc` 和 `run()` 接口兼容。

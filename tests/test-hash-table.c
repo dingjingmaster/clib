@@ -1,4 +1,6 @@
 #include <clib/hash-table.h>
+#include <clib/list.h>
+#include <clib/memory.h>
 #include <clib/string-util.h>
 
 #include <errno.h>
@@ -285,11 +287,18 @@ static int test_traversal_and_copy (void)
     CHashTable* copy;
     void*       foundKey = NULL;
     void*       foundValue = NULL;
+    void*       stolenKey = NULL;
+    void*       stolenValue = NULL;
     int         sum = 0;
     int         wanted = 3;
     size_t      destroyBefore;
     size_t      index;
     size_t      stolen = 0;
+    CList*      keys;
+    CList*      values;
+    void**      keyArray;
+    size_t      keyArrayLength = 0;
+    TestItem    lookupKey;
 
     CHECK (table != NULL);
     for (index = 0; index < 6; ++index) {
@@ -299,8 +308,23 @@ static int test_traversal_and_copy (void)
     gsVisitCount = 0;
     c_hash_table_visit (table, visit_entry, &sum);
     CHECK (gsVisitCount == 6 && sum == 90);
+    gsVisitCount = 0;
+    sum = 0;
+    c_hash_table_foreach (table, visit_entry, &sum);
+    CHECK (gsVisitCount == 6 && sum == 90);
     CHECK (c_hash_table_find (table, match_key, &wanted, &foundKey, &foundValue));
     CHECK (((TestItem*)foundKey)->key == 3 && ((TestItem*)foundValue)->key == 13);
+    CHECK (c_hash_table_lookup_extended (table, foundKey, &foundKey, &foundValue));
+    CHECK (((TestItem*)foundKey)->key == 3 && ((TestItem*)foundValue)->key == 13);
+    keys = c_hash_table_get_keys (table);
+    values = c_hash_table_get_values (table);
+    CHECK (keys != NULL && c_list_size (keys) == 6);
+    CHECK (values != NULL && c_list_size (values) == 6);
+    c_list_free (keys);
+    c_list_free (values);
+    keyArray = c_hash_table_get_keys_as_array (table, &keyArrayLength);
+    CHECK (keyArray != NULL && keyArrayLength == 6);
+    c_free (keyArray);
     gsCopyCount = 0;
     gsCopyFailAt = 2;
     destroyBefore = gsKeyDestroyCount;
@@ -312,12 +336,20 @@ static int test_traversal_and_copy (void)
     gsCopyFailAt = SIZE_MAX;
     copy = c_hash_table_copy (table, copy_item, copy_item, NULL, key_destroy, value_destroy);
     CHECK (copy != NULL && c_hash_table_size (copy) == c_hash_table_size (table));
-    c_hash_table_free (copy);
+    CHECK (c_hash_table_ref (copy) == copy);
+    c_hash_table_unref (copy);
+    c_hash_table_unref (copy);
+    lookupKey.key = 5;
+    lookupKey.serial = 0;
+    CHECK (c_hash_table_steal_extended (table, &lookupKey, &stolenKey, &stolenValue));
+    CHECK (((TestItem*)stolenKey)->key == 5 && ((TestItem*)stolenValue)->key == 15);
+    free (stolenKey);
+    free (stolenValue);
     destroyBefore = gsKeyDestroyCount;
-    CHECK (c_hash_table_remove_if (table, match_even_key, NULL) == 3);
-    CHECK (gsKeyDestroyCount == destroyBefore + 3 && c_hash_table_size (table) == 3);
-    CHECK (c_hash_table_steal_if (table, take_entry, &stolen) == 3);
-    CHECK (stolen == 3 && c_hash_table_is_empty (table));
+    CHECK (c_hash_table_foreach_remove (table, match_even_key, NULL) == 3);
+    CHECK (gsKeyDestroyCount == destroyBefore + 3 && c_hash_table_size (table) == 2);
+    CHECK (c_hash_table_foreach_steal (table, take_entry, &stolen) == 2);
+    CHECK (stolen == 2 && c_hash_table_is_empty (table));
     c_hash_table_free (table);
     CHECK (c_direct_equal ((const void*)(uintptr_t)7, (const void*)(uintptr_t)7));
     CHECK (!c_direct_equal ((const void*)(uintptr_t)7, (const void*)(uintptr_t)8));

@@ -1,5 +1,6 @@
 #include "hash-table-private.h"
 
+#include <clib/list.h>
 #include <clib/memory.h>
 
 #include <errno.h>
@@ -225,17 +226,41 @@ CHashTable* c_hash_table_new (CHashFunc hash, CEqualFunc equal, CDestroyNotify k
     table->equal = equal;
     table->keyDestroy = keyDestroy;
     table->valueDestroy = valueDestroy;
+    table->refs = 1;
     return table;
+}
+
+static void c_hash_table_destroy (CHashTable* table)
+{
+    c_hash_table_clear (table);
+    c_free (table->slots);
+    c_free (table);
+}
+
+CHashTable* c_hash_table_ref (CHashTable* table)
+{
+    if (table == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    ++table->refs;
+    return table;
+}
+
+void c_hash_table_unref (CHashTable* table)
+{
+    if (table == NULL)
+        return;
+    if (table->refs == 0)
+        return;
+    --table->refs;
+    if (table->refs == 0)
+        c_hash_table_destroy (table);
 }
 
 void c_hash_table_free (CHashTable* table)
 {
-    if (table == NULL) {
-        return;
-    }
-    c_hash_table_clear (table);
-    c_free (table->slots);
-    c_free (table);
+    c_hash_table_unref (table);
 }
 
 size_t c_hash_table_size (const CHashTable* table)
@@ -337,6 +362,11 @@ bool c_hash_table_lookup (const CHashTable* table, const void* lookupKey, void**
     return true;
 }
 
+bool c_hash_table_lookup_extended (const CHashTable* table, const void* lookupKey, void** storedKey, void** value)
+{
+    return c_hash_table_lookup (table, lookupKey, storedKey, value);
+}
+
 bool c_hash_table_contains (const CHashTable* table, const void* lookupKey)
 {
     return c_hash_table_lookup (table, lookupKey, NULL, NULL);
@@ -350,6 +380,11 @@ bool c_hash_table_remove (CHashTable* table, const void* lookupKey)
 bool c_hash_table_steal (CHashTable* table, const void* lookupKey, void** key, void** value)
 {
     return c_hash_table_remove_internal (table, lookupKey, false, key, value);
+}
+
+bool c_hash_table_steal_extended (CHashTable* table, const void* lookupKey, void** key, void** value)
+{
+    return c_hash_table_steal (table, lookupKey, key, value);
 }
 
 void c_hash_table_remove_all (CHashTable* table)
@@ -386,6 +421,11 @@ void c_hash_table_visit (CHashTable* table, CHashVisitFunc visit, void* userData
             visit (slot->key, slot->value, userData);
         }
     }
+}
+
+void c_hash_table_foreach (CHashTable* table, CHashVisitFunc visit, void* userData)
+{
+    c_hash_table_visit (table, visit, userData);
 }
 
 /* NOLINTNEXTLINE(bugprone-easily-swappable-parameters): key and value are paired lookup outputs. */
@@ -438,9 +478,89 @@ size_t c_hash_table_remove_if (CHashTable* table, CHashPredicateFunc predicate, 
     return c_hash_table_filter (table, predicate, userData, true);
 }
 
+size_t c_hash_table_foreach_remove (CHashTable* table, CHashPredicateFunc predicate, void* userData)
+{
+    return c_hash_table_remove_if (table, predicate, userData);
+}
+
 size_t c_hash_table_steal_if (CHashTable* table, CHashPredicateFunc predicate, void* userData)
 {
     return c_hash_table_filter (table, predicate, userData, false);
+}
+
+size_t c_hash_table_foreach_steal (CHashTable* table, CHashPredicateFunc predicate, void* userData)
+{
+    return c_hash_table_steal_if (table, predicate, userData);
+}
+
+CList* c_hash_table_get_keys (const CHashTable* table)
+{
+    CList* list;
+    size_t index;
+
+    if (table == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    list = c_list_new (NULL);
+    if (list == NULL)
+        return NULL;
+    for (index = 0; index < table->capacity; ++index) {
+        const CHashSlot* slot = &table->slots[index];
+
+        if (slot->state == C_HASH_SLOT_OCCUPIED && c_list_push_back (list, slot->key) != 0) {
+            c_list_free (list);
+            return NULL;
+        }
+    }
+    return list;
+}
+
+CList* c_hash_table_get_values (const CHashTable* table)
+{
+    CList* list;
+    size_t index;
+
+    if (table == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    list = c_list_new (NULL);
+    if (list == NULL)
+        return NULL;
+    for (index = 0; index < table->capacity; ++index) {
+        const CHashSlot* slot = &table->slots[index];
+
+        if (slot->state == C_HASH_SLOT_OCCUPIED && c_list_push_back (list, slot->value) != 0) {
+            c_list_free (list);
+            return NULL;
+        }
+    }
+    return list;
+}
+
+void** c_hash_table_get_keys_as_array (const CHashTable* table, size_t* length)
+{
+    void** keys;
+    size_t index;
+    size_t count = 0;
+
+    if (table == NULL || length == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    keys = c_malloc_array (table->size + 1, sizeof (*keys));
+    if (keys == NULL)
+        return NULL;
+    for (index = 0; index < table->capacity; ++index) {
+        const CHashSlot* slot = &table->slots[index];
+
+        if (slot->state == C_HASH_SLOT_OCCUPIED)
+            keys[count++] = slot->key;
+    }
+    keys[count] = NULL;
+    *length = count;
+    return keys;
 }
 
 /* NOLINTNEXTLINE(bugprone-easily-swappable-parameters): key/value callbacks mirror the public entry tuple. */

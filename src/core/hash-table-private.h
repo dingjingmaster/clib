@@ -27,6 +27,7 @@ struct _CHashTable
     size_t         size;
     size_t         tombstones;
     size_t         version;
+    size_t         refs;
     CHashFunc      hash;
     CEqualFunc     equal;
     CDestroyNotify keyDestroy;

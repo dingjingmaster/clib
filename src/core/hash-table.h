@@ -1,6 +1,7 @@
 #ifndef CLIB_HASH_TABLE_H
 #define CLIB_HASH_TABLE_H
 
+#include <clib/list.h>
 #include <clib/macro.h>
 #include <clib/types.h>
 
@@ -40,6 +41,8 @@ typedef bool (*CHashPredicateFunc) (const void* key, const void* value, void* us
  */
 C_API CHashTable* c_hash_table_new (CHashFunc hash, CEqualFunc equal, CDestroyNotify keyDestroy,
                                     CDestroyNotify valueDestroy);
+C_API CHashTable* c_hash_table_ref (CHashTable* table);
+C_API void        c_hash_table_unref (CHashTable* table);
 
 /**
  * @brief 释放哈希表及其全部键值。
@@ -109,6 +112,8 @@ C_API int c_hash_table_add (CHashTable* table, void* key, bool* inserted);
  * @note 未找到时不修改输出参数。
  */
 C_API bool c_hash_table_lookup (const CHashTable* table, const void* lookupKey, void** storedKey, void** value);
+C_API bool c_hash_table_lookup_extended (const CHashTable* table, const void* lookupKey, void** storedKey,
+                                         void** value);
 
 /**
  * @brief 判断键是否存在。
@@ -136,6 +141,7 @@ C_API bool c_hash_table_remove (CHashTable* table, const void* lookupKey);
  * @note 未找到时不修改输出参数；未提供的输出仍由调用方负责避免泄漏。
  */
 C_API bool c_hash_table_steal (CHashTable* table, const void* lookupKey, void** key, void** value);
+C_API bool c_hash_table_steal_extended (CHashTable* table, const void* lookupKey, void** key, void** value);
 
 /**
  * @brief 删除并析构全部键值。
@@ -158,6 +164,7 @@ C_API void c_hash_table_steal_all (CHashTable* table);
  * @note 回调期间不得读取或修改当前哈希表。
  */
 C_API void c_hash_table_visit (CHashTable* table, CHashVisitFunc visit, void* userData);
+C_API void c_hash_table_foreach (CHashTable* table, CHashVisitFunc visit, void* userData);
 
 /**
  * @brief 查找首个满足谓词的条目。
@@ -181,6 +188,7 @@ C_API bool c_hash_table_find (CHashTable* table, CHashPredicateFunc predicate, v
  * @note 谓词期间不得修改当前哈希表。
  */
 C_API size_t c_hash_table_remove_if (CHashTable* table, CHashPredicateFunc predicate, void* userData);
+C_API size_t c_hash_table_foreach_remove (CHashTable* table, CHashPredicateFunc predicate, void* userData);
 
 /**
  * @brief 删除但不析构全部满足谓词的条目。
@@ -191,6 +199,11 @@ C_API size_t c_hash_table_remove_if (CHashTable* table, CHashPredicateFunc predi
  * @note 谓词应在返回 true 前保存或处理需保留的键值。
  */
 C_API size_t c_hash_table_steal_if (CHashTable* table, CHashPredicateFunc predicate, void* userData);
+C_API size_t c_hash_table_foreach_steal (CHashTable* table, CHashPredicateFunc predicate, void* userData);
+
+C_API CList* c_hash_table_get_keys (const CHashTable* table);
+C_API CList* c_hash_table_get_values (const CHashTable* table);
+C_API void** c_hash_table_get_keys_as_array (const CHashTable* table, size_t* length);
 
 /**
  * @brief 深复制哈希表。
