@@ -6,10 +6,13 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 
 C_BEGIN_EXTERN_C
 
-typedef struct _CUri CUri;
+typedef struct _CUri              CUri;
+typedef struct _CUriObject        CUriObject;
+typedef struct _CUriQueryIterator CUriQueryIterator;
 struct _CUri
 {
     CStringView scheme;
@@ -22,6 +25,44 @@ struct _CUri
     bool        hasQuery;
     bool        hasFragment;
 };
+
+typedef struct
+{
+    CStringView userInfo;
+    CStringView host;
+    uint16_t    port;
+    bool        hasUserInfo;
+    bool        hasPort;
+} CUriAuthority;
+
+typedef enum
+{
+    C_URI_COMPONENT_SCHEME,
+    C_URI_COMPONENT_AUTHORITY,
+    C_URI_COMPONENT_PATH,
+    C_URI_COMPONENT_QUERY,
+    C_URI_COMPONENT_FRAGMENT
+} CUriComponent;
+
+/** @brief 创建拥有型 URI 对象；对象复制输入文本并拥有全部组件存储。 */
+C_API CUriObject* c_uri_object_new (CStringView text, size_t* errorOffset);
+/** @brief 复制 URI 对象。 */
+C_API CUriObject* c_uri_object_copy (const CUriObject* uri);
+/** @brief 释放 URI 对象。 */
+C_API void c_uri_object_free (CUriObject* uri);
+/** @brief 获取对象的借用组件视图。 */
+C_API int c_uri_object_get (const CUriObject* uri, CUriComponent component, CStringView* value, bool* present);
+/** @brief 获取对象的完整组件快照。 */
+C_API int c_uri_object_get_view (const CUriObject* uri, const CUri** view);
+C_API int c_uri_object_get_authority (const CUriObject* uri, CUriAuthority* authority);
+/** @brief 将 URI 对象序列化为拥有型字符串。 */
+C_API int c_uri_object_to_string (const CUriObject* uri, char** result, size_t* size);
+/** @brief 将 reference 按 RFC 3986 基础路径规则解析到 base 上。 */
+C_API CUriObject*        c_uri_object_resolve (const CUriObject* base, CStringView reference, size_t* errorOffset);
+C_API CUriQueryIterator* c_uri_query_iterator_new (const CUriObject* uri);
+C_API void               c_uri_query_iterator_free (CUriQueryIterator* iterator);
+C_API int c_uri_query_iterator_next (CUriQueryIterator* iterator, CStringView* key, CStringView* value, bool* hasValue,
+                                     bool* hasParameter);
 
 /**
  * @brief 解析 RFC 3986 通用 URI reference 组件。

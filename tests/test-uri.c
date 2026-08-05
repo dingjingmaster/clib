@@ -45,6 +45,47 @@ static void test_uri_parse (void)
                 strcmp (serialized, "https://example.test/a?x=1#top") == 0);
         c_free (serialized);
     }
+    {
+        CUriObject*        object;
+        CUriObject*        copy;
+        CUriObject*        resolved;
+        const CUri*        view;
+        CStringView        path;
+        CStringView        key;
+        CStringView        value;
+        CUriAuthority      authority;
+        CUriQueryIterator* query;
+        bool               present;
+        bool               hasValue;
+        bool               hasParameter;
+        char*              serialized;
+        size_t             serializedSize;
+
+        object = c_uri_object_new (c_string_view_from_cstr ("https://example.test/a%20b?q=1"), &errorOffset);
+        assert (object != NULL);
+        assert (c_uri_object_get_view (object, &view) == 0 && view->hasScheme);
+        assert (c_uri_object_get_authority (object, &authority) == 0 && !authority.hasPort &&
+                c_string_view_equal (authority.host, c_string_view_from_cstr ("example.test")));
+        assert (c_uri_object_get (object, C_URI_COMPONENT_PATH, &path, &present) == 0 && present &&
+                c_string_view_equal (path, c_string_view_from_cstr ("/a%20b")));
+        query = c_uri_query_iterator_new (object);
+        assert (query != NULL && c_uri_query_iterator_next (query, &key, &value, &hasValue, &hasParameter) == 0 &&
+                hasParameter && hasValue && c_string_view_equal (key, c_string_view_from_cstr ("q")) &&
+                c_string_view_equal (value, c_string_view_from_cstr ("1")));
+        assert (c_uri_query_iterator_next (query, &key, &value, &hasValue, &hasParameter) == 0 && !hasParameter);
+        c_uri_query_iterator_free (query);
+        copy = c_uri_object_copy (object);
+        assert (copy != NULL && c_uri_object_to_string (copy, &serialized, &serializedSize) == 0 &&
+                strcmp (serialized, "https://example.test/a%20b?q=1") == 0);
+        c_free (serialized);
+        resolved = c_uri_object_resolve (object, c_string_view_from_cstr ("../next#frag"), &errorOffset);
+        assert (resolved != NULL && c_uri_object_to_string (resolved, &serialized, &serializedSize) == 0 &&
+                strcmp (serialized, "https://example.test/next#frag") == 0);
+        c_free (serialized);
+        c_uri_object_free (resolved);
+        c_uri_object_free (copy);
+        c_uri_object_free (object);
+    }
 }
 
 int main (void)

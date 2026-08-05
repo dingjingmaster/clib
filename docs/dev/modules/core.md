@@ -647,7 +647,7 @@ Default_Ignorable_Code_Point 范围。
 
 ### 2.20 URI 通用解析与 percent 编解码
 
-`c_uri_parse()` 解析 RFC 3986 URI reference 的 scheme、authority、path、query 和 fragment，并通过布尔字段区分组件未定义与空组件。返回值全部借用输入视图，不分配内存、不解析具体 scheme 语义。`c_uri_percent_encode()` 仅保留 unreserved 字节，`c_uri_percent_decode()` 严格校验 `%HH`，容量不足返回 `ERANGE` 并写入所需字节数。
+`c_uri_parse()` 解析 RFC 3986 URI reference 的 scheme、authority、path、query 和 fragment，并通过布尔字段区分组件未定义与空组件。返回值全部借用输入视图，不分配内存、不解析具体 scheme 语义。`CUriObject` 提供复制输入文本的拥有型对象、组件查询、authority 的 user-info/host/port 查询、query 参数迭代、复制、序列化和基础 reference resolve；对象释放后其组件视图失效。`c_uri_percent_encode()` 仅保留 unreserved 字节，`c_uri_percent_decode()` 严格校验 `%HH`，容量不足返回 `ERANGE` 并写入所需字节数。
 
 `c_uri_to_string()` 按 `CUri` 存在性标志重组组件并返回拥有型 NUL 终止字符串；不执行规范化、percent 编码或相对 URI 解析。
 
@@ -1372,6 +1372,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-02 | task | 完成 GLib core I.2 Process PATH 搜索首切片 | 增加普通/管道显式 PATH 搜索入口，复用平台既有搜索语义 | 进程静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-02 | task | 完成 GLib core J.1 编译型 Glob Pattern 首切片 | 增加可复用模式对象、深复制、相等判断和复用匹配 | Glob 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-02 | task | 完成 GLib core J.2 URI 组件序列化首切片 | 增加 URI 组件重组、拥有型输出和 round-trip 语义 | URI 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
+| 2026-08-05 | task | 增加 URI 拥有型对象模型 | 增加对象复制/释放、组件访问、序列化和基础 reference resolve；保留既有借用型 `CUri` 解析 API | URI 静态/共享定向验证进行中 |
 | 2026-08-02 | task | 完成 GLib core J.3 KeyFile 标量类型首切片 | 增加布尔/int64 类型读写、严格解析和失败输出保护 | KeyFile 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-02 | task | 完成 GLib core J.4 KeyFile double/字符串列表首切片 | 增加 C locale double、分号/反斜杠字符串列表读写、失败输出保护 | KeyFile 静态/共享、导出/安装消费者、格式与全量 CTest 回归通过 |
 | 2026-08-02 | task | 完成 GLib core K.1 显式日志 Router 首切片 | 增加 handler 注册/移除、domain/level 过滤、fatal mask 和多线程 emit | Log 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |

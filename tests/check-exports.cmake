@@ -1081,6 +1081,17 @@ set(
     c_uuid_parse
     c_uri_parse
     c_uri_to_string
+    c_uri_object_new
+    c_uri_object_copy
+    c_uri_object_free
+    c_uri_object_get
+    c_uri_object_get_view
+    c_uri_object_get_authority
+    c_uri_object_to_string
+    c_uri_object_resolve
+    c_uri_query_iterator_new
+    c_uri_query_iterator_free
+    c_uri_query_iterator_next
     c_uri_percent_decode
     c_uri_percent_encode
     c_utf8_decode

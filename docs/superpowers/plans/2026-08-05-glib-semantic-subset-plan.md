@@ -33,14 +33,14 @@
 **Interfaces:** Add byte-string/string-vector/object-vector constructors and getters, nested builder `open/close`, explicit format-based get helpers, parsed text constructors with error offsets, raw clib binary access/construction, and normal-form/size/data operations. Define all format strings and ownership in headers.
 
 - [x] Add one failing test for each public family: vector round-trip, nested builder, format mismatch, parse error offset, raw-data round-trip and failure output preservation.
-- [ ] Run the variant target and confirm the new tests fail for missing symbols/behavior.
-- [ ] Implement vector storage and validation without changing existing variant node layout or binary format.
-- [ ] Implement builder frame stack with type checks and atomic end/close failure behavior.
-- [ ] Implement format parser/getters with bounded recursion and `EINVAL`/`ERANGE` failures.
-- [ ] Implement textual parser and raw clib-binary view/copy APIs; reject malformed or oversized inputs before allocation.
-- [ ] Add exports, headers, install consumers and module documentation.
-- [ ] Run variant static/shared, format-check, ASan/UBSan/TSan targeted tests and Valgrind.
-- [ ] Update plan/index and commit only Task 1 files.
+- [x] Run the variant target and confirm the new tests fail for missing symbols/behavior.
+- [x] Implement vector storage and validation without changing existing variant node layout or binary format.
+- [x] Implement builder frame stack with type checks and atomic end/close failure behavior.
+- [x] Implement format parser/getters with bounded recursion and `EINVAL`/`ERANGE` failures.
+- [x] Implement textual parser and raw clib-binary view/copy APIs; reject malformed or oversized inputs before allocation.
+- [x] Add exports, headers, install consumers and module documentation.
+- [x] Run variant static/shared, format-check, ASan/UBSan/TSan targeted tests and Valgrind.
+- [x] Update plan/index and commit only Task 1 files.
 
 ### Task 2: URI owning object model
 
@@ -51,12 +51,12 @@
 
 **Interfaces:** Add `CUriObject`, flags, component getters, authority credentials/port, build/join/resolve, escape/unescape and query-parameter iterator. The object owns copied source text; returned component views borrow it.
 
-- [ ] Add failing tests for ownership, empty-vs-absent components, authority parsing, relative resolution, query iteration and malformed percent sequences.
-- [ ] Verify the tests fail before implementation.
-- [ ] Implement a bounded RFC3986 component scanner and owned source buffer.
-- [ ] Implement builder/join/resolve with overflow checks and stable escaping rules.
-- [ ] Implement parameter iterator and all failure-output preservation.
-- [ ] Add export/install/documentation coverage and run URI static/shared plus sanitizer tests.
+- [x] Add failing tests for ownership, empty-vs-absent components, authority parsing, relative resolution, query iteration and malformed percent sequences.
+- [x] Verify the tests fail before implementation.
+- [x] Implement a bounded RFC3986 component scanner and owned source buffer.
+- [x] Implement builder/join/resolve with overflow checks and stable escaping rules.
+- [x] Implement parameter iterator and all failure-output preservation.
+- [x] Add export/install/documentation coverage and run URI static/shared plus sanitizer tests.
 - [ ] Commit Task 2 independently.
 
 ### Task 3: Charset/Convert and Channel buffering/watch

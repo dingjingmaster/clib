@@ -6,6 +6,88 @@
 #include <stdint.h>
 #include <string.h>
 
+struct _CUriObject
+{
+    char* text;
+    CUri  view;
+};
+
+struct _CUriQueryIterator
+{
+    const CUriObject* uri;
+    size_t            offset;
+};
+
+static char* c_uri_dup_view (CStringView value)
+{
+    char* result;
+    if (value.data == NULL && value.size != 0) {
+        errno = EINVAL;
+        return NULL;
+    }
+    result = (char*)c_malloc (value.size + 1);
+    if (result == NULL)
+        return NULL;
+    if (value.size != 0)
+        memcpy (result, value.data, value.size);
+    result[value.size] = '\0';
+    return result;
+}
+
+static char* c_uri_normalize_path (CStringView path)
+{
+    char*   result;
+    size_t* stack;
+    size_t  index;
+    size_t  start = 0;
+    size_t  output = 0;
+    size_t  depth = 0;
+    bool    absolute;
+    bool    trailing;
+
+    result = c_uri_dup_view (path);
+    if (result == NULL)
+        return NULL;
+    stack = (size_t*)c_malloc ((path.size + 1) * sizeof (*stack));
+    if (stack == NULL) {
+        c_free (result);
+        return NULL;
+    }
+    absolute = path.size != 0 && path.data[0] == '/';
+    trailing = path.size != 0 && path.data[path.size - 1] == '/';
+    if (absolute)
+        result[output++] = '/';
+    for (index = 0; index <= path.size; ++index) {
+        if (index != path.size && path.data[index] != '/')
+            continue;
+        if (index > start) {
+            size_t length = index - start;
+            if (length == 1 && path.data[start] == '.') {
+                /* skip dot segment */
+            } else if (length == 2 && path.data[start] == '.' && path.data[start + 1] == '.') {
+                if (depth != 0) {
+                    output = stack[--depth];
+                    result[output] = '\0';
+                }
+            } else {
+                if (output != 0 && result[output - 1] != '/')
+                    result[output++] = '/';
+                stack[depth++] = output;
+                memcpy (result + output, path.data + start, length);
+                output += length;
+            }
+        }
+        start = index + 1;
+    }
+    if (trailing && output != 0 && result[output - 1] != '/')
+        result[output++] = '/';
+    if (output == 0 && absolute)
+        result[output++] = '/';
+    result[output] = '\0';
+    c_free (stack);
+    return result;
+}
+
 static int c_uri_hex (unsigned char value)
 {
     if (value >= '0' && value <= '9') {
@@ -136,6 +218,307 @@ int c_uri_parse (CStringView text, CUri* uri, size_t* errorOffset)
         return -1;
     }
     return 0;
+}
+
+CUriObject* c_uri_object_new (CStringView text, size_t* errorOffset)
+{
+    CUriObject* object;
+    CUri        parsed;
+    char*       owned;
+    size_t      localOffset;
+
+    if (errorOffset == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    if (c_uri_parse (text, &parsed, &localOffset) != 0) {
+        *errorOffset = localOffset;
+        return NULL;
+    }
+    owned = c_uri_dup_view (text);
+    if (owned == NULL)
+        return NULL;
+    object = (CUriObject*)c_calloc (1, sizeof (*object));
+    if (object == NULL) {
+        c_free (owned);
+        return NULL;
+    }
+    object->text = owned;
+    if (c_uri_parse ((CStringView){owned, text.size}, &object->view, &localOffset) != 0) {
+        c_free (owned);
+        c_free (object);
+        *errorOffset = localOffset;
+        return NULL;
+    }
+    *errorOffset = text.size;
+    return object;
+}
+
+CUriObject* c_uri_object_copy (const CUriObject* uri)
+{
+    size_t errorOffset;
+    if (uri == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    return c_uri_object_new ((CStringView){uri->text, strlen (uri->text)}, &errorOffset);
+}
+
+void c_uri_object_free (CUriObject* uri)
+{
+    if (uri == NULL)
+        return;
+    c_free (uri->text);
+    c_free (uri);
+}
+
+int c_uri_object_get (const CUriObject* uri, CUriComponent component, CStringView* value, bool* present)
+{
+    if (uri == NULL || value == NULL || present == NULL || component > C_URI_COMPONENT_FRAGMENT) {
+        errno = EINVAL;
+        return -1;
+    }
+    switch (component) {
+    case C_URI_COMPONENT_SCHEME:
+        *value = uri->view.scheme;
+        *present = uri->view.hasScheme;
+        break;
+    case C_URI_COMPONENT_AUTHORITY:
+        *value = uri->view.authority;
+        *present = uri->view.hasAuthority;
+        break;
+    case C_URI_COMPONENT_PATH:
+        *value = uri->view.path;
+        *present = true;
+        break;
+    case C_URI_COMPONENT_QUERY:
+        *value = uri->view.query;
+        *present = uri->view.hasQuery;
+        break;
+    default:
+        *value = uri->view.fragment;
+        *present = uri->view.hasFragment;
+        break;
+    }
+    return 0;
+}
+
+int c_uri_object_get_view (const CUriObject* uri, const CUri** view)
+{
+    if (uri == NULL || view == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *view = &uri->view;
+    return 0;
+}
+
+int c_uri_object_get_authority (const CUriObject* uri, CUriAuthority* authority)
+{
+    CStringView source;
+    size_t      userEnd = SIZE_MAX;
+    size_t      hostStart;
+    size_t      hostEnd;
+    size_t      portStart = SIZE_MAX;
+    size_t      index;
+    uint64_t    port = 0;
+    if (uri == NULL || authority == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    memset (authority, 0, sizeof (*authority));
+    if (!uri->view.hasAuthority) {
+        authority->host = (CStringView){NULL, 0};
+        return 0;
+    }
+    source = uri->view.authority;
+    for (index = 0; index < source.size; ++index) {
+        if (source.data[index] == '@')
+            userEnd = index;
+    }
+    hostStart = userEnd == SIZE_MAX ? 0 : userEnd + 1;
+    if (userEnd != SIZE_MAX) {
+        authority->userInfo = c_string_view_from_data (source.data, userEnd);
+        authority->hasUserInfo = true;
+    }
+    if (hostStart < source.size && source.data[hostStart] == '[') {
+        hostEnd = hostStart + 1;
+        while (hostEnd < source.size && source.data[hostEnd] != ']')
+            ++hostEnd;
+        if (hostEnd == source.size) {
+            errno = EILSEQ;
+            return -1;
+        }
+        ++hostEnd;
+        if (hostEnd < source.size) {
+            if (source.data[hostEnd] != ':') {
+                errno = EILSEQ;
+                return -1;
+            }
+            portStart = hostEnd + 1;
+        }
+    } else {
+        hostEnd = source.size;
+        for (index = hostStart; index < source.size; ++index) {
+            if (source.data[index] == ':')
+                portStart = index + 1;
+        }
+        if (portStart != SIZE_MAX)
+            hostEnd = portStart - 1;
+    }
+    authority->host = c_string_view_from_data (source.data + hostStart, hostEnd - hostStart);
+    if (portStart != SIZE_MAX) {
+        if (portStart > source.size || portStart == source.size) {
+            errno = EILSEQ;
+            return -1;
+        }
+        for (index = portStart; index < source.size; ++index) {
+            if (source.data[index] < '0' || source.data[index] > '9' || port > (UINT16_MAX / 10u)) {
+                errno = EILSEQ;
+                return -1;
+            }
+            port = port * 10u + (unsigned)(source.data[index] - '0');
+            if (port > UINT16_MAX) {
+                errno = ERANGE;
+                return -1;
+            }
+        }
+        authority->port = (uint16_t)port;
+        authority->hasPort = true;
+    }
+    return 0;
+}
+
+CUriQueryIterator* c_uri_query_iterator_new (const CUriObject* uri)
+{
+    CUriQueryIterator* iterator;
+    if (uri == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    iterator = (CUriQueryIterator*)c_calloc (1, sizeof (*iterator));
+    if (iterator != NULL)
+        iterator->uri = uri;
+    return iterator;
+}
+
+void c_uri_query_iterator_free (CUriQueryIterator* iterator)
+{
+    c_free (iterator);
+}
+
+int c_uri_query_iterator_next (CUriQueryIterator* iterator, CStringView* key, CStringView* value, bool* hasValue,
+                               bool* hasParameter)
+{
+    CStringView query;
+    size_t      end;
+    size_t      equals = SIZE_MAX;
+    size_t      index;
+    if (iterator == NULL || key == NULL || value == NULL || hasValue == NULL || hasParameter == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (!iterator->uri->view.hasQuery || iterator->offset >= iterator->uri->view.query.size) {
+        *hasParameter = false;
+        return 0;
+    }
+    query = iterator->uri->view.query;
+    end = iterator->offset;
+    while (end < query.size && query.data[end] != '&')
+        ++end;
+    for (index = iterator->offset; index < end; ++index) {
+        if (query.data[index] == '=') {
+            equals = index;
+            break;
+        }
+    }
+    *key =
+        c_string_view_from_data (query.data + iterator->offset, (equals == SIZE_MAX ? end : equals) - iterator->offset);
+    *value = equals == SIZE_MAX ? (CStringView){NULL, 0}
+                                : c_string_view_from_data (query.data + equals + 1, end - equals - 1);
+    *hasValue = equals != SIZE_MAX;
+    *hasParameter = true;
+    iterator->offset = end == query.size ? end : end + 1;
+    return 0;
+}
+
+int c_uri_object_to_string (const CUriObject* uri, char** result, size_t* size)
+{
+    if (uri == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    return c_uri_to_string (&uri->view, result, size);
+}
+
+CUriObject* c_uri_object_resolve (const CUriObject* base, CStringView reference, size_t* errorOffset)
+{
+    CUri        ref;
+    CUri        combined;
+    char*       path = NULL;
+    char*       merged = NULL;
+    char*       serialized = NULL;
+    size_t      refOffset = 0;
+    size_t      directorySize;
+    size_t      mergedSize;
+    CUriObject* result;
+
+    if (base == NULL || errorOffset == NULL || c_uri_parse (reference, &ref, &refOffset) != 0) {
+        if (errorOffset != NULL)
+            *errorOffset = refOffset;
+        errno = EINVAL;
+        return NULL;
+    }
+    if (ref.hasScheme || ref.hasAuthority)
+        return c_uri_object_new (reference, errorOffset);
+    memset (&combined, 0, sizeof (combined));
+    combined.scheme = base->view.scheme;
+    combined.hasScheme = base->view.hasScheme;
+    combined.authority = base->view.authority;
+    combined.hasAuthority = base->view.hasAuthority;
+    combined.hasQuery = ref.hasQuery;
+    combined.query = ref.query;
+    combined.hasFragment = ref.hasFragment;
+    combined.fragment = ref.fragment;
+    if (ref.path.size == 0) {
+        combined.path = base->view.path;
+        if (!ref.hasQuery) {
+            combined.query = base->view.query;
+            combined.hasQuery = base->view.hasQuery;
+        }
+    } else {
+        if (ref.path.data[0] == '/') {
+            path = c_uri_normalize_path (ref.path);
+        } else {
+            directorySize = base->view.path.size;
+            while (directorySize != 0 && base->view.path.data[directorySize - 1] != '/')
+                --directorySize;
+            if (directorySize > SIZE_MAX - ref.path.size - 1) {
+                errno = EOVERFLOW;
+                return NULL;
+            }
+            mergedSize = directorySize + ref.path.size;
+            merged = (char*)c_malloc (mergedSize + 1);
+            if (merged == NULL)
+                return NULL;
+            memcpy (merged, base->view.path.data, directorySize);
+            memcpy (merged + directorySize, ref.path.data, ref.path.size);
+            merged[mergedSize] = '\0';
+            path = c_uri_normalize_path ((CStringView){merged, mergedSize});
+            c_free (merged);
+        }
+        if (path == NULL)
+            return NULL;
+        combined.path = (CStringView){path, strlen (path)};
+    }
+    if (c_uri_to_string (&combined, &serialized, &mergedSize) != 0) {
+        c_free (path);
+        return NULL;
+    }
+    result = c_uri_object_new ((CStringView){serialized, mergedSize}, errorOffset);
+    c_free (serialized);
+    c_free (path);
+    return result;
 }
 
 int c_uri_percent_decode (CStringView text, char* buffer, size_t capacity, size_t* required)
