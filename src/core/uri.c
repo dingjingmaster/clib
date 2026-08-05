@@ -57,6 +57,15 @@ static bool c_uri_component_safe (unsigned char value, bool preserveSlash, bool 
     return preserveQueryDelimiters && (value == '?' || value == '=' || value == '&' || value == ';' || value == ':');
 }
 
+static bool c_uri_host_safe (unsigned char value)
+{
+    if (c_uri_unreserved (value))
+        return true;
+    return value == '!' || value == '$' || value == '&' || value == '\'' || value == '(' || value == ')' ||
+           value == '*' || value == '+' || value == ',' || value == ';' || value == '=' || value == ':' ||
+           value == '[' || value == ']';
+}
+
 static char* c_uri_encode_component (CStringView value, bool alreadyEncoded, bool preserveSlash,
                                      bool preserveQueryDelimiters, size_t* resultSize)
 {
@@ -92,6 +101,54 @@ static char* c_uri_encode_component (CStringView value, bool alreadyEncoded, boo
     for (index = 0; index < value.size; ++index) {
         byte = (unsigned char)value.data[index];
         if (c_uri_component_safe (byte, preserveSlash, preserveQueryDelimiters)) {
+            result[offset++] = (char)byte;
+        } else {
+            result[offset++] = '%';
+            result[offset++] = digits[byte >> 4];
+            result[offset++] = digits[byte & 0x0f];
+        }
+    }
+    result[offset] = '\0';
+    *resultSize = size;
+    return result;
+}
+
+static char* c_uri_encode_host (CStringView value, bool alreadyEncoded, size_t* resultSize)
+{
+    static const char digits[] = "0123456789ABCDEF";
+    char*             result;
+    size_t            index;
+    size_t            size = 0;
+    size_t            offset = 0;
+    unsigned char     byte;
+
+    if (resultSize == NULL || (value.data == NULL && value.size != 0)) {
+        errno = EINVAL;
+        return NULL;
+    }
+    if (alreadyEncoded) {
+        result = c_uri_dup_view (value);
+        if (result != NULL) {
+            *resultSize = value.size;
+        }
+        return result;
+    }
+    for (index = 0; index < value.size; ++index) {
+        size_t width = c_uri_host_safe ((unsigned char)value.data[index]) ? 1u : 3u;
+
+        if (size > SIZE_MAX - width) {
+            errno = EOVERFLOW;
+            return NULL;
+        }
+        size += width;
+    }
+    result = (char*)c_malloc (size + 1);
+    if (result == NULL) {
+        return NULL;
+    }
+    for (index = 0; index < value.size; ++index) {
+        byte = (unsigned char)value.data[index];
+        if (c_uri_host_safe (byte)) {
             result[offset++] = (char)byte;
         } else {
             result[offset++] = '%';
@@ -843,8 +900,7 @@ CUriObject* c_uri_build (CUriFlags flags, CStringView scheme, CStringView userIn
     }
     encodedUserInfo = c_uri_encode_component (userInfo, (flags & C_URI_FLAGS_ENCODED) != 0, false, true,
                                               &userInfoSize);
-    encodedHost = c_uri_dup_view (host);
-    hostSize = host.size;
+    encodedHost = c_uri_encode_host (host, (flags & C_URI_FLAGS_ENCODED) != 0, &hostSize);
     encodedPath = c_uri_encode_component (path, (flags & (C_URI_FLAGS_ENCODED | C_URI_FLAGS_ENCODED_PATH)) != 0,
                                           true, false, &pathSize);
     encodedQuery = c_uri_encode_component (query, (flags & (C_URI_FLAGS_ENCODED | C_URI_FLAGS_ENCODED_QUERY)) != 0,
