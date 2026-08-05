@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 TimeZone 输出参数契约收口：覆盖固定时区 NULL 输出、规则偏移 NULL 输出和越界 transition 失败时输出保持；普通/ASan+UBSan/TSan 定向 2/2，待后续统一门禁复验 |
 | 2026-08-05 | L4 | filesystem, memory, public-contract, release | core | task | - | 进行中 | 233 File/Directory/Channel/PathBuf 契约收口：文件读取/元数据、FileMapping、目录列表/迭代器失败、Channel 构造/读写/定位及编码失败输出保持，以及 Path/PathBuf 边界；普通 FileMapping 2/2、ASan/UBSan/TSan 2/2，Valgrind 通过 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Checksum final 无效参数契约收口：通用摘要、SHA-1、HMAC final 失败输出与 final_hex required 保持；普通/ASan/UBSan/TSan 定向 2/2，Valgrind 通过 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Charset 参数失败契约收口：convert_with_error 错误偏移指针及 NULL 非零长度源视图失败时输出保持；普通/ASan/UBSan/TSan 定向 2/2，Valgrind 通过 |

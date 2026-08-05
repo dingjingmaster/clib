@@ -46,6 +46,8 @@ int main (void)
         errno = 0;
         assert (c_timezone_hash (NULL) == 0 && errno == EINVAL);
     }
+    errno = 0;
+    assert (c_timezone_get_offset (&timezone, NULL) == -1 && errno == EINVAL);
     assert (c_timezone_init_fixed (&timezone, 86401) == -1);
     assert (c_timezone_init_current (&timezone) == 0);
     assert (c_timezone_get_offset (&timezone, &offset) == 0);
@@ -70,6 +72,9 @@ int main (void)
     assert (strcmp (c_timezone_rules_get_identifier (rules), "America/New_York") == 0);
     assert (c_timezone_rules_get_offset (rules, 1577836800, &offset, &isDst) == 0 && offset == -18000 && !isDst);
     assert (c_timezone_rules_get_offset (rules, 1593561600, &offset, &isDst) == 0 && offset == -14400 && isDst);
+    offset = 123;
+    errno = 0;
+    assert (c_timezone_rules_get_offset (rules, 1577836800, &offset, NULL) == -1 && errno == EINVAL && offset == 123);
     assert (c_timezone_rules_is_daylight_savings (rules, 1593561600, &isDst) == 0 && isDst);
     assert (c_timezone_rules_get_interval (rules, 1577836800, &intervalStart, &intervalEnd, &offset, &isDst) == 0 &&
             intervalStart < 1577836800 && 1577836800 < intervalEnd && offset == -18000 && !isDst);
@@ -78,9 +83,13 @@ int main (void)
     assert (c_timezone_rules_get_next_transition (rules, INT64_MIN, &intervalStart, &offset, &newOffset, &isDst) == 0 &&
             transition == intervalStart);
     errno = 0;
+    transition = INT64_C (11);
+    oldOffset = 22;
+    newOffset = 33;
+    isDst = true;
     assert (c_timezone_rules_get_transition (rules, transitionCount, &transition, &oldOffset, &newOffset, &isDst) ==
                 -1 &&
-            errno == ERANGE);
+            errno == ERANGE && transition == INT64_C (11) && oldOffset == 22 && newOffset == 33 && isDst);
     assert (c_timezone_rules_get_abbreviation (rules, 1593561600, &abbreviation) == 0 &&
             strcmp (abbreviation, "EDT") == 0);
     assert (c_timezone_rules_get_next_transition (rules, 1577836800, &transition, &oldOffset, &newOffset, &isDst) == 0);
