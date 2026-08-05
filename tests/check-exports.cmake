@@ -221,6 +221,7 @@ set(
     c_datetime_add_weeks
     c_datetime_add_months
     c_datetime_add_years
+    c_datetime_add_full
     c_datetime_compare
     c_datetime_difference
     c_datetime_equal

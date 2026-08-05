@@ -780,6 +780,39 @@ int c_datetime_add_years (CDateTime* dateTime, int64_t years)
     return c_datetime_adjust_date (dateTime, years, 3);
 }
 
+int c_datetime_add_full (CDateTime* dateTime, int64_t years, int64_t months, int64_t days, int64_t hours,
+                         int64_t minutes, double seconds)
+{
+    CDateTime   result;
+    long double microseconds;
+    long double fraction;
+    int64_t     roundedMicroseconds;
+
+    if (dateTime == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    microseconds = (long double)seconds * 1000000.0L;
+    if (microseconds != microseconds || microseconds > (long double)INT64_MAX ||
+        microseconds < (long double)INT64_MIN) {
+        errno = ERANGE;
+        return -1;
+    }
+    roundedMicroseconds = (int64_t)microseconds;
+    fraction = microseconds - (long double)roundedMicroseconds;
+    if (fraction >= 0.5L && roundedMicroseconds != INT64_MAX)
+        ++roundedMicroseconds;
+    else if (fraction <= -0.5L && roundedMicroseconds != INT64_MIN)
+        --roundedMicroseconds;
+    result = *dateTime;
+    if (c_datetime_add_years (&result, years) != 0 || c_datetime_add_months (&result, months) != 0 ||
+        c_datetime_add_days (&result, days) != 0 || c_datetime_add_hours (&result, hours) != 0 ||
+        c_datetime_add_minutes (&result, minutes) != 0 || c_datetime_add_us (&result, roundedMicroseconds) != 0)
+        return -1;
+    *dateTime = result;
+    return 0;
+}
+
 int c_datetime_compare (const CDateTime* left, const CDateTime* right)
 {
     if (left == NULL || right == NULL)

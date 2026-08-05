@@ -118,6 +118,9 @@ C_API int c_datetime_add_weeks (CDateTime* dateTime, int64_t weeks);
 C_API int c_datetime_add_months (CDateTime* dateTime, int64_t months);
 /** 按保存的 UTC 偏移增加日历年数；闰日迁移到目标年份二月末。 */
 C_API int c_datetime_add_years (CDateTime* dateTime, int64_t years);
+/** 一次增加年月日时分秒；小数秒按微秒四舍五入，失败时保持原值。 */
+C_API int c_datetime_add_full (CDateTime* dateTime, int64_t years, int64_t months, int64_t days, int64_t hours,
+                               int64_t minutes, double seconds);
 /** 比较两个日期时间，返回 -1、0 或 1。 */
 C_API int c_datetime_compare (const CDateTime* left, const CDateTime* right);
 /** 计算 right 减 left 的 Unix 微秒数；溢出时失败且不修改输出。 */
