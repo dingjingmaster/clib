@@ -150,7 +150,8 @@ int main (void)
     assert (c_date_add_years (&date, 1));
     assert (date.year == 2001 && date.month == 2 && date.day == 28);
     other = date;
-    assert (!c_date_add_years (&date, INT64_MAX));
+    errno = 0;
+    assert (!c_date_add_years (&date, INT64_MAX) && errno == ERANGE);
     assert (c_date_equal (&date, &other));
     assert (c_date_equal (&date, &other));
     assert (c_date_hash (&date) == c_date_hash (&other));
@@ -159,7 +160,8 @@ int main (void)
     assert (c_date_compare (&date, &other) == 0);
     assert (c_date_init (&date, 9999, 12, 31));
     other = date;
-    assert (!c_date_add_days (&date, 1));
+    errno = 0;
+    assert (!c_date_add_days (&date, 1) && errno == ERANGE);
     assert (c_date_compare (&date, &other) == 0);
     assert (c_date_init (&date, 1, 1, 1));
     assert (c_date_is_first_of_month (&date));
@@ -167,7 +169,8 @@ int main (void)
     assert (c_date_get_week_number (&date, false, &week) == 0 && week == 0);
     assert (c_date_get_week_number (&date, true, &week) == 0 && week == 1);
     other = date;
-    assert (!c_date_add_days (&date, -1));
+    errno = 0;
+    assert (!c_date_add_days (&date, -1) && errno == ERANGE);
     assert (c_date_compare (&date, &other) == 0);
     errno = 0;
     assert (!c_date_equal (NULL, &date) && errno == EINVAL);

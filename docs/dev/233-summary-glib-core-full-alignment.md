@@ -77,6 +77,7 @@
 - Date 定向契约测试覆盖 `days_in_month` 与 format/format_iso8601 的 NULL 输出参数 `EINVAL` 失败。
 - 修正 Date `days_between` NULL 输出时遗漏设置 `EINVAL` 的问题。
 - 修正 Date `add_days` NULL 参数遗漏 `EINVAL` 及溢出/越界遗漏 `ERANGE` 的问题，并覆盖失败保持日期。
+- Date 定向契约测试覆盖 add_years/add_days 日期范围失败返回 `ERANGE` 且对象保持。
 - MainLoop 定向契约测试覆盖未 quit 时 free 的 `EBUSY` 失败。
 - Source 定向契约测试覆盖非 I/O `get_poll_fd` 的 `ENOTSUP` 快照保持，以及非 Extended `get_ready_time` 的 `EINVAL` 输出保持。
 - Source 定向契约测试覆盖 Poll 非法句柄/事件和 Timeout NULL 回调的 `EINVAL` 构造失败。
