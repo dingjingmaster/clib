@@ -4,6 +4,7 @@
 #include <clib/memory.h>
 
 #include <errno.h>
+#include <stdarg.h>
 #include <stdint.h>
 #include <string.h>
 
@@ -116,6 +117,25 @@ void c_strv_free (char** values, size_t count)
         c_free (values[index]);
     }
     c_free ((void*)values);
+}
+
+void c_strfreev (char** values)
+{
+    if (values != NULL)
+        c_strv_free (values, c_strv_length ((const char* const*)values));
+}
+
+size_t c_strv_length (const char* const* values)
+{
+    size_t count = 0;
+
+    if (values == NULL) {
+        errno = EINVAL;
+        return 0;
+    }
+    while (values[count] != NULL)
+        ++count;
+    return count;
 }
 
 char** c_strv_copy (const char* const* values, size_t count)
@@ -474,5 +494,49 @@ char* c_str_join (const char* separator, const char* const* values, size_t count
         output += valueSize;
     }
     *output = '\0';
+    return result;
+}
+
+char* c_strjoinv (const char* separator, const char* const* values)
+{
+    if (values == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    return c_str_join (separator, values, c_strv_length (values));
+}
+
+char* c_strconcat (const char* first, ...)
+{
+    va_list     arguments;
+    const char* value;
+    size_t      count = 0;
+    size_t      index = 0;
+    const char** values;
+    char*       result;
+
+    if (first == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    va_start (arguments, first);
+    value = first;
+    while (value != NULL) {
+        ++count;
+        value = va_arg (arguments, const char*);
+    }
+    va_end (arguments);
+    values = (const char**)c_calloc_array (count, sizeof (*values));
+    if (values == NULL)
+        return NULL;
+    va_start (arguments, first);
+    value = first;
+    while (value != NULL) {
+        values[index++] = value;
+        value = va_arg (arguments, const char*);
+    }
+    va_end (arguments);
+    result = c_str_join ("", values, count);
+    c_free ((void*)values);
     return result;
 }

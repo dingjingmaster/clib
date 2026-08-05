@@ -1507,6 +1507,10 @@ set(
     c_str_has_suffix
     c_str_hash
     c_str_join
+    c_strjoinv
+    c_strconcat
+    c_strv_length
+    c_strfreev
     c_str_split
     c_str_split_set
     c_str_strip

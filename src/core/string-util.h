@@ -4,6 +4,7 @@
 #include <clib/macro.h>
 
 #include <stdbool.h>
+#include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -82,6 +83,8 @@ C_API char*  c_str_escape (const char* text, bool quote);
  * @note 使用 c_free() 或 free() 释放返回值。
  */
 C_API char* c_str_join (const char* separator, const char* const* values, size_t count);
+C_API char* c_strjoinv (const char* separator, const char* const* values);
+C_API char* c_strconcat (const char* first, ...);
 
 /**
  * @brief 释放字符串向量。
@@ -89,6 +92,8 @@ C_API char* c_str_join (const char* separator, const char* const* values, size_t
  * @param count: 元素数。
  */
 C_API void c_strv_free (char** values, size_t count);
+C_API void   c_strfreev (char** values);
+C_API size_t c_strv_length (const char* const* values);
 
 /**
  * @brief 深复制字符串数组。

@@ -16,6 +16,7 @@
 int main (void)
 {
     const char* values[] = {"one", "", "three"};
+    const char* concatValues[] = {"left", "right", NULL};
     char*       copy;
     char*       joined;
     char**      split;
@@ -72,11 +73,24 @@ int main (void)
     CHECK (joined != NULL);
     CHECK (strcmp (joined, "one--three") == 0);
     c_free (joined);
+    joined = c_strjoinv (":", concatValues);
+    CHECK (joined != NULL);
+    CHECK (strcmp (joined, "left:right") == 0);
+    c_free (joined);
+    joined = c_strconcat ("left", "-", "right", NULL);
+    CHECK (joined != NULL);
+    CHECK (strcmp (joined, "left-right") == 0);
+    c_free (joined);
 
     vectorCopy = c_strv_copy (values, 3);
     CHECK (vectorCopy != NULL);
     CHECK (vectorCopy[3] == NULL);
     CHECK (strcmp (vectorCopy[2], "three") == 0);
+    CHECK (c_strv_length ((const char* const*)vectorCopy) == 3);
+    c_strfreev (vectorCopy);
+    vectorCopy = NULL;
+    vectorCopy = c_strv_copy (values, 3);
+    CHECK (vectorCopy != NULL);
     c_strv_free (vectorCopy, 3);
     split = c_str_split_set ("a,b;c", ",;", 0, &count);
     CHECK (split != NULL && count == 3 && strcmp (split[1], "b") == 0);
