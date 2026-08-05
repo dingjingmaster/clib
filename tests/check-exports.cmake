@@ -54,6 +54,7 @@ set(
     c_array_get_mutable
     c_array_insert
     c_array_new
+    c_array_new_full
     c_array_new_capacity
     c_array_new_take
     c_array_prepend
@@ -63,6 +64,7 @@ set(
     c_array_reserve
     c_array_resize
     c_array_size
+    c_array_is_zero_terminated
     c_array_to_data
     c_array_sort
     c_array_foreach

@@ -17,6 +17,7 @@ struct _CArray
     size_t         elementSize;
     CDestroyNotify destroy;
     CRefCount      refCount;
+    bool           zeroTerminated;
 };
 
 /* NOLINTNEXTLINE(bugprone-easily-swappable-parameters): stable public API order. */
@@ -48,6 +49,28 @@ CArray* c_array_new (size_t elementSize, CDestroyNotify destroy)
     return c_array_new_capacity (elementSize, 0, destroy);
 }
 
+CArray* c_array_new_full (bool zeroTerminated, size_t elementSize, CDestroyNotify destroy)
+{
+    CArray* array = c_array_new_capacity (elementSize, 0, destroy);
+    if (array != NULL) {
+        array->zeroTerminated = zeroTerminated;
+        if (zeroTerminated && c_array_reserve (array, 1) != 0) {
+            c_array_free (array);
+            return NULL;
+        }
+    }
+    return array;
+}
+
+bool c_array_is_zero_terminated (const CArray* array)
+{
+    if (array == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    return array->zeroTerminated;
+}
+
 /* NOLINTNEXTLINE(bugprone-easily-swappable-parameters): stable public API order. */
 CArray* c_array_new_take (void* data, size_t size, size_t elementSize, CDestroyNotify destroy)
 {
@@ -72,6 +95,7 @@ CArray* c_array_new_take (void* data, size_t size, size_t elementSize, CDestroyN
     array->elementSize = elementSize;
     array->destroy = destroy;
     c_ref_count_init (&array->refCount);
+    array->zeroTerminated = false;
     return array;
 }
 
@@ -89,6 +113,8 @@ void c_array_clear (CArray* array)
         }
     }
     array->size = 0;
+    if (array->zeroTerminated && array->data != NULL)
+        memset (array->data, 0, array->elementSize);
 }
 
 void c_array_free (CArray* array)
@@ -185,6 +211,8 @@ int c_array_reserve (CArray* array, size_t capacity)
         return -1;
     }
     if (capacity <= array->capacity) {
+        if (array->zeroTerminated && array->data != NULL)
+            memset (array->data + array->size * array->elementSize, 0, array->elementSize);
         return 0;
     }
     newCapacity = array->capacity < 8 ? 8 : array->capacity;
@@ -197,6 +225,9 @@ int c_array_reserve (CArray* array, size_t capacity)
         }
         newCapacity = doubled;
     }
+    if (array->zeroTerminated && c_size_add_checked (newCapacity, 1, &newCapacity) != 0) {
+        return -1;
+    }
     if (c_size_multiply_checked (newCapacity, array->elementSize, &bytes) != 0) {
         return -1;
     }
@@ -207,6 +238,8 @@ int c_array_reserve (CArray* array, size_t capacity)
     }
     array->data = data;
     array->capacity = newCapacity;
+    if (array->zeroTerminated)
+        memset (array->data + array->size * array->elementSize, 0, array->elementSize);
     return 0;
 }
 
@@ -229,6 +262,8 @@ int c_array_resize (CArray* array, size_t size)
         memset (array->data + oldSize * array->elementSize, 0, (size - oldSize) * array->elementSize);
     }
     array->size = size;
+    if (array->zeroTerminated)
+        memset (array->data + array->size * array->elementSize, 0, array->elementSize);
     return 0;
 }
 
@@ -303,6 +338,8 @@ int c_array_insert (CArray* array, size_t index, const void* elements, size_t co
         memcpy (array->data + index * array->elementSize, source, bytes);
     }
     array->size = newSize;
+    if (array->zeroTerminated)
+        memset (array->data + array->size * array->elementSize, 0, array->elementSize);
     c_free (temporary);
     return 0;
 }
@@ -345,6 +382,8 @@ int c_array_remove_range (CArray* array, size_t index, size_t count)
     memmove (array->data + index * array->elementSize, array->data + (index + count) * array->elementSize,
              (array->size - index - count) * array->elementSize);
     array->size -= count;
+    if (array->zeroTerminated)
+        memset (array->data + array->size * array->elementSize, 0, array->elementSize);
     return 0;
 }
 
@@ -373,6 +412,8 @@ int c_array_remove_fast (CArray* array, size_t index)
         memcpy (array->data + index * array->elementSize, array->data + last * array->elementSize, array->elementSize);
     }
     array->size = last;
+    if (array->zeroTerminated)
+        memset (array->data + array->size * array->elementSize, 0, array->elementSize);
     return 0;
 }
 
@@ -385,8 +426,12 @@ CArray* c_array_copy (const CArray* array, CElementCopyFunc copy, void* userData
         errno = EINVAL;
         return NULL;
     }
-    result = c_array_new_capacity (array->elementSize, array->size, destroy);
+    result = c_array_new_full (array->zeroTerminated, array->elementSize, destroy);
     if (result == NULL) {
+        return NULL;
+    }
+    if (c_array_reserve (result, array->size) != 0) {
+        c_array_free (result);
         return NULL;
     }
     if (copy == NULL) {

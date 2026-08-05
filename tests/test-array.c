@@ -166,6 +166,11 @@ int main (void)
     c_array_free (array);
     c_array_free (copy);
     CHECK (gsDestroyCount == 7);
+    array = c_array_new_full (true, sizeof (int), NULL);
+    CHECK (array != NULL && c_array_is_zero_terminated (array));
+    CHECK (c_array_append (array, (int[]){1, 2}, 2) == 0);
+    CHECK (*(const int*)((const unsigned char*)c_array_data (array) + 2 * sizeof (int)) == 0);
+    c_array_free (array);
     CHECK (test_random_model () == 0);
     return 0;
 }

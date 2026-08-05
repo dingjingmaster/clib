@@ -19,6 +19,8 @@ typedef struct _CArray CArray;
  * @return 新数组；失败时返回 NULL 并设置 errno。
  */
 C_API CArray* c_array_new (size_t elementSize, CDestroyNotify destroy);
+C_API CArray* c_array_new_full (bool zeroTerminated, size_t elementSize, CDestroyNotify destroy);
+C_API bool    c_array_is_zero_terminated (const CArray* array);
 
 /**
  * @brief 创建具有初始容量的动态数组。
