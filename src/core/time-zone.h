@@ -30,6 +30,12 @@ C_API bool c_timezone_equal (const CTimeZone* left, const CTimeZone* right);
 C_API size_t c_timezone_hash (const CTimeZone* timezone);
 /** 创建系统 zoneinfo 中的不可变命名时区规则对象。 */
 C_API CTimeZoneRules* c_timezone_rules_new (const char* name);
+/** 按时区标识符创建规则对象；与 c_timezone_rules_new() 等价。 */
+C_API CTimeZoneRules* c_timezone_rules_new_identifier (const char* identifier);
+/** 创建 UTC 规则对象。 */
+C_API CTimeZoneRules* c_timezone_rules_new_utc (void);
+/** 创建固定 UTC 偏移规则对象。 */
+C_API CTimeZoneRules* c_timezone_rules_new_offset (int32_t offsetSeconds);
 /** 增加命名时区规则对象引用。 */
 C_API CTimeZoneRules* c_timezone_rules_ref (CTimeZoneRules* rules);
 /** 释放命名时区规则对象。 */

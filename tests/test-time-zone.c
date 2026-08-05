@@ -20,6 +20,7 @@ int main (void)
     bool            isDst;
     const char*     abbreviation;
     CTimeZoneRules* rules = c_timezone_rules_new ("America/New_York");
+    CTimeZoneRules* fixedRules;
 
     errno = 0;
     assert (c_timezone_rules_new (NULL) == NULL && errno == EINVAL);
@@ -50,6 +51,16 @@ int main (void)
     assert (c_timezone_get_offset (&timezone, &offset) == 0);
     assert (offset >= -86400 && offset <= 86400);
     assert (rules != NULL);
+    fixedRules = c_timezone_rules_new_identifier ("America/New_York");
+    assert (fixedRules != NULL);
+    c_timezone_rules_free (fixedRules);
+    fixedRules = c_timezone_rules_new_offset (19800);
+    assert (fixedRules != NULL && strcmp (c_timezone_rules_get_identifier (fixedRules), "UTC+05:30") == 0);
+    assert (c_timezone_rules_get_offset (fixedRules, 0, &offset, &isDst) == 0 && offset == 19800 && !isDst);
+    c_timezone_rules_free (fixedRules);
+    fixedRules = c_timezone_rules_new_utc ();
+    assert (fixedRules != NULL && c_timezone_rules_get_offset (fixedRules, 0, &offset, &isDst) == 0 && offset == 0);
+    c_timezone_rules_free (fixedRules);
     assert (c_timezone_rules_ref (rules) == rules);
     assert (c_timezone_rules_get_identifier (rules) != NULL);
     assert (strcmp (c_timezone_rules_get_identifier (rules), "America/New_York") == 0);

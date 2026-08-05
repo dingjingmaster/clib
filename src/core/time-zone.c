@@ -2,6 +2,7 @@
 
 #include "timezone.h"
 
+#include "format.h"
 #include "memory.h"
 #include "ref-count.h"
 #include "string-util.h"
@@ -237,6 +238,46 @@ CTimeZoneRules* c_timezone_rules_new (const char* name)
     if (charCount != 0)
         rules->abbreviations[charCount] = '\0';
     c_free (data);
+    return rules;
+}
+
+CTimeZoneRules* c_timezone_rules_new_identifier (const char* identifier)
+{
+    return c_timezone_rules_new (identifier);
+}
+
+CTimeZoneRules* c_timezone_rules_new_utc (void)
+{
+    return c_timezone_rules_new ("UTC");
+}
+
+CTimeZoneRules* c_timezone_rules_new_offset (int32_t offsetSeconds)
+{
+    CTimeZoneRules* rules;
+    char*           identifier;
+    int32_t         absoluteOffset;
+    uint32_t        index;
+
+    if (offsetSeconds < -86400 || offsetSeconds > 86400) {
+        errno = EINVAL;
+        return NULL;
+    }
+    rules = c_timezone_rules_new_utc ();
+    if (rules == NULL)
+        return NULL;
+    absoluteOffset = offsetSeconds < 0 ? -offsetSeconds : offsetSeconds;
+    identifier = c_strdup_printf ("UTC%c%02d:%02d", offsetSeconds < 0 ? '-' : '+', absoluteOffset / 3600,
+                                  (absoluteOffset % 3600) / 60);
+    if (identifier == NULL) {
+        c_timezone_rules_free (rules);
+        return NULL;
+    }
+    c_free (rules->identifier);
+    rules->identifier = identifier;
+    for (index = 0; index != rules->typeCount; ++index) {
+        rules->offsets[index] = offsetSeconds;
+        rules->daylight[index] = false;
+    }
     return rules;
 }
 
