@@ -188,7 +188,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - `c_datetime_convert_offset()`、`c_datetime_to_utc()` 和 `c_datetime_to_local()` 保持瞬时值不变，支持原位或独立结果转换到固定偏移、UTC 或调用时系统偏移；无效偏移或系统查询失败时保持目标结果不变；由于 `CDateTime` 不保存命名时区身份，不承诺 GLib `get_timezone()` 或历史本地时区对象语义。
 - `c_datetime_add_us()` 只改变瞬时值并保留偏移；负 Unix 时间和负偏移的展开会进行无溢出检查。`c_datetime_add_days()`、`c_datetime_add_weeks()`、`c_datetime_add_months()` 和 `c_datetime_add_years()` 按保存的 UTC 偏移重新展开日历字段，月末和闰日沿用 `CDate` 的截断规则，失败保持原值。`c_datetime_difference()` 返回 `right - left` 的 Unix 微秒差，溢出时保持输出不变。
 - `c_datetime_add_full()` 按年月日、时分和秒顺序组合调整；秒参数转换为微秒时使用四舍五入，并在任一阶段失败时保持原值。
-- `c_datetime_get_ymd()`、`c_datetime_get_year()`、`c_datetime_get_month()`、`c_datetime_get_day()`/`c_datetime_get_day_of_month()`、`c_datetime_get_hour()` 和 `c_datetime_get_minute()` 提供日期/单字段读取，复用现有保存偏移展开逻辑；`c_datetime_get_day_of_week()` 和 `c_datetime_get_utc_offset()` 提供 GLib 兼容命名入口，`c_datetime_get_week_numbering_year()`/`c_datetime_get_week_of_year()` 提供 ISO 周历年份和周号兼容入口。
+- `c_datetime_get_ymd()`、`c_datetime_get_year()`、`c_datetime_get_month()`、`c_datetime_get_day()`/`c_datetime_get_day_of_month()`、`c_datetime_get_hour()` 和 `c_datetime_get_minute()` 提供日期/单字段读取，复用现有保存偏移展开逻辑；多输出 getter 的 NULL 参数失败返回 `EINVAL` 且不写入已有输出；`c_datetime_get_day_of_week()` 和 `c_datetime_get_utc_offset()` 提供 GLib 兼容命名入口，`c_datetime_get_week_numbering_year()`/`c_datetime_get_week_of_year()` 提供 ISO 周历年份和周号兼容入口。
 - `c_datetime_get_second()` 和 `c_datetime_get_microsecond()` 提供秒（含微秒小数）及微秒部分读取；旧 `c_datetime_get_seconds()` 保持兼容。
 
 ### 2.6 TimeZone

@@ -74,6 +74,17 @@ int main (void)
     assert (c_datetime_get_day (&dateTime, &day) == 0 && day == 1);
     assert (c_datetime_get_day_of_month (&dateTime, &day) == 0 && day == 1);
     assert (c_datetime_get_ymd (&dateTime, &year, &month, &day) == 0 && year == 1970 && month == 1 && day == 1);
+    year = 11;
+    month = 22;
+    errno = 0;
+    assert (c_datetime_get_ymd (&dateTime, &year, &month, NULL) == -1 && errno == EINVAL && year == 11 && month == 22);
+    hour = 1;
+    minute = 2;
+    second = 3;
+    microsecond = 4;
+    errno = 0;
+    assert (c_datetime_get_time (&dateTime, &hour, &minute, &second, NULL) == -1 && errno == EINVAL && hour == 1 &&
+            minute == 2 && second == 3 && microsecond == 4);
     assert (c_datetime_get_day_of_week (&dateTime, &weekday) == 0 && weekday == 4);
     assert (c_datetime_get_hour (&dateTime, &hour) == 0 && hour == 0);
     assert (c_datetime_get_minute (&dateTime, &minute) == 0 && minute == 0);

@@ -118,8 +118,10 @@ static int c_datetime_components (const CDateTime* dateTime, CDate* date, uint32
     int64_t remainder;
     int64_t offsetUs;
 
-    if (dateTime == NULL || date == NULL || hour == NULL || minute == NULL || second == NULL || microsecond == NULL)
+    if (dateTime == NULL || date == NULL || hour == NULL || minute == NULL || second == NULL || microsecond == NULL) {
+        errno = EINVAL;
         return -1;
+    }
     offsetUs = (int64_t)dateTime->utcOffsetSeconds * C_DATETIME_US_PER_SECOND;
     if ((offsetUs > 0 && dateTime->unixUs > INT64_MAX - offsetUs) ||
         (offsetUs < 0 && dateTime->unixUs < INT64_MIN - offsetUs))
