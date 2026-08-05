@@ -608,6 +608,50 @@ int c_date_format (const CDate* date, CStringView pattern, char** text, size_t* 
     return c_date_format_pattern (date, pattern, text, size);
 }
 
+int c_date_parse_iso8601 (CStringView text, CDate* date, size_t* errorOffset)
+{
+    CDate    result;
+    int32_t  year;
+    uint32_t month;
+    uint32_t day;
+    size_t   index;
+
+    if (date == NULL || (text.data == NULL && text.size != 0)) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (errorOffset != NULL)
+        *errorOffset = 0;
+    if (text.size != 10) {
+        if (errorOffset != NULL)
+            *errorOffset = text.size < 10 ? text.size : 10;
+        errno = EINVAL;
+        return -1;
+    }
+    for (index = 0; index != text.size; ++index) {
+        if ((index == 4 || index == 7) ? text.data[index] != '-' : (text.data[index] < '0' || text.data[index] > '9')) {
+            if (errorOffset != NULL)
+                *errorOffset = index;
+            errno = EINVAL;
+            return -1;
+        }
+    }
+    year = (int32_t)(text.data[0] - '0') * 1000 + (int32_t)(text.data[1] - '0') * 100 +
+           (int32_t)(text.data[2] - '0') * 10 + (int32_t)(text.data[3] - '0');
+    month = (uint32_t)(text.data[5] - '0') * 10 + (uint32_t)(text.data[6] - '0');
+    day = (uint32_t)(text.data[8] - '0') * 10 + (uint32_t)(text.data[9] - '0');
+    if (!c_date_init (&result, year, month, day)) {
+        if (errorOffset != NULL)
+            *errorOffset = 5;
+        errno = EINVAL;
+        return -1;
+    }
+    *date = result;
+    if (errorOffset != NULL)
+        *errorOffset = text.size;
+    return 0;
+}
+
 bool c_date_add_days (CDate* date, int64_t days)
 {
     int64_t  serial;

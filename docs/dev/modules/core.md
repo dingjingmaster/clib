@@ -174,6 +174,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - `c_date_clamp()` 将有效日期限制到闭区间，`c_date_order()` 将两个有效日期按升序排列；无效日期或反向边界返回失败并设置 `EINVAL`。
 - `c_date_to_struct_tm()` 将有效日期转换为午夜 `struct tm`，填充年月日、年内日和星期，`tm_isdst` 固定为 `-1`；失败时不修改输出。
 - `c_date_format_pattern()`/`c_date_format()` 使用标准 `strftime` 日期模板生成拥有型文本，支持任意不含 NUL 的 `CStringView` 模板，结果使用 `c_free()` 释放。
+- `c_date_parse_iso8601()` 解析严格 `YYYY-MM-DD` 文本，成功后报告末尾偏移，非法结构或日期报告错误位置并保持输出不变。
 
 ### 2.5 DateTime
 
@@ -1137,6 +1138,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-05 | task | 增加 Date clamp/order 辅助能力 | 增加有效日期闭区间限制与升序排列入口，覆盖边界、交换和无效边界 | Date 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-05 | task | 增加 Date struct tm 转换 | 增加公历日期到标准 `struct tm` 的午夜字段转换和原子失败语义 | Date 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-05 | task | 增加 Date pattern 格式化 | 增加基于 `strftime` 的日期模板和兼容格式化入口，覆盖标准年月日输出 | Date 静态/共享、导出和全量 CTest 通过 |
+| 2026-08-05 | task | 增加 Date ISO-8601 解析 | 增加严格 `YYYY-MM-DD` 解析、错误偏移和失败输出不变性 | Date 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-04 | task | 扩展 M2 CDate 内容相等判断 | 增加日期值 equality、差异值和无效参数测试与导出接线 | 定向构建、全量 CTest、格式和导出检查通过 |
 | 2026-08-04 | task | 扩展 M2 CDate 内容哈希 | 增加稳定日期哈希、相等值一致性和无效参数测试与导出接线 | 定向构建、全量 CTest、格式和导出检查通过 |
 | 2026-08-01 | task | 完成 M6 CUuid 子项目 | 完成规范 UUID 解析、格式化、UUID v4 生成和发布接线 | Linux dev 与 ASan/UBSan 144/144；非 Linux 平台仍待验证 |

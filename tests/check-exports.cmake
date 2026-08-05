@@ -156,6 +156,7 @@ set(
     c_date_to_struct_tm
     c_date_format_pattern
     c_date_format
+    c_date_parse_iso8601
     c_date_add_days
     c_date_add_months
     c_date_add_years
