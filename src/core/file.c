@@ -131,12 +131,19 @@ int c_file_read_link (const char* path, char** target)
 
 int c_file_read_all (const char* path, void** data, size_t* size)
 {
-    FILE*  stream;
-    long   length;
-    void*  buffer;
-    size_t readSize;
+    FILE*     stream;
+    long      length;
+    void*     buffer;
+    size_t    readSize;
+    CFileType type;
 
     if (path == NULL || data == NULL || size == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_file_query_type (path, true, &type) != 0)
+        return -1;
+    if (type != C_FILE_TYPE_REGULAR) {
         errno = EINVAL;
         return -1;
     }

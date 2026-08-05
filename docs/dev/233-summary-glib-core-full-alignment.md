@@ -44,6 +44,8 @@
 - File 重命名定向契约测试覆盖 NULL 目标失败且保留源文件内容。
 - File 权限定向契约测试覆盖 `c_file_set_mode` NULL 路径返回 `EINVAL`。
 - File 链接定向契约测试覆盖 NULL 路径读取失败且保持目标指针。
+- File 读取定向契约测试覆盖目录路径读取失败且保持 `data`/`size` 输出。
+- 修复 `c_file_read_all()` 对目录路径的异常超大长度分配，非普通文件现在在 stdio 读取前返回 `EINVAL`。
 - Directory 迭代器定向契约测试覆盖到达 EOF 后 `rewind` 可恢复首项迭代。
 - Path/PathBuf 定向契约测试覆盖 NULL 失败、空路径、根路径和失败后路径值保持。
 - Channel 定向契约测试覆盖 `read_line`/`read_line_utf8` 参数失败时的行指针和长度保持。

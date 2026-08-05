@@ -41,6 +41,12 @@ int main (void)
     if (c_file_read_all (NULL, &data, &size) != -1 || errno != EINVAL) {
         return 1;
     }
+    data = (void*)&sentinel;
+    size = 23;
+    errno = 0;
+    if (c_file_read_all (".", &data, &size) != -1 || errno != EINVAL || data != (void*)&sentinel || size != 23) {
+        return 52;
+    }
     stream = fopen (path, "wb");
     if (stream == NULL || fwrite (expected, 1, sizeof (expected) - 1, stream) != sizeof (expected) - 1 ||
         fclose (stream) != 0) {
