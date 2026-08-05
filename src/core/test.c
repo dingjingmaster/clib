@@ -1,6 +1,7 @@
 #include "test.h"
 
 #include <clib/memory.h>
+#include <clib/random.h>
 #include <clib/string-util.h>
 #include <clib/timer.h>
 
@@ -52,6 +53,7 @@ static double c_test_user_timer_stamp;
 static CTestPerfResultList c_test_perf_results;
 static CTestDestroyEntry*  c_test_destroy_queue;
 static size_t              c_test_destroy_queue_size;
+static CRandom*            c_test_random;
 
 struct _CTestRunner
 {
@@ -187,6 +189,14 @@ static int c_test_perf_result_list_append (CTestPerfResultList* list, CTestPerfR
     list->entries[list->size].message = copy;
     ++list->size;
     return 0;
+}
+
+static CRandom* c_test_random_get (void)
+{
+    if (c_test_random == NULL) {
+        c_test_random = c_random_new (UINT64_C (0x4354455357545553));
+    }
+    return c_test_random;
 }
 
 CTestRunner* c_test_runner_new (void)
@@ -607,5 +617,77 @@ int c_test_queue_run (void)
         c_free (entry);
         entry = next;
     }
+    return 0;
+}
+
+int c_test_rand_int (int32_t* value)
+{
+    uint32_t sample;
+    CRandom* random;
+
+    if (value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    random = c_test_random_get ();
+    if (random == NULL) {
+        return -1;
+    }
+    if (c_random_next_uint32 (random, &sample) != 0) {
+        return -1;
+    }
+    *value = (int32_t)sample;
+    return 0;
+}
+
+int c_test_rand_int_range (int32_t begin, int32_t end, int32_t* value)
+{
+    int64_t  span;
+    uint32_t offset;
+    CRandom* random;
+
+    if (value == NULL || begin >= end) {
+        errno = EINVAL;
+        return -1;
+    }
+    random = c_test_random_get ();
+    if (random == NULL) {
+        return -1;
+    }
+    span = (int64_t)end - (int64_t)begin;
+    if (c_random_int_range (random, 0, (uint32_t)span, &offset) != 0) {
+        return -1;
+    }
+    *value = (int32_t)((int64_t)begin + (int64_t)offset);
+    return 0;
+}
+
+int c_test_rand_double (double* value)
+{
+    CRandom* random;
+
+    if (value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    random = c_test_random_get ();
+    if (random == NULL) {
+        return -1;
+    }
+    return c_random_next_double (random, value);
+}
+
+int c_test_rand_double_range (double rangeStart, double rangeEnd, double* value)
+{
+    double sample;
+
+    if (value == NULL || !(rangeStart < rangeEnd)) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_test_rand_double (&sample) != 0) {
+        return -1;
+    }
+    *value = rangeStart + (rangeEnd - rangeStart) * sample;
     return 0;
 }

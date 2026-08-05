@@ -688,6 +688,10 @@ set(
     c_test_queue_destroy
     c_test_queue_count
     c_test_queue_run
+    c_test_rand_int
+    c_test_rand_int_range
+    c_test_rand_double
+    c_test_rand_double_range
     c_hash_table_add
     c_hash_table_clear
     c_hash_table_contains

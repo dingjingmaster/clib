@@ -9,6 +9,7 @@
 #include <clib/string-view.h>
 
 #include <assert.h>
+#include <stdint.h>
 #include <string.h>
 
 #if defined(_WIN32)
@@ -74,6 +75,8 @@ int main (void)
     int          first = 1;
     int          second = 2;
     char*        queuedString;
+    int32_t      randomInt;
+    double       randomDouble;
 
     assert (runner != NULL);
     assert (c_test_runner_message (runner, "boot") == 0);
@@ -116,6 +119,11 @@ int main (void)
     assert (queueDestroyLog[0] == 2);
     assert (queueDestroyLog[1] == 1);
     assert (c_test_queue_count () == 0);
+    assert (c_test_rand_int (&randomInt) == 0);
+    assert (c_test_rand_int_range (-7, 11, &randomInt) == 0 && randomInt >= -7 && randomInt < 11);
+    assert (c_test_rand_double (&randomDouble) == 0 && randomDouble >= 0.0 && randomDouble < 1.0);
+    assert (c_test_rand_double_range (-3.5, 2.25, &randomDouble) == 0 && randomDouble >= -3.5 &&
+            randomDouble < 2.25);
     assert (c_test_runner_add (runner, "pass", pass, runner) == 0);
     assert (c_test_runner_add (runner, "fail", fail, NULL) == 0);
     assert (c_test_runner_size (runner) == 2);

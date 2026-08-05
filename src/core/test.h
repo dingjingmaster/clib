@@ -6,6 +6,7 @@
 #include <clib/types.h>
 
 #include <stddef.h>
+#include <stdint.h>
 
 C_BEGIN_EXTERN_C
 
@@ -59,6 +60,10 @@ C_API int          c_test_queue_free (void* data);
 C_API int          c_test_queue_destroy (CDestroyNotify destroy, void* data);
 C_API size_t       c_test_queue_count (void);
 C_API int          c_test_queue_run (void);
+C_API int          c_test_rand_int (int32_t* value);
+C_API int          c_test_rand_int_range (int32_t begin, int32_t end, int32_t* value);
+C_API int          c_test_rand_double (double* value);
+C_API int          c_test_rand_double_range (double rangeStart, double rangeEnd, double* value);
 
 C_END_EXTERN_C
 
