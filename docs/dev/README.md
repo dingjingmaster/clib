@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 TimeZone 多输出 transition/interval NULL 契约收口：失败返回 EINVAL 且保留其他输出；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 DateTime 时区转换/查询 NULL 输出契约收口：convert/to_timezone、abbreviation、DST 返回 EINVAL；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | lifecycle, public-contract, release | core/context-source | task | - | 进行中 | 233 Source 构造 NULL 回调契约收口：idle/custom/extended/poll/timeout/I/O/signal/periodic 返回 EINVAL；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | lifecycle, public-contract, release | core/context-source | task | - | 进行中 | 233 Source 构造 NULL Context 契约收口：idle/custom/extended/poll/timeout/I/O/signal/periodic 返回 EINVAL；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |

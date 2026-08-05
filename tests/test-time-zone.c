@@ -78,6 +78,13 @@ int main (void)
     assert (c_timezone_rules_is_daylight_savings (rules, 1593561600, &isDst) == 0 && isDst);
     assert (c_timezone_rules_get_interval (rules, 1577836800, &intervalStart, &intervalEnd, &offset, &isDst) == 0 &&
             intervalStart < 1577836800 && 1577836800 < intervalEnd && offset == -18000 && !isDst);
+    intervalStart = 11;
+    intervalEnd = 22;
+    offset = 33;
+    isDst = true;
+    errno = 0;
+    assert (c_timezone_rules_get_interval (rules, 1577836800, NULL, &intervalEnd, &offset, &isDst) == -1 &&
+            errno == EINVAL && intervalEnd == 22 && offset == 33 && isDst);
     assert (c_timezone_rules_get_transition_count (rules, &transitionCount) == 0 && transitionCount > 0);
     assert (c_timezone_rules_get_transition (rules, 0, &transition, &oldOffset, &newOffset, &isDst) == 0);
     assert (c_timezone_rules_get_next_transition (rules, INT64_MIN, &intervalStart, &offset, &newOffset, &isDst) == 0 &&
@@ -94,6 +101,18 @@ int main (void)
             strcmp (abbreviation, "EDT") == 0);
     assert (c_timezone_rules_get_next_transition (rules, 1577836800, &transition, &oldOffset, &newOffset, &isDst) == 0);
     assert (transition > 1577836800 && oldOffset == -18000 && newOffset == -14400 && isDst);
+    oldOffset = 22;
+    newOffset = 33;
+    isDst = true;
+    errno = 0;
+    assert (c_timezone_rules_get_transition (rules, 0, NULL, &oldOffset, &newOffset, &isDst) == -1 &&
+            errno == EINVAL && oldOffset == 22 && newOffset == 33 && isDst);
+    offset = 22;
+    newOffset = 33;
+    isDst = true;
+    errno = 0;
+    assert (c_timezone_rules_get_next_transition (rules, INT64_MIN, NULL, &offset, &newOffset, &isDst) == -1 &&
+            errno == EINVAL && offset == 22 && newOffset == 33 && isDst);
     {
         int64_t firstTransition = transition;
 
