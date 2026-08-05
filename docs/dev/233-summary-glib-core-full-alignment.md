@@ -64,6 +64,7 @@
 - Source 定向契约测试覆盖有效 Source 的 ready time/poll fd/priority NULL 输出参数 `EINVAL` 失败。
 - Source 定向契约测试覆盖非 Extended Source 的 attach/detach/set_ready_time `EINVAL` 控制边界。
 - Source 定向契约测试覆盖 idle/custom/extended/poll/timeout/I/O/signal/periodic 构造的 NULL Context `EINVAL` 失败。
+- Source 定向契约测试覆盖 idle/custom/extended/poll/timeout/I/O/signal/periodic 构造的 NULL 回调 `EINVAL` 失败。
 - MainLoop 定向契约测试覆盖未 quit 时 free 的 `EBUSY` 失败。
 - Source 定向契约测试覆盖非 I/O `get_poll_fd` 的 `ENOTSUP` 快照保持，以及非 Extended `get_ready_time` 的 `EINVAL` 输出保持。
 - Source 定向契约测试覆盖 Poll 非法句柄/事件和 Timeout NULL 回调的 `EINVAL` 构造失败。
