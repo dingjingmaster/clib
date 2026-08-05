@@ -201,5 +201,17 @@ int main (void)
     if (c_channel_seek (NULL, 0, SEEK_SET) != -1 || errno != EINVAL) {
         return 17;
     }
+    errno = 0;
+    if (c_channel_open (path, (CChannelMode)99) != NULL || errno != EINVAL) {
+        return 20;
+    }
+    errno = 0;
+    if (c_channel_open_fd (-1, C_CHANNEL_READ) != NULL || errno != EINVAL) {
+        return 21;
+    }
+    errno = 0;
+    if (c_channel_open_fd (0, (CChannelMode)99) != NULL || errno != EINVAL) {
+        return 22;
+    }
     return 0;
 }

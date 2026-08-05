@@ -16,7 +16,7 @@
 
 ## 索引
 
-| 2026-08-05 | L4 | filesystem, memory, public-contract, release | core | task | - | 进行中 | 233 File/Directory/Channel/PathBuf 契约收口：文件读取/元数据失败、目录列表/迭代器失败、Channel 读写/定位及编码失败输出保持，以及 Path/PathBuf 边界；普通 Channel 2/2、ASan/UBSan/TSan 2/2，Valgrind 通过 |
+| 2026-08-05 | L4 | filesystem, memory, public-contract, release | core | task | - | 进行中 | 233 File/Directory/Channel/PathBuf 契约收口：文件读取/元数据失败、目录列表/迭代器失败、Channel 构造/读写/定位及编码失败输出保持，以及 Path/PathBuf 边界；普通 Channel 2/2、ASan/UBSan/TSan 2/2，Valgrind 通过 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Regex/Scanner/Option 契约收口：失败输出、finished 生命周期、严格/忽略未知参数测试通过；普通/ASan/UBSan/TSan 定向 6/6，Valgrind 通过 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Checksum/Charset 契约收口：六种摘要空消息、重复 final/reset/copy 与 Charset 失败输出保持测试通过；普通/ASan/UBSan/TSan 定向 4/4，Valgrind Checksum/UTF-8 通过 |
 | 2026-08-05 | L4 | memory, lifecycle, concurrency, system, public-contract, release | core | task | - | 进行中 | 233 阶段验证：普通 CTest 306/306、ASan/UBSan/TSan CTest 330/330、Valgrind 10/10、format-check 和导出/安装消费者通过；修复 Regex Builder/KeyFile 引用计数泄漏与无 transition TZif 的 UBSan 诊断，analyze 仍受既有 variant clang-tidy 基线阻断 |
