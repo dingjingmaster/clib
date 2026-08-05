@@ -7,6 +7,7 @@
 int main (void)
 {
     char* path;
+    const char* parts[] = {"alpha", "beta", "gamma", NULL};
 
 #if defined(_WIN32)
     if (!c_path_is_absolute ("C:\\tmp\\file") || c_path_is_absolute ("tmp\\file") || c_path_is_absolute (NULL)) {
@@ -99,5 +100,33 @@ int main (void)
         return 9;
     }
     c_free (path);
+    path = c_build_pathv (":", parts);
+    if (path == NULL || strcmp (path, "alpha:beta:gamma") != 0) {
+        c_free (path);
+        return 16;
+    }
+    c_free (path);
+    path = c_build_filenamev (parts);
+    if (path == NULL
+#if defined(_WIN32)
+        || strcmp (path, "alpha\\beta\\gamma") != 0
+#else
+        || strcmp (path, "alpha/beta/gamma") != 0
+#endif
+    ) {
+        c_free (path);
+        return 17;
+    }
+    c_free (path);
+    path = c_path_canonicalize ("../leaf", "/tmp/root/child");
+    if (path == NULL || strcmp (path, "/tmp/root/leaf") != 0) {
+        c_free (path);
+        return 18;
+    }
+    c_free (path);
+    errno = 0;
+    if (c_path_canonicalize (NULL, "/tmp") != NULL || errno != EINVAL) {
+        return 19;
+    }
     return 0;
 }

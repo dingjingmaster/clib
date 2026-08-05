@@ -235,6 +235,33 @@ int main (void)
     }
     remove (openedTemporaryPath);
     c_free (openedTemporaryPath);
+    if (c_file_open_temp_template ("clib-template-open-XXXXXX", &openedTemporaryPath, &temporaryFd) != 0 ||
+        openedTemporaryPath == NULL || temporaryFd < 0 || strstr (openedTemporaryPath, "XXXXXX") != NULL) {
+        remove (openedTemporaryPath);
+        c_free (openedTemporaryPath);
+        return 55;
+    }
+    if (c_stdio_close (temporaryFd) != 0 || c_file_size (openedTemporaryPath, &size) != 0 || size != 0) {
+        remove (openedTemporaryPath);
+        c_free (openedTemporaryPath);
+        return 56;
+    }
+    remove (openedTemporaryPath);
+    c_free (openedTemporaryPath);
+    if (c_file_create_temp_template ("clib-template-create-XXXXXX", &temporaryPath) != 0 ||
+        temporaryPath == NULL || strstr (temporaryPath, "XXXXXX") != NULL || c_file_size (temporaryPath, &size) != 0 ||
+        size != 0) {
+        remove (temporaryPath);
+        c_free (temporaryPath);
+        return 57;
+    }
+    remove (temporaryPath);
+    c_free (temporaryPath);
+    errno = 0;
+    if (c_file_open_temp_template ("missing-placeholder", &openedTemporaryPath, &temporaryFd) != -1 ||
+        errno != EINVAL) {
+        return 58;
+    }
     temporaryPath = &sentinel;
     errno = 0;
     if (c_file_create_temp (NULL) != -1 || errno != EINVAL || temporaryPath != &sentinel) {

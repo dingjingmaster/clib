@@ -334,7 +334,10 @@ set(
     c_path_is_absolute
     c_path_join
     c_build_path
+    c_build_pathv
     c_build_filename
+    c_build_filenamev
+    c_path_canonicalize
     c_path_basename
     c_path_dirname
     c_file_read_all
@@ -347,6 +350,8 @@ set(
     c_file_size
     c_file_create_temp
     c_file_open_temp
+    c_file_open_temp_template
+    c_file_create_temp_template
     c_file_rename
     c_file_set_mode
     c_file_get_mode

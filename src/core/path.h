@@ -30,6 +30,9 @@ C_API char* c_path_basename (const char* path);
 C_API char* c_path_dirname (const char* path);
 C_API char* c_build_path (const char* separator, const char* first, ...);
 C_API char* c_build_filename (const char* first, ...);
+C_API char* c_build_pathv (const char* separator, const char* const* elements);
+C_API char* c_build_filenamev (const char* const* elements);
+C_API char* c_path_canonicalize (const char* path, const char* relativeTo);
 
 C_END_EXTERN_C
 

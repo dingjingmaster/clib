@@ -17,7 +17,11 @@ int c_poll_wait (CPollFd* fds, size_t count, uint32_t timeoutMs)
         errno = EINVAL;
         return -1;
     }
-    if (count > INT_MAX) {
+#if defined(_WIN32)
+    if (count > (size_t)ULONG_MAX) {
+#else
+    if (count > (size_t)(nfds_t)-1) {
+#endif
         errno = EOVERFLOW;
         return -1;
     }
@@ -65,7 +69,7 @@ int c_poll_wait (CPollFd* fds, size_t count, uint32_t timeoutMs)
             if ((fds[index].events & C_POLL_OUT) != 0)
                 native[index].events |= POLLOUT;
         }
-        result = poll (native, count, timeout);
+        result = poll (native, (nfds_t)count, timeout);
         for (index = 0; index < count; ++index) {
             fds[index].revents = 0;
             if ((native[index].revents & POLLIN) != 0)

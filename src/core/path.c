@@ -2,12 +2,19 @@
 
 #include <clib/checked-math.h>
 #include <clib/memory.h>
+#include <clib/path-buf.h>
 #include <clib/string-util.h>
 
 #include <errno.h>
 #include <stdarg.h>
 #include <stddef.h>
 #include <string.h>
+
+#if defined(_WIN32)
+#include <direct.h>
+#else
+#include <unistd.h>
+#endif
 
 bool c_path_is_absolute (const char* path)
 {
@@ -230,5 +237,114 @@ char* c_build_filename (const char* first, ...)
         result = joined;
     }
     va_end (arguments);
+    return result;
+}
+
+char* c_build_pathv (const char* separator, const char* const* elements)
+{
+    char*  result;
+    size_t index;
+
+    if (separator == NULL || elements == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    if (elements[0] == NULL)
+        return c_strdup ("");
+    result = c_strdup (elements[0]);
+    if (result == NULL)
+        return NULL;
+    for (index = 1; elements[index] != NULL; ++index) {
+        size_t resultSize = strlen (result);
+        size_t separatorSize = strlen (separator);
+        size_t elementSize = strlen (elements[index]);
+        char*  expanded;
+
+        if (resultSize > SIZE_MAX - separatorSize || resultSize + separatorSize > SIZE_MAX - elementSize - 1u) {
+            c_free (result);
+            errno = ERANGE;
+            return NULL;
+        }
+        expanded = (char*)c_realloc (result, resultSize + separatorSize + elementSize + 1u);
+        if (expanded == NULL) {
+            c_free (result);
+            return NULL;
+        }
+        memcpy (expanded + resultSize, separator, separatorSize);
+        memcpy (expanded + resultSize + separatorSize, elements[index], elementSize + 1u);
+        result = expanded;
+    }
+    return result;
+}
+
+char* c_build_filenamev (const char* const* elements)
+{
+    char*  result;
+    size_t index;
+
+    if (elements == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    if (elements[0] == NULL)
+        return c_strdup ("");
+    result = c_strdup (elements[0]);
+    if (result == NULL)
+        return NULL;
+    for (index = 1; elements[index] != NULL; ++index) {
+        char* joined = c_path_join (result, elements[index]);
+
+        if (joined == NULL) {
+            c_free (result);
+            return NULL;
+        }
+        c_free (result);
+        result = joined;
+    }
+    return result;
+}
+
+char* c_path_canonicalize (const char* path, const char* relativeTo)
+{
+    char*     base = NULL;
+    char*     combined = NULL;
+    char*     result = NULL;
+    CPathBuf* pathBuffer;
+
+    if (path == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    if (c_path_is_absolute (path)) {
+        combined = c_strdup (path);
+    } else if (relativeTo != NULL) {
+        combined = c_path_join (relativeTo, path);
+    } else {
+        char stackBuffer[4096];
+
+#if defined(_WIN32)
+        if (_getcwd (stackBuffer, sizeof (stackBuffer)) == NULL)
+#else
+        if (getcwd (stackBuffer, sizeof (stackBuffer)) == NULL)
+#endif
+            return NULL;
+        base = c_strdup (stackBuffer);
+        if (base == NULL)
+            return NULL;
+        combined = c_path_join (base, path);
+    }
+    c_free (base);
+    if (combined == NULL)
+        return NULL;
+    pathBuffer = c_path_buf_new (combined);
+    c_free (combined);
+    if (pathBuffer == NULL)
+        return NULL;
+    if (c_path_buf_normalize (pathBuffer) != 0) {
+        c_path_buf_free (pathBuffer);
+        return NULL;
+    }
+    result = c_strdup (c_path_buf_get (pathBuffer));
+    c_path_buf_free (pathBuffer);
     return result;
 }

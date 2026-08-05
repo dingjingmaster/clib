@@ -9,6 +9,7 @@
 
 #include <clib/memory.h>
 #include <clib/quark.h>
+#include <clib/string-util.h>
 
 #include <errno.h>
 #include <stdint.h>
@@ -433,6 +434,67 @@ int c_file_create_temp (char** path)
     if (c_file_open_temp (&temporaryPath, &descriptor) != 0) {
         return -1;
     }
+#if defined(_WIN32)
+    if (_close (descriptor) != 0) {
+#else
+    if (close (descriptor) != 0) {
+#endif
+        savedErrno = errno;
+        (void)remove (temporaryPath);
+        c_free (temporaryPath);
+        errno = savedErrno;
+        return -1;
+    }
+    *path = temporaryPath;
+    return 0;
+}
+
+int c_file_open_temp_template (const char* templatePath, char** path, int* fd)
+{
+    char* temporaryPath;
+    int   descriptor;
+    int   savedErrno;
+
+    if (templatePath == NULL || path == NULL || fd == NULL || strstr (templatePath, "XXXXXX") == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    temporaryPath = c_strdup (templatePath);
+    if (temporaryPath == NULL)
+        return -1;
+#if defined(_WIN32)
+    if (_mktemp_s (temporaryPath, strlen (temporaryPath) + 1u) != 0) {
+        c_free (temporaryPath);
+        errno = EINVAL;
+        return -1;
+    }
+    descriptor = _open (temporaryPath, _O_RDWR | _O_CREAT | _O_EXCL | _O_BINARY, _S_IREAD | _S_IWRITE);
+#else
+    descriptor = mkstemp (temporaryPath);
+#endif
+    if (descriptor < 0) {
+        savedErrno = errno;
+        c_free (temporaryPath);
+        errno = savedErrno;
+        return -1;
+    }
+    *path = temporaryPath;
+    *fd = descriptor;
+    return 0;
+}
+
+int c_file_create_temp_template (const char* templatePath, char** path)
+{
+    char* temporaryPath;
+    int   descriptor;
+    int   savedErrno;
+
+    if (path == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_file_open_temp_template (templatePath, &temporaryPath, &descriptor) != 0)
+        return -1;
 #if defined(_WIN32)
     if (_close (descriptor) != 0) {
 #else
