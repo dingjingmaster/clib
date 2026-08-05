@@ -51,6 +51,17 @@ static bool equal_int (const void* left, const void* right)
     return *(const int*)left == *(const int*)right;
 }
 
+static int compare_int (const void* left, const void* right)
+{
+    return *(const int*)left - *(const int*)right;
+}
+
+static void visit_count (void* value, void* userData)
+{
+    (void)value;
+    ++*(size_t*)userData;
+}
+
 static int test_random_model (void)
 {
     CList*   list = c_list_new (NULL);
@@ -168,6 +179,15 @@ int main (void)
     c_list_reverse (list);
     CHECK (*(int*)c_list_front (list) == 6);
     CHECK (*(int*)c_list_back (list) == 5);
+    CHECK (c_list_ref (list) == list);
+    CHECK (c_list_sort (list, compare_int) == 0);
+    CHECK (*(int*)c_list_front (list) == 5 && *(int*)c_list_back (list) == 6);
+    {
+        size_t visited = 0;
+        c_list_foreach (list, visit_count, &visited);
+        CHECK (visited == 2);
+    }
+    c_list_unref (list);
 
     destroyBefore = gsDestroyCount;
     gsCopyCount = 0;

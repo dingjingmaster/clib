@@ -1567,5 +1567,9 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 - URI、Tree、FileMapping 增加显式 `ref/unref` 生命周期入口；Variant 增加无 floating state 下的 `ref_sink/take_ref` 兼容入口。
 - 新增 `CPatternSpec` 薄兼容层，复用既有 Glob 实现。所有新入口均覆盖静态/共享链接、导出检查和安装消费者。
 - 新增 `c_get_*` gutils 兼容入口、HMAC 和 mapped-file 别名；增加显式 `CSliceAllocator` 与 `CTrashStack`，不改变既有 `c_malloc`/`CBytes` 所有权规则。
+- GVariant 的递归数组 format 构造/读取现在校验完整元素签名，并保留空数组的声明元素签名；CList 增加 ref/unref、排序和 foreach 入口，排序回调按元素指针调用。
+- GVariant 增加 `c_variant_get_normal_form()`；普通值返回新引用，非普通字典递归复制并去除重复键（保留首次条目），容器子值保持引用安全。
+- CUriObject 保存构造 flags 并提供查询；构造时支持全局/路径/查询的已编码标记，未标记组件会执行 percent 编码并保留 URI 结构分隔符；`C_URI_FLAGS_SCHEME_NORMALIZE` 规范化 scheme 大小写。
+- `CForwardList` 与 `CPointerArray` 的 sort 回调统一按实际元素指针调用，和 `CList` 保持一致；foreach 入口继续复用 visit 语义。
 
 本轮仍保持语义子集边界：不承诺 GLib ABI、GError ABI、GObject/GIO、iconv Windows 后端或进程全局日志/locale 状态兼容。

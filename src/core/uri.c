@@ -11,6 +11,7 @@ struct _CUriObject
 {
     char*    text;
     CUri     view;
+    CUriFlags flags;
     uint32_t references;
 };
 
@@ -42,6 +43,64 @@ static char* c_uri_dup_view (CStringView value)
     if (value.size != 0)
         memcpy (result, value.data, value.size);
     result[value.size] = '\0';
+    return result;
+}
+
+static bool c_uri_unreserved (unsigned char value);
+
+static bool c_uri_component_safe (unsigned char value, bool preserveSlash, bool preserveQueryDelimiters)
+{
+    if (c_uri_unreserved (value))
+        return true;
+    if (preserveSlash && value == '/')
+        return true;
+    return preserveQueryDelimiters && (value == '?' || value == '=' || value == '&' || value == ';' || value == ':');
+}
+
+static char* c_uri_encode_component (CStringView value, bool alreadyEncoded, bool preserveSlash,
+                                     bool preserveQueryDelimiters, size_t* resultSize)
+{
+    static const char digits[] = "0123456789ABCDEF";
+    char*          result;
+    size_t         index;
+    size_t         size = 0;
+    size_t         offset = 0;
+    unsigned char  byte;
+
+    if (resultSize == NULL || (value.data == NULL && value.size != 0)) {
+        errno = EINVAL;
+        return NULL;
+    }
+    if (alreadyEncoded) {
+        result = c_uri_dup_view (value);
+        if (result != NULL)
+            *resultSize = value.size;
+        return result;
+    }
+    for (index = 0; index < value.size; ++index) {
+        size_t width = c_uri_component_safe ((unsigned char)value.data[index], preserveSlash,
+                                             preserveQueryDelimiters) ? 1u : 3u;
+        if (size > SIZE_MAX - width) {
+            errno = EOVERFLOW;
+            return NULL;
+        }
+        size += width;
+    }
+    result = (char*)c_malloc (size + 1);
+    if (result == NULL)
+        return NULL;
+    for (index = 0; index < value.size; ++index) {
+        byte = (unsigned char)value.data[index];
+        if (c_uri_component_safe (byte, preserveSlash, preserveQueryDelimiters)) {
+            result[offset++] = (char)byte;
+        } else {
+            result[offset++] = '%';
+            result[offset++] = digits[byte >> 4];
+            result[offset++] = digits[byte & 0x0f];
+        }
+    }
+    result[offset] = '\0';
+    *resultSize = size;
     return result;
 }
 
@@ -255,6 +314,7 @@ CUriObject* c_uri_object_new (CStringView text, size_t* errorOffset)
         return NULL;
     }
     object->text = owned;
+    object->flags = C_URI_FLAGS_NONE;
     object->references = 1;
     if (c_uri_parse ((CStringView){owned, text.size}, &object->view, &localOffset) != 0) {
         c_free (owned);
@@ -273,7 +333,12 @@ CUriObject* c_uri_object_copy (const CUriObject* uri)
         errno = EINVAL;
         return NULL;
     }
-    return c_uri_object_new ((CStringView){uri->text, strlen (uri->text)}, &errorOffset);
+    {
+        CUriObject* copy = c_uri_object_new ((CStringView){uri->text, strlen (uri->text)}, &errorOffset);
+        if (copy != NULL)
+            copy->flags = uri->flags;
+        return copy;
+    }
 }
 
 CUriObject* c_uri_object_ref (CUriObject* uri)
@@ -334,6 +399,15 @@ int c_uri_object_get (const CUriObject* uri, CUriComponent component, CStringVie
         break;
     }
     return 0;
+}
+
+CUriFlags c_uri_object_get_flags (const CUriObject* uri)
+{
+    if (uri == NULL) {
+        errno = EINVAL;
+        return C_URI_FLAGS_NONE;
+    }
+    return uri->flags;
 }
 
 int c_uri_object_get_view (const CUriObject* uri, const CUri** view)
@@ -729,6 +803,18 @@ CUriObject* c_uri_build (CUriFlags flags, CStringView scheme, CStringView userIn
     size_t      size = 0;
     size_t      offset = 0;
     char*       text;
+    char*       normalizedScheme = NULL;
+    char*       encodedUserInfo = NULL;
+    char*       encodedHost = NULL;
+    char*       encodedPath = NULL;
+    char*       encodedQuery = NULL;
+    char*       encodedFragment = NULL;
+    size_t      userInfoSize;
+    size_t      hostSize;
+    size_t      pathSize;
+    size_t      querySize;
+    size_t      fragmentSize;
+    const char* schemeData = scheme.data;
     CUriObject* result;
     size_t      errorOffset;
 
@@ -741,16 +827,57 @@ CUriObject* c_uri_build (CUriFlags flags, CStringView scheme, CStringView userIn
         errno = EINVAL;
         return NULL;
     }
+    if (scheme.size != 0) {
+        if ((flags & C_URI_FLAGS_SCHEME_NORMALIZE) != 0) {
+            size_t index;
+            normalizedScheme = c_uri_dup_view (scheme);
+            if (normalizedScheme == NULL)
+                return NULL;
+            for (index = 0; index < scheme.size; ++index) {
+                if (normalizedScheme[index] >= 'A' && normalizedScheme[index] <= 'Z') {
+                    normalizedScheme[index] = (char)(normalizedScheme[index] - 'A' + 'a');
+                }
+            }
+            schemeData = normalizedScheme;
+        }
+    }
+    encodedUserInfo = c_uri_encode_component (userInfo, (flags & C_URI_FLAGS_ENCODED) != 0, false, true,
+                                              &userInfoSize);
+    encodedHost = c_uri_dup_view (host);
+    hostSize = host.size;
+    encodedPath = c_uri_encode_component (path, (flags & (C_URI_FLAGS_ENCODED | C_URI_FLAGS_ENCODED_PATH)) != 0,
+                                          true, false, &pathSize);
+    encodedQuery = c_uri_encode_component (query, (flags & (C_URI_FLAGS_ENCODED | C_URI_FLAGS_ENCODED_QUERY)) != 0,
+                                           true, true, &querySize);
+    encodedFragment = c_uri_encode_component (fragment, (flags & C_URI_FLAGS_ENCODED) != 0, true, true,
+                                              &fragmentSize);
+    if (encodedUserInfo == NULL || encodedHost == NULL || encodedPath == NULL || encodedQuery == NULL ||
+        encodedFragment == NULL) {
+        c_free (encodedUserInfo);
+        c_free (encodedHost);
+        c_free (encodedPath);
+        c_free (encodedQuery);
+        c_free (encodedFragment);
+        c_free (normalizedScheme);
+        return NULL;
+    }
     if (scheme.size != 0)
         size += scheme.size + 1;
     if (host.size != 0 || userInfo.size != 0)
-        size += 2 + userInfo.size + (userInfo.size != 0 ? 1 : 0) + host.size + (port >= 0 ? 6 : 0);
-    size += path.size + (query.size != 0 ? query.size + 1 : 0) + (fragment.size != 0 ? fragment.size + 1 : 0) + 1;
+        size += 2 + userInfoSize + (userInfo.size != 0 ? 1 : 0) + hostSize + (port >= 0 ? 6 : 0);
+    size += pathSize + (query.size != 0 ? querySize + 1 : 0) + (fragment.size != 0 ? fragmentSize + 1 : 0) + 1;
     text = (char*)c_malloc (size);
-    if (text == NULL)
+    if (text == NULL) {
+        c_free (encodedUserInfo);
+        c_free (encodedHost);
+        c_free (encodedPath);
+        c_free (encodedQuery);
+        c_free (encodedFragment);
+        c_free (normalizedScheme);
         return NULL;
+    }
     if (scheme.size != 0) {
-        memcpy (text + offset, scheme.data, scheme.size);
+        memcpy (text + offset, schemeData, scheme.size);
         offset += scheme.size;
         text[offset++] = ':';
     }
@@ -758,30 +885,38 @@ CUriObject* c_uri_build (CUriFlags flags, CStringView scheme, CStringView userIn
         memcpy (text + offset, "//", 2);
         offset += 2;
         if (userInfo.size != 0) {
-            memcpy (text + offset, userInfo.data, userInfo.size);
-            offset += userInfo.size;
+            memcpy (text + offset, encodedUserInfo, userInfoSize);
+            offset += userInfoSize;
             text[offset++] = '@';
         }
-        memcpy (text + offset, host.data, host.size);
-        offset += host.size;
+        memcpy (text + offset, encodedHost, hostSize);
+        offset += hostSize;
         if (port >= 0)
             offset += (size_t)snprintf (text + offset, 7, ":%d", port);
     }
-    memcpy (text + offset, path.data, path.size);
-    offset += path.size;
+    memcpy (text + offset, encodedPath, pathSize);
+    offset += pathSize;
     if (query.size != 0) {
         text[offset++] = '?';
-        memcpy (text + offset, query.data, query.size);
-        offset += query.size;
+        memcpy (text + offset, encodedQuery, querySize);
+        offset += querySize;
     }
     if (fragment.size != 0) {
         text[offset++] = '#';
-        memcpy (text + offset, fragment.data, fragment.size);
-        offset += fragment.size;
+        memcpy (text + offset, encodedFragment, fragmentSize);
+        offset += fragmentSize;
     }
     text[offset] = '\0';
     result = c_uri_object_new ((CStringView){text, offset}, &errorOffset);
+    if (result != NULL)
+        result->flags = flags;
     c_free (text);
+    c_free (encodedUserInfo);
+    c_free (encodedHost);
+    c_free (encodedPath);
+    c_free (encodedQuery);
+    c_free (encodedFragment);
+    c_free (normalizedScheme);
     return result;
 }
 

@@ -477,11 +477,21 @@ void c_pointer_array_visit (CPointerArray* array, CVisitFunc visit, void* userDa
 
 int c_pointer_array_sort (CPointerArray* array, CCompareFunc compare)
 {
+    size_t index;
+
     if (array == NULL || compare == NULL) {
         errno = EINVAL;
         return -1;
     }
-    qsort (array->data, array->size, sizeof (*array->data), compare);
+    for (index = 1; index < array->size; ++index) {
+        void* value = array->data[index];
+        size_t position = index;
+        while (position != 0 && compare (array->data[position - 1], value) > 0) {
+            array->data[position] = array->data[position - 1];
+            --position;
+        }
+        array->data[position] = value;
+    }
     return 0;
 }
 

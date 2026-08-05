@@ -140,6 +140,29 @@ int main (void)
     c_variant_unref (value);
     assert (c_variant_dictionary_lookup (dictionary, pathValue, &value) == -1 && value == NULL);
     assert (c_variant_is_normal_form (dictionary));
+    {
+        CVariant* duplicateEntry = c_variant_new_dict_entry (stringValue, integerValue);
+        CVariant* duplicateEntries[] = {entryValue, duplicateEntry};
+        CVariant* duplicateDictionary = c_variant_new_dictionary (duplicateEntries, 2);
+        CVariant* normalDictionary;
+        size_t    normalCount;
+
+        assert (duplicateEntry != NULL && duplicateDictionary != NULL);
+        assert (!c_variant_is_normal_form (duplicateDictionary));
+        normalDictionary = c_variant_get_normal_form (duplicateDictionary);
+        assert (normalDictionary != NULL);
+        assert (c_variant_is_normal_form (normalDictionary));
+        assert (c_variant_n_children (normalDictionary, &normalCount) == 0);
+        assert (normalCount == 1);
+        c_variant_unref (normalDictionary);
+        c_variant_unref (duplicateDictionary);
+        c_variant_unref (duplicateEntry);
+    }
+    {
+        CVariant* normalDictionary = c_variant_get_normal_form (dictionary);
+        assert (normalDictionary == dictionary);
+        c_variant_unref (normalDictionary);
+    }
     assert (c_variant_ref_sink (dictionary) == dictionary && c_variant_take_ref (dictionary) == dictionary);
     assert (c_variant_is_container (dictionary) && c_variant_is_container (maybeValue) &&
             !c_variant_is_container (integerValue));
@@ -177,28 +200,42 @@ int main (void)
         CVariant*   formatted = c_variant_new_format ("(is)", 42, "format");
         CVariant*   formattedChildren[] = {integerValue, integerValue};
         CVariant*   formattedArray = c_variant_new_format ("ax", (size_t)2, formattedChildren);
+        CVariant*   emptyFormattedArray = c_variant_new_format ("a(is)", (size_t)0, NULL);
+        CVariant*   wrongFormattedArray;
         CVariant**  extracted = NULL;
         CVariant**  extractedArray = NULL;
         CStringView formattedText = {NULL, 0};
         int32_t     formattedInteger = 0;
         size_t      formattedCount = 0;
         size_t      extractedCount = 0;
+        char*       emptyArraySignature;
 
         assert (formatted != NULL);
         assert (formattedArray != NULL);
+        assert (emptyFormattedArray != NULL);
+        emptyArraySignature = c_variant_dup_type_signature (emptyFormattedArray);
+        assert (emptyArraySignature != NULL && strcmp (emptyArraySignature, "a(is)") == 0);
+        c_free (emptyArraySignature);
+        wrongFormattedArray = c_variant_new_format ("ax", (size_t)1, &formatted);
+        assert (wrongFormattedArray == NULL && errno == EINVAL);
         assert (c_variant_get_format (formatted, "(is)", &formattedInteger, &formattedText) == 0 &&
                 formattedInteger == 42 && formattedText.size == 6 && strcmp (formattedText.data, "format") == 0);
         assert (c_variant_get_format (formattedArray, "ax", &formattedCount, &extractedArray) == 0 &&
                 formattedCount == 2 && extractedArray[0] != NULL && extractedArray[1] != NULL);
-        assert (c_variant_dup_children (formatted, &extracted, &extractedCount) == 0 && extractedCount == 2);
         c_variant_unref (extractedArray[0]);
         c_variant_unref (extractedArray[1]);
+        c_free (extractedArray);
+        extractedArray = NULL;
+        assert (c_variant_get_format (emptyFormattedArray, "a(is)", &formattedCount, &extractedArray) == 0 &&
+                formattedCount == 0 && extractedArray[0] == NULL);
+        assert (c_variant_dup_children (formatted, &extracted, &extractedCount) == 0 && extractedCount == 2);
         c_variant_unref (extracted[0]);
         c_variant_unref (extracted[1]);
         c_free (extractedArray);
         c_free (extracted);
         c_variant_unref (formatted);
         c_variant_unref (formattedArray);
+        c_variant_unref (emptyFormattedArray);
     }
     c_variant_unref (booleanValue);
     c_variant_unref (doubleValue);

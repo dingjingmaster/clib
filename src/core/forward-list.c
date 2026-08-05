@@ -449,7 +449,15 @@ int c_forward_list_sort (CForwardList* list, CCompareFunc compare)
         values[index] = node->data;
         node = node->next;
     }
-    qsort (values, list->size, sizeof (*values), compare);
+    for (index = 1; index < list->size; ++index) {
+        void* value = values[index];
+        size_t position = index;
+        while (position != 0 && compare (values[position - 1], value) > 0) {
+            values[position] = values[position - 1];
+            --position;
+        }
+        values[position] = value;
+    }
     node = list->head;
     for (index = 0; index < list->size; ++index) {
         node->data = values[index];

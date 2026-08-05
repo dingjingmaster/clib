@@ -689,6 +689,7 @@ set(
     c_list_find
     c_list_find_with
     c_list_free
+    c_list_foreach
     c_list_front
     c_list_front_node
     c_list_insert_after
@@ -705,9 +706,12 @@ set(
     c_list_remove
     c_list_remove_all
     c_list_remove_node
+    c_list_ref
     c_list_reverse
     c_list_size
     c_list_steal_node
+    c_list_sort
+    c_list_unref
     c_list_visit
     c_strdup_printf
     c_strdup_vprintf
@@ -1030,6 +1034,7 @@ set(
     c_variant_get_signature
     c_variant_get_maybe
     c_variant_get_maybe_child_type
+    c_variant_get_normal_form
     c_variant_get_variant
     c_variant_get_dict_entry
     c_variant_get_dictionary_types
@@ -1251,6 +1256,7 @@ set(
     c_uri_object_get
     c_uri_object_get_view
     c_uri_object_get_authority
+    c_uri_object_get_flags
     c_uri_object_get_userinfo
     c_uri_object_get_user
     c_uri_object_get_password

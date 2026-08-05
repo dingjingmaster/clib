@@ -68,6 +68,7 @@ static void test_uri_parse (void)
 
         object = c_uri_object_new (c_string_view_from_cstr ("https://example.test/a%20b?q=1"), &errorOffset);
         assert (object != NULL);
+        assert (c_uri_object_get_flags (object) == C_URI_FLAGS_NONE);
         assert (c_uri_error_quark () != C_QUARK_INVALID && c_uri_object_ref (object) == object);
         assert (c_uri_object_get_view (object, &view) == 0 && view->hasScheme);
         assert (c_uri_object_get_authority (object, &authority) == 0 && !authority.hasPort &&
@@ -111,6 +112,29 @@ static void test_uri_parse (void)
         assert (c_uri_object_dup_password (object, &decodedPassword, &serializedSize) == 0 &&
                 strcmp (decodedPassword, "secret") == 0);
         c_free (decodedPassword);
+        c_uri_object_free (object);
+        object = c_uri_build (C_URI_FLAGS_NONE, c_string_view_from_cstr ("https"),
+                              c_string_view_from_cstr ("alice:secret"), c_string_view_from_cstr ("example.test"), -1,
+                              c_string_view_from_cstr ("/a b"), c_string_view_from_cstr ("q=a b"),
+                              c_string_view_from_cstr ("top part"));
+        assert (object != NULL && c_uri_object_to_string (object, &serialized, &serializedSize) == 0 &&
+                strcmp (serialized, "https://alice:secret@example.test/a%20b?q=a%20b#top%20part") == 0);
+        c_free (serialized);
+        c_uri_object_free (object);
+        object = c_uri_build (C_URI_FLAGS_ENCODED, c_string_view_from_cstr ("https"),
+                              c_string_view_from_cstr ("alice%3Asecret"), c_string_view_from_cstr ("example.test"), -1,
+                              c_string_view_from_cstr ("/a%20b"), c_string_view_from_cstr ("q=a%20b"),
+                              c_string_view_from_cstr ("top%20part"));
+        assert (object != NULL && c_uri_object_to_string (object, &serialized, &serializedSize) == 0 &&
+                strcmp (serialized, "https://alice%3Asecret@example.test/a%20b?q=a%20b#top%20part") == 0);
+        c_free (serialized);
+        c_uri_object_free (object);
+        object = c_uri_build (C_URI_FLAGS_SCHEME_NORMALIZE, c_string_view_from_cstr ("HTTPS"),
+                              (CStringView){NULL, 0}, c_string_view_from_cstr ("example.test"), -1,
+                              c_string_view_from_cstr ("/"), (CStringView){NULL, 0}, (CStringView){NULL, 0});
+        assert (object != NULL && c_uri_object_get_flags (object) == C_URI_FLAGS_SCHEME_NORMALIZE);
+        assert (c_uri_object_get_view (object, &view) == 0 &&
+                c_string_view_equal (view->scheme, c_string_view_from_cstr ("https")));
         c_uri_object_free (object);
     }
 }

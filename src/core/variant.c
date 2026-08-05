@@ -15,6 +15,7 @@ struct _CVariant
 {
     uint32_t     references;
     CVariantType type;
+    char*        declaredArrayElementSignature;
     union
     {
         bool     booleanValue;
@@ -51,7 +52,25 @@ static CVariant* c_variant_alloc (CVariantType type)
         return NULL;
     variant->references = 1;
     variant->type = type;
+    variant->declaredArrayElementSignature = NULL;
     memset (&variant->value, 0, sizeof (variant->value));
+    return variant;
+}
+
+static CVariant* c_variant_new_array_with_signature (CVariant* const* children, size_t count,
+                                                     const char* elementSignature, size_t elementSignatureSize)
+{
+    CVariant* variant = c_variant_new_array (children, count);
+
+    if (variant == NULL)
+        return NULL;
+    if (count == 0 && elementSignature != NULL) {
+        variant->declaredArrayElementSignature = c_strndup (elementSignature, elementSignatureSize);
+        if (variant->declaredArrayElementSignature == NULL) {
+            c_variant_unref (variant);
+            return NULL;
+        }
+    }
     return variant;
 }
 
@@ -468,14 +487,23 @@ static CVariant* c_variant_new_format_va (const char** cursor, va_list* argument
         return c_variant_new_maybe (child);
     case 'a': {
         const char* elementStart = *cursor;
+        const char* elementEnd;
+        size_t       index;
         count = va_arg (*arguments, size_t);
         children = va_arg (*arguments, CVariant**);
         if (!c_variant_format_scan_one (cursor, depth + 1) || (count != 0 && children == NULL)) {
             errno = EINVAL;
             return NULL;
         }
-        (void)elementStart;
-        return c_variant_new_array (children, count);
+        elementEnd = *cursor;
+        for (index = 0; index < count; ++index) {
+            if (children[index] == NULL || !c_variant_matches_format (children[index], elementStart, elementEnd)) {
+                errno = EINVAL;
+                return NULL;
+            }
+        }
+        return c_variant_new_array_with_signature (children, count, elementStart,
+                                                   (size_t)(elementEnd - elementStart));
     }
     case '(':
         while (**cursor != '\0' && **cursor != ')') {
@@ -792,6 +820,7 @@ void c_variant_unref (CVariant* variant)
         return;
     if (--variant->references != 0)
         return;
+    c_free (variant->declaredArrayElementSignature);
     if (variant->type == C_VARIANT_TYPE_STRING || variant->type == C_VARIANT_TYPE_OBJECT_PATH ||
         variant->type == C_VARIANT_TYPE_SIGNATURE)
         c_free (variant->value.stringValue);
@@ -918,8 +947,11 @@ static int c_variant_append_type_signature (const CVariant* variant, CString* si
         if (c_string_append_char (signature, 'a') != 0 || c_variant_n_children (variant, &count) != 0)
             return -1;
         if (count == 0) {
-            errno = EINVAL;
-            return -1;
+            if (variant->declaredArrayElementSignature == NULL) {
+                errno = EINVAL;
+                return -1;
+            }
+            return c_string_append (signature, variant->declaredArrayElementSignature);
         }
         {
             CVariant* child;
@@ -1126,28 +1158,49 @@ static int c_variant_get_format_va (const CVariant* variant, const char** cursor
         return c_variant_get_maybe (variant, va_arg (*arguments, CVariant**));
     case 'a': {
         const char* elementStart = *cursor;
+        const char* elementEnd;
+        size_t*      countOutput;
+        CVariant***  childrenOutput;
         if (!c_variant_format_scan_one (cursor, depth + 1) ||
             (variant->type != C_VARIANT_TYPE_ARRAY && variant->type != C_VARIANT_TYPE_FIXED_ARRAY)) {
             errno = EINVAL;
             return -1;
         }
-        if (!c_variant_matches_format (variant->value.tuple.count == 0 ? NULL : variant->value.tuple.children[0],
-                                       elementStart, *cursor)) {
-            if (variant->value.tuple.count != 0) {
+        elementEnd = *cursor;
+        if (variant->value.tuple.count == 0) {
+            char* signature = c_variant_dup_type_signature (variant);
+            bool  matches = signature != NULL && strlen (signature) == (size_t)(elementEnd - elementStart) + 1 &&
+                            signature[0] == 'a' &&
+                            memcmp (signature + 1, elementStart, (size_t)(elementEnd - elementStart)) == 0;
+            c_free (signature);
+            if (!matches) {
                 errno = EINVAL;
                 return -1;
             }
+        } else {
+            for (index = 0; index < variant->value.tuple.count; ++index) {
+                if (!c_variant_matches_format (variant->value.tuple.children[index], elementStart, elementEnd)) {
+                    errno = EINVAL;
+                    return -1;
+                }
+            }
         }
-    }
+        countOutput = va_arg (*arguments, size_t*);
+        childrenOutput = va_arg (*arguments, CVariant***);
+        if (countOutput == NULL || childrenOutput == NULL) {
+            errno = EINVAL;
+            return -1;
+        }
         count = variant->value.tuple.count;
         children = (CVariant**)c_calloc_array (count == 0 ? 1 : count, sizeof (*children));
         if (children == NULL)
             return -1;
         for (index = 0; index < count; ++index)
             children[index] = c_variant_ref (variant->value.tuple.children[index]);
-        *va_arg (*arguments, size_t*) = count;
-        *va_arg (*arguments, CVariant***) = children;
+        *countOutput = count;
+        *childrenOutput = children;
         return 0;
+    }
     case '(':
         if (variant->type != C_VARIANT_TYPE_TUPLE && variant->type != C_VARIANT_TYPE_DICT_ENTRY) {
             errno = EINVAL;
@@ -1473,6 +1526,133 @@ bool c_variant_is_normal_form (const CVariant* variant)
         }
     }
     return true;
+}
+
+static CVariant* c_variant_normal_form_copy (const CVariant* variant)
+{
+    CVariant** children = NULL;
+    CVariant*  result = NULL;
+    size_t     count = 0;
+    size_t     index;
+
+    if (variant == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    if (variant->type == C_VARIANT_TYPE_MAYBE) {
+        if (variant->value.wrapper.child == NULL)
+            return c_variant_new_maybe_empty (variant->value.wrapper.childType);
+        result = c_variant_normal_form_copy (variant->value.wrapper.child);
+        if (result == NULL)
+            return NULL;
+        {
+            CVariant* wrapped = c_variant_new_maybe (result);
+            c_variant_unref (result);
+            return wrapped;
+        }
+    }
+    if (variant->type == C_VARIANT_TYPE_VARIANT) {
+        result = c_variant_normal_form_copy (variant->value.wrapper.child);
+        if (result == NULL)
+            return NULL;
+        {
+            CVariant* wrapped = c_variant_new_variant (result);
+            c_variant_unref (result);
+            return wrapped;
+        }
+    }
+    if (variant->type != C_VARIANT_TYPE_TUPLE && variant->type != C_VARIANT_TYPE_ARRAY &&
+        variant->type != C_VARIANT_TYPE_FIXED_ARRAY && variant->type != C_VARIANT_TYPE_DICT_ENTRY &&
+        variant->type != C_VARIANT_TYPE_DICTIONARY)
+        return c_variant_ref ((CVariant*)variant);
+    count = variant->value.tuple.count;
+    children = (CVariant**)c_calloc_array (count == 0 ? 1 : count, sizeof (*children));
+    if (children == NULL)
+        return NULL;
+    if (variant->type == C_VARIANT_TYPE_DICTIONARY) {
+        for (index = 0; index < count; ++index) {
+            CVariant* entry = c_variant_normal_form_copy (variant->value.tuple.children[index]);
+            CVariant* key = NULL;
+            CVariant* ignoredValue = NULL;
+            size_t    previous;
+            bool      duplicate = false;
+
+            if (entry == NULL || c_variant_get_dict_entry (entry, &key, &ignoredValue) != 0) {
+                c_variant_unref (ignoredValue);
+                c_variant_unref (entry);
+                goto fail;
+            }
+            c_variant_unref (ignoredValue);
+            for (previous = 0; previous < index; ++previous) {
+                CVariant* previousKey = NULL;
+                CVariant* previousValue = NULL;
+                if (children[previous] != NULL &&
+                    c_variant_get_dict_entry (children[previous], &previousKey, &previousValue) == 0) {
+                    duplicate = c_variant_key_equal (key, previousKey);
+                    c_variant_unref (previousKey);
+                    c_variant_unref (previousValue);
+                    if (duplicate)
+                        break;
+                }
+            }
+            c_variant_unref (key);
+            if (duplicate) {
+                c_variant_unref (entry);
+                continue;
+            }
+            children[index] = entry;
+        }
+        {
+            size_t uniqueCount = 0;
+            CVariant** compact = (CVariant**)c_calloc_array (count == 0 ? 1 : count, sizeof (*compact));
+            if (compact == NULL)
+                goto fail;
+            for (index = 0; index < count; ++index)
+                if (children[index] != NULL)
+                    compact[uniqueCount++] = children[index];
+            result = c_variant_new_dictionary (compact, uniqueCount);
+            c_free (compact);
+        }
+    } else {
+        for (index = 0; index < count; ++index) {
+            children[index] = c_variant_normal_form_copy (variant->value.tuple.children[index]);
+            if (children[index] == NULL)
+                goto fail;
+        }
+        if (variant->type == C_VARIANT_TYPE_TUPLE)
+            result = c_variant_new_tuple (children, count);
+        else if (variant->type == C_VARIANT_TYPE_DICT_ENTRY)
+            result = c_variant_new_dict_entry (children[0], children[1]);
+        else if (variant->type == C_VARIANT_TYPE_FIXED_ARRAY)
+            result = c_variant_new_fixed_array (children, count, variant->value.tuple.elementType);
+        else {
+            char* signature = c_variant_dup_type_signature (variant);
+            result = signature == NULL ? NULL : c_variant_new_array_with_signature (
+                children, count, signature + 1, strlen (signature) - 1);
+            c_free (signature);
+        }
+    }
+    for (index = 0; index < count; ++index)
+        c_variant_unref (children[index]);
+    c_free (children);
+    return result;
+
+fail:
+    for (index = 0; index < count; ++index)
+        c_variant_unref (children[index]);
+    c_free (children);
+    return NULL;
+}
+
+CVariant* c_variant_get_normal_form (const CVariant* variant)
+{
+    if (variant == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    if (c_variant_is_normal_form (variant))
+        return c_variant_ref ((CVariant*)variant);
+    return c_variant_normal_form_copy (variant);
 }
 
 bool c_variant_equal (const CVariant* left, const CVariant* right)

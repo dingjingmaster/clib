@@ -82,6 +82,7 @@ C_API void c_uri_object_free (CUriObject* uri);
 C_API int c_uri_object_get (const CUriObject* uri, CUriComponent component, CStringView* value, bool* present);
 /** @brief 获取对象的完整组件快照。 */
 C_API int c_uri_object_get_view (const CUriObject* uri, const CUri** view);
+C_API CUriFlags c_uri_object_get_flags (const CUriObject* uri);
 C_API int c_uri_object_get_authority (const CUriObject* uri, CUriAuthority* authority);
 C_API int c_uri_object_get_userinfo (const CUriObject* uri, CStringView* userInfo, bool* present);
 C_API int c_uri_object_get_user (const CUriObject* uri, CStringView* user, bool* present);

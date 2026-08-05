@@ -22,6 +22,19 @@ typedef struct _CListNode CListNode;
 C_API CList* c_list_new (CDestroyNotify destroy);
 
 /**
+ * @brief 增加链表引用。
+ * @param list: 有效链表。
+ * @return 同一链表；参数无效返回 NULL。
+ */
+C_API CList* c_list_ref (CList* list);
+
+/**
+ * @brief 释放链表引用。
+ * @param list: 链表，可以为 NULL。
+ */
+C_API void c_list_unref (CList* list);
+
+/**
  * @brief 释放链表及剩余元素。
  * @param list: 链表，可以为 NULL。
  */
@@ -217,6 +230,8 @@ C_API CList* c_list_copy (const CList* list, CCopyFunc copy, void* userData, CDe
  * @note 回调期间不得结构性修改 list。
  */
 C_API void c_list_visit (CList* list, CVisitFunc visit, void* userData);
+C_API int  c_list_sort (CList* list, CCompareFunc compare);
+C_API void c_list_foreach (CList* list, CVisitFunc visit, void* userData);
 
 C_END_EXTERN_C
 

@@ -117,6 +117,8 @@ C_API int c_variant_get_fixed_array_element_type (const CVariant* variant, CVari
 C_API int      c_variant_get_array_element_type (const CVariant* variant, CVariantType* elementType);
 C_API int      c_variant_dictionary_lookup (const CVariant* variant, const CVariant* key, CVariant** value);
 C_API bool     c_variant_is_normal_form (const CVariant* variant);
+/** @brief 返回普通形式的独立引用；普通值直接增加引用，重复字典键保留首次出现的条目。 */
+C_API CVariant* c_variant_get_normal_form (const CVariant* variant);
 C_API bool     c_variant_equal (const CVariant* left, const CVariant* right);
 C_API uint64_t c_variant_hash (const CVariant* variant);
 C_API int      c_variant_compare (const CVariant* left, const CVariant* right, int* result);

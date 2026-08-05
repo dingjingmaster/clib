@@ -1,8 +1,10 @@
 #include "list.h"
 
 #include <clib/memory.h>
+#include <clib/ref-count.h>
 
 #include <errno.h>
+#include <stdlib.h>
 
 struct _CListNode
 {
@@ -18,6 +20,7 @@ struct _CList
     CListNode*     tail;
     size_t         size;
     CDestroyNotify destroy;
+    CRefCount      refCount;
 };
 
 static CListNode* c_list_node_new (CList* list, void* value)
@@ -42,6 +45,7 @@ CList* c_list_new (CDestroyNotify destroy)
         return NULL;
     }
     list->destroy = destroy;
+    c_ref_count_init (&list->refCount);
     return list;
 }
 
@@ -68,10 +72,27 @@ void c_list_clear (CList* list)
 
 void c_list_free (CList* list)
 {
-    if (list != NULL) {
-        c_list_clear (list);
-        c_free (list);
+    c_list_unref (list);
+}
+
+CList* c_list_ref (CList* list)
+{
+    if (list == NULL) {
+        errno = EINVAL;
+        return NULL;
     }
+    c_ref_count_inc (&list->refCount);
+    return list;
+}
+
+void c_list_unref (CList* list)
+{
+    if (list == NULL)
+        return;
+    if (!c_ref_count_dec (&list->refCount))
+        return;
+    c_list_clear (list);
+    c_free (list);
 }
 
 size_t c_list_size (const CList* list)
@@ -417,4 +438,47 @@ void c_list_visit (CList* list, CVisitFunc visit, void* userData)
         visit (node->data, userData);
         node = node->next;
     }
+}
+
+int c_list_sort (CList* list, CCompareFunc compare)
+{
+    void**    values;
+    CListNode* node;
+    size_t    index;
+
+    if (list == NULL || compare == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (list->size < 2)
+        return 0;
+    values = (void**)c_malloc (list->size * sizeof (*values));
+    if (values == NULL)
+        return -1;
+    node = list->head;
+    for (index = 0; index < list->size; ++index) {
+        values[index] = node->data;
+        node = node->next;
+    }
+    for (index = 1; index < list->size; ++index) {
+        void* value = values[index];
+        size_t position = index;
+        while (position != 0 && compare (values[position - 1], value) > 0) {
+            values[position] = values[position - 1];
+            --position;
+        }
+        values[position] = value;
+    }
+    node = list->head;
+    for (index = 0; index < list->size; ++index) {
+        node->data = values[index];
+        node = node->next;
+    }
+    c_free (values);
+    return 0;
+}
+
+void c_list_foreach (CList* list, CVisitFunc visit, void* userData)
+{
+    c_list_visit (list, visit, userData);
 }
