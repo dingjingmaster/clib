@@ -214,6 +214,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - `c_file_mapping_open()` 对 NULL/不存在路径失败；空文件映射大小为 0、数据指针为 NULL；`c_file_mapping_free(NULL)` 安全无操作。
 - `c_checksum_final()`、`c_checksum_sha1_final()` 和 `c_checksum_hmac_final()` 对 NULL digest 返回 `EINVAL`；`c_checksum_final_hex()` 参数失败时保持 `required` 输出。
 - `c_charset_convert_with_error()` 要求非 NULL 的 `errorOffset`；非法源视图返回 `EINVAL`，且保持 `required` 与已有错误偏移。
+- `c_random_next_uint32/uint64()`、`c_random_next_double/boolean()` 和 `c_random_int_range()` 在有效生成器但输出指针为 NULL 时返回 `EINVAL`。
 - `CPathBuf` 拥有可变路径字符串，`push/pop` 只执行字符串拼接和末段移除，不访问文件系统。
 - `c_path_buf_normalize()` 只执行纯字符串规范化：折叠 `.`、相对 `..` 和重复分隔符，绝对路径不越过根；失败保持原值。
 - `c_path_basename()` 和 `c_path_dirname()` 返回路径分量的拥有型副本；空路径、根路径和尾分隔符按固定纯字符串规则处理。

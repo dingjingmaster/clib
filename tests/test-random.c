@@ -54,6 +54,16 @@ int main (void)
         assert (firstWide == secondWide);
     }
     errno = 0;
+    assert (c_random_next_uint32 (first, NULL) == -1 && errno == EINVAL);
+    errno = 0;
+    assert (c_random_next_uint64 (first, NULL) == -1 && errno == EINVAL);
+    errno = 0;
+    assert (c_random_next_double (first, NULL) == -1 && errno == EINVAL);
+    errno = 0;
+    assert (c_random_next_boolean (first, NULL) == -1 && errno == EINVAL);
+    errno = 0;
+    assert (c_random_int_range (first, 1, 2, NULL) == -1 && errno == EINVAL);
+    errno = 0;
     assert (c_random_reset (NULL, 1) == -1 && errno == EINVAL);
     errno = 0;
     assert (c_random_int_range (first, 1, 1, &rangeValue) == -1 && errno == EINVAL);
