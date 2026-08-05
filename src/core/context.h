@@ -17,6 +17,7 @@ typedef bool (*CContextSourceQueryFunc) (void* source, int64_t* timeoutUs, bool*
 typedef bool (*CContextSourceDispatchFunc) (void* source);
 typedef bool (*CContextSourcePollFunc) (void* source, CPollFd* pollFd);
 typedef void (*CContextSourceRefFunc) (void* source);
+typedef int (*CContextPollFunc) (CPollFd* fds, size_t count, uint32_t timeoutMs, void* userData);
 
 /** @brief 准备阶段：报告当前是否存在立即可 dispatch 的工作。 */
 C_API bool c_context_prepare (CContext* context, int* priority, bool* ready, int64_t* timeoutUs);
@@ -41,6 +42,10 @@ C_API bool c_context_source_unregister (CContext* context, void* source);
 
 /** @brief 创建线程安全的任务 Context。 */
 C_API CContext* c_context_new (void);
+C_API CContext* c_context_ref (CContext* context);
+C_API void      c_context_unref (CContext* context);
+C_API CContext* c_context_default (void);
+C_API CContext* c_context_ref_thread_default (void);
 
 /** @brief 投递一个任务；Context 获取任务记录的所有权。 */
 C_API bool c_context_invoke (CContext* context, CContextTaskFunc func, void* userData);
@@ -87,6 +92,9 @@ C_API bool c_context_wakeup (CContext* context);
  * @note Context 自身唤醒不计入返回值，并在返回前消费；队列已有任务时不会阻塞；该接口不执行 Context 任务。
  */
 C_API int c_context_poll (CContext* context, CPollFd* fds, size_t count, uint32_t timeoutMs);
+C_API bool c_context_set_poll_func (CContext* context, CContextPollFunc pollFunc, void* userData);
+C_API bool c_context_get_poll_func (CContext* context, CContextPollFunc* pollFunc, void** userData);
+C_API unsigned int c_context_depth (void);
 
 /** @brief 关闭并释放 Context；未执行的任务将被丢弃；调用方须先 destroy 所有绑定的 Source。 */
 C_API bool c_context_free (CContext* context);

@@ -402,6 +402,10 @@ set(
     c_channel_watch
     c_channel_close
     c_context_new
+    c_context_ref
+    c_context_unref
+    c_context_default
+    c_context_ref_thread_default
     c_context_invoke
     c_context_invoke_priority
     c_context_iteration
@@ -422,6 +426,9 @@ set(
     c_context_handle
     c_context_wakeup
     c_context_poll
+    c_context_set_poll_func
+    c_context_get_poll_func
+    c_context_depth
     c_context_free
     c_context_get_thread_default
     c_context_push_thread_default
@@ -453,6 +460,11 @@ set(
     c_source_get_id
     c_source_destroy_with_id
     c_source_destroy_by_id
+    c_source_ref
+    c_source_unref
+    c_source_get_current
+    c_source_set_name
+    c_source_get_name
     c_source_set_priority
     c_source_get_priority
     c_timezone_current_offset

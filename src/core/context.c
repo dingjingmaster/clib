@@ -24,6 +24,8 @@ typedef struct _CContextDefault
 
 static CTlsKey gsContextDefaultKey = C_TLS_KEY_INVALID;
 static COnce   gsContextDefaultOnce = C_ONCE_INIT;
+static CContext* gsContextGlobalDefault;
+static COnce     gsContextGlobalDefaultOnce = C_ONCE_INIT;
 
 static void c_context_default_destroy (void* value)
 {
@@ -76,9 +78,12 @@ struct _CContext
 {
     CContextTask*      head;
     CContextSource*    sources;
+    CInternalAtomicUint32 refs;
     CInternalMutex     mutex;
     CInternalCondition condition;
     CWakeup            wakeup;
+    CContextPollFunc   pollFunc;
+    void*              pollUserData;
     bool               closed;
     CThreadId          owner;
     bool               acquired;
@@ -227,6 +232,7 @@ CContext* c_context_new (void)
     }
     context->head = NULL;
     context->sources = NULL;
+    c_internal_atomic_uint32_init (&context->refs, 1);
     if (!c_internal_mutex_init (&context->mutex)) {
         c_free (context);
         errno = EAGAIN;
@@ -245,9 +251,50 @@ CContext* c_context_new (void)
         return NULL;
     }
     context->closed = false;
+    context->pollFunc = NULL;
+    context->pollUserData = NULL;
     context->owner = C_THREAD_ID_INVALID;
     context->acquired = false;
     return context;
+}
+
+static void c_context_global_default_init (void* userData)
+{
+    (void)userData;
+    gsContextGlobalDefault = c_context_new ();
+}
+
+CContext* c_context_ref (CContext* context)
+{
+    if (context == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    (void)c_internal_atomic_uint32_fetch_add (&context->refs, 1);
+    return context;
+}
+
+void c_context_unref (CContext* context)
+{
+    if (context == NULL)
+        return;
+    if (c_internal_atomic_uint32_fetch_add (&context->refs, UINT32_MAX) == 1)
+        (void)c_context_free (context);
+}
+
+CContext* c_context_default (void)
+{
+    c_once_call (&gsContextGlobalDefaultOnce, c_context_global_default_init, NULL);
+    return gsContextGlobalDefault;
+}
+
+CContext* c_context_ref_thread_default (void)
+{
+    CContext* context = c_context_get_thread_default ();
+
+    if (context == NULL)
+        context = c_context_default ();
+    return c_context_ref (context);
 }
 
 bool c_context_invoke (CContext* context, CContextTaskFunc func, void* userData)
@@ -681,7 +728,8 @@ int c_context_poll (CContext* context, CPollFd* fds, size_t count, uint32_t time
     pollFds[count].handle = wakeupHandle;
     pollFds[count].events = C_POLL_IN;
     pollFds[count].revents = 0;
-    result = c_poll_wait (pollFds, pollCount, timeoutMs);
+    result = context->pollFunc != NULL ? context->pollFunc (pollFds, pollCount, timeoutMs, context->pollUserData)
+                                       : c_poll_wait (pollFds, pollCount, timeoutMs);
     if (result < 0) {
         c_free (pollFds);
         return -1;
@@ -695,6 +743,32 @@ int c_context_poll (CContext* context, CPollFd* fds, size_t count, uint32_t time
         (void)c_wakeup_consume (&context->wakeup);
     c_free (pollFds);
     return (int)readyCount;
+}
+
+bool c_context_set_poll_func (CContext* context, CContextPollFunc pollFunc, void* userData)
+{
+    if (context == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    c_internal_mutex_lock (&context->mutex);
+    context->pollFunc = pollFunc;
+    context->pollUserData = userData;
+    c_internal_mutex_unlock (&context->mutex);
+    return true;
+}
+
+bool c_context_get_poll_func (CContext* context, CContextPollFunc* pollFunc, void** userData)
+{
+    if (context == NULL || pollFunc == NULL || userData == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    c_internal_mutex_lock (&context->mutex);
+    *pollFunc = context->pollFunc;
+    *userData = context->pollUserData;
+    c_internal_mutex_unlock (&context->mutex);
+    return true;
 }
 
 bool c_context_free (CContext* context)

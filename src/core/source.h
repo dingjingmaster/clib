@@ -83,6 +83,11 @@ C_API bool     c_source_destroy (CSource* source);
 C_API uint32_t c_source_get_id (const CSource* source);
 C_API bool     c_source_destroy_with_id (CSource* source, uint32_t id);
 C_API bool     c_source_destroy_by_id (uint32_t id);
+C_API CSource* c_source_ref (CSource* source);
+C_API void     c_source_unref (CSource* source);
+C_API CSource* c_source_get_current (void);
+C_API bool     c_source_set_name (CSource* source, const char* name);
+C_API bool     c_source_get_name (const CSource* source, const char** name);
 
 /**
  * @brief 设置 Source 后续投递到 Context 的优先级。

@@ -65,6 +65,15 @@ static void generic_source_unref (void* userData)
     (void)userData;
 }
 
+static int custom_context_poll (CPollFd* fds, size_t count, uint32_t timeoutMs, void* userData)
+{
+    int* calls = (int*)userData;
+
+    assert (fds != NULL && count == 1 && timeoutMs == 7);
+    ++*calls;
+    return 0;
+}
+
 int main (void)
 {
     CContext* context;
@@ -74,9 +83,15 @@ int main (void)
     RecordArg first = {&order, 1};
     RecordArg high = {&order, 2};
     RecordArg last = {&order, 3};
+    int       pollCalls = 0;
 
     context = c_context_new ();
     assert (context != NULL);
+    assert (c_context_default () != NULL && c_context_default () == c_context_default ());
+    assert (c_context_ref (context) == context);
+    c_context_unref (context);
+    assert (c_context_ref_thread_default () == c_context_default ());
+    c_context_unref (c_context_default ());
     errno = 0;
     assert (c_context_invoke (context, NULL, NULL) == false && errno == EINVAL);
     errno = 0;
@@ -96,6 +111,8 @@ int main (void)
     assert (c_context_get_thread_default () == NULL);
     assert (c_context_push_thread_default (context));
     assert (c_context_get_thread_default () == context);
+    assert (c_context_ref_thread_default () == context);
+    c_context_unref (context);
     {
         CContext* other = c_context_new ();
 
@@ -109,6 +126,9 @@ int main (void)
     assert (c_context_handle (context) != (intptr_t)-1);
     assert (c_context_wakeup (context));
     assert (!c_context_pending (context));
+    assert (c_context_set_poll_func (context, custom_context_poll, &pollCalls));
+    assert (c_context_poll (context, NULL, 0, 7) == 0 && pollCalls == 1);
+    assert (c_context_set_poll_func (context, NULL, NULL));
 #if !defined(_WIN32)
     {
         int     descriptors[2];

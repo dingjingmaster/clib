@@ -11,7 +11,9 @@
 #include "thread.h"
 
 #include <clib/memory.h>
+#include <clib/string-util.h>
 #include <clib/time.h>
+#include <clib/tls.h>
 
 #include <errno.h>
 #include <limits.h>
@@ -34,6 +36,14 @@ static CInternalAtomicUint32  gsSourceNextId;
 static COnce                  gsSourceRegistryOnce = C_ONCE_INIT;
 static CInternalMutex         gsSourceRegistryMutex;
 static bool                   gsSourceRegistryReady;
+static CTlsKey                gsSourceDispatchStateKey = C_TLS_KEY_INVALID;
+static COnce                  gsSourceDispatchStateOnce = C_ONCE_INIT;
+
+typedef struct
+{
+    CSource*     current;
+    unsigned int depth;
+} CSourceDispatchState;
 
 static uint32_t c_source_next_id (void)
 {
@@ -44,6 +54,54 @@ static uint32_t c_source_next_id (void)
 }
 
 static void c_source_release (CSource* source);
+
+static void c_source_dispatch_state_init (void* userData)
+{
+    (void)userData;
+    (void)c_tls_key_new_full (&gsSourceDispatchStateKey, c_free);
+}
+
+static CSourceDispatchState* c_source_dispatch_state_get (void)
+{
+    CSourceDispatchState* state;
+
+    c_once_call (&gsSourceDispatchStateOnce, c_source_dispatch_state_init, NULL);
+    if (gsSourceDispatchStateKey == C_TLS_KEY_INVALID)
+        return NULL;
+    state = (CSourceDispatchState*)c_tls_get (gsSourceDispatchStateKey);
+    if (state == NULL) {
+        state = (CSourceDispatchState*)c_calloc (1, sizeof (*state));
+        if (state == NULL)
+            return NULL;
+        if (!c_tls_set (gsSourceDispatchStateKey, state)) {
+            c_free (state);
+            return NULL;
+        }
+    }
+    return state;
+}
+
+static CSourceDispatchState* c_source_dispatch_push (CSource* source, CSource** previous)
+{
+    CSourceDispatchState* state = c_source_dispatch_state_get ();
+
+    if (previous != NULL)
+        *previous = state == NULL ? NULL : state->current;
+    if (state != NULL) {
+        state->current = source;
+        ++state->depth;
+    }
+    return state;
+}
+
+static void c_source_dispatch_pop (CSourceDispatchState* state, CSource* previous)
+{
+    if (state == NULL)
+        return;
+    if (state->depth > 0)
+        --state->depth;
+    state->current = previous;
+}
 
 static void c_source_signal_handler (int signalNumber)
 {
@@ -60,6 +118,7 @@ struct _CSource
     CInternalAtomicUint32 active;
     CInternalAtomicUint32 refs;
     CInternalAtomicUint32 priority;
+    char*                 name;
     CThread*              timerThread;
     uint32_t              timeoutMs;
     intptr_t              handle;
@@ -240,19 +299,23 @@ static void c_source_release (CSource* source)
     if (c_internal_atomic_uint32_fetch_add (&source->refs, UINT32_MAX) == 1) {
         if (source->destroyNotify != NULL)
             source->destroyNotify (source->userData);
+        c_free (source->name);
         c_free (source);
     }
 }
 
 static void c_source_dispatch (void* userData)
 {
-    CSource* source = (CSource*)userData;
-    bool     repeat;
+    CSource*               source = (CSource*)userData;
+    CSourceDispatchState*  dispatchState;
+    CSource*               previousSource = NULL;
+    bool                   repeat;
 
     if (c_internal_atomic_uint32_load (&source->active) == 0) {
         c_source_release (source);
         return;
     }
+    dispatchState = c_source_dispatch_push (source, &previousSource);
     if (source->extended) {
         repeat = source->dispatch (source, source->userData);
     } else if (source->child) {
@@ -266,6 +329,7 @@ static void c_source_dispatch (void* userData)
         source->callbackInFlight = false;
         c_internal_condition_notify_all (&source->callbackCondition);
         c_internal_mutex_unlock (&source->callbackMutex);
+        c_source_dispatch_pop (dispatchState, previousSource);
         c_source_release (source);
         return;
     } else {
@@ -273,8 +337,10 @@ static void c_source_dispatch (void* userData)
     }
     if (!source->manual && !source->customPoll && repeat && c_internal_atomic_uint32_load (&source->active) != 0 &&
         c_source_invoke (source)) {
+        c_source_dispatch_pop (dispatchState, previousSource);
         return;
     }
+    c_source_dispatch_pop (dispatchState, previousSource);
     c_source_release (source);
 }
 
@@ -1206,6 +1272,62 @@ bool c_source_destroy_by_id (uint32_t id)
     }
     (void)c_source_destroy (source);
     c_source_release (source);
+    return true;
+}
+
+CSource* c_source_ref (CSource* source)
+{
+    if (source == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    (void)c_internal_atomic_uint32_fetch_add (&source->refs, 1);
+    return source;
+}
+
+void c_source_unref (CSource* source)
+{
+    if (source != NULL)
+        c_source_release (source);
+}
+
+CSource* c_source_get_current (void)
+{
+    CSourceDispatchState* state = c_source_dispatch_state_get ();
+
+    return state == NULL ? NULL : state->current;
+}
+
+unsigned int c_context_depth (void)
+{
+    CSourceDispatchState* state = c_source_dispatch_state_get ();
+
+    return state == NULL ? 0 : state->depth;
+}
+
+bool c_source_set_name (CSource* source, const char* name)
+{
+    char* copy = NULL;
+
+    if (source == NULL || name == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    copy = c_strdup (name);
+    if (copy == NULL)
+        return false;
+    c_free (source->name);
+    source->name = copy;
+    return true;
+}
+
+bool c_source_get_name (const CSource* source, const char** name)
+{
+    if (source == NULL || name == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    *name = source->name;
     return true;
 }
 

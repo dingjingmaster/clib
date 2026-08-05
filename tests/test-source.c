@@ -12,6 +12,7 @@
 #include <errno.h>
 #include <signal.h>
 #include <stdint.h>
+#include <string.h>
 
 #if defined(_WIN32)
 #include <windows.h>
@@ -166,6 +167,22 @@ static bool record_source_order (void* userData)
     SourceOrderArg* argument = (SourceOrderArg*)userData;
 
     argument->order->values[argument->order->count++] = argument->value;
+    return false;
+}
+
+typedef struct
+{
+    CSource* source;
+    int      observed;
+} CurrentSourceState;
+
+static bool inspect_current_source (void* userData)
+{
+    CurrentSourceState* state = (CurrentSourceState*)userData;
+
+    assert (c_source_get_current () == state->source);
+    assert (c_context_depth () > 0);
+    ++state->observed;
     return false;
 }
 
@@ -533,6 +550,28 @@ int main (void)
         close (descriptors[0]);
         close (descriptors[1]);
 #endif
+    }
+    assert (c_context_free (context));
+
+    context = c_context_new ();
+    assert (context != NULL);
+    {
+        CurrentSourceState state = {NULL, 0};
+        const char*        sourceName;
+
+        source = c_source_new_idle (context, inspect_current_source, &state);
+        assert (source != NULL);
+        state.source = source;
+        assert (c_source_ref (source) == source);
+        c_source_unref (source);
+        assert (c_source_set_name (source, "inspect-current"));
+        assert (c_source_get_name (source, &sourceName) && sourceName != NULL &&
+                strcmp (sourceName, "inspect-current") == 0);
+        assert (c_source_get_current () == NULL);
+        assert (c_context_depth () == 0);
+        assert (c_context_iteration (context, false));
+        assert (state.observed == 1);
+        assert (c_source_destroy (source));
     }
     assert (c_context_free (context));
 
