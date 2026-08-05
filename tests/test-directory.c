@@ -88,6 +88,20 @@ int main (void)
         return 41;
     }
     errno = 0;
+    {
+        FILE* preserved = fopen ("clib-test-directory/a-file", "rb");
+
+        if (c_directory_remove ("clib-test-directory/a-file") != -1 || errno == 0 || preserved == NULL) {
+            if (preserved != NULL) {
+                fclose (preserved);
+            }
+            remove ("clib-test-directory/a-file");
+            c_directory_remove (createdPath);
+            return 42;
+        }
+        fclose (preserved);
+    }
+    errno = 0;
     if (c_directory_create_parents ("clib-test-directory/a-file/b") != -1 || errno == 0) {
         remove ("clib-test-directory/a-file");
         c_directory_remove (createdPath);
