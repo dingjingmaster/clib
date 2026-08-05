@@ -342,6 +342,8 @@ set(
     c_channel_read_line
     c_channel_read_line_utf8
     c_channel_write_utf8
+    c_channel_get_poll_handle
+    c_channel_watch
     c_channel_close
     c_context_new
     c_context_invoke

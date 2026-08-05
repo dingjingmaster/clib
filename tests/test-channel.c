@@ -27,6 +27,7 @@ int main (void)
     CStringView invalidText = {NULL, 1};
     size_t      transferred;
     long        offset;
+    intptr_t    pollHandle;
 
     channel = c_channel_open (path, C_CHANNEL_WRITE);
     if (channel == NULL) {
@@ -73,6 +74,11 @@ int main (void)
     if (channel == NULL) {
         remove (path);
         return 2;
+    }
+    if (c_channel_get_poll_handle (channel, &pollHandle) != 0 || pollHandle < 0) {
+        c_channel_close (channel);
+        remove (path);
+        return 39;
     }
     transferred = 23;
     errno = 0;

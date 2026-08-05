@@ -1540,6 +1540,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 
 | 2026-08-05 | GLib semantic subset Task 8 | 增加 `CStdioFileInfo` 与 `c_stdio_fopen/remove/rename/stat` 跨平台 C stdio/stat 薄封装；NULL 参数统一返回 `EINVAL`，不改变既有文件 API | stdio 静态/共享、独立头、导出、安装消费者和格式检查通过 |
 | 2026-08-05 | GLib semantic subset Task 5 | 增加整数解析、C 风格转义和 UTF-8/UTF-16 双向转换；无效代理项、溢出和容量不足保持失败原子性 | String/UTF-8 静态/共享、格式检查和导出通过 |
+| 2026-08-05 | GLib semantic subset Task 3 | 增加 `c_channel_get_poll_handle()` 与非拥有 `c_channel_watch()`，复用 `CSource` poll 机制且不转移 descriptor 所有权 | Channel 静态/共享、格式、导出和安装消费者通过 |
 
 | 日期 | 关联提交/文档 | 变更 | 影响 |
 |------|---------------|------|------|

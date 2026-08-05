@@ -5,6 +5,8 @@
 
 #include "channel.h"
 
+#include "source.h"
+
 #include <clib/memory.h>
 
 #include <errno.h>
@@ -26,6 +28,40 @@ struct _CChannel
     char*  lineTerminator;
     size_t lineTerminatorSize;
 };
+
+int c_channel_get_poll_handle (const CChannel* channel, intptr_t* handle)
+{
+    int descriptor;
+
+    if (channel == NULL || channel->stream == NULL || handle == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+#if defined(_WIN32)
+    descriptor = _fileno (channel->stream);
+#else
+    descriptor = fileno (channel->stream);
+#endif
+    if (descriptor < 0) {
+        errno = ENOTSUP;
+        return -1;
+    }
+    *handle = (intptr_t)descriptor;
+    return 0;
+}
+
+CSource* c_channel_watch (CContext* context, CChannel* channel, short events, CSourceFunc func, void* userData)
+{
+    intptr_t handle;
+
+    if (context == NULL || channel == NULL || func == NULL || events == 0) {
+        errno = EINVAL;
+        return NULL;
+    }
+    if (c_channel_get_poll_handle (channel, &handle) != 0)
+        return NULL;
+    return c_source_new_poll (context, handle, events, func, userData);
+}
 
 static const char gcChannelDefaultTerminator[] = "\n";
 
