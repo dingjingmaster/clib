@@ -22,6 +22,7 @@ typedef void (*CSourceDestroyNotify) (void* userData);
 
 /** @brief 创建并投递一个可重复的 Idle Source。 */
 C_API CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* userData);
+C_API CSource* c_source_new_idle_default (CSourceFunc func, void* userData);
 
 /** @brief 创建手动触发的 Custom Source；Source 只绑定创建时的单个 Context。 */
 C_API CSource* c_source_new_custom (CContext* context, CSourceFunc func, void* userData);
@@ -51,9 +52,11 @@ C_API bool c_source_trigger (CSource* source);
 
 /** @brief 创建一个间隔到期后执行一次的 Timer Source。 */
 C_API CSource* c_source_new_timeout (CContext* context, uint32_t timeoutMs, CSourceFunc func, void* userData);
+C_API CSource* c_source_new_timeout_default (uint32_t timeoutMs, CSourceFunc func, void* userData);
 
 /** @brief 创建按间隔重复触发的 Timer Source；回调返回 false 时停止。 */
 C_API CSource* c_source_new_periodic (CContext* context, uint32_t intervalMs, CSourceFunc func, void* userData);
+C_API CSource* c_source_new_periodic_default (uint32_t intervalMs, CSourceFunc func, void* userData);
 
 /** @brief 创建由进程信号触发的 Source；回调返回 false 时停止。 */
 C_API CSource* c_source_new_signal (CContext* context, int signalNumber, CSourceFunc func, void* userData);
@@ -72,7 +75,9 @@ C_API CSource* c_source_new_child (CContext* context, CProcess* process, CChildS
  * @note 周期/Signal Source 的回调执行期间可以由其他线程调用；不要从该回调自身调用此函数。
  *       Context 必须保持有效直到该函数返回；当前没有 attach/detach 或跨 Context 迁移语义。
  */
-C_API bool c_source_destroy (CSource* source);
+C_API bool     c_source_destroy (CSource* source);
+C_API uint32_t c_source_get_id (const CSource* source);
+C_API bool     c_source_destroy_with_id (CSource* source, uint32_t id);
 
 /**
  * @brief 设置 Source 后续投递到 Context 的优先级。

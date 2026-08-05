@@ -29,6 +29,15 @@
 
 static CInternalAtomicUint32  gsSignalPending[C_SOURCE_SIGNAL_LIMIT];
 static CInternalAtomicPointer gsSignalOwners[C_SOURCE_SIGNAL_LIMIT];
+static CInternalAtomicUint32  gsSourceNextId;
+
+static uint32_t c_source_next_id (void)
+{
+    uint32_t id = c_internal_atomic_uint32_fetch_add (&gsSourceNextId, 1) + 1;
+    if (id == 0)
+        id = c_internal_atomic_uint32_fetch_add (&gsSourceNextId, 1) + 1;
+    return id;
+}
 
 static void c_source_release (CSource* source);
 
@@ -41,6 +50,7 @@ static void c_source_signal_handler (int signalNumber)
 struct _CSource
 {
     CContext*             context;
+    uint32_t              id;
     CSourceFunc           func;
     void*                 userData;
     CInternalAtomicUint32 active;
@@ -378,6 +388,7 @@ CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* userData)
         return NULL;
     }
     source->context = context;
+    source->id = c_source_next_id ();
     source->func = func;
     source->userData = userData;
     c_internal_atomic_uint32_init (&source->active, 1);
@@ -406,6 +417,11 @@ CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* userData)
     return source;
 }
 
+CSource* c_source_new_idle_default (CSourceFunc func, void* userData)
+{
+    return c_source_new_idle (c_context_get_thread_default (), func, userData);
+}
+
 CSource* c_source_new_custom (CContext* context, CSourceFunc func, void* userData)
 {
     CSource* source;
@@ -419,6 +435,7 @@ CSource* c_source_new_custom (CContext* context, CSourceFunc func, void* userDat
         return NULL;
     }
     source->context = context;
+    source->id = c_source_next_id ();
     source->func = func;
     source->userData = userData;
     source->timeoutMs = 0;
@@ -463,6 +480,7 @@ CSource* c_source_new_extended_full (CContext* context, CSourcePrepareFunc prepa
         return NULL;
     memset (source, 0, sizeof (*source));
     source->context = context;
+    source->id = c_source_next_id ();
     source->userData = userData;
     source->manual = true;
     source->extended = true;
@@ -650,6 +668,7 @@ CSource* c_source_new_poll (CContext* context, intptr_t handle, short events, CS
         return NULL;
     }
     source->context = context;
+    source->id = c_source_next_id ();
     source->func = func;
     source->userData = userData;
     source->timeoutMs = 0;
@@ -714,6 +733,7 @@ CSource* c_source_new_timeout (CContext* context, uint32_t timeoutMs, CSourceFun
         return NULL;
     }
     source->context = context;
+    source->id = c_source_next_id ();
     source->func = func;
     source->userData = userData;
     source->timeoutMs = timeoutMs;
@@ -743,6 +763,11 @@ CSource* c_source_new_timeout (CContext* context, uint32_t timeoutMs, CSourceFun
     return source;
 }
 
+CSource* c_source_new_timeout_default (uint32_t timeoutMs, CSourceFunc func, void* userData)
+{
+    return c_source_new_timeout (c_context_get_thread_default (), timeoutMs, func, userData);
+}
+
 CSource* c_source_new_readable (CContext* context, intptr_t handle, CSourceFunc func, void* userData)
 {
     CSource* source;
@@ -756,6 +781,7 @@ CSource* c_source_new_readable (CContext* context, intptr_t handle, CSourceFunc 
         return NULL;
     }
     source->context = context;
+    source->id = c_source_next_id ();
     source->func = func;
     source->userData = userData;
     source->timeoutMs = 0;
@@ -798,6 +824,7 @@ CSource* c_source_new_writable (CContext* context, intptr_t handle, CSourceFunc 
         return NULL;
     }
     source->context = context;
+    source->id = c_source_next_id ();
     source->func = func;
     source->userData = userData;
     source->timeoutMs = 0;
@@ -840,6 +867,7 @@ CSource* c_source_new_signal (CContext* context, int signalNumber, CSourceFunc f
     if (source == NULL)
         return NULL;
     source->context = context;
+    source->id = c_source_next_id ();
     source->func = func;
     source->userData = userData;
     source->timeoutMs = 0;
@@ -914,6 +942,7 @@ CSource* c_source_new_periodic (CContext* context, uint32_t intervalMs, CSourceF
         return NULL;
     }
     source->context = context;
+    source->id = c_source_next_id ();
     source->func = func;
     source->userData = userData;
     source->timeoutMs = intervalMs;
@@ -959,6 +988,11 @@ CSource* c_source_new_periodic (CContext* context, uint32_t intervalMs, CSourceF
     return source;
 }
 
+CSource* c_source_new_periodic_default (uint32_t intervalMs, CSourceFunc func, void* userData)
+{
+    return c_source_new_periodic (c_context_get_thread_default (), intervalMs, func, userData);
+}
+
 CSource* c_source_new_child (CContext* context, CProcess* process, CChildSourceFunc func, void* userData)
 {
     CSource* source;
@@ -972,6 +1006,7 @@ CSource* c_source_new_child (CContext* context, CProcess* process, CChildSourceF
         return NULL;
     }
     source->context = context;
+    source->id = c_source_next_id ();
     source->func = NULL;
     source->userData = userData;
     source->timeoutMs = 0;
@@ -1037,6 +1072,24 @@ bool c_source_destroy (CSource* source)
         c_internal_atomic_pointer_store (&gsSignalOwners[source->signalNumber], NULL);
     c_source_release (source);
     return true;
+}
+
+uint32_t c_source_get_id (const CSource* source)
+{
+    if (source == NULL) {
+        errno = EINVAL;
+        return 0;
+    }
+    return source->id;
+}
+
+bool c_source_destroy_with_id (CSource* source, uint32_t id)
+{
+    if (source == NULL || id == 0 || source->id != id) {
+        errno = EINVAL;
+        return false;
+    }
+    return c_source_destroy (source);
 }
 
 bool c_source_set_priority (CSource* source, int priority)

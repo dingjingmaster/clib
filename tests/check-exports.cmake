@@ -367,17 +367,22 @@ set(
     c_main_loop_quit
     c_main_loop_free
     c_source_new_idle
+    c_source_new_idle_default
     c_source_new_custom
     c_source_new_extended_full
     c_source_trigger
     c_source_new_poll
     c_source_new_timeout
+    c_source_new_timeout_default
     c_source_new_periodic
+    c_source_new_periodic_default
     c_source_new_signal
     c_source_new_readable
     c_source_new_writable
     c_source_new_child
     c_source_destroy
+    c_source_get_id
+    c_source_destroy_with_id
     c_source_set_priority
     c_source_get_priority
     c_timezone_current_offset

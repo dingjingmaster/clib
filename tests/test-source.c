@@ -222,9 +222,11 @@ int main (void)
     int       periodicCount = 0;
     int       signalCount = 0;
     int       customCount = 0;
+    uint32_t  sourceId;
 
     context = c_context_new ();
     assert (context != NULL);
+    assert (c_context_push_thread_default (context));
     errno = 0;
     assert (c_source_new_idle (NULL, unexpected, NULL) == NULL && errno == EINVAL);
     errno = 0;
@@ -432,11 +434,14 @@ int main (void)
         close (descriptors[1]);
     }
 #endif
+    assert (c_context_pop_thread_default (context));
     assert (c_context_free (context));
     context = c_context_new ();
     assert (context != NULL);
     source = c_source_new_idle (context, repeat_three_times, &count);
     assert (source != NULL);
+    sourceId = c_source_get_id (source);
+    assert (sourceId != 0 && !c_source_destroy_with_id (source, sourceId + 1) && errno == EINVAL);
     {
         int     priority;
         CPollFd pollFd = {(intptr_t)11, C_POLL_OUT, C_POLL_IN};
