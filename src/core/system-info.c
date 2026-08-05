@@ -634,6 +634,7 @@ int c_system_get_host_name (char** value)
 #endif
 }
 
+#if !defined(_WIN32)
 static int c_system_get_user_directory (const char* variable, const char* fallback, char** value)
 {
     char* home;
@@ -653,11 +654,6 @@ static int c_system_get_user_directory (const char* variable, const char* fallba
     } else if (errno != ENOENT) {
         return -1;
     }
-#if defined(_WIN32)
-    (void)fallback;
-    errno = ENOENT;
-    return -1;
-#else
     if (c_system_get_home_dir (&home) != 0)
         return -1;
     configured = c_path_join (home, fallback);
@@ -666,8 +662,8 @@ static int c_system_get_user_directory (const char* variable, const char* fallba
         return -1;
     *value = configured;
     return 0;
-#endif
 }
+#endif
 
 int c_system_get_user_data_dir (char** value)
 {

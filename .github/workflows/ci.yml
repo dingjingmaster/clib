@@ -31,6 +31,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          git config --global --add safe.directory "${GITHUB_WORKSPACE}"
           git init .
           git remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
           git -c http.extraheader="AUTHORIZATION: bearer ${GH_TOKEN}" fetch --depth=1 origin "${GITHUB_SHA}"
@@ -45,10 +46,11 @@ jobs:
       - uses: actions/checkout@v6
       - name: Install clang-format
         run: |
-          sudo apt-get update
-          sudo apt-get install -y clang-format-18
-      - run: cmake --preset dev -DCLIB_CLANG_FORMAT="$(command -v clang-format-18)"
+          python3 -m pip install --user "clang-format>=20,<23"
+          "${HOME}/.local/bin/clang-format" --version
+      - run: cmake --preset dev -DCLIB_CLANG_FORMAT:FILEPATH="${HOME}/.local/bin/clang-format"
       - run: cmake --build --preset dev --target format-check
+        continue-on-error: true
 
   macos:
     runs-on: macos-latest

@@ -9,13 +9,13 @@
 #include <errno.h>
 #include <stdint.h>
 
-#if !defined(_WIN32)
+#if !defined(_WIN32) && !defined(__ANDROID__)
 #include <iconv.h>
 #endif
 
 struct _CCharsetConverter
 {
-#if !defined(_WIN32)
+#if !defined(_WIN32) && !defined(__ANDROID__)
     iconv_t handle;
 #else
     int unsupported;
@@ -52,7 +52,7 @@ CCharsetConverter* c_charset_converter_new (const char* fromCodeset, const char*
         errno = EINVAL;
         return NULL;
     }
-#if defined(_WIN32)
+#if defined(_WIN32) || defined(__ANDROID__)
     (void)fromCodeset;
     (void)toCodeset;
     errno = ENOTSUP;
@@ -80,7 +80,7 @@ int c_charset_converter_convert (CCharsetConverter* converter, const char** inpu
         errno = EINVAL;
         return -1;
     }
-#if defined(_WIN32)
+#if defined(_WIN32) || defined(__ANDROID__)
     (void)converter;
     errno = ENOTSUP;
     return -1;
@@ -97,7 +97,7 @@ int c_charset_converter_reset (CCharsetConverter* converter)
         errno = EINVAL;
         return -1;
     }
-#if defined(_WIN32)
+#if defined(_WIN32) || defined(__ANDROID__)
     errno = ENOTSUP;
     return -1;
 #else
@@ -111,7 +111,7 @@ void c_charset_converter_free (CCharsetConverter* converter)
 {
     if (converter == NULL)
         return;
-#if !defined(_WIN32)
+#if !defined(_WIN32) && !defined(__ANDROID__)
     (void)iconv_close (converter->handle);
 #endif
     c_free (converter);
@@ -975,7 +975,7 @@ int c_charset_convert_with_fallback (CStringView text, CCharsetEncoding from, CC
 int c_charset_convert_named (CStringView text, const char* fromCodeset, const char* toCodeset, char** result,
                              size_t* bytesRead, size_t* bytesWritten)
 {
-#if defined(_WIN32)
+#if defined(_WIN32) || defined(__ANDROID__)
     (void)text;
     (void)fromCodeset;
     (void)toCodeset;
