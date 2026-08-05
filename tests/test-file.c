@@ -168,6 +168,15 @@ int main (void)
     }
     c_free (data);
     data = NULL;
+    errno = 0;
+    if (c_file_write_all_atomic (path, NULL, 1) != -1 || errno != EINVAL || c_file_read_all (path, &data, &size) != 0 ||
+        size != sizeof (atomic) - 1 || memcmp (data, atomic, size) != 0) {
+        c_free (data);
+        remove (path);
+        return 47;
+    }
+    c_free (data);
+    data = NULL;
     if (c_file_write_all_atomic (path, NULL, 0) != 0 || c_file_size (path, &size) != 0 || size != 0) {
         remove (path);
         return 9;

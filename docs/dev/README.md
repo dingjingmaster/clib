@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 File 原子写入 NULL 数据契约收口：非零长度返回 EINVAL 且保持原文件内容；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 File 符号链接 NULL 输出契约收口：read_link 返回 EINVAL；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 File 有效路径 NULL 输出契约收口：read_all/size/type/mode 返回 EINVAL；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Directory 创建/删除 NULL 路径契约收口：返回 EINVAL；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
