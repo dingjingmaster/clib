@@ -49,6 +49,7 @@
 - MO 定向契约测试覆盖损坏目录加载失败时保留已有 catalog 内容，并将 `errorOffset` 置为 0。
 - Log 定向契约测试覆盖空回调、非法级别、字段缺失、非法 mask、NULL 输出和无效事件字段参数。
 - Bookmark 定向契约测试覆盖损坏 XBEL 加载失败后保留已有条目标题。
+- DateTime 定向契约测试覆盖 `difference` NULL 输出参数失败时已有差值保持。
 - 全量 `analyze` 仍被既有 clang-tidy 基线诊断阻断，主要集中于 `variant.c`、`variant-type.c` 和 `variant-serialize.c`。
 
 ## 审视与残余风险

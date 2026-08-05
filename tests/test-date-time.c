@@ -132,6 +132,9 @@ int main (void)
     assert (c_datetime_equal (&dateTime, &beforeParse));
     errno = 0;
     assert (c_datetime_difference (NULL, &dateTime, &difference) == -1 && errno == EINVAL);
+    difference = 17;
+    errno = 0;
+    assert (c_datetime_difference (NULL, &dateTime, &difference) == -1 && errno == EINVAL && difference == 17);
     assert (c_datetime_from_unix_us (&dateTime, INT64_MAX) == 0);
     beforeParse = dateTime;
     errno = 0;
