@@ -409,6 +409,12 @@ int main (void)
         assert (c_source_get_priority (source, &priority) && priority == 0);
         assert (c_source_set_priority (source, -7) && c_source_get_priority (source, &priority) && priority == -7);
         errno = 0;
+        assert (!c_source_attach (source) && errno == EINVAL);
+        errno = 0;
+        assert (!c_source_detach (source) && errno == EINVAL);
+        errno = 0;
+        assert (!c_source_set_ready_time (source, 456) && errno == EINVAL);
+        errno = 0;
         assert (!c_source_get_poll_fd (source, &pollFd) && errno == ENOTSUP && pollFd.handle == (intptr_t)11 &&
                 pollFd.events == C_POLL_OUT && pollFd.revents == C_POLL_IN);
         errno = 0;
