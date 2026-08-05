@@ -586,6 +586,8 @@ set(
     c_sequence_iterator_is_begin
     c_sequence_iterator_is_end
     c_sequence_iterator_sequence
+    c_sequence_iterator_compare
+    c_sequence_iterator_move_to
     c_forward_list_clear
     c_forward_list_copy
     c_forward_list_find

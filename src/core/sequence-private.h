@@ -33,5 +33,7 @@ CSequenceNode* c_sequence_node_previous_internal (const CSequenceNode* node);
 size_t         c_sequence_node_position_internal (const CSequenceNode* node);
 int            c_sequence_insert_internal (CSequence* sequence, size_t index, void* value, CSequenceNode** inserted);
 void           c_sequence_remove_node_internal (CSequence* sequence, CSequenceNode* node, bool destroy, void** value);
+int            c_sequence_move_node_internal (CSequence* destination, size_t destinationIndex, CSequence* source,
+                                              CSequenceNode* node, CSequenceNode** moved);
 
 #endif

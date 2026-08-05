@@ -112,6 +112,21 @@ C_API int        c_sequence_iterator_steal (CSequenceIterator* iterator, void** 
 C_API int        c_sequence_iterator_is_begin (const CSequenceIterator* iterator, bool* result);
 C_API int        c_sequence_iterator_is_end (const CSequenceIterator* iterator, bool* result);
 C_API CSequence* c_sequence_iterator_sequence (const CSequenceIterator* iterator);
+/**
+ * @brief 比较同一序列中两个迭代器的位置。
+ * @param left: 有效迭代器。
+ * @param right: 有效迭代器。
+ * @param order: 非空输出，小于/等于/大于 0 表示 left 位于 right 之前/相同/之后。
+ * @return 成功返回 0；参数无效、迭代器失效或来自不同序列时返回 -1。
+ */
+C_API int c_sequence_iterator_compare (const CSequenceIterator* left, const CSequenceIterator* right, int* order);
+/**
+ * @brief 将 source 当前元素移动到 destination 当前位置之前。
+ * @param source: 有效且具有当前项的迭代器。
+ * @param destination: 有效目标迭代器；同序列或析构器相同的另一序列。
+ * @return 成功返回 0；参数无效、迭代器失效或序列不兼容时返回 -1。
+ */
+C_API int c_sequence_iterator_move_to (CSequenceIterator* source, CSequenceIterator* destination);
 
 C_END_EXTERN_C
 #endif

@@ -379,6 +379,59 @@ void c_sequence_remove_node_internal (CSequence* sequence, CSequenceNode* node, 
     c_free (node);
 }
 
+static void c_sequence_node_reset_detached (CSequenceNode* node)
+{
+    node->parent = NULL;
+    node->left = NULL;
+    node->right = NULL;
+    node->height = 1;
+    node->subtreeSize = 1;
+}
+
+int c_sequence_move_node_internal (CSequence* destination, size_t destinationIndex, CSequence* source,
+                                   CSequenceNode* node, CSequenceNode** moved)
+{
+    CSequenceNode* detached = NULL;
+    size_t         sourceIndex;
+
+    if (destination == NULL || source == NULL || node == NULL || destination->destroy != source->destroy ||
+        destinationIndex > destination->size) {
+        errno = EINVAL;
+        return -1;
+    }
+    sourceIndex = c_sequence_node_position_internal (node);
+    if (destination == source) {
+        if (destinationIndex == sourceIndex || destinationIndex == sourceIndex + 1u) {
+            if (moved != NULL) {
+                *moved = node;
+            }
+            return 0;
+        }
+        source->root = c_sequence_remove_at (source->root, NULL, sourceIndex, &detached);
+        if (destinationIndex > sourceIndex) {
+            --destinationIndex;
+        }
+        c_sequence_node_reset_detached (detached);
+        source->root = c_sequence_insert_node (source->root, NULL, destinationIndex, detached);
+        ++source->version;
+        if (moved != NULL) {
+            *moved = detached;
+        }
+        return 0;
+    }
+    source->root = c_sequence_remove_at (source->root, NULL, sourceIndex, &detached);
+    --source->size;
+    ++source->version;
+    c_sequence_node_reset_detached (detached);
+    destination->root = c_sequence_insert_node (destination->root, NULL, destinationIndex, detached);
+    ++destination->size;
+    ++destination->version;
+    if (moved != NULL) {
+        *moved = detached;
+    }
+    return 0;
+}
+
 bool c_sequence_remove (CSequence* sequence, size_t index)
 {
     CSequenceNode* node;

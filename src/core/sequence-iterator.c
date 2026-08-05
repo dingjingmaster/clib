@@ -252,3 +252,82 @@ CSequence* c_sequence_iterator_sequence (const CSequenceIterator* iterator)
         return NULL;
     return iterator->sequence;
 }
+
+static int c_sequence_iterator_position_for_insert (const CSequenceIterator* iterator, size_t* position)
+{
+    if (c_sequence_iterator_validate (iterator) != 0 || position == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (iterator->state == C_SEQUENCE_ITERATOR_CURRENT) {
+        *position = c_sequence_node_position_internal (iterator->current);
+        return 0;
+    }
+    if (iterator->state == C_SEQUENCE_ITERATOR_BEFORE) {
+        *position = 0;
+        return 0;
+    }
+    if (iterator->state == C_SEQUENCE_ITERATOR_AFTER) {
+        *position = iterator->sequence->size;
+        return 0;
+    }
+    if (iterator->state == C_SEQUENCE_ITERATOR_REMOVED) {
+        if (iterator->next != NULL) {
+            *position = c_sequence_node_position_internal (iterator->next);
+        } else if (iterator->previous != NULL) {
+            *position = c_sequence_node_position_internal (iterator->previous) + 1u;
+        } else {
+            *position = 0;
+        }
+        return 0;
+    }
+    errno = EINVAL;
+    return -1;
+}
+
+int c_sequence_iterator_compare (const CSequenceIterator* left, const CSequenceIterator* right, int* order)
+{
+    size_t leftPosition;
+    size_t rightPosition;
+
+    if (left == NULL || right == NULL || order == NULL || c_sequence_iterator_validate (left) != 0 ||
+        c_sequence_iterator_validate (right) != 0 || left->sequence != right->sequence ||
+        c_sequence_iterator_position_for_insert (left, &leftPosition) != 0 ||
+        c_sequence_iterator_position_for_insert (right, &rightPosition) != 0) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (leftPosition < rightPosition) {
+        *order = -1;
+    } else if (leftPosition > rightPosition) {
+        *order = 1;
+    } else {
+        *order = 0;
+    }
+    return 0;
+}
+
+int c_sequence_iterator_move_to (CSequenceIterator* source, CSequenceIterator* destination)
+{
+    CSequenceNode* moved = NULL;
+    size_t         destinationIndex;
+
+    if (source == NULL || destination == NULL || c_sequence_iterator_require_current (source) != 0 ||
+        c_sequence_iterator_validate (destination) != 0 ||
+        c_sequence_iterator_position_for_insert (destination, &destinationIndex) != 0) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_sequence_move_node_internal (destination->sequence, destinationIndex, source->sequence, source->current,
+                                       &moved) != 0) {
+        return -1;
+    }
+    source->sequence = destination->sequence;
+    source->current = moved;
+    source->previous = NULL;
+    source->next = NULL;
+    source->state = C_SEQUENCE_ITERATOR_CURRENT;
+    source->expectedVersion = source->sequence->version;
+    destination->expectedVersion = destination->sequence->version;
+    return 0;
+}
