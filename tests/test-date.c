@@ -19,6 +19,7 @@ int main (void)
     uint32_t  week;
     struct tm brokenDown;
     char*     formatted;
+    char      keep[] = "keep";
     size_t    formattedSize;
     size_t    errorOffset;
 
@@ -95,14 +96,14 @@ int main (void)
     assert (c_date_get_julian (&date, NULL) == -1 && errno == EINVAL);
     errno = 0;
     assert (c_date_to_struct_tm (&date, NULL) == -1 && errno == EINVAL);
-    formatted = (char*)"keep";
+    formatted = keep;
     formattedSize = 4;
     errno = 0;
     assert (c_date_format (&date, c_string_view_from_cstr ("%F"), NULL, &formattedSize) == -1 && errno == EINVAL &&
-            formatted == (char*)"keep" && formattedSize == 4);
+            formatted == keep && formattedSize == 4);
     errno = 0;
     assert (c_date_format (&date, c_string_view_from_cstr ("%F"), &formatted, NULL) == -1 && errno == EINVAL &&
-            formatted == (char*)"keep");
+            formatted == keep);
     errno = 0;
     assert (c_date_format_iso8601 (&date, NULL, &formattedSize) == -1 && errno == EINVAL && formattedSize == 4);
     formatted = NULL;

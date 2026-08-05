@@ -16,6 +16,8 @@
 
 ## 索引
 
+| 2026-08-05 | L2 | bug-e2, release | core, workflow | fix | - | 已完成 | 继续收口 CI：Linux Ubuntu 18.04 container 补齐 `USER`/locale 环境和 `tzdata`，覆盖 system/timezone/date/context 相关测试；Windows 示例将 `%zu` 改为 `%llu` 显式转换以兼容 MinGW 格式检查；macOS Date 测试改用本地哨兵数组做指针保持断言；本地语法/格式/YAML/diff 检查、受影响目标构建和相关 CTest 12/12 通过 |
+
 | 2026-08-05 | L2 | bug-e2, release | core, workflow | fix | - | 已完成 | 继续收口 CI：Windows shared link 增加 `ws2_32` 解决 `WSAPoll` 未定义；macOS locale 改用 `uselocale()+strtod()` 避开 `strtod_l` 声明差异；Linux job 改为完整 `cmake --build --preset dev` 后再跑 ctest，避免测试可执行文件未生成导致 Not Run；本地 dev build 和 ctest 344/344 通过 |
 
 | 2026-08-05 | L2 | bug-e2, release | core | fix | - | 已完成 | 继续收口平台编译：Android portability 避开未声明的 `getrandom/backtrace`；macOS locale 启用 Darwin 声明宏暴露 `strtod_l`；Windows entropy 调整 `windows.h/bcrypt.h` include 顺序；Linux variant decimal 解析显式无符号转换；Android/Darwin/Linux syntax-only、格式检查和 diff check 通过 |

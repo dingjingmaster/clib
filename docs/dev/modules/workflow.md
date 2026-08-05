@@ -17,7 +17,8 @@
 ## 2. 当前行为
 
 - GitHub Actions 的 Linux 编译 job 使用 GitHub 支持的 `ubuntu-latest` 宿主，并在 `ubuntu:18.04` job container 内执行配置、构建和 CTest。
-- Linux 编译容器显式安装 `build-essential`、`git`、`ninja-build`，并安装固定版本 CMake 3.27.9，以满足仓库 `CMakePresets.json` 的 CMake 3.20+ 要求。
+- Linux 编译容器显式安装 `build-essential`、`git`、`ninja-build` 和 `tzdata`，并安装固定版本 CMake 3.27.9，以满足仓库 `CMakePresets.json` 的 CMake 3.20+ 要求。
+- Linux 编译容器显式设置 `USER=runner`、`LANG=C.UTF-8` 和 `LC_ALL=C.UTF-8`，确保 system info、时区和日期时间相关测试在 Ubuntu 18.04 最小容器内具备基础运行环境。
 - Linux 编译容器使用 `git fetch` 检出当前 `GITHUB_SHA`，避免 Node-based checkout action 在 Ubuntu 18.04 用户态内受到 glibc 版本限制。
 - `format-check` 独立为 `format` job，在 `ubuntu-latest` 上通过 Python 包安装并显式使用新版 `clang-format`；当前格式基线仍有历史差异，因此该 job 先保留日志但不阻塞跨平台构建。
 - Android job 使用 `android-actions/setup-android@v3` 初始化 SDK，并通过 `sdkmanager --install "ndk;27.2.12479018"` 安装 NDK r27c 对应的 side-by-side 版本后设置 `ANDROID_NDK_HOME`。
@@ -51,6 +52,7 @@
 | 2026-08-05 | fix | Ubuntu 18.04 container checkout 触发 Git dubious ownership | 在容器内 `git init/fetch` 前将 `${GITHUB_WORKSPACE}` 加入 global `safe.directory` | YAML 解析、workflow 断言、`git diff --check` |
 | 2026-08-05 | fix | Ubuntu 18.04 container checkout 通过 header fetch 仍触发 HTTPS 用户名读取 | fetch remote 临时使用 `https://x-access-token:${GH_TOKEN}@github.com/...`，fetch 后恢复普通 origin URL | YAML 解析、workflow 断言、`git diff --check` |
 | 2026-08-05 | fix | Linux job 只构建 `clib_static/clib_shared` 后运行全量 ctest，测试/示例可执行文件未生成导致大批 Not Run | Linux job 改为执行完整 `cmake --build --preset dev` 后再运行 ctest | YAML 解析、dev build、ctest 344/344、`git diff --check` |
+| 2026-08-05 | fix | Linux Ubuntu 18.04 container 中 context、system_info、date_time、time_zone 相关测试 abort | Linux job 补齐 `USER`、UTF-8 locale 环境并安装 `tzdata` | YAML 解析、受影响目标构建、相关 CTest 12/12、`git diff --check` |
 
 ## 6. 变更记录
 
@@ -64,3 +66,4 @@
 | 2026-08-05 | 本次 workflow 修复 | Linux container checkout 增加 `safe.directory` | 解决 Git dubious ownership |
 | 2026-08-05 | 本次 workflow 修复 | Linux container checkout 改为 token URL fetch 后恢复 origin URL | 解决 HTTPS 非交互认证失败 |
 | 2026-08-05 | 本次 workflow 修复 | Linux build step 改为完整构建默认目标 | 确保 ctest 依赖的测试和示例可执行文件已生成 |
+| 2026-08-05 | 本次 workflow 修复 | Linux 容器补齐用户、locale 与时区数据 | 避免 Ubuntu 18.04 最小容器环境导致系统/时区/日期测试 abort |

@@ -20,7 +20,8 @@ int main (void)
         return 1;
     }
     joined = c_string_array_join (items, ", ");
-    if (joined == NULL || c_string_append_printf (message, " (%zu): %s", c_string_array_size (items), joined) != 0) {
+    if (joined == NULL ||
+        c_string_append_printf (message, " (%llu): %s", (unsigned long long)c_string_array_size (items), joined) != 0) {
         c_free (joined);
         c_string_free (message);
         c_string_array_free (items);

@@ -1179,6 +1179,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 
 | 日期 | 类型 | 现象/需求 | 处理结果 | 验证 |
 |------|------|-----------|----------|------|
+| 2026-08-05 | fix | Windows 示例在 MinGW 下因 `%zu` 格式检查失败；macOS Date 测试因字符串字面量地址比较触发 `-Wstring-compare` | 示例将 size 输出改为 `%llu` 并显式转换；Date 测试使用本地哨兵数组指针验证失败保持语义 | 示例语法检查、Date/Context/SystemInfo/DateTime/TimeZone 受影响目标构建和相关 CTest 12/12 通过 |
 | 2026-08-05 | fix | Windows MinGW `charset.c` 因 `_WIN32` 分支未使用 `converter` 变量在 `-Werror=unused-variable` 下失败；macOS Darwin SDK 全局 `timezone` 与 `date-time.c` 局部变量在 `-Wshadow -Werror` 下冲突 | `converter` 声明移入非 Windows iconv 分支；DateTime 本地时区临时变量改名为 `localZone`，不改变运行时语义 | Windows 条件 `charset.c` syntax-only 通过；DateTime/UTF-8 静态共享 6/6；dev 静态/共享库构建通过 |
 | 2026-08-05 | fix | macOS `poll.c` 因 `size_t` 传给 `nfds_t` 在 `-Wshorten-64-to-32` 下失败；Windows `system-info.c` POSIX helper 未使用；Android NDK 暴露 iconv 类型但无函数声明 | `poll()` 调用前按 `nfds_t` 上限检查并显式转换；POSIX user-directory helper 只在非 Windows 编译；命名 charset converter/iconv 路径在 Android 返回 `ENOTSUP` | Android 条件 `charset.c` syntax-only、POSIX `poll.c` syntax-only、Poll/SystemInfo/UTF-8 定向 6/6 通过 |
 | 2026-08-05 | fix | macOS `directory.c` 缺少 `mkdtemp` 声明；Android `system-info.c` 缺少 `nl_langinfo` 声明；Windows `process.c` 未使用 `searchPath` 参数 | 非 Windows 目录源码启用 Darwin/POSIX 声明宏；Android codeset 固定返回 `UTF-8`；Windows spawn 分支显式标记 `searchPath` 未使用 | Darwin 条件 `directory.c` syntax-only、Android `system-info.c` syntax-only、Directory/Process/SystemInfo 定向 6/6、dev 静态/共享库构建通过 |

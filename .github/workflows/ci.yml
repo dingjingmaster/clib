@@ -12,17 +12,23 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: ubuntu:18.04
+    env:
+      USER: runner
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
     steps:
       - name: Install build tools
         run: |
           apt-get update
+          export DEBIAN_FRONTEND=noninteractive
           apt-get install -y --no-install-recommends \
             build-essential \
             ca-certificates \
             curl \
             git \
             ninja-build \
-            tar
+            tar \
+            tzdata
           curl -fsSL https://github.com/Kitware/CMake/releases/download/v3.27.9/cmake-3.27.9-linux-x86_64.tar.gz \
             | tar -xz --strip-components=1 -C /usr/local
           cmake --version
