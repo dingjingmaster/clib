@@ -9,7 +9,9 @@
 #include <stdlib.h>
 #else
 #include <fcntl.h>
+#if !defined(__ANDROID__)
 #include <sys/random.h>
+#endif
 #include <unistd.h>
 #endif
 
@@ -33,6 +35,7 @@ int c_portability_random_bytes (void* buffer, size_t size)
         errno = EINVAL;
         return -1;
     }
+#if !defined(__ANDROID__)
     while (offset < size) {
         result = getrandom (output + offset, size - offset, 0);
         if (result > 0) {
@@ -45,6 +48,7 @@ int c_portability_random_bytes (void* buffer, size_t size)
             return -1;
         break;
     }
+#endif
     if (offset == size)
         return 0;
     descriptor = open ("/dev/urandom", O_RDONLY | O_CLOEXEC);

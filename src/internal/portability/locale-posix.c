@@ -1,5 +1,8 @@
 /* NOLINTNEXTLINE(bugprone-reserved-identifier): libc feature-test macro. */
 #define _GNU_SOURCE
+#if defined(__APPLE__) && !defined(_DARWIN_C_SOURCE)
+#define _DARWIN_C_SOURCE
+#endif
 
 #include "locale.h"
 

@@ -411,7 +411,7 @@ static int c_variant_parse_decimal (CVariantParseState* state, uint64_t* value)
         return -1;
     }
     while (state->offset < state->size && state->data[state->offset] >= '0' && state->data[state->offset] <= '9') {
-        uint64_t digit = state->data[state->offset++] - '0';
+        uint64_t digit = (uint64_t)state->data[state->offset++] - (uint64_t)'0';
         if (result > (UINT64_MAX - digit) / 10) {
             errno = EOVERFLOW;
             return -1;
