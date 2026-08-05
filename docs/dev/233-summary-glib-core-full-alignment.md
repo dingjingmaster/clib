@@ -41,6 +41,7 @@
 - Channel 定向契约测试覆盖有效 Channel 的 `read`/`read_line`/`tell` NULL 输出参数失败且流状态保持。
 - Channel 定向契约测试覆盖有效 Channel 的非法 `seek` 起点失败且当前位置保持。
 - Channel 定向契约测试覆盖只写 Channel 读入、只读 Channel 写入的模式错误及输出/位置保持。
+- Channel 定向契约测试覆盖只读 Channel `flush` 模式错误及当前位置保持。
 - Channel 定向契约测试覆盖有效可写 Channel 的 `write`/`write_utf8` NULL 计数参数失败且文件内容保持不变。
 - Channel 定向契约测试覆盖有效可写 Channel 的 NULL 非零长度输入失败且计数与流位置保持。
 - Channel 编码定向契约测试覆盖有效 Channel 的 `read_line_utf8` NULL 行输出失败且不消耗输入。

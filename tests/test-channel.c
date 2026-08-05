@@ -103,6 +103,13 @@ int main (void)
         remove (path);
         return 31;
     }
+    errno = 0;
+    if (c_channel_flush (channel) != -1 || errno != EINVAL || c_channel_tell (channel, &offset) != 0 ||
+        offset != (long)(sizeof (expected) - 1)) {
+        c_channel_close (channel);
+        remove (path);
+        return 32;
+    }
     if (!c_channel_close (channel)) {
         remove (path);
         return 2;
