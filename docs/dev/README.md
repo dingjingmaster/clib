@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Date 输出参数契约收口：struct tm 与 format/format_iso8601 NULL 输出返回 EINVAL 且保留已有输出；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Date 标量 getter NULL 输出契约收口：年月日、weekday/day-of-year、周数和 Julian 返回 EINVAL；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | fix | - | 进行中 | 233 修正 DateTime 标量 getter NULL 输出错误码并收口年月日/星期/时分秒/微秒契约；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 DateTime 基础 getter NULL 输出契约收口：date/offset/utc_offset/iso_week 返回 EINVAL；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |

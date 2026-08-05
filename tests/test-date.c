@@ -87,6 +87,16 @@ int main (void)
     assert (c_date_get_julian (&date, &julian) == 0 && julian == 730179);
     errno = 0;
     assert (c_date_get_julian (&date, NULL) == -1 && errno == EINVAL);
+    errno = 0;
+    assert (c_date_to_struct_tm (&date, NULL) == -1 && errno == EINVAL);
+    formatted = (char*)"keep";
+    formattedSize = 4;
+    errno = 0;
+    assert (c_date_format (&date, c_string_view_from_cstr ("%F"), NULL, &formattedSize) == -1 && errno == EINVAL &&
+            formatted == (char*)"keep" && formattedSize == 4);
+    errno = 0;
+    assert (c_date_format_iso8601 (&date, NULL, &formattedSize) == -1 && errno == EINVAL && formattedSize == 4);
+    formatted = NULL;
     assert (c_date_init_julian (&other, julian));
     assert (c_date_equal (&date, &other));
     errno = 0;
