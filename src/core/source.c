@@ -7,6 +7,7 @@
 
 #include "internal/portability/atomic.h"
 #include "internal/portability/wait.h"
+#include "once.h"
 #include "thread.h"
 
 #include <clib/memory.h>
@@ -30,6 +31,9 @@
 static CInternalAtomicUint32  gsSignalPending[C_SOURCE_SIGNAL_LIMIT];
 static CInternalAtomicPointer gsSignalOwners[C_SOURCE_SIGNAL_LIMIT];
 static CInternalAtomicUint32  gsSourceNextId;
+static COnce                  gsSourceRegistryOnce = C_ONCE_INIT;
+static CInternalMutex         gsSourceRegistryMutex;
+static bool                   gsSourceRegistryReady;
 
 static uint32_t c_source_next_id (void)
 {
@@ -86,6 +90,61 @@ struct _CSource
     int64_t               readyTimeUs;
     bool                  registered;
 };
+
+typedef struct _CSourceRegistryEntry
+{
+    CSource*                      source;
+    struct _CSourceRegistryEntry* next;
+} CSourceRegistryEntry;
+
+static CSourceRegistryEntry* gsSourceRegistry;
+
+static void c_source_registry_init (void* userData)
+{
+    (void)userData;
+    gsSourceRegistryReady = c_internal_mutex_init (&gsSourceRegistryMutex);
+}
+
+static CSource* c_source_registry_add (CSource* source)
+{
+    CSourceRegistryEntry* entry;
+
+    c_once_call (&gsSourceRegistryOnce, c_source_registry_init, NULL);
+    if (!gsSourceRegistryReady)
+        return source;
+    entry = (CSourceRegistryEntry*)c_malloc (sizeof (*entry));
+    if (entry == NULL)
+        return source;
+    entry->source = source;
+    c_internal_mutex_lock (&gsSourceRegistryMutex);
+    (void)c_internal_atomic_uint32_fetch_add (&source->refs, 1);
+    entry->next = gsSourceRegistry;
+    gsSourceRegistry = entry;
+    c_internal_mutex_unlock (&gsSourceRegistryMutex);
+    return source;
+}
+
+static void c_source_registry_remove (CSource* source)
+{
+    CSourceRegistryEntry** cursor;
+    CSourceRegistryEntry*  entry = NULL;
+
+    if (!gsSourceRegistryReady)
+        return;
+    c_internal_mutex_lock (&gsSourceRegistryMutex);
+    cursor = &gsSourceRegistry;
+    while (*cursor != NULL && (*cursor)->source != source)
+        cursor = &(*cursor)->next;
+    if (*cursor != NULL) {
+        entry = *cursor;
+        *cursor = entry->next;
+    }
+    c_internal_mutex_unlock (&gsSourceRegistryMutex);
+    if (entry != NULL) {
+        c_free (entry);
+        c_source_release (source);
+    }
+}
 
 static void c_source_dispatch (void* userData);
 
@@ -414,7 +473,7 @@ CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* userData)
         c_free (source);
         return NULL;
     }
-    return source;
+    return c_source_registry_add (source);
 }
 
 CSource* c_source_new_idle_default (CSourceFunc func, void* userData)
@@ -457,7 +516,7 @@ CSource* c_source_new_custom (CContext* context, CSourceFunc func, void* userDat
     c_internal_atomic_uint32_init (&source->active, 1);
     c_internal_atomic_uint32_init (&source->refs, 1);
     c_internal_atomic_uint32_init (&source->priority, c_source_encode_priority (0));
-    return source;
+    return c_source_registry_add (source);
 }
 
 CSource* c_source_new_extended (CContext* context, CSourcePrepareFunc prepare, CSourceCheckFunc check,
@@ -499,7 +558,7 @@ CSource* c_source_new_extended_full (CContext* context, CSourcePrepareFunc prepa
         return NULL;
     }
     source->registered = true;
-    return source;
+    return c_source_registry_add (source);
 }
 
 bool c_source_prepare (CSource* source, int64_t* timeoutUs, bool* ready)
@@ -695,7 +754,7 @@ CSource* c_source_new_poll (CContext* context, intptr_t handle, short events, CS
         c_free (source);
         return NULL;
     }
-    return source;
+    return c_source_registry_add (source);
 }
 
 CSource* c_source_new_poll_default (intptr_t handle, short events, CSourceFunc func, void* userData)
@@ -765,7 +824,7 @@ CSource* c_source_new_timeout (CContext* context, uint32_t timeoutMs, CSourceFun
         c_free (source);
         return NULL;
     }
-    return source;
+    return c_source_registry_add (source);
 }
 
 CSource* c_source_new_timeout_default (uint32_t timeoutMs, CSourceFunc func, void* userData)
@@ -813,7 +872,7 @@ CSource* c_source_new_readable (CContext* context, intptr_t handle, CSourceFunc 
         c_free (source);
         return NULL;
     }
-    return source;
+    return c_source_registry_add (source);
 }
 
 CSource* c_source_new_readable_default (intptr_t handle, CSourceFunc func, void* userData)
@@ -861,7 +920,7 @@ CSource* c_source_new_writable (CContext* context, intptr_t handle, CSourceFunc 
         c_free (source);
         return NULL;
     }
-    return source;
+    return c_source_registry_add (source);
 }
 
 CSource* c_source_new_writable_default (intptr_t handle, CSourceFunc func, void* userData)
@@ -941,7 +1000,7 @@ CSource* c_source_new_signal (CContext* context, int signalNumber, CSourceFunc f
         c_free (source);
         return NULL;
     }
-    return source;
+    return c_source_registry_add (source);
 }
 
 CSource* c_source_new_periodic (CContext* context, uint32_t intervalMs, CSourceFunc func, void* userData)
@@ -1000,7 +1059,7 @@ CSource* c_source_new_periodic (CContext* context, uint32_t intervalMs, CSourceF
         c_free (source);
         return NULL;
     }
-    return source;
+    return c_source_registry_add (source);
 }
 
 CSource* c_source_new_periodic_default (uint32_t intervalMs, CSourceFunc func, void* userData)
@@ -1048,7 +1107,7 @@ CSource* c_source_new_child (CContext* context, CProcess* process, CChildSourceF
         c_free (source);
         return NULL;
     }
-    return source;
+    return c_source_registry_add (source);
 }
 
 CSource* c_source_new_child_default (CProcess* process, CChildSourceFunc func, void* userData)
@@ -1090,6 +1149,7 @@ bool c_source_destroy (CSource* source)
     }
     if (source->signalSource)
         c_internal_atomic_pointer_store (&gsSignalOwners[source->signalNumber], NULL);
+    c_source_registry_remove (source);
     c_source_release (source);
     return true;
 }
@@ -1110,6 +1170,38 @@ bool c_source_destroy_with_id (CSource* source, uint32_t id)
         return false;
     }
     return c_source_destroy (source);
+}
+
+bool c_source_destroy_by_id (uint32_t id)
+{
+    CSourceRegistryEntry* entry;
+    CSource*              source = NULL;
+
+    if (id == 0) {
+        errno = EINVAL;
+        return false;
+    }
+    c_once_call (&gsSourceRegistryOnce, c_source_registry_init, NULL);
+    if (!gsSourceRegistryReady) {
+        errno = ENOMEM;
+        return false;
+    }
+    c_internal_mutex_lock (&gsSourceRegistryMutex);
+    for (entry = gsSourceRegistry; entry != NULL; entry = entry->next) {
+        if (entry->source->id == id) {
+            source = entry->source;
+            (void)c_internal_atomic_uint32_fetch_add (&source->refs, 1);
+            break;
+        }
+    }
+    c_internal_mutex_unlock (&gsSourceRegistryMutex);
+    if (source == NULL) {
+        errno = ENOENT;
+        return false;
+    }
+    (void)c_source_destroy (source);
+    c_source_release (source);
+    return true;
 }
 
 bool c_source_set_priority (CSource* source, int priority)

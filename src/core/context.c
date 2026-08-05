@@ -1,5 +1,7 @@
 #include "context.h"
 
+#include "source.h"
+
 #include "internal/portability/atomic.h"
 #include "internal/portability/wait.h"
 
@@ -11,6 +13,7 @@
 #include <clib/wakeup.h>
 
 #include <errno.h>
+#include <limits.h>
 #include <string.h>
 
 typedef struct _CContextDefault
@@ -414,6 +417,107 @@ bool c_context_pending (const CContext* context)
         return false;
     c_context_source_unref (source);
     return true;
+}
+
+bool c_context_prepare (CContext* context, int* priority, bool* ready, int64_t* timeoutUs)
+{
+    CContextSource* source;
+
+    if (context == NULL || priority == NULL || ready == NULL || timeoutUs == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    *priority = 0;
+    *ready = false;
+    *timeoutUs = -1;
+    c_internal_mutex_lock (&context->mutex);
+    if (context->head != NULL)
+        *ready = true;
+    c_internal_mutex_unlock (&context->mutex);
+    source = c_context_find_ready_source (context, timeoutUs);
+    if (source != NULL) {
+        *ready = true;
+        c_context_source_unref (source);
+    }
+    return true;
+}
+
+int c_context_query (CContext* context, int priority, int64_t* timeoutUs, CPollFd* fds, size_t capacity,
+                     size_t* required)
+{
+    CContextSource** entries;
+    CContextSource*  entry;
+    CPollFd          pollFd;
+    size_t           sourceCount = 0;
+    size_t           count = 0;
+    size_t           index;
+
+    if (context == NULL || timeoutUs == NULL || required == NULL || (capacity != 0 && fds == NULL)) {
+        errno = EINVAL;
+        return -1;
+    }
+    (void)priority;
+    *timeoutUs = -1;
+    c_internal_mutex_lock (&context->mutex);
+    for (entry = context->sources; entry != NULL; entry = entry->next)
+        ++sourceCount;
+    entries = sourceCount == 0 ? NULL : c_malloc_array (sourceCount, sizeof (*entries));
+    if (sourceCount != 0 && entries == NULL) {
+        c_internal_mutex_unlock (&context->mutex);
+        return -1;
+    }
+    index = 0;
+    for (entry = context->sources; entry != NULL; entry = entry->next)
+        entries[index++] = c_context_source_ref (context, entry);
+    c_internal_mutex_unlock (&context->mutex);
+    if (count < capacity) {
+        fds[count].handle = c_wakeup_handle (&context->wakeup);
+        fds[count].events = C_POLL_IN;
+        fds[count].revents = 0;
+    }
+    ++count;
+    for (index = 0; index < sourceCount; ++index) {
+        entry = entries[index];
+        if (c_source_get_poll_fd ((const CSource*)entry->source, &pollFd)) {
+            if (count < capacity)
+                fds[count] = pollFd;
+            ++count;
+        }
+        c_context_source_unref (entry);
+    }
+    c_free (entries);
+    *required = count;
+    return count > (size_t)INT_MAX ? INT_MAX : (int)count;
+}
+
+bool c_context_check (CContext* context, int priority, const CPollFd* fds, size_t count, bool* ready)
+{
+    int64_t timeoutUs;
+    size_t  index;
+
+    if (context == NULL || ready == NULL || (count != 0 && fds == NULL)) {
+        errno = EINVAL;
+        return false;
+    }
+    (void)priority;
+    *ready = false;
+    for (index = 0; index < count; ++index)
+        if (fds[index].revents != 0)
+            *ready = true;
+    if (c_context_pending (context))
+        *ready = true;
+    if (c_context_prepare (context, &(int){0}, ready, &timeoutUs) == false)
+        return false;
+    return true;
+}
+
+bool c_context_dispatch (CContext* context)
+{
+    if (context == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    return c_context_iteration (context, false);
 }
 
 bool c_context_acquire (CContext* context)

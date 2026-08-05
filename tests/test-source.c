@@ -438,10 +438,15 @@ int main (void)
     assert (c_context_free (context));
     context = c_context_new ();
     assert (context != NULL);
-    source = c_source_new_idle (context, repeat_three_times, &count);
+    source = c_source_new_custom (context, custom_callback, &customCount);
     assert (source != NULL);
     sourceId = c_source_get_id (source);
     assert (sourceId != 0 && !c_source_destroy_with_id (source, sourceId + 1) && errno == EINVAL);
+    assert (c_source_destroy_by_id (sourceId));
+    errno = 0;
+    assert (!c_source_destroy_by_id (sourceId) && errno == ENOENT);
+    source = c_source_new_idle (context, repeat_three_times, &count);
+    assert (source != NULL);
     {
         int     priority;
         CPollFd pollFd = {(intptr_t)11, C_POLL_OUT, C_POLL_IN};

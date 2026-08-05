@@ -132,6 +132,20 @@ int main (void)
     assert (orderValues[0] == 2);
     assert (orderValues[1] == 1);
     assert (orderValues[2] == 3);
+    {
+        int     priority;
+        bool    ready;
+        int64_t timeoutUs;
+        size_t  required;
+        CPollFd fds[4];
+
+        assert (c_context_prepare (context, &priority, &ready, &timeoutUs));
+        assert (!ready && priority == 0);
+        assert (c_context_query (context, priority, &timeoutUs, fds, 4, &required) >= 1 && required >= 1);
+        assert (c_context_check (context, priority, fds, required < 4 ? required : 4, &ready));
+        assert (!ready);
+        assert (!c_context_dispatch (context));
+    }
     assert (c_context_close (context));
     assert (c_context_is_closed (context));
     errno = 0;

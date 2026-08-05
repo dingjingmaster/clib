@@ -82,6 +82,7 @@ C_API CSource* c_source_new_child_default (CProcess* process, CChildSourceFunc f
 C_API bool     c_source_destroy (CSource* source);
 C_API uint32_t c_source_get_id (const CSource* source);
 C_API bool     c_source_destroy_with_id (CSource* source, uint32_t id);
+C_API bool     c_source_destroy_by_id (uint32_t id);
 
 /**
  * @brief 设置 Source 后续投递到 Context 的优先级。

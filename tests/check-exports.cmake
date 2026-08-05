@@ -356,6 +356,10 @@ set(
     c_context_is_owner
     c_context_is_closed
     c_context_close
+    c_context_prepare
+    c_context_query
+    c_context_check
+    c_context_dispatch
     c_context_handle
     c_context_wakeup
     c_context_poll
@@ -389,6 +393,7 @@ set(
     c_source_destroy
     c_source_get_id
     c_source_destroy_with_id
+    c_source_destroy_by_id
     c_source_set_priority
     c_source_get_priority
     c_timezone_current_offset

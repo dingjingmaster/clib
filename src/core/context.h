@@ -17,6 +17,16 @@ typedef bool (*CContextSourceQueryFunc) (void* source, int64_t* timeoutUs, bool*
 typedef bool (*CContextSourceDispatchFunc) (void* source);
 typedef void (*CContextSourceRefFunc) (void* source);
 
+/** @brief 准备阶段：报告当前是否存在立即可 dispatch 的工作。 */
+C_API bool c_context_prepare (CContext* context, int* priority, bool* ready, int64_t* timeoutUs);
+/** @brief 查询阶段：返回当前 Context 可观察的 poll 描述符数量。 */
+C_API int c_context_query (CContext* context, int priority, int64_t* timeoutUs, CPollFd* fds, size_t capacity,
+                           size_t* required);
+/** @brief 检查阶段：根据当前状态报告是否存在可 dispatch 的工作。 */
+C_API bool c_context_check (CContext* context, int priority, const CPollFd* fds, size_t count, bool* ready);
+/** @brief dispatch 阶段：执行一个已检查的任务或 Source。 */
+C_API bool c_context_dispatch (CContext* context);
+
 bool c_context_source_register (CContext* context, void* source, CContextSourceQueryFunc query,
                                 CContextSourceDispatchFunc dispatch, CContextSourceRefFunc ref,
                                 CContextSourceRefFunc unref);
