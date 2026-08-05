@@ -40,6 +40,25 @@ int main (void)
         remove (path);
         return 2;
     }
+    errno = 0;
+    if (c_channel_read (channel, buffer, 1, NULL) != -1 || errno != EINVAL) {
+        c_channel_close (channel);
+        remove (path);
+        return 23;
+    }
+    transferred = 23;
+    errno = 0;
+    if (c_channel_read_line (channel, NULL, &transferred) != -1 || errno != EINVAL || transferred != 23) {
+        c_channel_close (channel);
+        remove (path);
+        return 24;
+    }
+    errno = 0;
+    if (c_channel_tell (channel, NULL) != -1 || errno != EINVAL) {
+        c_channel_close (channel);
+        remove (path);
+        return 25;
+    }
     if (c_channel_read (channel, buffer, sizeof (expected) - 1, &transferred) != 0 ||
         transferred != sizeof (expected) - 1 || memcmp (buffer, expected, transferred) != 0 ||
         !c_channel_close (channel)) {
