@@ -70,6 +70,7 @@ int main (void)
     assert (strcmp (c_timezone_rules_get_identifier (rules), "America/New_York") == 0);
     assert (c_timezone_rules_get_offset (rules, 1577836800, &offset, &isDst) == 0 && offset == -18000 && !isDst);
     assert (c_timezone_rules_get_offset (rules, 1593561600, &offset, &isDst) == 0 && offset == -14400 && isDst);
+    assert (c_timezone_rules_is_daylight_savings (rules, 1593561600, &isDst) == 0 && isDst);
     assert (c_timezone_rules_get_interval (rules, 1577836800, &intervalStart, &intervalEnd, &offset, &isDst) == 0 &&
             intervalStart < 1577836800 && 1577836800 < intervalEnd && offset == -18000 && !isDst);
     assert (c_timezone_rules_get_transition_count (rules, &transitionCount) == 0 && transitionCount > 0);

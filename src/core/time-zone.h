@@ -49,6 +49,8 @@ C_API const char* c_timezone_rules_get_identifier (const CTimeZoneRules* rules);
 /** 按 Unix 秒查询历史偏移和夏令时状态。 */
 C_API int c_timezone_rules_get_offset (const CTimeZoneRules* rules, int64_t unixSeconds, int32_t* offsetSeconds,
                                        bool* isDst);
+/** 查询指定 Unix 秒是否处于夏令时；语义等同于 get_offset 的 DST 输出。 */
+C_API int c_timezone_rules_is_daylight_savings (const CTimeZoneRules* rules, int64_t unixSeconds, bool* isDst);
 /** 查询 unixSeconds 所在的 offset/DST 区间，区间为 [startSeconds, endSeconds)。 */
 C_API int c_timezone_rules_get_interval (const CTimeZoneRules* rules, int64_t unixSeconds, int64_t* startSeconds,
                                          int64_t* endSeconds, int32_t* offsetSeconds, bool* isDst);

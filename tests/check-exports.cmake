@@ -882,6 +882,7 @@ set(
     c_timezone_rules_free
     c_timezone_rules_unref
     c_timezone_rules_get_offset
+    c_timezone_rules_is_daylight_savings
     c_timezone_rules_get_abbreviation
     c_timezone_rules_get_offsets
     c_source_new_extended

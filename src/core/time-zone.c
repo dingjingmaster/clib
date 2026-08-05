@@ -426,6 +426,13 @@ int c_timezone_rules_get_offset (const CTimeZoneRules* rules, int64_t unixSecond
     return 0;
 }
 
+int c_timezone_rules_is_daylight_savings (const CTimeZoneRules* rules, int64_t unixSeconds, bool* isDst)
+{
+    int32_t offsetSeconds;
+
+    return c_timezone_rules_get_offset (rules, unixSeconds, &offsetSeconds, isDst);
+}
+
 int c_timezone_rules_get_interval (const CTimeZoneRules* rules, int64_t unixSeconds, int64_t* startSeconds,
                                    int64_t* endSeconds, int32_t* offsetSeconds, bool* isDst)
 {

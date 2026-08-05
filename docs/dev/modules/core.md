@@ -193,7 +193,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 
 - `CTimeZone` 是固定偏移值类型，不包含平台时区句柄；支持 UTC、显式偏移和初始化时读取当前系统偏移。
 - 当前系统偏移只在 `c_timezone_init_current()` 调用时采样，之后对象不会自动跟随系统时区变化。
-- `CTimeZoneRules` 从系统 zoneinfo 读取不可变命名规则，支持按 Unix 秒查询历史偏移/DST/缩写、下一次 transition 和去重后的可用 offset 列表；容量不足时返回 `ERANGE` 并报告所需数量；支持标识符、UTC、当前本地和固定偏移构造，规则对象支持 `c_timezone_rules_ref()`/`c_timezone_rules_unref()` 共享引用，`c_timezone_rules_free()` 释放一个引用；DateTime 可使用该规则完成瞬时转换和本地时间初始化。
+- `CTimeZoneRules` 从系统 zoneinfo 读取不可变命名规则，支持按 Unix 秒查询历史偏移/DST/独立夏令时状态/缩写、下一次 transition 和去重后的可用 offset 列表；容量不足时返回 `ERANGE` 并报告所需数量；支持标识符、UTC、当前本地和固定偏移构造，规则对象支持 `c_timezone_rules_ref()`/`c_timezone_rules_unref()` 共享引用，`c_timezone_rules_free()` 释放一个引用；DateTime 可使用该规则完成瞬时转换和本地时间初始化。
 - `c_timezone_rules_get_interval()` 返回查询瞬时所在的 `[start, end)` transition 区间，以及该区间的 offset/DST 状态；无边界时分别使用 `INT64_MIN` 和 `INT64_MAX`。`c_timezone_rules_get_transition_count()` 与 `c_timezone_rules_get_transition()` 提供稳定索引的完整 transition 枚举。
 - `c_timezone_rules_get_identifier()` 返回规则名借用字符串；`c_timezone_rules_get_next_transition()` 返回下一次切换时间、前后 offset 和新 DST 状态；无后续切换返回 `ENOENT`。
 - 完整 transition 区间枚举和更完整格式化语义仍属于本需求后续阶段。
@@ -1393,6 +1393,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-05 | task | 增加 KeyFile 目录搜索加载 | 按目录顺序查找首个文件并返回命中路径，复用文件加载和失败保持语义 | KeyFile 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-05 | task | 增加 KeyFile 数据目录搜索加载 | 按 XDG 用户/系统数据目录顺序搜索配置文件，复用目录加载和失败原子性 | KeyFile 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-05 | task | 增加 Bookmark 数据目录搜索加载 | 按 XDG 用户/系统数据目录顺序搜索 XBEL 文件并返回命中路径 | Bookmark 静态/共享、导出和全量 CTest 通过 |
+| 2026-08-05 | task | 增加 TimeZone 独立 DST 查询 | 增加按 Unix 秒查询夏令时状态的兼容入口，复用既有历史规则解析 | TimeZone 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-05 | task | 增加 DateTime add_full | 增加组合年月日时分秒调整和小数秒微秒四舍五入，保持失败原子性 | DateTime 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-05 | task | 增加 DateTime Unix 输出兼容命名 | 增加 `to_unix`/`to_unix_usec` 别名，保持负时间 floor 和微秒输出语义 | DateTime 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-05 | task | 增加 DateTime 本地转换 | 增加同一瞬时按调用时系统固定偏移转换的入口，明确不承诺历史本地时区规则 | DateTime 静态/共享、导出和全量 CTest 通过 |
