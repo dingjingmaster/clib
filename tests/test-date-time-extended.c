@@ -9,6 +9,7 @@ int main (void)
 {
     CDateTime       value;
     CDateTime       converted;
+    CDateTime       conversionSentinel = {123, 456};
     CTimeZoneRules* rules;
     char*           text = NULL;
     const char*     abbreviation = NULL;
@@ -51,6 +52,12 @@ int main (void)
     assert (c_datetime_get_weekday (&value, &weekday) == 0 && weekday == 4);
     assert (c_datetime_get_day_of_year (&value, &dayOfYear) == 0 && dayOfYear == 60);
     assert (c_datetime_get_seconds (&value, &seconds) == 0 && seconds == 56.123456);
+    errno = 0;
+    assert (c_datetime_convert_offset (&value, 86401, &conversionSentinel) == -1 && errno == EINVAL &&
+            conversionSentinel.unixUs == 123 && conversionSentinel.utcOffsetSeconds == 456);
+    errno = 0;
+    assert (c_datetime_from_unix_seconds_offset (&conversionSentinel, INT64_MAX, 3600) == -1 && errno == ERANGE &&
+            conversionSentinel.unixUs == 123 && conversionSentinel.utcOffsetSeconds == 456);
     text = sentinelText;
     size = 4;
     errno = 0;
