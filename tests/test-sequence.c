@@ -227,6 +227,8 @@ static int test_range_and_ordered_operations (void)
     CSequence* sequence = c_sequence_new (destroy_int);
     CSequence* other = c_sequence_new (destroy_int);
     size_t     index = 0;
+    size_t     midpoint = 0;
+    bool       found = false;
     int        query = 3;
     void*      moved = NULL;
 
@@ -245,6 +247,11 @@ static int test_range_and_ordered_operations (void)
     CHECK (index == 2);
     CHECK (c_sequence_lower_bound (sequence, &query, compare_int, &index) == 0 && index == 2);
     CHECK (c_sequence_upper_bound (sequence, &query, compare_int, &index) == 0 && index == 3);
+    CHECK (c_sequence_search (sequence, &query, compare_int, &index) == 0 && index == 2);
+    CHECK (c_sequence_lookup (sequence, &query, compare_int, &index, &found) == 0 && found && index == 2);
+    query = 2;
+    CHECK (c_sequence_lookup (sequence, &query, compare_int, &index, &found) == 0 && !found && index == 2);
+    CHECK (c_sequence_range_midpoint (sequence, 1, 4, &midpoint) == 0 && midpoint == 2);
     CHECK (c_sequence_move_range (other, 0, sequence, 0, 1) == 0);
     CHECK (c_sequence_get (other, 0, &moved) && *(int*)moved == 0);
     CHECK (check_values (sequence, expected, 4) == 0);

@@ -193,6 +193,39 @@ C_API int c_sequence_lower_bound (const CSequence* sequence, const void* lookupV
 C_API int c_sequence_upper_bound (const CSequence* sequence, const void* lookupValue, CCompareFunc compare,
                                   size_t* index);
 
+/**
+ * @brief 查找查询值的有序插入位置。
+ * @param sequence: 有效有序序列。
+ * @param lookupValue: 查询值。
+ * @param compare: 非空比较回调。
+ * @param index: 非空位置输出。
+ * @return 成功返回 0；失败返回 -1 并设置 errno。
+ * @note 语义等同于 lower_bound，返回首个不小于查询值的位置。
+ */
+C_API int c_sequence_search (const CSequence* sequence, const void* lookupValue, CCompareFunc compare, size_t* index);
+
+/**
+ * @brief 查找查询值并返回是否命中。
+ * @param sequence: 有效有序序列。
+ * @param lookupValue: 查询值。
+ * @param compare: 非空比较回调。
+ * @param index: 非空位置输出，命中时为元素位置，未命中时为插入位置。
+ * @param found: 非空命中输出。
+ * @return 成功返回 0；失败返回 -1 并设置 errno。
+ */
+C_API int c_sequence_lookup (const CSequence* sequence, const void* lookupValue, CCompareFunc compare, size_t* index,
+                             bool* found);
+
+/**
+ * @brief 返回半开区间的中点位置。
+ * @param sequence: 有效序列。
+ * @param begin: 区间起点。
+ * @param end: 区间终点，可以等于元素数。
+ * @param midpoint: 非空中点输出。
+ * @return 成功返回 0；参数无效返回 -1 并设置 errno。
+ */
+C_API int c_sequence_range_midpoint (const CSequence* sequence, size_t begin, size_t end, size_t* midpoint);
+
 C_END_EXTERN_C
 
 #endif

@@ -670,6 +670,45 @@ int c_sequence_upper_bound (const CSequence* sequence, const void* lookupValue, 
     return c_sequence_bound (sequence, lookupValue, compare, index, true);
 }
 
+int c_sequence_search (const CSequence* sequence, const void* lookupValue, CCompareFunc compare, size_t* index)
+{
+    return c_sequence_lower_bound (sequence, lookupValue, compare, index);
+}
+
+int c_sequence_lookup (const CSequence* sequence, const void* lookupValue, CCompareFunc compare, size_t* index,
+                       bool* found)
+{
+    size_t position;
+
+    if (found == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_sequence_lower_bound (sequence, lookupValue, compare, &position) != 0)
+        return -1;
+    *found = false;
+    if (position < sequence->size) {
+        void* value = NULL;
+
+        (void)c_sequence_get (sequence, position, &value);
+        if (compare (value, lookupValue) == 0)
+            *found = true;
+    }
+    if (index != NULL)
+        *index = position;
+    return 0;
+}
+
+int c_sequence_range_midpoint (const CSequence* sequence, size_t begin, size_t end, size_t* midpoint)
+{
+    if (sequence == NULL || midpoint == NULL || begin > end || end > sequence->size) {
+        errno = EINVAL;
+        return -1;
+    }
+    *midpoint = begin + (end - begin) / 2u;
+    return 0;
+}
+
 int c_sequence_insert_sorted (CSequence* sequence, void* value, CCompareFunc compare, size_t* index)
 {
     size_t position;
