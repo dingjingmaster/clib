@@ -622,7 +622,8 @@ bool c_source_get_poll_fd (const CSource* source, CPollFd* pollFd)
         return false;
     }
     pollFd->handle = source->handle;
-    pollFd->events = source->customPoll ? source->pollEvents : source->writable ? C_POLL_OUT : C_POLL_IN;
+    pollFd->events =
+        source->customPoll ? source->pollEvents : (source->writable ? C_POLL_OUT : C_POLL_IN) | C_POLL_ERR | C_POLL_HUP;
     pollFd->revents = 0;
     return true;
 }

@@ -312,6 +312,28 @@ int main (void)
         close (descriptors[0]);
         close (descriptors[1]);
     }
+    {
+        int      descriptors[2];
+        int      eventCount = 0;
+        ssize_t  written;
+        CSource* readable;
+        CSource* writable;
+        CPollFd  pollFd;
+
+        assert (pipe (descriptors) == 0);
+        readable = c_source_new_readable (context, descriptors[0], record_source_event, &eventCount);
+        assert (readable != NULL);
+        assert (c_source_get_poll_fd (readable, &pollFd) && pollFd.events == (C_POLL_IN | C_POLL_ERR | C_POLL_HUP));
+        written = write (descriptors[1], "x", 1);
+        assert (written == 1);
+        assert (c_source_destroy (readable));
+        writable = c_source_new_writable (context, descriptors[1], record_source_event, &eventCount);
+        assert (writable != NULL);
+        assert (c_source_get_poll_fd (writable, &pollFd) && pollFd.events == (C_POLL_OUT | C_POLL_ERR | C_POLL_HUP));
+        assert (c_source_destroy (writable));
+        close (descriptors[0]);
+        close (descriptors[1]);
+    }
 #endif
     source = c_source_new_idle (context, repeat_three_times, &count);
     assert (source != NULL);

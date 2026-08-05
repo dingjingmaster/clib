@@ -271,7 +271,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - `c_source_new_custom()` 创建绑定单个 Context 的手动 Source，`c_source_trigger()` 投递一次 dispatch。
 - Custom Source 不自动轮询、不拥有句柄、不支持 attach/detach 或跨 Context 迁移；回调返回值不自动重复调度。
 - `c_source_new_extended_full()` 支持注册 `CSourceDestroyNotify`；回调在 Source 的最后一个内部引用释放时执行，适合释放用户数据，不改变旧 `c_source_new_extended()`。Extended Source 创建后自动注册到绑定 Context，Context 空队列迭代会执行 prepare/query/check 并在 ready 时 dispatch；dispatch 返回 false 时自动解除 attached 状态。
-- `c_source_query()` 统一执行 Extended Source 的 prepare/check 查询；`c_source_get_poll_fd()` 返回可读/可写/Poll Source 的句柄和事件快照，非 I/O Source 返回 `ENOTSUP`。
+- `c_source_query()` 统一执行 Extended Source 的 prepare/check 查询；`c_source_get_poll_fd()` 返回可读/可写/Poll Source 的句柄和事件快照，内建 readable/writable Source 额外报告 `C_POLL_ERR|C_POLL_HUP`，非 I/O Source 返回 `ENOTSUP`。
 - `c_source_new_poll()` 创建绑定单个 Context 的一次性 Poll Source，复用 `c_poll_wait()` 等待调用方提供的句柄，支持 IN/OUT/ERR/HUP；Poll Source 不拥有句柄，回调返回值不自动重复轮询。
 每个导出函数使用 `C_API` 并放在 extern C 宏之间，各模块头不得重复展开
 `#ifdef __cplusplus`。
@@ -1407,6 +1407,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-05 | task | 增加 TimeZone 本地构造入口 | 按 `TZ` 或 POSIX `/etc/localtime` zoneinfo 链接发现当前本地规则，无法发现时返回 `ENOTSUP` | TimeZone 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-05 | task | 增加 DateTime Unix 本地构造 | 增加 Unix 秒/微秒按调用时系统固定偏移构造入口，复用既有偏移构造与失败语义 | DateTime 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-05 | task | 增加 DateTime 命名时区 now 构造 | 增加当前瞬时按命名时区历史规则展开的构造入口 | DateTime 静态/共享、导出和全量 CTest 通过 |
+| 2026-08-05 | task | 补齐内建 I/O Source 事件快照 | readable/writable Source 的 `c_source_get_poll_fd()` 报告读写事件及 `C_POLL_ERR|C_POLL_HUP`，custom Poll Source 保持调用方事件原样 | Source 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-04 | task | 增加 Bookmark 未修改格式保留 | 加载后缓存原始 XBEL 文本，未修改序列化时保留输入字节；各类成功修改后回退到稳定 XBEL 序列化 | Bookmark 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-03 | summary | 完成 GLib core L6 容器、KeyFile/Bookmark 补齐 | L6.2 容器审计无新增 ABI；L6.3 KeyFile groups/keys/locale；L6.4 Bookmark 元数据/应用/分组/private/删除/Unix 秒 | 普通/ASan/UBSan/TSan 全量 CTest 301/301、Valgrind 10/10、格式/cppcheck/导出/安装消费者通过；clang-tidy 仅保留既有 time-zone/variant 基线问题，详见 230 Summary |
 | 2026-08-03 | task | 完成 GLib core B.3 TLS destructor 首切片 | 增加带 `CDestroyNotify` 的 TLS key、4 轮线程退出析构、外部线程显式清理，并接入 CThread 自动收尾 | TLS 静态/共享、独立头、导出和安装消费者定向通过；阶段级验证进行中 |
