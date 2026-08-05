@@ -278,6 +278,18 @@ int main (void)
         source = c_source_new_extended (context, extended_prepare, extended_check, extended_dispatch, &extendedCount);
         assert (source != NULL);
         assert (c_source_get_context (source) == context && c_source_is_attached (source));
+        timeoutUs = 77;
+        ready = false;
+        errno = 0;
+        assert (!c_source_prepare (source, NULL, &ready) && errno == EINVAL && !ready);
+        errno = 0;
+        assert (!c_source_prepare (source, &timeoutUs, NULL) && errno == EINVAL && timeoutUs == 77);
+        errno = 0;
+        assert (!c_source_query (source, NULL, &ready) && errno == EINVAL && !ready);
+        errno = 0;
+        assert (!c_source_query (source, &timeoutUs, NULL) && errno == EINVAL && timeoutUs == 77);
+        errno = 0;
+        assert (!c_source_check (source, NULL) && errno == EINVAL);
         assert (c_source_query (source, &timeoutUs, &ready) && ready && timeoutUs == 1000 && extendedCount == 2);
         assert (c_source_prepare (source, &timeoutUs, &ready) && !ready && timeoutUs == 1000);
         assert (c_source_check (source, &ready) && ready);
