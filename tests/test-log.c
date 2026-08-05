@@ -52,6 +52,19 @@ int main (void)
 {
     CLogField field = {c_string_view_from_cstr ("id"), c_string_view_from_cstr ("7")};
     int       called = 0;
+    uint64_t      preservedId = 77;
+    errno = 0;
+    assert (c_log_emit (c_string_view_from_cstr ("test"), C_LOG_LEVEL_INFO, c_string_view_from_cstr ("ok"), NULL, 1,
+                        receive, &called) == -1 &&
+            errno == EINVAL);
+    errno = 0;
+    assert (c_log_emit (c_string_view_from_cstr ("test"), (CLogLevel)99, c_string_view_from_cstr ("ok"), NULL, 0,
+                        receive, &called) == -1 &&
+            errno == EINVAL);
+    errno = 0;
+    assert (c_log_emit (c_string_view_from_cstr ("test"), C_LOG_LEVEL_INFO, c_string_view_from_cstr ("ok"), NULL, 0,
+                        NULL, &called) == -1 &&
+            errno == EINVAL);
     assert (c_log_emit (c_string_view_from_cstr ("test"), C_LOG_LEVEL_INFO, c_string_view_from_cstr ("ok"), &field, 1,
                         receive, &called) == 0);
     assert (called == 1);
@@ -69,6 +82,14 @@ int main (void)
         assert (router != NULL);
         c_atomic_int_init (&state.calls, 0);
         c_atomic_int_init (&state.lastLevel, C_LOG_LEVEL_INFO);
+        errno = 0;
+        assert (c_log_router_add (router, c_string_view_from_cstr ("test"), 0, receive_router, &state,
+                                  &preservedId) == -1 &&
+                errno == EINVAL && preservedId == 77);
+        errno = 0;
+        assert (c_log_router_set_fatal_mask (router, C_LOG_MASK_ALL << 1) == -1 && errno == EINVAL);
+        errno = 0;
+        assert (c_log_router_get_fatal_mask (router, NULL) == -1 && errno == EINVAL);
         assert (c_log_router_get_fatal_mask (router, &mask) == 0 && mask == C_LOG_MASK_ERROR);
         assert (c_log_router_add (router, c_string_view_from_cstr ("test"), C_LOG_MASK_INFO, receive_router, &state,
                                   &firstId) == 0);
@@ -84,6 +105,10 @@ int main (void)
         assert (c_log_router_emit (router, c_string_view_from_cstr ("other"), C_LOG_LEVEL_WARNING,
                                    c_string_view_from_cstr ("three"), NULL, 0) == 0 &&
                 c_atomic_int_get (&state.calls) == 2 && c_atomic_int_get (&state.lastLevel) == C_LOG_LEVEL_WARNING);
+        errno = 0;
+        assert (c_log_router_emit (router, c_string_view_from_cstr ("test"), C_LOG_LEVEL_INFO,
+                                   c_string_view_from_cstr ("invalid"), NULL, 1) == -1 &&
+                errno == EINVAL);
         threadData.router = router;
         threadData.state = &state;
         for (index = 0; index < 4; index++) {
