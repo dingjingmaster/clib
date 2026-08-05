@@ -1,3 +1,4 @@
+#include <clib/bytes.h>
 #include <clib/file.h>
 #include <clib/key-file.h>
 #include <clib/memory.h>
@@ -29,6 +30,11 @@ static void test_key_file_file_io (void)
     c_free (value);
     c_key_file_free (source);
     c_key_file_unref (source);
+    {
+        CBytes* bytes = c_bytes_new_static ("[bytes]\nkey=value\n", strlen ("[bytes]\nkey=value\n"));
+        assert (bytes != NULL && c_key_file_load_from_bytes (loaded, bytes, &offset) == 0);
+        c_bytes_unref (bytes);
+    }
     c_key_file_free (loaded);
     remove (path);
     c_free (path);

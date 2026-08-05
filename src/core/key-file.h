@@ -1,6 +1,7 @@
 #ifndef CLIB_KEY_FILE_H
 #define CLIB_KEY_FILE_H
 
+#include <clib/bytes.h>
 #include <clib/macro.h>
 #include <clib/string-view.h>
 
@@ -33,6 +34,8 @@ C_API void c_key_file_unref (CKeyFile* keyFile);
 C_API int c_key_file_load (CKeyFile* keyFile, CStringView data, size_t* errorOffset);
 /** @brief GLib 兼容命名入口，语义等同于 c_key_file_load()。 */
 C_API int c_key_file_load_from_data (CKeyFile* keyFile, CStringView data, size_t* errorOffset);
+/** 从不可变字节对象加载 UTF-8 Key File；不接管 bytes 引用。 */
+C_API int c_key_file_load_from_bytes (CKeyFile* keyFile, const CBytes* bytes, size_t* errorOffset);
 /** 从文件读取 UTF-8 Key File；失败时保持原对象不变。 */
 C_API int c_key_file_load_from_file (CKeyFile* keyFile, const char* path, size_t* errorOffset);
 

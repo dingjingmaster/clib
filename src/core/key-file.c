@@ -1,5 +1,6 @@
 #include "key-file.h"
 
+#include "bytes.h"
 #include "file.h"
 #include "memory.h"
 #include "ref-count.h"
@@ -400,6 +401,20 @@ int c_key_file_load_from_file (CKeyFile* keyFile, const char* path, size_t* erro
 int c_key_file_load_from_data (CKeyFile* keyFile, CStringView data, size_t* errorOffset)
 {
     return c_key_file_load (keyFile, data, errorOffset);
+}
+
+int c_key_file_load_from_bytes (CKeyFile* keyFile, const CBytes* bytes, size_t* errorOffset)
+{
+    const void* data;
+    size_t      size;
+
+    if (keyFile == NULL || bytes == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    data = c_bytes_data (bytes);
+    size = c_bytes_size (bytes);
+    return c_key_file_load (keyFile, (CStringView){(const char*)data, size}, errorOffset);
 }
 
 bool c_key_file_has_group (const CKeyFile* keyFile, CStringView group)

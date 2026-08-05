@@ -702,6 +702,7 @@ set(
     c_key_file_load
     c_key_file_load_from_file
     c_key_file_load_from_data
+    c_key_file_load_from_bytes
     c_key_file_new
     c_key_file_set_string
     c_key_file_set_value
