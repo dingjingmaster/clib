@@ -27,6 +27,7 @@ C_API int c_variant_print (const CVariant* variant, char** data, size_t* size);
  * @return 成功返回新 Variant；输入非法或分配失败返回 NULL。
  */
 C_API CVariant* c_variant_from_text (CStringView data, size_t* errorOffset);
+C_API CVariant* c_variant_parse_text (CStringView data, size_t* errorOffset);
 
 /**
  * @brief 将 Variant 编码为 canonical 二进制。
@@ -45,6 +46,9 @@ C_API int c_variant_to_binary (const CVariant* variant, unsigned char** data, si
  * @return 成功返回新 Variant；输入非法或分配失败返回 NULL。
  */
 C_API CVariant* c_variant_from_binary (CStringView data, size_t* errorOffset);
+C_API CVariant* c_variant_new_from_data (CStringView data, size_t* errorOffset);
+C_API int       c_variant_dup_data (const CVariant* variant, unsigned char** data, size_t* size);
+C_API int       c_variant_get_size (const CVariant* variant, size_t* size);
 
 C_END_EXTERN_C
 

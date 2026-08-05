@@ -1242,6 +1242,11 @@ CVariant* c_variant_from_text (CStringView data, size_t* errorOffset)
     return c_variant_parse (data, false, errorOffset);
 }
 
+CVariant* c_variant_parse_text (CStringView data, size_t* errorOffset)
+{
+    return c_variant_from_text (data, errorOffset);
+}
+
 int c_variant_to_binary (const CVariant* variant, unsigned char** data, size_t* size)
 {
     return c_variant_to_buffer (variant, true, data, size);
@@ -1250,4 +1255,29 @@ int c_variant_to_binary (const CVariant* variant, unsigned char** data, size_t* 
 CVariant* c_variant_from_binary (CStringView data, size_t* errorOffset)
 {
     return c_variant_parse (data, true, errorOffset);
+}
+
+CVariant* c_variant_new_from_data (CStringView data, size_t* errorOffset)
+{
+    return c_variant_from_binary (data, errorOffset);
+}
+
+int c_variant_dup_data (const CVariant* variant, unsigned char** data, size_t* size)
+{
+    return c_variant_to_binary (variant, data, size);
+}
+
+int c_variant_get_size (const CVariant* variant, size_t* size)
+{
+    unsigned char* data;
+    size_t         dataSize;
+    if (variant == NULL || size == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_variant_to_binary (variant, &data, &dataSize) != 0)
+        return -1;
+    c_free (data);
+    *size = dataSize;
+    return 0;
 }

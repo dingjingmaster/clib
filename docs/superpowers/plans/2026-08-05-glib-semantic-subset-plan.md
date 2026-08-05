@@ -32,7 +32,7 @@
 
 **Interfaces:** Add byte-string/string-vector/object-vector constructors and getters, nested builder `open/close`, explicit format-based get helpers, parsed text constructors with error offsets, raw clib binary access/construction, and normal-form/size/data operations. Define all format strings and ownership in headers.
 
-- [ ] Add one failing test for each public family: vector round-trip, nested builder, format mismatch, parse error offset, raw-data round-trip and failure output preservation.
+- [x] Add one failing test for each public family: vector round-trip, nested builder, format mismatch, parse error offset, raw-data round-trip and failure output preservation.
 - [ ] Run the variant target and confirm the new tests fail for missing symbols/behavior.
 - [ ] Implement vector storage and validation without changing existing variant node layout or binary format.
 - [ ] Implement builder frame stack with type checks and atomic end/close failure behavior.

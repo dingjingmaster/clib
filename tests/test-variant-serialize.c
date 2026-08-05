@@ -2,6 +2,8 @@
 #include <clib/variant-serialize.h>
 
 #include <assert.h>
+#include <errno.h>
+#include <stdint.h>
 #include <string.h>
 
 static void check_roundtrip (CVariant* value)
@@ -29,34 +31,40 @@ static void check_roundtrip (CVariant* value)
 
 int main (void)
 {
-    CVariant* booleanValue = c_variant_new_boolean (true);
-    CVariant* integerValue = c_variant_new_int64 (INT64_MIN);
-    CVariant* doubleValue = c_variant_new_double (3.5);
-    CVariant* unsignedValue = c_variant_new_uint64 (UINT64_MAX);
-    CVariant* stringValue = c_variant_new_string (c_string_view_from_cstr ("a:b\n"));
-    CVariant* byteValue = c_variant_new_byte (255);
-    CVariant* int16Value = c_variant_new_int16 (-16);
-    CVariant* uint16Value = c_variant_new_uint16 (16000);
-    CVariant* int32Value = c_variant_new_int32 (-32000);
-    CVariant* uint32Value = c_variant_new_uint32 (32000);
-    CVariant* handleValue = c_variant_new_handle (42);
-    CVariant* pathValue = c_variant_new_object_path (c_string_view_from_cstr ("/org/example/Test"));
-    CVariant* signatureValue = c_variant_new_signature (c_string_view_from_cstr ("a{sv}"));
-    CVariant* maybeValue = c_variant_new_maybe (integerValue);
-    CVariant* emptyMaybe = c_variant_new_maybe_empty (C_VARIANT_TYPE_STRING);
-    CVariant* variantValue = c_variant_new_variant (stringValue);
-    CVariant* children[] = {booleanValue, integerValue, unsignedValue, stringValue};
-    CVariant* tuple = c_variant_new_tuple (children, 4);
-    CVariant* arrayChildren[] = {booleanValue, c_variant_new_boolean (false)};
-    CVariant* array = c_variant_new_array (arrayChildren, 2);
-    CVariant* entry = c_variant_new_dict_entry (stringValue, integerValue);
-    CVariant* dictionary = c_variant_new_dictionary (&entry, 1);
-    CVariant* emptyDictionary = c_variant_new_empty_dictionary (C_VARIANT_TYPE_STRING, C_VARIANT_TYPE_INT64);
-    CVariant* fixedArray = c_variant_new_fixed_array (arrayChildren, 2, C_VARIANT_TYPE_BOOLEAN);
-    char*     textData;
-    size_t    textSize;
-    size_t    errorOffset;
-    CVariant* parsed;
+    CVariant*      booleanValue = c_variant_new_boolean (true);
+    CVariant*      integerValue = c_variant_new_int64 (INT64_MIN);
+    CVariant*      doubleValue = c_variant_new_double (3.5);
+    CVariant*      unsignedValue = c_variant_new_uint64 (UINT64_MAX);
+    CVariant*      stringValue = c_variant_new_string (c_string_view_from_cstr ("a:b\n"));
+    CVariant*      byteValue = c_variant_new_byte (255);
+    CVariant*      int16Value = c_variant_new_int16 (-16);
+    CVariant*      uint16Value = c_variant_new_uint16 (16000);
+    CVariant*      int32Value = c_variant_new_int32 (-32000);
+    CVariant*      uint32Value = c_variant_new_uint32 (32000);
+    CVariant*      handleValue = c_variant_new_handle (42);
+    CVariant*      pathValue = c_variant_new_object_path (c_string_view_from_cstr ("/org/example/Test"));
+    CVariant*      signatureValue = c_variant_new_signature (c_string_view_from_cstr ("a{sv}"));
+    CVariant*      maybeValue = c_variant_new_maybe (integerValue);
+    CVariant*      emptyMaybe = c_variant_new_maybe_empty (C_VARIANT_TYPE_STRING);
+    CVariant*      variantValue = c_variant_new_variant (stringValue);
+    CVariant*      children[] = {booleanValue, integerValue, unsignedValue, stringValue};
+    CVariant*      tuple = c_variant_new_tuple (children, 4);
+    CVariant*      arrayChildren[] = {booleanValue, c_variant_new_boolean (false)};
+    CVariant*      array = c_variant_new_array (arrayChildren, 2);
+    CVariant*      entry = c_variant_new_dict_entry (stringValue, integerValue);
+    CVariant*      dictionary = c_variant_new_dictionary (&entry, 1);
+    CVariant*      emptyDictionary = c_variant_new_empty_dictionary (C_VARIANT_TYPE_STRING, C_VARIANT_TYPE_INT64);
+    CVariant*      fixedArray = c_variant_new_fixed_array (arrayChildren, 2, C_VARIANT_TYPE_BOOLEAN);
+    char*          textData;
+    size_t         textSize;
+    size_t         errorOffset;
+    CVariant*      parsed;
+    CVariant*      formatted;
+    unsigned char* rawData = NULL;
+    size_t         rawSize = 0;
+    size_t         reportedSize = 0;
+    int64_t        formattedInteger = 0;
+    CStringView    formattedString = {NULL, 0};
 
     assert (booleanValue != NULL && doubleValue != NULL && integerValue != NULL && unsignedValue != NULL &&
             stringValue != NULL && byteValue != NULL && int16Value != NULL && uint16Value != NULL &&
@@ -92,7 +100,26 @@ int main (void)
     assert (parsed == NULL && errorOffset == 3);
     parsed = c_variant_from_binary (c_string_view_from_cstr ("CVB1B2"), &errorOffset);
     assert (parsed == NULL && errorOffset == 6);
+    formatted = c_variant_new_format ("x", (int64_t)42);
+    assert (formatted != NULL && c_variant_get_format (formatted, "x", &formattedInteger) == 0 &&
+            formattedInteger == 42);
+    c_variant_unref (formatted);
+    formatted = c_variant_new_format ("s", "format");
+    assert (formatted != NULL && c_variant_get_format (formatted, "s", &formattedString) == 0 &&
+            formattedString.size == 6 && memcmp (formattedString.data, "format", 6) == 0);
+    assert (c_variant_get_format (formatted, "x", &formattedInteger) == -1 && errno == EINVAL &&
+            formattedInteger == 42);
+    c_variant_unref (formatted);
+    formatted = c_variant_parse_text (c_string_view_from_cstr ("i7"), &errorOffset);
+    assert (formatted != NULL);
+    assert (c_variant_dup_data (formatted, &rawData, &rawSize) == 0 && rawData != NULL && rawSize != 0);
+    assert (c_variant_get_size (formatted, &reportedSize) == 0 && reportedSize == rawSize);
+    c_variant_unref (formatted);
+    formatted = c_variant_new_from_data (c_string_view_from_data ((const char*)rawData, rawSize), &errorOffset);
+    assert (formatted != NULL);
+    c_free (rawData);
     c_free (textData);
+    c_variant_unref (formatted);
     c_variant_unref (tuple);
     c_variant_unref (array);
     c_variant_unref (booleanValue);

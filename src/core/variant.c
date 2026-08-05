@@ -8,6 +8,7 @@
 #include <clib/string.h>
 
 #include <errno.h>
+#include <stdarg.h>
 #include <string.h>
 
 struct _CVariant
@@ -360,6 +361,70 @@ CVariant* c_variant_new_string (CStringView value)
         memcpy (variant->value.stringValue, value.data, value.size);
     variant->value.stringValue[value.size] = '\0';
     return variant;
+}
+
+static bool c_variant_format_is_scalar (const char* format)
+{
+    return format != NULL && format[0] != '\0' && format[1] == '\0' && strchr ("bdxtsiynquh", format[0]) != NULL;
+}
+
+CVariant* c_variant_new_format (const char* format, ...)
+{
+    va_list   arguments;
+    CVariant* result = NULL;
+    char      tag;
+    if (!c_variant_format_is_scalar (format)) {
+        errno = EINVAL;
+        return NULL;
+    }
+    tag = format[0];
+    va_start (arguments, format);
+    switch (tag) {
+    case 'b':
+        result = c_variant_new_boolean (va_arg (arguments, int) != 0);
+        break;
+    case 'd':
+        result = c_variant_new_double (va_arg (arguments, double));
+        break;
+    case 'x':
+        result = c_variant_new_int64 (va_arg (arguments, int64_t));
+        break;
+    case 't':
+        result = c_variant_new_uint64 (va_arg (arguments, uint64_t));
+        break;
+    case 's':
+        result = c_variant_new_string (c_string_view_from_cstr (va_arg (arguments, const char*)));
+        break;
+    case 'o':
+        result = c_variant_new_object_path (c_string_view_from_cstr (va_arg (arguments, const char*)));
+        break;
+    case 'g':
+        result = c_variant_new_signature (c_string_view_from_cstr (va_arg (arguments, const char*)));
+        break;
+    case 'y':
+        result = c_variant_new_byte ((uint8_t)va_arg (arguments, int));
+        break;
+    case 'n':
+        result = c_variant_new_int16 ((int16_t)va_arg (arguments, int));
+        break;
+    case 'q':
+        result = c_variant_new_uint16 ((uint16_t)va_arg (arguments, unsigned int));
+        break;
+    case 'i':
+        result = c_variant_new_int32 ((int32_t)va_arg (arguments, int));
+        break;
+    case 'u':
+        result = c_variant_new_uint32 ((uint32_t)va_arg (arguments, unsigned int));
+        break;
+    case 'h':
+        result = c_variant_new_handle ((int32_t)va_arg (arguments, int));
+        break;
+    default:
+        errno = EINVAL;
+        break;
+    }
+    va_end (arguments);
+    return result;
 }
 
 CVariant* c_variant_new_tuple (CVariant* const* children, size_t count)
@@ -873,6 +938,65 @@ int c_variant_get_object_path (const CVariant* variant, CStringView* value)
 int c_variant_get_signature (const CVariant* variant, CStringView* value)
 {
     return c_variant_get_string_type (variant, C_VARIANT_TYPE_SIGNATURE, value);
+}
+
+int c_variant_get_format (const CVariant* variant, const char* format, ...)
+{
+    va_list arguments;
+    int     result = -1;
+    char    tag;
+    if (variant == NULL || !c_variant_format_is_scalar (format)) {
+        errno = EINVAL;
+        return -1;
+    }
+    tag = format[0];
+    va_start (arguments, format);
+    switch (tag) {
+    case 'b':
+        result = c_variant_get_boolean (variant, va_arg (arguments, bool*));
+        break;
+    case 'd':
+        result = c_variant_get_double (variant, va_arg (arguments, double*));
+        break;
+    case 'x':
+        result = c_variant_get_int64 (variant, va_arg (arguments, int64_t*));
+        break;
+    case 't':
+        result = c_variant_get_uint64 (variant, va_arg (arguments, uint64_t*));
+        break;
+    case 's':
+        result = c_variant_get_string (variant, va_arg (arguments, CStringView*));
+        break;
+    case 'o':
+        result = c_variant_get_object_path (variant, va_arg (arguments, CStringView*));
+        break;
+    case 'g':
+        result = c_variant_get_signature (variant, va_arg (arguments, CStringView*));
+        break;
+    case 'y':
+        result = c_variant_get_byte (variant, va_arg (arguments, uint8_t*));
+        break;
+    case 'n':
+        result = c_variant_get_int16 (variant, va_arg (arguments, int16_t*));
+        break;
+    case 'q':
+        result = c_variant_get_uint16 (variant, va_arg (arguments, uint16_t*));
+        break;
+    case 'i':
+        result = c_variant_get_int32 (variant, va_arg (arguments, int32_t*));
+        break;
+    case 'u':
+        result = c_variant_get_uint32 (variant, va_arg (arguments, uint32_t*));
+        break;
+    case 'h':
+        result = c_variant_get_handle (variant, va_arg (arguments, int32_t*));
+        break;
+    default:
+        errno = EINVAL;
+        break;
+    }
+    va_end (arguments);
+    return result;
 }
 
 static int c_variant_dup_string_like_array (const CVariant* variant, CVariantType elementType, char*** values,
