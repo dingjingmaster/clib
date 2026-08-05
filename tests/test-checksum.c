@@ -278,6 +278,8 @@ int main (void)
     static const unsigned char repeatedKey[20] = {0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b,
                                                   0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b, 0x0b};
     unsigned char              digest[C_SHA256_DIGEST_SIZE];
+    size_t                     required;
+    char                       text[4];
 
     test_vector ("", "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
     test_vector ("abc", "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
@@ -306,5 +308,25 @@ int main (void)
     assert (c_checksum_sha1_update (NULL, NULL, 0) == -1 && errno == EINVAL);
     errno = 0;
     assert (c_checksum_hmac_sha256 (NULL, 1, "x", 1, digest) == -1 && errno == EINVAL);
+    errno = 0;
+    assert (c_checksum_final (NULL, digest) == -1 && errno == EINVAL);
+    errno = 0;
+    required = 23;
+    assert (c_checksum_final_hex (NULL, text, sizeof (text), &required) == -1 && errno == EINVAL && required == 23);
+    {
+        CChecksum*     context = c_checksum_new (C_CHECKSUM_SHA256);
+        CChecksumSha1* sha1 = c_checksum_sha1_new ();
+        CChecksumHmac* hmac = c_checksum_hmac_new ("key", 3);
+        assert (context != NULL && sha1 != NULL && hmac != NULL);
+        errno = 0;
+        assert (c_checksum_final (context, NULL) == -1 && errno == EINVAL);
+        errno = 0;
+        assert (c_checksum_sha1_final (sha1, NULL) == -1 && errno == EINVAL);
+        errno = 0;
+        assert (c_checksum_hmac_final (hmac, NULL) == -1 && errno == EINVAL);
+        c_checksum_free (context);
+        c_checksum_sha1_free (sha1);
+        c_checksum_hmac_free (hmac);
+    }
     return 0;
 }

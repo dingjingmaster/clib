@@ -212,6 +212,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - `c_channel_read_line_utf8()` 遇到非法源编码返回 `EILSEQ`，且保持调用方的行指针和长度输出。
 - `c_channel_open()` 和 `c_channel_open_fd()` 对非法模式或无效描述符返回 `EINVAL`，不创建 Channel。
 - `c_file_mapping_open()` 对 NULL/不存在路径失败；空文件映射大小为 0、数据指针为 NULL；`c_file_mapping_free(NULL)` 安全无操作。
+- `c_checksum_final()`、`c_checksum_sha1_final()` 和 `c_checksum_hmac_final()` 对 NULL digest 返回 `EINVAL`；`c_checksum_final_hex()` 参数失败时保持 `required` 输出。
 - `CPathBuf` 拥有可变路径字符串，`push/pop` 只执行字符串拼接和末段移除，不访问文件系统。
 - `c_path_buf_normalize()` 只执行纯字符串规范化：折叠 `.`、相对 `..` 和重复分隔符，绝对路径不越过根；失败保持原值。
 - `c_path_basename()` 和 `c_path_dirname()` 返回路径分量的拥有型副本；空路径、根路径和尾分隔符按固定纯字符串规则处理。

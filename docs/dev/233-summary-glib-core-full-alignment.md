@@ -41,6 +41,7 @@
 - Channel 编码定向契约测试覆盖非法 UTF-8 行转换失败时的 `EILSEQ` 和输出保持。
 - Channel 构造定向契约测试覆盖非法模式和无效文件描述符返回 `EINVAL`。
 - FileMapping 定向契约测试覆盖 NULL/不存在路径、空文件的零长度与 NULL 数据语义。
+- Checksum 定向契约测试覆盖通用摘要、SHA-1 和 HMAC `final` 无效输出，以及 `final_hex` 参数失败时 `required` 保持。
 - 全量 `analyze` 仍被既有 clang-tidy 基线诊断阻断，主要集中于 `variant.c`、`variant-type.c` 和 `variant-serialize.c`。
 
 ## 审视与残余风险
