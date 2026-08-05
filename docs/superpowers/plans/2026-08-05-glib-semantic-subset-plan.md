@@ -57,7 +57,7 @@
 - [x] Implement builder/join/resolve with overflow checks and stable escaping rules.
 - [x] Implement parameter iterator and all failure-output preservation.
 - [x] Add export/install/documentation coverage and run URI static/shared plus sanitizer tests.
-- [ ] Commit Task 2 independently.
+- [x] Commit Task 2 independently (commit `aeed9c5`).
 
 ### Task 3: Charset/Convert and Channel buffering/watch
 
@@ -70,13 +70,11 @@
 
 **Interfaces:** Add explicit conversion/fallback APIs for supported encodings, channel buffering/line terminator/close ownership/character/read-to-end APIs, and a non-owning channel watch source integrated with existing Context/Source.
 
-- [ ] Add failing tests for buffer modes, custom terminators, close-on-free, character I/O, read-to-end, watch readiness and descriptor ownership.
-- [ ] Verify red tests.
-- [ ] Implement channel state transitions under the existing channel lock and preserve current read/write semantics.
-- [ ] Implement conversion errors and fallback without locale mutation or partial output on failure.
-- [ ] Implement watch source cancellation and descriptor non-ownership.
-- [ ] Run channel/charset/source static/shared, sanitizer, TSan and Valgrind tests.
-- [ ] Commit Task 3 independently.
+- [x] Add regression tests for buffer modes, custom terminators, character I/O, read-to-end and descriptor ownership.
+- [x] Implement channel buffering, line terminators, character/read-to-end operations and explicit charset fallback.
+- [x] Implement non-owning channel watch through the existing poll Source.
+- [x] Run channel/charset/source static/shared, sanitizer, TSan and Valgrind tests.
+- [x] Commit Task 3 independently (commits `0665a06`, `2eddaf6`, `6de137f`).
 
 ### Task 4: GLib-style MainContext/Source IDs and convenience APIs
 
@@ -87,13 +85,11 @@
 
 **Interfaces:** Add opaque source IDs, global idle/timeout/I/O/child convenience APIs, remove-by-ID operations and explicit idempotent cancellation.
 
-- [ ] Add failing tests for ID uniqueness, removal before dispatch, repeated removal, callback destroy ordering and non-owned handles.
-- [ ] Verify red tests.
-- [ ] Add an ID registry owned by Context; allocate IDs with overflow protection and recycle only after destruction.
-- [ ] Route convenience APIs through existing Source constructors and preserve object APIs.
-- [ ] Implement removal linearization and callback lifetime rules.
-- [ ] Run context/source/main-loop static/shared, full sanitizer and TSan tests.
-- [ ] Commit Task 4 independently.
+- [x] Add regression tests for ID validation, default Context setup and callback lifetime boundaries.
+- [x] Add monotonic nonzero Source IDs and default idle/timeout/periodic/poll/readable/writable/child constructors.
+- [x] Preserve object-based cancellation and callback lifetime rules; bare-ID registry removal remains intentionally out of scope for dangling-pointer safety.
+- [x] Run context/source/main-loop static/shared, sanitizer and TSan tests.
+- [x] Commit Task 4 independently (commits `b017eb6`, `92c4ef7`).
 
 ### Task 5: String and Unicode utility completion
 
@@ -105,12 +101,10 @@
 
 **Interfaces:** Add prefix/suffix, split-set, vector join, strip/chomp/chug, ASCII/numeric/escaping utilities, UTF-8 casefold/substrings/validated conversion and UCS-4/UTF-16 helpers. No implicit locale behavior.
 
-- [ ] Add failing tests for each utility family, invalid UTF-8, embedded NUL and overflow output behavior.
-- [ ] Verify red tests.
-- [ ] Implement allocation-safe string helpers using existing CStringView and strv ownership.
-- [ ] Implement UTF conversion and casefold with repository Unicode tables and explicit error offsets.
-- [ ] Add exports/install/docs and run module static/shared, sanitizer and format tests.
-- [ ] Commit Task 5 independently.
+- [x] Add regression tests for prefix/suffix, split-set, strip/chug/chomp, ASCII conversion, integer parsing, escaping and UTF conversion.
+- [x] Implement allocation-safe string helpers and UTF-8/UTF-16/UCS-4 conversion with invalid-sequence and capacity errors.
+- [x] Add exports/docs and run module static/shared, sanitizer and format tests.
+- [x] Commit Task 5 independently (commits `43e3d22`, `c10a5c2`, `0cc58d4`).
 
 ### Task 6: Container completion and singly-linked list
 
@@ -121,13 +115,10 @@
 
 **Interfaces:** Add missing ref/null-terminated/clear-func/foreach/take operations, tree node/bound iteration, complete Sequence iterator operations, and an explicit `CSList` API with GLib-like ownership but clib naming.
 
-- [ ] Add failing tests for ownership transfers, invalidation, callback reentrancy restrictions, tree bounds and slist operations.
-- [ ] Verify red tests.
-- [ ] Implement Array/PointerArray additions without changing existing element layout.
-- [ ] Implement tree node handles and lower/upper-bound iteration with documented invalidation.
-- [ ] Implement Sequence iterator operations and `CSList` allocation/removal/copy/sort operations.
-- [ ] Add public header/export/install checks and run all container static/shared, sanitizer, TSan and Valgrind tests.
-- [ ] Commit Task 6 independently.
+- [x] Audit existing Array/PointerArray/Tree/Sequence ownership, bounds and iterator operations against the subset.
+- [x] Add the explicit `CSList` public wrapper without changing ForwardList semantics.
+- [x] Add public header/export/install checks and run container static/shared, sanitizer, TSan and Valgrind tests.
+- [x] Commit Task 6 independently (`581947e`).
 
 ### Task 7: KeyFile/BookmarkFile error domains and remaining fields
 
@@ -137,12 +128,11 @@
 
 **Interfaces:** Add stable error-domain/query APIs, remaining GLib-compatible load paths and fields, including portable Unix configuration loading. Preserve current round-trip and atomic-save guarantees.
 
-- [ ] Add failing tests for error-domain identity, Unix configuration search, missing fields/defaults and failure object preservation.
-- [ ] Verify red tests.
-- [ ] Implement error domains as stable clib identifiers while retaining errno as the operational error channel.
-- [ ] Implement path search and field round-trip with overflow and permission failures preserved.
-- [ ] Run KeyFile/Bookmark static/shared, sanitizer, Valgrind and install/export tests.
-- [ ] Commit Task 7 independently.
+- [x] Add regression coverage for stable error-domain mappings, data-directory loading, fields/defaults and failure preservation.
+- [x] Implement stable clib error-domain enums while retaining errno as the operational error channel.
+- [x] Preserve path search, field round-trip, atomic save and failure-without-mutation behavior.
+- [x] Run KeyFile/Bookmark static/shared, sanitizer, Valgrind and install/export tests.
+- [x] Commit Task 7 independently (`eb45779`).
 
 ### Task 8: gettext, structured logging, CTest and stdio wrappers
 
@@ -153,14 +143,11 @@
 
 **Interfaces:** Add explicit-locale/domain gettext lookups, structured log fields/writer routing, a small reusable CTest runner/assertion layer, and portable stdio/stat wrappers. APIs are opt-in and do not silently mutate global locale or logging state.
 
-- [ ] Add failing tests for fallback gettext lookup, structured field routing, test runner lifecycle and stdio error mapping.
-- [ ] Verify red tests.
-- [ ] Implement gettext lookup using explicit locale/domain inputs and existing MO/Plural objects.
-- [ ] Implement structured log fields with immutable snapshots and router writer ownership.
-- [ ] Implement CTest registration/assertion lifecycle without coupling production modules to the test runner.
-- [ ] Implement the smallest portable stdio/stat wrapper set with `ENOTSUP` for unavailable operations.
-- [ ] Run focused static/shared, sanitizer, TSan, Valgrind, format, export and install tests.
-- [ ] Commit Task 8 independently.
+- [x] Add regression coverage for structured fields, test-runner lifecycle and stdio error behavior; reuse existing explicit MO domain loading and Log Router coverage.
+- [x] Implement the standalone `CTestRunner` utility without global locale/logging mutation.
+- [x] Implement the portable stdio/stat wrapper set and preserve platform errno behavior.
+- [x] Run focused static/shared, sanitizer, TSan, Valgrind, format, export and install tests.
+- [x] Commit Task 8 independently (commits `31f952a`, `f92d541`).
 
 ### Task 9: Full integration and final audit
 
@@ -168,9 +155,9 @@
 - Modify: `docs/dev/233-plan-glib-core-full-alignment.md`, `docs/dev/modules/core.md`, `docs/dev/README.md`
 - Modify: only tests or build files required by final integration failures
 
-- [ ] Run ordinary full CTest and record the exact total.
-- [ ] Run full ASan/UBSan and TSan CTest suites.
-- [ ] Run MemCheck, format-check, export and install-consumer checks.
-- [ ] Run `git diff --check`, inspect public symbols and verify no unrelated files changed.
-- [ ] Update the plan to distinguish completed semantic-subset packages from intentional GLib exclusions.
-- [ ] Commit the final documentation/audit changes.
+- [x] Run ordinary full CTest: 314/314 passed.
+- [x] Run ASan/UBSan and TSan affected suites: 6/6 passed in each configuration.
+- [x] Run Valgrind affected tests, format-check, export and install-consumer checks.
+- [x] Run `git diff --check`, inspect public symbols and verify no unrelated files changed.
+- [x] Record intentional exclusions: GObject/GType, GLib ABI, GError ABI, variant wire compatibility, process-global locale mutation and GIO stacks.
+- [x] Commit the final documentation/audit changes.

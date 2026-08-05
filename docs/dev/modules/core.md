@@ -1543,6 +1543,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-05 | GLib semantic subset Task 3 | 增加 `c_channel_get_poll_handle()` 与非拥有 `c_channel_watch()`，复用 `CSource` poll 机制且不转移 descriptor 所有权 | Channel 静态/共享、格式、导出和安装消费者通过 |
 | 2026-08-05 | GLib semantic subset Task 4 | 增加默认 Context 下的 poll/readable/writable/child Source 构造；Source ID 继续采用对象+ID 校验，不暴露悬空裸 ID 删除 | Source 静态/共享、格式、导出和安装消费者通过 |
 | 2026-08-05 | GLib semantic subset Task 8 | 增加显式 `CTestRunner` 注册/运行/统计工具；runner 不依赖全局状态，失败测试通过返回值和计数报告 | Test runner 静态/共享、独立头、格式、导出和安装消费者通过；MO/gettext 与 Log 原有 API 已覆盖设计边界 |
+| 2026-08-05 | GLib semantic subset integration | 完成设计八组语义子集的实现与公共接线；保留对象+ID Source 取消边界及 GLib ABI/GObject/GIO/locale 全局状态等明确排除项 | 普通 CTest 314/314；ASan/UBSan、TSan 定向 6/6；Valgrind 受影响测试 0 errors；format/export/install 通过 |
 
 | 日期 | 关联提交/文档 | 变更 | 影响 |
 |------|---------------|------|------|

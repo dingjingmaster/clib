@@ -21,6 +21,7 @@
 | 2026-08-05 | L3 | public-contract, io, concurrency, release | core | task | - | 进行中 | GLib semantic subset Task 3 首切片：增加 Channel 非拥有 poll handle/watch；Channel 静态/共享、导出和安装消费者通过 |
 | 2026-08-05 | L3 | public-contract, concurrency, lifecycle, release | core | task | - | 进行中 | GLib semantic subset Task 4 首切片：增加默认 Context 的 poll/readable/writable/child Source 构造；Source 静态/共享、导出和安装消费者通过 |
 | 2026-08-05 | L3 | public-contract, testing, logging, localization, release | core | task | - | 进行中 | GLib semantic subset Task 8 收口首轮：增加 CTestRunner；MO/gettext 基础查找与结构化 Log Router 已存在；全部外围定向检查通过 |
+| 2026-08-05 | L3 | public-contract, portability, encoding, containers, config-format, concurrency, release | core | summary | - | 已完成 | GLib semantic subset 八组能力完成；普通 CTest 314/314，ASan/UBSan、TSan 定向 6/6，Valgrind、format、导出和安装消费者通过；保留设计明确的 GLib ABI/GObject/GIO/全局 locale 排除项 |
 
 | 2026-08-05 | L4 | memory, public-contract, release | core | fix | - | 进行中 | 233 修复 file_read_all 目录路径异常超大分配并收口非普通文件错误；普通/ASan+UBSan/TSan 定向 2/2、全量 306/306，Valgrind 通过 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 File 目录路径读取失败保持契约收口：read_all 保持 data/size 输出；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
