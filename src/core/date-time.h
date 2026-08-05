@@ -45,10 +45,14 @@ C_API int c_datetime_init_today_local (CDateTime* dateTime);
 C_API int c_datetime_from_unix_us (CDateTime* dateTime, int64_t unixUs);
 /** 从 Unix 微秒时间戳初始化带固定 UTC 偏移的日期时间。 */
 C_API int c_datetime_from_unix_us_offset (CDateTime* dateTime, int64_t unixUs, int32_t utcOffsetSeconds);
+/** 从 Unix 微秒时间戳按调用时系统固定偏移初始化。 */
+C_API int c_datetime_from_unix_us_local (CDateTime* dateTime, int64_t unixUs);
 /** 从 Unix 秒时间戳初始化 UTC 日期时间；秒值不包含小数。 */
 C_API int c_datetime_from_unix_seconds (CDateTime* dateTime, int64_t unixSeconds);
 /** 从 Unix 秒时间戳初始化带固定 UTC 偏移的日期时间。 */
 C_API int c_datetime_from_unix_seconds_offset (CDateTime* dateTime, int64_t unixSeconds, int32_t utcOffsetSeconds);
+/** 从 Unix 秒时间戳按调用时系统固定偏移初始化。 */
+C_API int c_datetime_from_unix_seconds_local (CDateTime* dateTime, int64_t unixSeconds);
 /** 从 Unix 秒时间戳初始化命名时区日期时间。 */
 C_API int c_datetime_from_unix_seconds_timezone (CDateTime* dateTime, int64_t unixSeconds, const CTimeZoneRules* rules);
 /** 从 Unix 微秒时间戳初始化命名时区日期时间。 */

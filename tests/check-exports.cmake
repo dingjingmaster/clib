@@ -182,8 +182,10 @@ set(
     c_datetime_init_today_local
     c_datetime_from_unix_us
     c_datetime_from_unix_us_offset
+    c_datetime_from_unix_us_local
     c_datetime_from_unix_seconds
     c_datetime_from_unix_seconds_offset
+    c_datetime_from_unix_seconds_local
     c_datetime_from_unix_seconds_timezone
     c_datetime_from_unix_us_timezone
     c_datetime_to_unix_us

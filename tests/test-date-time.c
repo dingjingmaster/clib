@@ -49,6 +49,9 @@ int main (void)
     assert (c_datetime_to_unix_us (&dateTime, &unixUs) == 0 && unixUs == 0);
     assert (c_datetime_from_unix_us_offset (&shifted, 0, 3600) == 0);
     assert (c_datetime_get_offset (&shifted, &offset) == 0 && offset == 3600);
+    assert (c_datetime_from_unix_us_local (&shifted, 0) == 0);
+    assert (c_datetime_get_offset (&shifted, &offset) == 0 && offset >= -86400 && offset <= 86400);
+    assert (c_datetime_from_unix_seconds_local (&shifted, 0) == 0);
     assert (c_datetime_to_unix_us (&shifted, &unixUs) == 0 && unixUs == 0);
     {
         CDateTime before = shifted;
