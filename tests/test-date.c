@@ -1,8 +1,10 @@
 #include <clib/date.h>
+#include <clib/memory.h>
 
 #include <assert.h>
 #include <errno.h>
 #include <stdint.h>
+#include <string.h>
 
 int main (void)
 {
@@ -16,6 +18,8 @@ int main (void)
     uint32_t  day;
     uint32_t  week;
     struct tm brokenDown;
+    char*     formatted;
+    size_t    formattedSize;
 
     assert (c_date_init (&date, 2000, 2, 29));
     assert (c_date_is_leap_year (2000));
@@ -38,6 +42,9 @@ int main (void)
     assert (c_date_to_struct_tm (&date, &brokenDown) == 0 && brokenDown.tm_year == 100 && brokenDown.tm_mon == 1 &&
             brokenDown.tm_mday == 29 && brokenDown.tm_yday == 59 && brokenDown.tm_wday == 2 &&
             brokenDown.tm_hour == 0 && brokenDown.tm_isdst == -1);
+    assert (c_date_format (&date, c_string_view_from_cstr ("%Y-%m-%d"), &formatted, &formattedSize) == 0 &&
+            formattedSize == 10 && strcmp (formatted, "2000-02-29") == 0);
+    c_free (formatted);
     assert (!c_date_is_first_of_month (&date));
     assert (c_date_is_last_of_month (&date));
     assert (c_date_get_iso_week (&date, &week) == 0 && week == 9);

@@ -173,6 +173,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - 日期运算使用项目内置的公历序列算法，`c_date_days_between()` 返回 `right - left` 的天数，`c_date_add_days()` 超出年份范围时保持原值并失败。`c_date_days_in_month()`/`c_date_get_days_in_month()` 查询月份天数；`c_date_get_julian()`/`c_date_init_julian()` 使用公元 1 年 1 月 1 日为 1 的 Gregorian Julian day number；`c_date_is_first_of_month()`/`c_date_is_last_of_month()` 提供月边界判断，`c_date_get_iso_week()` 提供 ISO 8601 周编号，`c_date_get_week_of_year()` 支持任意 ISO 星期起始日，`c_date_get_week_number()` 提供以周日或周一为周起点且允许第 0 周的年度周号，另提供 monday/sunday/ISO8601 兼容命名入口以及指定年份周数查询；`c_date_add_months()` 和 `c_date_add_years()` 在目标月份没有原日时截断到月末，越界时保持原值并失败。
 - `c_date_clamp()` 将有效日期限制到闭区间，`c_date_order()` 将两个有效日期按升序排列；无效日期或反向边界返回失败并设置 `EINVAL`。
 - `c_date_to_struct_tm()` 将有效日期转换为午夜 `struct tm`，填充年月日、年内日和星期，`tm_isdst` 固定为 `-1`；失败时不修改输出。
+- `c_date_format_pattern()`/`c_date_format()` 使用标准 `strftime` 日期模板生成拥有型文本，支持任意不含 NUL 的 `CStringView` 模板，结果使用 `c_free()` 释放。
 
 ### 2.5 DateTime
 
@@ -1135,6 +1136,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-04 | task | 扩展 M2 CDateTime 瞬时哈希 | 增加基于 Unix 微秒值的稳定哈希、不同偏移一致性和无效参数测试与导出接线 | 定向构建、全量 CTest、格式和导出检查通过 |
 | 2026-08-05 | task | 增加 Date clamp/order 辅助能力 | 增加有效日期闭区间限制与升序排列入口，覆盖边界、交换和无效边界 | Date 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-05 | task | 增加 Date struct tm 转换 | 增加公历日期到标准 `struct tm` 的午夜字段转换和原子失败语义 | Date 静态/共享、导出和全量 CTest 通过 |
+| 2026-08-05 | task | 增加 Date pattern 格式化 | 增加基于 `strftime` 的日期模板和兼容格式化入口，覆盖标准年月日输出 | Date 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-04 | task | 扩展 M2 CDate 内容相等判断 | 增加日期值 equality、差异值和无效参数测试与导出接线 | 定向构建、全量 CTest、格式和导出检查通过 |
 | 2026-08-04 | task | 扩展 M2 CDate 内容哈希 | 增加稳定日期哈希、相等值一致性和无效参数测试与导出接线 | 定向构建、全量 CTest、格式和导出检查通过 |
 | 2026-08-01 | task | 完成 M6 CUuid 子项目 | 完成规范 UUID 解析、格式化、UUID v4 生成和发布接线 | Linux dev 与 ASan/UBSan 144/144；非 Linux 平台仍待验证 |

@@ -1,7 +1,10 @@
 #include "date.h"
 
+#include "memory.h"
+
 #include <errno.h>
 #include <limits.h>
+#include <string.h>
 #include <time.h>
 
 static bool c_date_leap_year (int32_t year)
@@ -541,6 +544,68 @@ int c_date_to_struct_tm (const CDate* date, struct tm* result)
     converted.tm_isdst = -1;
     *result = converted;
     return 0;
+}
+
+int c_date_format_pattern (const CDate* date, CStringView pattern, char** text, size_t* size)
+{
+    struct tm converted;
+    char*     format;
+    char*     output;
+    size_t    capacity = 64;
+    size_t    length;
+
+    if (!c_date_is_valid (date) || pattern.data == NULL || text == NULL || size == NULL ||
+        memchr (pattern.data, '\0', pattern.size) != NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_date_to_struct_tm (date, &converted) != 0)
+        return -1;
+    if (pattern.size == SIZE_MAX) {
+        errno = EOVERFLOW;
+        return -1;
+    }
+    format = c_malloc (pattern.size + 1);
+    if (format == NULL)
+        return -1;
+    memcpy (format, pattern.data, pattern.size);
+    format[pattern.size] = '\0';
+    if (pattern.size == 0) {
+        c_free (format);
+        output = c_malloc (1);
+        if (output == NULL)
+            return -1;
+        output[0] = '\0';
+        *text = output;
+        *size = 0;
+        return 0;
+    }
+    for (;;) {
+        output = c_malloc (capacity);
+        if (output == NULL) {
+            c_free (format);
+            return -1;
+        }
+        length = strftime (output, capacity, format, &converted);
+        if (length != 0) {
+            c_free (format);
+            *text = output;
+            *size = length;
+            return 0;
+        }
+        c_free (output);
+        if (capacity > SIZE_MAX / 2 || capacity >= 1024 * 1024) {
+            c_free (format);
+            errno = ERANGE;
+            return -1;
+        }
+        capacity *= 2;
+    }
+}
+
+int c_date_format (const CDate* date, CStringView pattern, char** text, size_t* size)
+{
+    return c_date_format_pattern (date, pattern, text, size);
 }
 
 bool c_date_add_days (CDate* date, int64_t days)

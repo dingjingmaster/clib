@@ -2,6 +2,7 @@
 #define CLIB_DATE_H
 
 #include <clib/macro.h>
+#include <clib/string-view.h>
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -92,6 +93,10 @@ C_API bool c_date_clamp (CDate* date, const CDate* minimum, const CDate* maximum
 C_API bool c_date_order (CDate* left, CDate* right);
 /** 将日期转换为标准 struct tm；时间字段固定为午夜且不携带夏令时信息。 */
 C_API int c_date_to_struct_tm (const CDate* date, struct tm* result);
+/** 按 strftime 风格日期模板格式化；结果使用 c_free() 释放。 */
+C_API int c_date_format_pattern (const CDate* date, CStringView pattern, char** text, size_t* size);
+/** Date 格式化兼容入口，语义等同于 c_date_format_pattern()。 */
+C_API int c_date_format (const CDate* date, CStringView pattern, char** text, size_t* size);
 /** 将日期增加 days 天。 */
 C_API bool c_date_add_days (CDate* date, int64_t days);
 /** 将日期增加 months 个月；目标月份没有原日时截断到月末。 */
