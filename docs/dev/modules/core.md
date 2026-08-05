@@ -1577,6 +1577,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 - GVariant 增加 `c_variant_get_normal_form()`；普通值返回新引用，非普通字典递归复制并去除重复键（保留首次条目），容器子值保持引用安全。
 - GVariant raw data 入口补齐：`get_data/store/get_data_as_bytes/new_from_bytes/byteswap` 复用 canonical binary 编码；对象内缓存 raw data 以提供借用指针，`byteswap` 覆盖标量和递归容器。
 - GVariant format API 增加 `c_variant_new_va()` 与 `c_variant_get_va()`，复用既有递归 format 构造/读取语义，便于封装 GLib 风格 varargs 转发。
+- Option parser 增加轻量 `COptionGroup` 对象层：支持 group 独立 entries、pre/post parse hooks、context 接收 option group 与 main group，解析核心仍复用既有 `c_option_parse()`。
 - GSequence 增加有序 `search/lookup` 与半开区间 `range_midpoint`；`search` 复用 lower-bound 插入位置语义，`lookup` 在该位置做等值确认并报告 found。
 - File/Path 增加 `c_file_open_temp_template()`、`c_file_create_temp_template()`、`c_build_pathv()`、`c_build_filenamev()` 和 `c_path_canonicalize()`；模板临时文件要求 `XXXXXX` 占位符，canonicalize 只做字符串级规范化，不解析符号链接。
 - Poll 在 POSIX 平台不再依赖非标准 `NFDS_MAX`，改用 `nfds_t` 可表示范围作为溢出边界。

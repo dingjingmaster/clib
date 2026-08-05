@@ -23,7 +23,9 @@ typedef enum
 } COptionArg;
 
 typedef struct _COptionContext COptionContext;
+typedef struct _COptionGroup   COptionGroup;
 typedef bool (*COptionContextCallback) (int* argc, char*** argv, void* userData);
+typedef bool (*COptionGroupCallback) (COptionGroup* group, void* userData);
 
 typedef struct
 {
@@ -43,12 +45,21 @@ C_API COptionContext* c_option_context_new (const char* summary);
 C_API int             c_option_context_add_entries (COptionContext* context, const COptionEntry* entries, size_t count);
 C_API int         c_option_context_add_group (COptionContext* context, const char* title, const COptionEntry* entries,
                                               size_t count);
+C_API int         c_option_context_add_option_group (COptionContext* context, COptionGroup* group);
+C_API int         c_option_context_set_main_group (COptionContext* context, COptionGroup* group);
 C_API const char* c_option_context_get_summary (const COptionContext* context);
 /** 生成上下文帮助文本；结果使用 c_free() 释放。 */
 C_API int  c_option_context_get_help (const COptionContext* context, char** help);
 C_API int  c_option_context_set_callback (COptionContext* context, COptionContextCallback callback, void* userData);
 C_API int  c_option_context_parse (COptionContext* context, int* argc, char*** argv, bool ignoreUnknown);
 C_API void c_option_context_free (COptionContext* context);
+
+C_API COptionGroup* c_option_group_new (const char* title);
+C_API int           c_option_group_add_entries (COptionGroup* group, const COptionEntry* entries, size_t count);
+C_API int c_option_group_set_parse_hooks (COptionGroup* group, COptionGroupCallback preParse,
+                                          COptionGroupCallback postParse, void* userData);
+C_API const char* c_option_group_get_title (const COptionGroup* group);
+C_API void        c_option_group_free (COptionGroup* group);
 
 C_END_EXTERN_C
 

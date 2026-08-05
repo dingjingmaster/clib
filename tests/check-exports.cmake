@@ -1025,11 +1025,18 @@ set(
     c_option_context_new
     c_option_context_add_entries
     c_option_context_add_group
+    c_option_context_add_option_group
+    c_option_context_set_main_group
     c_option_context_get_summary
     c_option_context_get_help
     c_option_context_set_callback
     c_option_context_parse
     c_option_context_free
+    c_option_group_new
+    c_option_group_add_entries
+    c_option_group_set_parse_hooks
+    c_option_group_get_title
+    c_option_group_free
     c_mo_catalog_free
     c_mo_catalog_load
     c_mo_catalog_load_from_file

@@ -11,6 +11,16 @@
 #include <limits.h>
 #include <string.h>
 
+struct _COptionGroup
+{
+    char*                title;
+    COptionEntry*        entries;
+    size_t               count;
+    COptionGroupCallback preParse;
+    COptionGroupCallback postParse;
+    void*                callbackData;
+};
+
 struct _COptionContext
 {
     char*                  summary;
@@ -21,10 +31,17 @@ struct _COptionContext
     void*                  callbackData;
     struct
     {
-        char*  title;
-        size_t first;
+        char*                title;
+        size_t               first;
+        COptionGroupCallback preParse;
+        COptionGroupCallback postParse;
+        void*                callbackData;
     }*     groups;
     size_t groupCount;
+    COptionGroupCallback mainPreParse;
+    COptionGroupCallback mainPostParse;
+    void*                mainCallbackData;
+    COptionGroup         mainCallbackGroup;
 };
 
 static const COptionEntry* c_option_long (const COptionEntry* entries, size_t count, const char* name, size_t size)
@@ -299,11 +316,68 @@ int c_option_context_add_group (COptionContext* context, const char* title, cons
     context->groups = groups;
     context->groups[context->groupCount].title = groupTitle;
     context->groups[context->groupCount].first = context->count;
+    context->groups[context->groupCount].preParse = NULL;
+    context->groups[context->groupCount].postParse = NULL;
+    context->groups[context->groupCount].callbackData = NULL;
     if (count != 0 && c_option_context_add_entries (context, entries, count) != 0) {
         c_free (groupTitle);
         return -1;
     }
     context->groupCount++;
+    return 0;
+}
+
+int c_option_context_add_option_group (COptionContext* context, COptionGroup* group)
+{
+    char* groupTitle;
+    void* groups;
+
+    if (context == NULL || group == NULL || context->parsed) {
+        errno = EINVAL;
+        return -1;
+    }
+    groupTitle = c_strdup (group->title == NULL ? "" : group->title);
+    if (groupTitle == NULL)
+        return -1;
+    groups = c_realloc_array (context->groups, context->groupCount + 1, sizeof (*context->groups));
+    if (groups == NULL) {
+        c_free (groupTitle);
+        return -1;
+    }
+    context->groups = groups;
+    context->groups[context->groupCount].title = groupTitle;
+    context->groups[context->groupCount].first = context->count;
+    context->groups[context->groupCount].preParse = group->preParse;
+    context->groups[context->groupCount].postParse = group->postParse;
+    context->groups[context->groupCount].callbackData = group->callbackData;
+    if (group->count != 0 && c_option_context_add_entries (context, group->entries, group->count) != 0) {
+        c_free (groupTitle);
+        return -1;
+    }
+    context->groupCount++;
+    c_option_group_free (group);
+    return 0;
+}
+
+int c_option_context_set_main_group (COptionContext* context, COptionGroup* group)
+{
+    if (context == NULL || group == NULL || context->parsed) {
+        errno = EINVAL;
+        return -1;
+    }
+    context->mainPreParse = group->preParse;
+    context->mainPostParse = group->postParse;
+    context->mainCallbackData = group->callbackData;
+    context->mainCallbackGroup = *group;
+    if (group->count != 0 && c_option_context_add_entries (context, group->entries, group->count) != 0) {
+        context->mainCallbackGroup.title = NULL;
+        context->mainCallbackGroup.entries = NULL;
+        return -1;
+    }
+    group->title = NULL;
+    group->entries = NULL;
+    group->count = 0;
+    c_option_group_free (group);
     return 0;
 }
 
@@ -387,13 +461,55 @@ int c_option_context_set_callback (COptionContext* context, COptionContextCallba
 
 int c_option_context_parse (COptionContext* context, int* argc, char*** argv, bool ignoreUnknown)
 {
+    size_t index;
     if (context == NULL || context->parsed) {
         errno = EINVAL;
         return -1;
     }
+    if (context->mainPreParse != NULL && !context->mainPreParse (&context->mainCallbackGroup, context->mainCallbackData)) {
+        errno = EINVAL;
+        return -1;
+    }
+    for (index = 0; index != context->groupCount; ++index) {
+        if (context->groups[index].preParse != NULL) {
+            COptionGroup group = {context->groups[index].title,
+                                  context->entries + context->groups[index].first,
+                                  index + 1 == context->groupCount ? context->count - context->groups[index].first
+                                                                   : context->groups[index + 1].first -
+                                                                         context->groups[index].first,
+                                  context->groups[index].preParse,
+                                  context->groups[index].postParse,
+                                  context->groups[index].callbackData};
+            if (!context->groups[index].preParse (&group, context->groups[index].callbackData)) {
+                errno = EINVAL;
+                return -1;
+            }
+        }
+    }
     if (c_option_parse (argc, argv, context->entries, context->count, ignoreUnknown) != 0)
         return -1;
     context->parsed = true;
+    for (index = 0; index != context->groupCount; ++index) {
+        if (context->groups[index].postParse != NULL) {
+            COptionGroup group = {context->groups[index].title,
+                                  context->entries + context->groups[index].first,
+                                  index + 1 == context->groupCount ? context->count - context->groups[index].first
+                                                                   : context->groups[index + 1].first -
+                                                                         context->groups[index].first,
+                                  context->groups[index].preParse,
+                                  context->groups[index].postParse,
+                                  context->groups[index].callbackData};
+            if (!context->groups[index].postParse (&group, context->groups[index].callbackData)) {
+                errno = EINVAL;
+                return -1;
+            }
+        }
+    }
+    if (context->mainPostParse != NULL &&
+        !context->mainPostParse (&context->mainCallbackGroup, context->mainCallbackData)) {
+        errno = EINVAL;
+        return -1;
+    }
     if (context->callback != NULL && !context->callback (argc, argv, context->callbackData)) {
         errno = EINVAL;
         return -1;
@@ -410,6 +526,68 @@ void c_option_context_free (COptionContext* context)
         for (index = 0; index != context->groupCount; ++index)
             c_free (context->groups[index].title);
         c_free (context->groups);
+        c_free (context->mainCallbackGroup.title);
+        c_free (context->mainCallbackGroup.entries);
         c_free (context);
+    }
+}
+
+COptionGroup* c_option_group_new (const char* title)
+{
+    COptionGroup* group = c_malloc0 (sizeof (*group));
+    if (group == NULL)
+        return NULL;
+    if (title != NULL) {
+        group->title = c_strdup (title);
+        if (group->title == NULL) {
+            c_option_group_free (group);
+            return NULL;
+        }
+    }
+    return group;
+}
+
+int c_option_group_add_entries (COptionGroup* group, const COptionEntry* entries, size_t count)
+{
+    COptionEntry* copy;
+    if (group == NULL || (count != 0 && entries == NULL)) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (count == 0)
+        return 0;
+    copy = c_realloc_array (group->entries, group->count + count, sizeof (*copy));
+    if (copy == NULL)
+        return -1;
+    memcpy (copy + group->count, entries, count * sizeof (*copy));
+    group->entries = copy;
+    group->count += count;
+    return 0;
+}
+
+int c_option_group_set_parse_hooks (COptionGroup* group, COptionGroupCallback preParse,
+                                    COptionGroupCallback postParse, void* userData)
+{
+    if (group == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    group->preParse = preParse;
+    group->postParse = postParse;
+    group->callbackData = userData;
+    return 0;
+}
+
+const char* c_option_group_get_title (const COptionGroup* group)
+{
+    return group == NULL ? NULL : group->title;
+}
+
+void c_option_group_free (COptionGroup* group)
+{
+    if (group != NULL) {
+        c_free (group->title);
+        c_free (group->entries);
+        c_free (group);
     }
 }

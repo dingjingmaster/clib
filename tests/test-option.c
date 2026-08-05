@@ -14,6 +14,14 @@ static bool check_callback (int* argc, char*** argv, void* userData)
     return *called;
 }
 
+static bool option_group_callback (COptionGroup* group, void* userData)
+{
+    int* calls = userData;
+    assert (group != NULL);
+    ++*calls;
+    return true;
+}
+
 static void test_context (void)
 {
     bool            verbose = false;
@@ -51,6 +59,42 @@ static void test_group_help (void)
     assert (c_option_context_get_help (context, &help) == 0);
     assert (strcmp (help, "summary\nOutput:\n  -q, --quiet\n") == 0);
     c_free (help);
+    c_option_context_free (context);
+}
+
+static void test_option_group_object (void)
+{
+    COptionContext* context = c_option_context_new ("groups");
+    COptionGroup*   group = c_option_group_new ("Advanced");
+    COptionGroup*   mainGroup = c_option_group_new ("Main");
+    bool            debug = false;
+    bool            quiet = false;
+    int             calls = 0;
+    COptionEntry    debugEntry = {"debug", 'd', C_OPTION_ARG_NONE, &debug};
+    COptionEntry    quietEntry = {"quiet", 'q', C_OPTION_ARG_NONE, &quiet};
+    char            arg0[] = "app";
+    char            arg1[] = "--debug";
+    char            arg2[] = "-q";
+    char*           arguments[] = {arg0, arg1, arg2, NULL};
+    char**          argumentPointer = arguments;
+    int             argumentCount = 3;
+    char*           help;
+
+    assert (context != NULL);
+    assert (group != NULL);
+    assert (mainGroup != NULL);
+    assert (strcmp (c_option_group_get_title (group), "Advanced") == 0);
+    assert (c_option_group_add_entries (group, &debugEntry, 1) == 0);
+    assert (c_option_group_set_parse_hooks (group, option_group_callback, option_group_callback, &calls) == 0);
+    assert (c_option_group_add_entries (mainGroup, &quietEntry, 1) == 0);
+    assert (c_option_group_set_parse_hooks (mainGroup, option_group_callback, option_group_callback, &calls) == 0);
+    assert (c_option_context_add_option_group (context, group) == 0);
+    assert (c_option_context_set_main_group (context, mainGroup) == 0);
+    assert (c_option_context_get_help (context, &help) == 0 &&
+            strcmp (help, "groups\nAdvanced:\n  -d, --debug\n  -q, --quiet\n") == 0);
+    c_free (help);
+    assert (c_option_context_parse (context, &argumentCount, &argumentPointer, false) == 0);
+    assert (debug && quiet && argumentCount == 1 && calls == 4);
     c_option_context_free (context);
 }
 
@@ -153,5 +197,6 @@ int main (void)
     }
     test_context ();
     test_group_help ();
+    test_option_group_object ();
     return 0;
 }
