@@ -30,6 +30,16 @@ C_API size_t       c_test_runner_size (const CTestRunner* runner);
 C_API int          c_test_runner_run_one (CTestRunner* runner, size_t index, int* result);
 C_API int          c_test_runner_get_name (const CTestRunner* runner, size_t index, const char** name);
 C_API int          c_test_runner_set_filter (CTestRunner* runner, CStringView filter);
+C_API int          c_test_runner_message (CTestRunner* runner, const char* message);
+C_API size_t       c_test_runner_message_count (const CTestRunner* runner);
+C_API int          c_test_runner_get_message (const CTestRunner* runner, size_t index, const char** message);
+C_API int          c_test_runner_summary (CTestRunner* runner, const char* summary);
+C_API size_t       c_test_runner_summary_count (const CTestRunner* runner);
+C_API int          c_test_runner_get_summary (const CTestRunner* runner, size_t index, const char** summary);
+C_API int          c_test_runner_bug_base (CTestRunner* runner, const char* uriPattern);
+C_API int          c_test_runner_bug (CTestRunner* runner, const char* bugUriSnippet);
+C_API size_t       c_test_runner_bug_count (const CTestRunner* runner);
+C_API int          c_test_runner_get_bug (const CTestRunner* runner, size_t index, const char** bug);
 
 C_END_EXTERN_C
 

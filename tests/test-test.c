@@ -2,6 +2,7 @@
 #include <clib/string-view.h>
 
 #include <assert.h>
+#include <string.h>
 
 static int pass (void* data)
 {
@@ -33,8 +34,20 @@ int main (void)
     size_t       failed;
     size_t       skipped;
     size_t       incompleteCount;
+    const char*  text;
 
     assert (runner != NULL);
+    assert (c_test_runner_message (runner, "boot") == 0);
+    assert (c_test_runner_summary (runner, "runner metadata") == 0);
+    assert (c_test_runner_bug_base (runner, "https://bugs.example/") == 0);
+    assert (c_test_runner_bug (runner, "123") == 0);
+    assert (c_test_runner_message_count (runner) == 1);
+    assert (c_test_runner_get_message (runner, 0, &text) == 0 && text != NULL && strcmp (text, "boot") == 0);
+    assert (c_test_runner_summary_count (runner) == 1);
+    assert (c_test_runner_get_summary (runner, 0, &text) == 0 && text != NULL && strcmp (text, "runner metadata") == 0);
+    assert (c_test_runner_bug_count (runner) == 1);
+    assert (c_test_runner_get_bug (runner, 0, &text) == 0 && text != NULL &&
+            strcmp (text, "https://bugs.example/123") == 0);
     assert (c_test_runner_add (runner, "pass", pass, runner) == 0);
     assert (c_test_runner_add (runner, "fail", fail, NULL) == 0);
     assert (c_test_runner_size (runner) == 2);

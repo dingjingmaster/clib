@@ -666,6 +666,16 @@ set(
     c_test_runner_run_one
     c_test_runner_get_name
     c_test_runner_set_filter
+    c_test_runner_message
+    c_test_runner_message_count
+    c_test_runner_get_message
+    c_test_runner_summary
+    c_test_runner_summary_count
+    c_test_runner_get_summary
+    c_test_runner_bug_base
+    c_test_runner_bug
+    c_test_runner_bug_count
+    c_test_runner_get_bug
     c_hash_table_add
     c_hash_table_clear
     c_hash_table_contains

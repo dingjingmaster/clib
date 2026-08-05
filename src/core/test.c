@@ -15,13 +15,97 @@ typedef struct
     void*     userData;
 } CTestEntry;
 
+typedef struct
+{
+    char** values;
+    size_t size;
+    size_t capacity;
+} CTestStringList;
+
 struct _CTestRunner
 {
-    CTestEntry* entries;
-    size_t      size;
-    size_t      capacity;
-    char*       filter;
+    CTestEntry*     entries;
+    size_t          size;
+    size_t          capacity;
+    char*           filter;
+    char*           bugBase;
+    CTestStringList messages;
+    CTestStringList summaries;
+    CTestStringList bugs;
 };
+
+static void c_test_string_list_clear (CTestStringList* list)
+{
+    size_t index;
+
+    if (list == NULL) {
+        return;
+    }
+    for (index = 0; index < list->size; ++index) {
+        c_free (list->values[index]);
+    }
+    c_free (list->values);
+}
+
+static int c_test_string_list_append_owned (CTestStringList* list, char* value)
+{
+    char** values;
+    size_t capacity;
+
+    if (list == NULL || value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (list->size == list->capacity) {
+        capacity = list->capacity == 0 ? 4 : list->capacity * 2;
+        if (capacity < list->capacity || capacity > SIZE_MAX / sizeof (*values)) {
+            errno = ERANGE;
+            return -1;
+        }
+        values = (char**)c_realloc (list->values, capacity * sizeof (*values));
+        if (values == NULL) {
+            return -1;
+        }
+        list->values = values;
+        list->capacity = capacity;
+    }
+    list->values[list->size++] = value;
+    return 0;
+}
+
+static int c_test_string_list_append (CTestStringList* list, const char* value)
+{
+    char* copy;
+
+    if (value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    copy = c_strdup (value);
+    if (copy == NULL) {
+        return -1;
+    }
+    if (c_test_string_list_append_owned (list, copy) != 0) {
+        c_free (copy);
+        return -1;
+    }
+    return 0;
+}
+
+static size_t c_test_string_list_size (const CTestStringList* list)
+{
+    return list == NULL ? 0 : list->size;
+}
+
+static int c_test_string_list_get (const CTestStringList* list, size_t index, const char** value)
+{
+    if (list == NULL || value == NULL || index >= list->size) {
+        errno = EINVAL;
+        return -1;
+    }
+    *value = list->values[index];
+    return 0;
+}
 
 CTestRunner* c_test_runner_new (void)
 {
@@ -37,6 +121,10 @@ void c_test_runner_free (CTestRunner* runner)
     for (index = 0; index < runner->size; ++index)
         c_free (runner->entries[index].name);
     c_free (runner->filter);
+    c_free (runner->bugBase);
+    c_test_string_list_clear (&runner->messages);
+    c_test_string_list_clear (&runner->summaries);
+    c_test_string_list_clear (&runner->bugs);
     c_free (runner->entries);
     c_free (runner);
 }
@@ -201,4 +289,113 @@ int c_test_runner_get_name (const CTestRunner* runner, size_t index, const char*
     }
     *name = runner->entries[index].name;
     return 0;
+}
+
+int c_test_runner_message (CTestRunner* runner, const char* message)
+{
+    if (runner == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    return c_test_string_list_append (&runner->messages, message);
+}
+
+size_t c_test_runner_message_count (const CTestRunner* runner)
+{
+    return runner == NULL ? 0 : c_test_string_list_size (&runner->messages);
+}
+
+int c_test_runner_get_message (const CTestRunner* runner, size_t index, const char** message)
+{
+    if (runner == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    return c_test_string_list_get (&runner->messages, index, message);
+}
+
+int c_test_runner_summary (CTestRunner* runner, const char* summary)
+{
+    if (runner == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    return c_test_string_list_append (&runner->summaries, summary);
+}
+
+size_t c_test_runner_summary_count (const CTestRunner* runner)
+{
+    return runner == NULL ? 0 : c_test_string_list_size (&runner->summaries);
+}
+
+int c_test_runner_get_summary (const CTestRunner* runner, size_t index, const char** summary)
+{
+    if (runner == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    return c_test_string_list_get (&runner->summaries, index, summary);
+}
+
+int c_test_runner_bug_base (CTestRunner* runner, const char* uriPattern)
+{
+    char* copy;
+
+    if (runner == NULL || uriPattern == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    copy = c_strdup (uriPattern);
+    if (copy == NULL) {
+        return -1;
+    }
+    c_free (runner->bugBase);
+    runner->bugBase = copy;
+    return 0;
+}
+
+int c_test_runner_bug (CTestRunner* runner, const char* bugUriSnippet)
+{
+    char*  bug;
+    size_t baseSize;
+    size_t snippetSize;
+
+    if (runner == NULL || bugUriSnippet == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (runner->bugBase == NULL) {
+        return c_test_string_list_append (&runner->bugs, bugUriSnippet);
+    }
+    baseSize = strlen (runner->bugBase);
+    snippetSize = strlen (bugUriSnippet);
+    if (baseSize > SIZE_MAX - snippetSize - 1) {
+        errno = ERANGE;
+        return -1;
+    }
+    bug = (char*)c_malloc (baseSize + snippetSize + 1);
+    if (bug == NULL) {
+        return -1;
+    }
+    memcpy (bug, runner->bugBase, baseSize);
+    memcpy (bug + baseSize, bugUriSnippet, snippetSize + 1);
+    if (c_test_string_list_append_owned (&runner->bugs, bug) != 0) {
+        c_free (bug);
+        return -1;
+    }
+    return 0;
+}
+
+size_t c_test_runner_bug_count (const CTestRunner* runner)
+{
+    return runner == NULL ? 0 : c_test_string_list_size (&runner->bugs);
+}
+
+int c_test_runner_get_bug (const CTestRunner* runner, size_t index, const char** bug)
+{
+    if (runner == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    return c_test_string_list_get (&runner->bugs, index, bug);
 }
