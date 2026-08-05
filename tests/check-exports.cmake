@@ -1046,15 +1046,23 @@ set(
     c_bookmark_file_get_modified_date_time
     c_bookmark_file_get_visited_date_time
     c_option_parse
+    c_option_error_quark
     c_option_context_new
     c_option_context_add_entries
     c_option_context_add_group
     c_option_context_add_option_group
     c_option_context_set_main_group
     c_option_context_get_summary
+    c_option_context_set_description
+    c_option_context_get_description
+    c_option_context_set_ignore_unknown_options
+    c_option_context_get_ignore_unknown_options
+    c_option_context_set_strict_posix
+    c_option_context_get_strict_posix
     c_option_context_get_help
     c_option_context_set_callback
     c_option_context_parse
+    c_option_context_parse_strv
     c_option_context_free
     c_option_group_new
     c_option_group_add_entries

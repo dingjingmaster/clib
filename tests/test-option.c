@@ -25,8 +25,9 @@ static bool option_group_callback (COptionGroup* group, void* userData)
 static void test_context (void)
 {
     bool            verbose = false;
+    bool            quiet = false;
     COptionContext* context;
-    COptionEntry    entry = {"verbose", 'v', C_OPTION_ARG_NONE, &verbose};
+    COptionEntry    entries[] = {{"verbose", 'v', C_OPTION_ARG_NONE, &verbose}, {"quiet", 'q', C_OPTION_ARG_NONE, &quiet}};
     char*           help;
     bool            called = false;
     char            arg0[] = "app";
@@ -37,15 +38,46 @@ static void test_context (void)
 
     context = c_option_context_new ("context summary");
     assert (context != NULL && strcmp (c_option_context_get_summary (context), "context summary") == 0);
-    assert (c_option_context_add_entries (context, &entry, 1) == 0);
+    assert (c_option_context_get_description (context) == NULL);
+    assert (c_option_context_set_description (context, "context description") == 0);
+    assert (strcmp (c_option_context_get_description (context), "context description") == 0);
+    assert (c_option_context_add_entries (context, entries, 2) == 0);
     assert (c_option_context_set_callback (context, check_callback, &called) == 0);
     assert (c_option_context_get_help (context, &help) == 0 &&
-            strcmp (help, "context summary\n  -v, --verbose\n") == 0);
+            strcmp (help, "context summary\n  -v, --verbose\n  -q, --quiet\ncontext description\n") == 0);
     c_free (help);
     assert (c_option_context_parse (context, &argumentCount, &argumentPointer, false) == 0 && verbose && called &&
             argumentCount == 1);
     errno = 0;
     assert (c_option_context_parse (context, &argumentCount, &argumentPointer, false) == -1 && errno == EINVAL);
+    c_option_context_free (context);
+
+    context = c_option_context_new (NULL);
+    assert (context != NULL);
+    assert (c_option_context_add_entries (context, entries, 2) == 0);
+    assert (c_option_context_set_ignore_unknown_options (context, true) == 0);
+    {
+        char unknown[] = "--unknown";
+        char* strv[] = {arg0, unknown, arg1, NULL};
+        char** strvPointer = strv;
+        verbose = false;
+        assert (c_option_context_parse_strv (context, &strvPointer) == 0 && verbose && strv[1] == unknown &&
+                strv[2] == NULL);
+    }
+    c_option_context_free (context);
+
+    context = c_option_context_new (NULL);
+    assert (context != NULL);
+    assert (c_option_context_add_entries (context, entries, 2) == 0);
+    assert (c_option_context_set_strict_posix (context, true) == 0);
+    {
+        char rest[] = "rest";
+        char* strv[] = {arg0, rest, arg1, NULL};
+        char** strvPointer = strv;
+        verbose = false;
+        assert (c_option_context_parse_strv (context, &strvPointer) == 0 && !verbose && strv[1] == rest &&
+                strv[2] == arg1 && strv[3] == NULL);
+    }
     c_option_context_free (context);
 }
 
@@ -109,6 +141,7 @@ int main (void)
     uint64_t size = 0;
     uint32_t port = 0;
     char**   tags = NULL;
+    assert (c_option_error_quark () != 0);
     char     arg0[] = "app";
     char     arg1[] = "-v";
     char     arg2[] = "--number=42";

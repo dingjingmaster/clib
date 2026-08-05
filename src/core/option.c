@@ -2,6 +2,7 @@
 
 #include "ascii.h"
 #include "memory.h"
+#include "quark.h"
 #include "string-util.h"
 
 #include "string-view.h"
@@ -24,8 +25,11 @@ struct _COptionGroup
 struct _COptionContext
 {
     char*                  summary;
+    char*                  description;
     COptionEntry*          entries;
     size_t                 count;
+    bool                   ignoreUnknown;
+    bool                   strictPosix;
     bool                   parsed;
     COptionContextCallback callback;
     void*                  callbackData;
@@ -174,7 +178,8 @@ static int c_option_value (const COptionEntry* entry, const char* value)
     return 0;
 }
 
-int c_option_parse (int* argc, char*** argv, const COptionEntry* entries, size_t count, bool ignoreUnknown)
+static int c_option_parse_full (int* argc, char*** argv, const COptionEntry* entries, size_t count, bool ignoreUnknown,
+                                bool strictPosix)
 {
     int                 readIndex;
     int                 writeIndex = 1;
@@ -257,11 +262,26 @@ int c_option_parse (int* argc, char*** argv, const COptionEntry* entries, size_t
             }
             continue;
         }
+        if (!endOptions && strictPosix) {
+            while (readIndex < argumentCount)
+                arguments[writeIndex++] = arguments[readIndex++];
+            break;
+        }
         arguments[writeIndex++] = arguments[readIndex];
     }
     arguments[writeIndex] = NULL;
     *argc = writeIndex;
     return 0;
+}
+
+int c_option_parse (int* argc, char*** argv, const COptionEntry* entries, size_t count, bool ignoreUnknown)
+{
+    return c_option_parse_full (argc, argv, entries, count, ignoreUnknown, false);
+}
+
+CQuark c_option_error_quark (void)
+{
+    return c_quark_from_static_string ("clib-option-error-quark");
 }
 
 COptionContext* c_option_context_new (const char* summary)
@@ -386,6 +406,59 @@ const char* c_option_context_get_summary (const COptionContext* context)
     return context == NULL ? NULL : context->summary;
 }
 
+int c_option_context_set_description (COptionContext* context, const char* description)
+{
+    char* copy = NULL;
+
+    if (context == NULL || context->parsed) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (description != NULL) {
+        copy = c_strdup (description);
+        if (copy == NULL)
+            return -1;
+    }
+    c_free (context->description);
+    context->description = copy;
+    return 0;
+}
+
+const char* c_option_context_get_description (const COptionContext* context)
+{
+    return context == NULL ? NULL : context->description;
+}
+
+int c_option_context_set_ignore_unknown_options (COptionContext* context, bool ignoreUnknown)
+{
+    if (context == NULL || context->parsed) {
+        errno = EINVAL;
+        return -1;
+    }
+    context->ignoreUnknown = ignoreUnknown;
+    return 0;
+}
+
+bool c_option_context_get_ignore_unknown_options (const COptionContext* context)
+{
+    return context != NULL && context->ignoreUnknown;
+}
+
+int c_option_context_set_strict_posix (COptionContext* context, bool strictPosix)
+{
+    if (context == NULL || context->parsed) {
+        errno = EINVAL;
+        return -1;
+    }
+    context->strictPosix = strictPosix;
+    return 0;
+}
+
+bool c_option_context_get_strict_posix (const COptionContext* context)
+{
+    return context != NULL && context->strictPosix;
+}
+
 int c_option_context_get_help (const COptionContext* context, char** help)
 {
     CString*    output;
@@ -441,6 +514,10 @@ int c_option_context_get_help (const COptionContext* context, char** help)
         if (c_string_append (output, argumentName) != 0 || c_string_append_char (output, '\n') != 0)
             goto error;
     }
+    if (context->description != NULL) {
+        if (c_string_append (output, context->description) != 0 || c_string_append_char (output, '\n') != 0)
+            goto error;
+    }
     return c_string_free_to_data (output, help, &index);
 
 error:
@@ -486,7 +563,8 @@ int c_option_context_parse (COptionContext* context, int* argc, char*** argv, bo
             }
         }
     }
-    if (c_option_parse (argc, argv, context->entries, context->count, ignoreUnknown) != 0)
+    if (c_option_parse_full (argc, argv, context->entries, context->count, ignoreUnknown || context->ignoreUnknown,
+                             context->strictPosix) != 0)
         return -1;
     context->parsed = true;
     for (index = 0; index != context->groupCount; ++index) {
@@ -517,11 +595,25 @@ int c_option_context_parse (COptionContext* context, int* argc, char*** argv, bo
     return 0;
 }
 
+int c_option_context_parse_strv (COptionContext* context, char*** argv)
+{
+    int argc = 0;
+
+    if (argv == NULL || *argv == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    while ((*argv)[argc] != NULL)
+        ++argc;
+    return c_option_context_parse (context, &argc, argv, false);
+}
+
 void c_option_context_free (COptionContext* context)
 {
     if (context != NULL) {
         size_t index;
         c_free (context->summary);
+        c_free (context->description);
         c_free (context->entries);
         for (index = 0; index != context->groupCount; ++index)
             c_free (context->groups[index].title);

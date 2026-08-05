@@ -2,6 +2,7 @@
 #define CLIB_OPTION_H
 
 #include <clib/macro.h>
+#include <clib/quark.h>
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -40,6 +41,7 @@ typedef struct
  * @note 支持 `--long`, `--long=value`, `-x`, 短选项组合和 `--`；不访问环境或系统 Shell。
  */
 C_API int c_option_parse (int* argc, char*** argv, const COptionEntry* entries, size_t count, bool ignoreUnknown);
+C_API CQuark c_option_error_quark (void);
 
 C_API COptionContext* c_option_context_new (const char* summary);
 C_API int             c_option_context_add_entries (COptionContext* context, const COptionEntry* entries, size_t count);
@@ -48,10 +50,17 @@ C_API int         c_option_context_add_group (COptionContext* context, const cha
 C_API int         c_option_context_add_option_group (COptionContext* context, COptionGroup* group);
 C_API int         c_option_context_set_main_group (COptionContext* context, COptionGroup* group);
 C_API const char* c_option_context_get_summary (const COptionContext* context);
+C_API int         c_option_context_set_description (COptionContext* context, const char* description);
+C_API const char* c_option_context_get_description (const COptionContext* context);
+C_API int         c_option_context_set_ignore_unknown_options (COptionContext* context, bool ignoreUnknown);
+C_API bool        c_option_context_get_ignore_unknown_options (const COptionContext* context);
+C_API int         c_option_context_set_strict_posix (COptionContext* context, bool strictPosix);
+C_API bool        c_option_context_get_strict_posix (const COptionContext* context);
 /** 生成上下文帮助文本；结果使用 c_free() 释放。 */
 C_API int  c_option_context_get_help (const COptionContext* context, char** help);
 C_API int  c_option_context_set_callback (COptionContext* context, COptionContextCallback callback, void* userData);
 C_API int  c_option_context_parse (COptionContext* context, int* argc, char*** argv, bool ignoreUnknown);
+C_API int  c_option_context_parse_strv (COptionContext* context, char*** argv);
 C_API void c_option_context_free (COptionContext* context);
 
 C_API COptionGroup* c_option_group_new (const char* title);
