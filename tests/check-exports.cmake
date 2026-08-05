@@ -667,6 +667,8 @@ set(
     c_markup_context_end_parse
     c_markup_context_free
     c_key_file_free
+    c_key_file_ref
+    c_key_file_unref
     c_key_file_get_string
     c_key_file_get_value
     c_key_file_get_locale_string

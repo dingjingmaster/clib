@@ -2,6 +2,7 @@
 
 #include "file.h"
 #include "memory.h"
+#include "ref-count.h"
 #include "string.h"
 #include "utf8.h"
 
@@ -30,13 +31,14 @@ typedef struct
 
 struct _CKeyFile
 {
-    CKeyGroup* groups;
-    size_t     size;
-    size_t     capacity;
-    char*      rawData;
-    size_t     rawSize;
-    bool       preserveRaw;
-    char       listSeparator;
+    CAtomicRefCount references;
+    CKeyGroup*      groups;
+    size_t          size;
+    size_t          capacity;
+    char*           rawData;
+    size_t          rawSize;
+    bool            preserveRaw;
+    char            listSeparator;
 };
 
 static void c_key_group_clear (CKeyGroup* group)
@@ -279,8 +281,20 @@ parse_error:
 CKeyFile* c_key_file_new (void)
 {
     CKeyFile* keyFile = c_calloc (1, sizeof (CKeyFile));
-    if (keyFile != NULL)
+    if (keyFile != NULL) {
+        c_atomic_ref_count_init (&keyFile->references);
         keyFile->listSeparator = ';';
+    }
+    return keyFile;
+}
+
+CKeyFile* c_key_file_ref (CKeyFile* keyFile)
+{
+    if (keyFile == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    c_atomic_ref_count_inc (&keyFile->references);
     return keyFile;
 }
 
@@ -295,12 +309,17 @@ int c_key_file_set_list_separator (CKeyFile* keyFile, char separator)
     return 0;
 }
 
-void c_key_file_free (CKeyFile* keyFile)
+void c_key_file_unref (CKeyFile* keyFile)
 {
-    if (keyFile == NULL)
+    if (keyFile == NULL || !c_atomic_ref_count_dec (&keyFile->references))
         return;
     c_key_file_clear (keyFile);
     c_free (keyFile);
+}
+
+void c_key_file_free (CKeyFile* keyFile)
+{
+    c_key_file_unref (keyFile);
 }
 
 int c_key_file_load (CKeyFile* keyFile, CStringView data, size_t* errorOffset)

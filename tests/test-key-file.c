@@ -18,6 +18,7 @@ static void test_key_file_file_io (void)
     size_t    offset = 0;
 
     assert (source != NULL && loaded != NULL && c_file_create_temp (&path) == 0);
+    assert (c_key_file_ref (source) == source);
     assert (c_key_file_set_string (source, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("key"),
                                    c_string_view_from_cstr ("value")) == 0);
     assert (c_key_file_save_to_file (source, path) == 0);
@@ -27,6 +28,7 @@ static void test_key_file_file_io (void)
             strcmp (value, "value") == 0);
     c_free (value);
     c_key_file_free (source);
+    c_key_file_unref (source);
     c_key_file_free (loaded);
     remove (path);
     c_free (path);
