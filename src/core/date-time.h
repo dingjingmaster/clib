@@ -132,6 +132,8 @@ C_API int c_datetime_to_utc (const CDateTime* source, CDateTime* result);
 C_API int c_datetime_to_local (const CDateTime* source, CDateTime* result);
 /** @brief 使用同一瞬时值转换到命名时区的当前历史偏移。 */
 C_API int c_datetime_convert_timezone (const CDateTime* source, const CTimeZoneRules* rules, CDateTime* result);
+/** DateTime 时区转换兼容入口，语义等同于 c_datetime_convert_timezone()。 */
+C_API int c_datetime_to_timezone (const CDateTime* source, const CTimeZoneRules* rules, CDateTime* result);
 /** @brief 查询 DateTime 瞬时在命名时区中的缩写；结果借用 rules。 */
 C_API int c_datetime_get_timezone_abbreviation (const CDateTime* dateTime, const CTimeZoneRules* rules,
                                                 const char** abbreviation);

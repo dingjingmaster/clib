@@ -1185,6 +1185,11 @@ int c_datetime_convert_timezone (const CDateTime* source, const CTimeZoneRules* 
     return 0;
 }
 
+int c_datetime_to_timezone (const CDateTime* source, const CTimeZoneRules* rules, CDateTime* result)
+{
+    return c_datetime_convert_timezone (source, rules, result);
+}
+
 int c_datetime_get_timezone_abbreviation (const CDateTime* dateTime, const CTimeZoneRules* rules,
                                           const char** abbreviation)
 {

@@ -85,6 +85,7 @@ int main (void)
         rules = c_timezone_rules_new ("America/New_York");
         assert (rules != NULL);
         assert (c_datetime_parse_iso8601 (c_string_view_from_cstr ("2020-01-15T12:00:00Z"), &value, &errorOffset) == 0);
+        assert (c_datetime_to_timezone (&value, rules, &value) == 0);
         assert (c_datetime_get_timezone_abbreviation (&value, rules, &abbreviation) == 0 &&
                 strcmp (abbreviation, "EST") == 0);
         assert (c_datetime_is_daylight_savings (&value, rules, &isDst) == 0 && !isDst);

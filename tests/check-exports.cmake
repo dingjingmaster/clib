@@ -890,6 +890,7 @@ set(
     c_datetime_format_pattern
     c_datetime_format
     c_datetime_convert_timezone
+    c_datetime_to_timezone
     c_datetime_get_timezone_abbreviation
     c_datetime_is_daylight_savings
     c_variant_get_uint64
