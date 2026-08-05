@@ -100,6 +100,14 @@ C_API int c_file_size (const char* path, size_t* size);
  * @note 文件在函数返回时已经创建并关闭；调用方负责使用后删除文件和释放路径。
  */
 C_API int c_file_create_temp (char** path);
+/**
+ * @brief 安全创建并打开空临时文件，返回路径和平台文件描述符。
+ * @param path: 接收使用 c_free() 释放的路径副本的位置，不可为 NULL。
+ * @param fd: 接收打开的文件描述符的位置，不可为 NULL。
+ * @return 成功返回 0；参数、目录、创建或分配失败返回 -1 并设置 errno。
+ * @note 成功后调用方负责关闭 fd、删除文件和释放路径。
+ */
+C_API int c_file_open_temp (char** path, int* fd);
 
 /**
  * @brief 重命名文件并在目标已存在时替换目标。

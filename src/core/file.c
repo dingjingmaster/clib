@@ -346,11 +346,11 @@ int c_file_size (const char* path, size_t* size)
     return 0;
 }
 
-int c_file_create_temp (char** path)
+int c_file_open_temp (char** path, int* fd)
 {
     int savedErrno;
 
-    if (path == NULL) {
+    if (path == NULL || fd == NULL) {
         errno = EINVAL;
         return -1;
     }
@@ -358,6 +358,7 @@ int c_file_create_temp (char** path)
     {
         char  temporaryPath[MAX_PATH];
         DWORD length;
+        int   descriptor;
 
         length = GetTempPathA ((DWORD)sizeof (temporaryPath), temporaryPath);
         if (length == 0 || length >= (DWORD)sizeof (temporaryPath) ||
@@ -365,11 +366,20 @@ int c_file_create_temp (char** path)
             errno = EIO;
             return -1;
         }
+        descriptor = _open (temporaryPath, _O_RDWR | _O_BINARY);
+        if (descriptor < 0) {
+            savedErrno = errno;
+            (void)remove (temporaryPath);
+            errno = savedErrno;
+            return -1;
+        }
         *path = c_strdup (temporaryPath);
         if (*path == NULL) {
+            (void)_close (descriptor);
             (void)remove (temporaryPath);
             return -1;
         }
+        *fd = descriptor;
     }
 #else
     {
@@ -403,16 +413,38 @@ int c_file_create_temp (char** path)
             errno = savedErrno;
             return -1;
         }
-        if (close (descriptor) != 0) {
-            savedErrno = errno;
-            (void)remove (temporaryPath);
-            c_free (temporaryPath);
-            errno = savedErrno;
-            return -1;
-        }
+        *fd = descriptor;
         *path = temporaryPath;
     }
 #endif
+    return 0;
+}
+
+int c_file_create_temp (char** path)
+{
+    char* temporaryPath;
+    int   descriptor;
+    int   savedErrno;
+
+    if (path == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_file_open_temp (&temporaryPath, &descriptor) != 0) {
+        return -1;
+    }
+#if defined(_WIN32)
+    if (_close (descriptor) != 0) {
+#else
+    if (close (descriptor) != 0) {
+#endif
+        savedErrno = errno;
+        (void)remove (temporaryPath);
+        c_free (temporaryPath);
+        errno = savedErrno;
+        return -1;
+    }
+    *path = temporaryPath;
     return 0;
 }
 

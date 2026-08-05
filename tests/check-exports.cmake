@@ -346,6 +346,7 @@ set(
     c_file_write_all_atomic
     c_file_size
     c_file_create_temp
+    c_file_open_temp
     c_file_rename
     c_file_set_mode
     c_file_get_mode

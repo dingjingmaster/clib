@@ -4,6 +4,7 @@
 #endif
 
 #include <clib/file.h>
+#include <clib/stdio.h>
 
 #include <assert.h>
 #include <clib/memory.h>
@@ -32,6 +33,7 @@ int main (void)
     char*       longTarget = NULL;
 #endif
     char*        temporaryPath = NULL;
+    char*        openedTemporaryPath = NULL;
     const char   expected[] = "clib-file";
     const char   replacement[] = "clib-write";
     const char   atomic[] = "clib-atomic";
@@ -42,6 +44,7 @@ int main (void)
     char         sentinel;
     struct stat  status;
     CFileType    type;
+    int          temporaryFd;
 
     errno = 0;
     if (c_file_read_all (NULL, &data, &size) != -1 || errno != EINVAL) {
@@ -219,6 +222,19 @@ int main (void)
         return 17;
     }
     c_free (temporaryPath);
+    if (c_file_open_temp (&openedTemporaryPath, &temporaryFd) != 0 || openedTemporaryPath == NULL ||
+        temporaryFd < 0) {
+        remove (openedTemporaryPath);
+        c_free (openedTemporaryPath);
+        return 53;
+    }
+    if (c_stdio_close (temporaryFd) != 0 || c_file_size (openedTemporaryPath, &size) != 0 || size != 0) {
+        remove (openedTemporaryPath);
+        c_free (openedTemporaryPath);
+        return 54;
+    }
+    remove (openedTemporaryPath);
+    c_free (openedTemporaryPath);
     temporaryPath = &sentinel;
     errno = 0;
     if (c_file_create_temp (NULL) != -1 || errno != EINVAL || temporaryPath != &sentinel) {
