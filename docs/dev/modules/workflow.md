@@ -49,6 +49,7 @@
 | 2026-08-05 | diagnostic | macOS/Windows build 只报告 `cmake --build build/ci` exit code 1，缺少编译/链接错误正文 | macOS 和 Windows build step 增加 `--verbose`，下一次 CI 日志应包含失败命令与错误正文 | YAML 解析、verbose build 断言、`git diff --check` |
 | 2026-08-05 | fix | Linux format job 使用的默认 `clang-format` 不支持 `.clang-format` 的 `AlignFunctionDeclarations` 配置；切到新版工具后又暴露历史格式基线差异 | format job 通过 Python 包安装新版 `clang-format`，并通过 `-DCLIB_CLANG_FORMAT:FILEPATH` 显式传入 CMake；format-check 暂时非阻塞，保留日志 | YAML 解析、format 工具断言、`git diff --check` |
 | 2026-08-05 | fix | Ubuntu 18.04 container checkout 触发 Git dubious ownership | 在容器内 `git init/fetch` 前将 `${GITHUB_WORKSPACE}` 加入 global `safe.directory` | YAML 解析、workflow 断言、`git diff --check` |
+| 2026-08-05 | fix | Ubuntu 18.04 container checkout 通过 header fetch 仍触发 HTTPS 用户名读取 | fetch remote 临时使用 `https://x-access-token:${GH_TOKEN}@github.com/...`，fetch 后恢复普通 origin URL | YAML 解析、workflow 断言、`git diff --check` |
 
 ## 6. 变更记录
 
@@ -60,3 +61,4 @@
 | 2026-08-05 | 本次 workflow 诊断 | macOS/Windows build 增加 verbose 输出 | 为后续定位编译/链接失败提供证据 |
 | 2026-08-05 | 本次 workflow 修复 | format job 固定使用 Python 包安装的新版 `clang-format`，并暂时非阻塞 | 避免历史格式基线阻塞 CI 构建 |
 | 2026-08-05 | 本次 workflow 修复 | Linux container checkout 增加 `safe.directory` | 解决 Git dubious ownership |
+| 2026-08-05 | 本次 workflow 修复 | Linux container checkout 改为 token URL fetch 后恢复 origin URL | 解决 HTTPS 非交互认证失败 |

@@ -373,6 +373,13 @@ int c_system_get_codeset (char** value)
     (void)snprintf (result, 32, "CP%u", (unsigned int)codePage);
     *value = result;
     return 0;
+#elif defined(__ANDROID__)
+    if (value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *value = c_strdup ("UTF-8");
+    return *value == NULL ? -1 : 0;
 #else
     const char* codeset;
 

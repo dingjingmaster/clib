@@ -16,6 +16,8 @@
 
 ## 索引
 
+| 2026-08-05 | L2 | bug-e2, release | core, workflow | fix | - | 已完成 | 继续收口 GitHub Actions：Linux container checkout 改用 token URL fetch；macOS `directory.c` 启用 Darwin/POSIX 声明宏以暴露 `mkdtemp`；Android `system-info.c` codeset 固定 UTF-8；Windows `process.c` 标记 `searchPath` 未使用；Darwin/Android syntax-only、Directory/Process/SystemInfo 定向 6/6、dev 静态/共享库构建和 diff check 通过 |
+
 | 2026-08-05 | L2 | bug-e2, release | core, workflow | fix | - | 已完成 | 修复 Linux container checkout dubious ownership、format job clang-format 版本、macOS `poll.c` nfds_t 窄化、Windows `system-info.c` 未使用 POSIX helper、Android `charset.c` iconv 声明缺失；YAML/workflow 断言、Android charset syntax-only、POSIX poll syntax-only、Poll/SystemInfo/UTF-8 定向 6/6 和 diff check 通过 |
 
 | 2026-08-05 | L2 | release | workflow | fix | - | 已完成 | Linux format job 默认 `clang-format` 不支持 `.clang-format` 的 `AlignFunctionDeclarations`；workflow 改为安装新版 `clang-format` 并用 `-DCLIB_CLANG_FORMAT:FILEPATH` 显式传入 CMake；历史格式基线仍待独立收敛，因此 format-check 暂时非阻塞；YAML 解析、format 工具断言和 diff check 通过 |

@@ -282,6 +282,7 @@ static CProcess* c_process_spawn_internal (const char* executable, const char* c
 #if defined(_WIN32)
     {
         (void)processGroup;
+        (void)searchPath;
         STARTUPINFOA        startup = {0};
         PROCESS_INFORMATION information = {0};
         SECURITY_ATTRIBUTES security = {0};
