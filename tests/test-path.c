@@ -19,6 +19,38 @@ int main (void)
     if (c_path_join (NULL, "file") != NULL || errno != EINVAL) {
         return 2;
     }
+    errno = 0;
+    if (c_path_basename (NULL) != NULL || errno != EINVAL) {
+        return 10;
+    }
+    errno = 0;
+    if (c_path_dirname (NULL) != NULL || errno != EINVAL) {
+        return 11;
+    }
+    path = c_path_basename ("");
+    if (path == NULL || strcmp (path, ".") != 0) {
+        c_free (path);
+        return 12;
+    }
+    c_free (path);
+    path = c_path_dirname ("");
+    if (path == NULL || strcmp (path, ".") != 0) {
+        c_free (path);
+        return 13;
+    }
+    c_free (path);
+    path = c_path_basename ("/");
+    if (path == NULL || strcmp (path, "/") != 0) {
+        c_free (path);
+        return 14;
+    }
+    c_free (path);
+    path = c_path_dirname ("/");
+    if (path == NULL || strcmp (path, "/") != 0) {
+        c_free (path);
+        return 15;
+    }
+    c_free (path);
     path = c_path_join ("/tmp", "file");
     if (path == NULL
 #if defined(_WIN32)

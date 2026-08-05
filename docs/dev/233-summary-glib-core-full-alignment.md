@@ -33,6 +33,7 @@
 - Checksum/Charset 定向契约测试覆盖六种统一摘要的空消息、重复 `final`、`reset`/`copy` 分支，以及 Charset 容量不足和非法参数时的输出保持。
 - Regex/Scanner/Option 定向契约测试覆盖 Regex 失败输出保持、Scanner `is_finished()` 生命周期和 Option 严格/忽略未知参数行为。
 - File/Directory/Channel 定向契约测试覆盖读取失败、目录列表失败和无效 Channel 调用时的输出/计数保持。
+- Path/PathBuf 定向契约测试覆盖 NULL 失败、空路径、根路径和失败后路径值保持。
 - 全量 `analyze` 仍被既有 clang-tidy 基线诊断阻断，主要集中于 `variant.c`、`variant-type.c` 和 `variant-serialize.c`。
 
 ## 审视与残余风险
