@@ -34,6 +34,8 @@ int main (void)
     assert (c_date_days_in_month (1900, 2) == 28);
     assert (c_date_days_in_month (2000, 13) == 0);
     assert (c_date_get_days_in_month (2000, 2, &month) == 0 && month == 29);
+    errno = 0;
+    assert (c_date_get_days_in_month (2000, 2, NULL) == -1 && errno == EINVAL);
     assert (c_date_is_valid (&date));
     assert (c_date_valid (&date) && c_date_valid_dmy (2000, 2, 29) && !c_date_valid_dmy (1900, 2, 29));
     assert (c_date_valid_julian (730179) && !c_date_valid_julian (0));
@@ -98,6 +100,9 @@ int main (void)
     errno = 0;
     assert (c_date_format (&date, c_string_view_from_cstr ("%F"), NULL, &formattedSize) == -1 && errno == EINVAL &&
             formatted == (char*)"keep" && formattedSize == 4);
+    errno = 0;
+    assert (c_date_format (&date, c_string_view_from_cstr ("%F"), &formatted, NULL) == -1 && errno == EINVAL &&
+            formatted == (char*)"keep");
     errno = 0;
     assert (c_date_format_iso8601 (&date, NULL, &formattedSize) == -1 && errno == EINVAL && formattedSize == 4);
     formatted = NULL;
