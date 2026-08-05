@@ -48,6 +48,10 @@ int c_slist_push_back (CSList* list, void* value)
 {
     return c_forward_list_push_back (list, value);
 }
+int c_slist_insert_after (CSList* list, CSListNode* node, void* value)
+{
+    return c_forward_list_insert_after (list, node, value);
+}
 void* c_slist_pop_front (CSList* list)
 {
     return c_forward_list_pop_front (list);
@@ -71,6 +75,27 @@ size_t c_slist_remove_all (CSList* list, const void* value)
 CSListNode* c_slist_find (const CSList* list, const void* value)
 {
     return c_forward_list_find (list, value);
+}
+CSListNode* c_slist_find_with (const CSList* list, const void* value, CEqualFunc equal)
+{
+    return c_forward_list_find_with (list, value, equal);
+}
+CSListNode* c_slist_nth_node (const CSList* list, size_t index)
+{
+    CSListNode* node;
+    size_t      position;
+
+    node = c_slist_front_node (list);
+    for (position = 0; node != NULL && position < index; ++position) {
+        node = c_slist_node_next (node);
+    }
+    return node;
+}
+void* c_slist_nth_data (const CSList* list, size_t index)
+{
+    CSListNode* node = c_slist_nth_node (list, index);
+
+    return node == NULL ? NULL : c_slist_node_data (node);
 }
 void c_slist_reverse (CSList* list)
 {

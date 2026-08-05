@@ -665,12 +665,16 @@ set(
     c_slist_node_data
     c_slist_push_front
     c_slist_push_back
+    c_slist_insert_after
     c_slist_pop_front
     c_slist_remove_node
     c_slist_steal_node
     c_slist_remove
     c_slist_remove_all
     c_slist_find
+    c_slist_find_with
+    c_slist_nth_node
+    c_slist_nth_data
     c_slist_reverse
     c_slist_clear
     c_slist_copy

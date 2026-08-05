@@ -1575,6 +1575,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 - 新增 `CPatternSpec` 薄兼容层，复用既有 Glob 实现。所有新入口均覆盖静态/共享链接、导出检查和安装消费者。
 - 新增 `c_get_*` gutils 兼容入口、HMAC 和 mapped-file 别名；增加显式 `CSliceAllocator` 与 `CTrashStack`，不改变既有 `c_malloc`/`CBytes` 所有权规则。
 - GVariant 的递归数组 format 构造/读取现在校验完整元素签名，并保留空数组的声明元素签名；CList 增加 ref/unref、排序和 foreach 入口，排序回调按元素指针调用。
+- CSList 兼容层增加 `insert_after`、`find_with`、`nth_node` 和 `nth_data`，全部复用 ForwardList 节点所有权和遍历语义。
 - GVariant 增加 `c_variant_get_normal_form()`；普通值返回新引用，非普通字典递归复制并去除重复键（保留首次条目），容器子值保持引用安全。
 - GVariant raw data 入口补齐：`get_data/store/get_data_as_bytes/new_from_bytes/byteswap` 复用 canonical binary 编码；对象内缓存 raw data 以提供借用指针，`byteswap` 覆盖标量和递归容器。
 - GVariant format API 增加 `c_variant_new_va()` 与 `c_variant_get_va()`，复用既有递归 format 构造/读取语义，便于封装 GLib 风格 varargs 转发。
