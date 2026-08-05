@@ -1598,6 +1598,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 - GTestUtils 增加轻量全局 registry 与 trap subprocess 入口：`c_test_init/run/add_func/add_data_func()` 复用 `CTestRunner` 执行进程级测试注册；`c_test_trap_subprocess()` 记录 exit status/timeout，`c_test_trap_subprocess_full()` 额外捕获 stdout/stderr 并提供 `get_*`/`*_contains` 断言辅助。
 - GSequence 增加有序 `search/lookup` 与半开区间 `range_midpoint`；`search` 复用 lower-bound 插入位置语义，`lookup` 在该位置做等值确认并报告 found。
 - File/Path 增加 `c_file_open_temp_template()`、`c_file_create_temp_template()`、`c_build_pathv()`、`c_build_filenamev()` 和 `c_path_canonicalize()`；模板临时文件要求 `XXXXXX` 占位符，canonicalize 只做字符串级规范化，不解析符号链接。
+- File/Path 增加 `c_mkstemp()`、`c_mkstemp_full()` 和 `c_path_skip_root()`；`c_mkstemp*` 按 GLib 风格原地改写 `XXXXXX` 模板并返回打开 fd，POSIX `c_mkstemp_full()` 支持 mode 和 `O_CLOEXEC`，`c_path_skip_root()` 返回根组件后的借用指针。
 - Poll 在 POSIX 平台不再依赖非标准 `NFDS_MAX`，改用 `nfds_t` 可表示范围作为溢出边界。
 - MainContext/Source 增加 `ref/unref`、process default、thread default ref、poll func getter/setter、dispatch depth、current source、source name、`CSourceFuncs` 函数表构造、source find/remove、Source `add/remove_poll`、Unix fd tag、child source，以及 MainLoop `ref/unref/get_context/is_running` 入口；自定义 poll func 仍接收 Context 内部 wakeup fd，以保持唤醒语义。
 - Source 增加 ready time ns 兼容读写、`can_recurse` 状态读写、`idle_once`、`timeout_seconds`，以及按 user data 或函数表+user data 从全局 registry 移除的入口；`idle_once` 即使回调返回 true 也不自动重复投递。

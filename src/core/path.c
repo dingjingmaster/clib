@@ -30,6 +30,44 @@ bool c_path_is_absolute (const char* path)
 #endif
 }
 
+const char* c_path_skip_root (const char* path)
+{
+    if (path == NULL || path[0] == '\0')
+        return NULL;
+#if defined(_WIN32)
+    if (((path[0] >= 'A' && path[0] <= 'Z') || (path[0] >= 'a' && path[0] <= 'z')) && path[1] == ':' &&
+        (path[2] == '\\' || path[2] == '/')) {
+        return path + 3;
+    }
+    if ((path[0] == '\\' || path[0] == '/') && (path[1] == '\\' || path[1] == '/')) {
+        const char* cursor = path + 2;
+
+        while (*cursor != '\0' && *cursor != '\\' && *cursor != '/')
+            ++cursor;
+        if (*cursor == '\0')
+            return NULL;
+        while (*cursor == '\\' || *cursor == '/')
+            ++cursor;
+        while (*cursor != '\0' && *cursor != '\\' && *cursor != '/')
+            ++cursor;
+        if (*cursor == '\0')
+            return NULL;
+        while (*cursor == '\\' || *cursor == '/')
+            ++cursor;
+        return cursor;
+    }
+    if (path[0] == '\\' || path[0] == '/')
+        return path + 1;
+    return NULL;
+#else
+    if (path[0] != '/')
+        return NULL;
+    while (*path == '/')
+        ++path;
+    return path;
+#endif
+}
+
 char* c_path_join (const char* left, const char* right)
 {
     size_t leftSize;

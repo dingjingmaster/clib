@@ -10,6 +10,7 @@
 #include <clib/memory.h>
 
 #include <errno.h>
+#include <fcntl.h>
 #include <stdio.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -45,6 +46,13 @@ int main (void)
     struct stat  status;
     CFileType    type;
     int          temporaryFd;
+    int          mkstempFlags = O_RDWR;
+    char         mkstempTemplate[] = "clib-mkstemp-XXXXXX";
+    char         mkstempFullTemplate[] = "clib-mkstemp-full-XXXXXX";
+
+#if defined(O_CLOEXEC)
+    mkstempFlags |= O_CLOEXEC;
+#endif
 
     errno = 0;
     if (c_file_read_all (NULL, &data, &size) != -1 || errno != EINVAL) {
@@ -261,6 +269,40 @@ int main (void)
     if (c_file_open_temp_template ("missing-placeholder", &openedTemporaryPath, &temporaryFd) != -1 ||
         errno != EINVAL) {
         return 58;
+    }
+    temporaryFd = c_mkstemp (mkstempTemplate);
+    if (temporaryFd < 0 || strstr (mkstempTemplate, "XXXXXX") != NULL) {
+        if (temporaryFd >= 0)
+            c_stdio_close (temporaryFd);
+        remove (mkstempTemplate);
+        return 59;
+    }
+    if (c_stdio_close (temporaryFd) != 0 || c_file_size (mkstempTemplate, &size) != 0 || size != 0) {
+        remove (mkstempTemplate);
+        return 60;
+    }
+    remove (mkstempTemplate);
+    temporaryFd = c_mkstemp_full (mkstempFullTemplate, mkstempFlags, 0600U);
+    if (temporaryFd < 0 || strstr (mkstempFullTemplate, "XXXXXX") != NULL) {
+        if (temporaryFd >= 0)
+            c_stdio_close (temporaryFd);
+        remove (mkstempFullTemplate);
+        return 61;
+    }
+    if (c_stdio_close (temporaryFd) != 0 || c_file_get_mode (mkstempFullTemplate, &mode) != 0) {
+        remove (mkstempFullTemplate);
+        return 62;
+    }
+#if !defined(_WIN32)
+    if ((mode & 0777U) != 0600U) {
+        remove (mkstempFullTemplate);
+        return 63;
+    }
+#endif
+    remove (mkstempFullTemplate);
+    errno = 0;
+    if (c_mkstemp (NULL) != -1 || errno != EINVAL) {
+        return 64;
     }
     temporaryPath = &sentinel;
     errno = 0;

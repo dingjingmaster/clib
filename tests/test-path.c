@@ -8,6 +8,7 @@ int main (void)
 {
     char* path;
     const char* parts[] = {"alpha", "beta", "gamma", NULL};
+    const char* suffix;
 
 #if defined(_WIN32)
     if (!c_path_is_absolute ("C:\\tmp\\file") || c_path_is_absolute ("tmp\\file") || c_path_is_absolute (NULL)) {
@@ -19,6 +20,18 @@ int main (void)
     errno = 0;
     if (c_path_join (NULL, "file") != NULL || errno != EINVAL) {
         return 2;
+    }
+#if defined(_WIN32)
+    suffix = c_path_skip_root ("C:\\tmp\\file");
+    if (suffix == NULL || strcmp (suffix, "tmp\\file") != 0 || c_path_skip_root ("relative\\file") != NULL) {
+#else
+    suffix = c_path_skip_root ("/tmp/file");
+    if (suffix == NULL || strcmp (suffix, "tmp/file") != 0 || c_path_skip_root ("relative/file") != NULL) {
+#endif
+        return 20;
+    }
+    if (c_path_skip_root (NULL) != NULL) {
+        return 21;
     }
     errno = 0;
     if (c_path_basename (NULL) != NULL || errno != EINVAL) {

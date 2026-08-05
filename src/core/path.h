@@ -10,6 +10,7 @@ C_BEGIN_EXTERN_C
 
 /** @brief 判断路径是否为当前平台的绝对路径。 */
 C_API bool c_path_is_absolute (const char* path);
+C_API const char* c_path_skip_root (const char* path);
 
 /**
  * @brief 拼接两个路径片段。

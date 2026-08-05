@@ -332,6 +332,7 @@ set(
     c_environment_set
     c_environment_unset
     c_path_is_absolute
+    c_path_skip_root
     c_path_join
     c_build_path
     c_build_pathv
@@ -352,6 +353,8 @@ set(
     c_file_open_temp
     c_file_open_temp_template
     c_file_create_temp_template
+    c_mkstemp
+    c_mkstemp_full
     c_file_rename
     c_file_set_mode
     c_file_get_mode

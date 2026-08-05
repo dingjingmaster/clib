@@ -110,6 +110,8 @@ C_API int c_file_create_temp (char** path);
 C_API int c_file_open_temp (char** path, int* fd);
 C_API int c_file_open_temp_template (const char* templatePath, char** path, int* fd);
 C_API int c_file_create_temp_template (const char* templatePath, char** path);
+C_API int c_mkstemp (char* templatePath);
+C_API int c_mkstemp_full (char* templatePath, int flags, unsigned int mode);
 
 /**
  * @brief 重命名文件并在目标已存在时替换目标。

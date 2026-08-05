@@ -510,6 +510,56 @@ int c_file_create_temp_template (const char* templatePath, char** path)
     return 0;
 }
 
+int c_mkstemp_full (char* templatePath, int flags, unsigned int mode)
+{
+    int descriptor;
+
+    if (templatePath == NULL || strstr (templatePath, "XXXXXX") == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+#if defined(_WIN32)
+    if (_mktemp_s (templatePath, strlen (templatePath) + 1u) != 0) {
+        errno = EINVAL;
+        return -1;
+    }
+    descriptor = _open (templatePath, flags | _O_CREAT | _O_EXCL | _O_BINARY, (int)mode);
+#else
+    descriptor = mkstemp (templatePath);
+    if (descriptor < 0)
+        return -1;
+    if (mode != 0600U && fchmod (descriptor, (mode_t)mode) != 0) {
+        int savedErrno = errno;
+
+        (void)close (descriptor);
+        (void)remove (templatePath);
+        errno = savedErrno;
+        return -1;
+    }
+#if defined(F_SETFD) && defined(FD_CLOEXEC) && defined(O_CLOEXEC)
+    if ((flags & O_CLOEXEC) != 0) {
+        int descriptorFlags = fcntl (descriptor, F_GETFD);
+
+        if (descriptorFlags < 0 || fcntl (descriptor, F_SETFD, descriptorFlags | FD_CLOEXEC) != 0) {
+            int savedErrno = errno;
+
+            (void)close (descriptor);
+            (void)remove (templatePath);
+            errno = savedErrno;
+            return -1;
+        }
+    }
+#endif
+    (void)flags;
+#endif
+    return descriptor;
+}
+
+int c_mkstemp (char* templatePath)
+{
+    return c_mkstemp_full (templatePath, O_RDWR, 0600U);
+}
+
 int c_file_rename (const char* source, const char* destination)
 {
     if (source == NULL || source[0] == '\0' || destination == NULL || destination[0] == '\0') {
