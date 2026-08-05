@@ -60,6 +60,10 @@ int main (void)
     CHECK (c_sequence_iterator_next (it, &value, &has) == 0 && has && *(int*)value == 10);
     CHECK (c_sequence_iterator_next (it, &value, &has) == 0 && has && *(int*)value == 20);
     CHECK (c_sequence_iterator_compare (target, it, &order) == 0 && order < 0);
+    CHECK (c_sequence_iterator_swap (target, it) == 0);
+    CHECK (c_sequence_iterator_first (it, &value, &has) == 0 && has && *(int*)value == 20);
+    CHECK (c_sequence_iterator_next (it, &value, &has) == 0 && has && *(int*)value == 10);
+    CHECK (c_sequence_iterator_next (it, &value, &has) == 0 && has && *(int*)value == 30);
     c_sequence_iterator_free (target);
     c_sequence_iterator_free (it);
     c_sequence_free (s);

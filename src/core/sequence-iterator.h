@@ -127,6 +127,13 @@ C_API int c_sequence_iterator_compare (const CSequenceIterator* left, const CSeq
  * @return 成功返回 0；参数无效、迭代器失效或序列不兼容时返回 -1。
  */
 C_API int c_sequence_iterator_move_to (CSequenceIterator* source, CSequenceIterator* destination);
+/**
+ * @brief 交换同一序列中两个迭代器当前项的值。
+ * @param left: 有效且具有当前项的迭代器。
+ * @param right: 有效且具有当前项的迭代器。
+ * @return 成功返回 0；参数无效、迭代器失效或来自不同序列时返回 -1。
+ */
+C_API int c_sequence_iterator_swap (CSequenceIterator* left, CSequenceIterator* right);
 
 C_END_EXTERN_C
 #endif

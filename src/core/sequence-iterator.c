@@ -331,3 +331,24 @@ int c_sequence_iterator_move_to (CSequenceIterator* source, CSequenceIterator* d
     destination->expectedVersion = destination->sequence->version;
     return 0;
 }
+
+int c_sequence_iterator_swap (CSequenceIterator* left, CSequenceIterator* right)
+{
+    void* value;
+
+    if (left == NULL || right == NULL || c_sequence_iterator_require_current (left) != 0 ||
+        c_sequence_iterator_require_current (right) != 0 || left->sequence != right->sequence) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (left->current == right->current) {
+        return 0;
+    }
+    value = left->current->value;
+    left->current->value = right->current->value;
+    right->current->value = value;
+    ++left->sequence->version;
+    left->expectedVersion = left->sequence->version;
+    right->expectedVersion = right->sequence->version;
+    return 0;
+}
