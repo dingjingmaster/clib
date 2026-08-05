@@ -29,6 +29,8 @@ C_API void         c_async_queue_unref (CAsyncQueue* queue);
  * @note 释放期间不得有其他线程访问 queue。
  */
 C_API void c_async_queue_free (CAsyncQueue* queue);
+C_API int  c_async_queue_lock (CAsyncQueue* queue);
+C_API int  c_async_queue_unlock (CAsyncQueue* queue);
 
 /**
  * @brief 将元素加入队尾并转移所有权。
@@ -38,6 +40,9 @@ C_API void c_async_queue_free (CAsyncQueue* queue);
  */
 C_API int c_async_queue_push (CAsyncQueue* queue, void* value);
 C_API int c_async_queue_push_front (CAsyncQueue* queue, void* value);
+C_API int c_async_queue_push_unlocked (CAsyncQueue* queue, void* value);
+C_API int c_async_queue_push_sorted (CAsyncQueue* queue, void* value, CCompareDataFunc compare, void* userData);
+C_API int c_async_queue_push_sorted_unlocked (CAsyncQueue* queue, void* value, CCompareDataFunc compare, void* userData);
 
 /**
  * @brief 尝试弹出队首元素并转移所有权。
@@ -46,6 +51,7 @@ C_API int c_async_queue_push_front (CAsyncQueue* queue, void* value);
  * @return 成功返回 true；队列为空返回 false。
  */
 C_API bool c_async_queue_try_pop (CAsyncQueue* queue, void** value);
+C_API bool c_async_queue_try_pop_unlocked (CAsyncQueue* queue, void** value);
 C_API bool c_async_queue_remove (CAsyncQueue* queue, const void* value);
 
 /**
@@ -87,6 +93,7 @@ C_API bool c_async_queue_is_closed (const CAsyncQueue* queue);
  * @return 元素数。
  */
 C_API size_t c_async_queue_length (const CAsyncQueue* queue);
+C_API size_t c_async_queue_length_unlocked (const CAsyncQueue* queue);
 
 C_END_EXTERN_C
 

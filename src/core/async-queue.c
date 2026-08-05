@@ -89,6 +89,44 @@ void c_async_queue_free (CAsyncQueue* queue)
     c_async_queue_unref (queue);
 }
 
+int c_async_queue_lock (CAsyncQueue* queue)
+{
+    if (queue == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    c_internal_mutex_lock (&queue->mutex);
+    return 0;
+}
+
+int c_async_queue_unlock (CAsyncQueue* queue)
+{
+    if (queue == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    c_internal_mutex_unlock (&queue->mutex);
+    return 0;
+}
+
+int c_async_queue_push_unlocked (CAsyncQueue* queue, void* value)
+{
+    int result;
+
+    if (queue == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (queue->closed) {
+        errno = EPIPE;
+        return -1;
+    }
+    result = c_queue_push_back (queue->queue, value);
+    if (result == 0)
+        c_internal_condition_notify_all (&queue->condition);
+    return result;
+}
+
 int c_async_queue_push (CAsyncQueue* queue, void* value)
 {
     int result;
@@ -97,14 +135,7 @@ int c_async_queue_push (CAsyncQueue* queue, void* value)
         return -1;
     }
     c_internal_mutex_lock (&queue->mutex);
-    if (queue->closed) {
-        errno = EPIPE;
-        result = -1;
-    } else {
-        result = c_queue_push_back (queue->queue, value);
-        if (result == 0)
-            c_internal_condition_notify_all (&queue->condition);
-    }
+    result = c_async_queue_push_unlocked (queue, value);
     c_internal_mutex_unlock (&queue->mutex);
     return result;
 }
@@ -130,6 +161,45 @@ int c_async_queue_push_front (CAsyncQueue* queue, void* value)
     return result;
 }
 
+int c_async_queue_push_sorted_unlocked (CAsyncQueue* queue, void* value, CCompareDataFunc compare, void* userData)
+{
+    size_t index;
+    size_t length;
+
+    if (queue == NULL || compare == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (queue->closed) {
+        errno = EPIPE;
+        return -1;
+    }
+    length = c_queue_size (queue->queue);
+    for (index = 0; index < length; ++index) {
+        void* current = c_queue_peek_at (queue->queue, index);
+        if (compare (value, current, userData) < 0)
+            break;
+    }
+    if (c_queue_push_at (queue->queue, index, value) != 0)
+        return -1;
+    c_internal_condition_notify_all (&queue->condition);
+    return 0;
+}
+
+int c_async_queue_push_sorted (CAsyncQueue* queue, void* value, CCompareDataFunc compare, void* userData)
+{
+    int result;
+
+    if (queue == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    c_internal_mutex_lock (&queue->mutex);
+    result = c_async_queue_push_sorted_unlocked (queue, value, compare, userData);
+    c_internal_mutex_unlock (&queue->mutex);
+    return result;
+}
+
 bool c_async_queue_try_pop (CAsyncQueue* queue, void** value)
 {
     bool  result;
@@ -148,6 +218,18 @@ bool c_async_queue_try_pop (CAsyncQueue* queue, void** value)
     *value = item;
     result = true;
     return result;
+}
+
+bool c_async_queue_try_pop_unlocked (CAsyncQueue* queue, void** value)
+{
+    if (queue == NULL || value == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    if (c_queue_is_empty (queue->queue))
+        return false;
+    *value = c_queue_pop_front (queue->queue);
+    return true;
 }
 
 bool c_async_queue_remove (CAsyncQueue* queue, const void* value)
@@ -258,4 +340,13 @@ size_t c_async_queue_length (const CAsyncQueue* queue)
     result = c_queue_size (queue->queue);
     c_internal_mutex_unlock ((CInternalMutex*)&queue->mutex);
     return result;
+}
+
+size_t c_async_queue_length_unlocked (const CAsyncQueue* queue)
+{
+    if (queue == NULL) {
+        errno = EINVAL;
+        return 0;
+    }
+    return c_queue_size (queue->queue);
 }

@@ -24,6 +24,16 @@ typedef struct
     uint32_t     count;
 } ConsumerData;
 
+static int compare_pointer_values (const void* left, const void* right, void* userData)
+{
+    (void)userData;
+    if ((uintptr_t)left < (uintptr_t)right)
+        return -1;
+    if ((uintptr_t)left > (uintptr_t)right)
+        return 1;
+    return 0;
+}
+
 #ifdef _WIN32
 static DWORD WINAPI producer (void* argument)
 #else
@@ -76,9 +86,18 @@ int main (void)
     assert (c_async_queue_push (queue, (void*)1) == 0);
     assert (c_async_queue_push_front (queue, (void*)2) == 0);
     assert (c_async_queue_length (queue) == 2);
+    assert (c_async_queue_lock (queue) == 0);
+    assert (c_async_queue_push_unlocked (queue, (void*)5) == 0);
+    assert (c_async_queue_push_sorted_unlocked (queue, (void*)3, compare_pointer_values, NULL) == 0);
+    assert (c_async_queue_length_unlocked (queue) == 4);
+    assert (c_async_queue_unlock (queue) == 0);
     assert (c_async_queue_remove (queue, (void*)1));
     value = NULL;
     assert (c_async_queue_try_pop (queue, &value) && value == (void*)2);
+    value = NULL;
+    assert (c_async_queue_try_pop (queue, &value) && value == (void*)3);
+    value = NULL;
+    assert (c_async_queue_try_pop (queue, &value) && value == (void*)5);
     value = (void*)0x1234;
     errno = 0;
     assert (!c_async_queue_pop_timeout (queue, &value, 0) && errno == ETIMEDOUT && value == (void*)0x1234);

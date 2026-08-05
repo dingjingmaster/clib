@@ -1348,13 +1348,20 @@ set(
     c_async_queue_ref
     c_async_queue_unref
     c_async_queue_free
+    c_async_queue_lock
+    c_async_queue_unlock
     c_async_queue_push
     c_async_queue_push_front
+    c_async_queue_push_unlocked
+    c_async_queue_push_sorted
+    c_async_queue_push_sorted_unlocked
     c_async_queue_try_pop
+    c_async_queue_try_pop_unlocked
     c_async_queue_remove
     c_async_queue_pop
     c_async_queue_pop_timeout
     c_async_queue_length
+    c_async_queue_length_unlocked
     c_async_queue_close
     c_async_queue_is_closed
     c_tls_key_new
