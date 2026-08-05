@@ -88,6 +88,7 @@ C_API int c_filename_from_utf8 (CStringView text, char** result, size_t* bytesRe
 
 /** @brief 返回字符集转换错误域。 */
 C_API CQuark c_convert_error_quark (void);
+C_API CConvertError c_convert_error_from_errno (int errorNumber);
 /** @brief 打开一个可复用的命名字符集转换器。 */
 C_API CCharsetConverter* c_charset_converter_new (const char* fromCodeset, const char* toCodeset);
 /** @brief 使用转换器处理一段输入；输入输出游标按 iconv 语义原地更新。 */

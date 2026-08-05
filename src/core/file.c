@@ -55,6 +55,28 @@ CQuark c_file_error_quark (void)
     return quark;
 }
 
+CFileError c_file_error_from_errno (int errorNumber)
+{
+    switch (errorNumber) {
+    case EEXIST:
+        return C_FILE_ERROR_EXIST;
+    case EISDIR:
+        return C_FILE_ERROR_IS_DIRECTORY;
+    case ENOENT:
+        return C_FILE_ERROR_NOT_FOUND;
+    case EACCES:
+    case EPERM:
+        return C_FILE_ERROR_PERMISSION_DENIED;
+    case EMFILE:
+    case ENFILE:
+        return C_FILE_ERROR_TOO_MANY_OPEN_FILES;
+    case ENAMETOOLONG:
+        return C_FILE_ERROR_FILENAME_TOO_LONG;
+    default:
+        return C_FILE_ERROR_FAILED;
+    }
+}
+
 int c_file_query_type (const char* path, bool follow, CFileType* type)
 {
 #if defined(_WIN32)

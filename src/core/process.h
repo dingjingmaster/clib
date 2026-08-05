@@ -22,6 +22,7 @@ typedef enum
 } CSpawnError;
 
 C_API CQuark c_spawn_error_quark (void);
+C_API CSpawnError c_spawn_error_from_errno (int errorNumber);
 
 typedef struct _CProcess      CProcess;
 typedef struct _CProcessOwner CProcessOwner;

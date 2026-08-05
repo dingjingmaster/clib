@@ -265,6 +265,7 @@ set(
     c_convert_error_quark
     c_charset_converter_new
     c_charset_converter_convert
+    c_convert_error_from_errno
     c_charset_converter_reset
     c_charset_converter_free
     c_locale_to_utf8
@@ -339,6 +340,7 @@ set(
     c_file_read_all
     c_file_query_type
     c_file_error_quark
+    c_file_error_from_errno
     c_file_read_link
     c_file_write_all
     c_file_write_all_atomic
@@ -456,6 +458,7 @@ set(
     c_timezone_rules_get_previous_transition
     c_process_spawn
     c_spawn_error_quark
+    c_spawn_error_from_errno
     c_process_spawn_with_environment
     c_process_spawn_with_directory
     c_process_spawn_search_path

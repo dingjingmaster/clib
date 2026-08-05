@@ -21,6 +21,7 @@ typedef enum
 } CFileError;
 
 C_API CQuark c_file_error_quark (void);
+C_API CFileError c_file_error_from_errno (int errorNumber);
 
 typedef enum
 {

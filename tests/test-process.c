@@ -81,6 +81,9 @@ static void read_process_worker (void* userData)
 int main (void)
 {
     assert (c_spawn_error_quark () != C_QUARK_INVALID);
+    assert (c_spawn_error_from_errno (ENOEXEC) == C_SPAWN_ERROR_NOEXEC &&
+            c_spawn_error_from_errno (ENOENT) == C_SPAWN_ERROR_NOT_FOUND &&
+            c_spawn_error_from_errno (EINVAL) == C_SPAWN_ERROR_FAILED);
     int            exitCode;
     CProcess*      process;
     CProcessOwner* owner;

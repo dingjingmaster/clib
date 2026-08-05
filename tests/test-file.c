@@ -19,6 +19,9 @@
 int main (void)
 {
     assert (c_file_error_quark () != C_QUARK_INVALID);
+    assert (c_file_error_from_errno (ENOENT) == C_FILE_ERROR_NOT_FOUND &&
+            c_file_error_from_errno (EACCES) == C_FILE_ERROR_PERMISSION_DENIED &&
+            c_file_error_from_errno (EINVAL) == C_FILE_ERROR_FAILED);
     const char* path = "clib-test-file.bin";
     const char* renamedPath = "clib-test-file-renamed.bin";
 #if !defined(_WIN32)

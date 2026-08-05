@@ -321,6 +321,9 @@ static void test_charset_converter (void)
     size_t             outputBytes = sizeof (output);
 
     assert (c_convert_error_quark () != C_QUARK_INVALID);
+    assert (c_convert_error_from_errno (EILSEQ) == C_CONVERT_ERROR_ILLEGAL_SEQUENCE &&
+            c_convert_error_from_errno (EINVAL) == C_CONVERT_ERROR_INCOMPLETE_SEQUENCE &&
+            c_convert_error_from_errno (ENOMEM) == C_CONVERT_ERROR_FAILED);
     converter = c_charset_converter_new ("UTF-8", "ISO-8859-1");
     assert (converter != NULL);
     assert (c_charset_converter_convert (converter, &inputCursor, &inputBytes, &outputCursor, &outputBytes) == 0);

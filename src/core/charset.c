@@ -31,6 +31,21 @@ CQuark c_convert_error_quark (void)
     return quark;
 }
 
+CConvertError c_convert_error_from_errno (int errorNumber)
+{
+    switch (errorNumber) {
+    case EILSEQ:
+        return C_CONVERT_ERROR_ILLEGAL_SEQUENCE;
+    case EINVAL:
+        return C_CONVERT_ERROR_INCOMPLETE_SEQUENCE;
+    case ENOSYS:
+    case ENOENT:
+        return C_CONVERT_ERROR_NO_CONVERSION;
+    default:
+        return C_CONVERT_ERROR_FAILED;
+    }
+}
+
 CCharsetConverter* c_charset_converter_new (const char* fromCodeset, const char* toCodeset)
 {
     CCharsetConverter* converter;

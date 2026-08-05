@@ -25,6 +25,25 @@ CQuark c_spawn_error_quark (void)
         quark = c_quark_from_static_string ("clib-spawn-error-quark");
     return quark;
 }
+
+CSpawnError c_spawn_error_from_errno (int errorNumber)
+{
+    switch (errorNumber) {
+    case ECHILD:
+    case EAGAIN:
+        return C_SPAWN_ERROR_FORK;
+    case EACCES:
+        return C_SPAWN_ERROR_ACCES;
+    case ENOEXEC:
+        return C_SPAWN_ERROR_NOEXEC;
+    case ENOENT:
+        return C_SPAWN_ERROR_NOT_FOUND;
+    case EIO:
+        return C_SPAWN_ERROR_READ;
+    default:
+        return C_SPAWN_ERROR_FAILED;
+    }
+}
 #include <time.h>
 
 #if defined(_WIN32)
