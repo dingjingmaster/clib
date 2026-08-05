@@ -221,6 +221,17 @@ int main (void)
         return 9;
     }
     c_free (line);
+    line = preservedLine;
+    transferred = 23;
+    errno = 0;
+    if (c_channel_seek (channel, 0, SEEK_END) != 0 ||
+        c_channel_read_line_utf8 (channel, C_CHARSET_WINDOWS_1252, &line, &transferred) == 0 || errno != ENOENT ||
+        line != preservedLine || transferred != 23 || !c_channel_eof (channel)) {
+        c_channel_close (channel);
+        remove (path);
+        return 33;
+    }
+    line = NULL;
     c_channel_close (channel);
     {
         const unsigned char invalid[] = {0xffU, '\n'};
