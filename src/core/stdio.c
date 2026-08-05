@@ -203,3 +203,78 @@ int c_stdio_lstat (const char* path, CStdioFileInfo* info)
     info->regular = S_ISREG (status.st_mode);
     return 0;
 }
+
+FILE* c_fopen (const char* path, const char* mode)
+{
+    return c_stdio_fopen (path, mode);
+}
+
+FILE* c_freopen (const char* path, const char* mode, FILE* stream)
+{
+    return c_stdio_freopen (path, mode, stream);
+}
+
+int c_remove (const char* path)
+{
+    return c_stdio_remove (path);
+}
+
+int c_rename (const char* oldPath, const char* newPath)
+{
+    return c_stdio_rename (oldPath, newPath);
+}
+
+int c_stat (const char* path, CStdioFileInfo* info)
+{
+    return c_stdio_stat (path, info);
+}
+
+int c_lstat (const char* path, CStdioFileInfo* info)
+{
+    return c_stdio_lstat (path, info);
+}
+
+int c_access (const char* path, int mode)
+{
+    return c_stdio_access (path, mode);
+}
+
+int c_chdir (const char* path)
+{
+    return c_stdio_chdir (path);
+}
+
+int c_unlink (const char* path)
+{
+    return c_stdio_unlink (path);
+}
+
+int c_rmdir (const char* path)
+{
+    return c_stdio_rmdir (path);
+}
+
+int c_chmod (const char* path, unsigned int mode)
+{
+    return c_stdio_chmod (path, mode);
+}
+
+int c_mkdir (const char* path, unsigned int mode)
+{
+    return c_stdio_mkdir (path, mode);
+}
+
+int c_open (const char* path, int flags, unsigned int mode)
+{
+    return c_stdio_open (path, flags, mode);
+}
+
+int c_creat (const char* path, unsigned int mode)
+{
+    return c_stdio_creat (path, mode);
+}
+
+int c_close (int fd)
+{
+    return c_stdio_close (fd);
+}

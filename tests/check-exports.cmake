@@ -687,6 +687,21 @@ set(
     c_stdio_creat
     c_stdio_close
     c_stdio_lstat
+    c_fopen
+    c_freopen
+    c_remove
+    c_rename
+    c_stat
+    c_lstat
+    c_access
+    c_chdir
+    c_unlink
+    c_rmdir
+    c_chmod
+    c_mkdir
+    c_open
+    c_creat
+    c_close
     c_test_runner_new
     c_test_runner_free
     c_test_runner_add

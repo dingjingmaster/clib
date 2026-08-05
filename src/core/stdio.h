@@ -33,6 +33,22 @@ C_API int   c_stdio_creat (const char* path, unsigned int mode);
 C_API int   c_stdio_close (int fd);
 C_API int   c_stdio_lstat (const char* path, CStdioFileInfo* info);
 
+C_API FILE* c_fopen (const char* path, const char* mode);
+C_API FILE* c_freopen (const char* path, const char* mode, FILE* stream);
+C_API int   c_remove (const char* path);
+C_API int   c_rename (const char* oldPath, const char* newPath);
+C_API int   c_stat (const char* path, CStdioFileInfo* info);
+C_API int   c_lstat (const char* path, CStdioFileInfo* info);
+C_API int   c_access (const char* path, int mode);
+C_API int   c_chdir (const char* path);
+C_API int   c_unlink (const char* path);
+C_API int   c_rmdir (const char* path);
+C_API int   c_chmod (const char* path, unsigned int mode);
+C_API int   c_mkdir (const char* path, unsigned int mode);
+C_API int   c_open (const char* path, int flags, unsigned int mode);
+C_API int   c_creat (const char* path, unsigned int mode);
+C_API int   c_close (int fd);
+
 C_END_EXTERN_C
 
 #endif
