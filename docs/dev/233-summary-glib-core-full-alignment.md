@@ -45,6 +45,7 @@
 - Charset 定向契约测试覆盖 `convert_with_error` 缺少错误偏移指针和 NULL 非零长度源视图时的参数失败与输出保持。
 - Random 定向契约测试覆盖有效生成器的 NULL 输出指针失败，确保不接受无效输出位置。
 - Plural 定向契约测试覆盖非法 locale 视图和 NULL 输出指针失败时的索引保持。
+- 修复 MO 单复数翻译入口遗漏 NULL 非零长度 `msgid`/`msgidPlural` 校验导致的崩溃，并增加普通/上下文 plural 回归测试。
 - 全量 `analyze` 仍被既有 clang-tidy 基线诊断阻断，主要集中于 `variant.c`、`variant-type.c` 和 `variant-serialize.c`。
 
 ## 审视与残余风险

@@ -216,6 +216,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - `c_charset_convert_with_error()` 要求非 NULL 的 `errorOffset`；非法源视图返回 `EINVAL`，且保持 `required` 与已有错误偏移。
 - `c_random_next_uint32/uint64()`、`c_random_next_double/boolean()` 和 `c_random_int_range()` 在有效生成器但输出指针为 NULL 时返回 `EINVAL`。
 - `c_plural_index()` 对非法 locale 视图或 NULL 输出索引返回 `EINVAL`，失败时保持已有索引值。
+- MO 单复数及上下文单复数翻译入口校验 `msgid`/`msgidPlural` 的非零长度 NULL 视图，失败返回 `EINVAL` 且不覆盖 translation 输出。
 - `CPathBuf` 拥有可变路径字符串，`push/pop` 只执行字符串拼接和末段移除，不访问文件系统。
 - `c_path_buf_normalize()` 只执行纯字符串规范化：折叠 `.`、相对 `..` 和重复分隔符，绝对路径不越过根；失败保持原值。
 - `c_path_basename()` 和 `c_path_dirname()` 返回路径分量的拥有型副本；空路径、根路径和尾分隔符按固定纯字符串规则处理。

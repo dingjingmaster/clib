@@ -280,7 +280,8 @@ int c_mo_catalog_translate_plural (const CMoCatalog* catalog, CStringView msgid,
     const unsigned char* selected;
     uint32_t             selectedLength;
     int                  found;
-    if (catalog == NULL || translation == NULL) {
+    if (catalog == NULL || (msgid.size != 0 && msgid.data == NULL) ||
+        (msgidPlural.size != 0 && msgidPlural.data == NULL) || translation == NULL) {
         errno = EINVAL;
         return -1;
     }

@@ -58,6 +58,22 @@ int main (void)
             strcmp (translation, "many") == 0);
     c_free (translation);
     {
+        CStringView invalid = {NULL, 1};
+        char*       preserved = (char*)"preserved";
+
+        translation = preserved;
+        errno = 0;
+        assert (c_mo_catalog_translate_plural (catalog, c_string_view_from_cstr ("missing"), invalid, 2,
+                                               &translation) == -1 &&
+                errno == EINVAL && translation == preserved);
+        translation = preserved;
+        errno = 0;
+        assert (c_mo_catalog_translate_context_plural (catalog, c_string_view_from_cstr ("menu"),
+                                                        c_string_view_from_cstr ("missing"), invalid, 2,
+                                                        &translation) == -1 &&
+                errno == EINVAL && translation == preserved);
+    }
+    {
         char*       path = NULL;
         CMoCatalog* loaded = c_mo_catalog_new ();
         assert (loaded != NULL && c_file_create_temp (&path) == 0);
