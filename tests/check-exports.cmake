@@ -448,6 +448,8 @@ set(
     c_source_new
     c_source_new_idle
     c_source_new_idle_default
+    c_source_new_idle_once
+    c_source_new_idle_once_default
     c_source_new_custom
     c_source_set_funcs
     c_source_set_callback
@@ -457,6 +459,8 @@ set(
     c_source_new_poll_default
     c_source_new_timeout
     c_source_new_timeout_default
+    c_source_new_timeout_seconds
+    c_source_new_timeout_seconds_default
     c_source_new_periodic
     c_source_new_periodic_default
     c_source_new_signal
@@ -471,6 +475,8 @@ set(
     c_source_destroy_with_id
     c_source_destroy_by_id
     c_source_remove
+    c_source_remove_by_user_data
+    c_source_remove_by_funcs_user_data
     c_source_ref
     c_source_unref
     c_source_get_current
@@ -1184,6 +1190,10 @@ set(
     c_source_is_attached
     c_source_set_ready_time
     c_source_get_ready_time
+    c_source_set_ready_time_ns
+    c_source_get_ready_time_ns
+    c_source_set_can_recurse
+    c_source_get_can_recurse
     c_source_get_poll_fd
     c_source_add_poll
     c_source_remove_poll

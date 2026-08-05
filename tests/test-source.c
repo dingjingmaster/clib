@@ -40,6 +40,14 @@ static bool repeat_three_times (void* userData)
     return *count < 3;
 }
 
+static bool always_repeat (void* userData)
+{
+    int* count = (int*)userData;
+
+    ++*count;
+    return true;
+}
+
 static bool unexpected (void* userData)
 {
     int* count = (int*)userData;
@@ -398,6 +406,7 @@ int main (void)
         assert (c_source_prepare (source, &timeoutUs, &ready) && !ready && timeoutUs == 1000);
         assert (c_source_check (source, &ready) && ready);
         assert (c_source_set_ready_time (source, 1234));
+        assert (c_source_set_ready_time_ns (source, 1234000));
         errno = 0;
         assert (!c_source_get_ready_time (source, NULL) && errno == EINVAL);
         errno = 0;
@@ -405,6 +414,10 @@ int main (void)
         errno = 0;
         assert (!c_source_get_priority (source, NULL) && errno == EINVAL);
         assert (c_source_get_ready_time (source, &timeoutUs) && timeoutUs == 1234);
+        assert (c_source_get_ready_time_ns (source, &timeoutUs) && timeoutUs == 1234000);
+        assert (!c_source_get_can_recurse (source));
+        assert (c_source_set_can_recurse (source, true));
+        assert (c_source_get_can_recurse (source));
         assert (c_source_detach (source));
         assert (!c_source_is_attached (source));
         errno = 0;
@@ -612,6 +625,11 @@ int main (void)
     assert (c_context_iteration (context, true));
     assert (count == 4);
     assert (c_source_destroy (source));
+    source = c_source_new_timeout_seconds (context, 1, unexpected, &count);
+    assert (source != NULL);
+    assert (c_context_iteration_timeout (context, 1500));
+    assert (count == 5);
+    assert (c_source_destroy (source));
     source = c_source_new_timeout (context, 20, unexpected, &count);
     assert (source != NULL);
     assert (c_source_destroy (source));
@@ -620,7 +638,13 @@ int main (void)
     assert (source != NULL);
     assert (c_source_destroy (source));
     assert (c_context_iteration (context, false));
-    assert (count == 4);
+    assert (count == 5);
+    source = c_source_new_idle_once (context, always_repeat, &count);
+    assert (source != NULL);
+    assert (c_context_iteration (context, false));
+    assert (!c_context_iteration (context, false));
+    assert (count == 6);
+    assert (c_source_destroy (source));
     {
 #if defined(_WIN32)
         HANDLE readHandle;
@@ -645,7 +669,7 @@ int main (void)
 #endif
         assert (source != NULL);
         assert (c_context_iteration (context, true));
-        assert (count == 5);
+        assert (count == 7);
         assert (c_source_destroy (source));
 #if defined(_WIN32)
         writableHandle = CreateEventA (NULL, TRUE, TRUE, NULL);
@@ -656,7 +680,7 @@ int main (void)
 #endif
         assert (source != NULL);
         assert (c_context_iteration (context, true));
-        assert (count == 6);
+        assert (count == 8);
         assert (c_source_destroy (source));
 #if defined(_WIN32)
         CloseHandle (writableHandle);
@@ -685,6 +709,16 @@ int main (void)
         assert (c_context_iteration (context, false));
         assert (funcsCount == 1);
         assert (c_source_remove (funcsSourceId));
+        source = c_source_new (context, &funcs, &funcsCount);
+        assert (source != NULL);
+        assert (c_source_remove_by_user_data (&funcsCount));
+        errno = 0;
+        assert (!c_source_remove_by_user_data (&funcsCount) && errno == ENOENT);
+        source = c_source_new (context, &funcs, &funcsCount);
+        assert (source != NULL);
+        assert (c_source_remove_by_funcs_user_data (&funcs, &funcsCount));
+        errno = 0;
+        assert (!c_source_remove_by_funcs_user_data (&funcs, &funcsCount) && errno == ENOENT);
     }
     assert (c_context_free (context));
 
@@ -782,7 +816,7 @@ int main (void)
         }
         assert (successCount == 1);
         assert (c_context_iteration (context, false));
-        assert (count == 6);
+        assert (count == 8);
     }
     assert (c_context_free (context));
 

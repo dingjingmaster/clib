@@ -144,6 +144,8 @@ struct _CSource
     bool                  callbackInFlight;
     bool                  callbackRepeat;
     bool                  manual;
+    bool                  once;
+    bool                  canRecurse;
     bool                  customPoll;
     short                 pollEvents;
     CPollFd*              addedPollFd;
@@ -232,6 +234,30 @@ static CSource* c_source_registry_find (CContext* context, CSourceRegistryPredic
     for (entry = gsSourceRegistry; entry != NULL; entry = entry->next) {
         if (entry->source->context == context && predicate (entry->source, userData)) {
             result = entry->source;
+            break;
+        }
+    }
+    c_internal_mutex_unlock (&gsSourceRegistryMutex);
+    if (result == NULL)
+        errno = ENOENT;
+    return result;
+}
+
+static CSource* c_source_registry_find_global (CSourceRegistryPredicate predicate, void* userData)
+{
+    CSourceRegistryEntry* entry;
+    CSource*              result = NULL;
+
+    c_once_call (&gsSourceRegistryOnce, c_source_registry_init, NULL);
+    if (!gsSourceRegistryReady) {
+        errno = ENOMEM;
+        return NULL;
+    }
+    c_internal_mutex_lock (&gsSourceRegistryMutex);
+    for (entry = gsSourceRegistry; entry != NULL; entry = entry->next) {
+        if (predicate (entry->source, userData)) {
+            result = entry->source;
+            (void)c_internal_atomic_uint32_fetch_add (&result->refs, 1);
             break;
         }
     }
@@ -464,8 +490,8 @@ static void c_source_dispatch (void* userData)
     } else {
         repeat = source->func (source->userData);
     }
-    if (!source->manual && !source->customPoll && repeat && c_internal_atomic_uint32_load (&source->active) != 0 &&
-        c_source_invoke (source)) {
+    if (!source->manual && !source->once && !source->customPoll && repeat &&
+        c_internal_atomic_uint32_load (&source->active) != 0 && c_source_invoke (source)) {
         c_source_dispatch_pop (dispatchState, previousSource);
         return;
     }
@@ -679,6 +705,21 @@ CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* userData)
 CSource* c_source_new_idle_default (CSourceFunc func, void* userData)
 {
     return c_source_new_idle (c_context_get_thread_default (), func, userData);
+}
+
+CSource* c_source_new_idle_once (CContext* context, CSourceFunc func, void* userData)
+{
+    CSource* source = c_source_new_idle (context, func, userData);
+
+    if (source == NULL)
+        return NULL;
+    source->once = true;
+    return source;
+}
+
+CSource* c_source_new_idle_once_default (CSourceFunc func, void* userData)
+{
+    return c_source_new_idle_once (c_context_get_thread_default (), func, userData);
 }
 
 CSource* c_source_new_custom (CContext* context, CSourceFunc func, void* userData)
@@ -948,6 +989,54 @@ bool c_source_get_ready_time (const CSource* source, int64_t* readyTimeUs)
     *readyTimeUs = source->readyTimeUs;
     c_internal_mutex_unlock ((CInternalMutex*)&source->callbackMutex);
     return true;
+}
+
+bool c_source_set_ready_time_ns (CSource* source, int64_t readyTimeNs)
+{
+    if (readyTimeNs < 0)
+        return c_source_set_ready_time (source, -1);
+    return c_source_set_ready_time (source, readyTimeNs / 1000);
+}
+
+bool c_source_get_ready_time_ns (const CSource* source, int64_t* readyTimeNs)
+{
+    int64_t readyTimeUs;
+
+    if (readyTimeNs == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    if (!c_source_get_ready_time (source, &readyTimeUs))
+        return false;
+    if (readyTimeUs < 0) {
+        *readyTimeNs = readyTimeUs;
+        return true;
+    }
+    if (readyTimeUs > INT64_MAX / 1000) {
+        errno = EOVERFLOW;
+        return false;
+    }
+    *readyTimeNs = readyTimeUs * 1000;
+    return true;
+}
+
+bool c_source_set_can_recurse (CSource* source, bool canRecurse)
+{
+    if (source == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    source->canRecurse = canRecurse;
+    return true;
+}
+
+bool c_source_get_can_recurse (const CSource* source)
+{
+    if (source == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    return source->canRecurse;
 }
 
 bool c_source_get_poll_fd (const CSource* source, CPollFd* pollFd)
@@ -1240,6 +1329,20 @@ CSource* c_source_new_timeout (CContext* context, uint32_t timeoutMs, CSourceFun
 CSource* c_source_new_timeout_default (uint32_t timeoutMs, CSourceFunc func, void* userData)
 {
     return c_source_new_timeout (c_context_get_thread_default (), timeoutMs, func, userData);
+}
+
+CSource* c_source_new_timeout_seconds (CContext* context, uint32_t timeoutSeconds, CSourceFunc func, void* userData)
+{
+    if (timeoutSeconds > UINT32_MAX / 1000U) {
+        errno = EOVERFLOW;
+        return NULL;
+    }
+    return c_source_new_timeout (context, timeoutSeconds * 1000U, func, userData);
+}
+
+CSource* c_source_new_timeout_seconds_default (uint32_t timeoutSeconds, CSourceFunc func, void* userData)
+{
+    return c_source_new_timeout_seconds (c_context_get_thread_default (), timeoutSeconds, func, userData);
 }
 
 CSource* c_source_new_readable (CContext* context, intptr_t handle, CSourceFunc func, void* userData)
@@ -1617,6 +1720,36 @@ bool c_source_destroy_by_id (uint32_t id)
 bool c_source_remove (uint32_t id)
 {
     return c_source_destroy_by_id (id);
+}
+
+bool c_source_remove_by_user_data (void* userData)
+{
+    CSource* source = c_source_registry_find_global (c_source_registry_match_user_data, userData);
+
+    if (source == NULL)
+        return false;
+    (void)c_source_destroy (source);
+    c_source_release (source);
+    return true;
+}
+
+bool c_source_remove_by_funcs_user_data (const CSourceFuncs* funcs, void* userData)
+{
+    CSourceFuncsUserDataMatch match;
+    CSource*                  source;
+
+    if (funcs == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    match.funcs = funcs;
+    match.userData = userData;
+    source = c_source_registry_find_global (c_source_registry_match_funcs_user_data, &match);
+    if (source == NULL)
+        return false;
+    (void)c_source_destroy (source);
+    c_source_release (source);
+    return true;
 }
 
 CSource* c_context_find_source_by_id (CContext* context, uint32_t id)

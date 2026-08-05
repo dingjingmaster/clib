@@ -33,6 +33,8 @@ typedef struct
 /** @brief 创建并投递一个可重复的 Idle Source。 */
 C_API CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* userData);
 C_API CSource* c_source_new_idle_default (CSourceFunc func, void* userData);
+C_API CSource* c_source_new_idle_once (CContext* context, CSourceFunc func, void* userData);
+C_API CSource* c_source_new_idle_once_default (CSourceFunc func, void* userData);
 
 /** @brief 创建手动触发的 Custom Source；Source 只绑定创建时的单个 Context。 */
 C_API CSource* c_source_new_custom (CContext* context, CSourceFunc func, void* userData);
@@ -56,6 +58,10 @@ C_API CContext* c_source_get_context (const CSource* source);
 C_API bool      c_source_is_attached (const CSource* source);
 C_API bool      c_source_set_ready_time (CSource* source, int64_t readyTimeUs);
 C_API bool      c_source_get_ready_time (const CSource* source, int64_t* readyTimeUs);
+C_API bool      c_source_set_ready_time_ns (CSource* source, int64_t readyTimeNs);
+C_API bool      c_source_get_ready_time_ns (const CSource* source, int64_t* readyTimeNs);
+C_API bool      c_source_set_can_recurse (CSource* source, bool canRecurse);
+C_API bool      c_source_get_can_recurse (const CSource* source);
 /** @brief 获取可轮询 Source 的句柄和事件；非 I/O Source 返回 ENOTSUP。 */
 C_API bool c_source_get_poll_fd (const CSource* source, CPollFd* pollFd);
 C_API bool c_source_add_poll (CSource* source, CPollFd* pollFd);
@@ -77,6 +83,9 @@ C_API bool c_source_trigger (CSource* source);
 /** @brief 创建一个间隔到期后执行一次的 Timer Source。 */
 C_API CSource* c_source_new_timeout (CContext* context, uint32_t timeoutMs, CSourceFunc func, void* userData);
 C_API CSource* c_source_new_timeout_default (uint32_t timeoutMs, CSourceFunc func, void* userData);
+C_API CSource* c_source_new_timeout_seconds (CContext* context, uint32_t timeoutSeconds, CSourceFunc func,
+                                             void* userData);
+C_API CSource* c_source_new_timeout_seconds_default (uint32_t timeoutSeconds, CSourceFunc func, void* userData);
 
 /** @brief 创建按间隔重复触发的 Timer Source；回调返回 false 时停止。 */
 C_API CSource* c_source_new_periodic (CContext* context, uint32_t intervalMs, CSourceFunc func, void* userData);
@@ -107,6 +116,8 @@ C_API uint32_t c_source_get_id (const CSource* source);
 C_API bool     c_source_destroy_with_id (CSource* source, uint32_t id);
 C_API bool     c_source_destroy_by_id (uint32_t id);
 C_API bool     c_source_remove (uint32_t id);
+C_API bool     c_source_remove_by_user_data (void* userData);
+C_API bool     c_source_remove_by_funcs_user_data (const CSourceFuncs* funcs, void* userData);
 C_API CSource* c_source_ref (CSource* source);
 C_API void     c_source_unref (CSource* source);
 C_API CSource* c_source_get_current (void);
