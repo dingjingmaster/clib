@@ -374,6 +374,7 @@ int c_key_file_load (CKeyFile* keyFile, CStringView data, size_t* errorOffset)
         }
     }
     c_key_file_clear (keyFile);
+    parsed.references = keyFile->references;
     *keyFile = parsed;
     keyFile->rawData = rawCopy;
     keyFile->rawSize = data.size;

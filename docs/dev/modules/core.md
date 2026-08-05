@@ -198,7 +198,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - `CTimeZoneRules` 从系统 zoneinfo 读取不可变命名规则，支持按 Unix 秒查询历史偏移/DST/独立夏令时状态/缩写、下一次 transition 和去重后的可用 offset 列表；容量不足时返回 `ERANGE` 并报告所需数量；支持标识符、UTC、当前本地和固定偏移构造，规则对象支持 `c_timezone_rules_ref()`/`c_timezone_rules_unref()` 共享引用，`c_timezone_rules_free()` 释放一个引用；DateTime 可使用该规则完成瞬时转换和本地时间初始化。
 - `c_timezone_rules_get_interval()` 返回查询瞬时所在的 `[start, end)` transition 区间，以及该区间的 offset/DST 状态；无边界时分别使用 `INT64_MIN` 和 `INT64_MAX`。`c_timezone_rules_get_transition_count()` 与 `c_timezone_rules_get_transition()` 提供稳定索引的完整 transition 枚举。
 - `c_timezone_rules_get_identifier()` 返回规则名借用字符串；`c_timezone_rules_get_next_transition()` 返回下一次切换时间、前后 offset 和新 DST 状态；无后续切换返回 `ENOENT`。
-- 完整 transition 区间枚举和更完整格式化语义仍属于本需求后续阶段。
+- 完整 transition 区间枚举和更完整格式化语义仍属于本需求后续阶段；无 transition 规则路径避免对空数组执行零长度 `memcpy`。
 - C.5 评估确认历史规则需要先冻结数据后端、版本、许可证和歧义本地时间策略；当前固定偏移 ABI 保持不变。
 
 ### 2.7 PathBuf
@@ -585,7 +585,7 @@ Default_Ignorable_Code_Point 范围。
 
 ### 2.22 PCRE2 UTF-8 正则
 
-`c_regex_new()`、`c_regex_new_full()`、`c_regex_match()` 和 `c_regex_match_captures()` 使用仓库内私有静态 PCRE2 10.47 8-bit 库，按 UTF-8/UCP 语义编译并匹配；`c_regex_new()` 保持默认 flags，`c_regex_new_full()` 支持 caseless、multiline、dotall 和 extended。编译错误返回 `EILSEQ` 和错误偏移，输入 UTF-8 无效同样返回 `EILSEQ`。匹配上下文设置固定 match/depth/heap 上限，资源耗尽返回 `ERANGE`。捕获范围使用文本字节偏移，`captures[0]` 是完整匹配，未参与匹配的可选捕获使用 `SIZE_MAX`；`CRegexMatchInfo` 复制输入文本和编译模式并拥有捕获结果，支持按索引或命名组读取，可在正则对象释放后通过 `c_regex_match_info_next()` 继续迭代。`c_regex_replace()` 对全部匹配执行替换，支持 `\\1`、`\\g{1}` 和 `\\g{name}` 反向引用，未参与匹配的组替换为空；`c_regex_split()` 返回拥有型字符串向量；两者均不暴露 PCRE2 对象或系统依赖符号。
+`c_regex_new()`、`c_regex_new_full()`、`c_regex_match()` 和 `c_regex_match_captures()` 使用仓库内私有静态 PCRE2 10.47 8-bit 库，按 UTF-8/UCP 语义编译并匹配；`c_regex_new()` 保持默认 flags，`c_regex_new_full()` 支持 caseless、multiline、dotall 和 extended。编译错误返回 `EILSEQ` 和错误偏移，输入 UTF-8 无效同样返回 `EILSEQ`。匹配上下文设置固定 match/depth/heap 上限，资源耗尽返回 `ERANGE`。捕获范围使用文本字节偏移，`captures[0]` 是完整匹配，未参与匹配的可选捕获使用 `SIZE_MAX`；`CRegexMatchInfo` 复制输入文本和编译模式并拥有捕获结果，支持按索引或命名组读取，可在正则对象释放后通过 `c_regex_match_info_next()` 继续迭代。`c_regex_replace()` 对全部匹配执行替换，支持 `\\1`、`\\g{1}` 和 `\\g{name}` 反向引用，未参与匹配的组替换为空；`c_regex_split()` 返回拥有型字符串向量并在成功转移后释放内部 Builder；两者均不暴露 PCRE2 对象或系统依赖符号。
 
 ### 2.23 严格 IDNA2008 ToASCII
 
@@ -625,7 +625,7 @@ Default_Ignorable_Code_Point 范围。
 
 `c_markup_parse()` 对有效 UTF-8 输入执行 XML-like 元素、属性、文本、注释、CDATA 和处理指令解析，拒绝同一元素内重复属性，回调收到输入视图内借用切片；结构错误报告首个字节偏移。`CMarkupContext` 可接收跨 UTF-8 字符和标记边界的多个分块，完整的文本、标记和 passthrough 片段到达时立即派发回调，结束时只检查未完成输入；上下文复制 parser 但借用 userData。`c_markup_escape_text()` 将 `&`、`<`、`>`、引号和撇号编码为预定义实体；`c_markup_unescape_text()` 解码预定义及十进制/十六进制数字实体，拒绝非法 XML 标量，容量不足返回 `ERANGE`。该模块不访问文件/网络，不处理 DTD 或外部实体。
 
-`CKeyFile` 在内存中解析 UTF-8 的组/键值文本，支持注释、空行、CRLF、重复键替换、查询、首个组查询、comment 读写删除、可配置列表分隔符、组/键删除、修改和确定性序列化；对象支持原子 `c_key_file_ref()`/`c_key_file_unref()`，`c_key_file_free()` 释放一个引用；`c_key_file_load_from_data()`/`c_key_file_load_from_bytes()`/`c_key_file_load_from_file()`/`c_key_file_load_from_dirs()`/`c_key_file_load_from_data_dirs()` 提供内存、不可变字节、文件、按目录和按用户/系统数据目录搜索加载，`c_key_file_save_to_file()` 使用原子替换保存，加载失败保持原对象不变。加载后未发生修改时，`c_key_file_to_data()`/文件保存原样保留注释、空白和换行；首次成功修改后保留已关联注释并回退到确定性序列化。`c_key_file_get_value()`/`c_key_file_set_value()` 提供与字符串读写相同语义的 GLib 兼容入口；locale 字符串列表按 locale 变体回退后复用同一列表转义规则。类型转换和列表转义仅实现下文明确的稳定子集。
+`CKeyFile` 在内存中解析 UTF-8 的组/键值文本，支持注释、空行、CRLF、重复键替换、查询、首个组查询、comment 读写删除、可配置列表分隔符、组/键删除、修改和确定性序列化；对象支持原子 `c_key_file_ref()`/`c_key_file_unref()`，`c_key_file_free()` 释放一个引用；解析成功替换内部数据时保留对象原有引用计数；`c_key_file_load_from_data()`/`c_key_file_load_from_bytes()`/`c_key_file_load_from_file()`/`c_key_file_load_from_dirs()`/`c_key_file_load_from_data_dirs()` 提供内存、不可变字节、文件、按目录和按用户/系统数据目录搜索加载，`c_key_file_save_to_file()` 使用原子替换保存，加载失败保持原对象不变。加载后未发生修改时，`c_key_file_to_data()`/文件保存原样保留注释、空白和换行；首次成功修改后保留已关联注释并回退到确定性序列化。`c_key_file_get_value()`/`c_key_file_set_value()` 提供与字符串读写相同语义的 GLib 兼容入口；locale 字符串列表按 locale 变体回退后复用同一列表转义规则。类型转换和列表转义仅实现下文明确的稳定子集。
 
 `c_key_file_get_boolean()`/`c_key_file_set_boolean()`、`c_key_file_get_int32()`/`c_key_file_set_int32()`、`c_key_file_get_integer()`/`c_key_file_set_integer()`、`c_key_file_get_int64()`/`c_key_file_set_int64()` 和 `c_key_file_get_uint64()`/`c_key_file_set_uint64()` 提供严格标量转换；`c_key_file_get_double()`/`c_key_file_set_double()` 使用项目自有 C locale 文本转换；`c_key_file_get_string_list()`/`c_key_file_set_string_list()` 使用分号分隔并支持 `\\;`、`\\\\` 转义，`c_key_file_get_boolean_list()`/`c_key_file_set_boolean_list()` 提供严格布尔列表，`c_key_file_get_double_list()`/`c_key_file_set_double_list()` 提供 C locale double 列表，`c_key_file_get_int64_list()`/`c_key_file_set_int64_list()`、`c_key_file_get_int32_list()`/`c_key_file_set_int32_list()` 和 `c_key_file_get_uint64_list()`/`c_key_file_set_uint64_list()` 提供严格十进制整数列表。locale 专属查询按显式 locale 的变体链逐级尝试，`c_key_file_get_locale_for_key()` 返回实际命中的 locale，再回退基础 key。解析失败返回 `EINVAL` 或 `EILSEQ` 且不改输出参数；其他复杂类型列表和 GLib 兼容转义语法仍未实现。
 `c_key_file_get_integer_list()`/`c_key_file_set_integer_list()` 是 GLib integer 列表命名入口，语义等同于 int32 列表。

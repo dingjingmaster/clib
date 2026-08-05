@@ -18,11 +18,23 @@
 - `cmake --build build`：通过。
 - DateTime/扩展 DateTime/独立头定向 CTest：5/5 通过。
 - `ctest --test-dir build --output-on-failure`：306/306 通过，包含共享导出和安装消费者。
+- `cmake --build build --target format-check`：通过。
+- ASan/UBSan 全量 CTest：330/330 通过。
+- TSan 全量 CTest：330/330 通过。
+- Valgrind MemCheck：10/10 通过。
 - `git diff --check`：通过。
+
+## 阶段验证补充
+
+- 修复 `c_regex_split()` 成功转移字符串向量后未释放 Builder 外壳的泄漏。
+- 修复 KeyFile 解析成功替换对象时覆盖引用计数的泄漏。
+- 修复无 transition 的 TZif 规则对空指针执行零长度 `memcpy` 的 UBSan 诊断。
+- Source 的 I/O 快照测试在 I/O 场景后重建 Context，避免已取消的队列任务干扰后续 Idle 计数。
+- 全量 `analyze` 仍被既有 clang-tidy 基线诊断阻断，主要集中于 `variant.c`、`variant-type.c` 和 `variant-serialize.c`。
 
 ## 审视与残余风险
 
 - 公共契约：仅追加 API，未修改既有结构体布局或函数语义；失败路径复用固定偏移构造的 errno 语义。
 - 系统边界：本入口只保存调用时固定偏移，不承诺命名时区身份或 DST 历史规则；命名时区仍使用既有 `CTimeZoneRules` API。
-- 本轮未重复执行 ASan/UBSan/TSan、Valgrind、cppcheck 和 clang-tidy；这些检查需在 233 号需求阶段收口时统一执行。
+- 当前验证仅覆盖 Linux 主机；Windows、macOS、Android、LSan 跨平台差异和远端 CI 仍未验证。
 - 233 号完整对齐计划仍在进行，后续工作包未因本轮完成而关闭。

@@ -236,7 +236,8 @@ CTimeZoneRules* c_timezone_rules_new (const char* name)
     for (index = 0; index != transitionCount; ++index)
         rules->transitions[index] = c_timezone_be64 (data + cursor + index * 8);
     cursor += (size_t)transitionCount * 8;
-    memcpy (rules->transitionTypes, data + cursor, transitionCount);
+    if (transitionCount != 0)
+        memcpy (rules->transitionTypes, data + cursor, transitionCount);
     cursor += transitionCount;
     for (index = 0; index != typeCount; ++index) {
         rules->offsets[index] = (int32_t)c_timezone_be32 (data + cursor);

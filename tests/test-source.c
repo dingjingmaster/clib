@@ -350,6 +350,9 @@ int main (void)
         close (descriptors[1]);
     }
 #endif
+    assert (c_context_free (context));
+    context = c_context_new ();
+    assert (context != NULL);
     source = c_source_new_idle (context, repeat_three_times, &count);
     assert (source != NULL);
     {

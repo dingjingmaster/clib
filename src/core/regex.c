@@ -616,7 +616,9 @@ int c_regex_split (const CRegex* regex, CStringView text, char*** values, size_t
     part = NULL;
     pcre2_match_data_free (matchData);
     pcre2_match_context_free (matchContext);
-    return c_strv_builder_end (builder, values, count);
+    matchResult = c_strv_builder_end (builder, values, count);
+    c_strv_builder_unref (builder);
+    return matchResult;
 
 split_error:
     c_free (part);
