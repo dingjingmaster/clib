@@ -69,6 +69,10 @@ int main (void)
     other = date;
     assert (c_date_parse_iso8601 (c_string_view_from_cstr ("2000-02-30"), &other, &errorOffset) == -1 &&
             c_date_equal (&date, &other) && errorOffset == 5);
+    assert (c_date_parse_iso8601 (c_string_view_from_cstr ("2000-02-29"), &other, NULL) == 0 &&
+            c_date_equal (&date, &other));
+    assert (c_date_parse_iso8601 (c_string_view_from_cstr ("2000-02-30"), &other, NULL) == -1 &&
+            c_date_equal (&date, &other));
     assert (!c_date_is_first_of_month (&date));
     assert (c_date_is_last_of_month (&date));
     assert (c_date_get_iso_week (&date, &week) == 0 && week == 9);
