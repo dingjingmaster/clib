@@ -201,6 +201,10 @@ int main (void)
     assert (trapStderr != NULL && strstr (trapStderr, "trap-err") != NULL);
     assert (c_test_trap_stdout_contains (&trapOutputResult, "trap-out"));
     assert (c_test_trap_stderr_contains (&trapOutputResult, "trap-err"));
+    assert (c_test_trap_assert_passed (&trapOutputResult) == 0);
+    assert (c_test_trap_assert_stdout (&trapOutputResult, "trap-out") == 0);
+    assert (c_test_trap_assert_stderr (&trapOutputResult, "trap-err") == 0);
+    assert (c_test_trap_assert_failed (&trapOutputResult) == -1);
     c_test_trap_result_clear (&trapOutputResult);
     assert (c_test_runner_add (runner, "pass", pass, runner) == 0);
     assert (c_test_runner_add (runner, "fail", fail, NULL) == 0);
@@ -234,6 +238,10 @@ int main (void)
     c_test_suite_free (suite);
 
     assert (c_test_init () == 0);
+    assert (c_test_message ("global message") == 0);
+    assert (c_test_summary ("global summary") == 0);
+    assert (c_test_bug_base ("https://bugs.example/") == 0);
+    assert (c_test_bug ("456") == 0);
     assert (c_test_add_func ("/global/func", global_func) == 0);
     assert (c_test_add_data_func ("/global/data", &globalData, global_data_func) == 0);
     assert (c_test_run () == 0);

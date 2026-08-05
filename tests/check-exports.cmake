@@ -771,11 +771,19 @@ set(
     c_test_trap_get_stderr
     c_test_trap_stdout_contains
     c_test_trap_stderr_contains
+    c_test_trap_assert_passed
+    c_test_trap_assert_failed
+    c_test_trap_assert_stdout
+    c_test_trap_assert_stderr
     c_test_trap_result_clear
     c_test_init
     c_test_run
     c_test_add_func
     c_test_add_data_func
+    c_test_message
+    c_test_summary
+    c_test_bug_base
+    c_test_bug
     c_test_suite_new
     c_test_suite_free
     c_test_suite_add_case

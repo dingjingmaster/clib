@@ -1011,6 +1011,58 @@ bool c_test_trap_stderr_contains (const CTestTrapResult* result, const char* nee
     return result != NULL && needle != NULL && result->stderrData != NULL && strstr (result->stderrData, needle) != NULL;
 }
 
+int c_test_trap_assert_passed (const CTestTrapResult* result)
+{
+    if (result == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (!c_test_trap_has_passed (result)) {
+        errno = EIO;
+        return -1;
+    }
+    return 0;
+}
+
+int c_test_trap_assert_failed (const CTestTrapResult* result)
+{
+    if (result == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (!c_test_trap_has_failed (result)) {
+        errno = EIO;
+        return -1;
+    }
+    return 0;
+}
+
+int c_test_trap_assert_stdout (const CTestTrapResult* result, const char* needle)
+{
+    if (result == NULL || needle == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (!c_test_trap_stdout_contains (result, needle)) {
+        errno = ENOENT;
+        return -1;
+    }
+    return 0;
+}
+
+int c_test_trap_assert_stderr (const CTestTrapResult* result, const char* needle)
+{
+    if (result == NULL || needle == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (!c_test_trap_stderr_contains (result, needle)) {
+        errno = ENOENT;
+        return -1;
+    }
+    return 0;
+}
+
 void c_test_trap_result_clear (CTestTrapResult* result)
 {
     if (result == NULL) {
@@ -1096,6 +1148,55 @@ int c_test_add_data_func (const char* testPath, const void* userData, CTestDataF
         return -1;
     }
     return c_test_runner_add (c_test_default_runner, testPath, c_test_data_thunk_run, thunk);
+}
+
+static int c_test_ensure_default_runner (void)
+{
+    return c_test_default_runner != NULL ? 0 : c_test_init ();
+}
+
+int c_test_message (const char* message)
+{
+    if (message == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_test_ensure_default_runner () != 0)
+        return -1;
+    return c_test_runner_message (c_test_default_runner, message);
+}
+
+int c_test_summary (const char* summary)
+{
+    if (summary == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_test_ensure_default_runner () != 0)
+        return -1;
+    return c_test_runner_summary (c_test_default_runner, summary);
+}
+
+int c_test_bug_base (const char* uriPattern)
+{
+    if (uriPattern == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_test_ensure_default_runner () != 0)
+        return -1;
+    return c_test_runner_bug_base (c_test_default_runner, uriPattern);
+}
+
+int c_test_bug (const char* bugUriSnippet)
+{
+    if (bugUriSnippet == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_test_ensure_default_runner () != 0)
+        return -1;
+    return c_test_runner_bug (c_test_default_runner, bugUriSnippet);
 }
 
 CTestSuite* c_test_suite_new (const char* name)
