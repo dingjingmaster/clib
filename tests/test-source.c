@@ -239,6 +239,18 @@ int main (void)
     assert (c_source_new_signal (context, 0, unexpected, NULL) == NULL && errno == EINVAL);
     source = c_source_new_custom (context, custom_callback, &customCount);
     assert (source != NULL);
+    errno = 0;
+    assert (c_source_get_context (NULL) == NULL && errno == EINVAL);
+    errno = 0;
+    assert (!c_source_is_attached (NULL) && errno == EINVAL);
+    errno = 0;
+    assert (!c_source_get_poll_fd (NULL, NULL) && errno == EINVAL);
+    errno = 0;
+    assert (!c_source_trigger (NULL) && errno == EINVAL);
+    errno = 0;
+    assert (!c_source_set_priority (NULL, 0) && errno == EINVAL);
+    errno = 0;
+    assert (!c_source_get_priority (NULL, NULL) && errno == EINVAL);
     assert (c_source_trigger (source));
     assert (c_context_iteration (context, false));
     assert (customCount == 1);

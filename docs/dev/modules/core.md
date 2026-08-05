@@ -300,6 +300,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - `c_source_new_extended_full()` 支持注册 `CSourceDestroyNotify`；回调在 Source 的最后一个内部引用释放时执行，适合释放用户数据，不改变旧 `c_source_new_extended()`。Extended Source 创建后自动注册到绑定 Context，Context 空队列迭代会执行 prepare/query/check 并在 ready 时 dispatch；dispatch 返回 false 时自动解除 attached 状态。Poll 构造校验非负句柄、非空且受支持的事件集合；Timeout/Readable/Writable 等构造拒绝 NULL 回调。
 - `c_source_query()` 统一执行 Extended Source 的 prepare/check 查询；`c_source_get_poll_fd()` 返回可读/可写/Poll Source 的句柄和事件快照，内建 readable/writable Source 额外报告 `C_POLL_ERR|C_POLL_HUP`，非 I/O Source 返回 `ENOTSUP` 且不改已有快照；非 Extended Source 的 `c_source_get_ready_time()` 返回 `EINVAL` 且不改输出。
 - Extended Source 已 attach 时重复 attach、已 detach 时重复 detach 均返回 `EALREADY`，不改变 attached 状态。
+- Source 的 NULL context/attached/poll/trigger/priority 查询或控制参数返回 `EINVAL`。
 - `c_source_new_poll()` 创建绑定单个 Context 的一次性 Poll Source，复用 `c_poll_wait()` 等待调用方提供的句柄，支持 IN/OUT/ERR/HUP；Poll Source 不拥有句柄，回调返回值不自动重复轮询。
 - Readable/Writable 构造拒绝负句柄，Signal 构造拒绝零或越界信号号，并返回 `EINVAL`。
 - 内建 readable/writable 和 custom Poll Source 的后台等待每 10ms 检查取消状态；`c_source_destroy()` 不关闭调用方句柄，空闲等待也会在一个短周期内结束。
