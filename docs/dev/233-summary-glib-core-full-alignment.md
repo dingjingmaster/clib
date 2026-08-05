@@ -47,6 +47,7 @@
 - Channel 定向契约测试覆盖有效可写 Channel 的 NULL 非零长度输入失败且计数与流位置保持。
 - Channel 编码定向契约测试覆盖有效 Channel 的 `read_line_utf8` NULL 行输出失败且不消耗输入。
 - Channel 定向契约测试覆盖 `read_line` 到达 EOF 时返回 `ENOENT` 且保持行输出与长度。
+- Channel 定向契约测试覆盖 `read` 到达 EOF 时成功返回零字节且保持当前位置。
 - Channel 编码定向契约测试覆盖 `read_line_utf8` 到达 EOF 时返回 `ENOENT` 且保持行输出与长度。
 - Channel 编码定向契约测试覆盖非法 UTF-8 行转换失败时的 `EILSEQ` 和输出保持。
 - Channel 构造定向契约测试覆盖非法模式和无效文件描述符返回 `EINVAL`。

@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Channel read EOF 零字节契约收口：成功返回 0 字节并保持当前位置；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Channel 有效对象负偏移定位错误契约收口：seek 返回 EIO 且当前位置保持；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Channel read_line_utf8 EOF 输出保持契约收口：返回 ENOENT 且保持行指针与长度；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Channel read_line EOF 输出保持契约收口：返回 ENOENT 且保持行指针与长度；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
