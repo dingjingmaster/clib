@@ -37,10 +37,21 @@ typedef struct
     size_t                capacity;
 } CTestPerfResultList;
 
+typedef struct _CTestDestroyEntry CTestDestroyEntry;
+
+struct _CTestDestroyEntry
+{
+    CDestroyNotify    destroy;
+    void*             data;
+    CTestDestroyEntry* next;
+};
+
 static CTimer c_test_user_timer;
 static bool   c_test_user_timer_initialized;
 static double c_test_user_timer_stamp;
 static CTestPerfResultList c_test_perf_results;
+static CTestDestroyEntry*  c_test_destroy_queue;
+static size_t              c_test_destroy_queue_size;
 
 struct _CTestRunner
 {
@@ -546,5 +557,55 @@ int c_test_perf_result_get (size_t index, CTestPerfResultKind* kind, double* qua
 int c_test_perf_result_clear (void)
 {
     c_test_perf_result_list_clear (&c_test_perf_results);
+    return 0;
+}
+
+int c_test_queue_free (void* data)
+{
+    if (data == NULL) {
+        return 0;
+    }
+    return c_test_queue_destroy (c_free, data);
+}
+
+int c_test_queue_destroy (CDestroyNotify destroy, void* data)
+{
+    CTestDestroyEntry* entry;
+
+    if (destroy == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    entry = (CTestDestroyEntry*)c_malloc0 (sizeof (*entry));
+    if (entry == NULL) {
+        return -1;
+    }
+    entry->destroy = destroy;
+    entry->data = data;
+    entry->next = c_test_destroy_queue;
+    c_test_destroy_queue = entry;
+    ++c_test_destroy_queue_size;
+    return 0;
+}
+
+size_t c_test_queue_count (void)
+{
+    return c_test_destroy_queue_size;
+}
+
+int c_test_queue_run (void)
+{
+    CTestDestroyEntry* entry;
+    CTestDestroyEntry* next;
+
+    entry = c_test_destroy_queue;
+    c_test_destroy_queue = NULL;
+    c_test_destroy_queue_size = 0;
+    while (entry != NULL) {
+        next = entry->next;
+        entry->destroy (entry->data);
+        c_free (entry);
+        entry = next;
+    }
     return 0;
 }

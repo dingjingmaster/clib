@@ -3,6 +3,7 @@
 
 #include <clib/macro.h>
 #include <clib/string-view.h>
+#include <clib/types.h>
 
 #include <stddef.h>
 
@@ -54,6 +55,10 @@ C_API size_t       c_test_perf_result_count (void);
 C_API int          c_test_perf_result_get (size_t index, CTestPerfResultKind* kind, double* quantity,
                                            const char** message);
 C_API int          c_test_perf_result_clear (void);
+C_API int          c_test_queue_free (void* data);
+C_API int          c_test_queue_destroy (CDestroyNotify destroy, void* data);
+C_API size_t       c_test_queue_count (void);
+C_API int          c_test_queue_run (void);
 
 C_END_EXTERN_C
 

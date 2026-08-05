@@ -684,6 +684,10 @@ set(
     c_test_perf_result_count
     c_test_perf_result_get
     c_test_perf_result_clear
+    c_test_queue_free
+    c_test_queue_destroy
+    c_test_queue_count
+    c_test_queue_run
     c_hash_table_add
     c_hash_table_clear
     c_hash_table_contains

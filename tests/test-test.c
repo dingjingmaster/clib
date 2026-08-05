@@ -4,6 +4,8 @@
 #endif
 
 #include <clib/test.h>
+#include <clib/memory.h>
+#include <clib/string-util.h>
 #include <clib/string-view.h>
 
 #include <assert.h>
@@ -14,6 +16,14 @@
 #else
 #include <time.h>
 #endif
+
+static int queueDestroyLog[4];
+static int queueDestroyCount;
+
+static void record_destroy (void* data)
+{
+    queueDestroyLog[queueDestroyCount++] = *(int*)data;
+}
 
 static void wait_for_timer_tick (void)
 {
@@ -61,6 +71,9 @@ int main (void)
     const char*  text;
     CTestPerfResultKind perfKind;
     double       perfQuantity;
+    int          first = 1;
+    int          second = 2;
+    char*        queuedString;
 
     assert (runner != NULL);
     assert (c_test_runner_message (runner, "boot") == 0);
@@ -92,6 +105,17 @@ int main (void)
             strcmp (text, "bogus-quantity") == 0);
     assert (c_test_perf_result_clear () == 0);
     assert (c_test_perf_result_count () == 0);
+    queuedString = c_strdup ("queued");
+    assert (queuedString != NULL);
+    assert (c_test_queue_destroy (record_destroy, &first) == 0);
+    assert (c_test_queue_destroy (record_destroy, &second) == 0);
+    assert (c_test_queue_free (queuedString) == 0);
+    assert (c_test_queue_count () == 3);
+    assert (c_test_queue_run () == 0);
+    assert (queueDestroyCount == 2);
+    assert (queueDestroyLog[0] == 2);
+    assert (queueDestroyLog[1] == 1);
+    assert (c_test_queue_count () == 0);
     assert (c_test_runner_add (runner, "pass", pass, runner) == 0);
     assert (c_test_runner_add (runner, "fail", fail, NULL) == 0);
     assert (c_test_runner_size (runner) == 2);
