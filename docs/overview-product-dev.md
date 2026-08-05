@@ -100,9 +100,10 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 - `src/internal/portability/` 封装编译器和平台原子操作，不进入安装头或
   动态库导出；后续 platform/loop 只能通过这一私有边界扩展适配。
 - 缺少可选工具不会阻塞普通配置和构建；显式运行对应目标时返回清晰错误。
-- 仓库保留 `.github/workflows/ci.yml` 的跨平台验证入口；本阶段只执行 Linux
-  本地验证，不据此声明 Windows、macOS 或 Android 已验证；工作流使用仓库内的
-  PCRE2 源码。
+- 仓库保留 `.github/workflows/ci.yml` 的跨平台验证入口；Linux CI 使用
+  `ubuntu-latest` 宿主和 `ubuntu:18.04` job container 编译，格式检查独立在
+  `ubuntu-latest` 执行；本阶段只执行 Linux 本地验证，不据此声明 Windows、
+  macOS 或 Android 已验证；工作流使用仓库内的 PCRE2 源码。
 
 当前 Linux x86_64 主机上，dev 与 ASan/UBSan/LSan CTest 各 45/45 通过；当前
 扩展验证的全量 CTest 为 265/265。
