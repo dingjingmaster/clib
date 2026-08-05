@@ -337,6 +337,32 @@ int main (void)
         line != preservedLine || transferred != 23) {
         return 13;
     }
+    channel = c_channel_open (path, C_CHANNEL_WRITE);
+    if (channel == NULL || c_channel_set_buffering (channel, C_CHANNEL_BUFFER_FULL, 128) != 0 ||
+        c_channel_write (channel, "one||two||tail", 14, &transferred) != 0 || !c_channel_close (channel)) {
+        c_channel_close (channel);
+        remove (path);
+        return 40;
+    }
+    channel = c_channel_open (path, C_CHANNEL_READ);
+    if (channel == NULL || c_channel_set_line_terminator (channel, c_string_view_from_cstr ("||")) != 0 ||
+        c_channel_read_line (channel, &line, &transferred) != 0 || transferred != 5 || strcmp (line, "one||") != 0) {
+        c_free (line);
+        c_channel_close (channel);
+        remove (path);
+        return 41;
+    }
+    c_free (line);
+    if (c_channel_read_char (channel, (unsigned char*)buffer) != 0 || buffer[0] != 't' ||
+        c_channel_read_to_end (channel, &line, &transferred) != 0 || transferred != 8 ||
+        strcmp (line, "wo||tail") != 0) {
+        c_free (line);
+        c_channel_close (channel);
+        remove (path);
+        return 42;
+    }
+    c_free (line);
+    c_channel_close (channel);
     transferred = 23;
     errno = 0;
     if (c_channel_write (NULL, "x", 1, &transferred) != -1 || errno != EINVAL || transferred != 23) {

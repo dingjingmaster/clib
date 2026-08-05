@@ -10,6 +10,7 @@
 #include <errno.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 
 #if defined(_WIN32)
 #include <io.h>
@@ -19,10 +20,14 @@
 
 struct _CChannel
 {
-    FILE* stream;
-    bool  readable;
-    bool  writable;
+    FILE*  stream;
+    bool   readable;
+    bool   writable;
+    char*  lineTerminator;
+    size_t lineTerminatorSize;
 };
+
+static const char gcChannelDefaultTerminator[] = "\n";
 
 CChannel* c_channel_open (const char* path, CChannelMode mode)
 {
@@ -61,6 +66,8 @@ CChannel* c_channel_open (const char* path, CChannelMode mode)
     }
     channel->readable = mode == C_CHANNEL_READ || mode == C_CHANNEL_READ_WRITE;
     channel->writable = mode != C_CHANNEL_READ;
+    channel->lineTerminator = (char*)gcChannelDefaultTerminator;
+    channel->lineTerminatorSize = 1;
     return channel;
 }
 
@@ -120,6 +127,8 @@ CChannel* c_channel_open_fd (int descriptor, CChannelMode mode)
     channel->stream = stream;
     channel->readable = mode == C_CHANNEL_READ || mode == C_CHANNEL_READ_WRITE;
     channel->writable = mode != C_CHANNEL_READ;
+    channel->lineTerminator = (char*)gcChannelDefaultTerminator;
+    channel->lineTerminatorSize = 1;
     return channel;
 }
 
@@ -217,6 +226,125 @@ int c_channel_tell (const CChannel* channel, long* offset)
     return 0;
 }
 
+int c_channel_set_buffering (CChannel* channel, CChannelBufferMode mode, size_t size)
+{
+    int nativeMode;
+    if (channel == NULL || channel->stream == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    switch (mode) {
+    case C_CHANNEL_BUFFER_NONE:
+        nativeMode = _IONBF;
+        break;
+    case C_CHANNEL_BUFFER_FULL:
+        nativeMode = _IOFBF;
+        break;
+    case C_CHANNEL_BUFFER_LINE:
+        nativeMode = _IOLBF;
+        break;
+    default:
+        errno = EINVAL;
+        return -1;
+    }
+    if (setvbuf (channel->stream, NULL, nativeMode, size == 0 ? BUFSIZ : size) != 0) {
+        errno = EIO;
+        return -1;
+    }
+    return 0;
+}
+
+int c_channel_set_line_terminator (CChannel* channel, CStringView terminator)
+{
+    char* copy;
+    if (channel == NULL || channel->stream == NULL || terminator.data == NULL || terminator.size == 0) {
+        errno = EINVAL;
+        return -1;
+    }
+    copy = (char*)c_malloc (terminator.size);
+    if (copy == NULL)
+        return -1;
+    memcpy (copy, terminator.data, terminator.size);
+    if (channel->lineTerminator != gcChannelDefaultTerminator)
+        c_free (channel->lineTerminator);
+    channel->lineTerminator = copy;
+    channel->lineTerminatorSize = terminator.size;
+    return 0;
+}
+
+int c_channel_read_char (CChannel* channel, unsigned char* value)
+{
+    int character;
+    if (channel == NULL || channel->stream == NULL || value == NULL || !channel->readable) {
+        errno = EINVAL;
+        return -1;
+    }
+    character = fgetc (channel->stream);
+    if (character == EOF) {
+        errno = feof (channel->stream) != 0 ? ENOENT : EIO;
+        return -1;
+    }
+    *value = (unsigned char)character;
+    return 0;
+}
+
+int c_channel_read_to_end (CChannel* channel, char** data, size_t* size)
+{
+    char*  result = NULL;
+    size_t length = 0;
+    size_t capacity = 0;
+    size_t transferred;
+    char   chunk[4096];
+    if (channel == NULL || channel->stream == NULL || !channel->readable || data == NULL || size == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    for (;;) {
+        if (c_channel_read (channel, chunk, sizeof (chunk), &transferred) != 0) {
+            c_free (result);
+            return -1;
+        }
+        if (transferred != 0) {
+            if (length > SIZE_MAX - transferred - 1) {
+                c_free (result);
+                errno = EOVERFLOW;
+                return -1;
+            }
+            if (length + transferred + 1 > capacity) {
+                size_t newCapacity = capacity == 0 ? 4096 : capacity;
+                char*  newResult;
+                while (newCapacity < length + transferred + 1) {
+                    if (newCapacity > SIZE_MAX / 2) {
+                        newCapacity = length + transferred + 1;
+                        break;
+                    }
+                    newCapacity *= 2;
+                }
+                newResult = (char*)c_realloc (result, newCapacity);
+                if (newResult == NULL) {
+                    c_free (result);
+                    return -1;
+                }
+                result = newResult;
+                capacity = newCapacity;
+            }
+            memcpy (result + length, chunk, transferred);
+            length += transferred;
+        }
+        if (transferred < sizeof (chunk))
+            break;
+    }
+    if (result == NULL) {
+        result = (char*)c_malloc (1);
+        if (result == NULL)
+            return -1;
+    }
+    result[length] = '\0';
+    *data = result;
+    *size = length;
+    return 0;
+}
+
 int c_channel_read_line (CChannel* channel, char** line, size_t* length)
 {
     char*  result = NULL;
@@ -251,7 +379,8 @@ int c_channel_read_line (CChannel* channel, char** line, size_t* length)
             capacity = newCapacity;
         }
         result[size++] = (char)character;
-        if (character == '\n')
+        if (size >= channel->lineTerminatorSize && memcmp (result + size - channel->lineTerminatorSize,
+                                                           channel->lineTerminator, channel->lineTerminatorSize) == 0)
             break;
     }
     if (ferror (channel->stream) != 0) {
@@ -342,6 +471,8 @@ bool c_channel_close (CChannel* channel)
     if (!result) {
         errno = EIO;
     }
+    if (channel->lineTerminator != gcChannelDefaultTerminator)
+        c_free (channel->lineTerminator);
     c_free (channel);
     return result;
 }

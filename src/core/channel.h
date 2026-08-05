@@ -19,6 +19,13 @@ typedef enum
     C_CHANNEL_READ_WRITE
 } CChannelMode;
 
+typedef enum
+{
+    C_CHANNEL_BUFFER_NONE,
+    C_CHANNEL_BUFFER_FULL,
+    C_CHANNEL_BUFFER_LINE
+} CChannelBufferMode;
+
 /** @brief 打开同步文件 Channel。 */
 C_API CChannel* c_channel_open (const char* path, CChannelMode mode);
 
@@ -41,6 +48,10 @@ C_API bool c_channel_eof (const CChannel* channel);
 C_API int c_channel_seek (CChannel* channel, long offset, int origin);
 /** @brief 获取当前文件位置。 */
 C_API int c_channel_tell (const CChannel* channel, long* offset);
+C_API int c_channel_set_buffering (CChannel* channel, CChannelBufferMode mode, size_t size);
+C_API int c_channel_set_line_terminator (CChannel* channel, CStringView terminator);
+C_API int c_channel_read_char (CChannel* channel, unsigned char* value);
+C_API int c_channel_read_to_end (CChannel* channel, char** data, size_t* size);
 
 /**
  * @brief 读取一行并返回拥有型 NUL 终止字符串。
