@@ -44,6 +44,37 @@ char* c_strndup (const char* text, size_t maxLength)
     return copy;
 }
 
+char* c_strnfill (size_t length, char fillChar)
+{
+    char* result;
+
+    if (length == SIZE_MAX) {
+        errno = EOVERFLOW;
+        return NULL;
+    }
+    result = (char*)c_malloc (length + 1u);
+    if (result == NULL) {
+        errno = ENOMEM;
+        return NULL;
+    }
+    memset (result, fillChar, length);
+    result[length] = '\0';
+    return result;
+}
+
+char* c_stpcpy (char* destination, const char* source)
+{
+    size_t size;
+
+    if (destination == NULL || source == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    size = strlen (source);
+    memcpy (destination, source, size + 1u);
+    return destination + size;
+}
+
 size_t c_str_hash (const void* text)
 {
     const unsigned char* cursor = (const unsigned char*)text;
@@ -67,6 +98,65 @@ bool c_str_equal (const void* left, const void* right)
         return false;
     }
     return strcmp ((const char*)left, (const char*)right) == 0;
+}
+
+static unsigned char c_ascii_tolower_byte (unsigned char value)
+{
+    if (value >= (unsigned char)'A' && value <= (unsigned char)'Z')
+        return (unsigned char)(value - (unsigned char)'A' + (unsigned char)'a');
+    return value;
+}
+
+int c_ascii_strncasecmp (const char* left, const char* right, size_t size)
+{
+    size_t index;
+
+    if (left == NULL || right == NULL) {
+        errno = EINVAL;
+        return 0;
+    }
+    for (index = 0; index < size; ++index) {
+        unsigned char leftByte = c_ascii_tolower_byte ((unsigned char)left[index]);
+        unsigned char rightByte = c_ascii_tolower_byte ((unsigned char)right[index]);
+
+        if (leftByte != rightByte || leftByte == '\0' || rightByte == '\0')
+            return (int)leftByte - (int)rightByte;
+    }
+    return 0;
+}
+
+int c_ascii_strcasecmp (const char* left, const char* right)
+{
+    if (left == NULL || right == NULL) {
+        errno = EINVAL;
+        return 0;
+    }
+    while (*left != '\0' && *right != '\0') {
+        unsigned char leftByte = c_ascii_tolower_byte ((unsigned char)*left);
+        unsigned char rightByte = c_ascii_tolower_byte ((unsigned char)*right);
+
+        if (leftByte != rightByte)
+            return (int)leftByte - (int)rightByte;
+        ++left;
+        ++right;
+    }
+    return (int)c_ascii_tolower_byte ((unsigned char)*left) - (int)c_ascii_tolower_byte ((unsigned char)*right);
+}
+
+bool c_str_is_ascii (const char* text)
+{
+    const unsigned char* cursor = (const unsigned char*)text;
+
+    if (text == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    while (*cursor != '\0') {
+        if (*cursor > 0x7f)
+            return false;
+        ++cursor;
+    }
+    return true;
 }
 
 bool c_str_has_prefix (const char* text, const char* prefix)
@@ -138,6 +228,34 @@ size_t c_strv_length (const char* const* values)
     return count;
 }
 
+bool c_strv_contains (const char* const* values, const char* text)
+{
+    size_t index;
+
+    if (values == NULL || text == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    for (index = 0; values[index] != NULL; ++index)
+        if (strcmp (values[index], text) == 0)
+            return true;
+    return false;
+}
+
+bool c_strv_equal (const char* const* left, const char* const* right)
+{
+    size_t index;
+
+    if (left == NULL || right == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    for (index = 0; left[index] != NULL && right[index] != NULL; ++index)
+        if (strcmp (left[index], right[index]) != 0)
+            return false;
+    return left[index] == NULL && right[index] == NULL;
+}
+
 char** c_strv_copy (const char* const* values, size_t count)
 {
     size_t index;
@@ -169,6 +287,15 @@ char** c_strv_copy (const char* const* values, size_t count)
         }
     }
     return copy;
+}
+
+char** c_strdupv (const char* const* values)
+{
+    if (values == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    return c_strv_copy (values, c_strv_length (values));
 }
 
 char** c_str_split (const char* text, const char* delimiter, size_t maxParts, size_t* count)

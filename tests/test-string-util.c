@@ -17,6 +17,9 @@ int main (void)
 {
     const char* values[] = {"one", "", "three"};
     const char* concatValues[] = {"left", "right", NULL};
+    const char* equalValues[] = {"one", "", "three", NULL};
+    char        stpcpyBuffer[16];
+    char*       stpcpyEnd;
     char*       copy;
     char*       joined;
     char**      split;
@@ -32,6 +35,13 @@ int main (void)
     CHECK (copy != NULL);
     CHECK (strcmp (copy, "hel") == 0);
     c_free (copy);
+    copy = c_strnfill (4, 'x');
+    CHECK (copy != NULL);
+    CHECK (strcmp (copy, "xxxx") == 0);
+    c_free (copy);
+    stpcpyEnd = c_stpcpy (stpcpyBuffer, "copy");
+    CHECK (strcmp (stpcpyBuffer, "copy") == 0);
+    CHECK (stpcpyEnd == stpcpyBuffer + 4);
 
     {
         int64_t  signedValue;
@@ -46,11 +56,16 @@ int main (void)
     CHECK (c_str_equal ("same", "same"));
     CHECK (!c_str_equal ("same", "other"));
     CHECK (c_str_compare ("a", "b") < 0);
+    CHECK (c_ascii_strcasecmp ("AbC", "aBc") == 0);
+    CHECK (c_ascii_strncasecmp ("AbCd", "aBcX", 3) == 0);
+    CHECK (c_ascii_strncasecmp ("AbCd", "aBcX", 4) < 0);
     CHECK (c_str_hash ("same") == c_str_hash ("same"));
     CHECK (c_str_has_prefix ("prefix-value", "prefix"));
     CHECK (!c_str_has_prefix ("value", "prefix"));
     CHECK (c_str_has_suffix ("value.txt", ".txt"));
     CHECK (!c_str_has_suffix ("value.txt", ".bin"));
+    CHECK (c_str_is_ascii ("ascii"));
+    CHECK (!c_str_is_ascii ("utf8-\xC3\xA9"));
 
     split = c_str_split ("a::b:", ":", 0, &count);
     CHECK (split != NULL);
@@ -87,6 +102,14 @@ int main (void)
     CHECK (vectorCopy[3] == NULL);
     CHECK (strcmp (vectorCopy[2], "three") == 0);
     CHECK (c_strv_length ((const char* const*)vectorCopy) == 3);
+    CHECK (c_strv_contains ((const char* const*)vectorCopy, ""));
+    CHECK (!c_strv_contains ((const char* const*)vectorCopy, "missing"));
+    CHECK (c_strv_equal ((const char* const*)vectorCopy, equalValues));
+    c_strfreev (vectorCopy);
+    vectorCopy = NULL;
+    vectorCopy = c_strdupv (equalValues);
+    CHECK (vectorCopy != NULL);
+    CHECK (c_strv_equal ((const char* const*)vectorCopy, equalValues));
     c_strfreev (vectorCopy);
     vectorCopy = NULL;
     vectorCopy = c_strv_copy (values, 3);

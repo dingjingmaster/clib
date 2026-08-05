@@ -1635,11 +1635,14 @@ set(
     c_size_add_checked
     c_size_multiply_checked
     c_steal_pointer
+    c_ascii_strcasecmp
+    c_ascii_strncasecmp
     c_str_compare
     c_str_equal
     c_str_has_prefix
     c_str_has_suffix
     c_str_hash
+    c_str_is_ascii
     c_str_join
     c_strjoinv
     c_strconcat
@@ -1657,6 +1660,8 @@ set(
     c_str_escape
     c_strdup
     c_strndup
+    c_strnfill
+    c_stpcpy
     c_string_view_compare
     c_string_view_ends_with
     c_string_view_equal
@@ -1773,7 +1778,10 @@ set(
     c_strv_builder_new
     c_strv_builder_ref
     c_strv_builder_unref
+    c_strdupv
+    c_strv_contains
     c_strv_copy
+    c_strv_equal
     c_strv_free
     c_uint32_add_checked
     c_uint32_multiply_checked

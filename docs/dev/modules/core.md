@@ -1593,6 +1593,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 - `COptionEntry` 增加 GLib 风格 `flags/description/argDescription` 字段和 `C_OPTION_REMAINING`；当前实现 `HIDDEN`、`REVERSE`、help 描述/参数名展示，以及 remaining 字符串数组收集。`CALLBACK`、filename array 和完整 alias/optional callback 语义仍不在当前子集。
 - OptionContext 增加 description、ignore-unknown、strict POSIX 状态入口、NULL 结尾 `parse_strv()`、translate hook 和 `c_option_error_quark()`；strict POSIX 在首个非选项参数后停止解析后续选项，translate hook 只作用于帮助文本的人类可读字符串，不改 option 名称。
 - String util 增加 `c_strjoinv()`、`c_strconcat()`、`c_strv_length()` 与 countless `c_strfreev()`，覆盖常见 GLib 字符串向量/拼接兼容入口。
+- String util 增加 `c_strnfill()`、`c_stpcpy()`、`c_str_is_ascii()`、`c_ascii_strcasecmp()`/`c_ascii_strncasecmp()`、`c_strdupv()`、`c_strv_contains()` 和 `c_strv_equal()`，覆盖高频 GLib 字符串/字符串向量迁移入口。
 - gstdio 兼容短入口补齐：`c_fopen/c_rename/c_unlink/c_mkdir/c_open/c_close` 等函数转发到既有 `c_stdio_*` 包装，降低移植代码改名成本。
 - Logging 增加全局默认 router 入口：`c_log_set_handler/remove_handler/log/log_structured`、全局 writer 和 fatal mask，复用显式 `CLogRouter` 的同步分发语义。
 - GTestUtils 增加轻量全局 registry 与 trap subprocess 入口：`c_test_init/run/add_func/add_data_func()` 复用 `CTestRunner` 执行进程级测试注册；`c_test_trap_subprocess()` 记录 exit status/timeout，`c_test_trap_subprocess_full()` 额外捕获 stdout/stderr 并提供 `get_*`/`*_contains` 断言辅助。

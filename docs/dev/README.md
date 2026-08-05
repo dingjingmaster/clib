@@ -743,6 +743,7 @@
 | 2026-08-05 | L3 | public-contract, memory, lifecycle | core/variant | task | — | 已完成 | GLib alignment follow-up P1 扩展 GVariant format `@/?/&/^` 子集，并增加 iterator init/next_value 兼容入口 |
 | 2026-08-05 | L3 | public-contract, config-format | core/option | task | — | 已完成 | GLib alignment follow-up P1 扩展 COptionEntry flags/description/argDescription 与 C_OPTION_REMAINING 字符串数组收集 |
 | 2026-08-05 | L3 | public-contract, filesystem, release | core/file, core/path | task | — | 已完成 | GLib alignment follow-up P2 增加 `c_mkstemp()`/`c_mkstemp_full()` 与 `c_path_skip_root()` 兼容入口 |
+| 2026-08-05 | L3 | public-contract, memory, release | core/string | task | — | 已完成 | GLib alignment follow-up P2 增加 string/strv 高频兼容入口：`strnfill`、`stpcpy`、ASCII compare、`strdupv`、contains/equal |
 | 2026-08-05 | L4 | memory, lifecycle, concurrency, public-contract, config-format, data-migration, system, performance-critical, release | core/platform/loop | summary | [233-summary-glib-core-full-alignment.md](233-summary-glib-core-full-alignment.md) | 已完成本轮 | 完成 `c_datetime_init_local()` 日历字段构造、导出和回归测试；DateTime 定向 5/5、普通全量 CTest 306/306、格式差异检查通过；其余完整对齐工作包继续进行 |
 | 2026-08-03 | L3 | public-contract, abi, system, release | core | research | [197-research-glib-core-k-atexit.md](197-research-glib-core-k-atexit.md) | 已确认 | 固化标准 C 退出回调注册、回调所有权和正常退出边界 |
 | 2026-08-03 | L3 | public-contract, abi, system, release | core | plan | [197-plan-glib-core-k-atexit.md](197-plan-glib-core-k-atexit.md) | 已完成 | 实现 `CVoidFunc`/`c_atexit()` 并完成构建、安装和验证接线 |

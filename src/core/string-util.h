@@ -26,6 +26,8 @@ C_API char* c_strdup (const char* text);
  * @note 使用 c_free() 或 free() 释放返回值。
  */
 C_API char* c_strndup (const char* text, size_t maxLength);
+C_API char* c_strnfill (size_t length, char fillChar);
+C_API char* c_stpcpy (char* destination, const char* source);
 
 /**
  * @brief 计算字符串哈希。
@@ -45,6 +47,9 @@ C_API size_t c_str_hash (const void* text);
 C_API bool c_str_equal (const void* left, const void* right);
 C_API bool c_str_has_prefix (const char* text, const char* prefix);
 C_API bool c_str_has_suffix (const char* text, const char* suffix);
+C_API bool c_str_is_ascii (const char* text);
+C_API int  c_ascii_strcasecmp (const char* left, const char* right);
+C_API int  c_ascii_strncasecmp (const char* left, const char* right, size_t size);
 
 /**
  * @brief 按无符号字节比较字符串。
@@ -94,6 +99,9 @@ C_API char* c_strconcat (const char* first, ...);
 C_API void c_strv_free (char** values, size_t count);
 C_API void   c_strfreev (char** values);
 C_API size_t c_strv_length (const char* const* values);
+C_API bool   c_strv_contains (const char* const* values, const char* text);
+C_API bool   c_strv_equal (const char* const* left, const char* const* right);
+C_API char** c_strdupv (const char* const* values);
 
 /**
  * @brief 深复制字符串数组。
