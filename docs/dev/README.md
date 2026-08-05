@@ -16,6 +16,8 @@
 
 ## 索引
 
+| 2026-08-05 | L2 | bug-e2, release | core, workflow | fix | - | 已完成 | 继续收口 CI：Windows shared link 增加 `ws2_32` 解决 `WSAPoll` 未定义；macOS locale 改用 `uselocale()+strtod()` 避开 `strtod_l` 声明差异；Linux job 改为完整 `cmake --build --preset dev` 后再跑 ctest，避免测试可执行文件未生成导致 Not Run；本地 dev build 和 ctest 344/344 通过 |
+
 | 2026-08-05 | L2 | bug-e2, release | core | fix | - | 已完成 | 继续收口平台编译：Android portability 避开未声明的 `getrandom/backtrace`；macOS locale 启用 Darwin 声明宏暴露 `strtod_l`；Windows entropy 调整 `windows.h/bcrypt.h` include 顺序；Linux variant decimal 解析显式无符号转换；Android/Darwin/Linux syntax-only、格式检查和 diff check 通过 |
 
 | 2026-08-05 | L2 | bug-e2, release | core, workflow | fix | - | 已完成 | 继续收口 GitHub Actions：Linux container checkout 改用 token URL fetch；macOS `directory.c` 启用 Darwin/POSIX 声明宏以暴露 `mkdtemp`；Android `system-info.c` codeset 固定 UTF-8；Windows `process.c` 标记 `searchPath` 未使用；Darwin/Android syntax-only、Directory/Process/SystemInfo 定向 6/6、dev 静态/共享库构建和 diff check 通过 |

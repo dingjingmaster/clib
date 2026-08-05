@@ -14,6 +14,7 @@
 int c_portability_ascii_to_double (const char* text, double* value, size_t* consumed)
 {
     locale_t locale;
+    locale_t previous;
     char*    end;
     double   result;
     int      savedErrno;
@@ -22,9 +23,15 @@ int c_portability_ascii_to_double (const char* text, double* value, size_t* cons
     if (locale == (locale_t)0) {
         return -1;
     }
+    previous = uselocale (locale);
+    if (previous == (locale_t)0) {
+        freelocale (locale);
+        return -1;
+    }
     errno = 0;
-    result = strtod_l (text, &end, locale);
+    result = strtod (text, &end);
     savedErrno = errno;
+    uselocale (previous);
     freelocale (locale);
     if (end == text) {
         errno = EINVAL;

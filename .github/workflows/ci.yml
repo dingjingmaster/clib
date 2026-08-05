@@ -38,7 +38,7 @@ jobs:
           git remote set-url origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
           git checkout --detach FETCH_HEAD
       - run: cmake --preset dev
-      - run: cmake --build --preset dev --target clib_static clib_shared
+      - run: cmake --build --preset dev
       - run: ctest --preset dev --output-on-failure
 
   format:

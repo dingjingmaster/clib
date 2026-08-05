@@ -50,6 +50,7 @@
 | 2026-08-05 | fix | Linux format job 使用的默认 `clang-format` 不支持 `.clang-format` 的 `AlignFunctionDeclarations` 配置；切到新版工具后又暴露历史格式基线差异 | format job 通过 Python 包安装新版 `clang-format`，并通过 `-DCLIB_CLANG_FORMAT:FILEPATH` 显式传入 CMake；format-check 暂时非阻塞，保留日志 | YAML 解析、format 工具断言、`git diff --check` |
 | 2026-08-05 | fix | Ubuntu 18.04 container checkout 触发 Git dubious ownership | 在容器内 `git init/fetch` 前将 `${GITHUB_WORKSPACE}` 加入 global `safe.directory` | YAML 解析、workflow 断言、`git diff --check` |
 | 2026-08-05 | fix | Ubuntu 18.04 container checkout 通过 header fetch 仍触发 HTTPS 用户名读取 | fetch remote 临时使用 `https://x-access-token:${GH_TOKEN}@github.com/...`，fetch 后恢复普通 origin URL | YAML 解析、workflow 断言、`git diff --check` |
+| 2026-08-05 | fix | Linux job 只构建 `clib_static/clib_shared` 后运行全量 ctest，测试/示例可执行文件未生成导致大批 Not Run | Linux job 改为执行完整 `cmake --build --preset dev` 后再运行 ctest | YAML 解析、dev build、ctest 344/344、`git diff --check` |
 
 ## 6. 变更记录
 
@@ -62,3 +63,4 @@
 | 2026-08-05 | 本次 workflow 修复 | format job 固定使用 Python 包安装的新版 `clang-format`，并暂时非阻塞 | 避免历史格式基线阻塞 CI 构建 |
 | 2026-08-05 | 本次 workflow 修复 | Linux container checkout 增加 `safe.directory` | 解决 Git dubious ownership |
 | 2026-08-05 | 本次 workflow 修复 | Linux container checkout 改为 token URL fetch 后恢复 origin URL | 解决 HTTPS 非交互认证失败 |
+| 2026-08-05 | 本次 workflow 修复 | Linux build step 改为完整构建默认目标 | 确保 ctest 依赖的测试和示例可执行文件已生成 |
