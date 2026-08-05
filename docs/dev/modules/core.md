@@ -312,6 +312,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - TimeZone 的 transition count、offsets count、abbreviation 和 DST NULL 输出参数返回 `EINVAL`。
 - DateTime 的 date/offset/utc_offset/iso_week 基础 getter NULL 输出参数返回 `EINVAL`。
 - DateTime 的年月日、星期、时分秒和微秒标量 getter NULL 输出参数返回 `EINVAL`。
+- Date 的年月日、weekday/day-of-year、周数和 Julian getter NULL 输出参数返回 `EINVAL`。
 - `c_source_new_poll()` 创建绑定单个 Context 的一次性 Poll Source，复用 `c_poll_wait()` 等待调用方提供的句柄，支持 IN/OUT/ERR/HUP；Poll Source 不拥有句柄，回调返回值不自动重复轮询。
 - Readable/Writable 构造拒绝负句柄，Signal 构造拒绝零或越界信号号，并返回 `EINVAL`。
 - 内建 readable/writable 和 custom Poll Source 的后台等待每 10ms 检查取消状态；`c_source_destroy()` 不关闭调用方句柄，空闲等待也会在一个短周期内结束。

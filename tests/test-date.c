@@ -39,10 +39,20 @@ int main (void)
     assert (c_date_valid_julian (730179) && !c_date_valid_julian (0));
     assert (c_date_valid_year (2000) && c_date_valid_month (12) && c_date_valid_day (31) && c_date_valid_weekday (7));
     assert (c_date_get_year (&date, &year) == 0 && year == 2000);
+    errno = 0;
+    assert (c_date_get_year (&date, NULL) == -1 && errno == EINVAL);
     assert (c_date_get_month (&date, &month) == 0 && month == 2);
+    errno = 0;
+    assert (c_date_get_month (&date, NULL) == -1 && errno == EINVAL);
     assert (c_date_get_day (&date, &day) == 0 && day == 29);
+    errno = 0;
+    assert (c_date_get_day (&date, NULL) == -1 && errno == EINVAL);
     assert (c_date_get_weekday (&date, &weekday) == 0 && weekday == 2);
+    errno = 0;
+    assert (c_date_get_weekday (&date, NULL) == -1 && errno == EINVAL);
     assert (c_date_get_day_of_year (&date, &weekday) == 0 && weekday == 60);
+    errno = 0;
+    assert (c_date_get_day_of_year (&date, NULL) == -1 && errno == EINVAL);
     assert (c_date_to_struct_tm (&date, &brokenDown) == 0 && brokenDown.tm_year == 100 && brokenDown.tm_mon == 1 &&
             brokenDown.tm_mday == 29 && brokenDown.tm_yday == 59 && brokenDown.tm_wday == 2 &&
             brokenDown.tm_hour == 0 && brokenDown.tm_isdst == -1);
@@ -62,7 +72,11 @@ int main (void)
     assert (!c_date_is_first_of_month (&date));
     assert (c_date_is_last_of_month (&date));
     assert (c_date_get_iso_week (&date, &week) == 0 && week == 9);
+    errno = 0;
+    assert (c_date_get_iso_week (&date, NULL) == -1 && errno == EINVAL);
     assert (c_date_get_week_number (&date, false, &week) == 0 && week == 9);
+    errno = 0;
+    assert (c_date_get_week_number (&date, false, NULL) == -1 && errno == EINVAL);
     assert (c_date_get_week_number (&date, true, &week) == 0 && week == 9);
     assert (c_date_get_week_of_year (&date, 3, &week) == 0 && week == 8);
     assert (c_date_get_monday_week_of_year (&date, &week) == 0 && week == 9);
@@ -71,6 +85,8 @@ int main (void)
     assert (c_date_get_monday_weeks_in_year (2024, &week) == 0 && week == 53);
     assert (c_date_get_sunday_weeks_in_year (2023, &week) == 0 && week == 53);
     assert (c_date_get_julian (&date, &julian) == 0 && julian == 730179);
+    errno = 0;
+    assert (c_date_get_julian (&date, NULL) == -1 && errno == EINVAL);
     assert (c_date_init_julian (&other, julian));
     assert (c_date_equal (&date, &other));
     errno = 0;

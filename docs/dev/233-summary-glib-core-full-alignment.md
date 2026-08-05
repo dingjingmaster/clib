@@ -71,6 +71,7 @@
 - TimeZone 定向契约测试覆盖 transition count、offsets count、abbreviation 和 DST NULL 输出参数的 `EINVAL` 失败。
 - DateTime 定向契约测试覆盖 date/offset/utc_offset/iso_week 基础 getter NULL 输出参数的 `EINVAL` 失败。
 - 修正 DateTime `get_year/get_month/get_day`（含 `get_day_of_month`）NULL 输出时遗漏设置 `EINVAL` 的问题，并覆盖年月日、星期、时分秒和微秒标量 getter 失败契约。
+- Date 定向契约测试覆盖年月日、weekday/day-of-year、周数和 Julian getter NULL 输出参数的 `EINVAL` 失败。
 - MainLoop 定向契约测试覆盖未 quit 时 free 的 `EBUSY` 失败。
 - Source 定向契约测试覆盖非 I/O `get_poll_fd` 的 `ENOTSUP` 快照保持，以及非 Extended `get_ready_time` 的 `EINVAL` 输出保持。
 - Source 定向契约测试覆盖 Poll 非法句柄/事件和 Timeout NULL 回调的 `EINVAL` 构造失败。
