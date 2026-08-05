@@ -41,6 +41,8 @@ C_API size_t c_str_hash (const void* text);
  * @note 参数使用 const void*，因此可直接作为 CEqualFunc 使用。
  */
 C_API bool c_str_equal (const void* left, const void* right);
+C_API bool c_str_has_prefix (const char* text, const char* prefix);
+C_API bool c_str_has_suffix (const char* text, const char* suffix);
 
 /**
  * @brief 按无符号字节比较字符串。
@@ -60,6 +62,12 @@ C_API int c_str_compare (const char* left, const char* right);
  * @note 使用 c_strv_free() 释放，连续或边界分隔符产生空字段。
  */
 C_API char** c_str_split (const char* text, const char* delimiter, size_t maxParts, size_t* count);
+C_API char** c_str_split_set (const char* text, const char* delimiters, size_t maxParts, size_t* count);
+C_API char*  c_str_strip (const char* text, const char* delimiters);
+C_API char*  c_str_chug (const char* text, const char* delimiters);
+C_API char*  c_str_chomp (const char* text, const char* delimiters);
+C_API char*  c_str_ascii_down (const char* text);
+C_API char*  c_str_ascii_up (const char* text);
 
 /**
  * @brief 连接字符串数组。

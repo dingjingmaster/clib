@@ -68,6 +68,30 @@ bool c_str_equal (const void* left, const void* right)
     return strcmp ((const char*)left, (const char*)right) == 0;
 }
 
+bool c_str_has_prefix (const char* text, const char* prefix)
+{
+    size_t prefixSize;
+    if (text == NULL || prefix == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    prefixSize = strlen (prefix);
+    return strlen (text) >= prefixSize && memcmp (text, prefix, prefixSize) == 0;
+}
+
+bool c_str_has_suffix (const char* text, const char* suffix)
+{
+    size_t textSize;
+    size_t suffixSize;
+    if (text == NULL || suffix == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    textSize = strlen (text);
+    suffixSize = strlen (suffix);
+    return textSize >= suffixSize && memcmp (text + textSize - suffixSize, suffix, suffixSize) == 0;
+}
+
 int c_str_compare (const char* left, const char* right)
 {
     if (left == NULL || right == NULL) {
@@ -174,6 +198,109 @@ char** c_str_split (const char* text, const char* delimiter, size_t maxParts, si
     }
     *count = partCount;
     return parts;
+}
+
+char** c_str_split_set (const char* text, const char* delimiters, size_t maxParts, size_t* count)
+{
+    size_t partCount = 1;
+    size_t index;
+    size_t start = 0;
+    size_t textSize;
+    char** result;
+    if (text == NULL || delimiters == NULL || delimiters[0] == '\0' || count == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    textSize = strlen (text);
+    for (index = 0; index < textSize && (maxParts == 0 || partCount < maxParts); ++index)
+        if (strchr (delimiters, text[index]) != NULL)
+            ++partCount;
+    result = (char**)c_calloc_array (partCount + 1, sizeof (*result));
+    if (result == NULL)
+        return NULL;
+    partCount = 0;
+    for (index = 0; index <= textSize; ++index) {
+        if (index == textSize ||
+            (strchr (delimiters, text[index]) != NULL && (maxParts == 0 || partCount + 1 < maxParts))) {
+            result[partCount] = c_strndup (text + start, index - start);
+            if (result[partCount] == NULL) {
+                c_strv_free (result, partCount);
+                return NULL;
+            }
+            ++partCount;
+            start = index + 1;
+        }
+    }
+    *count = partCount;
+    return result;
+}
+
+static bool c_str_trim_char (char value, const char* delimiters)
+{
+    return strchr (delimiters == NULL ? " \t\r\n" : delimiters, value) != NULL;
+}
+
+static char* c_str_trim (const char* text, const char* delimiters, bool left, bool right)
+{
+    size_t start = 0;
+    size_t end;
+    if (text == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    end = strlen (text);
+    if (left)
+        while (start < end && c_str_trim_char (text[start], delimiters))
+            ++start;
+    if (right)
+        while (end > start && c_str_trim_char (text[end - 1], delimiters))
+            --end;
+    return c_strndup (text + start, end - start);
+}
+
+char* c_str_strip (const char* text, const char* delimiters)
+{
+    return c_str_trim (text, delimiters, true, true);
+}
+
+char* c_str_chug (const char* text, const char* delimiters)
+{
+    return c_str_trim (text, delimiters, true, false);
+}
+
+char* c_str_chomp (const char* text, const char* delimiters)
+{
+    return c_str_trim (text, delimiters, false, true);
+}
+
+static char* c_str_ascii_case (const char* text, bool upper)
+{
+    size_t index;
+    char*  result;
+    if (text == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    result = c_strdup (text);
+    if (result == NULL)
+        return NULL;
+    for (index = 0; result[index] != '\0'; ++index) {
+        if (upper && result[index] >= 'a' && result[index] <= 'z')
+            result[index] = (char)(result[index] - 'a' + 'A');
+        else if (!upper && result[index] >= 'A' && result[index] <= 'Z')
+            result[index] = (char)(result[index] - 'A' + 'a');
+    }
+    return result;
+}
+
+char* c_str_ascii_down (const char* text)
+{
+    return c_str_ascii_case (text, false);
+}
+
+char* c_str_ascii_up (const char* text)
+{
+    return c_str_ascii_case (text, true);
 }
 
 char* c_str_join (const char* separator, const char* const* values, size_t count)

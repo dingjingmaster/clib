@@ -1215,9 +1215,17 @@ set(
     c_steal_pointer
     c_str_compare
     c_str_equal
+    c_str_has_prefix
+    c_str_has_suffix
     c_str_hash
     c_str_join
     c_str_split
+    c_str_split_set
+    c_str_strip
+    c_str_chug
+    c_str_chomp
+    c_str_ascii_down
+    c_str_ascii_up
     c_strdup
     c_strndup
     c_string_view_compare

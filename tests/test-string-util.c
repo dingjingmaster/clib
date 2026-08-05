@@ -36,6 +36,10 @@ int main (void)
     CHECK (!c_str_equal ("same", "other"));
     CHECK (c_str_compare ("a", "b") < 0);
     CHECK (c_str_hash ("same") == c_str_hash ("same"));
+    CHECK (c_str_has_prefix ("prefix-value", "prefix"));
+    CHECK (!c_str_has_prefix ("value", "prefix"));
+    CHECK (c_str_has_suffix ("value.txt", ".txt"));
+    CHECK (!c_str_has_suffix ("value.txt", ".bin"));
 
     split = c_str_split ("a::b:", ":", 0, &count);
     CHECK (split != NULL);
@@ -64,6 +68,24 @@ int main (void)
     CHECK (vectorCopy[3] == NULL);
     CHECK (strcmp (vectorCopy[2], "three") == 0);
     c_strv_free (vectorCopy, 3);
+    split = c_str_split_set ("a,b;c", ",;", 0, &count);
+    CHECK (split != NULL && count == 3 && strcmp (split[1], "b") == 0);
+    c_strv_free (split, count);
+    copy = c_str_strip (" \tvalue\n", NULL);
+    CHECK (copy != NULL && strcmp (copy, "value") == 0);
+    c_free (copy);
+    copy = c_str_chug (" \tvalue\n", NULL);
+    CHECK (copy != NULL && strcmp (copy, "value\n") == 0);
+    c_free (copy);
+    copy = c_str_chomp (" \tvalue\n", NULL);
+    CHECK (copy != NULL && strcmp (copy, " \tvalue") == 0);
+    c_free (copy);
+    copy = c_str_ascii_down ("AbC-1");
+    CHECK (copy != NULL && strcmp (copy, "abc-1") == 0);
+    c_free (copy);
+    copy = c_str_ascii_up ("AbC-1");
+    CHECK (copy != NULL && strcmp (copy, "ABC-1") == 0);
+    c_free (copy);
 
     errno = 0;
     CHECK (c_str_split ("value", "", 0, &count) == NULL);
