@@ -308,6 +308,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - 各类 Source 构造器收到 NULL 回调时返回 `EINVAL`，不创建对象或后台等待线程。
 - DateTime 时区转换、时区缩写和 DST 查询收到 NULL 输出参数时返回 `EINVAL`。
 - TimeZone 的 interval/transition/next-transition 多输出查询在任一输出 NULL 时返回 `EINVAL`，并保持其他输出。
+- TimeZone 的 previous-transition 多输出查询在任一输出 NULL 时返回 `EINVAL`，并保持其他输出。
 - `c_source_new_poll()` 创建绑定单个 Context 的一次性 Poll Source，复用 `c_poll_wait()` 等待调用方提供的句柄，支持 IN/OUT/ERR/HUP；Poll Source 不拥有句柄，回调返回值不自动重复轮询。
 - Readable/Writable 构造拒绝负句柄，Signal 构造拒绝零或越界信号号，并返回 `EINVAL`。
 - 内建 readable/writable 和 custom Poll Source 的后台等待每 10ms 检查取消状态；`c_source_destroy()` 不关闭调用方句柄，空闲等待也会在一个短周期内结束。
