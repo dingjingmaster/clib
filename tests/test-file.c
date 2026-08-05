@@ -57,6 +57,27 @@ int main (void)
         return 3;
     }
     c_free (data);
+    size = 23;
+    errno = 0;
+    if (c_file_read_all (path, NULL, &size) != -1 || errno != EINVAL || size != 23) {
+        remove (path);
+        return 34;
+    }
+    errno = 0;
+    if (c_file_size (path, NULL) != -1 || errno != EINVAL) {
+        remove (path);
+        return 35;
+    }
+    errno = 0;
+    if (c_file_query_type (path, true, NULL) != -1 || errno != EINVAL) {
+        remove (path);
+        return 36;
+    }
+    errno = 0;
+    if (c_file_get_mode (path, NULL) != -1 || errno != EINVAL) {
+        remove (path);
+        return 37;
+    }
     if (c_file_size (path, &size) != 0 || size != sizeof (expected) - 1) {
         remove (path);
         return 4;
