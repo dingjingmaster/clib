@@ -34,6 +34,7 @@
 - Regex/Scanner/Option 定向契约测试覆盖 Regex 失败输出保持、Scanner `is_finished()` 生命周期和 Option 严格/忽略未知参数行为。
 - File/Directory/Channel 定向契约测试覆盖读取失败、目录列表失败和无效 Channel 调用时的输出/计数保持。
 - Path/PathBuf 定向契约测试覆盖 NULL 失败、空路径、根路径和失败后路径值保持。
+- Channel 定向契约测试覆盖 `read_line`/`read_line_utf8` 参数失败时的行指针和长度保持。
 - 全量 `analyze` 仍被既有 clang-tidy 基线诊断阻断，主要集中于 `variant.c`、`variant-type.c` 和 `variant-serialize.c`。
 
 ## 审视与残余风险

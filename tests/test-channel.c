@@ -20,6 +20,7 @@ int main (void)
     const char expected[] = "channel";
     char       buffer[sizeof (expected)] = {0};
     char*      line = NULL;
+    char*      preservedLine = (char*)"preserved";
     CChannel*  channel;
     size_t     transferred;
     long       offset;
@@ -143,6 +144,20 @@ int main (void)
     errno = 0;
     if (c_channel_read (NULL, buffer, 1, &transferred) != -1 || errno != EINVAL || transferred != 23) {
         return 11;
+    }
+    transferred = 23;
+    line = preservedLine;
+    errno = 0;
+    if (c_channel_read_line (NULL, &line, &transferred) != -1 || errno != EINVAL || line != preservedLine ||
+        transferred != 23) {
+        return 12;
+    }
+    transferred = 23;
+    line = preservedLine;
+    errno = 0;
+    if (c_channel_read_line_utf8 (NULL, C_CHARSET_UTF8, &line, &transferred) != -1 || errno != EINVAL ||
+        line != preservedLine || transferred != 23) {
+        return 13;
     }
     return 0;
 }
