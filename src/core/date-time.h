@@ -128,6 +128,8 @@ C_API int c_datetime_format (const CDateTime* dateTime, CStringView pattern, cha
 C_API int c_datetime_convert_offset (const CDateTime* source, int32_t utcOffsetSeconds, CDateTime* result);
 /** 将同一瞬时转换为 UTC；结果可与输入使用同一对象。 */
 C_API int c_datetime_to_utc (const CDateTime* source, CDateTime* result);
+/** 将同一瞬时转换为调用时系统固定偏移；结果可与输入使用同一对象。 */
+C_API int c_datetime_to_local (const CDateTime* source, CDateTime* result);
 /** @brief 使用同一瞬时值转换到命名时区的当前历史偏移。 */
 C_API int c_datetime_convert_timezone (const CDateTime* source, const CTimeZoneRules* rules, CDateTime* result);
 /** @brief 查询 DateTime 瞬时在命名时区中的缩写；结果借用 rules。 */

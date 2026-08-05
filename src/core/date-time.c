@@ -1155,6 +1155,20 @@ int c_datetime_to_utc (const CDateTime* source, CDateTime* result)
     return c_datetime_convert_offset (source, 0, result);
 }
 
+int c_datetime_to_local (const CDateTime* source, CDateTime* result)
+{
+    CTimeZone timezone;
+    int32_t   offsetSeconds;
+
+    if (source == NULL || result == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_timezone_init_current (&timezone) != 0 || c_timezone_get_offset (&timezone, &offsetSeconds) != 0)
+        return -1;
+    return c_datetime_convert_offset (source, offsetSeconds, result);
+}
+
 int c_datetime_convert_timezone (const CDateTime* source, const CTimeZoneRules* rules, CDateTime* result)
 {
     int32_t offset;

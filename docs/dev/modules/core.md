@@ -183,7 +183,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - `c_datetime_parse_iso8601()` 和 `c_datetime_format_iso8601()` 支持固定宽度日期、时分秒、可选微秒和 `Z`/数值偏移；失败时保持 DateTime 输出不变。
 - `c_datetime_format()`/`c_datetime_format_pattern()` 的 `%Z` 对零偏移输出 `UTC`，对固定非零偏移输出 `UTC±HH:MM`；它不伪造命名时区缩写。
 - `c_datetime_convert_timezone()` 保持瞬时值不变，按命名 `CTimeZoneRules` 的历史偏移重新展开；当前仍不承诺 DateTime 跨线程并发访问。
-- `c_datetime_convert_offset()` 和 `c_datetime_to_utc()` 保持瞬时值不变，支持原位或独立结果转换到固定偏移/UTC；由于 `CDateTime` 不保存命名时区身份，不承诺 GLib `get_timezone()` 或历史本地时区对象语义。
+- `c_datetime_convert_offset()`、`c_datetime_to_utc()` 和 `c_datetime_to_local()` 保持瞬时值不变，支持原位或独立结果转换到固定偏移、UTC 或调用时系统偏移；由于 `CDateTime` 不保存命名时区身份，不承诺 GLib `get_timezone()` 或历史本地时区对象语义。
 - `c_datetime_add_us()` 只改变瞬时值并保留偏移；负 Unix 时间和负偏移的展开会进行无溢出检查。`c_datetime_add_days()`、`c_datetime_add_weeks()`、`c_datetime_add_months()` 和 `c_datetime_add_years()` 按保存的 UTC 偏移重新展开日历字段，月末和闰日沿用 `CDate` 的截断规则，失败保持原值。`c_datetime_difference()` 返回 `right - left` 的 Unix 微秒差，溢出时保持输出不变。
 - `c_datetime_get_ymd()`、`c_datetime_get_year()`、`c_datetime_get_month()`、`c_datetime_get_day()`/`c_datetime_get_day_of_month()`、`c_datetime_get_hour()` 和 `c_datetime_get_minute()` 提供日期/单字段读取，复用现有保存偏移展开逻辑；`c_datetime_get_day_of_week()` 和 `c_datetime_get_utc_offset()` 提供 GLib 兼容命名入口，`c_datetime_get_week_numbering_year()`/`c_datetime_get_week_of_year()` 提供 ISO 周历年份和周号兼容入口。
 - `c_datetime_get_second()` 和 `c_datetime_get_microsecond()` 提供秒（含微秒小数）及微秒部分读取；旧 `c_datetime_get_seconds()` 保持兼容。
@@ -1388,6 +1388,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-04 | task | 增加 KeyFile/Bookmark 文件 I/O | 增加 UTF-8 文件加载和原子保存 API，失败保持对象状态；明确当前不保留原始注释/空白 | KeyFile/Bookmark 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 KeyFile 未修改格式保留 | 加载后缓存原始 UTF-8 文本，未修改序列化时保留注释、CRLF 和空白；修改后继续使用既有确定性序列化 | KeyFile 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-05 | task | 扩展 KeyFile 引用计数 | 增加原子 `ref/unref` 生命周期入口，保留 `free` 单引用兼容行为并覆盖共享引用释放 | KeyFile 静态/共享、导出和全量 CTest 通过 |
+| 2026-08-05 | task | 增加 DateTime 本地转换 | 增加同一瞬时按调用时系统固定偏移转换的入口，明确不承诺历史本地时区规则 | DateTime 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-04 | task | 增加 Bookmark 未修改格式保留 | 加载后缓存原始 XBEL 文本，未修改序列化时保留输入字节；各类成功修改后回退到稳定 XBEL 序列化 | Bookmark 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-03 | summary | 完成 GLib core L6 容器、KeyFile/Bookmark 补齐 | L6.2 容器审计无新增 ABI；L6.3 KeyFile groups/keys/locale；L6.4 Bookmark 元数据/应用/分组/private/删除/Unix 秒 | 普通/ASan/UBSan/TSan 全量 CTest 301/301、Valgrind 10/10、格式/cppcheck/导出/安装消费者通过；clang-tidy 仅保留既有 time-zone/variant 基线问题，详见 230 Summary |
 | 2026-08-03 | task | 完成 GLib core B.3 TLS destructor 首切片 | 增加带 `CDestroyNotify` 的 TLS key、4 轮线程退出析构、外部线程显式清理，并接入 CThread 自动收尾 | TLS 静态/共享、独立头、导出和安装消费者定向通过；阶段级验证进行中 |

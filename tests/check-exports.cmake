@@ -222,6 +222,7 @@ set(
     c_datetime_hash
     c_datetime_convert_offset
     c_datetime_to_utc
+    c_datetime_to_local
     c_timezone_init_utc
     c_timezone_init_fixed
     c_timezone_init_current

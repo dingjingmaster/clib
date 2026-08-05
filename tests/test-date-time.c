@@ -83,6 +83,8 @@ int main (void)
     assert (c_datetime_get_offset (&shifted, &offset) == 0 && offset == -18000);
     assert (c_datetime_to_utc (&shifted, &shifted) == 0);
     assert (c_datetime_get_offset (&shifted, &offset) == 0 && offset == 0);
+    assert (c_datetime_to_local (&shifted, &shifted) == 0);
+    assert (c_datetime_get_offset (&shifted, &offset) == 0 && offset >= -86400 && offset <= 86400);
     assert (c_datetime_compare (&dateTime, &shifted) == 0);
     assert (c_datetime_difference (&dateTime, &shifted, &difference) == 0 && difference == 0);
     assert (c_datetime_equal (&dateTime, &shifted));
