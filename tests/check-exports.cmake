@@ -1374,6 +1374,11 @@ set(
     c_thread_equal
     c_thread_yield
     c_thread_new
+    c_thread_new_named
+    c_thread_ref
+    c_thread_unref
+    c_thread_get_name
+    c_thread_get_current
     c_thread_join
     c_thread_join_timeout
     c_thread_free

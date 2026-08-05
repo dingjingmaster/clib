@@ -3,19 +3,26 @@
 
 #include <assert.h>
 #include <errno.h>
+#include <string.h>
 
 typedef struct
 {
     CThreadId mainThread;
     CThreadId workerThread;
+    CThread*  currentThread;
+    const char* currentName;
 } ThreadData;
 
 static void worker (void* argument)
 {
     ThreadData* data = (ThreadData*)argument;
     data->workerThread = c_thread_self ();
+    data->currentThread = c_thread_get_current ();
+    data->currentName = c_thread_get_name (data->currentThread);
     assert (data->workerThread != C_THREAD_ID_INVALID);
     assert (!c_thread_equal (data->mainThread, data->workerThread));
+    assert (data->currentThread != NULL);
+    assert (data->currentName != NULL);
 }
 
 static void blocking_worker (void* argument)
@@ -31,16 +38,23 @@ int main (void)
 
     data.mainThread = c_thread_self ();
     data.workerThread = C_THREAD_ID_INVALID;
+    data.currentThread = NULL;
+    data.currentName = NULL;
     assert (data.mainThread != C_THREAD_ID_INVALID);
     assert (c_thread_equal (data.mainThread, data.mainThread));
+    assert (c_thread_get_current () == NULL);
     c_thread_yield ();
     {
-        CThread* thread = c_thread_new (worker, &data);
+        CThread* thread = c_thread_new_named ("worker-thread", worker, &data);
         assert (thread != NULL);
+        assert (strcmp (c_thread_get_name (thread), "worker-thread") == 0);
+        assert (c_thread_ref (thread) == thread);
         assert (!c_thread_free (thread));
         assert (c_thread_join (thread));
         assert (!c_thread_join (thread));
+        assert (strcmp (data.currentName, "worker-thread") == 0);
         assert (c_thread_free (thread));
+        c_thread_unref (thread);
     }
     {
         CAsyncQueue* queue = c_async_queue_new (NULL);

@@ -5,6 +5,7 @@
 #include "internal/portability/wait.h"
 
 #include <clib/memory.h>
+#include <clib/string-util.h>
 
 #include <errno.h>
 #include <stdint.h>
@@ -17,11 +18,14 @@
 #endif
 
 static C_INTERNAL_THREAD_LOCAL uint8_t gsThreadIdentity;
+static C_INTERNAL_THREAD_LOCAL CThread* gsCurrentThread;
 
 struct _CThread
 {
     CThreadFunc        func;
     void*              userData;
+    char*              name;
+    size_t             refs;
     bool               joined;
     bool               completed;
     CInternalMutex     mutex;
@@ -40,7 +44,9 @@ static void* c_thread_entry (void* argument)
 #endif
 {
     CThread* thread = (CThread*)argument;
+    gsCurrentThread = thread;
     thread->func (thread->userData);
+    gsCurrentThread = NULL;
     c_tls_thread_cleanup ();
     c_internal_mutex_lock (&thread->mutex);
     thread->completed = true;
@@ -74,6 +80,11 @@ void c_thread_yield (void)
 
 CThread* c_thread_new (CThreadFunc func, void* userData)
 {
+    return c_thread_new_named (NULL, func, userData);
+}
+
+CThread* c_thread_new_named (const char* name, CThreadFunc func, void* userData)
+{
     CThread* thread;
     if (func == NULL) {
         errno = EINVAL;
@@ -86,15 +97,26 @@ CThread* c_thread_new (CThreadFunc func, void* userData)
     }
     thread->func = func;
     thread->userData = userData;
+    thread->name = NULL;
+    thread->refs = 1;
     thread->joined = false;
     thread->completed = false;
+    if (name != NULL) {
+        thread->name = c_strdup (name);
+        if (thread->name == NULL) {
+            c_free (thread);
+            return NULL;
+        }
+    }
     if (!c_internal_mutex_init (&thread->mutex)) {
+        c_free (thread->name);
         c_free (thread);
         errno = ENOMEM;
         return NULL;
     }
     if (!c_internal_condition_init (&thread->condition)) {
         c_internal_mutex_destroy (&thread->mutex);
+        c_free (thread->name);
         c_free (thread);
         errno = ENOMEM;
         return NULL;
@@ -104,6 +126,7 @@ CThread* c_thread_new (CThreadFunc func, void* userData)
     if (thread->handle == NULL) {
         c_internal_condition_destroy (&thread->condition);
         c_internal_mutex_destroy (&thread->mutex);
+        c_free (thread->name);
         c_free (thread);
         errno = EAGAIN;
         return NULL;
@@ -112,12 +135,68 @@ CThread* c_thread_new (CThreadFunc func, void* userData)
     if (pthread_create (&thread->handle, NULL, c_thread_entry, thread) != 0) {
         c_internal_condition_destroy (&thread->condition);
         c_internal_mutex_destroy (&thread->mutex);
+        c_free (thread->name);
         c_free (thread);
         errno = EAGAIN;
         return NULL;
     }
 #endif
     return thread;
+}
+
+CThread* c_thread_ref (CThread* thread)
+{
+    if (thread == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    c_internal_mutex_lock (&thread->mutex);
+    ++thread->refs;
+    c_internal_mutex_unlock (&thread->mutex);
+    return thread;
+}
+
+static bool c_thread_destroy (CThread* thread)
+{
+    if (!thread->joined) {
+        errno = EBUSY;
+        return false;
+    }
+    c_internal_condition_destroy (&thread->condition);
+    c_internal_mutex_destroy (&thread->mutex);
+    c_free (thread->name);
+    c_free (thread);
+    return true;
+}
+
+void c_thread_unref (CThread* thread)
+{
+    bool destroy = false;
+
+    if (thread == NULL)
+        return;
+    c_internal_mutex_lock (&thread->mutex);
+    if (thread->refs > 0) {
+        --thread->refs;
+        destroy = thread->refs == 0;
+    }
+    c_internal_mutex_unlock (&thread->mutex);
+    if (destroy)
+        (void)c_thread_destroy (thread);
+}
+
+const char* c_thread_get_name (const CThread* thread)
+{
+    if (thread == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    return thread->name;
+}
+
+CThread* c_thread_get_current (void)
+{
+    return gsCurrentThread;
 }
 
 bool c_thread_join (CThread* thread)
@@ -184,8 +263,6 @@ bool c_thread_free (CThread* thread)
         errno = EBUSY;
         return false;
     }
-    c_internal_condition_destroy (&thread->condition);
-    c_internal_mutex_destroy (&thread->mutex);
-    c_free (thread);
+    c_thread_unref (thread);
     return true;
 }

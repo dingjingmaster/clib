@@ -38,6 +38,11 @@ C_API void c_thread_yield (void);
  * @note 线程入口返回后线程进入可 join 状态。
  */
 C_API CThread* c_thread_new (CThreadFunc func, void* userData);
+C_API CThread* c_thread_new_named (const char* name, CThreadFunc func, void* userData);
+C_API CThread* c_thread_ref (CThread* thread);
+C_API void     c_thread_unref (CThread* thread);
+C_API const char* c_thread_get_name (const CThread* thread);
+C_API CThread* c_thread_get_current (void);
 
 /**
  * @brief 等待线程结束。
