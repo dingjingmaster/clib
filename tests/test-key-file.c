@@ -340,6 +340,15 @@ static void test_key_file_errors (void)
     assert (c_key_file_remove_key (keyFile, c_string_view_from_cstr ("missing"), c_string_view_from_cstr ("key")) ==
                 -1 &&
             errno == ENOENT);
+    {
+        char*  sentinel = NULL;
+        char** values = &sentinel;
+        size_t count = 17;
+
+        errno = 0;
+        assert (c_key_file_get_keys (keyFile, c_string_view_from_cstr ("missing"), &values, &count) == -1 &&
+                errno == ENOENT && values == &sentinel && count == 17);
+    }
     assert (c_key_file_load (keyFile, c_string_view_from_cstr ("[group]\nkey=value\n"), NULL) == 0);
     assert (c_key_file_load (keyFile, c_string_view_from_cstr ("key=value\n"), &offset) == -1 && errno == EINVAL &&
             offset == 0);
