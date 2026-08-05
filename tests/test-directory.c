@@ -229,6 +229,18 @@ int main (void)
     if (c_directory_create_temp (NULL) != -1 || errno != EINVAL) {
         return 12;
     }
+    errno = 0;
+    if (c_directory_create (NULL) != -1 || errno != EINVAL) {
+        return 44;
+    }
+    errno = 0;
+    if (c_directory_create_parents (NULL) != -1 || errno != EINVAL) {
+        return 45;
+    }
+    errno = 0;
+    if (c_directory_remove (NULL) != -1 || errno != EINVAL) {
+        return 46;
+    }
 
     count = 23;
     errno = 0;
