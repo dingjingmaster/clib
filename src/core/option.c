@@ -69,6 +69,48 @@ static const COptionEntry* c_option_short (const COptionEntry* entries, size_t c
     return NULL;
 }
 
+static const COptionEntry* c_option_remaining (const COptionEntry* entries, size_t count)
+{
+    size_t index;
+
+    for (index = 0; index < count; ++index)
+        if (entries[index].longName != NULL && entries[index].longName[0] == '\0')
+            return &entries[index];
+    return NULL;
+}
+
+static int c_option_append_string_array (void* target, const char* value)
+{
+    char** values;
+    char*  stringValue;
+    size_t count = 0;
+
+    if (value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    stringValue = c_strdup (value);
+    if (stringValue == NULL)
+        return -1;
+    if (target == NULL) {
+        c_free (stringValue);
+        return 0;
+    }
+    values = *(char***)target;
+    if (values != NULL)
+        while (values[count] != NULL)
+            ++count;
+    values = c_realloc_array (values, count + 2, sizeof (*values));
+    if (values == NULL) {
+        c_free (stringValue);
+        return -1;
+    }
+    values[count] = stringValue;
+    values[count + 1] = NULL;
+    *(char***)target = values;
+    return 0;
+}
+
 static int c_option_value (const COptionEntry* entry, const char* value)
 {
     int64_t  integerValue;
@@ -79,7 +121,7 @@ static int c_option_value (const COptionEntry* entry, const char* value)
     char*    stringValue;
     if (entry->arg == C_OPTION_ARG_NONE) {
         if (entry->target != NULL)
-            *(bool*)entry->target = true;
+            *(bool*)entry->target = (entry->flags & C_OPTION_FLAG_REVERSE) == 0;
         return 0;
     }
     if (value == NULL) {
@@ -99,28 +141,7 @@ static int c_option_value (const COptionEntry* entry, const char* value)
         return 0;
     }
     if (entry->arg == C_OPTION_ARG_STRING_ARRAY) {
-        char** values;
-        size_t count = 0;
-        stringValue = c_strdup (value);
-        if (stringValue == NULL)
-            return -1;
-        if (entry->target == NULL) {
-            c_free (stringValue);
-            return 0;
-        }
-        values = *(char***)entry->target;
-        if (values != NULL)
-            while (values[count] != NULL)
-                ++count;
-        values = c_realloc_array (values, count + 2, sizeof (*values));
-        if (values == NULL) {
-            c_free (stringValue);
-            return -1;
-        }
-        values[count] = stringValue;
-        values[count + 1] = NULL;
-        *(char***)entry->target = values;
-        return 0;
+        return c_option_append_string_array (entry->target, value);
     }
     if (entry->arg == C_OPTION_ARG_BOOLEAN) {
         if (strcmp (value, "true") == 0 || strcmp (value, "1") == 0)
@@ -189,6 +210,7 @@ static int c_option_parse_full (int* argc, char*** argv, const COptionEntry* ent
     char**              arguments;
     const COptionEntry* entry;
     const char*         value;
+    const COptionEntry* remaining;
     size_t              nameSize;
     size_t              index;
     bool                endOptions = false;
@@ -198,6 +220,7 @@ static int c_option_parse_full (int* argc, char*** argv, const COptionEntry* ent
     }
     argumentCount = *argc;
     arguments = *argv;
+    remaining = c_option_remaining (entries, count);
     for (readIndex = 1; readIndex < argumentCount; ++readIndex) {
         const char* argument = arguments[readIndex];
         if (!endOptions && strcmp (argument, "--") == 0) {
@@ -268,6 +291,11 @@ static int c_option_parse_full (int* argc, char*** argv, const COptionEntry* ent
             while (readIndex < argumentCount)
                 arguments[writeIndex++] = arguments[readIndex++];
             break;
+        }
+        if (remaining != NULL) {
+            if (remaining->arg != C_OPTION_ARG_STRING_ARRAY || c_option_value (remaining, argument) != 0)
+                return -1;
+            continue;
         }
         arguments[writeIndex++] = arguments[readIndex];
     }
@@ -502,6 +530,9 @@ int c_option_context_get_help (const COptionContext* context, char** help)
     for (index = 0; index != context->count; ++index) {
         const COptionEntry* entry = &context->entries[index];
         size_t              groupIndex;
+        if ((entry->flags & C_OPTION_FLAG_HIDDEN) != 0 ||
+            (entry->longName != NULL && entry->longName[0] == '\0'))
+            continue;
         for (groupIndex = 0; groupIndex != context->groupCount; ++groupIndex)
             if (context->groups[groupIndex].first == index) {
                 if (c_string_append (output, c_option_translate (context, context->groups[groupIndex].title)) != 0 ||
@@ -526,7 +557,8 @@ int c_option_context_get_help (const COptionContext* context, char** help)
             if (c_string_append (output, "--") != 0 || c_string_append (output, entry->longName) != 0)
                 goto error;
         }
-        argumentName = entry->arg == C_OPTION_ARG_STRING         ? " STRING"
+        argumentName = entry->argDescription != NULL            ? entry->argDescription
+                       : entry->arg == C_OPTION_ARG_STRING      ? " STRING"
                        : entry->arg == C_OPTION_ARG_INT64        ? " INT64"
                        : entry->arg == C_OPTION_ARG_BOOLEAN      ? " BOOLEAN"
                        : entry->arg == C_OPTION_ARG_DOUBLE       ? " DOUBLE"
@@ -535,8 +567,17 @@ int c_option_context_get_help (const COptionContext* context, char** help)
                        : entry->arg == C_OPTION_ARG_UINT64       ? " UINT64"
                        : entry->arg == C_OPTION_ARG_UINT32       ? " UINT32"
                                                                  : "";
-        if (c_string_append (output, c_option_translate (context, argumentName)) != 0 ||
-            c_string_append_char (output, '\n') != 0)
+        if (entry->argDescription != NULL) {
+            if (c_string_append_char (output, ' ') != 0)
+                goto error;
+        }
+        if (c_string_append (output, c_option_translate (context, argumentName)) != 0)
+            goto error;
+        if (entry->description != NULL &&
+            (c_string_append (output, "  ") != 0 ||
+             c_string_append (output, c_option_translate (context, entry->description)) != 0))
+            goto error;
+        if (c_string_append_char (output, '\n') != 0)
             goto error;
     }
     if (context->description != NULL) {

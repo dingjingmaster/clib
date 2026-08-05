@@ -12,6 +12,20 @@ C_BEGIN_EXTERN_C
 
 typedef enum
 {
+    C_OPTION_FLAG_NONE = 0,
+    C_OPTION_FLAG_HIDDEN = 1 << 0,
+    C_OPTION_FLAG_IN_MAIN = 1 << 1,
+    C_OPTION_FLAG_REVERSE = 1 << 2,
+    C_OPTION_FLAG_FILENAME = 1 << 4,
+    C_OPTION_FLAG_OPTIONAL_ARG = 1 << 5,
+    C_OPTION_FLAG_NOALIAS = 1 << 6,
+    C_OPTION_FLAG_DEPRECATED = 1 << 7
+} COptionFlags;
+
+#define C_OPTION_REMAINING ""
+
+typedef enum
+{
     C_OPTION_ARG_NONE,
     C_OPTION_ARG_STRING,
     C_OPTION_ARG_INT64,
@@ -35,6 +49,9 @@ typedef struct
     char        shortName;
     COptionArg  arg;
     void*       target;
+    int         flags;
+    const char* description;
+    const char* argDescription;
 } COptionEntry;
 
 /**

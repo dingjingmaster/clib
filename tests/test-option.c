@@ -39,7 +39,10 @@ static void test_context (void)
     bool            verbose = false;
     bool            quiet = false;
     COptionContext* context;
-    COptionEntry    entries[] = {{"verbose", 'v', C_OPTION_ARG_NONE, &verbose}, {"quiet", 'q', C_OPTION_ARG_NONE, &quiet}};
+    COptionEntry    entries[] = {
+        {"verbose", 'v', C_OPTION_ARG_NONE, &verbose, C_OPTION_FLAG_NONE, NULL, NULL},
+        {"quiet", 'q', C_OPTION_ARG_NONE, &quiet, C_OPTION_FLAG_NONE, NULL, NULL},
+    };
     char*           help;
     bool            called = false;
     char            arg0[] = "app";
@@ -96,13 +99,19 @@ static void test_context (void)
 static void test_group_help (void)
 {
     COptionContext* context = c_option_context_new ("summary");
-    COptionEntry    entry = {"quiet", 'q', C_OPTION_ARG_NONE, NULL};
+    COptionEntry    entries[] = {
+        {"quiet", 'q', C_OPTION_ARG_NONE, NULL, C_OPTION_FLAG_NONE, "be quiet", NULL},
+        {"hidden", 0, C_OPTION_ARG_NONE, NULL, C_OPTION_FLAG_HIDDEN, "hidden option", NULL},
+        {"output", 'o', C_OPTION_ARG_STRING, NULL, C_OPTION_FLAG_NONE, "write output", "PATH"},
+    };
     char*           help;
     assert (context != NULL);
-    assert (c_option_context_add_group (context, "Output", &entry, 1) == 0);
+    assert (c_option_context_add_group (context, "Output", entries, 3) == 0);
     assert (c_option_context_set_translate_func (context, translate_option_text, NULL) == 0);
     assert (c_option_context_get_help (context, &help) == 0);
-    assert (strcmp (help, "translated summary\nTranslated Output:\n  -q, --quiet\n") == 0);
+    assert (strcmp (help,
+                    "translated summary\nTranslated Output:\n  -q, --quiet  be quiet\n  -o, --output PATH  "
+                    "write output\n") == 0);
     c_free (help);
     c_option_context_free (context);
 }
@@ -115,8 +124,8 @@ static void test_option_group_object (void)
     bool            debug = false;
     bool            quiet = false;
     int             calls = 0;
-    COptionEntry    debugEntry = {"debug", 'd', C_OPTION_ARG_NONE, &debug};
-    COptionEntry    quietEntry = {"quiet", 'q', C_OPTION_ARG_NONE, &quiet};
+    COptionEntry    debugEntry = {"debug", 'd', C_OPTION_ARG_NONE, &debug, C_OPTION_FLAG_NONE, NULL, NULL};
+    COptionEntry    quietEntry = {"quiet", 'q', C_OPTION_ARG_NONE, &quiet, C_OPTION_FLAG_NONE, NULL, NULL};
     char            arg0[] = "app";
     char            arg1[] = "--debug";
     char            arg2[] = "-q";
@@ -171,11 +180,15 @@ int main (void)
     char     arg13[] = "--port=65535";
     char* arguments[] = {arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, NULL};
     COptionEntry entries[] = {
-        {"verbose", 'v', C_OPTION_ARG_NONE, &verbose},  {"number", 'n', C_OPTION_ARG_INT64, &number},
-        {"name", 'N', C_OPTION_ARG_STRING, &name},      {"enabled", 'e', C_OPTION_ARG_BOOLEAN, &enabled},
-        {"ratio", 'r', C_OPTION_ARG_DOUBLE, &ratio},    {"count", 'c', C_OPTION_ARG_INT32, &count},
-        {"tag", 't', C_OPTION_ARG_STRING_ARRAY, &tags}, {"size", 's', C_OPTION_ARG_UINT64, &size},
-        {"port", 'p', C_OPTION_ARG_UINT32, &port},
+        {"verbose", 'v', C_OPTION_ARG_NONE, &verbose, C_OPTION_FLAG_NONE, NULL, NULL},
+        {"number", 'n', C_OPTION_ARG_INT64, &number, C_OPTION_FLAG_NONE, NULL, NULL},
+        {"name", 'N', C_OPTION_ARG_STRING, &name, C_OPTION_FLAG_NONE, NULL, NULL},
+        {"enabled", 'e', C_OPTION_ARG_BOOLEAN, &enabled, C_OPTION_FLAG_NONE, NULL, NULL},
+        {"ratio", 'r', C_OPTION_ARG_DOUBLE, &ratio, C_OPTION_FLAG_NONE, NULL, NULL},
+        {"count", 'c', C_OPTION_ARG_INT32, &count, C_OPTION_FLAG_NONE, NULL, NULL},
+        {"tag", 't', C_OPTION_ARG_STRING_ARRAY, &tags, C_OPTION_FLAG_NONE, NULL, NULL},
+        {"size", 's', C_OPTION_ARG_UINT64, &size, C_OPTION_FLAG_NONE, NULL, NULL},
+        {"port", 'p', C_OPTION_ARG_UINT32, &port, C_OPTION_FLAG_NONE, NULL, NULL},
     };
     int    argumentCount = 14;
     char** argumentPointer = arguments;
@@ -240,6 +253,24 @@ int main (void)
                 unknownCount == 2 && unknownPointer == unknownArguments);
         assert (c_option_parse (&unknownCount, &unknownPointer, entries, 9, true) == 0 && unknownCount == 2 &&
                 unknownPointer == unknownArguments);
+    }
+    {
+        bool  enabledByDefault = true;
+        char* restValues[] = {arg0, "--disable", "input.txt", "--", "--literal", NULL};
+        char** restPointer = restValues;
+        char** remaining = NULL;
+        int    restCount = 5;
+        COptionEntry remainingEntries[] = {
+            {"disable", 'd', C_OPTION_ARG_NONE, &enabledByDefault, C_OPTION_FLAG_REVERSE, "disable feature", NULL},
+            {C_OPTION_REMAINING, 0, C_OPTION_ARG_STRING_ARRAY, &remaining, C_OPTION_FLAG_NONE, "remaining args", NULL},
+        };
+
+        assert (c_option_parse (&restCount, &restPointer, remainingEntries, 2, false) == 0);
+        assert (!enabledByDefault);
+        assert (restCount == 1);
+        assert (remaining != NULL && strcmp (remaining[0], "input.txt") == 0 &&
+                strcmp (remaining[1], "--literal") == 0 && remaining[2] == NULL);
+        c_strfreev (remaining);
     }
     test_context ();
     test_group_help ();
