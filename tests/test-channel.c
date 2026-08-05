@@ -155,7 +155,17 @@ int main (void)
         return 10;
     }
     channel = c_channel_open (path, C_CHANNEL_READ);
-    if (channel == NULL || c_channel_read_line_utf8 (channel, C_CHARSET_WINDOWS_1252, &line, &transferred) != 0 ||
+    line = preservedLine;
+    transferred = 23;
+    errno = 0;
+    if (channel == NULL || c_channel_read_line_utf8 (channel, C_CHARSET_WINDOWS_1252, NULL, &transferred) != -1 ||
+        errno != EINVAL || transferred != 23 || c_channel_tell (channel, &offset) != 0 || offset != 0) {
+        c_channel_close (channel);
+        remove (path);
+        return 27;
+    }
+    line = NULL;
+    if (c_channel_read_line_utf8 (channel, C_CHARSET_WINDOWS_1252, &line, &transferred) != 0 ||
         strcmp (line, "Euro: €\n") != 0) {
         c_free (line);
         c_channel_close (channel);
