@@ -174,6 +174,21 @@ int c_datetime_init_utc (CDateTime* dateTime, const CDate* date, uint32_t hour, 
     return c_datetime_init_offset (dateTime, date, hour, minute, second, microsecond, 0);
 }
 
+int c_datetime_init_local (CDateTime* dateTime, const CDate* date, uint32_t hour, uint32_t minute, uint32_t second,
+                           uint32_t microsecond)
+{
+    CTimeZone timezone;
+    int32_t   offsetSeconds;
+
+    if (dateTime == NULL || date == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_timezone_init_current (&timezone) != 0 || c_timezone_get_offset (&timezone, &offsetSeconds) != 0)
+        return -1;
+    return c_datetime_init_offset (dateTime, date, hour, minute, second, microsecond, offsetSeconds);
+}
+
 int c_datetime_init_timezone (CDateTime* dateTime, const CTimeZoneRules* rules, const CDate* date, uint32_t hour,
                               uint32_t minute, uint32_t second, uint32_t microsecond, CDateTimeLocalStatus* status)
 {

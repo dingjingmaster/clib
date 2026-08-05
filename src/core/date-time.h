@@ -30,6 +30,9 @@ C_API int c_datetime_init_utc (CDateTime* dateTime, const CDate* date, uint32_t 
 /** 按固定 UTC 偏移的日历字段初始化日期时间。 */
 C_API int c_datetime_init_offset (CDateTime* dateTime, const CDate* date, uint32_t hour, uint32_t minute,
                                   uint32_t second, uint32_t microsecond, int32_t utcOffsetSeconds);
+/** 按调用时系统固定偏移的日历字段初始化日期时间。 */
+C_API int c_datetime_init_local (CDateTime* dateTime, const CDate* date, uint32_t hour, uint32_t minute,
+                                 uint32_t second, uint32_t microsecond);
 C_API int c_datetime_init_timezone (CDateTime* dateTime, const CTimeZoneRules* rules, const CDate* date, uint32_t hour,
                                     uint32_t minute, uint32_t second, uint32_t microsecond,
                                     CDateTimeLocalStatus* status);

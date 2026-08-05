@@ -11,6 +11,7 @@ int main (void)
     CDateTime            dateTime;
     CDateTime            beforeParse;
     CDateTime            shifted;
+    CDateTime            localDateTime;
     CDateTime            localNow;
     CDate                date;
     CDate                resultDate;
@@ -38,6 +39,9 @@ int main (void)
 
     assert (c_date_init (&date, 1970, 1, 1));
     assert (c_datetime_init_utc (&dateTime, &date, 0, 0, 0, 0) == 0);
+    assert (c_datetime_init_local (&localDateTime, &date, 0, 0, 0, 0) == 0);
+    assert (c_datetime_get_offset (&localDateTime, &offset) == 0 && offset >= -86400 && offset <= 86400);
+    assert (c_datetime_to_unix_us (&localDateTime, &unixUs) == 0 && unixUs == -(int64_t)offset * 1000000);
     assert (c_datetime_now_local (&localNow) == 0);
     assert (c_datetime_init_today_utc (&localNow) == 0);
     assert (c_datetime_init_today_local (&localNow) == 0);

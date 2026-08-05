@@ -185,6 +185,7 @@ set(
     c_date_get_julian
     c_datetime_init_utc
     c_datetime_init_offset
+    c_datetime_init_local
     c_datetime_now_utc
     c_datetime_now_local
     c_datetime_now_timezone
