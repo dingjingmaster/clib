@@ -434,13 +434,23 @@ set(
     c_context_push_thread_default
     c_context_pop_thread_default
     c_main_loop_new
+    c_main_loop_ref
+    c_main_loop_unref
+    c_main_loop_get_context
+    c_main_loop_is_running
     c_main_loop_run
     c_main_loop_run_timeout
     c_main_loop_quit
     c_main_loop_free
+    c_context_find_source_by_id
+    c_context_find_source_by_user_data
+    c_context_find_source_by_funcs_user_data
+    c_source_new
     c_source_new_idle
     c_source_new_idle_default
     c_source_new_custom
+    c_source_set_funcs
+    c_source_set_callback
     c_source_new_extended_full
     c_source_trigger
     c_source_new_poll
@@ -460,6 +470,7 @@ set(
     c_source_get_id
     c_source_destroy_with_id
     c_source_destroy_by_id
+    c_source_remove
     c_source_ref
     c_source_unref
     c_source_get_current

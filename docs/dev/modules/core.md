@@ -1579,7 +1579,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 - GSequence 增加有序 `search/lookup` 与半开区间 `range_midpoint`；`search` 复用 lower-bound 插入位置语义，`lookup` 在该位置做等值确认并报告 found。
 - File/Path 增加 `c_file_open_temp_template()`、`c_file_create_temp_template()`、`c_build_pathv()`、`c_build_filenamev()` 和 `c_path_canonicalize()`；模板临时文件要求 `XXXXXX` 占位符，canonicalize 只做字符串级规范化，不解析符号链接。
 - Poll 在 POSIX 平台不再依赖非标准 `NFDS_MAX`，改用 `nfds_t` 可表示范围作为溢出边界。
-- MainContext/Source 增加 `ref/unref`、process default、thread default ref、poll func getter/setter、dispatch depth、current source 和 source name 入口；自定义 poll func 仍接收 Context 内部 wakeup fd，以保持唤醒语义。
+- MainContext/Source 增加 `ref/unref`、process default、thread default ref、poll func getter/setter、dispatch depth、current source、source name、`CSourceFuncs` 函数表构造、source find/remove，以及 MainLoop `ref/unref/get_context/is_running` 入口；自定义 poll func 仍接收 Context 内部 wakeup fd，以保持唤醒语义。
 - CUriObject 保存构造 flags 并提供查询；构造时支持全局/路径/查询的已编码标记，未标记组件会执行 percent 编码并保留 URI 结构分隔符；`C_URI_FLAGS_SCHEME_NORMALIZE` 规范化 scheme 大小写。
 - `c_uri_build()` 的 host 组件在未设置 `C_URI_FLAGS_ENCODED` 时执行 host-safe percent 编码，保留 unreserved、sub-delims、`:` 和 IPv6 字面量括号，非法空白等字节转为 `%HH`。
 - `CForwardList` 与 `CPointerArray` 的 sort 回调统一按实际元素指针调用，和 `CList` 保持一致；foreach 入口继续复用 visit 语义。

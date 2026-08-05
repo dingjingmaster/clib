@@ -186,6 +186,23 @@ static bool inspect_current_source (void* userData)
     return false;
 }
 
+static bool funcs_prepare_ready (CSource* source, int64_t* timeoutUs, void* userData)
+{
+    (void)source;
+    (void)userData;
+    *timeoutUs = 0;
+    return true;
+}
+
+static bool funcs_dispatch_once (CSource* source, void* userData)
+{
+    int* count = (int*)userData;
+
+    assert (c_source_get_current () == source);
+    ++*count;
+    return false;
+}
+
 static void destroy_source_worker (void* userData)
 {
     ConcurrentDestroy* state = (ConcurrentDestroy*)userData;
@@ -550,6 +567,25 @@ int main (void)
         close (descriptors[0]);
         close (descriptors[1]);
 #endif
+    }
+    assert (c_context_free (context));
+
+    context = c_context_new ();
+    assert (context != NULL);
+    {
+        CSourceFuncs funcs = {funcs_prepare_ready, NULL, funcs_dispatch_once, NULL};
+        int          funcsCount = 0;
+        uint32_t     funcsSourceId;
+
+        source = c_source_new (context, &funcs, &funcsCount);
+        assert (source != NULL);
+        funcsSourceId = c_source_get_id (source);
+        assert (c_context_find_source_by_id (context, funcsSourceId) == source);
+        assert (c_context_find_source_by_user_data (context, &funcsCount) == source);
+        assert (c_context_find_source_by_funcs_user_data (context, &funcs, &funcsCount) == source);
+        assert (c_context_iteration (context, false));
+        assert (funcsCount == 1);
+        assert (c_source_remove (funcsSourceId));
     }
     assert (c_context_free (context));
 

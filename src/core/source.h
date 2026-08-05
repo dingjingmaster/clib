@@ -19,6 +19,15 @@ typedef bool (*CSourcePrepareFunc) (CSource* source, int64_t* timeoutUs, void* u
 typedef bool (*CSourceCheckFunc) (CSource* source, void* userData);
 typedef bool (*CSourceDispatchFunc) (CSource* source, void* userData);
 typedef void (*CSourceDestroyNotify) (void* userData);
+typedef void (*CSourceFinalizeFunc) (CSource* source, void* userData);
+
+typedef struct
+{
+    CSourcePrepareFunc  prepare;
+    CSourceCheckFunc    check;
+    CSourceDispatchFunc dispatch;
+    CSourceFinalizeFunc finalize;
+} CSourceFuncs;
 
 /** @brief 创建并投递一个可重复的 Idle Source。 */
 C_API CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* userData);
@@ -31,6 +40,11 @@ C_API CSource* c_source_new_extended (CContext* context, CSourcePrepareFunc prep
 C_API CSource* c_source_new_extended_full (CContext* context, CSourcePrepareFunc prepare, CSourceCheckFunc check,
                                            CSourceDispatchFunc dispatch, void* userData,
                                            CSourceDestroyNotify destroyNotify);
+/** @brief 以 GLib 风格函数表创建 Source；函数表生命周期必须覆盖 Source 生命周期。 */
+C_API CSource* c_source_new (CContext* context, const CSourceFuncs* funcs, void* userData);
+C_API bool     c_source_set_funcs (CSource* source, const CSourceFuncs* funcs);
+C_API bool     c_source_set_callback (CSource* source, CSourceFunc func, void* userData,
+                                      CSourceDestroyNotify destroyNotify);
 /** @brief 统一查询 Extended Source 的 prepare/check 结果。 */
 C_API bool      c_source_query (CSource* source, int64_t* timeoutUs, bool* ready);
 C_API bool      c_source_prepare (CSource* source, int64_t* timeoutUs, bool* ready);
@@ -83,9 +97,13 @@ C_API bool     c_source_destroy (CSource* source);
 C_API uint32_t c_source_get_id (const CSource* source);
 C_API bool     c_source_destroy_with_id (CSource* source, uint32_t id);
 C_API bool     c_source_destroy_by_id (uint32_t id);
+C_API bool     c_source_remove (uint32_t id);
 C_API CSource* c_source_ref (CSource* source);
 C_API void     c_source_unref (CSource* source);
 C_API CSource* c_source_get_current (void);
+C_API CSource* c_context_find_source_by_id (CContext* context, uint32_t id);
+C_API CSource* c_context_find_source_by_user_data (CContext* context, void* userData);
+C_API CSource* c_context_find_source_by_funcs_user_data (CContext* context, const CSourceFuncs* funcs, void* userData);
 C_API bool     c_source_set_name (CSource* source, const char* name);
 C_API bool     c_source_get_name (const CSource* source, const char** name);
 

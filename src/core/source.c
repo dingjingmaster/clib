@@ -141,6 +141,7 @@ struct _CSource
     bool                  customPoll;
     short                 pollEvents;
     bool                  extended;
+    const CSourceFuncs*   funcs;
     CSourcePrepareFunc    prepare;
     CSourceCheckFunc      check;
     CSourceDispatchFunc   dispatch;
@@ -205,6 +206,54 @@ static void c_source_registry_remove (CSource* source)
     }
 }
 
+typedef bool (*CSourceRegistryPredicate) (const CSource* source, void* userData);
+
+static CSource* c_source_registry_find (CContext* context, CSourceRegistryPredicate predicate, void* userData)
+{
+    CSourceRegistryEntry* entry;
+    CSource*              result = NULL;
+
+    c_once_call (&gsSourceRegistryOnce, c_source_registry_init, NULL);
+    if (!gsSourceRegistryReady) {
+        errno = ENOMEM;
+        return NULL;
+    }
+    c_internal_mutex_lock (&gsSourceRegistryMutex);
+    for (entry = gsSourceRegistry; entry != NULL; entry = entry->next) {
+        if (entry->source->context == context && predicate (entry->source, userData)) {
+            result = entry->source;
+            break;
+        }
+    }
+    c_internal_mutex_unlock (&gsSourceRegistryMutex);
+    if (result == NULL)
+        errno = ENOENT;
+    return result;
+}
+
+static bool c_source_registry_match_id (const CSource* source, void* userData)
+{
+    return source->id == *(const uint32_t*)userData;
+}
+
+static bool c_source_registry_match_user_data (const CSource* source, void* userData)
+{
+    return source->userData == userData;
+}
+
+typedef struct
+{
+    const CSourceFuncs* funcs;
+    void*               userData;
+} CSourceFuncsUserDataMatch;
+
+static bool c_source_registry_match_funcs_user_data (const CSource* source, void* userData)
+{
+    const CSourceFuncsUserDataMatch* match = (const CSourceFuncsUserDataMatch*)userData;
+
+    return source->funcs == match->funcs && source->userData == match->userData;
+}
+
 static void c_source_dispatch (void* userData);
 
 static bool c_source_context_query (void* userData, int64_t* timeoutUs, bool* ready)
@@ -220,12 +269,16 @@ static bool c_source_context_query (void* userData, int64_t* timeoutUs, bool* re
 
 static bool c_source_context_dispatch (void* userData)
 {
-    CSource* source = (CSource*)userData;
-    bool     repeat;
+    CSource*              source = (CSource*)userData;
+    CSourceDispatchState* dispatchState;
+    CSource*              previousSource = NULL;
+    bool                  repeat;
 
     if (c_internal_atomic_uint32_load (&source->active) == 0)
         return false;
+    dispatchState = c_source_dispatch_push (source, &previousSource);
     repeat = source->dispatch (source, source->userData);
+    c_source_dispatch_pop (dispatchState, previousSource);
     if (!repeat)
         (void)c_internal_atomic_uint32_store (&source->attached, 0);
     return repeat;
@@ -297,6 +350,8 @@ static bool c_source_invoke (CSource* source)
 static void c_source_release (CSource* source)
 {
     if (c_internal_atomic_uint32_fetch_add (&source->refs, UINT32_MAX) == 1) {
+        if (source->funcs != NULL && source->funcs->finalize != NULL)
+            source->funcs->finalize (source, source->userData);
         if (source->destroyNotify != NULL)
             source->destroyNotify (source->userData);
         c_free (source->name);
@@ -630,6 +685,58 @@ CSource* c_source_new_extended_full (CContext* context, CSourcePrepareFunc prepa
     }
     source->registered = true;
     return c_source_registry_add (source);
+}
+
+CSource* c_source_new (CContext* context, const CSourceFuncs* funcs, void* userData)
+{
+    CSource* source;
+
+    if (funcs == NULL || funcs->dispatch == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    source = c_source_new_extended_full (context, funcs->prepare, funcs->check, funcs->dispatch, userData, NULL);
+    if (source == NULL)
+        return NULL;
+    source->funcs = funcs;
+    return source;
+}
+
+bool c_source_set_funcs (CSource* source, const CSourceFuncs* funcs)
+{
+    if (source == NULL || funcs == NULL || funcs->dispatch == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    if (c_internal_atomic_uint32_load (&source->active) == 0) {
+        errno = EPIPE;
+        return false;
+    }
+    source->funcs = funcs;
+    source->prepare = funcs->prepare;
+    source->check = funcs->check;
+    source->dispatch = funcs->dispatch;
+    source->extended = true;
+    return c_context_wakeup (source->context);
+}
+
+bool c_source_set_callback (CSource* source, CSourceFunc func, void* userData, CSourceDestroyNotify destroyNotify)
+{
+    if (source == NULL || func == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    if (c_internal_atomic_uint32_load (&source->active) == 0) {
+        errno = EPIPE;
+        return false;
+    }
+    if (source->destroyNotify != NULL && source->userData != userData)
+        source->destroyNotify (source->userData);
+    if (!source->extended)
+        source->func = func;
+    source->userData = userData;
+    source->destroyNotify = destroyNotify;
+    return true;
 }
 
 bool c_source_prepare (CSource* source, int64_t* timeoutUs, bool* ready)
@@ -1273,6 +1380,42 @@ bool c_source_destroy_by_id (uint32_t id)
     (void)c_source_destroy (source);
     c_source_release (source);
     return true;
+}
+
+bool c_source_remove (uint32_t id)
+{
+    return c_source_destroy_by_id (id);
+}
+
+CSource* c_context_find_source_by_id (CContext* context, uint32_t id)
+{
+    if (context == NULL || id == 0) {
+        errno = EINVAL;
+        return NULL;
+    }
+    return c_source_registry_find (context, c_source_registry_match_id, &id);
+}
+
+CSource* c_context_find_source_by_user_data (CContext* context, void* userData)
+{
+    if (context == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    return c_source_registry_find (context, c_source_registry_match_user_data, userData);
+}
+
+CSource* c_context_find_source_by_funcs_user_data (CContext* context, const CSourceFuncs* funcs, void* userData)
+{
+    CSourceFuncsUserDataMatch match;
+
+    if (context == NULL || funcs == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    match.funcs = funcs;
+    match.userData = userData;
+    return c_source_registry_find (context, c_source_registry_match_funcs_user_data, &match);
 }
 
 CSource* c_source_ref (CSource* source)

@@ -13,6 +13,10 @@ typedef struct _CMainLoop CMainLoop;
 
 /** @brief 创建绑定到 Context 的主循环；Context 由调用方继续拥有。 */
 C_API CMainLoop* c_main_loop_new (CContext* context);
+C_API CMainLoop* c_main_loop_ref (CMainLoop* loop);
+C_API void       c_main_loop_unref (CMainLoop* loop);
+C_API CContext*  c_main_loop_get_context (const CMainLoop* loop);
+C_API bool       c_main_loop_is_running (const CMainLoop* loop);
 
 /** @brief 阻塞运行循环，直到调用 c_main_loop_quit。 */
 C_API bool c_main_loop_run (CMainLoop* loop);
