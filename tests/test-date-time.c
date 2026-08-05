@@ -67,6 +67,8 @@ int main (void)
                 c_datetime_equal (&shifted, &before));
     }
     assert (c_datetime_get_date (&dateTime, &resultDate) == 0 && c_date_compare (&date, &resultDate) == 0);
+    errno = 0;
+    assert (c_datetime_get_date (&dateTime, NULL) == -1 && errno == EINVAL);
     assert (c_datetime_get_time (&dateTime, &hour, &minute, &second, &microsecond) == 0);
     assert (hour == 0 && minute == 0 && second == 0 && microsecond == 0);
     assert (c_datetime_get_year (&dateTime, &year) == 0 && year == 1970);
@@ -90,7 +92,13 @@ int main (void)
     assert (c_datetime_get_minute (&dateTime, &minute) == 0 && minute == 0);
     assert (c_datetime_get_second (&dateTime, &seconds) == 0 && seconds == 0.0);
     assert (c_datetime_get_microsecond (&dateTime, &microsecond) == 0 && microsecond == 0);
+    errno = 0;
+    assert (c_datetime_get_offset (&dateTime, NULL) == -1 && errno == EINVAL);
+    errno = 0;
+    assert (c_datetime_get_utc_offset (&dateTime, NULL) == -1 && errno == EINVAL);
     assert (c_datetime_get_iso_week (&dateTime, &isoYear, &isoWeek) == 0 && isoYear == 1970 && isoWeek == 1);
+    errno = 0;
+    assert (c_datetime_get_iso_week (&dateTime, NULL, &isoWeek) == -1 && errno == EINVAL);
     assert (c_datetime_get_week_numbering_year (&dateTime, &isoYear) == 0 && isoYear == 1970);
     assert (c_datetime_get_week_of_year (&dateTime, &year) == 0 && year == 1);
     assert (c_datetime_format (&dateTime, c_string_view_from_cstr ("%F %T"), &formatted, &formattedSize) == 0 &&

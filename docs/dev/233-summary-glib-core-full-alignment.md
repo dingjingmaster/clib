@@ -69,6 +69,7 @@
 - TimeZone 定向契约测试覆盖 interval/transition/next-transition 多输出 NULL 参数失败时其他输出保持。
 - TimeZone 定向契约测试覆盖 previous-transition 多输出 NULL 参数失败时其他输出保持。
 - TimeZone 定向契约测试覆盖 transition count、offsets count、abbreviation 和 DST NULL 输出参数的 `EINVAL` 失败。
+- DateTime 定向契约测试覆盖 date/offset/utc_offset/iso_week 基础 getter NULL 输出参数的 `EINVAL` 失败。
 - MainLoop 定向契约测试覆盖未 quit 时 free 的 `EBUSY` 失败。
 - Source 定向契约测试覆盖非 I/O `get_poll_fd` 的 `ENOTSUP` 快照保持，以及非 Extended `get_ready_time` 的 `EINVAL` 输出保持。
 - Source 定向契约测试覆盖 Poll 非法句柄/事件和 Timeout NULL 回调的 `EINVAL` 构造失败。

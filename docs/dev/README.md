@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 DateTime 基础 getter NULL 输出契约收口：date/offset/utc_offset/iso_week 返回 EINVAL；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 TimeZone 标量/字符串输出 NULL 契约收口：transition count、offsets count、abbreviation、DST 返回 EINVAL；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 TimeZone previous transition NULL 契约收口：失败返回 EINVAL 且保留其他输出；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 TimeZone 多输出 transition/interval NULL 契约收口：失败返回 EINVAL 且保留其他输出；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
