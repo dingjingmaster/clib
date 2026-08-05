@@ -19,6 +19,27 @@
 #include <stdlib.h>
 #include <string.h>
 
+CBookmarkFileError c_bookmark_file_error_from_errno (int error)
+{
+    switch (error) {
+    case 0:
+        return C_BOOKMARK_FILE_ERROR_NONE;
+    case ENOENT:
+        return C_BOOKMARK_FILE_ERROR_NOT_FOUND;
+    case EILSEQ:
+        return C_BOOKMARK_FILE_ERROR_PARSE;
+    case ERANGE:
+    case EOVERFLOW:
+        return C_BOOKMARK_FILE_ERROR_RANGE;
+    case ENOMEM:
+        return C_BOOKMARK_FILE_ERROR_NOMEM;
+    case EIO:
+        return C_BOOKMARK_FILE_ERROR_IO;
+    default:
+        return C_BOOKMARK_FILE_ERROR_INVALID;
+    }
+}
+
 typedef struct
 {
     char*    name;

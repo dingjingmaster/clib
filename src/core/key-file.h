@@ -13,6 +13,19 @@ C_BEGIN_EXTERN_C
 
 /* NOLINTBEGIN(bugprone-reserved-identifier): project-required C struct tag format. */
 typedef struct _CKeyFile CKeyFile;
+
+typedef enum
+{
+    C_KEY_FILE_ERROR_NONE,
+    C_KEY_FILE_ERROR_INVALID,
+    C_KEY_FILE_ERROR_NOT_FOUND,
+    C_KEY_FILE_ERROR_PARSE,
+    C_KEY_FILE_ERROR_RANGE,
+    C_KEY_FILE_ERROR_IO,
+    C_KEY_FILE_ERROR_NOMEM
+} CKeyFileError;
+
+C_API CKeyFileError c_key_file_error_from_errno (int error);
 /* NOLINTEND(bugprone-reserved-identifier) */
 
 /** @brief 创建空的内存 Key File。 */

@@ -749,6 +749,7 @@ set(
     c_key_file_load_from_dirs
     c_key_file_load_from_data_dirs
     c_key_file_new
+    c_key_file_error_from_errno
     c_key_file_set_string
     c_key_file_set_value
     c_key_file_set_locale_string
@@ -784,6 +785,7 @@ set(
     c_bookmark_file_load_from_data_dirs
     c_bookmark_file_load_from_data
     c_bookmark_file_new
+    c_bookmark_file_error_from_errno
     c_bookmark_file_copy
     c_bookmark_file_set_description
     c_bookmark_file_set_title

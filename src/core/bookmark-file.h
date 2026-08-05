@@ -13,6 +13,19 @@ C_BEGIN_EXTERN_C
 
 /* NOLINTBEGIN(bugprone-reserved-identifier): project-required C struct tag format. */
 typedef struct _CBookmarkFile CBookmarkFile;
+
+typedef enum
+{
+    C_BOOKMARK_FILE_ERROR_NONE,
+    C_BOOKMARK_FILE_ERROR_INVALID,
+    C_BOOKMARK_FILE_ERROR_NOT_FOUND,
+    C_BOOKMARK_FILE_ERROR_PARSE,
+    C_BOOKMARK_FILE_ERROR_RANGE,
+    C_BOOKMARK_FILE_ERROR_IO,
+    C_BOOKMARK_FILE_ERROR_NOMEM
+} CBookmarkFileError;
+
+C_API CBookmarkFileError c_bookmark_file_error_from_errno (int error);
 /* NOLINTEND(bugprone-reserved-identifier) */
 
 /** @brief 创建空的内存 Bookmark 文件。 */

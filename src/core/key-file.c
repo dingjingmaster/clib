@@ -16,6 +16,27 @@
 #include <stdlib.h>
 #include <string.h>
 
+CKeyFileError c_key_file_error_from_errno (int error)
+{
+    switch (error) {
+    case 0:
+        return C_KEY_FILE_ERROR_NONE;
+    case ENOENT:
+        return C_KEY_FILE_ERROR_NOT_FOUND;
+    case EILSEQ:
+        return C_KEY_FILE_ERROR_PARSE;
+    case ERANGE:
+    case EOVERFLOW:
+        return C_KEY_FILE_ERROR_RANGE;
+    case ENOMEM:
+        return C_KEY_FILE_ERROR_NOMEM;
+    case EIO:
+        return C_KEY_FILE_ERROR_IO;
+    default:
+        return C_KEY_FILE_ERROR_INVALID;
+    }
+}
+
 typedef struct
 {
     char* key;

@@ -60,6 +60,8 @@ static void test_copy (void)
 
 int main (void)
 {
+    assert (c_bookmark_file_error_from_errno (0) == C_BOOKMARK_FILE_ERROR_NONE);
+    assert (c_bookmark_file_error_from_errno (EILSEQ) == C_BOOKMARK_FILE_ERROR_PARSE);
     test_format_preservation ();
     test_copy ();
     CBookmarkFile* bookmark = c_bookmark_file_new ();

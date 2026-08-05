@@ -421,6 +421,8 @@ static void test_key_file_errors (void)
 
 int main (void)
 {
+    assert (c_key_file_error_from_errno (0) == C_KEY_FILE_ERROR_NONE);
+    assert (c_key_file_error_from_errno (ENOENT) == C_KEY_FILE_ERROR_NOT_FOUND);
     test_key_file_round_trip ();
     test_key_file_comments ();
     test_key_file_errors ();
