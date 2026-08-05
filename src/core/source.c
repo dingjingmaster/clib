@@ -698,6 +698,11 @@ CSource* c_source_new_poll (CContext* context, intptr_t handle, short events, CS
     return source;
 }
 
+CSource* c_source_new_poll_default (intptr_t handle, short events, CSourceFunc func, void* userData)
+{
+    return c_source_new_poll (c_context_get_thread_default (), handle, events, func, userData);
+}
+
 bool c_source_trigger (CSource* source)
 {
     if (source == NULL || !source->manual) {
@@ -811,6 +816,11 @@ CSource* c_source_new_readable (CContext* context, intptr_t handle, CSourceFunc 
     return source;
 }
 
+CSource* c_source_new_readable_default (intptr_t handle, CSourceFunc func, void* userData)
+{
+    return c_source_new_readable (c_context_get_thread_default (), handle, func, userData);
+}
+
 CSource* c_source_new_writable (CContext* context, intptr_t handle, CSourceFunc func, void* userData)
 {
     CSource* source;
@@ -852,6 +862,11 @@ CSource* c_source_new_writable (CContext* context, intptr_t handle, CSourceFunc 
         return NULL;
     }
     return source;
+}
+
+CSource* c_source_new_writable_default (intptr_t handle, CSourceFunc func, void* userData)
+{
+    return c_source_new_writable (c_context_get_thread_default (), handle, func, userData);
 }
 
 CSource* c_source_new_signal (CContext* context, int signalNumber, CSourceFunc func, void* userData)
@@ -1034,6 +1049,11 @@ CSource* c_source_new_child (CContext* context, CProcess* process, CChildSourceF
         return NULL;
     }
     return source;
+}
+
+CSource* c_source_new_child_default (CProcess* process, CChildSourceFunc func, void* userData)
+{
+    return c_source_new_child (c_context_get_thread_default (), process, func, userData);
 }
 
 bool c_source_destroy (CSource* source)

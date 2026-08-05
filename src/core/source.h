@@ -46,6 +46,7 @@ C_API bool c_source_get_poll_fd (const CSource* source, CPollFd* pollFd);
 
 /** @brief 创建由 Poll 事件触发一次的 Source；handle 所有权仍归调用方。 */
 C_API CSource* c_source_new_poll (CContext* context, intptr_t handle, short events, CSourceFunc func, void* userData);
+C_API CSource* c_source_new_poll_default (intptr_t handle, short events, CSourceFunc func, void* userData);
 
 /** @brief 投递一次 Custom Source dispatch；不会自动轮询或重复触发。 */
 C_API bool c_source_trigger (CSource* source);
@@ -63,12 +64,15 @@ C_API CSource* c_source_new_signal (CContext* context, int signalNumber, CSource
 
 /** @brief 创建一个可读事件触发一次的 I/O Source；handle 所有权仍归调用方。 */
 C_API CSource* c_source_new_readable (CContext* context, intptr_t handle, CSourceFunc func, void* userData);
+C_API CSource* c_source_new_readable_default (intptr_t handle, CSourceFunc func, void* userData);
 
 /** @brief 创建一个可写事件触发一次的 I/O Source；handle 所有权仍归调用方。 */
 C_API CSource* c_source_new_writable (CContext* context, intptr_t handle, CSourceFunc func, void* userData);
+C_API CSource* c_source_new_writable_default (intptr_t handle, CSourceFunc func, void* userData);
 
 /** @brief 创建一个子进程结束触发一次的 Child Source；process 所有权仍归调用方。 */
 C_API CSource* c_source_new_child (CContext* context, CProcess* process, CChildSourceFunc func, void* userData);
+C_API CSource* c_source_new_child_default (CProcess* process, CChildSourceFunc func, void* userData);
 
 /**
  * @brief 取消 Source 并释放调用方持有的引用。
