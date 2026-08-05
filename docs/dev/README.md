@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Channel 有效可写对象 NULL 非零长度输入契约收口：write/write_utf8 返回 EINVAL 且保持计数与流位置；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Channel 有效对象编码读取 NULL 输出契约收口：read_line_utf8 返回 EINVAL 且不消耗输入；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Channel 有效可写对象 NULL 计数参数契约收口：write/write_utf8 返回 EINVAL 且不写入数据；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Channel 有效对象 NULL 输出契约收口：read/read_line/tell 返回 EINVAL 且不推进流状态；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |

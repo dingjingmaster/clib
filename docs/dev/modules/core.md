@@ -212,6 +212,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - `c_channel_write()`、`c_channel_write_utf8()` 的无效参数不修改 `transferred`；`c_channel_tell()` 不修改位置输出，`c_channel_seek()` 对 NULL Channel 返回 `EINVAL`。
 - 有效 Channel 的 `read`/`read_line`/`tell` NULL 输出参数返回 `EINVAL`，且不推进流状态。
 - 有效可写 Channel 的 `write`/`write_utf8` NULL 计数参数返回 `EINVAL`，且不写入数据。
+- 有效可写 Channel 的 NULL 非零长度输入返回 `EINVAL`，且不修改 `transferred` 或流位置。
 - 有效 Channel 的 `read_line_utf8` NULL 行输出返回 `EINVAL`，且不推进流状态。
 - `c_channel_read_line_utf8()` 遇到非法源编码返回 `EILSEQ`，且保持调用方的行指针和长度输出。
 - `c_channel_open()` 和 `c_channel_open_fd()` 对非法模式或无效描述符返回 `EINVAL`，不创建 Channel。

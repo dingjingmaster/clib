@@ -16,19 +16,28 @@
 
 int main (void)
 {
-    const char path[] = "clib-test-channel.bin";
-    const char expected[] = "channel";
-    char       buffer[sizeof (expected)] = {0};
-    char*      line = NULL;
-    char*      preservedLine = (char*)"preserved";
-    CChannel*  channel;
-    size_t     transferred;
-    long       offset;
+    const char  path[] = "clib-test-channel.bin";
+    const char  expected[] = "channel";
+    char        buffer[sizeof (expected)] = {0};
+    char*       line = NULL;
+    char*       preservedLine = (char*)"preserved";
+    CChannel*   channel;
+    CStringView invalidText = {NULL, 1};
+    size_t      transferred;
+    long        offset;
 
     channel = c_channel_open (path, C_CHANNEL_WRITE);
     if (channel == NULL) {
         remove (path);
         return 1;
+    }
+    transferred = 23;
+    errno = 0;
+    if (c_channel_write (channel, NULL, 1, &transferred) != -1 || errno != EINVAL || transferred != 23 ||
+        c_channel_tell (channel, &offset) != 0 || offset != 0) {
+        c_channel_close (channel);
+        remove (path);
+        return 28;
     }
     errno = 0;
     if (c_channel_write (channel, expected, 1, NULL) != -1 || errno != EINVAL ||
@@ -143,8 +152,10 @@ int main (void)
         }
     }
     channel = c_channel_open (path, C_CHANNEL_WRITE);
+    transferred = 23;
     errno = 0;
-    if (channel == NULL ||
+    if (channel == NULL || c_channel_write_utf8 (channel, C_CHARSET_WINDOWS_1252, invalidText, &transferred) != -1 ||
+        errno != EINVAL || transferred != 23 || c_channel_tell (channel, &offset) != 0 || offset != 0 ||
         c_channel_write_utf8 (channel, C_CHARSET_WINDOWS_1252, c_string_view_from_cstr ("Euro: €\n"), NULL) != -1 ||
         errno != EINVAL || c_channel_tell (channel, &offset) != 0 || offset != 0 ||
         c_channel_write_utf8 (channel, C_CHARSET_WINDOWS_1252, c_string_view_from_cstr ("Euro: €\n"), &transferred) !=
