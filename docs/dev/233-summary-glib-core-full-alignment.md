@@ -53,6 +53,7 @@
 - DateTime 定向契约测试覆盖固定偏移转换和 Unix 秒构造失败时目标对象保持。
 - 修正 `c_datetime_get_time()` 底层组件校验遗漏 `EINVAL` 的问题，并覆盖 `get_ymd`/`get_time` 多输出 NULL 参数失败时输出保持。
 - Context 定向契约测试覆盖 NULL 任务回调、NULL handle 查询和非零数量 NULL poll 数组的 `EINVAL` 失败。
+- Context 定向契约测试覆盖 thread-default 栈错误 Context pop 的 `EINVAL` 失败和栈顶保持。
 - Source 定向契约测试覆盖非 I/O `get_poll_fd` 的 `ENOTSUP` 快照保持，以及非 Extended `get_ready_time` 的 `EINVAL` 输出保持。
 - Source 定向契约测试覆盖 Poll 非法句柄/事件和 Timeout NULL 回调的 `EINVAL` 构造失败。
 - MainLoop 定向契约测试覆盖 NULL 构造、run、run_timeout、quit 的 `EINVAL` 失败和 NULL free 幂等行为。

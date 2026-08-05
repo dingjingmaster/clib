@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-05 | L4 | concurrency, lifecycle, public-contract, release | core/context-source | task | - | 进行中 | 233 Context thread-default 栈顺序契约收口：错误 Context pop 返回 EINVAL 且保留当前栈顶；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | concurrency, lifecycle, public-contract, release | core/context-source | task | - | 进行中 | 233 MainLoop 参数契约收口：覆盖 NULL 构造、run、run_timeout、quit 和幂等 free；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | concurrency, public-contract, release | core/context-source | task | - | 进行中 | 233 Source 构造参数契约收口：Poll 非法句柄/事件和 Timeout NULL 回调返回 EINVAL；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | concurrency, memory, public-contract, release | core/context-source | task | - | 进行中 | 233 Source 输出/不支持路径契约收口：非 I/O `get_poll_fd` 返回 ENOTSUP 且保留快照，非 Extended `get_ready_time` 返回 EINVAL 且保持输出；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |

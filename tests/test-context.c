@@ -54,6 +54,14 @@ int main (void)
     assert (c_context_get_thread_default () == NULL);
     assert (c_context_push_thread_default (context));
     assert (c_context_get_thread_default () == context);
+    {
+        CContext* other = c_context_new ();
+
+        assert (other != NULL);
+        errno = 0;
+        assert (!c_context_pop_thread_default (other) && errno == EINVAL && c_context_get_thread_default () == context);
+        assert (c_context_free (other));
+    }
     assert (c_context_pop_thread_default (context));
     assert (c_context_get_thread_default () == NULL);
     assert (c_context_handle (context) != (intptr_t)-1);
