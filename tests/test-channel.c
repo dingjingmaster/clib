@@ -30,6 +30,13 @@ int main (void)
         remove (path);
         return 1;
     }
+    errno = 0;
+    if (c_channel_write (channel, expected, 1, NULL) != -1 || errno != EINVAL ||
+        c_channel_tell (channel, &offset) != 0 || offset != 0) {
+        c_channel_close (channel);
+        remove (path);
+        return 26;
+    }
     if (c_channel_write (channel, expected, sizeof (expected) - 1, &transferred) != 0 ||
         transferred != sizeof (expected) - 1 || !c_channel_close (channel)) {
         remove (path);
@@ -136,7 +143,10 @@ int main (void)
         }
     }
     channel = c_channel_open (path, C_CHANNEL_WRITE);
+    errno = 0;
     if (channel == NULL ||
+        c_channel_write_utf8 (channel, C_CHARSET_WINDOWS_1252, c_string_view_from_cstr ("Euro: €\n"), NULL) != -1 ||
+        errno != EINVAL || c_channel_tell (channel, &offset) != 0 || offset != 0 ||
         c_channel_write_utf8 (channel, C_CHARSET_WINDOWS_1252, c_string_view_from_cstr ("Euro: €\n"), &transferred) !=
             0 ||
         transferred != 8 || !c_channel_close (channel)) {

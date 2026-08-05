@@ -39,6 +39,7 @@
 - Directory 迭代器定向契约测试覆盖空路径/不存在路径、NULL 输出、EOF 输出保持和 NULL rewind。
 - Channel 定向契约测试补充 `write`/`write_utf8`/`tell`/`seek` 无效参数时的计数和位置保持。
 - Channel 定向契约测试覆盖有效 Channel 的 `read`/`read_line`/`tell` NULL 输出参数失败且流状态保持。
+- Channel 定向契约测试覆盖有效可写 Channel 的 `write`/`write_utf8` NULL 计数参数失败且文件内容保持不变。
 - Channel 编码定向契约测试覆盖非法 UTF-8 行转换失败时的 `EILSEQ` 和输出保持。
 - Channel 构造定向契约测试覆盖非法模式和无效文件描述符返回 `EINVAL`。
 - FileMapping 定向契约测试覆盖 NULL/不存在路径、空文件的零长度与 NULL 数据语义。
