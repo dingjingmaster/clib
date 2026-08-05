@@ -5,7 +5,30 @@
 #include <clib/string-util.h>
 #include <clib/variant-serialize.h>
 #include <errno.h>
+#include <stdarg.h>
 #include <string.h>
+
+static CVariant* variant_new_va_helper (const char* format, ...)
+{
+    CVariant* result;
+    va_list   arguments;
+
+    va_start (arguments, format);
+    result = c_variant_new_va (format, &arguments);
+    va_end (arguments);
+    return result;
+}
+
+static int variant_get_va_helper (const CVariant* variant, const char* format, ...)
+{
+    int     result;
+    va_list arguments;
+
+    va_start (arguments, format);
+    result = c_variant_get_va (variant, format, &arguments);
+    va_end (arguments);
+    return result;
+}
 
 int main (void)
 {
@@ -198,6 +221,7 @@ int main (void)
     assert (c_variant_ref (stringValue) == stringValue);
     {
         CVariant*   formatted = c_variant_new_format ("(is)", 42, "format");
+        CVariant*   formattedVa = variant_new_va_helper ("(is)", 77, "va");
         CVariant*   formattedChildren[] = {integerValue, integerValue};
         CVariant*   formattedArray = c_variant_new_format ("ax", (size_t)2, formattedChildren);
         CVariant*   emptyFormattedArray = c_variant_new_format ("a(is)", (size_t)0, NULL);
@@ -211,6 +235,7 @@ int main (void)
         char*       emptyArraySignature;
 
         assert (formatted != NULL);
+        assert (formattedVa != NULL);
         assert (formattedArray != NULL);
         assert (emptyFormattedArray != NULL);
         emptyArraySignature = c_variant_dup_type_signature (emptyFormattedArray);
@@ -220,6 +245,8 @@ int main (void)
         assert (wrongFormattedArray == NULL && errno == EINVAL);
         assert (c_variant_get_format (formatted, "(is)", &formattedInteger, &formattedText) == 0 &&
                 formattedInteger == 42 && formattedText.size == 6 && strcmp (formattedText.data, "format") == 0);
+        assert (variant_get_va_helper (formattedVa, "(is)", &formattedInteger, &formattedText) == 0 &&
+                formattedInteger == 77 && formattedText.size == 2 && strcmp (formattedText.data, "va") == 0);
         assert (c_variant_get_format (formattedArray, "ax", &formattedCount, &extractedArray) == 0 &&
                 formattedCount == 2 && extractedArray[0] != NULL && extractedArray[1] != NULL);
         c_variant_unref (extractedArray[0]);
@@ -234,6 +261,7 @@ int main (void)
         c_free (extractedArray);
         c_free (extracted);
         c_variant_unref (formatted);
+        c_variant_unref (formattedVa);
         c_variant_unref (formattedArray);
         c_variant_unref (emptyFormattedArray);
     }

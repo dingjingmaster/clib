@@ -6,6 +6,7 @@
 #include <clib/string-view.h>
 
 #include <stdbool.h>
+#include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -60,6 +61,7 @@ C_API CVariant* c_variant_new_bytestring (CStringView value);
 C_API CVariant* c_variant_new_string_array (const char* const* values, size_t count);
 C_API CVariant* c_variant_new_object_path_array (const char* const* values, size_t count);
 C_API CVariant* c_variant_new_format (const char* format, ...);
+C_API CVariant* c_variant_new_va (const char* format, va_list* arguments);
 C_API CVariant* c_variant_new_maybe (CVariant* child);
 C_API CVariant* c_variant_new_maybe_empty (CVariantType childType);
 C_API CVariant* c_variant_new_variant (CVariant* child);
@@ -100,6 +102,7 @@ C_API int c_variant_get_int32 (const CVariant* variant, int32_t* value);
 C_API int c_variant_get_uint32 (const CVariant* variant, uint32_t* value);
 C_API int c_variant_get_handle (const CVariant* variant, int32_t* value);
 C_API int c_variant_get_format (const CVariant* variant, const char* format, ...);
+C_API int c_variant_get_va (const CVariant* variant, const char* format, va_list* arguments);
 /** @brief 获取字符串借用视图。 */
 C_API int c_variant_get_string (const CVariant* variant, CStringView* value);
 C_API int c_variant_get_object_path (const CVariant* variant, CStringView* value);

@@ -606,6 +606,18 @@ CVariant* c_variant_new_format (const char* format, ...)
     return result;
 }
 
+CVariant* c_variant_new_va (const char* format, va_list* arguments)
+{
+    const char* cursor;
+
+    if (arguments == NULL || !c_variant_format_valid (format)) {
+        errno = EINVAL;
+        return NULL;
+    }
+    cursor = format;
+    return c_variant_new_format_va (&cursor, arguments, 0);
+}
+
 CVariant* c_variant_new_tuple (CVariant* const* children, size_t count)
 {
     CVariant* variant;
@@ -1273,6 +1285,18 @@ int c_variant_get_format (const CVariant* variant, const char* format, ...)
     result = c_variant_get_format_va (variant, &cursor, &arguments, 0);
     va_end (arguments);
     return result;
+}
+
+int c_variant_get_va (const CVariant* variant, const char* format, va_list* arguments)
+{
+    const char* cursor;
+
+    if (variant == NULL || arguments == NULL || !c_variant_format_valid (format)) {
+        errno = EINVAL;
+        return -1;
+    }
+    cursor = format;
+    return c_variant_get_format_va (variant, &cursor, arguments, 0);
 }
 
 int c_variant_dup_children (const CVariant* variant, CVariant*** children, size_t* count)
