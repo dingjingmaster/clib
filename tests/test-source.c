@@ -617,6 +617,23 @@ int main (void)
     assert (c_context_iteration (context, false));
     assert (count == 3);
     assert (c_source_destroy (source));
+    {
+        int convenienceCount = 0;
+
+        sourceId = c_idle_add (unexpected, &convenienceCount);
+        assert (sourceId != 0);
+        assert (c_context_iteration_timeout (c_context_default (), 100));
+        assert (convenienceCount == 1);
+        convenienceCount = 0;
+        sourceId = c_timeout_add (1, unexpected, &convenienceCount);
+        assert (sourceId != 0);
+        assert (c_context_iteration_timeout (c_context_default (), 100));
+        assert (convenienceCount == 1);
+        convenienceCount = 0;
+        sourceId = c_timeout_add_seconds (1, unexpected, &convenienceCount);
+        assert (sourceId != 0);
+        assert (c_source_remove (sourceId));
+    }
     assert (c_source_destroy (NULL));
     errno = 0;
     assert (!c_source_get_poll_fd (NULL, NULL) && errno == EINVAL);

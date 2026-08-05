@@ -1544,6 +1544,8 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 
 ## 6. 变更记录
 
+| 2026-08-05 | GLib alignment follow-up 4 P0 首批 | 增加 `c_spawn_*` 同步/命令行入口、spawn exit 错误域、Unix pipe/nonblocking/fd path 薄兼容层，以及绑定全局 default Context 的 idle/timeout Source ID 便利入口；新增 unix 头文件、安装清单、静态/共享与头文件测试 | Process/Source/Unix 静态共享定向 7/7 通过；完整阶段验证继续 |
+
 | 2026-08-05 | GLib alignment follow-up 2 | 增加递归 GVariant format/build/get 与子值复制；iconv 命名转换和 locale/filename UTF-8 入口；URI flags/build/join 与 user/password/auth-params；数组、PointerArray、ForwardList/GSList 引用、排序和遍历；Tree Node 与 Sequence iterator 状态入口；gstdio 包装；结构化日志 writer、CTest 单项查询和显式目录 gettext 兼容入口 | 相关静态/共享定向测试、格式检查和共享库导出测试通过；完整阶段验证继续 |
 
 | 2026-08-05 | GLib semantic subset Task 8 | 增加 `CStdioFileInfo` 与 `c_stdio_fopen/remove/rename/stat` 跨平台 C stdio/stat 薄封装；NULL 参数统一返回 `EINVAL`，不改变既有文件 API | stdio 静态/共享、独立头、导出、安装消费者和格式检查通过 |
@@ -1592,6 +1594,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 - Poll 在 POSIX 平台不再依赖非标准 `NFDS_MAX`，改用 `nfds_t` 可表示范围作为溢出边界。
 - MainContext/Source 增加 `ref/unref`、process default、thread default ref、poll func getter/setter、dispatch depth、current source、source name、`CSourceFuncs` 函数表构造、source find/remove、Source `add/remove_poll`、Unix fd tag、child source，以及 MainLoop `ref/unref/get_context/is_running` 入口；自定义 poll func 仍接收 Context 内部 wakeup fd，以保持唤醒语义。
 - Source 增加 ready time ns 兼容读写、`can_recurse` 状态读写、`idle_once`、`timeout_seconds`，以及按 user data 或函数表+user data 从全局 registry 移除的入口；`idle_once` 即使回调返回 true 也不自动重复投递。
+- Source 增加 GLib 风格全局便利入口 `c_idle_add()`、`c_idle_add_once()`、`c_timeout_add()` 和 `c_timeout_add_seconds()`；这些入口绑定全局 default Context，返回 Source ID，并释放调用方对象引用，后续由 registry 保活到 dispatch 或 `c_source_remove()`。
 - CUriObject 保存构造 flags 并提供查询；构造时支持全局/路径/查询的已编码标记，未标记组件会执行 percent 编码并保留 URI 结构分隔符；`C_URI_FLAGS_SCHEME_NORMALIZE` 规范化 scheme 大小写。
 - CUriObject 增加 GLib 风格 component getter convenience：`get_scheme/host/port/path/query/fragment` 复用已解析视图，`dup_host` 返回 percent-decoded 拥有型 host 字符串。
 - `c_uri_build()` 的 host 组件在未设置 `C_URI_FLAGS_ENCODED` 时执行 host-safe percent 编码，保留 unreserved、sub-delims、`:` 和 IPv6 字面量括号，非法空白等字节转为 `%HH`。
@@ -1602,6 +1605,8 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 - `CThread` 增加 `ref/unref`、命名构造、名称查询和当前线程对象查询；主线程没有 `CThread` 对象时 current 返回 NULL。
 - `CThreadPrivate` 提供现有 TLS key 的 GLib 风格薄封装，支持 init/get/set/replace/clear；replace 会对当前线程旧值执行该 private 的析构回调。
 - File、Spawn、Convert 错误域增加 `c_*_error_from_errno()` 映射入口，统一常见平台错误到公共枚举；原始 errno 返回契约不变。
+- Spawn 增加 `c_spawn_exit_error_quark()`、`c_spawn_check_wait_status()`、`c_spawn_sync()`、`c_spawn_command_line_sync()` 和 `c_spawn_command_line_async()`；同步入口复用现有 `CProcess` 管道收集 stdout/stderr 并等待退出，command-line 入口只按 clib shell 引号规则拆分参数，不执行 shell 展开。
+- Unix 兼容薄层新增 `c_unix_error_quark()`、`c_unix_open_pipe()`、`c_unix_set_fd_nonblocking()`、`c_unix_pipe_close()` 和 `c_unix_fd_query_path()`；POSIX 使用 `pipe/fcntl/readlink`，Windows 暂保留 CRT pipe 基础包装，无法可靠支持的 fd 查询返回空路径或 `ENOTSUP`。
 - `c_file_open_temp()` 提供创建并保持打开的临时文件入口，返回拥有型路径和调用方负责关闭的文件描述符；`c_file_create_temp()` 复用该入口后关闭 fd，保持原有返回路径语义。
 - `CTestRunner` 增加结果回调及 `run_full()`，显式统计 PASS/FAIL/SKIP/INCOMPLETE，同时保持旧 `CTestFunc` 和 `run()` 接口兼容。
 

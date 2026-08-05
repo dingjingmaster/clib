@@ -450,6 +450,8 @@ set(
     c_source_new_idle_default
     c_source_new_idle_once
     c_source_new_idle_once_default
+    c_idle_add
+    c_idle_add_once
     c_source_new_custom
     c_source_set_funcs
     c_source_set_callback
@@ -461,6 +463,8 @@ set(
     c_source_new_timeout_default
     c_source_new_timeout_seconds
     c_source_new_timeout_seconds_default
+    c_timeout_add
+    c_timeout_add_seconds
     c_source_new_periodic
     c_source_new_periodic_default
     c_source_new_signal
@@ -493,7 +497,12 @@ set(
     c_timezone_rules_get_previous_transition
     c_process_spawn
     c_spawn_error_quark
+    c_spawn_exit_error_quark
     c_spawn_error_from_errno
+    c_spawn_check_wait_status
+    c_spawn_sync
+    c_spawn_command_line_sync
+    c_spawn_command_line_async
     c_process_spawn_with_environment
     c_process_spawn_with_directory
     c_process_spawn_search_path
@@ -521,6 +530,11 @@ set(
     c_process_owner_wait_timeout
     c_process_owner_terminate
     c_process_owner_free
+    c_unix_error_quark
+    c_unix_open_pipe
+    c_unix_set_fd_nonblocking
+    c_unix_pipe_close
+    c_unix_fd_query_path
     c_error_propagate
     c_error_set
     c_error_wrap

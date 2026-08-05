@@ -722,6 +722,27 @@ CSource* c_source_new_idle_once_default (CSourceFunc func, void* userData)
     return c_source_new_idle_once (c_context_get_thread_default (), func, userData);
 }
 
+static uint32_t c_source_add_take (CSource* source)
+{
+    uint32_t id;
+
+    if (source == NULL)
+        return 0;
+    id = c_source_get_id (source);
+    c_source_release (source);
+    return id;
+}
+
+uint32_t c_idle_add (CSourceFunc func, void* userData)
+{
+    return c_source_add_take (c_source_new_idle (c_context_default (), func, userData));
+}
+
+uint32_t c_idle_add_once (CSourceFunc func, void* userData)
+{
+    return c_source_add_take (c_source_new_idle_once (c_context_default (), func, userData));
+}
+
 CSource* c_source_new_custom (CContext* context, CSourceFunc func, void* userData)
 {
     CSource* source;
@@ -1343,6 +1364,16 @@ CSource* c_source_new_timeout_seconds (CContext* context, uint32_t timeoutSecond
 CSource* c_source_new_timeout_seconds_default (uint32_t timeoutSeconds, CSourceFunc func, void* userData)
 {
     return c_source_new_timeout_seconds (c_context_get_thread_default (), timeoutSeconds, func, userData);
+}
+
+uint32_t c_timeout_add (uint32_t timeoutMs, CSourceFunc func, void* userData)
+{
+    return c_source_add_take (c_source_new_timeout (c_context_default (), timeoutMs, func, userData));
+}
+
+uint32_t c_timeout_add_seconds (uint32_t timeoutSeconds, CSourceFunc func, void* userData)
+{
+    return c_source_add_take (c_source_new_timeout_seconds (c_context_default (), timeoutSeconds, func, userData));
 }
 
 CSource* c_source_new_readable (CContext* context, intptr_t handle, CSourceFunc func, void* userData)

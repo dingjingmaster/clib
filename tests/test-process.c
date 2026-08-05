@@ -1,4 +1,5 @@
 #include <clib/async-queue.h>
+#include <clib/memory.h>
 #include <clib/process.h>
 
 #include <assert.h>
@@ -87,6 +88,10 @@ int main (void)
     int            exitCode;
     CProcess*      process;
     CProcessOwner* owner;
+    char*          syncOutput = NULL;
+    char*          syncError = NULL;
+    size_t         syncOutputSize = 0;
+    size_t         syncErrorSize = 0;
 #if defined(_WIN32)
     const char* executable = "cmd.exe";
     const char* arguments[] = {"cmd.exe", "/C", "exit", "7", NULL};
@@ -107,10 +112,56 @@ int main (void)
     const char* pipeArguments[] = {
         "sh", "-c", "read value; test \"$value\" = pipe-input; printf pipe-output; printf pipe-error >&2", NULL};
 #endif
+    const char* syncArguments[] = {
+#if defined(_WIN32)
+        "cmd.exe", "/C", "echo sync-output && echo sync-error 1>&2 && exit 6", NULL
+#else
+        "sh", "-c", "printf sync-output; printf sync-error >&2; exit 6", NULL
+#endif
+    };
     const char* environment[] = {"CLIB_TEST_PROCESS_ENV=yes", NULL};
     char        output[64] = {0};
     char        errorOutput[64] = {0};
     size_t      transferred;
+
+    assert (c_spawn_exit_error_quark () != C_QUARK_INVALID);
+    assert (c_spawn_check_wait_status (0, &exitCode) == 0 && exitCode == 0);
+    errno = 0;
+    assert (c_spawn_check_wait_status (-1, &exitCode) == -1 && errno == ECHILD);
+
+    if (c_spawn_sync (NULL, executable, syncArguments, 3, NULL, &syncOutput, &syncOutputSize, &syncError,
+                      &syncErrorSize, &exitCode) != 0 ||
+        exitCode != 6 || syncOutputSize < strlen ("sync-output") ||
+        memcmp (syncOutput, "sync-output", strlen ("sync-output")) != 0 || syncErrorSize < strlen ("sync-error") ||
+        memcmp (syncError, "sync-error", strlen ("sync-error")) != 0) {
+        c_free (syncOutput);
+        c_free (syncError);
+        return 38;
+    }
+    c_free (syncOutput);
+    c_free (syncError);
+
+    if (c_spawn_command_line_sync (
+#if defined(_WIN32)
+            "cmd.exe /C exit 5",
+#else
+            "sh -c 'exit 5'",
+#endif
+            &exitCode) != 0 ||
+        exitCode != 5) {
+        return 39;
+    }
+    process = c_spawn_command_line_async (
+#if defined(_WIN32)
+        "cmd.exe /C exit 4"
+#else
+        "sh -c 'exit 4'"
+#endif
+    );
+    if (process == NULL || c_process_wait (process, &exitCode) != 0 || exitCode != 4 || !c_process_free (process)) {
+        c_process_free (process);
+        return 40;
+    }
 
     owner = c_process_owner_spawn (executable, arguments, sizeof (arguments) / sizeof (arguments[0]) - 1, NULL, NULL);
     if (owner == NULL || c_process_owner_wait (owner, &exitCode) != 0 || exitCode != 7 ||

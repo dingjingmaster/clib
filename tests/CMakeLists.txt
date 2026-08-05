@@ -36,6 +36,7 @@ clib_add_dual_test(process test-process.c)
 clib_add_dual_test(context test-context.c)
 clib_add_dual_test(main_loop test-main-loop.c)
 clib_add_dual_test(source test-source.c)
+clib_add_dual_test(unix test-unix.c)
 clib_add_dual_test(quark test-quark.c)
 clib_add_dual_test(quark_thread test-quark-thread.c)
 clib_add_dual_test(random test-random.c)
@@ -189,6 +190,7 @@ foreach(header IN ITEMS
         context
         main-loop
         source
+        unix
         stdio
         test
         format

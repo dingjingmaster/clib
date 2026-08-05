@@ -35,6 +35,8 @@ C_API CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* use
 C_API CSource* c_source_new_idle_default (CSourceFunc func, void* userData);
 C_API CSource* c_source_new_idle_once (CContext* context, CSourceFunc func, void* userData);
 C_API CSource* c_source_new_idle_once_default (CSourceFunc func, void* userData);
+C_API uint32_t c_idle_add (CSourceFunc func, void* userData);
+C_API uint32_t c_idle_add_once (CSourceFunc func, void* userData);
 
 /** @brief 创建手动触发的 Custom Source；Source 只绑定创建时的单个 Context。 */
 C_API CSource* c_source_new_custom (CContext* context, CSourceFunc func, void* userData);
@@ -86,6 +88,8 @@ C_API CSource* c_source_new_timeout_default (uint32_t timeoutMs, CSourceFunc fun
 C_API CSource* c_source_new_timeout_seconds (CContext* context, uint32_t timeoutSeconds, CSourceFunc func,
                                              void* userData);
 C_API CSource* c_source_new_timeout_seconds_default (uint32_t timeoutSeconds, CSourceFunc func, void* userData);
+C_API uint32_t c_timeout_add (uint32_t timeoutMs, CSourceFunc func, void* userData);
+C_API uint32_t c_timeout_add_seconds (uint32_t timeoutSeconds, CSourceFunc func, void* userData);
 
 /** @brief 创建按间隔重复触发的 Timer Source；回调返回 false 时停止。 */
 C_API CSource* c_source_new_periodic (CContext* context, uint32_t intervalMs, CSourceFunc func, void* userData);

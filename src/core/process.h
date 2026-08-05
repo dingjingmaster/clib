@@ -22,7 +22,14 @@ typedef enum
 } CSpawnError;
 
 C_API CQuark c_spawn_error_quark (void);
+C_API CQuark c_spawn_exit_error_quark (void);
 C_API CSpawnError c_spawn_error_from_errno (int errorNumber);
+
+/**
+ * @brief 将平台 wait status 转换为平台无关退出码。
+ * @return 成功返回 0；无效 status 返回 -1 并设置 errno。
+ */
+C_API int c_spawn_check_wait_status (int waitStatus, int* exitCode);
 
 typedef struct _CProcess      CProcess;
 typedef struct _CProcessOwner CProcessOwner;
@@ -53,6 +60,30 @@ C_API CProcess* c_process_spawn_with_pipes_directory (const char* executable, co
 /** @brief 按 PATH 搜索可执行文件并启动带标准管道的进程。 */
 C_API CProcess* c_process_spawn_search_path_with_pipes (const char* executable, const char* const* argv, size_t argc,
                                                         const char* const* envp);
+
+/**
+ * @brief 同步运行进程并收集 stdout/stderr。
+ * @param workingDirectory: 工作目录；NULL 表示当前目录。
+ * @param executable: 可执行文件路径或名称。
+ * @param argv: NUL 终止参数数组，包含 argc 个参数。
+ * @param argc: 参数数量。
+ * @param envp: NUL 终止环境数组；NULL 表示继承当前环境。
+ * @param stdoutData: 可选，接收 stdout 拥有型缓冲，使用 c_free() 释放。
+ * @param stdoutSize: 可选，接收 stdout 字节数。
+ * @param stderrData: 可选，接收 stderr 拥有型缓冲，使用 c_free() 释放。
+ * @param stderrSize: 可选，接收 stderr 字节数。
+ * @param exitCode: 可选，接收平台无关退出码。
+ * @return 成功启动并等待完成返回 0；失败返回 -1 并设置 errno。
+ */
+C_API int c_spawn_sync (const char* workingDirectory, const char* executable, const char* const* argv, size_t argc,
+                        const char* const* envp, char** stdoutData, size_t* stdoutSize, char** stderrData,
+                        size_t* stderrSize, int* exitCode);
+
+/** @brief 解析命令行、同步运行并返回退出码。 */
+C_API int c_spawn_command_line_sync (const char* commandLine, int* exitCode);
+
+/** @brief 解析命令行并异步运行；返回的进程对象由调用者 wait/free。 */
+C_API CProcess* c_spawn_command_line_async (const char* commandLine);
 
 /** @brief 向已创建管道的子进程 stdin 写入数据。 */
 C_API int c_process_write_stdin (CProcess* process, const void* data, size_t size, size_t* transferred);

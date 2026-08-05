@@ -146,6 +146,7 @@ configure_file(src/core/process.h "${PROJECT_BINARY_DIR}/include/clib/process.h"
 configure_file(src/core/context.h "${PROJECT_BINARY_DIR}/include/clib/context.h" COPYONLY)
 configure_file(src/core/main-loop.h "${PROJECT_BINARY_DIR}/include/clib/main-loop.h" COPYONLY)
 configure_file(src/core/source.h "${PROJECT_BINARY_DIR}/include/clib/source.h" COPYONLY)
+configure_file(src/core/unix.h "${PROJECT_BINARY_DIR}/include/clib/unix.h" COPYONLY)
 configure_file(src/core/stdio.h "${PROJECT_BINARY_DIR}/include/clib/stdio.h" COPYONLY)
 configure_file(src/core/test.h "${PROJECT_BINARY_DIR}/include/clib/test.h" COPYONLY)
 configure_file(
@@ -413,6 +414,7 @@ set(CLIB_SOURCES
     src/core/context.c
     src/core/main-loop.c
     src/core/source.c
+    src/core/unix.c
     src/core/memory.c
     src/core/quark.c
     src/core/random.c
@@ -690,6 +692,8 @@ set(
     src/core/wakeup.c
     src/core/poll.h
     src/core/poll.c
+    src/core/unix.h
+    src/core/unix.c
     src/core/once.c
     src/core/async-queue.c
     src/core/tls.c
@@ -871,6 +875,8 @@ set(
     src/core/main-loop.c
     src/core/source.h
     src/core/source.c
+    src/core/unix.h
+    src/core/unix.c
     src/core/macro.h
     src/core/memory.h
     src/core/memory.c
@@ -958,6 +964,7 @@ set(
     tests/test-context.c
     tests/test-main-loop.c
     tests/test-source.c
+    tests/test-unix.c
     tests/test-process.c
     tests/test-timezone.c
     tests/test-channel.c
@@ -1033,6 +1040,7 @@ set(
     tests/headers/context.c
     tests/headers/main-loop.c
     tests/headers/source.c
+    tests/headers/unix.c
     tests/headers/process.c
     tests/headers/timezone.c
     tests/headers/channel.c

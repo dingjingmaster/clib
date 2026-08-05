@@ -10,6 +10,9 @@
 
 #include <clib/memory.h>
 #include <clib/quark.h>
+#include <clib/shell.h>
+#include <clib/string-util.h>
+#include <clib/string-view.h>
 #include <clib/thread.h>
 #include <clib/time.h>
 
@@ -17,12 +20,25 @@
 #include <limits.h>
 #include <string.h>
 
+#if !defined(_WIN32)
+static int c_process_status_to_exit_code (int status);
+#endif
+
 CQuark c_spawn_error_quark (void)
 {
     static CQuark quark = C_QUARK_INVALID;
 
     if (quark == C_QUARK_INVALID)
         quark = c_quark_from_static_string ("clib-spawn-error-quark");
+    return quark;
+}
+
+CQuark c_spawn_exit_error_quark (void)
+{
+    static CQuark quark = C_QUARK_INVALID;
+
+    if (quark == C_QUARK_INVALID)
+        quark = c_quark_from_static_string ("clib-spawn-exit-error-quark");
     return quark;
 }
 
@@ -43,6 +59,24 @@ CSpawnError c_spawn_error_from_errno (int errorNumber)
     default:
         return C_SPAWN_ERROR_FAILED;
     }
+}
+
+int c_spawn_check_wait_status (int waitStatus, int* exitCode)
+{
+    if (exitCode == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (waitStatus < 0) {
+        errno = ECHILD;
+        return -1;
+    }
+#if defined(_WIN32)
+    *exitCode = waitStatus;
+#else
+    *exitCode = c_process_status_to_exit_code (waitStatus);
+#endif
+    return 0;
 }
 #include <time.h>
 
@@ -598,6 +632,151 @@ CProcess* c_process_spawn_search_path_with_pipes (const char* executable, const 
                                                   const char* const* envp)
 {
     return c_process_spawn_internal (executable, argv, argc, envp, NULL, true, true, false);
+}
+
+typedef int (*CProcessReadFunc) (CProcess* process, void* data, size_t size, size_t* transferred, uint32_t timeoutMs);
+
+static int c_process_read_all (CProcess* process, CProcessReadFunc readFunc, char** data, size_t* size)
+{
+    char*  buffer = NULL;
+    size_t length = 0;
+    size_t capacity = 0;
+
+    for (;;) {
+        char   chunk[256];
+        size_t transferred = 0;
+
+        if (readFunc (process, chunk, sizeof (chunk), &transferred, 1000) != 0) {
+            c_free (buffer);
+            return -1;
+        }
+        if (transferred == 0)
+            break;
+        if (length > SIZE_MAX - transferred - 1) {
+            c_free (buffer);
+            errno = EOVERFLOW;
+            return -1;
+        }
+        if (length + transferred + 1 > capacity) {
+            size_t newCapacity = capacity == 0 ? 256 : capacity;
+            char*  resized;
+
+            while (newCapacity < length + transferred + 1) {
+                if (newCapacity > SIZE_MAX / 2) {
+                    c_free (buffer);
+                    errno = EOVERFLOW;
+                    return -1;
+                }
+                newCapacity *= 2;
+            }
+            resized = (char*)c_realloc (buffer, newCapacity);
+            if (resized == NULL) {
+                c_free (buffer);
+                return -1;
+            }
+            buffer = resized;
+            capacity = newCapacity;
+        }
+        memcpy (buffer + length, chunk, transferred);
+        length += transferred;
+    }
+    if (buffer == NULL) {
+        buffer = (char*)c_malloc (1);
+        if (buffer == NULL)
+            return -1;
+    }
+    buffer[length] = '\0';
+    *data = buffer;
+    *size = length;
+    return 0;
+}
+
+int c_spawn_sync (const char* workingDirectory, const char* executable, const char* const* argv, size_t argc,
+                  const char* const* envp, char** stdoutData, size_t* stdoutSize, char** stderrData,
+                  size_t* stderrSize, int* exitCode)
+{
+    CProcess* process;
+    char*     output = NULL;
+    char*     errorOutput = NULL;
+    size_t    outputSize = 0;
+    size_t    errorSize = 0;
+    int       childExit = 0;
+    int       savedErrno;
+
+    if ((stdoutData != NULL && *stdoutData != NULL) || (stderrData != NULL && *stderrData != NULL)) {
+        errno = EINVAL;
+        return -1;
+    }
+    process = c_process_spawn_with_pipes_directory (executable, argv, argc, envp, workingDirectory);
+    if (process == NULL)
+        return -1;
+    if (c_process_read_all (process, c_process_read_stdout_timeout, &output, &outputSize) != 0 ||
+        c_process_read_all (process, c_process_read_stderr_timeout, &errorOutput, &errorSize) != 0 ||
+        c_process_wait (process, &childExit) != 0) {
+        savedErrno = errno;
+        c_free (output);
+        c_free (errorOutput);
+        (void)c_process_terminate (process);
+        (void)c_process_free (process);
+        errno = savedErrno;
+        return -1;
+    }
+    if (!c_process_free (process)) {
+        savedErrno = errno;
+        c_free (output);
+        c_free (errorOutput);
+        errno = savedErrno;
+        return -1;
+    }
+    if (stdoutData != NULL)
+        *stdoutData = output;
+    else
+        c_free (output);
+    if (stdoutSize != NULL)
+        *stdoutSize = outputSize;
+    if (stderrData != NULL)
+        *stderrData = errorOutput;
+    else
+        c_free (errorOutput);
+    if (stderrSize != NULL)
+        *stderrSize = errorSize;
+    if (exitCode != NULL)
+        *exitCode = childExit;
+    return 0;
+}
+
+int c_spawn_command_line_sync (const char* commandLine, int* exitCode)
+{
+    char** argv = NULL;
+    size_t argc = 0;
+    int    result;
+
+    if (commandLine == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_shell_parse_argv (c_string_view_from_cstr (commandLine), &argv, &argc) != 0)
+        return -1;
+    result = c_spawn_sync (NULL, argv[0], (const char* const*)argv, argc, NULL, NULL, NULL, NULL, NULL, exitCode);
+    c_strv_free (argv, argc);
+    return result;
+}
+
+CProcess* c_spawn_command_line_async (const char* commandLine)
+{
+    char**    argv = NULL;
+    size_t    argc = 0;
+    CProcess* process;
+
+    if (commandLine == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    if (c_shell_parse_argv (c_string_view_from_cstr (commandLine), &argv, &argc) != 0)
+        return NULL;
+    process = c_process_spawn (argv[0], (const char* const*)argv, argc);
+    c_strv_free (argv, argc);
+    return process;
 }
 
 static CProcessOwner* c_process_owner_spawn_internal (const char* executable, const char* const* argv, size_t argc,
