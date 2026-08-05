@@ -1,3 +1,7 @@
+#if !defined(_WIN32) && !defined(_POSIX_C_SOURCE)
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include "time-zone.h"
 
 #include "timezone.h"
@@ -9,7 +13,12 @@
 
 #include <errno.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+
+#if !defined(_WIN32)
+#include <unistd.h>
+#endif
 
 struct _CTimeZoneRules
 {
@@ -249,6 +258,35 @@ CTimeZoneRules* c_timezone_rules_new_identifier (const char* identifier)
 CTimeZoneRules* c_timezone_rules_new_utc (void)
 {
     return c_timezone_rules_new ("UTC");
+}
+
+CTimeZoneRules* c_timezone_rules_new_local (void)
+{
+    const char* zoneName;
+
+    zoneName = getenv ("TZ");
+    if (zoneName != NULL && zoneName[0] != '\0') {
+        if (zoneName[0] == ':')
+            ++zoneName;
+        if (zoneName[0] != '\0')
+            return c_timezone_rules_new (zoneName);
+    }
+#if !defined(_WIN32)
+    {
+        char              target[4096];
+        ssize_t           length;
+        static const char prefix[] = "/usr/share/zoneinfo/";
+
+        length = readlink ("/etc/localtime", target, sizeof (target) - 1);
+        if (length > (ssize_t)sizeof (prefix) - 1 && (size_t)length < sizeof (target) &&
+            memcmp (target, prefix, sizeof (prefix) - 1) == 0) {
+            target[length] = '\0';
+            return c_timezone_rules_new (target + sizeof (prefix) - 1);
+        }
+    }
+#endif
+    errno = ENOTSUP;
+    return NULL;
 }
 
 CTimeZoneRules* c_timezone_rules_new_offset (int32_t offsetSeconds)

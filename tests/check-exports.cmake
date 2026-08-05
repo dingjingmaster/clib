@@ -866,6 +866,7 @@ set(
     c_timezone_rules_new
     c_timezone_rules_new_identifier
     c_timezone_rules_new_utc
+    c_timezone_rules_new_local
     c_timezone_rules_new_offset
     c_timezone_rules_ref
     c_timezone_rules_free

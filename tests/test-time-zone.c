@@ -61,6 +61,10 @@ int main (void)
     fixedRules = c_timezone_rules_new_utc ();
     assert (fixedRules != NULL && c_timezone_rules_get_offset (fixedRules, 0, &offset, &isDst) == 0 && offset == 0);
     c_timezone_rules_free (fixedRules);
+    fixedRules = c_timezone_rules_new_local ();
+    assert (fixedRules != NULL || errno == ENOTSUP);
+    if (fixedRules != NULL)
+        c_timezone_rules_free (fixedRules);
     assert (c_timezone_rules_ref (rules) == rules);
     assert (c_timezone_rules_get_identifier (rules) != NULL);
     assert (strcmp (c_timezone_rules_get_identifier (rules), "America/New_York") == 0);

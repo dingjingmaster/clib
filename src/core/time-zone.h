@@ -34,6 +34,8 @@ C_API CTimeZoneRules* c_timezone_rules_new (const char* name);
 C_API CTimeZoneRules* c_timezone_rules_new_identifier (const char* identifier);
 /** 创建 UTC 规则对象。 */
 C_API CTimeZoneRules* c_timezone_rules_new_utc (void);
+/** 创建当前系统本地命名规则对象；无法发现本地规则时返回 ENOTSUP。 */
+C_API CTimeZoneRules* c_timezone_rules_new_local (void);
 /** 创建固定 UTC 偏移规则对象。 */
 C_API CTimeZoneRules* c_timezone_rules_new_offset (int32_t offsetSeconds);
 /** 增加命名时区规则对象引用。 */

@@ -25,6 +25,7 @@
 | 2026-08-05 | L4 | memory, lifecycle, concurrency, public-contract, abi, release | core | task | - | 已完成 | 扩展 KeyFile 原子 `ref/unref` 生命周期，保留 `free` 兼容释放行为；定向构建、全量 CTest、格式和导出检查通过 |
 | 2026-08-05 | L4 | public-contract, system, abi, release | core | task | - | 已完成 | 增加 DateTime 本地转换入口，按调用时系统固定偏移保持瞬时值不变；定向构建、全量 CTest、格式和导出检查通过 |
 | 2026-08-05 | L4 | public-contract, abi, release | core | task | - | 已完成 | 增加 DateTime `to_timezone` 兼容命名入口，复用既有命名规则转换；定向构建、全量 CTest、格式和导出检查通过 |
+| 2026-08-05 | L4 | system, public-contract, abi, release | core | task | - | 已完成 | 增加 TimeZone 本地规则构造入口，按 `TZ` 或 POSIX zoneinfo 链接发现，失败时返回 `ENOTSUP`；定向构建、全量 CTest、格式和导出检查通过 |
 | 2026-08-04 | L4 | memory, lifecycle, concurrency, public-contract, release | core | task | - | 已完成 | 扩展 M2 CTimeZone 规则引用计数，增加原子 `ref/unref` 生命周期入口，保留 `free` 单引用兼容行为并覆盖共享引用释放；定向构建、全量 CTest、格式和导出检查通过 |
 
 | 2026-08-03 | L3 | public-contract, memory, concurrency, release | core/variant | research | [222-research-glib-core-gvariant-full.md](222-research-glib-core-gvariant-full.md) | 已完成 | 对照 GLib GVariant 类型集合，拆分 G1 标量、G2 Maybe/Variant、G3 Dictionary、G4 canonical 扩展 |

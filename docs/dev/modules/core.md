@@ -192,7 +192,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 
 - `CTimeZone` 是固定偏移值类型，不包含平台时区句柄；支持 UTC、显式偏移和初始化时读取当前系统偏移。
 - 当前系统偏移只在 `c_timezone_init_current()` 调用时采样，之后对象不会自动跟随系统时区变化。
-- `CTimeZoneRules` 从系统 zoneinfo 读取不可变命名规则，支持按 Unix 秒查询历史偏移/DST/缩写、下一次 transition 和去重后的可用 offset 列表；容量不足时返回 `ERANGE` 并报告所需数量；支持标识符、UTC 和固定偏移构造，规则对象支持 `c_timezone_rules_ref()`/`c_timezone_rules_unref()` 共享引用，`c_timezone_rules_free()` 释放一个引用；DateTime 可使用该规则完成瞬时转换和本地时间初始化。
+- `CTimeZoneRules` 从系统 zoneinfo 读取不可变命名规则，支持按 Unix 秒查询历史偏移/DST/缩写、下一次 transition 和去重后的可用 offset 列表；容量不足时返回 `ERANGE` 并报告所需数量；支持标识符、UTC、当前本地和固定偏移构造，规则对象支持 `c_timezone_rules_ref()`/`c_timezone_rules_unref()` 共享引用，`c_timezone_rules_free()` 释放一个引用；DateTime 可使用该规则完成瞬时转换和本地时间初始化。
 - `c_timezone_rules_get_interval()` 返回查询瞬时所在的 `[start, end)` transition 区间，以及该区间的 offset/DST 状态；无边界时分别使用 `INT64_MIN` 和 `INT64_MAX`。`c_timezone_rules_get_transition_count()` 与 `c_timezone_rules_get_transition()` 提供稳定索引的完整 transition 枚举。
 - `c_timezone_rules_get_identifier()` 返回规则名借用字符串；`c_timezone_rules_get_next_transition()` 返回下一次切换时间、前后 offset 和新 DST 状态；无后续切换返回 `ENOENT`。
 - 完整 transition 区间枚举和更完整格式化语义仍属于本需求后续阶段。
@@ -1390,6 +1390,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-05 | task | 扩展 KeyFile 引用计数 | 增加原子 `ref/unref` 生命周期入口，保留 `free` 单引用兼容行为并覆盖共享引用释放 | KeyFile 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-05 | task | 增加 DateTime 本地转换 | 增加同一瞬时按调用时系统固定偏移转换的入口，明确不承诺历史本地时区规则 | DateTime 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-05 | task | 增加 DateTime 时区转换兼容入口 | 增加 `to_timezone` 命名别名，复用既有命名规则瞬时转换语义 | DateTime 静态/共享、导出和全量 CTest 通过 |
+| 2026-08-05 | task | 增加 TimeZone 本地构造入口 | 按 `TZ` 或 POSIX `/etc/localtime` zoneinfo 链接发现当前本地规则，无法发现时返回 `ENOTSUP` | TimeZone 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-04 | task | 增加 Bookmark 未修改格式保留 | 加载后缓存原始 XBEL 文本，未修改序列化时保留输入字节；各类成功修改后回退到稳定 XBEL 序列化 | Bookmark 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-03 | summary | 完成 GLib core L6 容器、KeyFile/Bookmark 补齐 | L6.2 容器审计无新增 ABI；L6.3 KeyFile groups/keys/locale；L6.4 Bookmark 元数据/应用/分组/private/删除/Unix 秒 | 普通/ASan/UBSan/TSan 全量 CTest 301/301、Valgrind 10/10、格式/cppcheck/导出/安装消费者通过；clang-tidy 仅保留既有 time-zone/variant 基线问题，详见 230 Summary |
 | 2026-08-03 | task | 完成 GLib core B.3 TLS destructor 首切片 | 增加带 `CDestroyNotify` 的 TLS key、4 轮线程退出析构、外部线程显式清理，并接入 CThread 自动收尾 | TLS 静态/共享、独立头、导出和安装消费者定向通过；阶段级验证进行中 |
