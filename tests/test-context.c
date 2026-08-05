@@ -83,12 +83,16 @@ int main (void)
         close (descriptors[1]);
     }
 #endif
+    errno = 0;
+    assert (!c_context_release (context) && errno == EPERM);
     assert (c_context_acquire (context));
     assert (c_context_is_owner (context));
     errno = 0;
     assert (!c_context_acquire (context) && errno == EBUSY);
     assert (c_context_release (context));
     assert (!c_context_is_owner (context));
+    errno = 0;
+    assert (!c_context_release (context) && errno == EPERM);
     assert (!c_context_is_closed (context));
     assert (!c_context_iteration (context, false));
     errno = 0;

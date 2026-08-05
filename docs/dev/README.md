@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-05 | L4 | concurrency, public-contract, release | core/context-source | task | - | 进行中 | 233 Context ownership release 契约收口：未获取或重复 release 返回 EPERM；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | concurrency, public-contract, release | core/context-source | task | - | 进行中 | 233 Context poll 输出契约收口：无事件返回时清除旧 revents；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | concurrency, lifecycle, public-contract, release | core/context-source | task | - | 进行中 | 233 Context close 生命周期契约收口：关闭后 invoke 返回 EPIPE，重复 close 幂等成功；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | concurrency, public-contract, release | core/context-source | task | - | 进行中 | 233 Source Readable/Writable/Signal 非法构造契约收口：负句柄和零信号返回 EINVAL；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
