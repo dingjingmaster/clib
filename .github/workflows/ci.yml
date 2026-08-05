@@ -42,34 +42,41 @@ jobs:
   format:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - run: cmake --preset dev
+      - uses: actions/checkout@v6
+      - name: Install clang-format
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-format-18
+      - run: cmake --preset dev -DCLIB_CLANG_FORMAT="$(command -v clang-format-18)"
       - run: cmake --build --preset dev --target format-check
 
   macos:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: cmake -S . -B build/ci -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DCLIB_BUILD_EXAMPLES=ON -DCLIB_WARNINGS_AS_ERRORS=ON
-      - run: cmake --build build/ci
+      - run: cmake --build build/ci --verbose
       - run: ctest --test-dir build/ci --output-on-failure
 
   windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: cmake -S . -B build/ci -G Ninja -DCMAKE_BUILD_TYPE=Debug -DBUILD_TESTING=ON -DCLIB_BUILD_EXAMPLES=ON -DCLIB_WARNINGS_AS_ERRORS=ON
-      - run: cmake --build build/ci
+      - run: cmake --build build/ci --verbose
       - run: ctest --test-dir build/ci --output-on-failure
 
   android:
     runs-on: ubuntu-latest
+    env:
+      CLIB_ANDROID_NDK_VERSION: 27.2.12479018
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: android-actions/setup-android@v3
-      - uses: android-actions/setup-ndk@v3
-        with:
-          ndk-version: r27c
+      - name: Install Android NDK
+        run: |
+          sdkmanager --install "ndk;${CLIB_ANDROID_NDK_VERSION}"
+          echo "ANDROID_NDK_HOME=${ANDROID_HOME}/ndk/${CLIB_ANDROID_NDK_VERSION}" >> "${GITHUB_ENV}"
       - run: >-
           cmake -S . -B build/android-arm64 -G Ninja
           -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake

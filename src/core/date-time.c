@@ -179,14 +179,14 @@ int c_datetime_init_utc (CDateTime* dateTime, const CDate* date, uint32_t hour, 
 int c_datetime_init_local (CDateTime* dateTime, const CDate* date, uint32_t hour, uint32_t minute, uint32_t second,
                            uint32_t microsecond)
 {
-    CTimeZone timezone;
+    CTimeZone localZone;
     int32_t   offsetSeconds;
 
     if (dateTime == NULL || date == NULL) {
         errno = EINVAL;
         return -1;
     }
-    if (c_timezone_init_current (&timezone) != 0 || c_timezone_get_offset (&timezone, &offsetSeconds) != 0)
+    if (c_timezone_init_current (&localZone) != 0 || c_timezone_get_offset (&localZone, &offsetSeconds) != 0)
         return -1;
     return c_datetime_init_offset (dateTime, date, hour, minute, second, microsecond, offsetSeconds);
 }
@@ -264,7 +264,7 @@ int c_datetime_now_utc (CDateTime* dateTime)
 int c_datetime_now_local (CDateTime* dateTime)
 {
     CDateTime local;
-    CTimeZone timezone;
+    CTimeZone localZone;
     int64_t   unixUs;
     int32_t   offsetSeconds;
 
@@ -272,8 +272,8 @@ int c_datetime_now_local (CDateTime* dateTime)
         errno = EINVAL;
         return -1;
     }
-    if (c_time_real_us (&unixUs) != 0 || c_timezone_init_current (&timezone) != 0 ||
-        c_timezone_get_offset (&timezone, &offsetSeconds) != 0)
+    if (c_time_real_us (&unixUs) != 0 || c_timezone_init_current (&localZone) != 0 ||
+        c_timezone_get_offset (&localZone, &offsetSeconds) != 0)
         return -1;
     local.unixUs = unixUs;
     local.utcOffsetSeconds = offsetSeconds;
@@ -297,15 +297,15 @@ int c_datetime_init_today_utc (CDateTime* dateTime)
 int c_datetime_init_today_local (CDateTime* dateTime)
 {
     CDate     date;
-    CTimeZone timezone;
+    CTimeZone localZone;
     int32_t   offsetSeconds;
 
     if (dateTime == NULL) {
         errno = EINVAL;
         return -1;
     }
-    if (!c_date_init_today_local (&date) || c_timezone_init_current (&timezone) != 0 ||
-        c_timezone_get_offset (&timezone, &offsetSeconds) != 0)
+    if (!c_date_init_today_local (&date) || c_timezone_init_current (&localZone) != 0 ||
+        c_timezone_get_offset (&localZone, &offsetSeconds) != 0)
         return -1;
     return c_datetime_init_offset (dateTime, &date, 0, 0, 0, 0, offsetSeconds);
 }
@@ -338,14 +338,14 @@ int c_datetime_from_unix_us_offset (CDateTime* dateTime, int64_t unixUs, int32_t
 
 int c_datetime_from_unix_us_local (CDateTime* dateTime, int64_t unixUs)
 {
-    CTimeZone timezone;
+    CTimeZone localZone;
     int32_t   offsetSeconds;
 
     if (dateTime == NULL) {
         errno = EINVAL;
         return -1;
     }
-    if (c_timezone_init_current (&timezone) != 0 || c_timezone_get_offset (&timezone, &offsetSeconds) != 0)
+    if (c_timezone_init_current (&localZone) != 0 || c_timezone_get_offset (&localZone, &offsetSeconds) != 0)
         return -1;
     return c_datetime_from_unix_us_offset (dateTime, unixUs, offsetSeconds);
 }
@@ -389,14 +389,14 @@ int c_datetime_from_unix_seconds_offset (CDateTime* dateTime, int64_t unixSecond
 
 int c_datetime_from_unix_seconds_local (CDateTime* dateTime, int64_t unixSeconds)
 {
-    CTimeZone timezone;
+    CTimeZone localZone;
     int32_t   offsetSeconds;
 
     if (dateTime == NULL) {
         errno = EINVAL;
         return -1;
     }
-    if (c_timezone_init_current (&timezone) != 0 || c_timezone_get_offset (&timezone, &offsetSeconds) != 0)
+    if (c_timezone_init_current (&localZone) != 0 || c_timezone_get_offset (&localZone, &offsetSeconds) != 0)
         return -1;
     return c_datetime_from_unix_seconds_offset (dateTime, unixSeconds, offsetSeconds);
 }
@@ -1275,14 +1275,14 @@ int c_datetime_to_utc (const CDateTime* source, CDateTime* result)
 
 int c_datetime_to_local (const CDateTime* source, CDateTime* result)
 {
-    CTimeZone timezone;
+    CTimeZone localZone;
     int32_t   offsetSeconds;
 
     if (source == NULL || result == NULL) {
         errno = EINVAL;
         return -1;
     }
-    if (c_timezone_init_current (&timezone) != 0 || c_timezone_get_offset (&timezone, &offsetSeconds) != 0)
+    if (c_timezone_init_current (&localZone) != 0 || c_timezone_get_offset (&localZone, &offsetSeconds) != 0)
         return -1;
     return c_datetime_convert_offset (source, offsetSeconds, result);
 }

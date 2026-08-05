@@ -1179,6 +1179,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 
 | 日期 | 类型 | 现象/需求 | 处理结果 | 验证 |
 |------|------|-----------|----------|------|
+| 2026-08-05 | fix | Windows MinGW `charset.c` 因 `_WIN32` 分支未使用 `converter` 变量在 `-Werror=unused-variable` 下失败；macOS Darwin SDK 全局 `timezone` 与 `date-time.c` 局部变量在 `-Wshadow -Werror` 下冲突 | `converter` 声明移入非 Windows iconv 分支；DateTime 本地时区临时变量改名为 `localZone`，不改变运行时语义 | Windows 条件 `charset.c` syntax-only 通过；DateTime/UTF-8 静态共享 6/6；dev 静态/共享库构建通过 |
 | 2026-08-03 | task | 将 Unicode/IDNA 代码片段从 `.inc` 迁移为 `.h` 并集中到生成目录 | 重命名 `src/core` 下 24 个数据/枚举片段并移动到 `src/core/generated/`，同步源码包含、CMake 生成/安装路径、生成器说明和维护文档；不改变片段内容或运行时行为 | CMake 配置/构建通过；全量 CTest 298/298；安装消费者通过 |
 | 2026-07-31 | task | 实现首个 core foundation 构建切片 | 完成双产物、版本/内存 API、安装消费、示例和开发检查 | Linux dev 与 sanitizer 各 14/14；分析和格式检查通过 |
 | 2026-07-31 | task | 完成 M1 基础契约 | 完成 checked math、Quark、CError、私有原子适配、双层错误示例及公共契约审计 | Linux dev 与 ASan 各 29/29；TSan 并发 3/3；分析和格式检查通过 |

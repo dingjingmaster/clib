@@ -48,8 +48,6 @@ CConvertError c_convert_error_from_errno (int errorNumber)
 
 CCharsetConverter* c_charset_converter_new (const char* fromCodeset, const char* toCodeset)
 {
-    CCharsetConverter* converter;
-
     if (fromCodeset == NULL || toCodeset == NULL) {
         errno = EINVAL;
         return NULL;
@@ -60,6 +58,8 @@ CCharsetConverter* c_charset_converter_new (const char* fromCodeset, const char*
     errno = ENOTSUP;
     return NULL;
 #else
+    CCharsetConverter* converter;
+
     converter = (CCharsetConverter*)c_malloc (sizeof (*converter));
     if (converter == NULL)
         return NULL;
@@ -72,8 +72,8 @@ CCharsetConverter* c_charset_converter_new (const char* fromCodeset, const char*
 #endif
 }
 
-int c_charset_converter_convert (CCharsetConverter* converter, const char** input, size_t* inputBytes,
-                                  char** output, size_t* outputBytes)
+int c_charset_converter_convert (CCharsetConverter* converter, const char** input, size_t* inputBytes, char** output,
+                                 size_t* outputBytes)
 {
     if (converter == NULL || input == NULL || inputBytes == NULL || output == NULL || outputBytes == NULL ||
         (*input == NULL && *inputBytes != 0) || (*output == NULL && *outputBytes != 0)) {

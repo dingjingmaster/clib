@@ -19,8 +19,10 @@
 - GitHub Actions 的 Linux 编译 job 使用 GitHub 支持的 `ubuntu-latest` 宿主，并在 `ubuntu:18.04` job container 内执行配置、构建和 CTest。
 - Linux 编译容器显式安装 `build-essential`、`git`、`ninja-build`，并安装固定版本 CMake 3.27.9，以满足仓库 `CMakePresets.json` 的 CMake 3.20+ 要求。
 - Linux 编译容器使用 `git fetch` 检出当前 `GITHUB_SHA`，避免 Node-based checkout action 在 Ubuntu 18.04 用户态内受到 glibc 版本限制。
-- `format-check` 独立为 `format` job，在 `ubuntu-latest` 上执行，避免 Ubuntu 18.04 默认 clang-format 版本过旧影响格式门禁。
-- macOS、Windows 和 Android job 维持各自原有 runner 与构建步骤。
+- `format-check` 独立为 `format` job，在 `ubuntu-latest` 上安装并显式使用 `clang-format-18`，避免 Ubuntu 18.04 或 runner 默认 clang-format 版本过旧影响格式门禁。
+- Android job 使用 `android-actions/setup-android@v3` 初始化 SDK，并通过 `sdkmanager --install "ndk;27.2.12479018"` 安装 NDK r27c 对应的 side-by-side 版本后设置 `ANDROID_NDK_HOME`。
+- 非 Ubuntu 18.04 容器 job 使用 `actions/checkout@v6`，避免 Node.js 20 action runtime 弃用告警。
+- macOS 和 Windows job 使用 `cmake --build build/ci --verbose`，确保 CI build 失败时输出实际编译/链接命令和错误正文。
 
 ## 3. 关键约束
 
@@ -42,9 +44,17 @@
 | 日期 | 类型 | 现象/需求 | 处理结果 | 验证 |
 |------|------|-----------|----------|------|
 | 2026-08-05 | fix | Linux 需要使用 Ubuntu 18.04 编译，但 GitHub 托管 runner 不再提供 `ubuntu-18.04` label | Linux job 改为 `ubuntu-latest` 宿主 + `ubuntu:18.04` container；容器内用 `git fetch` 检出源码；格式检查拆分为独立 job | YAML 解析、`git diff --check` |
+| 2026-08-05 | fix | Android job 失败：`Unable to resolve action android-actions/setup-ndk, repository not found` | 移除不存在的 `android-actions/setup-ndk@v3`，改为通过 `sdkmanager` 安装固定 NDK 27.2.12479018 并设置 `ANDROID_NDK_HOME` | YAML 解析、Android NDK 环境断言、`git diff --check` |
+| 2026-08-05 | fix | GitHub Actions warning：`actions/checkout@v4` 使用 Node.js 20 runtime | 非 18.04 容器 job 的 checkout 升级到 `actions/checkout@v6`；Linux 18.04 容器继续使用纯 git checkout | YAML 解析、checkout 版本断言、`git diff --check` |
+| 2026-08-05 | diagnostic | macOS/Windows build 只报告 `cmake --build build/ci` exit code 1，缺少编译/链接错误正文 | macOS 和 Windows build step 增加 `--verbose`，下一次 CI 日志应包含失败命令与错误正文 | YAML 解析、verbose build 断言、`git diff --check` |
+| 2026-08-05 | fix | Linux format job 使用的默认 `clang-format` 不支持 `.clang-format` 的 `AlignFunctionDeclarations` 配置 | format job 安装 `clang-format-18`，并通过 `-DCLIB_CLANG_FORMAT` 显式传入 CMake | YAML 解析、format 工具断言、`git diff --check` |
 
 ## 6. 变更记录
 
 | 日期 | 关联提交/文档 | 变更 | 影响 |
 |------|---------------|------|------|
 | 2026-08-05 | 本次 workflow 修复 | Linux CI 编译环境固定为 Ubuntu 18.04 容器，格式检查独立执行 | 解决 18.04 编译需求并保留格式门禁 |
+| 2026-08-05 | 本次 workflow 修复 | Android NDK 安装改为 `sdkmanager` 固定版本 | 避免引用不存在的 setup-ndk action |
+| 2026-08-05 | 本次 workflow 修复 | checkout action 升级到 v6 | 消除 Node.js 20 runtime 弃用告警 |
+| 2026-08-05 | 本次 workflow 诊断 | macOS/Windows build 增加 verbose 输出 | 为后续定位编译/链接失败提供证据 |
+| 2026-08-05 | 本次 workflow 修复 | format job 固定使用 `clang-format-18` | 兼容当前 `.clang-format` 配置 |

@@ -16,6 +16,12 @@
 
 ## 索引
 
+| 2026-08-05 | L2 | release | workflow | fix | - | 已完成 | Linux format job 默认 `clang-format` 不支持 `.clang-format` 的 `AlignFunctionDeclarations`；workflow 改为安装 `clang-format-18` 并用 `-DCLIB_CLANG_FORMAT` 显式传入 CMake；YAML 解析、format 工具断言和 diff check 通过 |
+
+| 2026-08-05 | L2 | bug-e2, release | core, workflow | fix | - | 已完成 | 修复 Windows MinGW `charset.c` 未使用变量和 macOS Darwin `date-time.c` 局部 `timezone` 阴影导致的 `-Werror` 编译失败；`converter` 声明移入非 Windows 分支，DateTime 临时变量改为 `localZone`；Windows 条件 syntax-only、dev 静态/共享库构建和 DateTime/UTF-8 定向 6/6 通过，全量 CTest 受当前无关 key_file/header 构建状态影响未通过 |
+
+| 2026-08-05 | L2 | release | workflow | fix | - | 已完成 | macOS/Windows build 初始只提供 `cmake --build build/ci` exit code 1；workflow 为 macOS 和 Windows build step 增加 `--verbose` 后定位到 Windows `charset.c` unused variable 与 macOS `date-time.c` timezone shadow；后续根因修复见相邻 core/workflow 记录 |
+
 | 2026-08-05 | L2 | release | workflow | fix | - | 已完成 | GitHub Actions 非 18.04 容器 job 的 `actions/checkout@v4` 升级为 `actions/checkout@v6`，消除 Node.js 20 runtime 弃用告警；Linux 18.04 容器 job 继续使用纯 `git fetch` 检出；YAML 解析、checkout 版本断言和 diff check 通过 |
 
 | 2026-08-05 | L2 | release | workflow | fix | - | 已完成 | Android job 移除不存在的 `android-actions/setup-ndk@v3`，改用 `android-actions/setup-android@v3` 后通过 `sdkmanager --install "ndk;27.2.12479018"` 安装 NDK r27c 对应版本并设置 `ANDROID_NDK_HOME`；YAML 解析、Android NDK 环境断言和 diff check 通过 |
