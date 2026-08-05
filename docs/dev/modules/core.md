@@ -1373,6 +1373,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-02 | task | 完成 GLib core J.1 编译型 Glob Pattern 首切片 | 增加可复用模式对象、深复制、相等判断和复用匹配 | Glob 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-02 | task | 完成 GLib core J.2 URI 组件序列化首切片 | 增加 URI 组件重组、拥有型输出和 round-trip 语义 | URI 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-05 | task | 增加 URI 拥有型对象模型 | 增加对象复制/释放、组件访问、序列化和基础 reference resolve；保留既有借用型 `CUri` 解析 API | URI 静态/共享定向验证进行中 |
+| 2026-08-05 | task | 增加 Charset fallback 转换能力 | 在非法源序列或目标不可表示码点处使用调用方指定的 Unicode replacement code point，保持原转换 API 不变 | UTF8/Channel 静态/共享定向验证进行中 |
 | 2026-08-02 | task | 完成 GLib core J.3 KeyFile 标量类型首切片 | 增加布尔/int64 类型读写、严格解析和失败输出保护 | KeyFile 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-02 | task | 完成 GLib core J.4 KeyFile double/字符串列表首切片 | 增加 C locale double、分号/反斜杠字符串列表读写、失败输出保护 | KeyFile 静态/共享、导出/安装消费者、格式与全量 CTest 回归通过 |
 | 2026-08-02 | task | 完成 GLib core K.1 显式日志 Router 首切片 | 增加 handler 注册/移除、domain/level 过滤、fatal mask 和多线程 emit | Log 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |

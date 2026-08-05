@@ -260,6 +260,15 @@ static void test_charset_convert (void)
     assert (c_charset_convert_with_error (invalidView, C_CHARSET_UTF8, C_CHARSET_UTF8, buffer, sizeof (buffer),
                                           &required, &errorOffset) == -1 &&
             errno == EINVAL && required == 23 && errorOffset == 17);
+    {
+        const char invalidFallback[] = {'A', (char)0xff, 'B'};
+        assert (c_charset_convert_with_fallback (c_string_view_from_data (invalidFallback, 3), C_CHARSET_UTF8,
+                                                 C_CHARSET_UTF8, buffer, sizeof (buffer), &required, '?') == 0 &&
+                required == 3 && memcmp (buffer, "A?B", 3) == 0);
+    }
+    assert (c_charset_convert_with_fallback (c_string_view_from_cstr ("€"), C_CHARSET_UTF8, C_CHARSET_ISO_8859_1,
+                                             buffer, sizeof (buffer), &required, '?') == 0 &&
+            required == 1 && buffer[0] == '?');
 }
 
 int main (void)

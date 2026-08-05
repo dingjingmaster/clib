@@ -5,6 +5,7 @@
 #include <clib/string-view.h>
 
 #include <stddef.h>
+#include <stdint.h>
 
 C_BEGIN_EXTERN_C
 
@@ -50,6 +51,9 @@ C_API int c_charset_convert (CStringView text, CCharsetEncoding from, CCharsetEn
  */
 C_API int c_charset_convert_with_error (CStringView text, CCharsetEncoding from, CCharsetEncoding to, char* buffer,
                                         size_t capacity, size_t* required, size_t* errorOffset);
+/** @brief 转换时将非法输入或目标不可表示码点替换为指定 Unicode replacement code point。 */
+C_API int c_charset_convert_with_fallback (CStringView text, CCharsetEncoding from, CCharsetEncoding to, char* buffer,
+                                           size_t capacity, size_t* required, uint32_t replacement);
 
 C_END_EXTERN_C
 

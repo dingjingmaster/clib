@@ -254,6 +254,7 @@ set(
     c_path_buf_size
     c_charset_convert
     c_charset_convert_with_error
+    c_charset_convert_with_fallback
     c_bytes_unref_to_data
     c_calloc
     c_malloc0

@@ -796,3 +796,67 @@ int c_charset_convert_with_error (CStringView text, CCharsetEncoding from, CChar
     }
     return c_charset_convert_internal (text, from, to, buffer, capacity, required, errorOffset);
 }
+
+int c_charset_convert_with_fallback (CStringView text, CCharsetEncoding from, CCharsetEncoding to, char* buffer,
+                                     size_t capacity, size_t* required, uint32_t replacement)
+{
+    size_t inputOffset = 0;
+    size_t outputSize = 0;
+    size_t outputOffset = 0;
+    size_t replacementWidth;
+
+    if (required == NULL || (text.data == NULL && text.size != 0) || (buffer == NULL && capacity != 0) ||
+        !c_charset_valid (from) || !c_charset_valid (to) || c_charset_width (replacement, to, &replacementWidth) != 0) {
+        errno = EINVAL;
+        return -1;
+    }
+    while (inputOffset < text.size) {
+        uint32_t codePoint;
+        size_t   nextOffset;
+        size_t   width;
+        int      decodeResult = c_charset_decode (text, from, inputOffset, &nextOffset, &codePoint);
+        if (decodeResult != 0) {
+            codePoint = replacement;
+            nextOffset = inputOffset + 1;
+            width = replacementWidth;
+        } else if (c_charset_width (codePoint, to, &width) != 0) {
+            if (errno != EILSEQ)
+                return -1;
+            codePoint = replacement;
+            width = replacementWidth;
+        }
+        if (outputSize > SIZE_MAX - width) {
+            errno = EOVERFLOW;
+            return -1;
+        }
+        outputSize += width;
+        inputOffset = nextOffset;
+    }
+    *required = outputSize;
+    if (capacity < outputSize) {
+        errno = ERANGE;
+        return -1;
+    }
+    if (outputSize != 0 && buffer == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    inputOffset = 0;
+    while (inputOffset < text.size) {
+        uint32_t codePoint;
+        size_t   nextOffset;
+        size_t   width;
+        if (c_charset_decode (text, from, inputOffset, &nextOffset, &codePoint) != 0) {
+            codePoint = replacement;
+            nextOffset = inputOffset + 1;
+        }
+        if (c_charset_encode (codePoint, to, buffer + outputOffset, capacity - outputOffset, &width) != 0) {
+            if (errno != EILSEQ ||
+                c_charset_encode (replacement, to, buffer + outputOffset, capacity - outputOffset, &width) != 0)
+                return -1;
+        }
+        outputOffset += width;
+        inputOffset = nextOffset;
+    }
+    return 0;
+}
