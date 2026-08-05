@@ -135,6 +135,10 @@ int main (void)
     assert (c_variant_get_format (formatted, "x", &formattedInteger) == -1 && errno == EINVAL &&
             formattedInteger == 42);
     c_variant_unref (formatted);
+    formatted = c_variant_new_parsed ("s%u:%s", 5u, "hello");
+    assert (formatted != NULL && c_variant_get_format (formatted, "s", &formattedString) == 0 &&
+            formattedString.size == 5 && memcmp (formattedString.data, "hello", 5) == 0);
+    c_variant_unref (formatted);
     formatted = c_variant_parse_text (c_string_view_from_cstr ("i7"), &errorOffset);
     assert (formatted != NULL);
     assert (c_variant_dup_data (formatted, &rawData, &rawSize) == 0 && rawData != NULL && rawSize != 0);

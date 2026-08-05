@@ -1191,6 +1191,8 @@ set(
     c_variant_compare
     c_variant_print
     c_variant_print_string
+    c_variant_new_parsed
+    c_variant_new_parsed_va
     c_timezone_rules_new
     c_timezone_rules_new_identifier
     c_timezone_rules_new_utc

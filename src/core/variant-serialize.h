@@ -6,6 +6,7 @@
 #include <clib/string-view.h>
 #include <clib/variant.h>
 
+#include <stdarg.h>
 #include <stddef.h>
 
 C_BEGIN_EXTERN_C
@@ -21,6 +22,8 @@ C_BEGIN_EXTERN_C
 C_API int c_variant_to_text (const CVariant* variant, char** data, size_t* size);
 C_API int c_variant_print (const CVariant* variant, char** data, size_t* size);
 C_API CString* c_variant_print_string (const CVariant* variant, CString* string);
+C_API CVariant* c_variant_new_parsed (const char* format, ...);
+C_API CVariant* c_variant_new_parsed_va (const char* format, va_list* arguments);
 
 /**
  * @brief 从 canonical 文本创建 Variant。

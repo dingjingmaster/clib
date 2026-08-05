@@ -1579,7 +1579,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 - GVariant 增加 `c_variant_get_normal_form()`；普通值返回新引用，非普通字典递归复制并去除重复键（保留首次条目），容器子值保持引用安全。
 - GVariant raw data 入口补齐：`get_data/store/get_data_as_bytes/new_from_bytes/byteswap` 复用 canonical binary 编码；对象内缓存 raw data 以提供借用指针，`byteswap` 覆盖标量和递归容器。
 - GVariant format API 增加 `c_variant_new_va()` 与 `c_variant_get_va()`，复用既有递归 format 构造/读取语义，便于封装 GLib 风格 varargs 转发。
-- GVariant text API 增加 `c_variant_print_string()` 与 `c_variant_parse_text_typed()`；前者可追加到既有 `CString` 或创建新 builder，后者在 canonical text parse 后做期望类型约束。
+- GVariant text API 增加 `c_variant_print_string()`、`c_variant_new_parsed()`/`new_parsed_va()` 与 `c_variant_parse_text_typed()`；print string 可追加到既有 `CString` 或创建新 builder，new_parsed 先按 printf 风格生成 canonical text 再复用 parser，typed parse 在 canonical text parse 后做期望类型约束。
 - GVariant iterator 增加 format 解包入口 `c_variant_iterator_next_format()` 和 `c_variant_iterator_loop()`，字典 Variant 增加字符串键 `c_variant_lookup_value()` 和可选签名过滤。
 - Option parser 增加轻量 `COptionGroup` 对象层：支持 group 独立 entries、pre/post parse hooks、context 接收 option group 与 main group，解析核心仍复用既有 `c_option_parse()`。
 - OptionContext 增加 description、ignore-unknown、strict POSIX 状态入口、NULL 结尾 `parse_strv()` 和 `c_option_error_quark()`；strict POSIX 在首个非选项参数后停止解析后续选项。

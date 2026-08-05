@@ -1259,6 +1259,53 @@ CString* c_variant_print_string (const CVariant* variant, CString* string)
     return string;
 }
 
+CVariant* c_variant_new_parsed_va (const char* format, va_list* arguments)
+{
+    va_list   copy;
+    int       length;
+    char*     text;
+    CVariant* result;
+    size_t    errorOffset;
+
+    if (format == NULL || arguments == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    va_copy (copy, *arguments);
+    length = vsnprintf (NULL, 0, format, copy);
+    va_end (copy);
+    if (length < 0) {
+        errno = EINVAL;
+        return NULL;
+    }
+    text = (char*)c_malloc ((size_t)length + 1u);
+    if (text == NULL) {
+        return NULL;
+    }
+    va_copy (copy, *arguments);
+    if (vsnprintf (text, (size_t)length + 1u, format, copy) != length) {
+        va_end (copy);
+        c_free (text);
+        errno = EINVAL;
+        return NULL;
+    }
+    va_end (copy);
+    result = c_variant_parse_text (c_string_view_from_data (text, (size_t)length), &errorOffset);
+    c_free (text);
+    return result;
+}
+
+CVariant* c_variant_new_parsed (const char* format, ...)
+{
+    va_list   arguments;
+    CVariant* result;
+
+    va_start (arguments, format);
+    result = c_variant_new_parsed_va (format, &arguments);
+    va_end (arguments);
+    return result;
+}
+
 CVariant* c_variant_from_text (CStringView data, size_t* errorOffset)
 {
     return c_variant_parse (data, false, errorOffset);
