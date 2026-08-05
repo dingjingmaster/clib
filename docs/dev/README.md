@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-05 | L4 | memory, public-contract, release | core | fix | - | 进行中 | 233 修正 Date days_between NULL 输出错误码并补充失败契约；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Date 辅助输出 NULL 契约收口：days_in_month 与 format/format_iso8601 size 返回 EINVAL；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Date ISO-8601 解析 errorOffset 可选契约收口：NULL 偏移输出允许调用且失败保持目标日期；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Date 输出参数契约收口：struct tm 与 format/format_iso8601 NULL 输出返回 EINVAL 且保留已有输出；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |

@@ -119,6 +119,8 @@ int main (void)
     assert (c_date_compare (&date, &other) < 0);
     assert (!c_date_equal (&date, &other));
     assert (c_date_days_between (&date, &other, &days) == 0 && days == 1);
+    errno = 0;
+    assert (c_date_days_between (&date, &other, NULL) == -1 && errno == EINVAL);
     assert (c_date_add_days (&date, -1));
     assert (date.year == 2000 && date.month == 2 && date.day == 28);
     assert (c_date_add_days (&date, 2));

@@ -521,8 +521,10 @@ size_t c_date_hash (const CDate* date)
 
 int c_date_days_between (const CDate* left, const CDate* right, int64_t* days)
 {
-    if (!c_date_is_valid (left) || !c_date_is_valid (right) || days == NULL)
+    if (!c_date_is_valid (left) || !c_date_is_valid (right) || days == NULL) {
+        errno = EINVAL;
         return -1;
+    }
     *days = c_date_days_from_civil (right->year, right->month, right->day) -
             c_date_days_from_civil (left->year, left->month, left->day);
     return 0;
