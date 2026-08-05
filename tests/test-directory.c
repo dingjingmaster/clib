@@ -214,6 +214,10 @@ int main (void)
     if (c_directory_list ("clib-no-such-directory", &count) != NULL || errno == 0 || count != 23) {
         return 6;
     }
+    errno = 0;
+    if (c_directory_list (".", NULL) != NULL || errno != EINVAL) {
+        return 33;
+    }
     values = c_directory_list (".", &count);
     if (values == NULL || count == 0) {
         c_strv_free (values, count);

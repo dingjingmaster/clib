@@ -205,6 +205,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 ### 2.7 PathBuf
 
 - `c_file_read_all()` 打开或读取失败时保持调用方的 `data`/`size` 输出；`c_directory_list()` 枚举失败时保持 `count` 输出；`CChannel` 参数错误返回 `EINVAL` 且不修改 `transferred`。
+- `c_directory_list()` 在有效路径但缺少 `count` 输出时返回 `EINVAL`。
 - `c_path_basename()`/`c_path_dirname()` 对 NULL 返回 `EINVAL`，空路径和根路径保持稳定纯字符串语义；`CPathBuf` 的 NULL/无效片段操作失败且不改变已有路径值。
 - `c_channel_read_line()` 和 `c_channel_read_line_utf8()` 参数失败时保持调用方的行指针和长度输出；成功时返回拥有型 NUL 终止字符串。
 - `c_file_query_type()`、`c_file_size()` 和 `c_file_get_mode()` 查询失败时保持对应输出参数不变。
