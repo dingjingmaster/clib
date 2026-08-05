@@ -537,6 +537,12 @@ set(
     c_unix_set_fd_nonblocking
     c_unix_pipe_close
     c_unix_fd_query_path
+    c_unix_fd_source_new
+    c_unix_fd_add_full
+    c_unix_fd_add
+    c_unix_signal_source_new
+    c_unix_signal_add_full
+    c_unix_signal_add
     c_error_propagate
     c_error_set
     c_error_wrap
