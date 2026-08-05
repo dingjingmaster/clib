@@ -59,6 +59,8 @@ int main (void)
     size_t       skipped;
     size_t       incompleteCount;
     const char*  text;
+    CTestPerfResultKind perfKind;
+    double       perfQuantity;
 
     assert (runner != NULL);
     assert (c_test_runner_message (runner, "boot") == 0);
@@ -78,6 +80,18 @@ int main (void)
     wait_for_timer_tick ();
     assert (c_test_timer_elapsed () > 0.0);
     assert (c_test_timer_last () > 0.0);
+    assert (c_test_perf_result_clear () == 0);
+    assert (c_test_minimized_result (0.25, "timer-test-time") == 0);
+    assert (c_test_maximized_result (5.0, "bogus-quantity") == 0);
+    assert (c_test_perf_result_count () == 2);
+    assert (c_test_perf_result_get (0, &perfKind, &perfQuantity, &text) == 0 &&
+            perfKind == C_TEST_PERF_MINIMIZED && perfQuantity == 0.25 && text != NULL &&
+            strcmp (text, "timer-test-time") == 0);
+    assert (c_test_perf_result_get (1, &perfKind, &perfQuantity, &text) == 0 &&
+            perfKind == C_TEST_PERF_MAXIMIZED && perfQuantity == 5.0 && text != NULL &&
+            strcmp (text, "bogus-quantity") == 0);
+    assert (c_test_perf_result_clear () == 0);
+    assert (c_test_perf_result_count () == 0);
     assert (c_test_runner_add (runner, "pass", pass, runner) == 0);
     assert (c_test_runner_add (runner, "fail", fail, NULL) == 0);
     assert (c_test_runner_size (runner) == 2);

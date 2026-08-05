@@ -23,9 +23,24 @@ typedef struct
     size_t capacity;
 } CTestStringList;
 
+typedef struct
+{
+    CTestPerfResultKind kind;
+    double              quantity;
+    char*               message;
+} CTestPerfResultEntry;
+
+typedef struct
+{
+    CTestPerfResultEntry* entries;
+    size_t                size;
+    size_t                capacity;
+} CTestPerfResultList;
+
 static CTimer c_test_user_timer;
 static bool   c_test_user_timer_initialized;
 static double c_test_user_timer_stamp;
+static CTestPerfResultList c_test_perf_results;
 
 struct _CTestRunner
 {
@@ -109,6 +124,57 @@ static int c_test_string_list_get (const CTestStringList* list, size_t index, co
         return -1;
     }
     *value = list->values[index];
+    return 0;
+}
+
+static void c_test_perf_result_list_clear (CTestPerfResultList* list)
+{
+    size_t index;
+
+    if (list == NULL) {
+        return;
+    }
+    for (index = 0; index < list->size; ++index) {
+        c_free (list->entries[index].message);
+    }
+    c_free (list->entries);
+    list->entries = NULL;
+    list->size = 0;
+    list->capacity = 0;
+}
+
+static int c_test_perf_result_list_append (CTestPerfResultList* list, CTestPerfResultKind kind, double quantity,
+                                           const char* message)
+{
+    CTestPerfResultEntry* entries;
+    size_t                capacity;
+    char*                 copy;
+
+    if (list == NULL || message == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (list->size == list->capacity) {
+        capacity = list->capacity == 0 ? 4 : list->capacity * 2;
+        if (capacity < list->capacity || capacity > SIZE_MAX / sizeof (*entries)) {
+            errno = ERANGE;
+            return -1;
+        }
+        entries = (CTestPerfResultEntry*)c_realloc (list->entries, capacity * sizeof (*entries));
+        if (entries == NULL) {
+            return -1;
+        }
+        list->entries = entries;
+        list->capacity = capacity;
+    }
+    copy = c_strdup (message);
+    if (copy == NULL) {
+        return -1;
+    }
+    list->entries[list->size].kind = kind;
+    list->entries[list->size].quantity = quantity;
+    list->entries[list->size].message = copy;
+    ++list->size;
     return 0;
 }
 
@@ -439,4 +505,46 @@ double c_test_timer_elapsed (void)
 double c_test_timer_last (void)
 {
     return c_test_user_timer_stamp;
+}
+
+int c_test_minimized_result (double quantity, const char* message)
+{
+    return c_test_perf_result_list_append (&c_test_perf_results, C_TEST_PERF_MINIMIZED, quantity, message);
+}
+
+int c_test_maximized_result (double quantity, const char* message)
+{
+    return c_test_perf_result_list_append (&c_test_perf_results, C_TEST_PERF_MAXIMIZED, quantity, message);
+}
+
+size_t c_test_perf_result_count (void)
+{
+    return c_test_perf_results.size;
+}
+
+int c_test_perf_result_get (size_t index, CTestPerfResultKind* kind, double* quantity, const char** message)
+{
+    CTestPerfResultEntry* entry;
+
+    if (index >= c_test_perf_results.size) {
+        errno = EINVAL;
+        return -1;
+    }
+    entry = &c_test_perf_results.entries[index];
+    if (kind != NULL) {
+        *kind = entry->kind;
+    }
+    if (quantity != NULL) {
+        *quantity = entry->quantity;
+    }
+    if (message != NULL) {
+        *message = entry->message;
+    }
+    return 0;
+}
+
+int c_test_perf_result_clear (void)
+{
+    c_test_perf_result_list_clear (&c_test_perf_results);
+    return 0;
 }

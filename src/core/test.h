@@ -17,6 +17,11 @@ typedef enum
     C_TEST_RESULT_SKIP,
     C_TEST_RESULT_INCOMPLETE
 } CTestResult;
+typedef enum
+{
+    C_TEST_PERF_MINIMIZED,
+    C_TEST_PERF_MAXIMIZED
+} CTestPerfResultKind;
 typedef CTestResult (*CTestResultFunc) (void* userData);
 
 C_API CTestRunner* c_test_runner_new (void);
@@ -43,6 +48,12 @@ C_API int          c_test_runner_get_bug (const CTestRunner* runner, size_t inde
 C_API int          c_test_timer_start (void);
 C_API double       c_test_timer_elapsed (void);
 C_API double       c_test_timer_last (void);
+C_API int          c_test_minimized_result (double quantity, const char* message);
+C_API int          c_test_maximized_result (double quantity, const char* message);
+C_API size_t       c_test_perf_result_count (void);
+C_API int          c_test_perf_result_get (size_t index, CTestPerfResultKind* kind, double* quantity,
+                                           const char** message);
+C_API int          c_test_perf_result_clear (void);
 
 C_END_EXTERN_C
 

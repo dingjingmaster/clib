@@ -679,6 +679,11 @@ set(
     c_test_timer_start
     c_test_timer_elapsed
     c_test_timer_last
+    c_test_minimized_result
+    c_test_maximized_result
+    c_test_perf_result_count
+    c_test_perf_result_get
+    c_test_perf_result_clear
     c_hash_table_add
     c_hash_table_clear
     c_hash_table_contains
