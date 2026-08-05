@@ -126,7 +126,11 @@ int main (void)
     errno = 0;
     assert (c_datetime_get_iso_week (&dateTime, NULL, &isoWeek) == -1 && errno == EINVAL);
     assert (c_datetime_get_week_numbering_year (&dateTime, &isoYear) == 0 && isoYear == 1970);
+    errno = 0;
+    assert (c_datetime_get_week_numbering_year (&dateTime, NULL) == -1 && errno == EINVAL);
     assert (c_datetime_get_week_of_year (&dateTime, &year) == 0 && year == 1);
+    errno = 0;
+    assert (c_datetime_get_week_of_year (&dateTime, NULL) == -1 && errno == EINVAL);
     assert (c_datetime_format (&dateTime, c_string_view_from_cstr ("%F %T"), &formatted, &formattedSize) == 0 &&
             strcmp (formatted, "1970-01-01 00:00:00") == 0 && formattedSize == strlen (formatted));
     c_free (formatted);
