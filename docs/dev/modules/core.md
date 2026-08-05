@@ -219,6 +219,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - MO 单复数及上下文单复数翻译入口校验 `msgid`/`msgidPlural` 的非零长度 NULL 视图，失败返回 `EINVAL` 且不覆盖 translation 输出。
 - `c_mo_catalog_load()` 解析损坏数据失败时保持已有 catalog，且将非 NULL `errorOffset` 置为 0。
 - `c_log_emit()`、`c_log_router_add/set_fatal_mask/get_fatal_mask/emit()` 对 NULL 回调、非法级别/字段/mask 或输出指针返回 `EINVAL`。
+- `c_bookmark_file_load()` 解析损坏 XBEL 失败时保持已有 bookmark 条目和标题。
 - `CPathBuf` 拥有可变路径字符串，`push/pop` 只执行字符串拼接和末段移除，不访问文件系统。
 - `c_path_buf_normalize()` 只执行纯字符串规范化：折叠 `.`、相对 `..` 和重复分隔符，绝对路径不越过根；失败保持原值。
 - `c_path_basename()` 和 `c_path_dirname()` 返回路径分量的拥有型副本；空路径、根路径和尾分隔符按固定纯字符串规则处理。

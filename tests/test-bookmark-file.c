@@ -231,6 +231,9 @@ int main (void)
     }
     assert (c_bookmark_file_load (bookmark, c_string_view_from_cstr ("<xbel><bookmark></xbel>"), &errorOffset) == -1 &&
             errno == EINVAL);
+    assert (c_bookmark_file_get_title (bookmark, c_string_view_from_cstr ("https://example.test/c"), &title) == 0 &&
+            strcmp (title, "moved") == 0);
+    c_free (title);
     c_bookmark_file_free (bookmark);
     return 0;
 }
