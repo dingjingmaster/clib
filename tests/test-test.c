@@ -1,8 +1,32 @@
+#if !defined(_WIN32)
+/* NOLINTNEXTLINE(bugprone-reserved-identifier): POSIX nanosleep declaration. */
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include <clib/test.h>
 #include <clib/string-view.h>
 
 #include <assert.h>
 #include <string.h>
+
+#if defined(_WIN32)
+#include <windows.h>
+#else
+#include <time.h>
+#endif
+
+static void wait_for_timer_tick (void)
+{
+#if defined(_WIN32)
+    Sleep (1);
+#else
+    struct timespec delay;
+
+    delay.tv_sec = 0;
+    delay.tv_nsec = 1000000;
+    (void)nanosleep (&delay, NULL);
+#endif
+}
 
 static int pass (void* data)
 {
@@ -48,6 +72,12 @@ int main (void)
     assert (c_test_runner_bug_count (runner) == 1);
     assert (c_test_runner_get_bug (runner, 0, &text) == 0 && text != NULL &&
             strcmp (text, "https://bugs.example/123") == 0);
+    assert (c_test_timer_last () == 0.0);
+    assert (c_test_timer_start () == 0);
+    assert (c_test_timer_last () == 0.0);
+    wait_for_timer_tick ();
+    assert (c_test_timer_elapsed () > 0.0);
+    assert (c_test_timer_last () > 0.0);
     assert (c_test_runner_add (runner, "pass", pass, runner) == 0);
     assert (c_test_runner_add (runner, "fail", fail, NULL) == 0);
     assert (c_test_runner_size (runner) == 2);

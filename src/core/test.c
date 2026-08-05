@@ -2,6 +2,7 @@
 
 #include <clib/memory.h>
 #include <clib/string-util.h>
+#include <clib/timer.h>
 
 #include <errno.h>
 #include <stdint.h>
@@ -21,6 +22,10 @@ typedef struct
     size_t size;
     size_t capacity;
 } CTestStringList;
+
+static CTimer c_test_user_timer;
+static bool   c_test_user_timer_initialized;
+static double c_test_user_timer_stamp;
 
 struct _CTestRunner
 {
@@ -398,4 +403,40 @@ int c_test_runner_get_bug (const CTestRunner* runner, size_t index, const char**
         return -1;
     }
     return c_test_string_list_get (&runner->bugs, index, bug);
+}
+
+int c_test_timer_start (void)
+{
+    if (!c_test_user_timer_initialized) {
+        if (c_timer_init (&c_test_user_timer) != 0) {
+            return -1;
+        }
+        c_test_user_timer_initialized = true;
+    }
+    if (c_timer_start (&c_test_user_timer) != 0) {
+        return -1;
+    }
+    c_test_user_timer_stamp = 0.0;
+    return 0;
+}
+
+double c_test_timer_elapsed (void)
+{
+    int64_t elapsedUs;
+
+    if (!c_test_user_timer_initialized) {
+        c_test_user_timer_stamp = 0.0;
+        return 0.0;
+    }
+    if (c_timer_elapsed_us (&c_test_user_timer, &elapsedUs) != 0) {
+        c_test_user_timer_stamp = 0.0;
+        return 0.0;
+    }
+    c_test_user_timer_stamp = (double)elapsedUs / 1000000.0;
+    return c_test_user_timer_stamp;
+}
+
+double c_test_timer_last (void)
+{
+    return c_test_user_timer_stamp;
 }

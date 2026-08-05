@@ -676,6 +676,9 @@ set(
     c_test_runner_bug
     c_test_runner_bug_count
     c_test_runner_get_bug
+    c_test_timer_start
+    c_test_timer_elapsed
+    c_test_timer_last
     c_hash_table_add
     c_hash_table_clear
     c_hash_table_contains

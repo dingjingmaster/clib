@@ -40,6 +40,9 @@ C_API int          c_test_runner_bug_base (CTestRunner* runner, const char* uriP
 C_API int          c_test_runner_bug (CTestRunner* runner, const char* bugUriSnippet);
 C_API size_t       c_test_runner_bug_count (const CTestRunner* runner);
 C_API int          c_test_runner_get_bug (const CTestRunner* runner, size_t index, const char** bug);
+C_API int          c_test_timer_start (void);
+C_API double       c_test_timer_elapsed (void);
+C_API double       c_test_timer_last (void);
 
 C_END_EXTERN_C
 
