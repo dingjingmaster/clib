@@ -288,6 +288,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - `c_context_close()` 可重复调用并保持成功；关闭后新的 `c_context_invoke()` 返回 `EPIPE`。
 - `c_context_poll()` 返回前同步写回调用方 `revents`；无事件/超时时清为 0，Context wakeup 不计入返回数量。
 - `c_context_release()` 仅允许当前线程释放已获取的 Context；未获取或重复 release 返回 `EPERM`。
+- `c_context_pending()`、`c_context_is_owner()` 和 `c_context_is_closed()` 接收 NULL 时返回 false 并设置 `EINVAL`。
 - `CMainLoop` 的 NULL 构造、运行、超时运行和 quit 参数返回 `EINVAL`；`c_main_loop_free(NULL)` 为幂等成功。
 
 ### 2.16 Custom Source
