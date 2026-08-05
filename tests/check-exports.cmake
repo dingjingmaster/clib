@@ -534,6 +534,26 @@ set(
     c_forward_list_size
     c_forward_list_steal_node
     c_forward_list_visit
+    c_slist_new
+    c_slist_free
+    c_slist_size
+    c_slist_is_empty
+    c_slist_front
+    c_slist_front_node
+    c_slist_node_next
+    c_slist_node_data
+    c_slist_push_front
+    c_slist_push_back
+    c_slist_pop_front
+    c_slist_remove_node
+    c_slist_steal_node
+    c_slist_remove
+    c_slist_remove_all
+    c_slist_find
+    c_slist_reverse
+    c_slist_clear
+    c_slist_copy
+    c_slist_visit
     c_hash_table_add
     c_hash_table_clear
     c_hash_table_contains

@@ -68,6 +68,7 @@
 #include <clib/sequence-iterator.h>
 #include <clib/sequence.h>
 #include <clib/shell.h>
+#include <clib/slist.h>
 #include <clib/source.h>
 #include <clib/spin-lock.h>
 #include <clib/string-array.h>

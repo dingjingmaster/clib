@@ -64,6 +64,7 @@ configure_file(src/core/array.h "${PROJECT_BINARY_DIR}/include/clib/array.h" COP
 configure_file(src/core/base64.h "${PROJECT_BINARY_DIR}/include/clib/base64.h" COPYONLY)
 configure_file(src/core/byte-array.h "${PROJECT_BINARY_DIR}/include/clib/byte-array.h" COPYONLY)
 configure_file(src/core/forward-list.h "${PROJECT_BINARY_DIR}/include/clib/forward-list.h" COPYONLY)
+configure_file(src/core/slist.h "${PROJECT_BINARY_DIR}/include/clib/slist.h" COPYONLY)
 configure_file(src/core/hash-table.h "${PROJECT_BINARY_DIR}/include/clib/hash-table.h" COPYONLY)
 configure_file(src/core/hash-iterator.h "${PROJECT_BINARY_DIR}/include/clib/hash-iterator.h" COPYONLY)
 configure_file(src/core/tree.h "${PROJECT_BINARY_DIR}/include/clib/tree.h" COPYONLY)
@@ -317,6 +318,7 @@ set(CLIB_SOURCES
     src/core/base64.c
     src/core/byte-array.c
     src/core/forward-list.c
+    src/core/slist.c
     src/core/hash-table.c
     src/core/hash-iterator.c
     src/core/tree.c
@@ -596,6 +598,7 @@ set(
     src/core/base64.c
     src/core/byte-array.c
     src/core/forward-list.c
+    src/core/slist.c
     src/core/hash-table.c
     src/core/hash-iterator.c
     src/core/tree.c
@@ -713,6 +716,8 @@ set(
     src/core/byte-array.c
     src/core/forward-list.h
     src/core/forward-list.c
+    src/core/slist.h
+    src/core/slist.c
     src/core/hash-table.h
     src/core/hash-table.c
     src/core/hash-table-private.h
@@ -889,6 +894,7 @@ set(
     tests/test-base64.c
     tests/test-byte-array.c
     tests/test-forward-list.c
+    tests/test-slist.c
     tests/test-list.c
     tests/test-queue.c
     tests/test-async-queue.c
@@ -969,6 +975,7 @@ set(
     tests/headers/base64.c
     tests/headers/byte-array.c
     tests/headers/forward-list.c
+    tests/headers/slist.c
     tests/headers/list.c
     tests/headers/queue.c
     tests/headers/async_queue.c
