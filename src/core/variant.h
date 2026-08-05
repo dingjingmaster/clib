@@ -2,6 +2,7 @@
 #define CLIB_VARIANT_H
 
 #include <clib/macro.h>
+#include <clib/bytes.h>
 #include <clib/string-view.h>
 
 #include <stdbool.h>
@@ -128,6 +129,14 @@ C_API int c_variant_n_children (const CVariant* variant, size_t* count);
 C_API int c_variant_get_child (const CVariant* variant, size_t index, CVariant** child);
 /** @brief 获取容器指定子值的类型。 */
 C_API int c_variant_get_child_type (const CVariant* variant, size_t index, CVariantType* childType);
+C_API int         c_variant_get_size (const CVariant* variant, size_t* size);
+C_API const void* c_variant_get_data (CVariant* variant);
+C_API int         c_variant_store (CVariant* variant, void* data, size_t capacity);
+C_API int         c_variant_dup_data (const CVariant* variant, unsigned char** data, size_t* size);
+C_API int         c_variant_get_data_as_bytes (CVariant* variant, CBytes** bytes);
+C_API CVariant*   c_variant_new_from_data (CStringView data, size_t* errorOffset);
+C_API CVariant*   c_variant_new_from_bytes (CBytes* bytes, size_t* errorOffset);
+C_API CVariant*   c_variant_byteswap (const CVariant* variant);
 
 C_END_EXTERN_C
 

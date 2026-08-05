@@ -16,9 +16,13 @@
 
 ## 索引
 
+| 2026-08-05 | L2 | release | workflow | fix | - | 已完成 | GitHub Actions 非 18.04 容器 job 的 `actions/checkout@v4` 升级为 `actions/checkout@v6`，消除 Node.js 20 runtime 弃用告警；Linux 18.04 容器 job 继续使用纯 `git fetch` 检出；YAML 解析、checkout 版本断言和 diff check 通过 |
+
+| 2026-08-05 | L2 | release | workflow | fix | - | 已完成 | Android job 移除不存在的 `android-actions/setup-ndk@v3`，改用 `android-actions/setup-android@v3` 后通过 `sdkmanager --install "ndk;27.2.12479018"` 安装 NDK r27c 对应版本并设置 `ANDROID_NDK_HOME`；YAML 解析、Android NDK 环境断言和 diff check 通过 |
+
 | 2026-08-05 | L2 | release | workflow | fix | - | 已完成 | GitHub Actions Linux 编译改为 `ubuntu-latest` 宿主 + `ubuntu:18.04` container，容器内显式安装构建工具和 CMake 3.27.9，并用 `git fetch` 检出源码以避开 Node/glibc 限制；`format-check` 拆为独立 `format` job；YAML 解析和 diff check 通过 |
 
-| 2026-08-05 | L3 | public-contract, portability, encoding, uri, containers, logging, testing, release | core | task | - | 进行中 | GLib alignment follow-up 3：通用 Context source poll/lifecycle、Convert/iconv、CTest/JSON logging、错误域及外围兼容入口；继续补齐 GVariant normal form、URI flags 编码和 host-safe 构造、fileutils open-temp、容器排序/生命周期、errno 映射、CTest PASS/FAIL/SKIP/INCOMPLETE 统计、runner metadata/timer/perf result/queue teardown/rand 和 Sequence iterator compare/move_to；全量 CTest 320/320 通过，format-check 仍受既有基线及局部格式差异影响 |
+| 2026-08-05 | L3 | public-contract, portability, encoding, uri, containers, logging, testing, release | core | task | - | 进行中 | GLib alignment follow-up 3：通用 Context source poll/lifecycle、Convert/iconv、CTest/JSON logging、错误域及外围兼容入口；继续补齐 GVariant normal form/raw data/byteswap、URI flags 编码和 host-safe 构造、fileutils open-temp、容器排序/生命周期、errno 映射、CTest PASS/FAIL/SKIP/INCOMPLETE 统计、runner metadata/timer/perf result/queue teardown/rand 和 Sequence iterator compare/move_to；全量 CTest 320/320 通过，format-check 仍受既有基线及局部格式差异影响 |
 
 | 2026-08-05 | L3 | public-contract, portability, release | core | task | - | 进行中 | GLib semantic subset Task 8 首切片：增加 `c_stdio_*` 与 `CStdioFileInfo`，静态/共享、独立头、导出和安装消费者通过；gettext/CTest 仍在继续 |
 | 2026-08-05 | L3 | public-contract, encoding, uri, containers, release | core | task | - | 进行中 | alignment follow-up 2：递归 GVariant format/get、命名字符集与 locale/filename 转换、URI 构造/认证字段、数组/指针数组/链表 ref/sort/foreach、Tree Node/Sequence iterator、stdio、Log writer、gettext 兼容入口已实现，阶段验证继续 |

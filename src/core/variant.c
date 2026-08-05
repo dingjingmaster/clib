@@ -2,6 +2,7 @@
 
 #include "memory.h"
 #include "utf8.h"
+#include "variant-serialize.h"
 #include "variant-type.h"
 
 #include <clib/string-util.h>
@@ -16,6 +17,8 @@ struct _CVariant
     uint32_t     references;
     CVariantType type;
     char*        declaredArrayElementSignature;
+    unsigned char* dataCache;
+    size_t         dataCacheSize;
     union
     {
         bool     booleanValue;
@@ -53,8 +56,29 @@ static CVariant* c_variant_alloc (CVariantType type)
     variant->references = 1;
     variant->type = type;
     variant->declaredArrayElementSignature = NULL;
+    variant->dataCache = NULL;
+    variant->dataCacheSize = 0;
     memset (&variant->value, 0, sizeof (variant->value));
     return variant;
+}
+
+static uint16_t c_variant_byteswap_u16 (uint16_t value)
+{
+    return (uint16_t)((value >> 8) | (value << 8));
+}
+
+static uint32_t c_variant_byteswap_u32 (uint32_t value)
+{
+    return ((value & UINT32_C (0x000000ff)) << 24) | ((value & UINT32_C (0x0000ff00)) << 8) |
+           ((value & UINT32_C (0x00ff0000)) >> 8) | ((value & UINT32_C (0xff000000)) >> 24);
+}
+
+static uint64_t c_variant_byteswap_u64 (uint64_t value)
+{
+    return ((value & UINT64_C (0x00000000000000ff)) << 56) | ((value & UINT64_C (0x000000000000ff00)) << 40) |
+           ((value & UINT64_C (0x0000000000ff0000)) << 24) | ((value & UINT64_C (0x00000000ff000000)) << 8) |
+           ((value & UINT64_C (0x000000ff00000000)) >> 8) | ((value & UINT64_C (0x0000ff0000000000)) >> 24) |
+           ((value & UINT64_C (0x00ff000000000000)) >> 40) | ((value & UINT64_C (0xff00000000000000)) >> 56);
 }
 
 static CVariant* c_variant_new_array_with_signature (CVariant* const* children, size_t count,
@@ -821,6 +845,7 @@ void c_variant_unref (CVariant* variant)
     if (--variant->references != 0)
         return;
     c_free (variant->declaredArrayElementSignature);
+    c_free (variant->dataCache);
     if (variant->type == C_VARIANT_TYPE_STRING || variant->type == C_VARIANT_TYPE_OBJECT_PATH ||
         variant->type == C_VARIANT_TYPE_SIGNATURE)
         c_free (variant->value.stringValue);
@@ -1864,4 +1889,199 @@ int c_variant_get_child_type (const CVariant* variant, size_t index, CVariantTyp
     else
         *childType = variant->value.tuple.children[index]->type;
     return 0;
+}
+
+const void* c_variant_get_data (CVariant* variant)
+{
+    unsigned char* data;
+    size_t         size;
+
+    if (variant == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    if (variant->dataCache == NULL) {
+        if (c_variant_to_binary (variant, &data, &size) != 0) {
+            return NULL;
+        }
+        variant->dataCache = data;
+        variant->dataCacheSize = size;
+    }
+    return variant->dataCache;
+}
+
+int c_variant_store (CVariant* variant, void* data, size_t capacity)
+{
+    const void* source;
+
+    if (variant == NULL || (data == NULL && capacity != 0)) {
+        errno = EINVAL;
+        return -1;
+    }
+    source = c_variant_get_data (variant);
+    if (source == NULL) {
+        return -1;
+    }
+    if (capacity < variant->dataCacheSize) {
+        errno = ENOSPC;
+        return -1;
+    }
+    if (variant->dataCacheSize != 0) {
+        memcpy (data, source, variant->dataCacheSize);
+    }
+    return 0;
+}
+
+int c_variant_get_data_as_bytes (CVariant* variant, CBytes** bytes)
+{
+    const void* data;
+
+    if (variant == NULL || bytes == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    data = c_variant_get_data (variant);
+    if (data == NULL) {
+        return -1;
+    }
+    *bytes = c_bytes_new (data, variant->dataCacheSize);
+    return *bytes == NULL ? -1 : 0;
+}
+
+CVariant* c_variant_new_from_bytes (CBytes* bytes, size_t* errorOffset)
+{
+    if (bytes == NULL) {
+        errno = EINVAL;
+        if (errorOffset != NULL) {
+            *errorOffset = 0;
+        }
+        return NULL;
+    }
+    return c_variant_new_from_data (c_string_view_from_data ((const char*)c_bytes_data (bytes), c_bytes_size (bytes)),
+                                    errorOffset);
+}
+
+static CVariant* c_variant_byteswap_children (const CVariant* variant, CVariantType resultType)
+{
+    CVariant** children;
+    CVariant*  result = NULL;
+    size_t     index;
+    size_t     count;
+
+    count = variant->value.tuple.count;
+    children = c_calloc_array (count, sizeof (*children));
+    if (count != 0 && children == NULL) {
+        return NULL;
+    }
+    for (index = 0; index < count; ++index) {
+        children[index] = c_variant_byteswap (variant->value.tuple.children[index]);
+        if (children[index] == NULL) {
+            while (index != 0) {
+                c_variant_unref (children[--index]);
+            }
+            c_free (children);
+            return NULL;
+        }
+    }
+    if (resultType == C_VARIANT_TYPE_TUPLE) {
+        result = c_variant_new_tuple (children, count);
+    } else if (resultType == C_VARIANT_TYPE_ARRAY) {
+        if (count == 0 && variant->declaredArrayElementSignature != NULL) {
+            result = c_variant_new_array_with_signature (children, count, variant->declaredArrayElementSignature,
+                                                         strlen (variant->declaredArrayElementSignature));
+        } else {
+            result = c_variant_new_array (children, count);
+        }
+    } else if (resultType == C_VARIANT_TYPE_DICT_ENTRY) {
+        result = count == 2 ? c_variant_new_dict_entry (children[0], children[1]) : NULL;
+    } else if (resultType == C_VARIANT_TYPE_DICTIONARY) {
+        if (count == 0) {
+            result = c_variant_new_empty_dictionary (variant->value.tuple.keyType, variant->value.tuple.valueType);
+        } else {
+            result = c_variant_new_dictionary (children, count);
+        }
+    } else if (resultType == C_VARIANT_TYPE_FIXED_ARRAY) {
+        result = c_variant_new_fixed_array (children, count, variant->value.tuple.elementType);
+    }
+    for (index = 0; index < count; ++index) {
+        c_variant_unref (children[index]);
+    }
+    c_free (children);
+    return result;
+}
+
+CVariant* c_variant_byteswap (const CVariant* variant)
+{
+    CStringView stringValue;
+    CVariant*   child;
+    CVariant*   swappedChild;
+    uint64_t    bits;
+    double      doubleValue;
+
+    if (variant == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    switch (variant->type) {
+    case C_VARIANT_TYPE_BOOLEAN:
+        return c_variant_new_boolean (variant->value.booleanValue);
+    case C_VARIANT_TYPE_BYTE:
+        return c_variant_new_byte (variant->value.byteValue);
+    case C_VARIANT_TYPE_INT16:
+        return c_variant_new_int16 ((int16_t)c_variant_byteswap_u16 ((uint16_t)variant->value.int16Value));
+    case C_VARIANT_TYPE_UINT16:
+        return c_variant_new_uint16 (c_variant_byteswap_u16 (variant->value.uint16Value));
+    case C_VARIANT_TYPE_INT32:
+        return c_variant_new_int32 ((int32_t)c_variant_byteswap_u32 ((uint32_t)variant->value.int32Value));
+    case C_VARIANT_TYPE_UINT32:
+        return c_variant_new_uint32 (c_variant_byteswap_u32 (variant->value.uint32Value));
+    case C_VARIANT_TYPE_HANDLE:
+        return c_variant_new_handle ((int32_t)c_variant_byteswap_u32 ((uint32_t)variant->value.handleValue));
+    case C_VARIANT_TYPE_INT64:
+        return c_variant_new_int64 ((int64_t)c_variant_byteswap_u64 ((uint64_t)variant->value.int64Value));
+    case C_VARIANT_TYPE_UINT64:
+        return c_variant_new_uint64 (c_variant_byteswap_u64 (variant->value.uint64Value));
+    case C_VARIANT_TYPE_DOUBLE:
+        memcpy (&bits, &variant->value.doubleValue, sizeof (bits));
+        bits = c_variant_byteswap_u64 (bits);
+        memcpy (&doubleValue, &bits, sizeof (doubleValue));
+        return c_variant_new_double (doubleValue);
+    case C_VARIANT_TYPE_STRING:
+        stringValue = c_string_view_from_cstr (variant->value.stringValue);
+        return c_variant_new_string (stringValue);
+    case C_VARIANT_TYPE_OBJECT_PATH:
+        stringValue = c_string_view_from_cstr (variant->value.stringValue);
+        return c_variant_new_object_path (stringValue);
+    case C_VARIANT_TYPE_SIGNATURE:
+        stringValue = c_string_view_from_cstr (variant->value.stringValue);
+        return c_variant_new_signature (stringValue);
+    case C_VARIANT_TYPE_MAYBE:
+        if (variant->value.wrapper.child == NULL) {
+            return c_variant_new_maybe_empty (variant->value.wrapper.childType);
+        }
+        swappedChild = c_variant_byteswap (variant->value.wrapper.child);
+        if (swappedChild == NULL) {
+            return NULL;
+        }
+        child = c_variant_new_maybe (swappedChild);
+        c_variant_unref (swappedChild);
+        return child;
+    case C_VARIANT_TYPE_VARIANT:
+        swappedChild = c_variant_byteswap (variant->value.wrapper.child);
+        if (swappedChild == NULL) {
+            return NULL;
+        }
+        child = c_variant_new_variant (swappedChild);
+        c_variant_unref (swappedChild);
+        return child;
+    case C_VARIANT_TYPE_TUPLE:
+    case C_VARIANT_TYPE_ARRAY:
+    case C_VARIANT_TYPE_DICT_ENTRY:
+    case C_VARIANT_TYPE_DICTIONARY:
+    case C_VARIANT_TYPE_FIXED_ARRAY:
+        return c_variant_byteswap_children (variant, variant->type);
+    default:
+        errno = EINVAL;
+        return NULL;
+    }
 }

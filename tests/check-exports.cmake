@@ -1190,8 +1190,13 @@ set(
     c_variant_dup_children
     c_variant_parse_text
     c_variant_new_from_data
+    c_variant_new_from_bytes
     c_variant_dup_data
     c_variant_get_size
+    c_variant_get_data
+    c_variant_store
+    c_variant_get_data_as_bytes
+    c_variant_byteswap
     c_variant_unref
     c_variant_builder_add
     c_variant_builder_end

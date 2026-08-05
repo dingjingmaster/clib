@@ -1,4 +1,5 @@
 #include <clib/memory.h>
+#include <clib/bytes.h>
 #include <clib/variant-serialize.h>
 
 #include <assert.h>
@@ -63,6 +64,13 @@ int main (void)
     unsigned char* rawData = NULL;
     size_t         rawSize = 0;
     size_t         reportedSize = 0;
+    const void*    borrowedData;
+    unsigned char* storedData;
+    CBytes*        rawBytes;
+    CVariant*      bytesValue;
+    CBytes*        valueBytes;
+    CVariant*      swapped;
+    uint16_t       swappedUint16 = 0;
     int64_t        formattedInteger = 0;
     CStringView    formattedString = {NULL, 0};
 
@@ -114,11 +122,30 @@ int main (void)
     assert (formatted != NULL);
     assert (c_variant_dup_data (formatted, &rawData, &rawSize) == 0 && rawData != NULL && rawSize != 0);
     assert (c_variant_get_size (formatted, &reportedSize) == 0 && reportedSize == rawSize);
+    borrowedData = c_variant_get_data (formatted);
+    assert (borrowedData != NULL && memcmp (borrowedData, rawData, rawSize) == 0);
+    storedData = c_malloc (rawSize);
+    assert (storedData != NULL);
+    assert (c_variant_store (formatted, storedData, rawSize) == 0 && memcmp (storedData, rawData, rawSize) == 0);
+    c_free (storedData);
+    assert (c_variant_get_data_as_bytes (formatted, &valueBytes) == 0 && valueBytes != NULL &&
+            c_bytes_size (valueBytes) == rawSize && memcmp (c_bytes_data (valueBytes), rawData, rawSize) == 0);
+    c_bytes_unref (valueBytes);
+    rawBytes = c_bytes_new (rawData, rawSize);
+    assert (rawBytes != NULL);
+    bytesValue = c_variant_new_from_bytes (rawBytes, &errorOffset);
+    assert (bytesValue != NULL && c_variant_type (bytesValue) == C_VARIANT_TYPE_INT64);
+    c_bytes_unref (rawBytes);
     c_variant_unref (formatted);
     formatted = c_variant_new_from_data (c_string_view_from_data ((const char*)rawData, rawSize), &errorOffset);
     assert (formatted != NULL);
     c_free (rawData);
+    c_variant_unref (bytesValue);
     c_free (textData);
+    swapped = c_variant_byteswap (uint16Value);
+    assert (swapped != NULL);
+    assert (c_variant_get_uint16 (swapped, &swappedUint16) == 0 && swappedUint16 == 0x803e);
+    c_variant_unref (swapped);
     c_variant_unref (formatted);
     c_variant_unref (tuple);
     c_variant_unref (array);
