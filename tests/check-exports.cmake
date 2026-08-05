@@ -963,9 +963,12 @@ set(
     c_wakeup_handle
     c_poll_wait
     c_variant_new_array
+    c_variant_new_bytestring
     c_variant_new_int64
     c_variant_new_string
+    c_variant_new_string_array
     c_variant_new_object_path
+    c_variant_new_object_path_array
     c_variant_new_signature
     c_variant_new_maybe
     c_variant_new_maybe_empty
@@ -979,6 +982,9 @@ set(
     c_variant_ref
     c_variant_type
     c_variant_dup_type_signature
+    c_variant_dup_bytestring
+    c_variant_dup_string_array
+    c_variant_dup_object_path_array
     c_variant_unref
     c_variant_builder_add
     c_variant_builder_end

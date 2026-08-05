@@ -4,6 +4,7 @@
 #include "utf8.h"
 #include "variant-type.h"
 
+#include <clib/string-util.h>
 #include <clib/string.h>
 
 #include <errno.h>
@@ -201,6 +202,86 @@ CVariant* c_variant_new_object_path (CStringView value)
 CVariant* c_variant_new_signature (CStringView value)
 {
     return c_variant_new_validated_string (value, C_VARIANT_TYPE_SIGNATURE, c_variant_signature_valid (value));
+}
+
+static CVariant* c_variant_new_fixed_scalar_array (const CVariant* const* children, size_t count, CVariantType type)
+{
+    CVariant* result;
+    size_t    index;
+
+    result = c_variant_new_fixed_array ((CVariant* const*)children, count, type);
+    if (result == NULL)
+        return NULL;
+    for (index = 0; index < count; ++index)
+        c_variant_unref ((CVariant*)children[index]);
+    return result;
+}
+
+CVariant* c_variant_new_bytestring (CStringView value)
+{
+    CVariant** children;
+    CVariant*  result;
+    size_t     index;
+
+    if (value.data == NULL && value.size != 0) {
+        errno = EINVAL;
+        return NULL;
+    }
+    children = c_calloc_array (value.size, sizeof (*children));
+    if (value.size != 0 && children == NULL)
+        return NULL;
+    for (index = 0; index < value.size; ++index) {
+        children[index] = c_variant_new_byte ((uint8_t)(unsigned char)value.data[index]);
+        if (children[index] == NULL) {
+            while (index != 0)
+                c_variant_unref (children[--index]);
+            c_free (children);
+            return NULL;
+        }
+    }
+    result = c_variant_new_fixed_scalar_array ((const CVariant* const*)children, value.size, C_VARIANT_TYPE_BYTE);
+    c_free (children);
+    return result;
+}
+
+static CVariant* c_variant_new_string_like_array (const char* const* values, size_t count, CVariantType type)
+{
+    CVariant** children;
+    CVariant*  result;
+    size_t     index;
+
+    if (count != 0 && values == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    children = c_calloc_array (count, sizeof (*children));
+    if (count != 0 && children == NULL)
+        return NULL;
+    for (index = 0; index < count; ++index) {
+        CStringView value = c_string_view_from_cstr (values[index]);
+
+        children[index] =
+            type == C_VARIANT_TYPE_STRING ? c_variant_new_string (value) : c_variant_new_object_path (value);
+        if (children[index] == NULL) {
+            while (index != 0)
+                c_variant_unref (children[--index]);
+            c_free (children);
+            return NULL;
+        }
+    }
+    result = c_variant_new_fixed_scalar_array ((const CVariant* const*)children, count, type);
+    c_free (children);
+    return result;
+}
+
+CVariant* c_variant_new_string_array (const char* const* values, size_t count)
+{
+    return c_variant_new_string_like_array (values, count, C_VARIANT_TYPE_STRING);
+}
+
+CVariant* c_variant_new_object_path_array (const char* const* values, size_t count)
+{
+    return c_variant_new_string_like_array (values, count, C_VARIANT_TYPE_OBJECT_PATH);
 }
 
 static bool c_variant_maybe_child_type_valid (CVariantType type)
@@ -792,6 +873,76 @@ int c_variant_get_object_path (const CVariant* variant, CStringView* value)
 int c_variant_get_signature (const CVariant* variant, CStringView* value)
 {
     return c_variant_get_string_type (variant, C_VARIANT_TYPE_SIGNATURE, value);
+}
+
+static int c_variant_dup_string_like_array (const CVariant* variant, CVariantType elementType, char*** values,
+                                            size_t* count)
+{
+    char** result;
+    size_t size;
+    size_t index;
+
+    if (variant == NULL || variant->type != C_VARIANT_TYPE_FIXED_ARRAY ||
+        variant->value.tuple.elementType != elementType || values == NULL || count == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    size = variant->value.tuple.count;
+    if (size > (SIZE_MAX / sizeof (*result)) - 1) {
+        errno = EOVERFLOW;
+        return -1;
+    }
+    result = c_calloc_array (size + 1, sizeof (*result));
+    if (result == NULL)
+        return -1;
+    for (index = 0; index < size; ++index) {
+        CStringView value;
+
+        if (c_variant_get_string_type (variant->value.tuple.children[index], elementType, &value) != 0) {
+            c_strv_free (result, index);
+            return -1;
+        }
+        result[index] = c_strndup (value.data, value.size);
+        if (result[index] == NULL) {
+            c_strv_free (result, index);
+            return -1;
+        }
+    }
+    *values = result;
+    *count = size;
+    return 0;
+}
+
+int c_variant_dup_bytestring (const CVariant* variant, unsigned char** data, size_t* size)
+{
+    unsigned char* result;
+    size_t         count;
+    size_t         index;
+
+    if (variant == NULL || variant->type != C_VARIANT_TYPE_FIXED_ARRAY ||
+        variant->value.tuple.elementType != C_VARIANT_TYPE_BYTE || data == NULL || size == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    count = variant->value.tuple.count;
+    result = c_malloc (count == 0 ? 1 : count);
+    if (result == NULL)
+        return -1;
+    for (index = 0; index < count; ++index)
+        result[index] = variant->value.tuple.children[index]->value.byteValue;
+    *data = result;
+    *size = count;
+    return 0;
+}
+
+int c_variant_dup_string_array (const CVariant* variant, char*** values, size_t* count)
+{
+    return c_variant_dup_string_like_array (variant, C_VARIANT_TYPE_STRING, values, count);
+}
+
+int c_variant_dup_object_path_array (const CVariant* variant, char*** values, size_t* count)
+{
+    return c_variant_dup_string_like_array (variant, C_VARIANT_TYPE_OBJECT_PATH, values, count);
 }
 
 int c_variant_get_maybe (const CVariant* variant, CVariant** child)

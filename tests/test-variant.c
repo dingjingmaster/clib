@@ -2,50 +2,61 @@
 #include <clib/variant.h>
 
 #include <assert.h>
+#include <clib/string-util.h>
 #include <clib/variant-serialize.h>
+#include <errno.h>
 #include <string.h>
 
 int main (void)
 {
-    CVariant*    booleanValue = c_variant_new_boolean (true);
-    CVariant*    doubleValue = c_variant_new_double (3.5);
-    CVariant*    integerValue = c_variant_new_int64 (-7);
-    CVariant*    stringValue = c_variant_new_string (c_string_view_from_cstr ("hello"));
-    CVariant*    byteValue = c_variant_new_byte (255);
-    CVariant*    int16Value = c_variant_new_int16 (-16);
-    CVariant*    uint32Value = c_variant_new_uint32 (32);
-    CVariant*    pathValue = c_variant_new_object_path (c_string_view_from_cstr ("/org/example/Test"));
-    CVariant*    signatureValue = c_variant_new_signature (c_string_view_from_cstr ("a{sv}"));
-    CVariant*    maybeValue = c_variant_new_maybe (integerValue);
-    CVariant*    emptyMaybe = c_variant_new_maybe_empty (C_VARIANT_TYPE_STRING);
-    CVariant*    variantValue = c_variant_new_variant (stringValue);
-    CVariant*    entryValue = c_variant_new_dict_entry (stringValue, integerValue);
-    CVariant*    dictionary;
-    CVariant*    emptyDictionary = c_variant_new_empty_dictionary (C_VARIANT_TYPE_STRING, C_VARIANT_TYPE_INT64);
-    CVariant*    fixedArray;
-    CVariant*    children[] = {booleanValue, integerValue};
-    CVariant*    tuple = c_variant_new_tuple (children, 2);
-    CVariant*    array = c_variant_new_array (children, 2);
-    CVariant*    child;
-    CVariant*    nested;
-    CVariant*    key;
-    CVariant*    value;
-    size_t       childCount;
-    bool         booleanResult;
-    double       doubleResult;
-    int64_t      integerResult;
-    CStringView  stringResult;
-    CStringView  pathResult;
-    CStringView  signatureResult;
-    uint8_t      byteResult;
-    int16_t      int16Result;
-    uint32_t     uint32Result;
-    CVariantType childType;
-    CVariantType elementType;
-    int          compareResult;
-    char*        printed;
-    size_t       printedSize;
-    size_t       index;
+    CVariant*      booleanValue = c_variant_new_boolean (true);
+    CVariant*      doubleValue = c_variant_new_double (3.5);
+    CVariant*      integerValue = c_variant_new_int64 (-7);
+    CVariant*      stringValue = c_variant_new_string (c_string_view_from_cstr ("hello"));
+    CVariant*      byteValue = c_variant_new_byte (255);
+    CVariant*      int16Value = c_variant_new_int16 (-16);
+    CVariant*      uint32Value = c_variant_new_uint32 (32);
+    CVariant*      pathValue = c_variant_new_object_path (c_string_view_from_cstr ("/org/example/Test"));
+    CVariant*      signatureValue = c_variant_new_signature (c_string_view_from_cstr ("a{sv}"));
+    CVariant*      maybeValue = c_variant_new_maybe (integerValue);
+    CVariant*      emptyMaybe = c_variant_new_maybe_empty (C_VARIANT_TYPE_STRING);
+    CVariant*      variantValue = c_variant_new_variant (stringValue);
+    CVariant*      entryValue = c_variant_new_dict_entry (stringValue, integerValue);
+    CVariant*      dictionary;
+    CVariant*      emptyDictionary = c_variant_new_empty_dictionary (C_VARIANT_TYPE_STRING, C_VARIANT_TYPE_INT64);
+    CVariant*      fixedArray;
+    CVariant*      byteString;
+    CVariant*      stringArray;
+    CVariant*      objectPathArray;
+    CVariant*      children[] = {booleanValue, integerValue};
+    CVariant*      tuple = c_variant_new_tuple (children, 2);
+    CVariant*      array = c_variant_new_array (children, 2);
+    CVariant*      child;
+    CVariant*      nested;
+    CVariant*      key;
+    CVariant*      value;
+    size_t         childCount;
+    bool           booleanResult;
+    double         doubleResult;
+    int64_t        integerResult;
+    CStringView    stringResult;
+    CStringView    pathResult;
+    CStringView    signatureResult;
+    uint8_t        byteResult;
+    int16_t        int16Result;
+    uint32_t       uint32Result;
+    CVariantType   childType;
+    CVariantType   elementType;
+    unsigned char* bytesResult;
+    size_t         bytesSize;
+    char**         stringArrayResult;
+    size_t         stringArrayCount;
+    char**         objectPathArrayResult;
+    size_t         objectPathArrayCount;
+    int            compareResult;
+    char*          printed;
+    size_t         printedSize;
+    size_t         index;
     assert (booleanValue != NULL && doubleValue != NULL && integerValue != NULL && stringValue != NULL &&
             byteValue != NULL && int16Value != NULL && uint32Value != NULL && pathValue != NULL &&
             signatureValue != NULL && maybeValue != NULL && emptyMaybe != NULL && variantValue != NULL &&
@@ -56,7 +67,15 @@ int main (void)
     array = c_variant_new_array (children, 2);
     dictionary = c_variant_new_dictionary (&entryValue, 1);
     fixedArray = c_variant_new_fixed_array (children, 2, C_VARIANT_TYPE_BOOLEAN);
+    byteString = c_variant_new_bytestring (c_string_view_from_cstr ("bytes"));
+    {
+        const char* strings[] = {"one", "two"};
+        const char* paths[] = {"/one", "/two"};
+        stringArray = c_variant_new_string_array (strings, 2);
+        objectPathArray = c_variant_new_object_path_array (paths, 2);
+    }
     assert (tuple != NULL && array != NULL && dictionary != NULL && fixedArray != NULL);
+    assert (byteString != NULL && stringArray != NULL && objectPathArray != NULL);
     assert (c_variant_get_boolean (booleanValue, &booleanResult) == 0 && booleanResult);
     assert (c_variant_get_double (doubleValue, &doubleResult) == 0 && doubleResult == 3.5);
     assert (c_variant_get_int64 (integerValue, &integerResult) == 0 && integerResult == -7);
@@ -82,6 +101,41 @@ int main (void)
     assert (c_variant_get_fixed_array_element_type (fixedArray, &elementType) == 0 &&
             elementType == C_VARIANT_TYPE_BOOLEAN);
     assert (c_variant_get_array_element_type (array, &elementType) == 0 && elementType == C_VARIANT_TYPE_BOOLEAN);
+    assert (c_variant_dup_bytestring (byteString, &bytesResult, &bytesSize) == 0 && bytesSize == 5 &&
+            memcmp (bytesResult, "bytes", 5) == 0);
+    c_free (bytesResult);
+    assert (c_variant_dup_string_array (stringArray, &stringArrayResult, &stringArrayCount) == 0 &&
+            stringArrayCount == 2 && strcmp (stringArrayResult[0], "one") == 0 &&
+            strcmp (stringArrayResult[1], "two") == 0);
+    c_strv_free (stringArrayResult, stringArrayCount);
+    assert (c_variant_dup_object_path_array (objectPathArray, &objectPathArrayResult, &objectPathArrayCount) == 0 &&
+            objectPathArrayCount == 2 && strcmp (objectPathArrayResult[0], "/one") == 0 &&
+            strcmp (objectPathArrayResult[1], "/two") == 0);
+    c_strv_free (objectPathArrayResult, objectPathArrayCount);
+    {
+        CVariant*     emptyBytes = c_variant_new_bytestring ((CStringView){NULL, 0});
+        CVariant*     emptyStrings = c_variant_new_string_array (NULL, 0);
+        unsigned char byteSentinel = 0x7f;
+        char*         stringSentinel = (char*)&byteSentinel;
+        size_t        outputCount = 23;
+        assert (emptyBytes != NULL && emptyStrings != NULL);
+        assert (c_variant_dup_bytestring (emptyBytes, &bytesResult, &bytesSize) == 0 && bytesSize == 0 &&
+                bytesResult != NULL);
+        c_free (bytesResult);
+        assert (c_variant_dup_string_array (emptyStrings, &stringArrayResult, &stringArrayCount) == 0 &&
+                stringArrayCount == 0 && stringArrayResult != NULL && stringArrayResult[0] == NULL);
+        c_strv_free (stringArrayResult, stringArrayCount);
+        bytesResult = NULL;
+        bytesSize = 0;
+        errno = 0;
+        assert (c_variant_dup_bytestring (stringValue, &bytesResult, &bytesSize) == -1 && errno == EINVAL &&
+                bytesResult == NULL && bytesSize == 0);
+        stringArrayResult = &stringSentinel;
+        assert (c_variant_dup_string_array (stringValue, &stringArrayResult, &outputCount) == -1 && errno == EINVAL &&
+                stringArrayResult == &stringSentinel && outputCount == 23);
+        c_variant_unref (emptyBytes);
+        c_variant_unref (emptyStrings);
+    }
     assert (c_variant_dictionary_lookup (dictionary, stringValue, &value) == 0 && value == integerValue);
     c_variant_unref (value);
     assert (c_variant_dictionary_lookup (dictionary, pathValue, &value) == -1 && value == NULL);
@@ -134,6 +188,9 @@ int main (void)
     c_variant_unref (dictionary);
     c_variant_unref (emptyDictionary);
     c_variant_unref (fixedArray);
+    c_variant_unref (byteString);
+    c_variant_unref (stringArray);
+    c_variant_unref (objectPathArray);
     c_variant_unref (tuple);
     c_variant_unref (array);
     c_variant_unref (stringValue);
