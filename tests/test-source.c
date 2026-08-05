@@ -231,6 +231,12 @@ int main (void)
     assert (c_source_new_poll (context, 0, 0, unexpected, NULL) == NULL && errno == EINVAL);
     errno = 0;
     assert (c_source_new_timeout (context, 0, NULL, NULL) == NULL && errno == EINVAL);
+    errno = 0;
+    assert (c_source_new_readable (context, -1, unexpected, NULL) == NULL && errno == EINVAL);
+    errno = 0;
+    assert (c_source_new_writable (context, -1, unexpected, NULL) == NULL && errno == EINVAL);
+    errno = 0;
+    assert (c_source_new_signal (context, 0, unexpected, NULL) == NULL && errno == EINVAL);
     source = c_source_new_custom (context, custom_callback, &customCount);
     assert (source != NULL);
     assert (c_source_trigger (source));
