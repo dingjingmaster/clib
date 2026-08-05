@@ -24,6 +24,7 @@
 | 2026-08-05 | L4 | public-contract, abi, release | core | task | - | 已完成 | 增加 Date 严格 ISO-8601 解析入口，覆盖错误偏移与失败输出保持；定向构建、全量 CTest、格式和导出检查通过 |
 | 2026-08-05 | L4 | memory, lifecycle, concurrency, public-contract, abi, release | core | task | - | 已完成 | 扩展 KeyFile 原子 `ref/unref` 生命周期，保留 `free` 兼容释放行为；定向构建、全量 CTest、格式和导出检查通过 |
 | 2026-08-05 | L4 | memory, public-contract, abi, release | core | task | - | 已完成 | 增加 KeyFile 从不可变 `CBytes` 加载入口，复用 UTF-8 解析与失败保持语义；定向构建、全量 CTest、格式和导出检查通过 |
+| 2026-08-05 | L4 | filesystem, public-contract, abi, release | core | task | - | 已完成 | 增加 KeyFile 按目录搜索加载入口，返回首个命中文件路径并保持失败原子性；定向构建、全量 CTest、格式和导出检查通过 |
 | 2026-08-05 | L4 | public-contract, abi, release | core | task | - | 已完成 | 增加 DateTime Unix 秒/微秒输出兼容命名入口，复用既有 floor 与微秒语义；定向构建、全量 CTest、格式和导出检查通过 |
 | 2026-08-05 | L4 | public-contract, system, abi, release | core | task | - | 已完成 | 增加 DateTime 本地转换入口，按调用时系统固定偏移保持瞬时值不变；定向构建、全量 CTest、格式和导出检查通过 |
 | 2026-08-05 | L4 | public-contract, abi, release | core | task | - | 已完成 | 增加 DateTime `to_timezone` 兼容命名入口，复用既有命名规则转换；定向构建、全量 CTest、格式和导出检查通过 |

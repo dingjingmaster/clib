@@ -2,6 +2,7 @@
 #include <clib/file.h>
 #include <clib/key-file.h>
 #include <clib/memory.h>
+#include <clib/path.h>
 #include <clib/string-util.h>
 
 #include <assert.h>
@@ -15,6 +16,9 @@ static void test_key_file_file_io (void)
     CKeyFile* source = c_key_file_new ();
     CKeyFile* loaded = c_key_file_new ();
     char*     path = NULL;
+    char*     directory = NULL;
+    char*     file = NULL;
+    char*     fullPath = NULL;
     char*     value = NULL;
     size_t    offset = 0;
 
@@ -23,6 +27,17 @@ static void test_key_file_file_io (void)
     assert (c_key_file_set_string (source, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("key"),
                                    c_string_view_from_cstr ("value")) == 0);
     assert (c_key_file_save_to_file (source, path) == 0);
+    directory = c_path_dirname (path);
+    file = c_path_basename (path);
+    {
+        const char* directories[] = {directory};
+        assert (directory != NULL && file != NULL &&
+                c_key_file_load_from_dirs (loaded, file, directories, 1, &fullPath, &offset) == 0 &&
+                strcmp (fullPath, path) == 0);
+    }
+    c_free (fullPath);
+    c_free (directory);
+    c_free (file);
     assert (c_key_file_load_from_file (loaded, path, &offset) == 0);
     assert (c_key_file_get_string (loaded, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("key"),
                                    &value) == 0 &&

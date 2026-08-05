@@ -36,6 +36,9 @@ C_API int c_key_file_load (CKeyFile* keyFile, CStringView data, size_t* errorOff
 C_API int c_key_file_load_from_data (CKeyFile* keyFile, CStringView data, size_t* errorOffset);
 /** 从不可变字节对象加载 UTF-8 Key File；不接管 bytes 引用。 */
 C_API int c_key_file_load_from_bytes (CKeyFile* keyFile, const CBytes* bytes, size_t* errorOffset);
+/** 按目录顺序查找并加载文件；成功时可返回命中的完整路径。 */
+C_API int c_key_file_load_from_dirs (CKeyFile* keyFile, const char* file, const char* const* directories,
+                                     size_t directoryCount, char** fullPath, size_t* errorOffset);
 /** 从文件读取 UTF-8 Key File；失败时保持原对象不变。 */
 C_API int c_key_file_load_from_file (CKeyFile* keyFile, const char* path, size_t* errorOffset);
 

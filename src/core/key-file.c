@@ -3,6 +3,7 @@
 #include "bytes.h"
 #include "file.h"
 #include "memory.h"
+#include "path.h"
 #include "ref-count.h"
 #include "string.h"
 #include "utf8.h"
@@ -415,6 +416,44 @@ int c_key_file_load_from_bytes (CKeyFile* keyFile, const CBytes* bytes, size_t* 
     data = c_bytes_data (bytes);
     size = c_bytes_size (bytes);
     return c_key_file_load (keyFile, (CStringView){(const char*)data, size}, errorOffset);
+}
+
+int c_key_file_load_from_dirs (CKeyFile* keyFile, const char* file, const char* const* directories,
+                               size_t directoryCount, char** fullPath, size_t* errorOffset)
+{
+    char*  candidate;
+    size_t index;
+
+    if (keyFile == NULL || file == NULL || file[0] == '\0' || (directories == NULL && directoryCount != 0)) {
+        errno = EINVAL;
+        return -1;
+    }
+    for (index = 0; index != directoryCount; ++index) {
+        if (directories[index] == NULL)
+            continue;
+        candidate = c_path_join (directories[index], file);
+        if (candidate == NULL)
+            return -1;
+        if (c_key_file_load_from_file (keyFile, candidate, errorOffset) == 0) {
+            if (fullPath != NULL) {
+                char* copy = c_strdup (candidate);
+                if (copy == NULL) {
+                    c_free (candidate);
+                    return -1;
+                }
+                *fullPath = copy;
+            }
+            c_free (candidate);
+            return 0;
+        }
+        if (errno != ENOENT) {
+            c_free (candidate);
+            return -1;
+        }
+        c_free (candidate);
+    }
+    errno = ENOENT;
+    return -1;
 }
 
 bool c_key_file_has_group (const CKeyFile* keyFile, CStringView group)
