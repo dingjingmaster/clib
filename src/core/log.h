@@ -49,6 +49,15 @@ typedef struct _CLogRouter CLogRouter;
 /** @brief 同步发送一次结构化日志事件；不使用全局处理器或系统日志后端。 */
 C_API int c_log_emit (CStringView domain, CLogLevel level, CStringView message, const CLogField* fields, size_t count,
                       CLogFunc callback, void* userData);
+C_API int c_log (CStringView domain, CLogLevel level, CStringView message);
+C_API int c_log_structured (CStringView domain, CLogLevel level, CStringView message, const CLogField* fields,
+                            size_t count);
+C_API int c_log_set_handler (CStringView domain, CLogLevelMask levels, CLogFunc callback, void* userData,
+                             uint64_t* handlerId);
+C_API int c_log_remove_handler (uint64_t handlerId);
+C_API int c_log_set_always_fatal (CLogLevelMask mask);
+C_API int c_log_get_always_fatal (CLogLevelMask* mask);
+C_API int c_log_set_writer (CLogWriter writer, void* userData);
 
 /** @brief 创建显式日志路由器；路由器不使用全局状态。 */
 C_API CLogRouter* c_log_router_new (void);

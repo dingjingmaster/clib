@@ -36,7 +36,7 @@ static void receive_router (CStringView domain, CLogLevel level, CStringView mes
     (void)fields;
     (void)count;
     c_atomic_int_inc (&state->calls);
-    c_atomic_int_set (&state->lastLevel, level);
+    c_atomic_int_set (&state->lastLevel, (int32_t)level);
 }
 
 static void emit_worker (void* userData)
@@ -52,7 +52,7 @@ int main (void)
 {
     CLogField field = {c_string_view_from_cstr ("id"), c_string_view_from_cstr ("7")};
     int       called = 0;
-    uint64_t      preservedId = 77;
+    uint64_t  preservedId = 77;
     errno = 0;
     assert (c_log_emit (c_string_view_from_cstr ("test"), C_LOG_LEVEL_INFO, c_string_view_from_cstr ("ok"), NULL, 1,
                         receive, &called) == -1 &&
@@ -70,6 +70,31 @@ int main (void)
     assert (called == 1);
 
     {
+        LogState      state;
+        CLogLevelMask mask;
+        uint64_t      handlerId;
+
+        c_atomic_int_init (&state.calls, 0);
+        c_atomic_int_init (&state.lastLevel, 0);
+        assert (c_log_get_always_fatal (&mask) == 0 && mask == C_LOG_MASK_ERROR);
+        assert (c_log_set_always_fatal (C_LOG_MASK_ERROR | C_LOG_MASK_CRITICAL) == 0);
+        assert (c_log_get_always_fatal (&mask) == 0 && mask == (C_LOG_MASK_ERROR | C_LOG_MASK_CRITICAL));
+        assert (c_log_set_writer (receive_router, &state) == 0);
+        assert (c_log_structured (c_string_view_from_cstr ("global"), C_LOG_LEVEL_INFO, c_string_view_from_cstr ("one"),
+                                  &field, 1) == 0 &&
+                c_atomic_int_get (&state.calls) == 1 && c_atomic_int_get (&state.lastLevel) == C_LOG_LEVEL_INFO);
+        assert (c_log_set_writer (NULL, NULL) == 0);
+        assert (c_log_set_handler (c_string_view_from_cstr ("global"), C_LOG_MASK_WARNING, receive_router, &state,
+                                   &handlerId) == 0);
+        assert (c_log (c_string_view_from_cstr ("global"), C_LOG_LEVEL_WARNING, c_string_view_from_cstr ("two")) == 0 &&
+                c_atomic_int_get (&state.calls) == 2 && c_atomic_int_get (&state.lastLevel) == C_LOG_LEVEL_WARNING);
+        assert (c_log_remove_handler (handlerId) == 0);
+        errno = 0;
+        assert (c_log_remove_handler (handlerId) == -1 && errno == ENOENT);
+        assert (c_log_set_always_fatal (C_LOG_MASK_ERROR) == 0);
+    }
+
+    {
         CLogRouter*    router = c_log_router_new ();
         LogState       state;
         CLogLevelMask  mask;
@@ -83,8 +108,8 @@ int main (void)
         c_atomic_int_init (&state.calls, 0);
         c_atomic_int_init (&state.lastLevel, C_LOG_LEVEL_INFO);
         errno = 0;
-        assert (c_log_router_add (router, c_string_view_from_cstr ("test"), 0, receive_router, &state,
-                                  &preservedId) == -1 &&
+        assert (c_log_router_add (router, c_string_view_from_cstr ("test"), 0, receive_router, &state, &preservedId) ==
+                    -1 &&
                 errno == EINVAL && preservedId == 77);
         errno = 0;
         assert (c_log_router_set_fatal_mask (router, C_LOG_MASK_ALL << 1) == -1 && errno == EINVAL);

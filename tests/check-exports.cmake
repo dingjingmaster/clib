@@ -1067,6 +1067,13 @@ set(
     c_dngettext
     c_plural_index
     c_log_emit
+    c_log
+    c_log_structured
+    c_log_set_handler
+    c_log_remove_handler
+    c_log_set_always_fatal
+    c_log_get_always_fatal
+    c_log_set_writer
     c_log_router_add
     c_log_router_emit
     c_log_router_set_writer

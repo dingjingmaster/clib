@@ -6,6 +6,8 @@
 #include <stdio.h>
 #include <string.h>
 
+static CLogRouter* gsLogRouter;
+
 static void c_log_json_string (FILE* stream, CStringView value)
 {
     size_t index;
@@ -137,6 +139,66 @@ CLogRouter* c_log_router_new (void)
         router->fatalMask = C_LOG_MASK_ERROR;
     }
     return router;
+}
+
+static CLogRouter* c_log_global_router (void)
+{
+    if (gsLogRouter == NULL)
+        gsLogRouter = c_log_router_new ();
+    return gsLogRouter;
+}
+
+int c_log (CStringView domain, CLogLevel level, CStringView message)
+{
+    return c_log_structured (domain, level, message, NULL, 0);
+}
+
+int c_log_structured (CStringView domain, CLogLevel level, CStringView message, const CLogField* fields, size_t count)
+{
+    CLogRouter* router = c_log_global_router ();
+    if (router == NULL)
+        return -1;
+    return c_log_router_emit (router, domain, level, message, fields, count);
+}
+
+int c_log_set_handler (CStringView domain, CLogLevelMask levels, CLogFunc callback, void* userData, uint64_t* handlerId)
+{
+    CLogRouter* router = c_log_global_router ();
+    if (router == NULL)
+        return -1;
+    return c_log_router_add (router, domain, levels, callback, userData, handlerId);
+}
+
+int c_log_remove_handler (uint64_t handlerId)
+{
+    CLogRouter* router = c_log_global_router ();
+    if (router == NULL)
+        return -1;
+    return c_log_router_remove (router, handlerId);
+}
+
+int c_log_set_always_fatal (CLogLevelMask mask)
+{
+    CLogRouter* router = c_log_global_router ();
+    if (router == NULL)
+        return -1;
+    return c_log_router_set_fatal_mask (router, mask);
+}
+
+int c_log_get_always_fatal (CLogLevelMask* mask)
+{
+    CLogRouter* router = c_log_global_router ();
+    if (router == NULL)
+        return -1;
+    return c_log_router_get_fatal_mask (router, mask);
+}
+
+int c_log_set_writer (CLogWriter writer, void* userData)
+{
+    CLogRouter* router = c_log_global_router ();
+    if (router == NULL)
+        return -1;
+    return c_log_router_set_writer (router, writer, userData);
 }
 
 void c_log_router_free (CLogRouter* router)
