@@ -16,7 +16,7 @@
 
 ## 索引
 
-| 2026-08-05 | L4 | memory, public-contract, release | core | fix | - | 进行中 | 233 修复 file_read_all 目录路径异常超大分配并收口非普通文件错误；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
+| 2026-08-05 | L4 | memory, public-contract, release | core | fix | - | 进行中 | 233 修复 file_read_all 目录路径异常超大分配并收口非普通文件错误；普通/ASan+UBSan/TSan 定向 2/2、全量 306/306，Valgrind 通过 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 File 目录路径读取失败保持契约收口：read_all 保持 data/size 输出；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 File 链接读取 NULL 路径契约收口：返回 EINVAL 且保持目标指针；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 File 权限设置 NULL 路径契约收口：set_mode 返回 EINVAL；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
