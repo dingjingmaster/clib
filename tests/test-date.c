@@ -49,6 +49,9 @@ int main (void)
     assert (c_date_format (&date, c_string_view_from_cstr ("%Y-%m-%d"), &formatted, &formattedSize) == 0 &&
             formattedSize == 10 && strcmp (formatted, "2000-02-29") == 0);
     c_free (formatted);
+    assert (c_date_format_iso8601 (&date, &formatted, &formattedSize) == 0 && formattedSize == 10 &&
+            strcmp (formatted, "2000-02-29") == 0);
+    c_free (formatted);
     assert (c_date_parse_iso8601 (c_string_view_from_cstr ("2000-02-29"), &other, &errorOffset) == 0 &&
             c_date_equal (&date, &other) && errorOffset == 10);
     other = date;

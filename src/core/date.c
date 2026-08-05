@@ -4,6 +4,7 @@
 
 #include <errno.h>
 #include <limits.h>
+#include <stdio.h>
 #include <string.h>
 #include <time.h>
 
@@ -643,6 +644,29 @@ int c_date_format_pattern (const CDate* date, CStringView pattern, char** text, 
 int c_date_format (const CDate* date, CStringView pattern, char** text, size_t* size)
 {
     return c_date_format_pattern (date, pattern, text, size);
+}
+
+int c_date_format_iso8601 (const CDate* date, char** text, size_t* size)
+{
+    char* result;
+    int   length;
+
+    if (!c_date_is_valid (date) || text == NULL || size == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    result = c_malloc (11);
+    if (result == NULL)
+        return -1;
+    length = snprintf (result, 11, "%04d-%02u-%02u", date->year, (unsigned int)date->month, (unsigned int)date->day);
+    if (length != 10) {
+        c_free (result);
+        errno = ERANGE;
+        return -1;
+    }
+    *text = result;
+    *size = 10;
+    return 0;
 }
 
 int c_date_parse_iso8601 (CStringView text, CDate* date, size_t* errorOffset)

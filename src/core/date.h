@@ -111,6 +111,8 @@ C_API int c_date_to_struct_tm (const CDate* date, struct tm* result);
 C_API int c_date_format_pattern (const CDate* date, CStringView pattern, char** text, size_t* size);
 /** Date 格式化兼容入口，语义等同于 c_date_format_pattern()。 */
 C_API int c_date_format (const CDate* date, CStringView pattern, char** text, size_t* size);
+/** 格式化为固定 ISO-8601 日期 YYYY-MM-DD；结果使用 c_free() 释放。 */
+C_API int c_date_format_iso8601 (const CDate* date, char** text, size_t* size);
 /** 解析严格 YYYY-MM-DD 日期；失败时保持 date 不变并返回错误偏移。 */
 C_API int c_date_parse_iso8601 (CStringView text, CDate* date, size_t* errorOffset);
 /** 将日期增加 days 天。 */

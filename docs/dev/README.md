@@ -29,6 +29,7 @@
 | 2026-08-05 | L4 | filesystem, system, public-contract, abi, release | core | task | - | 已完成 | 增加 Bookmark 按 XDG 用户/系统数据目录搜索加载入口；定向构建、全量 CTest、格式和导出检查通过 |
 | 2026-08-05 | L4 | public-contract, abi, release | core | task | - | 已完成 | 增加 TimeZone 独立 DST 查询入口，复用历史规则偏移查询；定向构建、全量 CTest、格式和导出检查通过 |
 | 2026-08-05 | L4 | public-contract, abi, release | core | task | - | 已完成 | 增加 Date 旧版 `valid_*` 兼容入口，覆盖日期、年月日、Julian day 和字段有效性；定向构建、全量 CTest、格式和导出检查通过 |
+| 2026-08-05 | L4 | public-contract, abi, release | core | task | - | 已完成 | 增加 Date 固定 ISO-8601 格式化入口，输出不受 locale 影响；定向构建、全量 CTest、格式和导出检查通过 |
 | 2026-08-05 | L4 | memory, public-contract, performance-critical, abi, release | core | task | - | 已完成 | 增加 DateTime `add_full` 组合调整，明确小数秒微秒四舍五入和失败原子性；定向构建、全量 CTest、格式和导出检查通过 |
 | 2026-08-05 | L4 | public-contract, abi, release | core | task | - | 已完成 | 增加 DateTime Unix 秒/微秒输出兼容命名入口，复用既有 floor 与微秒语义；定向构建、全量 CTest、格式和导出检查通过 |
 | 2026-08-05 | L4 | public-contract, system, abi, release | core | task | - | 已完成 | 增加 DateTime 本地转换入口，按调用时系统固定偏移保持瞬时值不变；定向构建、全量 CTest、格式和导出检查通过 |
