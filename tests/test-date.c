@@ -144,6 +144,11 @@ int main (void)
     assert (date.year == 2000 && date.month == 2 && date.day == 29);
     assert (c_date_add_months (&date, -1));
     assert (date.year == 2000 && date.month == 1 && date.day == 29);
+    errno = 0;
+    assert (!c_date_add_months (NULL, 0) && errno == EINVAL);
+    other = date;
+    errno = 0;
+    assert (!c_date_add_months (&date, INT64_MAX) && errno == ERANGE && c_date_equal (&date, &other));
     assert (c_date_add_years (&date, 1));
     assert (date.year == 2001 && date.month == 1 && date.day == 29);
     assert (c_date_init (&date, 2000, 2, 29));
