@@ -1200,6 +1200,8 @@ set(
     c_variant_get_array_element_type
     c_variant_dictionary_lookup
     c_variant_lookup_value
+    c_variant_lookup
+    c_variant_lookup_va
     c_variant_is_normal_form
     c_variant_equal
     c_variant_hash
@@ -1354,7 +1356,12 @@ set(
     c_variant_dict_free
     c_variant_dict_contains
     c_variant_dict_insert
+    c_variant_dict_insert_value
+    c_variant_dict_insert_format
+    c_variant_dict_insert_va
     c_variant_dict_lookup
+    c_variant_dict_lookup_format
+    c_variant_dict_lookup_va
     c_variant_dict_remove
     c_variant_dict_clear
     c_variant_dict_end

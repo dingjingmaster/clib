@@ -1536,6 +1536,7 @@ CVariant* c_variant_lookup_value (const CVariant* variant, CStringView key, cons
 {
     CVariant* keyVariant;
     CVariant* value = NULL;
+    CVariant* unwrapped = NULL;
 
     if (variant == NULL || variant->type != C_VARIANT_TYPE_DICTIONARY || key.data == NULL ||
         memchr (key.data, '\0', key.size) != NULL) {
@@ -1550,12 +1551,48 @@ CVariant* c_variant_lookup_value (const CVariant* variant, CStringView key, cons
         return NULL;
     }
     c_variant_unref (keyVariant);
+    if (c_variant_type (value) == C_VARIANT_TYPE_VARIANT) {
+        if (c_variant_get_variant (value, &unwrapped) != 0) {
+            c_variant_unref (value);
+            return NULL;
+        }
+        c_variant_unref (value);
+        value = unwrapped;
+    }
     if (expectedType != NULL && !c_variant_is_of_type (value, expectedType)) {
         c_variant_unref (value);
         errno = EINVAL;
         return NULL;
     }
     return value;
+}
+
+int c_variant_lookup_va (const CVariant* variant, CStringView key, const char* format, va_list* arguments)
+{
+    CVariant* value;
+    int       result;
+
+    if (format == NULL || arguments == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    value = c_variant_lookup_value (variant, key, format);
+    if (value == NULL)
+        return -1;
+    result = c_variant_get_va (value, format, arguments);
+    c_variant_unref (value);
+    return result;
+}
+
+bool c_variant_lookup (const CVariant* variant, CStringView key, const char* format, ...)
+{
+    va_list arguments;
+    int     result;
+
+    va_start (arguments, format);
+    result = c_variant_lookup_va (variant, key, format, &arguments);
+    va_end (arguments);
+    return result == 0;
 }
 
 bool c_variant_is_normal_form (const CVariant* variant)

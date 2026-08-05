@@ -4,6 +4,7 @@
 #include "variant-iterator.h"
 
 #include <errno.h>
+#include <stdarg.h>
 #include <stdint.h>
 #include <string.h>
 
@@ -125,6 +126,20 @@ CVariantDict* c_variant_dict_new (const CVariant* fromDictionary)
         }
         memcpy (copiedKey, keyText.data, keyText.size);
         copiedKey[keyText.size] = '\0';
+        if (c_variant_type (value) == C_VARIANT_TYPE_VARIANT) {
+            CVariant* unwrapped;
+            if (c_variant_get_variant (value, &unwrapped) != 0) {
+                c_free (copiedKey);
+                c_variant_unref (value);
+                c_variant_unref (key);
+                c_variant_unref (entry);
+                c_variant_iterator_free (iterator);
+                c_variant_dict_free (dict);
+                return NULL;
+            }
+            c_variant_unref (value);
+            value = unwrapped;
+        }
         if (c_variant_dict_insert_owned (dict, copiedKey, value) != 0) {
             c_free (copiedKey);
             c_variant_unref (value);
@@ -194,6 +209,39 @@ int c_variant_dict_insert (CVariantDict* dict, CStringView key, CVariant* value)
     return 0;
 }
 
+int c_variant_dict_insert_value (CVariantDict* dict, CStringView key, CVariant* value)
+{
+    return c_variant_dict_insert (dict, key, value);
+}
+
+int c_variant_dict_insert_va (CVariantDict* dict, CStringView key, const char* format, va_list* arguments)
+{
+    CVariant* value;
+    int       result;
+
+    if (dict == NULL || !c_variant_dict_key_valid (key) || format == NULL || arguments == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    value = c_variant_new_va (format, arguments);
+    if (value == NULL)
+        return -1;
+    result = c_variant_dict_insert (dict, key, value);
+    c_variant_unref (value);
+    return result;
+}
+
+int c_variant_dict_insert_format (CVariantDict* dict, CStringView key, const char* format, ...)
+{
+    va_list arguments;
+    int     result;
+
+    va_start (arguments, format);
+    result = c_variant_dict_insert_va (dict, key, format, &arguments);
+    va_end (arguments);
+    return result;
+}
+
 int c_variant_dict_lookup (const CVariantDict* dict, CStringView key, CVariant** value)
 {
     size_t index;
@@ -208,6 +256,33 @@ int c_variant_dict_lookup (const CVariantDict* dict, CStringView key, CVariant**
     }
     *value = c_variant_ref (dict->values[index]);
     return *value == NULL ? -1 : 0;
+}
+
+int c_variant_dict_lookup_va (const CVariantDict* dict, CStringView key, const char* format, va_list* arguments)
+{
+    CVariant* value = NULL;
+    int       result;
+
+    if (format == NULL || arguments == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_variant_dict_lookup (dict, key, &value) != 0)
+        return -1;
+    result = c_variant_get_va (value, format, arguments);
+    c_variant_unref (value);
+    return result;
+}
+
+int c_variant_dict_lookup_format (const CVariantDict* dict, CStringView key, const char* format, ...)
+{
+    va_list arguments;
+    int     result;
+
+    va_start (arguments, format);
+    result = c_variant_dict_lookup_va (dict, key, format, &arguments);
+    va_end (arguments);
+    return result;
 }
 
 bool c_variant_dict_remove (CVariantDict* dict, CStringView key)
@@ -232,23 +307,34 @@ CVariant* c_variant_dict_end (CVariantDict* dict)
 {
     CVariant** entries;
     CVariant*  result;
+    bool       wrapValues = false;
     size_t     index;
     if (dict == NULL || dict->size == 0) {
         errno = EINVAL;
         return NULL;
+    }
+    for (index = 1; index < dict->size; ++index) {
+        if (c_variant_type (dict->values[index]) != c_variant_type (dict->values[0])) {
+            wrapValues = true;
+            break;
+        }
     }
     entries = (CVariant**)c_calloc_array (dict->size, sizeof (*entries));
     if (entries == NULL)
         return NULL;
     for (index = 0; index < dict->size; ++index) {
         CVariant* key = c_variant_new_string ((CStringView){dict->keys[index], strlen (dict->keys[index])});
-        if (key == NULL || (entries[index] = c_variant_new_dict_entry (key, dict->values[index])) == NULL) {
+        CVariant* value =
+            wrapValues ? c_variant_new_variant (dict->values[index]) : c_variant_ref (dict->values[index]);
+        if (key == NULL || value == NULL || (entries[index] = c_variant_new_dict_entry (key, value)) == NULL) {
+            c_variant_unref (value);
             c_variant_unref (key);
             while (index != 0)
                 c_variant_unref (entries[--index]);
             c_free (entries);
             return NULL;
         }
+        c_variant_unref (value);
         c_variant_unref (key);
     }
     result = c_variant_new_dictionary (entries, dict->size);
