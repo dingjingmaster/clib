@@ -58,6 +58,7 @@
 - Context 定向契约测试覆盖无事件 poll 返回时清除调用方旧 `revents`。
 - Context 定向契约测试覆盖未获取或重复 release 的 `EPERM` ownership 失败。
 - Context 定向契约测试覆盖 pending/is_owner/is_closed NULL 查询的 `EINVAL` 失败。
+- Context 定向契约测试覆盖 wakeup/close NULL 控制调用的 `EINVAL` 失败。
 - MainLoop 定向契约测试覆盖未 quit 时 free 的 `EBUSY` 失败。
 - Source 定向契约测试覆盖非 I/O `get_poll_fd` 的 `ENOTSUP` 快照保持，以及非 Extended `get_ready_time` 的 `EINVAL` 输出保持。
 - Source 定向契约测试覆盖 Poll 非法句柄/事件和 Timeout NULL 回调的 `EINVAL` 构造失败。

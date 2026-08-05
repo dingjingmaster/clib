@@ -57,6 +57,10 @@ int main (void)
     assert (!c_context_is_owner (NULL) && errno == EINVAL);
     errno = 0;
     assert (!c_context_is_closed (NULL) && errno == EINVAL);
+    errno = 0;
+    assert (!c_context_wakeup (NULL) && errno == EINVAL);
+    errno = 0;
+    assert (!c_context_close (NULL) && errno == EINVAL);
     assert (c_context_get_thread_default () == NULL);
     assert (c_context_push_thread_default (context));
     assert (c_context_get_thread_default () == context);

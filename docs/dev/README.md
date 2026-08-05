@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-05 | L4 | concurrency, lifecycle, public-contract, release | core/context-source | task | - | 进行中 | 233 Context NULL 控制契约收口：wakeup/close 返回 EINVAL；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | concurrency, lifecycle, public-contract, release | core/context-source | task | - | 进行中 | 233 MainLoop busy free 错误码契约收口：未 quit 时 free 返回 EBUSY；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | concurrency, public-contract, release | core/context-source | task | - | 进行中 | 233 Context NULL 查询契约收口：pending/is_owner/is_closed 返回 EINVAL；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | concurrency, public-contract, release | core/context-source | task | - | 进行中 | 233 Context ownership release 契约收口：未获取或重复 release 返回 EPERM；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
