@@ -22,6 +22,7 @@ int main (void)
     char*       line = NULL;
     char*       preservedLine = (char*)"preserved";
     CChannel*   channel;
+    CStringView emptyText = {NULL, 0};
     CStringView invalidText = {NULL, 1};
     size_t      transferred;
     long        offset;
@@ -220,6 +221,14 @@ int main (void)
         }
     }
     channel = c_channel_open (path, C_CHANNEL_WRITE);
+    transferred = 23;
+    errno = 0;
+    if (channel == NULL || c_channel_write_utf8 (channel, C_CHARSET_WINDOWS_1252, emptyText, &transferred) != 0 ||
+        errno != 0 || transferred != 0 || c_channel_tell (channel, &offset) != 0 || offset != 0) {
+        c_channel_close (channel);
+        remove (path);
+        return 38;
+    }
     transferred = 23;
     errno = 0;
     if (channel == NULL || c_channel_write_utf8 (channel, C_CHARSET_WINDOWS_1252, invalidText, &transferred) != -1 ||

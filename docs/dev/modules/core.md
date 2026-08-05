@@ -221,6 +221,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - `c_channel_read_line()` 到达 EOF 返回 `ENOENT`，且保持已有行指针与长度输出。
 - `c_channel_read()` 到达 EOF 成功返回并报告 0 字节，同时 EOF 标志为真且位置不变。
 - `c_channel_read()`/`c_channel_write()` 允许零长度 NULL 数据，成功报告 0 字节且不改变位置。
+- `c_channel_write_utf8()` 允许 `{NULL, 0}` 空文本视图，成功报告 0 字节且不改变位置。
 - `c_channel_read()`/`c_channel_write()` 对零长度 NULL 数据在调用 stdio 前直接成功返回，避免未定义行为。
 - `c_channel_read_line_utf8()` 到达 EOF 返回 `ENOENT`，且保持已有行指针与长度输出。
 - `c_channel_read_line_utf8()` 遇到非法源编码返回 `EILSEQ`，且保持调用方的行指针和长度输出。

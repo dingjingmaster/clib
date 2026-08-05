@@ -49,6 +49,7 @@
 - Channel 定向契约测试覆盖 `read_line` 到达 EOF 时返回 `ENOENT` 且保持行输出与长度。
 - Channel 定向契约测试覆盖 `read` 到达 EOF 时成功返回零字节且保持当前位置。
 - Channel 定向契约测试覆盖读写接口零长度 NULL 数据成功返回 0 字节且不推进位置。
+- Channel 编码定向契约测试覆盖 `write_utf8` 空文本视图成功返回 0 字节且不推进位置。
 - 修复 `c_channel_read()`/`c_channel_write()` 零长度 NULL 数据仍传入 stdio 导致的 UBSan 未定义行为。
 - Channel 编码定向契约测试覆盖 `read_line_utf8` 到达 EOF 时返回 `ENOENT` 且保持行输出与长度。
 - Channel 编码定向契约测试覆盖非法 UTF-8 行转换失败时的 `EILSEQ` 和输出保持。
