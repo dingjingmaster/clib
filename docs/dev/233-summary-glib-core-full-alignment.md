@@ -44,6 +44,7 @@
 - Checksum 定向契约测试覆盖通用摘要、SHA-1 和 HMAC `final` 无效输出，以及 `final_hex` 参数失败时 `required` 保持。
 - Charset 定向契约测试覆盖 `convert_with_error` 缺少错误偏移指针和 NULL 非零长度源视图时的参数失败与输出保持。
 - Random 定向契约测试覆盖有效生成器的 NULL 输出指针失败，确保不接受无效输出位置。
+- Plural 定向契约测试覆盖非法 locale 视图和 NULL 输出指针失败时的索引保持。
 - 全量 `analyze` 仍被既有 clang-tidy 基线诊断阻断，主要集中于 `variant.c`、`variant-type.c` 和 `variant-serialize.c`。
 
 ## 审视与残余风险
