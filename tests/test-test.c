@@ -112,6 +112,16 @@ int main (void)
     CTestSuite*         childSuite;
     CTestCase*          fixtureCase;
     int                 fixtureSeed = 7;
+#if defined(_WIN32)
+    const char*         trapPassArgs[] = {"cmd", "/C", "exit 0", NULL};
+    const char*         trapFailArgs[] = {"cmd", "/C", "exit 3", NULL};
+    const char*         trapExecutable = "cmd";
+#else
+    const char*         trapPassArgs[] = {"sh", "-c", "exit 0", NULL};
+    const char*         trapFailArgs[] = {"sh", "-c", "exit 3", NULL};
+    const char*         trapExecutable = "sh";
+#endif
+    CTestTrapResult     trapResult;
 
     assert (runner != NULL);
     assert (c_test_runner_message (runner, "boot") == 0);
@@ -156,6 +166,12 @@ int main (void)
     assert (c_test_rand_int_range (-7, 11, &randomInt) == 0 && randomInt >= -7 && randomInt < 11);
     assert (c_test_rand_double (&randomDouble) == 0 && randomDouble >= 0.0 && randomDouble < 1.0);
     assert (c_test_rand_double_range (-3.5, 2.25, &randomDouble) == 0 && randomDouble >= -3.5 && randomDouble < 2.25);
+    assert (c_test_trap_subprocess (trapExecutable, trapPassArgs, 3, 5000, &trapResult) == 0);
+    assert (c_test_trap_has_passed (&trapResult));
+    assert (!c_test_trap_has_failed (&trapResult));
+    assert (c_test_trap_subprocess (trapExecutable, trapFailArgs, 3, 5000, &trapResult) == 0);
+    assert (!c_test_trap_has_passed (&trapResult));
+    assert (c_test_trap_has_failed (&trapResult));
     assert (c_test_runner_add (runner, "pass", pass, runner) == 0);
     assert (c_test_runner_add (runner, "fail", fail, NULL) == 0);
     assert (c_test_runner_size (runner) == 2);

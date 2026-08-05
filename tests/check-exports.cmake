@@ -739,6 +739,9 @@ set(
     c_test_rand_int_range
     c_test_rand_double
     c_test_rand_double_range
+    c_test_trap_subprocess
+    c_test_trap_has_passed
+    c_test_trap_has_failed
     c_test_suite_new
     c_test_suite_free
     c_test_suite_add_case

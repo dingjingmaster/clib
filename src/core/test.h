@@ -5,6 +5,7 @@
 #include <clib/string-view.h>
 #include <clib/types.h>
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -28,6 +29,11 @@ typedef enum
     C_TEST_PERF_MAXIMIZED
 } CTestPerfResultKind;
 typedef CTestResult (*CTestResultFunc) (void* userData);
+typedef struct
+{
+    int  exitCode;
+    bool timedOut;
+} CTestTrapResult;
 
 C_API CTestRunner* c_test_runner_new (void);
 C_API void         c_test_runner_free (CTestRunner* runner);
@@ -68,6 +74,10 @@ C_API int          c_test_rand_int (int32_t* value);
 C_API int          c_test_rand_int_range (int32_t begin, int32_t end, int32_t* value);
 C_API int          c_test_rand_double (double* value);
 C_API int          c_test_rand_double_range (double rangeStart, double rangeEnd, double* value);
+C_API int          c_test_trap_subprocess (const char* executable, const char* const* argv, size_t argc,
+                                           uint32_t timeoutMs, CTestTrapResult* result);
+C_API bool         c_test_trap_has_passed (const CTestTrapResult* result);
+C_API bool         c_test_trap_has_failed (const CTestTrapResult* result);
 C_API CTestSuite*  c_test_suite_new (const char* name);
 C_API void         c_test_suite_free (CTestSuite* suite);
 C_API int          c_test_suite_add_case (CTestSuite* suite, CTestCase* testCase);

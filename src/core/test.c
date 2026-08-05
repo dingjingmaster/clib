@@ -1,6 +1,7 @@
 #include "test.h"
 
 #include <clib/memory.h>
+#include <clib/process.h>
 #include <clib/random.h>
 #include <clib/string-util.h>
 #include <clib/timer.h>
@@ -789,6 +790,48 @@ int c_test_rand_double_range (double rangeStart, double rangeEnd, double* value)
     }
     *value = rangeStart + (rangeEnd - rangeStart) * sample;
     return 0;
+}
+
+int c_test_trap_subprocess (const char* executable, const char* const* argv, size_t argc, uint32_t timeoutMs,
+                            CTestTrapResult* result)
+{
+    CProcess* process;
+    int       exitCode;
+
+    if (executable == NULL || argv == NULL || argc == 0 || result == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    process = c_process_spawn_search_path (executable, argv, argc, NULL);
+    if (process == NULL)
+        return -1;
+    if (c_process_wait_timeout (process, timeoutMs, &exitCode) != 0) {
+        int savedErrno = errno;
+        if (savedErrno == ETIMEDOUT) {
+            (void)c_process_terminate (process);
+            (void)c_process_wait_shared (process, &exitCode);
+            result->exitCode = -1;
+            result->timedOut = true;
+        }
+        (void)c_process_free (process);
+        errno = savedErrno;
+        return -1;
+    }
+    result->exitCode = exitCode;
+    result->timedOut = false;
+    if (!c_process_free (process))
+        return -1;
+    return 0;
+}
+
+bool c_test_trap_has_passed (const CTestTrapResult* result)
+{
+    return result != NULL && !result->timedOut && result->exitCode == 0;
+}
+
+bool c_test_trap_has_failed (const CTestTrapResult* result)
+{
+    return result != NULL && !result->timedOut && result->exitCode != 0;
 }
 
 CTestSuite* c_test_suite_new (const char* name)
