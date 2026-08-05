@@ -1,0 +1,122 @@
+#ifndef CLIB_GLIB_COMPAT_H
+#define CLIB_GLIB_COMPAT_H
+
+#include <clib/file.h>
+#include <clib/macro.h>
+#include <clib/memory.h>
+#include <clib/path.h>
+#include <clib/stdio.h>
+#include <clib/string-util.h>
+#include <clib/types.h>
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+C_BEGIN_EXTERN_C
+
+typedef char gchar;
+typedef signed char gint8;
+typedef unsigned char guint8;
+typedef int gint;
+typedef unsigned int guint;
+typedef int64_t gint64;
+typedef uint64_t guint64;
+typedef size_t gsize;
+typedef bool gboolean;
+typedef void* gpointer;
+typedef const void* gconstpointer;
+
+typedef CDestroyNotify GDestroyNotify;
+typedef CFunc GFunc;
+typedef CHFunc GHFunc;
+typedef CCompareFunc GCompareFunc;
+typedef CCompareDataFunc GCompareDataFunc;
+typedef CEqualFunc GEqualFunc;
+typedef CHashFunc GHashFunc;
+
+#ifndef TRUE
+#define TRUE true
+#endif
+
+#ifndef FALSE
+#define FALSE false
+#endif
+
+#ifndef G_BEGIN_DECLS
+#define G_BEGIN_DECLS C_BEGIN_EXTERN_C
+#endif
+
+#ifndef G_END_DECLS
+#define G_END_DECLS C_END_EXTERN_C
+#endif
+
+#ifndef G_N_ELEMENTS
+#define G_N_ELEMENTS C_N_ELEMENTS
+#endif
+
+#define g_malloc c_malloc
+#define g_malloc0 c_malloc0
+#define g_malloc_n c_malloc_array
+#define g_malloc0_n c_calloc_array
+#define g_realloc c_realloc
+#define g_realloc_n c_realloc_array
+#define g_memdup2 c_memdup
+#define g_free c_free
+#define g_clear_pointer c_clear_pointer
+#define g_steal_pointer c_steal_pointer
+
+#define g_strdup c_strdup
+#define g_strndup c_strndup
+#define g_strnfill c_strnfill
+#define g_stpcpy c_stpcpy
+#define g_str_has_prefix c_str_has_prefix
+#define g_str_has_suffix c_str_has_suffix
+#define g_str_is_ascii c_str_is_ascii
+#define g_ascii_strcasecmp c_ascii_strcasecmp
+#define g_ascii_strncasecmp c_ascii_strncasecmp
+#define g_strjoinv c_strjoinv
+#define g_strconcat c_strconcat
+#define g_strdupv c_strdupv
+#define g_strfreev c_strfreev
+#define g_strv_length c_strv_length
+#define g_strv_contains c_strv_contains
+#define g_strv_equal c_strv_equal
+#define g_str_hash c_str_hash
+#define g_str_equal c_str_equal
+
+#define G_FILE_TEST_EXISTS C_FILE_TEST_EXISTS
+#define G_FILE_TEST_IS_REGULAR C_FILE_TEST_IS_REGULAR
+#define G_FILE_TEST_IS_DIRECTORY C_FILE_TEST_IS_DIRECTORY
+#define G_FILE_TEST_IS_SYMLINK C_FILE_TEST_IS_SYMLINK
+#define G_FILE_TEST_IS_EXECUTABLE C_FILE_TEST_IS_EXECUTABLE
+#define g_file_test c_file_test
+#define g_mkstemp c_mkstemp
+#define g_mkstemp_full c_mkstemp_full
+#define g_build_path c_build_path
+#define g_build_pathv c_build_pathv
+#define g_build_filename c_build_filename
+#define g_build_filenamev c_build_filenamev
+#define g_path_is_absolute c_path_is_absolute
+#define g_path_skip_root c_path_skip_root
+#define g_path_get_basename c_path_basename
+#define g_path_get_dirname c_path_dirname
+#define g_canonicalize_filename c_path_canonicalize
+
+#define g_fopen c_fopen
+#define g_freopen c_freopen
+#define g_remove c_remove
+#define g_rename c_rename
+#define g_access c_access
+#define g_chdir c_chdir
+#define g_unlink c_unlink
+#define g_rmdir c_rmdir
+#define g_chmod c_chmod
+#define g_mkdir c_mkdir
+#define g_open c_open
+#define g_creat c_creat
+#define g_close c_close
+
+C_END_EXTERN_C
+
+#endif

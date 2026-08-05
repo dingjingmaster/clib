@@ -51,6 +51,7 @@ install(
         "${PROJECT_BINARY_DIR}/include/clib/source.h"
         "${PROJECT_BINARY_DIR}/include/clib/unix.h"
         "${PROJECT_BINARY_DIR}/include/clib/format.h"
+        "${PROJECT_BINARY_DIR}/include/clib/glib-compat.h"
         "${PROJECT_BINARY_DIR}/include/clib/glob.h"
         "${PROJECT_BINARY_DIR}/include/clib/pattern.h"
         "${PROJECT_BINARY_DIR}/include/clib/hostname.h"

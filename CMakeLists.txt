@@ -85,6 +85,7 @@ configure_file(
 configure_file(src/core/ascii.h "${PROJECT_BINARY_DIR}/include/clib/ascii.h" COPYONLY)
 configure_file(src/core/format.h "${PROJECT_BINARY_DIR}/include/clib/format.h" COPYONLY)
 configure_file(src/core/glob.h "${PROJECT_BINARY_DIR}/include/clib/glob.h" COPYONLY)
+configure_file(src/core/glib-compat.h "${PROJECT_BINARY_DIR}/include/clib/glib-compat.h" COPYONLY)
 configure_file(src/core/pattern.h "${PROJECT_BINARY_DIR}/include/clib/pattern.h" COPYONLY)
 configure_file(src/core/hostname.h "${PROJECT_BINARY_DIR}/include/clib/hostname.h" COPYONLY)
 configure_file(src/core/idna.h "${PROJECT_BINARY_DIR}/include/clib/idna.h" COPYONLY)
@@ -1046,6 +1047,7 @@ set(
     tests/headers/channel.c
     tests/headers/file_mapping.c
     tests/headers/format.c
+    tests/headers/glib-compat.c
     tests/headers/glob.c
     tests/headers/hostname.c
     tests/headers/idna.c

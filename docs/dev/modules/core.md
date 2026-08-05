@@ -1618,5 +1618,6 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 - Unix 兼容薄层新增 `c_unix_error_quark()`、`c_unix_open_pipe()`、`c_unix_set_fd_nonblocking()`、`c_unix_pipe_close()` 和 `c_unix_fd_query_path()`；POSIX 使用 `pipe/fcntl/readlink`，Windows 暂保留 CRT pipe 基础包装，无法可靠支持的 fd 查询返回空路径或 `ENOTSUP`。
 - `c_file_open_temp()` 提供创建并保持打开的临时文件入口，返回拥有型路径和调用方负责关闭的文件描述符；`c_file_create_temp()` 复用该入口后关闭 fd，保持原有返回路径语义。
 - `CTestRunner` 增加结果回调及 `run_full()`，显式统计 PASS/FAIL/SKIP/INCOMPLETE，同时保持旧 `CTestFunc` 和 `run()` 接口兼容。
+- 新增可选 `clib/glib-compat.h` 源码兼容头首切片：提供基础 `g*` 类型、回调 typedef、`TRUE/FALSE/G_N_ELEMENTS`、内存、字符串、File/Path 和 gstdio 的签名兼容宏映射。该头不新增 ABI 符号；签名或语义不一致的 GLib API 暂不映射，避免错误兼容。
 
 本轮仍保持语义子集边界：不承诺 GLib ABI、GError ABI、GObject/GIO、iconv Windows 后端或进程全局日志/locale 状态兼容。

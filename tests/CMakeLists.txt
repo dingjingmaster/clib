@@ -194,6 +194,7 @@ foreach(header IN ITEMS
         stdio
         test
         format
+        glib-compat
         glob
         pattern
         hostname
