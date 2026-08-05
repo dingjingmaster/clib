@@ -142,7 +142,11 @@ int main (void)
     line = NULL;
     assert (c_channel_tell (channel, &offset) == 0 && offset == 6);
     c_channel_seek (channel, 0, SEEK_END);
-    if (c_channel_read_line (channel, &line, &transferred) == 0 || errno != ENOENT || !c_channel_eof (channel)) {
+    line = preservedLine;
+    transferred = 23;
+    errno = 0;
+    if (c_channel_read_line (channel, &line, &transferred) == 0 || errno != ENOENT || line != preservedLine ||
+        transferred != 23 || !c_channel_eof (channel)) {
         c_free (line);
         c_channel_close (channel);
         remove (path);

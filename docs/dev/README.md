@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Channel read_line EOF 输出保持契约收口：返回 ENOENT 且保持行指针与长度；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Channel 只读对象 flush 模式契约收口：返回 EINVAL 且当前位置保持；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Channel 读写模式错误契约收口：只写读入/只读写入返回 EINVAL 且保持输出与位置；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Channel 有效对象非法 seek 起点契约收口：返回 EINVAL 且当前位置保持；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
