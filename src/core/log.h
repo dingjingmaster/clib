@@ -27,6 +27,7 @@ typedef struct
 
 typedef void (*CLogFunc) (CStringView domain, CLogLevel level, CStringView message, const CLogField* fields,
                           size_t count, void* userData);
+typedef CLogFunc CLogWriter;
 
 typedef uint32_t CLogLevelMask;
 
@@ -81,6 +82,7 @@ C_API int c_log_router_get_fatal_mask (const CLogRouter* router, CLogLevelMask* 
  */
 C_API int c_log_router_emit (const CLogRouter* router, CStringView domain, CLogLevel level, CStringView message,
                              const CLogField* fields, size_t count);
+C_API int c_log_router_set_writer (CLogRouter* router, CLogWriter writer, void* userData);
 
 C_END_EXTERN_C
 

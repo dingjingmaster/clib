@@ -1,8 +1,10 @@
 #include "forward-list.h"
 
 #include <clib/memory.h>
+#include <clib/ref-count.h>
 
 #include <errno.h>
+#include <stdlib.h>
 
 struct _CForwardListNode
 {
@@ -17,6 +19,7 @@ struct _CForwardList
     CForwardListNode* tail;
     size_t            size;
     CDestroyNotify    destroy;
+    CRefCount         refCount;
 };
 
 static CForwardListNode* c_forward_list_node_new (CForwardList* list, void* value)
@@ -42,6 +45,7 @@ CForwardList* c_forward_list_new (CDestroyNotify destroy)
         return NULL;
     }
     list->destroy = destroy;
+    c_ref_count_init (&list->refCount);
     return list;
 }
 
@@ -70,9 +74,26 @@ void c_forward_list_clear (CForwardList* list)
 
 void c_forward_list_free (CForwardList* list)
 {
+    c_forward_list_unref (list);
+}
+
+CForwardList* c_forward_list_ref (CForwardList* list)
+{
+    if (list == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    c_ref_count_inc (&list->refCount);
+    return list;
+}
+
+void c_forward_list_unref (CForwardList* list)
+{
     if (list == NULL) {
         return;
     }
+    if (!c_ref_count_dec (&list->refCount))
+        return;
     c_forward_list_clear (list);
     c_free (list);
 }
@@ -406,4 +427,39 @@ void c_forward_list_visit (CForwardList* list, CVisitFunc visit, void* userData)
         visit (node->data, userData);
         node = node->next;
     }
+}
+
+int c_forward_list_sort (CForwardList* list, CCompareFunc compare)
+{
+    void**            values;
+    CForwardListNode* node;
+    size_t            index;
+
+    if (list == NULL || compare == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (list->size < 2)
+        return 0;
+    values = (void**)c_malloc (list->size * sizeof (*values));
+    if (values == NULL)
+        return -1;
+    node = list->head;
+    for (index = 0; index < list->size; ++index) {
+        values[index] = node->data;
+        node = node->next;
+    }
+    qsort (values, list->size, sizeof (*values), compare);
+    node = list->head;
+    for (index = 0; index < list->size; ++index) {
+        node->data = values[index];
+        node = node->next;
+    }
+    c_free (values);
+    return 0;
+}
+
+void c_forward_list_foreach (CForwardList* list, CVisitFunc visit, void* userData)
+{
+    c_forward_list_visit (list, visit, userData);
 }

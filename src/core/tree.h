@@ -10,7 +10,8 @@
 C_BEGIN_EXTERN_C
 
 /* NOLINTBEGIN(bugprone-reserved-identifier): project-required C struct tag format. */
-typedef struct _CTree CTree;
+typedef struct _CTree     CTree;
+typedef struct _CTreeNode CTreeNode;
 /* NOLINTEND(bugprone-reserved-identifier) */
 
 /**
@@ -133,7 +134,16 @@ C_API bool c_tree_steal (CTree* tree, const void* lookupKey, void** key, void** 
  * @return 回调要求提前停止时返回 true，否则返回 false。
  * @note 回调期间不得修改当前树；参数无效时返回 false 并设置 errno。
  */
-C_API bool c_tree_visit (CTree* tree, CTreeVisitFunc visit, void* userData);
+C_API bool       c_tree_visit (CTree* tree, CTreeVisitFunc visit, void* userData);
+C_API CTreeNode* c_tree_node_first (const CTree* tree);
+C_API CTreeNode* c_tree_node_last (const CTree* tree);
+C_API CTreeNode* c_tree_node_next (const CTreeNode* node);
+C_API CTreeNode* c_tree_node_previous (const CTreeNode* node);
+C_API CTreeNode* c_tree_lookup_node (const CTree* tree, const void* lookupKey);
+C_API CTreeNode* c_tree_lower_bound_node (const CTree* tree, const void* lookupKey);
+C_API CTreeNode* c_tree_upper_bound_node (const CTree* tree, const void* lookupKey);
+C_API void*      c_tree_node_key (const CTreeNode* node);
+C_API void*      c_tree_node_value (const CTreeNode* node);
 
 C_END_EXTERN_C
 

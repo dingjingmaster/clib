@@ -15,6 +15,8 @@ C_API void         c_test_runner_free (CTestRunner* runner);
 C_API int          c_test_runner_add (CTestRunner* runner, const char* name, CTestFunc func, void* userData);
 C_API int          c_test_runner_run (CTestRunner* runner, size_t* passed, size_t* failed);
 C_API size_t       c_test_runner_size (const CTestRunner* runner);
+C_API int          c_test_runner_run_one (CTestRunner* runner, size_t index, int* result);
+C_API int          c_test_runner_get_name (const CTestRunner* runner, size_t index, const char** name);
 
 C_END_EXTERN_C
 

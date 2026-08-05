@@ -92,3 +92,23 @@ size_t c_test_runner_size (const CTestRunner* runner)
 {
     return runner == NULL ? 0 : runner->size;
 }
+
+int c_test_runner_run_one (CTestRunner* runner, size_t index, int* result)
+{
+    if (runner == NULL || result == NULL || index >= runner->size) {
+        errno = EINVAL;
+        return -1;
+    }
+    *result = runner->entries[index].func (runner->entries[index].userData);
+    return 0;
+}
+
+int c_test_runner_get_name (const CTestRunner* runner, size_t index, const char** name)
+{
+    if (runner == NULL || name == NULL || index >= runner->size) {
+        errno = EINVAL;
+        return -1;
+    }
+    *name = runner->entries[index].name;
+    return 0;
+}

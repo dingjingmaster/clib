@@ -55,6 +55,26 @@ C_API int c_charset_convert_with_error (CStringView text, CCharsetEncoding from,
 C_API int c_charset_convert_with_fallback (CStringView text, CCharsetEncoding from, CCharsetEncoding to, char* buffer,
                                            size_t capacity, size_t* required, uint32_t replacement);
 
+/**
+ * @brief 按系统 iconv 字符集名称转换文本并返回拥有型结果。
+ * @param text: 完整输入字节视图。
+ * @param fromCodeset: 源字符集名称，不可为 NULL。
+ * @param toCodeset: 目标字符集名称，不可为 NULL。
+ * @param result: 接收 c_free() 释放的 NUL 终止结果，不可为 NULL。
+ * @param bytesRead: 可选，接收已消费的输入字节数。
+ * @param bytesWritten: 可选，接收不含 NUL 的输出字节数。
+ */
+C_API int c_charset_convert_named (CStringView text, const char* fromCodeset, const char* toCodeset, char** result,
+                                   size_t* bytesRead, size_t* bytesWritten);
+/** @brief 将当前 locale 编码转换为 UTF-8。 */
+C_API int c_locale_to_utf8 (CStringView text, char** result, size_t* bytesRead, size_t* bytesWritten);
+/** @brief 将 UTF-8 转换为当前 locale 编码。 */
+C_API int c_locale_from_utf8 (CStringView text, char** result, size_t* bytesRead, size_t* bytesWritten);
+/** @brief 将本地文件名字节转换为 UTF-8；POSIX 下使用当前 locale 编码。 */
+C_API int c_filename_to_utf8 (CStringView text, char** result, size_t* bytesRead, size_t* bytesWritten);
+/** @brief 将 UTF-8 转换为本地文件名字节；POSIX 下使用当前 locale 编码。 */
+C_API int c_filename_from_utf8 (CStringView text, char** result, size_t* bytesRead, size_t* bytesWritten);
+
 C_END_EXTERN_C
 
 #endif

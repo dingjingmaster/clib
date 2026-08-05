@@ -442,3 +442,52 @@ int c_file_get_mode (const char* path, unsigned int* mode)
     return 0;
 #endif
 }
+
+bool c_file_test (const char* path, CFileTest test)
+{
+    CFileType   type;
+    struct stat status;
+
+    if (path == NULL || test == 0 ||
+        ((unsigned int)test & ~(unsigned int)(C_FILE_TEST_EXISTS | C_FILE_TEST_IS_REGULAR | C_FILE_TEST_IS_DIRECTORY |
+                                              C_FILE_TEST_IS_SYMLINK | C_FILE_TEST_IS_EXECUTABLE)) != 0) {
+        errno = EINVAL;
+        return false;
+    }
+    if (c_file_query_type (path, false, &type) != 0)
+        return false;
+    if ((test & C_FILE_TEST_EXISTS) != 0)
+        return true;
+    if ((test & C_FILE_TEST_IS_REGULAR) != 0 && type != C_FILE_TYPE_REGULAR)
+        return false;
+    if ((test & C_FILE_TEST_IS_DIRECTORY) != 0 && type != C_FILE_TYPE_DIRECTORY)
+        return false;
+    if ((test & C_FILE_TEST_IS_SYMLINK) != 0 && type != C_FILE_TYPE_SYMLINK && type != C_FILE_TYPE_REPARSE)
+        return false;
+    if ((test & C_FILE_TEST_IS_EXECUTABLE) != 0) {
+#if defined(_WIN32)
+        (void)status;
+        return type == C_FILE_TYPE_REGULAR;
+#else
+        if (stat (path, &status) != 0)
+            return false;
+        return (status.st_mode & S_IXUSR) != 0;
+#endif
+    }
+    return true;
+}
+
+int c_file_get_contents (const char* path, void** data, size_t* size)
+{
+    return c_file_read_all (path, data, size);
+}
+
+int c_file_set_contents (const char* path, const void* data, size_t size)
+{
+    return c_file_write_all (path, data, size);
+}
+
+int c_file_set_contents_atomic (const char* path, const void* data, size_t size)
+{
+    return c_file_write_all_atomic (path, data, size);
+}

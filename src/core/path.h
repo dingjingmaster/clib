@@ -3,6 +3,7 @@
 
 #include <clib/macro.h>
 
+#include <stdarg.h>
 #include <stdbool.h>
 
 C_BEGIN_EXTERN_C
@@ -27,6 +28,8 @@ C_API char* c_path_basename (const char* path);
  * @return 使用 c_free() 释放的独立字符串；无目录或空路径返回 "."。
  */
 C_API char* c_path_dirname (const char* path);
+C_API char* c_build_path (const char* separator, const char* first, ...);
+C_API char* c_build_filename (const char* first, ...);
 
 C_END_EXTERN_C
 

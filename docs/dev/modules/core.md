@@ -1538,6 +1538,8 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 
 ## 6. 变更记录
 
+| 2026-08-05 | GLib alignment follow-up 2 | 增加递归 GVariant format/build/get 与子值复制；iconv 命名转换和 locale/filename UTF-8 入口；URI flags/build/join 与 user/password/auth-params；数组、PointerArray、ForwardList/GSList 引用、排序和遍历；Tree Node 与 Sequence iterator 状态入口；gstdio 包装；结构化日志 writer、CTest 单项查询和显式目录 gettext 兼容入口 | 相关静态/共享定向测试、格式检查和共享库导出测试通过；完整阶段验证继续 |
+
 | 2026-08-05 | GLib semantic subset Task 8 | 增加 `CStdioFileInfo` 与 `c_stdio_fopen/remove/rename/stat` 跨平台 C stdio/stat 薄封装；NULL 参数统一返回 `EINVAL`，不改变既有文件 API | stdio 静态/共享、独立头、导出、安装消费者和格式检查通过 |
 | 2026-08-05 | GLib semantic subset Task 5 | 增加整数解析、C 风格转义和 UTF-8/UTF-16 双向转换；无效代理项、溢出和容量不足保持失败原子性 | String/UTF-8 静态/共享、格式检查和导出通过 |
 | 2026-08-05 | GLib semantic subset Task 3 | 增加 `c_channel_get_poll_handle()` 与非拥有 `c_channel_watch()`，复用 `CSource` poll 机制且不转移 descriptor 所有权 | Channel 静态/共享、格式、导出和安装消费者通过 |

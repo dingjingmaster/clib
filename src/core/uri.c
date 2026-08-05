@@ -4,6 +4,7 @@
 
 #include <errno.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 
 struct _CUriObject
@@ -389,6 +390,82 @@ int c_uri_object_get_authority (const CUriObject* uri, CUriAuthority* authority)
     return 0;
 }
 
+int c_uri_object_get_userinfo (const CUriObject* uri, CStringView* userInfo, bool* present)
+{
+    CUriAuthority authority;
+
+    if (uri == NULL || userInfo == NULL || present == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_uri_object_get_authority (uri, &authority) != 0)
+        return -1;
+    *userInfo = authority.userInfo;
+    *present = authority.hasUserInfo;
+    return 0;
+}
+
+static int c_uri_object_get_auth_part (const CUriObject* uri, size_t part, CStringView* value, bool* present)
+{
+    CStringView userInfo;
+    size_t      start;
+    size_t      end;
+    size_t      colon = SIZE_MAX;
+    size_t      semicolon = SIZE_MAX;
+    size_t      index;
+
+    if (c_uri_object_get_userinfo (uri, &userInfo, present) != 0 || value == NULL)
+        return -1;
+    if (!*present) {
+        *value = (CStringView){NULL, 0};
+        return 0;
+    }
+    for (index = 0; index < userInfo.size; ++index) {
+        if (userInfo.data[index] == ':' && colon == SIZE_MAX)
+            colon = index;
+        else if (userInfo.data[index] == ';' && semicolon == SIZE_MAX)
+            semicolon = index;
+    }
+    if (part == 2) {
+        if (semicolon == SIZE_MAX) {
+            *value = (CStringView){NULL, 0};
+            *present = false;
+        } else {
+            *value = c_string_view_from_data (userInfo.data + semicolon + 1, userInfo.size - semicolon - 1);
+        }
+        return 0;
+    }
+    start = part == 0 ? 0 : (colon == SIZE_MAX ? userInfo.size : colon + 1);
+    end = part == 0 ? (colon == SIZE_MAX ? (semicolon == SIZE_MAX ? userInfo.size : semicolon) : colon)
+                    : (semicolon == SIZE_MAX ? userInfo.size : semicolon);
+    if (start > end) {
+        errno = EILSEQ;
+        return -1;
+    }
+    if (part == 1 && colon == SIZE_MAX) {
+        *value = (CStringView){NULL, 0};
+        *present = false;
+    } else {
+        *value = c_string_view_from_data (userInfo.data + start, end - start);
+    }
+    return 0;
+}
+
+int c_uri_object_get_user (const CUriObject* uri, CStringView* user, bool* present)
+{
+    return c_uri_object_get_auth_part (uri, 0, user, present);
+}
+
+int c_uri_object_get_password (const CUriObject* uri, CStringView* password, bool* present)
+{
+    return c_uri_object_get_auth_part (uri, 1, password, present);
+}
+
+int c_uri_object_get_auth_params (const CUriObject* uri, CStringView* params, bool* present)
+{
+    return c_uri_object_get_auth_part (uri, 2, params, present);
+}
+
 CUriQueryIterator* c_uri_query_iterator_new (const CUriObject* uri)
 {
     CUriQueryIterator* iterator;
@@ -519,6 +596,74 @@ CUriObject* c_uri_object_resolve (const CUriObject* base, CStringView reference,
     c_free (serialized);
     c_free (path);
     return result;
+}
+
+CUriObject* c_uri_build (CUriFlags flags, CStringView scheme, CStringView userInfo, CStringView host, int port,
+                         CStringView path, CStringView query, CStringView fragment)
+{
+    size_t      size = 0;
+    size_t      offset = 0;
+    char*       text;
+    CUriObject* result;
+    size_t      errorOffset;
+
+    if (((uint32_t)flags & ~(uint32_t)(C_URI_FLAGS_ENCODED | C_URI_FLAGS_NON_DNS | C_URI_FLAGS_ENCODED_PATH |
+                                       C_URI_FLAGS_ENCODED_QUERY | C_URI_FLAGS_SCHEME_NORMALIZE)) != 0 ||
+        port < -1 || port > UINT16_MAX || (scheme.data == NULL && scheme.size != 0) ||
+        (userInfo.data == NULL && userInfo.size != 0) || (host.data == NULL && host.size != 0) ||
+        (path.data == NULL && path.size != 0) || (query.data == NULL && query.size != 0) ||
+        (fragment.data == NULL && fragment.size != 0)) {
+        errno = EINVAL;
+        return NULL;
+    }
+    if (scheme.size != 0)
+        size += scheme.size + 1;
+    if (host.size != 0 || userInfo.size != 0)
+        size += 2 + userInfo.size + (userInfo.size != 0 ? 1 : 0) + host.size + (port >= 0 ? 6 : 0);
+    size += path.size + (query.size != 0 ? query.size + 1 : 0) + (fragment.size != 0 ? fragment.size + 1 : 0) + 1;
+    text = (char*)c_malloc (size);
+    if (text == NULL)
+        return NULL;
+    if (scheme.size != 0) {
+        memcpy (text + offset, scheme.data, scheme.size);
+        offset += scheme.size;
+        text[offset++] = ':';
+    }
+    if (host.size != 0 || userInfo.size != 0) {
+        memcpy (text + offset, "//", 2);
+        offset += 2;
+        if (userInfo.size != 0) {
+            memcpy (text + offset, userInfo.data, userInfo.size);
+            offset += userInfo.size;
+            text[offset++] = '@';
+        }
+        memcpy (text + offset, host.data, host.size);
+        offset += host.size;
+        if (port >= 0)
+            offset += (size_t)snprintf (text + offset, 7, ":%d", port);
+    }
+    memcpy (text + offset, path.data, path.size);
+    offset += path.size;
+    if (query.size != 0) {
+        text[offset++] = '?';
+        memcpy (text + offset, query.data, query.size);
+        offset += query.size;
+    }
+    if (fragment.size != 0) {
+        text[offset++] = '#';
+        memcpy (text + offset, fragment.data, fragment.size);
+        offset += fragment.size;
+    }
+    text[offset] = '\0';
+    result = c_uri_object_new ((CStringView){text, offset}, &errorOffset);
+    c_free (text);
+    return result;
+}
+
+CUriObject* c_uri_join (CUriFlags flags, CStringView scheme, CStringView userInfo, CStringView host, int port,
+                        CStringView path, CStringView query, CStringView fragment)
+{
+    return c_uri_build (flags, scheme, userInfo, host, port, path, query, fragment);
 }
 
 int c_uri_percent_decode (CStringView text, char* buffer, size_t capacity, size_t* required)

@@ -4,7 +4,6 @@
 #include "tree.h"
 
 /* NOLINTBEGIN(bugprone-reserved-identifier): project-required C struct tag format. */
-typedef struct _CTreeNode CTreeNode;
 /* NOLINTEND(bugprone-reserved-identifier) */
 
 struct _CTreeNode

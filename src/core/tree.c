@@ -510,10 +510,90 @@ bool c_tree_visit (CTree* tree, CTreeVisitFunc visit, void* userData)
     while (node != NULL) {
         CTreeNode* next = c_tree_node_next_internal (node);
 
-        if (visit (node->key, node->value, userData)) {
+        if (visit (node->key, node->value, userData))
             return true;
-        }
         node = next;
     }
     return false;
+}
+
+CTreeNode* c_tree_node_first (const CTree* tree)
+{
+    if (tree == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    return c_tree_node_first_internal (tree);
+}
+
+CTreeNode* c_tree_node_last (const CTree* tree)
+{
+    if (tree == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    return c_tree_node_last_internal (tree);
+}
+
+CTreeNode* c_tree_node_next (const CTreeNode* node)
+{
+    if (node == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    return c_tree_node_next_internal (node);
+}
+
+CTreeNode* c_tree_node_previous (const CTreeNode* node)
+{
+    if (node == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    return c_tree_node_previous_internal (node);
+}
+
+CTreeNode* c_tree_lookup_node (const CTree* tree, const void* lookupKey)
+{
+    if (tree == NULL || lookupKey == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    return c_tree_node_find_internal (tree, lookupKey);
+}
+
+CTreeNode* c_tree_lower_bound_node (const CTree* tree, const void* lookupKey)
+{
+    if (tree == NULL || lookupKey == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    return c_tree_node_lower_bound_internal (tree, lookupKey);
+}
+
+CTreeNode* c_tree_upper_bound_node (const CTree* tree, const void* lookupKey)
+{
+    if (tree == NULL || lookupKey == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    return c_tree_node_upper_bound_internal (tree, lookupKey);
+}
+
+void* c_tree_node_key (const CTreeNode* node)
+{
+    if (node == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    return node->key;
+}
+
+void* c_tree_node_value (const CTreeNode* node)
+{
+    if (node == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    return node->value;
 }

@@ -108,7 +108,10 @@ C_API int c_sequence_iterator_remove (CSequenceIterator* iterator);
  * @param value: 可选拥有型输出。
  * @return 成功返回 0；失败返回 -1。
  */
-C_API int c_sequence_iterator_steal (CSequenceIterator* iterator, void** value);
+C_API int        c_sequence_iterator_steal (CSequenceIterator* iterator, void** value);
+C_API int        c_sequence_iterator_is_begin (const CSequenceIterator* iterator, bool* result);
+C_API int        c_sequence_iterator_is_end (const CSequenceIterator* iterator, bool* result);
+C_API CSequence* c_sequence_iterator_sequence (const CSequenceIterator* iterator);
 
 C_END_EXTERN_C
 #endif

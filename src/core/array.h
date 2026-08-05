@@ -43,7 +43,9 @@ C_API CArray* c_array_new_take (void* data, size_t size, size_t elementSize, CDe
  * @brief 释放数组和剩余元素。
  * @param array: 数组，可以为 NULL。
  */
-C_API void c_array_free (CArray* array);
+C_API void    c_array_free (CArray* array);
+C_API CArray* c_array_ref (CArray* array);
+C_API void    c_array_unref (CArray* array);
 
 /**
  * @brief 获取元素数。
@@ -183,7 +185,9 @@ C_API CArray* c_array_copy (const CArray* array, CElementCopyFunc copy, void* us
  * @return 成功返回 0；参数无效返回 -1。
  * @note 不执行元素析构；使用 c_free() 或 free() 释放 *data。
  */
-C_API int c_array_to_data (CArray* array, void** data, size_t* size);
+C_API int  c_array_to_data (CArray* array, void** data, size_t* size);
+C_API int  c_array_sort (CArray* array, CCompareFunc compare);
+C_API void c_array_foreach (CArray* array, CVisitFunc visit, void* userData);
 
 C_END_EXTERN_C
 

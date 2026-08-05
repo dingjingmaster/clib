@@ -41,7 +41,9 @@ C_API CPointerArray* c_pointer_array_new_take (void** data, size_t count, CDestr
  * @brief 释放数组和元素。
  * @param array: 数组，可以为 NULL。
  */
-C_API void c_pointer_array_free (CPointerArray* array);
+C_API void           c_pointer_array_free (CPointerArray* array);
+C_API CPointerArray* c_pointer_array_ref (CPointerArray* array);
+C_API void           c_pointer_array_unref (CPointerArray* array);
 
 /**
  * @brief 获取元素数。
@@ -209,6 +211,8 @@ C_API int c_pointer_array_to_data (CPointerArray* array, void*** data, size_t* s
  * @param userData: 回调数据。
  */
 C_API void c_pointer_array_visit (CPointerArray* array, CVisitFunc visit, void* userData);
+C_API int  c_pointer_array_sort (CPointerArray* array, CCompareFunc compare);
+C_API void c_pointer_array_foreach (CPointerArray* array, CVisitFunc visit, void* userData);
 
 C_END_EXTERN_C
 

@@ -477,7 +477,15 @@ int c_context_query (CContext* context, int priority, int64_t* timeoutUs, CPollF
     }
     ++count;
     for (index = 0; index < sourceCount; ++index) {
+        int64_t sourceTimeoutUs = -1;
+        bool    sourceReady = false;
         entry = entries[index];
+        if (entry->query (entry->source, &sourceTimeoutUs, &sourceReady)) {
+            if (sourceReady)
+                *timeoutUs = 0;
+            else if (sourceTimeoutUs >= 0 && (*timeoutUs < 0 || sourceTimeoutUs < *timeoutUs))
+                *timeoutUs = sourceTimeoutUs;
+        }
         if (c_source_get_poll_fd ((const CSource*)entry->source, &pollFd)) {
             if (count < capacity)
                 fds[count] = pollFd;

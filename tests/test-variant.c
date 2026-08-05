@@ -172,6 +172,33 @@ int main (void)
     assert (c_variant_get_child (tuple, 1, &child) == 0 && c_variant_type (child) == C_VARIANT_TYPE_BOOLEAN);
     c_variant_unref (child);
     assert (c_variant_ref (stringValue) == stringValue);
+    {
+        CVariant*   formatted = c_variant_new_format ("(is)", 42, "format");
+        CVariant*   formattedChildren[] = {integerValue, integerValue};
+        CVariant*   formattedArray = c_variant_new_format ("ax", (size_t)2, formattedChildren);
+        CVariant**  extracted = NULL;
+        CVariant**  extractedArray = NULL;
+        CStringView formattedText = {NULL, 0};
+        int32_t     formattedInteger = 0;
+        size_t      formattedCount = 0;
+        size_t      extractedCount = 0;
+
+        assert (formatted != NULL);
+        assert (formattedArray != NULL);
+        assert (c_variant_get_format (formatted, "(is)", &formattedInteger, &formattedText) == 0 &&
+                formattedInteger == 42 && formattedText.size == 6 && strcmp (formattedText.data, "format") == 0);
+        assert (c_variant_get_format (formattedArray, "ax", &formattedCount, &extractedArray) == 0 &&
+                formattedCount == 2 && extractedArray[0] != NULL && extractedArray[1] != NULL);
+        assert (c_variant_dup_children (formatted, &extracted, &extractedCount) == 0 && extractedCount == 2);
+        c_variant_unref (extractedArray[0]);
+        c_variant_unref (extractedArray[1]);
+        c_variant_unref (extracted[0]);
+        c_variant_unref (extracted[1]);
+        c_free (extractedArray);
+        c_free (extracted);
+        c_variant_unref (formatted);
+        c_variant_unref (formattedArray);
+    }
     c_variant_unref (booleanValue);
     c_variant_unref (doubleValue);
     c_variant_unref (integerValue);

@@ -1,10 +1,17 @@
 #include "charset.h"
 
+#include "system-info.h"
 #include "unicode.h"
 #include "utf8.h"
 
+#include <clib/memory.h>
+
 #include <errno.h>
 #include <stdint.h>
+
+#if !defined(_WIN32)
+#include <iconv.h>
+#endif
 
 static bool c_charset_valid (CCharsetEncoding encoding)
 {
@@ -859,4 +866,124 @@ int c_charset_convert_with_fallback (CStringView text, CCharsetEncoding from, CC
         inputOffset = nextOffset;
     }
     return 0;
+}
+
+int c_charset_convert_named (CStringView text, const char* fromCodeset, const char* toCodeset, char** result,
+                             size_t* bytesRead, size_t* bytesWritten)
+{
+#if defined(_WIN32)
+    (void)text;
+    (void)fromCodeset;
+    (void)toCodeset;
+    (void)bytesRead;
+    (void)bytesWritten;
+    if (result == NULL || fromCodeset == NULL || toCodeset == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    errno = ENOTSUP;
+    return -1;
+#else
+    iconv_t converter;
+    char*   output;
+    char*   outputCursor;
+    char*   inputCursor;
+    size_t  inputRemaining;
+    size_t  outputCapacity;
+    size_t  outputWritten;
+
+    if (result == NULL || fromCodeset == NULL || toCodeset == NULL || (text.data == NULL && text.size != 0)) {
+        errno = EINVAL;
+        return -1;
+    }
+    converter = iconv_open (toCodeset, fromCodeset);
+    if (converter == (iconv_t)-1)
+        return -1;
+    outputCapacity = text.size > (SIZE_MAX - 16) / 2 ? SIZE_MAX : text.size * 2 + 16;
+    if (outputCapacity == SIZE_MAX) {
+        iconv_close (converter);
+        errno = EOVERFLOW;
+        return -1;
+    }
+    output = (char*)c_malloc (outputCapacity);
+    if (output == NULL) {
+        iconv_close (converter);
+        return -1;
+    }
+    inputCursor = (char*)text.data;
+    inputRemaining = text.size;
+    outputCursor = output;
+    while (true) {
+        size_t outputRemaining = outputCapacity - (size_t)(outputCursor - output) - 1;
+        if (iconv (converter, &inputCursor, &inputRemaining, &outputCursor, &outputRemaining) != (size_t)-1)
+            break;
+        if (errno != E2BIG) {
+            c_free (output);
+            iconv_close (converter);
+            return -1;
+        }
+        outputWritten = (size_t)(outputCursor - output);
+        if (outputCapacity > SIZE_MAX / 2) {
+            c_free (output);
+            iconv_close (converter);
+            errno = EOVERFLOW;
+            return -1;
+        }
+        {
+            char* expanded;
+            outputCapacity *= 2;
+            expanded = (char*)c_realloc (output, outputCapacity);
+            if (expanded == NULL) {
+                c_free (output);
+                iconv_close (converter);
+                return -1;
+            }
+            output = expanded;
+        }
+        outputCursor = output + outputWritten;
+    }
+    outputWritten = (size_t)(outputCursor - output);
+    output[outputWritten] = '\0';
+    iconv_close (converter);
+    if (bytesRead != NULL)
+        *bytesRead = text.size - inputRemaining;
+    if (bytesWritten != NULL)
+        *bytesWritten = outputWritten;
+    *result = output;
+    return 0;
+#endif
+}
+
+static int c_charset_convert_current_locale (CStringView text, const char* target, const char* source, char** result,
+                                             size_t* bytesRead, size_t* bytesWritten)
+{
+    char* codeset;
+    int   status;
+
+    if (c_system_get_codeset (&codeset) != 0)
+        return -1;
+    status = c_charset_convert_named (text, source == NULL ? codeset : source, target == NULL ? codeset : target,
+                                      result, bytesRead, bytesWritten);
+    c_free (codeset);
+    return status;
+}
+
+int c_locale_to_utf8 (CStringView text, char** result, size_t* bytesRead, size_t* bytesWritten)
+{
+    return c_charset_convert_current_locale (text, "UTF-8", NULL, result, bytesRead, bytesWritten);
+}
+
+int c_locale_from_utf8 (CStringView text, char** result, size_t* bytesRead, size_t* bytesWritten)
+{
+    return c_charset_convert_current_locale (text, NULL, "UTF-8", result, bytesRead, bytesWritten);
+}
+
+int c_filename_to_utf8 (CStringView text, char** result, size_t* bytesRead, size_t* bytesWritten)
+{
+    return c_locale_to_utf8 (text, result, bytesRead, bytesWritten);
+}
+
+int c_filename_from_utf8 (CStringView text, char** result, size_t* bytesRead, size_t* bytesWritten)
+{
+    return c_locale_from_utf8 (text, result, bytesRead, bytesWritten);
 }

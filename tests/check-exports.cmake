@@ -48,6 +48,8 @@ set(
     c_array_data_mutable
     c_array_element_size
     c_array_free
+    c_array_ref
+    c_array_unref
     c_array_get
     c_array_get_mutable
     c_array_insert
@@ -62,6 +64,8 @@ set(
     c_array_resize
     c_array_size
     c_array_to_data
+    c_array_sort
+    c_array_foreach
     c_byte_array_append
     c_byte_array_capacity
     c_byte_array_clear
@@ -255,6 +259,11 @@ set(
     c_charset_convert
     c_charset_convert_with_error
     c_charset_convert_with_fallback
+    c_charset_convert_named
+    c_locale_to_utf8
+    c_locale_from_utf8
+    c_filename_to_utf8
+    c_filename_from_utf8
     c_bytes_unref_to_data
     c_calloc
     c_malloc0
@@ -299,6 +308,8 @@ set(
     c_environment_unset
     c_path_is_absolute
     c_path_join
+    c_build_path
+    c_build_filename
     c_path_basename
     c_path_dirname
     c_file_read_all
@@ -311,6 +322,10 @@ set(
     c_file_rename
     c_file_set_mode
     c_file_get_mode
+    c_file_test
+    c_file_get_contents
+    c_file_set_contents
+    c_file_set_contents_atomic
     c_directory_list
     c_directory_open
     c_directory_next
@@ -523,11 +538,16 @@ set(
     c_sequence_iterator_remove
     c_sequence_iterator_replace
     c_sequence_iterator_steal
+    c_sequence_iterator_is_begin
+    c_sequence_iterator_is_end
+    c_sequence_iterator_sequence
     c_forward_list_clear
     c_forward_list_copy
     c_forward_list_find
     c_forward_list_find_with
     c_forward_list_free
+    c_forward_list_ref
+    c_forward_list_unref
     c_forward_list_front
     c_forward_list_front_node
     c_forward_list_insert_after
@@ -545,8 +565,12 @@ set(
     c_forward_list_size
     c_forward_list_steal_node
     c_forward_list_visit
+    c_forward_list_sort
+    c_forward_list_foreach
     c_slist_new
     c_slist_free
+    c_slist_ref
+    c_slist_unref
     c_slist_size
     c_slist_is_empty
     c_slist_front
@@ -565,15 +589,31 @@ set(
     c_slist_clear
     c_slist_copy
     c_slist_visit
+    c_slist_sort
+    c_slist_foreach
     c_stdio_fopen
     c_stdio_remove
     c_stdio_rename
     c_stdio_stat
+    c_stdio_fdopen
+    c_stdio_freopen
+    c_stdio_access
+    c_stdio_chdir
+    c_stdio_unlink
+    c_stdio_rmdir
+    c_stdio_chmod
+    c_stdio_mkdir
+    c_stdio_open
+    c_stdio_creat
+    c_stdio_close
+    c_stdio_lstat
     c_test_runner_new
     c_test_runner_free
     c_test_runner_add
     c_test_runner_run
     c_test_runner_size
+    c_test_runner_run_one
+    c_test_runner_get_name
     c_hash_table_add
     c_hash_table_clear
     c_hash_table_contains
@@ -643,6 +683,8 @@ set(
     c_pointer_array_find
     c_pointer_array_find_with
     c_pointer_array_free
+    c_pointer_array_ref
+    c_pointer_array_unref
     c_pointer_array_get
     c_pointer_array_insert
     c_pointer_array_new
@@ -658,6 +700,8 @@ set(
     c_pointer_array_steal_fast
     c_pointer_array_to_data
     c_pointer_array_visit
+    c_pointer_array_sort
+    c_pointer_array_foreach
     c_quark_from_static_string
     c_quark_from_string
     c_quark_to_string
@@ -865,10 +909,15 @@ set(
     c_mo_catalog_translate_context
     c_mo_catalog_translate_plural
     c_mo_catalog_translate_context_plural
+    c_gettext
+    c_dgettext
+    c_ngettext
+    c_dngettext
     c_plural_index
     c_log_emit
     c_log_router_add
     c_log_router_emit
+    c_log_router_set_writer
     c_log_router_free
     c_log_router_get_fatal_mask
     c_log_router_new
@@ -1039,6 +1088,7 @@ set(
     c_variant_dup_string_array
     c_variant_dup_object_path_array
     c_variant_get_format
+    c_variant_dup_children
     c_variant_parse_text
     c_variant_new_from_data
     c_variant_dup_data
@@ -1139,8 +1189,14 @@ set(
     c_uri_object_get
     c_uri_object_get_view
     c_uri_object_get_authority
+    c_uri_object_get_userinfo
+    c_uri_object_get_user
+    c_uri_object_get_password
+    c_uri_object_get_auth_params
     c_uri_object_to_string
     c_uri_object_resolve
+    c_uri_build
+    c_uri_join
     c_uri_query_iterator_new
     c_uri_query_iterator_free
     c_uri_query_iterator_next
@@ -1303,6 +1359,15 @@ set(
     c_tree_size
     c_tree_steal
     c_tree_visit
+    c_tree_node_first
+    c_tree_node_last
+    c_tree_node_next
+    c_tree_node_previous
+    c_tree_lookup_node
+    c_tree_lower_bound_node
+    c_tree_upper_bound_node
+    c_tree_node_key
+    c_tree_node_value
     c_tree_iterator_first
     c_tree_iterator_free
     c_tree_iterator_get

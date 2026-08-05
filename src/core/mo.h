@@ -33,6 +33,12 @@ C_API int c_mo_catalog_translate_plural (const CMoCatalog* catalog, CStringView 
 /** 按 GNU gettext context 查询双形式翻译；未命中时返回对应原文副本。 */
 C_API int c_mo_catalog_translate_context_plural (const CMoCatalog* catalog, CStringView context, CStringView msgid,
                                                  CStringView msgidPlural, uint64_t n, char** translation);
+C_API int c_gettext (const CMoCatalog* catalog, CStringView msgid, char** translation);
+C_API int c_dgettext (const CMoCatalog* catalog, CStringView domain, CStringView msgid, char** translation);
+C_API int c_ngettext (const CMoCatalog* catalog, CStringView msgid, CStringView msgidPlural, uint64_t n,
+                      char** translation);
+C_API int c_dngettext (const CMoCatalog* catalog, CStringView domain, CStringView msgid, CStringView msgidPlural,
+                       uint64_t n, char** translation);
 
 C_END_EXTERN_C
 

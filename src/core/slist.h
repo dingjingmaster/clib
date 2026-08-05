@@ -11,6 +11,8 @@ typedef CForwardListNode CSListNode;
 
 C_API CSList*     c_slist_new (CDestroyNotify destroy);
 C_API void        c_slist_free (CSList* list);
+C_API CSList*     c_slist_ref (CSList* list);
+C_API void        c_slist_unref (CSList* list);
 C_API size_t      c_slist_size (const CSList* list);
 C_API bool        c_slist_is_empty (const CSList* list);
 C_API void*       c_slist_front (const CSList* list);
@@ -29,6 +31,8 @@ C_API void        c_slist_reverse (CSList* list);
 C_API void        c_slist_clear (CSList* list);
 C_API CSList*     c_slist_copy (const CSList* list, CCopyFunc copy, void* userData, CDestroyNotify destroy);
 C_API void        c_slist_visit (CSList* list, CVisitFunc visit, void* userData);
+C_API int         c_slist_sort (CSList* list, CCompareFunc compare);
+C_API void        c_slist_foreach (CSList* list, CVisitFunc visit, void* userData);
 
 C_END_EXTERN_C
 

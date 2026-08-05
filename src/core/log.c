@@ -21,6 +21,8 @@ struct _CLogRouter
     size_t        capacity;
     uint64_t      nextId;
     CLogLevelMask fatalMask;
+    CLogWriter    writer;
+    void*         writerData;
 };
 
 static int c_log_validate (CStringView domain, CLogLevel level, CStringView message, const CLogField* fields,
@@ -192,5 +194,18 @@ int c_log_router_emit (const CLogRouter* router, CStringView domain, CLogLevel l
         if ((handler->levels & bit) != 0 && c_log_domain_equal (handler->domain, domain))
             handler->callback (domain, level, message, fields, count, handler->userData);
     }
+    if (router->writer != NULL)
+        router->writer (domain, level, message, fields, count, router->writerData);
+    return 0;
+}
+
+int c_log_router_set_writer (CLogRouter* router, CLogWriter writer, void* userData)
+{
+    if (router == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    router->writer = writer;
+    router->writerData = userData;
     return 0;
 }

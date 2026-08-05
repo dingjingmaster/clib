@@ -221,3 +221,34 @@ int c_sequence_iterator_steal (CSequenceIterator* iterator, void** value)
 {
     return c_sequence_iterator_remove_internal (iterator, false, value);
 }
+
+int c_sequence_iterator_is_begin (const CSequenceIterator* iterator, bool* result)
+{
+    if (iterator == NULL || result == NULL || c_sequence_iterator_validate (iterator) != 0) {
+        errno = EINVAL;
+        return -1;
+    }
+    *result = iterator->state == C_SEQUENCE_ITERATOR_BEFORE ||
+              (iterator->state == C_SEQUENCE_ITERATOR_CURRENT &&
+               iterator->current == c_sequence_node_first_internal (iterator->sequence));
+    return 0;
+}
+
+int c_sequence_iterator_is_end (const CSequenceIterator* iterator, bool* result)
+{
+    if (iterator == NULL || result == NULL || c_sequence_iterator_validate (iterator) != 0) {
+        errno = EINVAL;
+        return -1;
+    }
+    *result = iterator->state == C_SEQUENCE_ITERATOR_AFTER ||
+              (iterator->state == C_SEQUENCE_ITERATOR_CURRENT &&
+               iterator->current == c_sequence_node_last_internal (iterator->sequence));
+    return 0;
+}
+
+CSequence* c_sequence_iterator_sequence (const CSequenceIterator* iterator)
+{
+    if (iterator == NULL || c_sequence_iterator_validate (iterator) != 0)
+        return NULL;
+    return iterator->sequence;
+}

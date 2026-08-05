@@ -8,6 +8,14 @@ void c_slist_free (CSList* list)
 {
     c_forward_list_free (list);
 }
+CSList* c_slist_ref (CSList* list)
+{
+    return c_forward_list_ref (list);
+}
+void c_slist_unref (CSList* list)
+{
+    c_forward_list_unref (list);
+}
 size_t c_slist_size (const CSList* list)
 {
     return c_forward_list_size (list);
@@ -79,4 +87,12 @@ CSList* c_slist_copy (const CSList* list, CCopyFunc copy, void* userData, CDestr
 void c_slist_visit (CSList* list, CVisitFunc visit, void* userData)
 {
     c_forward_list_visit (list, visit, userData);
+}
+int c_slist_sort (CSList* list, CCompareFunc compare)
+{
+    return c_forward_list_sort (list, compare);
+}
+void c_slist_foreach (CSList* list, CVisitFunc visit, void* userData)
+{
+    c_forward_list_foreach (list, visit, userData);
 }

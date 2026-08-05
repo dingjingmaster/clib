@@ -1,4 +1,5 @@
 #include <clib/charset.h>
+#include <clib/memory.h>
 #include <clib/utf8.h>
 
 #include <assert.h>
@@ -288,6 +289,26 @@ static void test_charset_convert (void)
     }
 }
 
+static void test_named_charset_convert (void)
+{
+    char*  converted = NULL;
+    size_t bytesRead = 0;
+    size_t bytesWritten = 0;
+
+    assert (c_charset_convert_named (c_string_view_from_cstr ("caf\303\251"), "UTF-8", "ISO-8859-1", &converted,
+                                     &bytesRead, &bytesWritten) == 0);
+    assert (bytesRead == 5 && bytesWritten == 4 && memcmp (converted, "caf\351", 4) == 0);
+    c_free (converted);
+    converted = NULL;
+    assert (c_charset_convert_named (c_string_view_from_cstr ("caf\351"), "ISO-8859-1", "UTF-8", &converted, NULL,
+                                     NULL) == 0);
+    assert (strcmp (converted, "caf\303\251") == 0);
+    c_free (converted);
+    assert (c_locale_to_utf8 (c_string_view_from_cstr ("plain"), &converted, NULL, NULL) == 0);
+    assert (strcmp (converted, "plain") == 0);
+    c_free (converted);
+}
+
 int main (void)
 {
     test_valid ();
@@ -297,6 +318,7 @@ int main (void)
     test_word_next ();
     test_sentence_next ();
     test_charset_convert ();
+    test_named_charset_convert ();
     assert (c_utf8_validate (c_string_view_from_data (NULL, 0)));
     return 0;
 }

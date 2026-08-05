@@ -25,7 +25,9 @@ C_API CForwardList* c_forward_list_new (CDestroyNotify destroy);
  * @brief 释放链表及其剩余元素。
  * @param list: 链表，可以为 NULL。
  */
-C_API void c_forward_list_free (CForwardList* list);
+C_API void          c_forward_list_free (CForwardList* list);
+C_API CForwardList* c_forward_list_ref (CForwardList* list);
+C_API void          c_forward_list_unref (CForwardList* list);
 
 /**
  * @brief 获取元素数。
@@ -181,6 +183,8 @@ C_API CForwardList* c_forward_list_copy (const CForwardList* list, CCopyFunc cop
  * @note 回调期间不得结构性修改 list。
  */
 C_API void c_forward_list_visit (CForwardList* list, CVisitFunc visit, void* userData);
+C_API int  c_forward_list_sort (CForwardList* list, CCompareFunc compare);
+C_API void c_forward_list_foreach (CForwardList* list, CVisitFunc visit, void* userData);
 
 C_END_EXTERN_C
 

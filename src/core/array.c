@@ -2,9 +2,11 @@
 
 #include <clib/checked-math.h>
 #include <clib/memory.h>
+#include <clib/ref-count.h>
 
 #include <errno.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include <string.h>
 
 struct _CArray
@@ -14,6 +16,7 @@ struct _CArray
     size_t         capacity;
     size_t         elementSize;
     CDestroyNotify destroy;
+    CRefCount      refCount;
 };
 
 /* NOLINTNEXTLINE(bugprone-easily-swappable-parameters): stable public API order. */
@@ -32,6 +35,7 @@ CArray* c_array_new_capacity (size_t elementSize, size_t capacity, CDestroyNotif
     }
     array->elementSize = elementSize;
     array->destroy = destroy;
+    c_ref_count_init (&array->refCount);
     if (c_array_reserve (array, capacity) != 0) {
         c_free (array);
         return NULL;
@@ -67,6 +71,7 @@ CArray* c_array_new_take (void* data, size_t size, size_t elementSize, CDestroyN
     array->capacity = size;
     array->elementSize = elementSize;
     array->destroy = destroy;
+    c_ref_count_init (&array->refCount);
     return array;
 }
 
@@ -88,9 +93,26 @@ void c_array_clear (CArray* array)
 
 void c_array_free (CArray* array)
 {
+    c_array_unref (array);
+}
+
+CArray* c_array_ref (CArray* array)
+{
+    if (array == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    c_ref_count_inc (&array->refCount);
+    return array;
+}
+
+void c_array_unref (CArray* array)
+{
     if (array == NULL) {
         return;
     }
+    if (!c_ref_count_dec (&array->refCount))
+        return;
     c_array_clear (array);
     c_free (array->data);
     c_free (array);
@@ -390,7 +412,7 @@ CArray* c_array_copy (const CArray* array, CElementCopyFunc copy, void* userData
 
 int c_array_to_data (CArray* array, void** data, size_t* size)
 {
-    if (array == NULL || data == NULL || size == NULL) {
+    if (array == NULL || data == NULL || size == NULL || !c_ref_count_compare (&array->refCount, 1)) {
         errno = EINVAL;
         return -1;
     }
@@ -398,4 +420,25 @@ int c_array_to_data (CArray* array, void** data, size_t* size)
     *size = array->size;
     c_free (array);
     return 0;
+}
+
+int c_array_sort (CArray* array, CCompareFunc compare)
+{
+    if (array == NULL || compare == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    qsort (array->data, array->size, array->elementSize, compare);
+    return 0;
+}
+
+void c_array_foreach (CArray* array, CVisitFunc visit, void* userData)
+{
+    size_t index;
+    if (array == NULL || visit == NULL) {
+        errno = EINVAL;
+        return;
+    }
+    for (index = 0; index < array->size; ++index)
+        visit (array->data + index * array->elementSize, userData);
 }

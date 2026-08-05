@@ -18,6 +18,15 @@ typedef enum
     C_FILE_TYPE_SPECIAL
 } CFileType;
 
+typedef enum
+{
+    C_FILE_TEST_EXISTS = 1u << 0,
+    C_FILE_TEST_IS_REGULAR = 1u << 1,
+    C_FILE_TEST_IS_DIRECTORY = 1u << 2,
+    C_FILE_TEST_IS_SYMLINK = 1u << 3,
+    C_FILE_TEST_IS_EXECUTABLE = 1u << 4
+} CFileTest;
+
 /**
  * @brief 查询路径的文件类型。
  * @param path: 平台原生窄字符路径。
@@ -94,7 +103,11 @@ C_API int c_file_rename (const char* source, const char* destination);
  */
 C_API int c_file_set_mode (const char* path, unsigned int mode);
 /** @brief 获取文件权限模式；Windows 返回可读/可写映射。 */
-C_API int c_file_get_mode (const char* path, unsigned int* mode);
+C_API int  c_file_get_mode (const char* path, unsigned int* mode);
+C_API bool c_file_test (const char* path, CFileTest test);
+C_API int  c_file_get_contents (const char* path, void** data, size_t* size);
+C_API int  c_file_set_contents (const char* path, const void* data, size_t size);
+C_API int  c_file_set_contents_atomic (const char* path, const void* data, size_t size);
 
 C_END_EXTERN_C
 

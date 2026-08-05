@@ -53,6 +53,9 @@ static void test_uri_parse (void)
         CStringView        path;
         CStringView        key;
         CStringView        value;
+        CStringView        user;
+        CStringView        password;
+        CStringView        authParams;
         CUriAuthority      authority;
         CUriQueryIterator* query;
         bool               present;
@@ -66,6 +69,7 @@ static void test_uri_parse (void)
         assert (c_uri_object_get_view (object, &view) == 0 && view->hasScheme);
         assert (c_uri_object_get_authority (object, &authority) == 0 && !authority.hasPort &&
                 c_string_view_equal (authority.host, c_string_view_from_cstr ("example.test")));
+        assert (c_uri_object_get_user (object, &user, &present) == 0 && !present);
         assert (c_uri_object_get (object, C_URI_COMPONENT_PATH, &path, &present) == 0 && present &&
                 c_string_view_equal (path, c_string_view_from_cstr ("/a%20b")));
         query = c_uri_query_iterator_new (object);
@@ -84,6 +88,19 @@ static void test_uri_parse (void)
         c_free (serialized);
         c_uri_object_free (resolved);
         c_uri_object_free (copy);
+        c_uri_object_free (object);
+
+        object = c_uri_build (C_URI_FLAGS_NONE, c_string_view_from_cstr ("https"),
+                              c_string_view_from_cstr ("alice:secret;token"), c_string_view_from_cstr ("example.test"),
+                              443, c_string_view_from_cstr ("/index"), c_string_view_from_cstr ("a=1"),
+                              c_string_view_from_cstr ("top"));
+        assert (object != NULL);
+        assert (c_uri_object_get_user (object, &user, &present) == 0 && present &&
+                c_string_view_equal (user, c_string_view_from_cstr ("alice")));
+        assert (c_uri_object_get_password (object, &password, &present) == 0 && present &&
+                c_string_view_equal (password, c_string_view_from_cstr ("secret")));
+        assert (c_uri_object_get_auth_params (object, &authParams, &present) == 0 && present &&
+                c_string_view_equal (authParams, c_string_view_from_cstr ("token")));
         c_uri_object_free (object);
     }
 }

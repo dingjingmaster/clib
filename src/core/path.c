@@ -5,6 +5,7 @@
 #include <clib/string-util.h>
 
 #include <errno.h>
+#include <stdarg.h>
 #include <stddef.h>
 #include <string.h>
 
@@ -170,4 +171,64 @@ char* c_path_dirname (const char* path)
         ++separator;
 #endif
     return c_path_copy_range (path, 0, separator);
+}
+
+char* c_build_path (const char* separator, const char* first, ...)
+{
+    va_list     arguments;
+    char*       result;
+    const char* part;
+
+    if (separator == NULL || first == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    result = c_strdup (first);
+    if (result == NULL)
+        return NULL;
+    va_start (arguments, first);
+    while ((part = va_arg (arguments, const char*)) != NULL) {
+        size_t resultSize = strlen (result);
+        size_t separatorSize = strlen (separator);
+        size_t partSize = strlen (part);
+        char*  expanded = (char*)c_realloc (result, resultSize + separatorSize + partSize + 1);
+        if (expanded == NULL) {
+            c_free (result);
+            va_end (arguments);
+            return NULL;
+        }
+        memcpy (expanded + resultSize, separator, separatorSize);
+        memcpy (expanded + resultSize + separatorSize, part, partSize + 1);
+        result = expanded;
+    }
+    va_end (arguments);
+    return result;
+}
+
+char* c_build_filename (const char* first, ...)
+{
+    va_list     arguments;
+    char*       result;
+    const char* part;
+
+    if (first == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    result = c_strdup (first);
+    if (result == NULL)
+        return NULL;
+    va_start (arguments, first);
+    while ((part = va_arg (arguments, const char*)) != NULL) {
+        char* joined = c_path_join (result, part);
+        if (joined == NULL) {
+            c_free (result);
+            va_end (arguments);
+            return NULL;
+        }
+        c_free (result);
+        result = joined;
+    }
+    va_end (arguments);
+    return result;
 }

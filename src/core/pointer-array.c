@@ -2,8 +2,10 @@
 
 #include <clib/checked-math.h>
 #include <clib/memory.h>
+#include <clib/ref-count.h>
 
 #include <errno.h>
+#include <stdlib.h>
 #include <string.h>
 
 struct _CPointerArray
@@ -12,6 +14,7 @@ struct _CPointerArray
     size_t         size;
     size_t         capacity;
     CDestroyNotify destroy;
+    CRefCount      refCount;
 };
 
 CPointerArray* c_pointer_array_new_capacity (size_t capacity, CDestroyNotify destroy)
@@ -23,6 +26,7 @@ CPointerArray* c_pointer_array_new_capacity (size_t capacity, CDestroyNotify des
         return NULL;
     }
     array->destroy = destroy;
+    c_ref_count_init (&array->refCount);
     if (c_pointer_array_reserve (array, capacity) != 0) {
         c_free (array);
         return NULL;
@@ -72,6 +76,7 @@ CPointerArray* c_pointer_array_new_take (void** data, size_t count, CDestroyNoti
     array->size = count;
     array->capacity = count;
     array->destroy = destroy;
+    c_ref_count_init (&array->refCount);
     return array;
 }
 
@@ -94,9 +99,26 @@ void c_pointer_array_clear (CPointerArray* array)
 
 void c_pointer_array_free (CPointerArray* array)
 {
+    c_pointer_array_unref (array);
+}
+
+CPointerArray* c_pointer_array_ref (CPointerArray* array)
+{
+    if (array == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    c_ref_count_inc (&array->refCount);
+    return array;
+}
+
+void c_pointer_array_unref (CPointerArray* array)
+{
     if (array == NULL) {
         return;
     }
+    if (!c_ref_count_dec (&array->refCount))
+        return;
     c_pointer_array_clear (array);
     c_free ((void*)array->data);
     c_free (array);
@@ -431,7 +453,7 @@ CPointerArray* c_pointer_array_copy (const CPointerArray* array, CCopyFunc copy,
 
 int c_pointer_array_to_data (CPointerArray* array, void*** data, size_t* size)
 {
-    if (array == NULL || data == NULL || size == NULL) {
+    if (array == NULL || data == NULL || size == NULL || !c_ref_count_compare (&array->refCount, 1)) {
         errno = EINVAL;
         return -1;
     }
@@ -451,4 +473,19 @@ void c_pointer_array_visit (CPointerArray* array, CVisitFunc visit, void* userDa
     for (index = 0; index < array->size; ++index) {
         visit (array->data[index], userData);
     }
+}
+
+int c_pointer_array_sort (CPointerArray* array, CCompareFunc compare)
+{
+    if (array == NULL || compare == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    qsort (array->data, array->size, sizeof (*array->data), compare);
+    return 0;
+}
+
+void c_pointer_array_foreach (CPointerArray* array, CVisitFunc visit, void* userData)
+{
+    c_pointer_array_visit (array, visit, userData);
 }

@@ -348,3 +348,26 @@ int c_mo_catalog_translate_context_plural (const CMoCatalog* catalog, CStringVie
     return c_mo_copy (n == 1 ? (const unsigned char*)msgid.data : (const unsigned char*)msgidPlural.data,
                       n == 1 ? msgid.size : msgidPlural.size, translation);
 }
+
+int c_gettext (const CMoCatalog* catalog, CStringView msgid, char** translation)
+{
+    return c_mo_catalog_translate (catalog, msgid, translation);
+}
+
+int c_dgettext (const CMoCatalog* catalog, CStringView domain, CStringView msgid, char** translation)
+{
+    (void)domain;
+    return c_mo_catalog_translate (catalog, msgid, translation);
+}
+
+int c_ngettext (const CMoCatalog* catalog, CStringView msgid, CStringView msgidPlural, uint64_t n, char** translation)
+{
+    return c_mo_catalog_translate_plural (catalog, msgid, msgidPlural, n, translation);
+}
+
+int c_dngettext (const CMoCatalog* catalog, CStringView domain, CStringView msgid, CStringView msgidPlural, uint64_t n,
+                 char** translation)
+{
+    (void)domain;
+    return c_mo_catalog_translate_plural (catalog, msgid, msgidPlural, n, translation);
+}
