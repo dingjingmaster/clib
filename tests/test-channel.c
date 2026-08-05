@@ -135,6 +135,28 @@ int main (void)
     }
     c_free (line);
     c_channel_close (channel);
+    {
+        const unsigned char invalid[] = {0xffU, '\n'};
+
+        channel = c_channel_open (path, C_CHANNEL_WRITE);
+        if (channel == NULL || c_channel_write (channel, invalid, sizeof (invalid), &transferred) != 0 ||
+            transferred != sizeof (invalid) || !c_channel_close (channel)) {
+            c_channel_close (channel);
+            remove (path);
+            return 18;
+        }
+        channel = c_channel_open (path, C_CHANNEL_READ);
+        line = preservedLine;
+        transferred = 23;
+        errno = 0;
+        if (channel == NULL || c_channel_read_line_utf8 (channel, C_CHARSET_UTF8, &line, &transferred) != -1 ||
+            errno != EILSEQ || line != preservedLine || transferred != 23) {
+            c_channel_close (channel);
+            remove (path);
+            return 19;
+        }
+        c_channel_close (channel);
+    }
     remove (path);
     errno = 0;
     if (c_channel_open (NULL, C_CHANNEL_READ) != NULL || errno != EINVAL) {
