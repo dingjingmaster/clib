@@ -76,8 +76,18 @@ int main (void)
         return 25;
     }
     if (c_channel_read (channel, buffer, sizeof (expected) - 1, &transferred) != 0 ||
-        transferred != sizeof (expected) - 1 || memcmp (buffer, expected, transferred) != 0 ||
-        !c_channel_close (channel)) {
+        transferred != sizeof (expected) - 1 || memcmp (buffer, expected, transferred) != 0) {
+        remove (path);
+        return 2;
+    }
+    errno = 0;
+    if (c_channel_seek (channel, 0, 99) != -1 || errno != EINVAL || c_channel_tell (channel, &offset) != 0 ||
+        offset != (long)(sizeof (expected) - 1)) {
+        c_channel_close (channel);
+        remove (path);
+        return 29;
+    }
+    if (!c_channel_close (channel)) {
         remove (path);
         return 2;
     }
