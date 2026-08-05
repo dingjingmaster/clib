@@ -1,5 +1,6 @@
 #include <clib/file-mapping.h>
 
+#include <errno.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -29,6 +30,29 @@ int main (void)
     if (data == NULL || memcmp (data, expected, sizeof (expected) - 1) != 0) {
         c_file_mapping_free (mapping);
         return 3;
+    }
+    c_file_mapping_free (mapping);
+    errno = 0;
+    if (c_file_mapping_open (NULL) != NULL || errno != EINVAL) {
+        return 5;
+    }
+    errno = 0;
+    if (c_file_mapping_open ("clib-no-such-map.bin") != NULL || errno == 0) {
+        return 6;
+    }
+    stream = fopen (path, "wb");
+    if (stream == NULL || fclose (stream) != 0) {
+        if (stream != NULL) {
+            fclose (stream);
+        }
+        remove (path);
+        return 7;
+    }
+    mapping = c_file_mapping_open (path);
+    remove (path);
+    if (mapping == NULL || c_file_mapping_data (mapping) != NULL || c_file_mapping_size (mapping) != 0) {
+        c_file_mapping_free (mapping);
+        return 8;
     }
     c_file_mapping_free (mapping);
     if (c_file_mapping_data (NULL) != NULL || c_file_mapping_size (NULL) != 0) {
