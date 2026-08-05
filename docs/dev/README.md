@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Directory 普通文件路径构造错误契约收口：open 失败且不创建迭代器；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Directory 迭代器 EOF 后 rewind 契约收口：恢复可迭代状态；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Directory 有效路径 NULL count 契约收口：返回 EINVAL；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Channel write_utf8 非法字符集参数契约收口：返回 EINVAL 且保持计数与位置；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |

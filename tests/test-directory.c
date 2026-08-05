@@ -82,6 +82,12 @@ int main (void)
         }
     }
     errno = 0;
+    if (c_directory_open ("clib-test-directory/a-file") != NULL || errno == 0) {
+        remove ("clib-test-directory/a-file");
+        c_directory_remove (createdPath);
+        return 41;
+    }
+    errno = 0;
     if (c_directory_create_parents ("clib-test-directory/a-file/b") != -1 || errno == 0) {
         remove ("clib-test-directory/a-file");
         c_directory_remove (createdPath);
