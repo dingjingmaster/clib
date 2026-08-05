@@ -109,6 +109,12 @@ int main (void)
     c_free (linkTarget);
     linkTarget = &sentinel;
     errno = 0;
+    if (c_file_read_link (NULL, &linkTarget) != -1 || errno != EINVAL || linkTarget != &sentinel) {
+        remove (linkPath);
+        remove (path);
+        return 51;
+    }
+    errno = 0;
     if (c_file_read_link (path, &linkTarget) != -1 || errno != EINVAL || linkTarget != &sentinel) {
         remove (linkPath);
         remove (path);

@@ -43,6 +43,7 @@
 - File 原子写入定向契约测试覆盖 NULL 非零长度数据失败且保留原文件内容。
 - File 重命名定向契约测试覆盖 NULL 目标失败且保留源文件内容。
 - File 权限定向契约测试覆盖 `c_file_set_mode` NULL 路径返回 `EINVAL`。
+- File 链接定向契约测试覆盖 NULL 路径读取失败且保持目标指针。
 - Directory 迭代器定向契约测试覆盖到达 EOF 后 `rewind` 可恢复首项迭代。
 - Path/PathBuf 定向契约测试覆盖 NULL 失败、空路径、根路径和失败后路径值保持。
 - Channel 定向契约测试覆盖 `read_line`/`read_line_utf8` 参数失败时的行指针和长度保持。
