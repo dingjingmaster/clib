@@ -849,3 +849,98 @@ int c_ucs4_to_utf8 (const uint32_t* codePoints, size_t count, char* buffer, size
     }
     return 0;
 }
+
+int c_utf8_to_utf16 (CStringView text, uint16_t* buffer, size_t capacity, size_t* required)
+{
+    size_t   offset = 0;
+    size_t   needed = 0;
+    uint32_t codePoint;
+    size_t   width;
+
+    if (required == NULL || (buffer == NULL && capacity != 0) || (text.data == NULL && text.size != 0)) {
+        errno = EINVAL;
+        return -1;
+    }
+    while (offset < text.size) {
+        if (c_utf8_decode ((CStringView){text.data + offset, text.size - offset}, &codePoint, &width) != 0)
+            return -1;
+        if (codePoint > 0xffffu) {
+            if (needed > SIZE_MAX - 2) {
+                errno = ERANGE;
+                return -1;
+            }
+            needed += 2;
+        } else {
+            ++needed;
+        }
+        offset += width;
+    }
+    *required = needed;
+    if (capacity < needed) {
+        errno = ERANGE;
+        return -1;
+    }
+    offset = 0;
+    needed = 0;
+    while (offset < text.size) {
+        (void)c_utf8_decode ((CStringView){text.data + offset, text.size - offset}, &codePoint, &width);
+        if (codePoint > 0xffffu) {
+            codePoint -= 0x10000u;
+            buffer[needed++] = (uint16_t)(0xd800u + (codePoint >> 10));
+            buffer[needed++] = (uint16_t)(0xdc00u + (codePoint & 0x3ffu));
+        } else {
+            buffer[needed++] = (uint16_t)codePoint;
+        }
+        offset += width;
+    }
+    return 0;
+}
+
+int c_utf16_to_utf8 (const uint16_t* codeUnits, size_t count, char* buffer, size_t capacity, size_t* required)
+{
+    size_t   index;
+    size_t   needed = 0;
+    uint32_t codePoint;
+    char     encoded[4];
+    size_t   width;
+
+    if (required == NULL || (codeUnits == NULL && count != 0) || (buffer == NULL && capacity != 0)) {
+        errno = EINVAL;
+        return -1;
+    }
+    for (index = 0; index < count; ++index) {
+        codePoint = codeUnits[index];
+        if (codePoint >= 0xd800u && codePoint <= 0xdbffu) {
+            if (index + 1 >= count || codeUnits[index + 1] < 0xdc00u || codeUnits[index + 1] > 0xdfffu) {
+                errno = EILSEQ;
+                return -1;
+            }
+            codePoint = 0x10000u + ((codePoint - 0xd800u) << 10) + (codeUnits[++index] - 0xdc00u);
+        } else if (codePoint >= 0xdc00u && codePoint <= 0xdfffu) {
+            errno = EILSEQ;
+            return -1;
+        }
+        if (c_utf8_encode (codePoint, encoded, sizeof (encoded), &width) != 0)
+            return -1;
+        if (needed > SIZE_MAX - width) {
+            errno = ERANGE;
+            return -1;
+        }
+        needed += width;
+    }
+    *required = needed;
+    if (capacity < needed) {
+        errno = ERANGE;
+        return -1;
+    }
+    index = 0;
+    needed = 0;
+    while (index < count) {
+        codePoint = codeUnits[index++];
+        if (codePoint >= 0xd800u && codePoint <= 0xdbffu)
+            codePoint = 0x10000u + ((codePoint - 0xd800u) << 10) + (codeUnits[index++] - 0xdc00u);
+        (void)c_utf8_encode (codePoint, buffer + needed, capacity - needed, &width);
+        needed += width;
+    }
+    return 0;
+}

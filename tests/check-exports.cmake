@@ -1140,6 +1140,8 @@ set(
     c_utf8_word_next
     c_utf8_sentence_next
     c_utf8_casefold
+    c_utf8_to_utf16
+    c_utf16_to_utf8
     c_utf8_substring
     c_utf8_to_ucs4
     c_ucs4_to_utf8
@@ -1256,6 +1258,9 @@ set(
     c_str_chomp
     c_str_ascii_down
     c_str_ascii_up
+    c_str_parse_int64
+    c_str_parse_uint64
+    c_str_escape
     c_strdup
     c_strndup
     c_string_view_compare

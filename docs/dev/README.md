@@ -17,6 +17,7 @@
 ## 索引
 
 | 2026-08-05 | L3 | public-contract, portability, release | core | task | - | 进行中 | GLib semantic subset Task 8 首切片：增加 `c_stdio_*` 与 `CStdioFileInfo`，静态/共享、独立头、导出和安装消费者通过；gettext/CTest 仍在继续 |
+| 2026-08-05 | L3 | public-contract, encoding, unicode, release | core | task | - | 进行中 | GLib semantic subset Task 5 首切片：增加整数解析、转义和 UTF-8/UTF-16 转换；静态/共享、格式和导出通过 |
 
 | 2026-08-05 | L4 | memory, public-contract, release | core | fix | - | 进行中 | 233 修复 file_read_all 目录路径异常超大分配并收口非普通文件错误；普通/ASan+UBSan/TSan 定向 2/2、全量 306/306，Valgrind 通过 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 File 目录路径读取失败保持契约收口：read_all 保持 data/size 输出；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |

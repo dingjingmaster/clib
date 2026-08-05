@@ -32,6 +32,16 @@ int main (void)
     CHECK (strcmp (copy, "hel") == 0);
     c_free (copy);
 
+    {
+        int64_t  signedValue;
+        uint64_t unsignedValue;
+        copy = c_str_escape ("a\n\\b", true);
+        CHECK (copy != NULL && strcmp (copy, "\"a\\n\\\\b\"") == 0);
+        c_free (copy);
+        CHECK (c_str_parse_int64 ("-42", 10, &signedValue) == 0 && signedValue == -42);
+        CHECK (c_str_parse_uint64 ("0xff", 0, &unsignedValue) == 0 && unsignedValue == 255);
+    }
+
     CHECK (c_str_equal ("same", "same"));
     CHECK (!c_str_equal ("same", "other"));
     CHECK (c_str_compare ("a", "b") < 0);

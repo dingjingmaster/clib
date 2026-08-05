@@ -5,6 +5,7 @@
 
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 
 C_BEGIN_EXTERN_C
 
@@ -68,6 +69,9 @@ C_API char*  c_str_chug (const char* text, const char* delimiters);
 C_API char*  c_str_chomp (const char* text, const char* delimiters);
 C_API char*  c_str_ascii_down (const char* text);
 C_API char*  c_str_ascii_up (const char* text);
+C_API int    c_str_parse_int64 (const char* text, int base, int64_t* value);
+C_API int    c_str_parse_uint64 (const char* text, int base, uint64_t* value);
+C_API char*  c_str_escape (const char* text, bool quote);
 
 /**
  * @brief 连接字符串数组。

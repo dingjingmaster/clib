@@ -275,11 +275,16 @@ static void test_charset_convert (void)
             required == 3 && memcmp (buffer, "ell", 3) == 0);
     {
         uint32_t codePoints[4];
+        uint16_t codeUnits[4];
         size_t   codePointCount;
         assert (c_utf8_to_ucs4 (c_string_view_from_cstr ("A€"), codePoints, 4, &codePointCount) == 0 &&
                 codePointCount == 2 && codePoints[0] == 'A' && codePoints[1] == 0x20ac);
         assert (c_ucs4_to_utf8 (codePoints, codePointCount, buffer, sizeof (buffer), &required) == 0 && required == 4 &&
                 memcmp (buffer, "A€", required) == 0);
+        assert (c_utf8_to_utf16 (c_string_view_from_cstr ("A😀"), codeUnits, 4, &codePointCount) == 0 &&
+                codePointCount == 3 && codeUnits[1] == 0xd83d && codeUnits[2] == 0xde00);
+        assert (c_utf16_to_utf8 (codeUnits, codePointCount, buffer, sizeof (buffer), &required) == 0 && required == 5 &&
+                memcmp (buffer, "A😀", required) == 0);
     }
 }
 

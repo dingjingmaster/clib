@@ -107,6 +107,8 @@ C_API int c_utf8_substring (CStringView text, size_t start, size_t length, char*
                             size_t* required);
 C_API int c_utf8_to_ucs4 (CStringView text, uint32_t* buffer, size_t capacity, size_t* required);
 C_API int c_ucs4_to_utf8 (const uint32_t* codePoints, size_t count, char* buffer, size_t capacity, size_t* required);
+C_API int c_utf8_to_utf16 (CStringView text, uint16_t* buffer, size_t capacity, size_t* required);
+C_API int c_utf16_to_utf8 (const uint16_t* codeUnits, size_t count, char* buffer, size_t capacity, size_t* required);
 
 C_END_EXTERN_C
 

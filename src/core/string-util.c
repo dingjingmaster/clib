@@ -303,6 +303,128 @@ char* c_str_ascii_up (const char* text)
     return c_str_ascii_case (text, true);
 }
 
+static int c_str_digit (char value)
+{
+    if (value >= '0' && value <= '9')
+        return value - '0';
+    if (value >= 'a' && value <= 'z')
+        return value - 'a' + 10;
+    if (value >= 'A' && value <= 'Z')
+        return value - 'A' + 10;
+    return -1;
+}
+
+int c_str_parse_uint64 (const char* text, int base, uint64_t* value)
+{
+    const char* cursor;
+    uint64_t    result = 0;
+    int         digit;
+
+    if (text == NULL || value == NULL || (base != 0 && (base < 2 || base > 36))) {
+        errno = EINVAL;
+        return -1;
+    }
+    cursor = text;
+    if (*cursor == '+')
+        ++cursor;
+    if (base == 0) {
+        base = 10;
+        if (cursor[0] == '0' && (cursor[1] == 'x' || cursor[1] == 'X')) {
+            base = 16;
+            cursor += 2;
+        }
+    }
+    if (*cursor == '\0') {
+        errno = EINVAL;
+        return -1;
+    }
+    do {
+        digit = c_str_digit (*cursor++);
+        if (digit < 0 || digit >= base || result > (UINT64_MAX - (uint64_t)digit) / (uint64_t)base) {
+            errno = (digit < 0 || digit >= base) ? EINVAL : ERANGE;
+            return -1;
+        }
+        result = result * (uint64_t)base + (uint64_t)digit;
+    } while (*cursor != '\0');
+    *value = result;
+    return 0;
+}
+
+int c_str_parse_int64 (const char* text, int base, int64_t* value)
+{
+    const char* cursor;
+    bool        negative = false;
+    uint64_t    magnitude;
+
+    if (text == NULL || value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    cursor = text;
+    if (*cursor == '-' || *cursor == '+') {
+        negative = *cursor == '-';
+        ++cursor;
+    }
+    if (c_str_parse_uint64 (cursor, base, &magnitude) != 0)
+        return -1;
+    if (negative) {
+        if (magnitude > (uint64_t)INT64_MAX + 1u) {
+            errno = ERANGE;
+            return -1;
+        }
+        *value = magnitude == (uint64_t)INT64_MAX + 1u ? INT64_MIN : -(int64_t)magnitude;
+    } else {
+        if (magnitude > (uint64_t)INT64_MAX) {
+            errno = ERANGE;
+            return -1;
+        }
+        *value = (int64_t)magnitude;
+    }
+    return 0;
+}
+
+char* c_str_escape (const char* text, bool quote)
+{
+    size_t index;
+    size_t length;
+    size_t outputSize = quote ? 2 : 0;
+    size_t position = 0;
+    char*  output;
+
+    if (text == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    length = strlen (text);
+    for (index = 0; index < length; ++index)
+        outputSize += (text[index] == '\\' || text[index] == '"' || text[index] == '\n' || text[index] == '\r' ||
+                       text[index] == '\t')
+                          ? 2
+                          : 1;
+    output = (char*)c_malloc (outputSize + 1);
+    if (output == NULL)
+        return NULL;
+    if (quote)
+        output[position++] = '"';
+    for (index = 0; index < length; ++index) {
+        char value = text[index];
+        if (value == '\n')
+            value = 'n';
+        else if (value == '\r')
+            value = 'r';
+        else if (value == '\t')
+            value = 't';
+        if (text[index] == '\n' || text[index] == '\r' || text[index] == '\t' || text[index] == '\\' ||
+            text[index] == '"')
+            output[position++] = '\\';
+        output[position++] = value;
+    }
+    if (quote)
+        output[position++] = '"';
+    output[position] = '\0';
+    return output;
+}
+
 char* c_str_join (const char* separator, const char* const* values, size_t count)
 {
     size_t index;
