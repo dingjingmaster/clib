@@ -663,6 +663,7 @@ set(
     c_test_runner_free
     c_test_runner_add
     c_test_runner_add_result
+    c_test_runner_add_suite
     c_test_runner_run
     c_test_runner_run_full
     c_test_runner_size
@@ -695,6 +696,12 @@ set(
     c_test_rand_int_range
     c_test_rand_double
     c_test_rand_double_range
+    c_test_suite_new
+    c_test_suite_free
+    c_test_suite_add_case
+    c_test_suite_add_suite
+    c_test_case_new
+    c_test_case_free
     c_hash_table_add
     c_hash_table_clear
     c_hash_table_contains

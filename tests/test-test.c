@@ -3,10 +3,10 @@
 #define _POSIX_C_SOURCE 200809L
 #endif
 
-#include <clib/test.h>
 #include <clib/memory.h>
 #include <clib/string-util.h>
 #include <clib/string-view.h>
+#include <clib/test.h>
 
 #include <assert.h>
 #include <stdint.h>
@@ -20,6 +20,13 @@
 
 static int queueDestroyLog[4];
 static int queueDestroyCount;
+static int fixtureEvents[6];
+static int fixtureEventCount;
+
+typedef struct
+{
+    int value;
+} Fixture;
 
 static void record_destroy (void* data)
 {
@@ -62,21 +69,49 @@ static CTestResult incomplete (void* data)
     return C_TEST_RESULT_INCOMPLETE;
 }
 
+static void fixture_setup (void* fixture, const void* data)
+{
+    Fixture* fixtureData = (Fixture*)fixture;
+
+    fixtureData->value = *(const int*)data;
+    fixtureEvents[fixtureEventCount++] = fixtureData->value;
+}
+
+static void fixture_test (void* fixture, const void* data)
+{
+    Fixture* fixtureData = (Fixture*)fixture;
+
+    assert (fixtureData->value == *(const int*)data);
+    fixtureEvents[fixtureEventCount++] = fixtureData->value + 1;
+}
+
+static void fixture_teardown (void* fixture, const void* data)
+{
+    Fixture* fixtureData = (Fixture*)fixture;
+
+    assert (fixtureData->value == *(const int*)data);
+    fixtureEvents[fixtureEventCount++] = fixtureData->value + 2;
+}
+
 int main (void)
 {
-    CTestRunner* runner = c_test_runner_new ();
-    size_t       passed;
-    size_t       failed;
-    size_t       skipped;
-    size_t       incompleteCount;
-    const char*  text;
+    CTestRunner*        runner = c_test_runner_new ();
+    size_t              passed;
+    size_t              failed;
+    size_t              skipped;
+    size_t              incompleteCount;
+    const char*         text;
     CTestPerfResultKind perfKind;
-    double       perfQuantity;
-    int          first = 1;
-    int          second = 2;
-    char*        queuedString;
-    int32_t      randomInt;
-    double       randomDouble;
+    double              perfQuantity;
+    int                 first = 1;
+    int                 second = 2;
+    char*               queuedString;
+    int32_t             randomInt;
+    double              randomDouble;
+    CTestSuite*         suite;
+    CTestSuite*         childSuite;
+    CTestCase*          fixtureCase;
+    int                 fixtureSeed = 7;
 
     assert (runner != NULL);
     assert (c_test_runner_message (runner, "boot") == 0);
@@ -100,12 +135,10 @@ int main (void)
     assert (c_test_minimized_result (0.25, "timer-test-time") == 0);
     assert (c_test_maximized_result (5.0, "bogus-quantity") == 0);
     assert (c_test_perf_result_count () == 2);
-    assert (c_test_perf_result_get (0, &perfKind, &perfQuantity, &text) == 0 &&
-            perfKind == C_TEST_PERF_MINIMIZED && perfQuantity == 0.25 && text != NULL &&
-            strcmp (text, "timer-test-time") == 0);
-    assert (c_test_perf_result_get (1, &perfKind, &perfQuantity, &text) == 0 &&
-            perfKind == C_TEST_PERF_MAXIMIZED && perfQuantity == 5.0 && text != NULL &&
-            strcmp (text, "bogus-quantity") == 0);
+    assert (c_test_perf_result_get (0, &perfKind, &perfQuantity, &text) == 0 && perfKind == C_TEST_PERF_MINIMIZED &&
+            perfQuantity == 0.25 && text != NULL && strcmp (text, "timer-test-time") == 0);
+    assert (c_test_perf_result_get (1, &perfKind, &perfQuantity, &text) == 0 && perfKind == C_TEST_PERF_MAXIMIZED &&
+            perfQuantity == 5.0 && text != NULL && strcmp (text, "bogus-quantity") == 0);
     assert (c_test_perf_result_clear () == 0);
     assert (c_test_perf_result_count () == 0);
     queuedString = c_strdup ("queued");
@@ -122,8 +155,7 @@ int main (void)
     assert (c_test_rand_int (&randomInt) == 0);
     assert (c_test_rand_int_range (-7, 11, &randomInt) == 0 && randomInt >= -7 && randomInt < 11);
     assert (c_test_rand_double (&randomDouble) == 0 && randomDouble >= 0.0 && randomDouble < 1.0);
-    assert (c_test_rand_double_range (-3.5, 2.25, &randomDouble) == 0 && randomDouble >= -3.5 &&
-            randomDouble < 2.25);
+    assert (c_test_rand_double_range (-3.5, 2.25, &randomDouble) == 0 && randomDouble >= -3.5 && randomDouble < 2.25);
     assert (c_test_runner_add (runner, "pass", pass, runner) == 0);
     assert (c_test_runner_add (runner, "fail", fail, NULL) == 0);
     assert (c_test_runner_size (runner) == 2);
@@ -136,5 +168,23 @@ int main (void)
     assert (c_test_runner_run_full (runner, &passed, &failed, &skipped, &incompleteCount) == -1 && passed == 1 &&
             failed == 1 && skipped == 1 && incompleteCount == 1);
     c_test_runner_free (runner);
+
+    runner = c_test_runner_new ();
+    suite = c_test_suite_new ("root");
+    childSuite = c_test_suite_new ("child");
+    fixtureCase =
+        c_test_case_new ("fixture", sizeof (Fixture), &fixtureSeed, fixture_setup, fixture_test, fixture_teardown);
+    assert (runner != NULL && suite != NULL && childSuite != NULL && fixtureCase != NULL);
+    assert (c_test_suite_add_case (childSuite, fixtureCase) == 0);
+    assert (c_test_suite_add_suite (suite, childSuite) == 0);
+    assert (c_test_runner_add_suite (runner, suite) == 0);
+    assert (c_test_runner_size (runner) == 1);
+    assert (c_test_runner_get_name (runner, 0, &text) == 0 && strcmp (text, "/root/child/fixture") == 0);
+    assert (c_test_runner_run_full (runner, &passed, &failed, &skipped, &incompleteCount) == 0 && passed == 1 &&
+            failed == 0 && skipped == 0 && incompleteCount == 0);
+    assert (fixtureEventCount == 3);
+    assert (fixtureEvents[0] == 7 && fixtureEvents[1] == 8 && fixtureEvents[2] == 9);
+    c_test_runner_free (runner);
+    c_test_suite_free (suite);
     return 0;
 }

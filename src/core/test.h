@@ -11,7 +11,10 @@
 C_BEGIN_EXTERN_C
 
 typedef struct _CTestRunner CTestRunner;
+typedef struct _CTestSuite CTestSuite;
+typedef struct _CTestCase CTestCase;
 typedef int (*CTestFunc) (void* userData);
+typedef void (*CTestFixtureFunc) (void* fixture, const void* userData);
 typedef enum
 {
     C_TEST_RESULT_PASS,
@@ -30,6 +33,7 @@ C_API CTestRunner* c_test_runner_new (void);
 C_API void         c_test_runner_free (CTestRunner* runner);
 C_API int          c_test_runner_add (CTestRunner* runner, const char* name, CTestFunc func, void* userData);
 C_API int          c_test_runner_add_result (CTestRunner* runner, const char* name, CTestResultFunc func, void* userData);
+C_API int          c_test_runner_add_suite (CTestRunner* runner, const CTestSuite* suite);
 C_API int          c_test_runner_run (CTestRunner* runner, size_t* passed, size_t* failed);
 C_API int          c_test_runner_run_full (CTestRunner* runner, size_t* passed, size_t* failed, size_t* skipped,
                                            size_t* incomplete);
@@ -64,6 +68,13 @@ C_API int          c_test_rand_int (int32_t* value);
 C_API int          c_test_rand_int_range (int32_t begin, int32_t end, int32_t* value);
 C_API int          c_test_rand_double (double* value);
 C_API int          c_test_rand_double_range (double rangeStart, double rangeEnd, double* value);
+C_API CTestSuite*  c_test_suite_new (const char* name);
+C_API void         c_test_suite_free (CTestSuite* suite);
+C_API int          c_test_suite_add_case (CTestSuite* suite, CTestCase* testCase);
+C_API int          c_test_suite_add_suite (CTestSuite* suite, CTestSuite* childSuite);
+C_API CTestCase*   c_test_case_new (const char* name, size_t fixtureSize, const void* userData,
+                                     CTestFixtureFunc setup, CTestFixtureFunc test, CTestFixtureFunc teardown);
+C_API void         c_test_case_free (CTestCase* testCase);
 
 C_END_EXTERN_C
 

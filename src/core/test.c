@@ -15,7 +15,29 @@ typedef struct
     CTestFunc func;
     CTestResultFunc resultFunc;
     void*     userData;
+    const CTestCase* testCase;
 } CTestEntry;
+
+struct _CTestCase
+{
+    char*            name;
+    size_t           fixtureSize;
+    const void*      userData;
+    CTestFixtureFunc setup;
+    CTestFixtureFunc test;
+    CTestFixtureFunc teardown;
+};
+
+struct _CTestSuite
+{
+    char*       name;
+    CTestCase** cases;
+    size_t      caseSize;
+    size_t      caseCapacity;
+    CTestSuite** suites;
+    size_t       suiteSize;
+    size_t       suiteCapacity;
+};
 
 typedef struct
 {
@@ -221,12 +243,13 @@ void c_test_runner_free (CTestRunner* runner)
     c_free (runner);
 }
 
-int c_test_runner_add (CTestRunner* runner, const char* name, CTestFunc func, void* userData)
+static int c_test_runner_add_entry (CTestRunner* runner, const char* name, CTestFunc func,
+                                    CTestResultFunc resultFunc, void* userData, const CTestCase* testCase)
 {
     CTestEntry* entries;
     size_t      capacity;
 
-    if (runner == NULL || name == NULL || func == NULL) {
+    if (runner == NULL || name == NULL) {
         errno = EINVAL;
         return -1;
     }
@@ -246,46 +269,122 @@ int c_test_runner_add (CTestRunner* runner, const char* name, CTestFunc func, vo
     if (runner->entries[runner->size].name == NULL)
         return -1;
     runner->entries[runner->size].func = func;
-    runner->entries[runner->size].resultFunc = NULL;
+    runner->entries[runner->size].resultFunc = resultFunc;
     runner->entries[runner->size].userData = userData;
+    runner->entries[runner->size].testCase = testCase;
     ++runner->size;
     return 0;
 }
 
-int c_test_runner_add_result (CTestRunner* runner, const char* name, CTestResultFunc func, void* userData)
+int c_test_runner_add (CTestRunner* runner, const char* name, CTestFunc func, void* userData)
 {
-    CTestEntry* entries;
-    size_t      capacity;
-
     if (runner == NULL || name == NULL || func == NULL) {
         errno = EINVAL;
         return -1;
     }
-    if (runner->size == runner->capacity) {
-        capacity = runner->capacity == 0 ? 4 : runner->capacity * 2;
-        if (capacity < runner->capacity || capacity > SIZE_MAX / sizeof (CTestEntry)) {
-            errno = ERANGE;
+    return c_test_runner_add_entry (runner, name, func, NULL, userData, NULL);
+}
+
+int c_test_runner_add_result (CTestRunner* runner, const char* name, CTestResultFunc func, void* userData)
+{
+    if (runner == NULL || name == NULL || func == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    return c_test_runner_add_entry (runner, name, NULL, func, userData, NULL);
+}
+
+static char* c_test_path_join (const char* prefix, const char* name)
+{
+    size_t prefixSize;
+    size_t nameSize;
+    char*  result;
+
+    if (prefix == NULL || name == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    prefixSize = strlen (prefix);
+    nameSize = strlen (name);
+    if (prefixSize > SIZE_MAX - nameSize - 2u) {
+        errno = ERANGE;
+        return NULL;
+    }
+    result = (char*)c_malloc (prefixSize + nameSize + 2u);
+    if (result == NULL)
+        return NULL;
+    memcpy (result, prefix, prefixSize);
+    result[prefixSize] = '/';
+    memcpy (result + prefixSize + 1u, name, nameSize);
+    result[prefixSize + nameSize + 1u] = '\0';
+    return result;
+}
+
+static int c_test_runner_add_suite_internal (CTestRunner* runner, const CTestSuite* suite, const char* prefix)
+{
+    char*  suitePath;
+    size_t index;
+
+    if (suite == NULL || suite->name == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    suitePath = c_test_path_join (prefix, suite->name);
+    if (suitePath == NULL)
+        return -1;
+    for (index = 0; index < suite->caseSize; ++index) {
+        char* casePath = c_test_path_join (suitePath, suite->cases[index]->name);
+
+        if (casePath == NULL) {
+            c_free (suitePath);
             return -1;
         }
-        entries = (CTestEntry*)c_realloc (runner->entries, capacity * sizeof (CTestEntry));
-        if (entries == NULL)
+        if (c_test_runner_add_entry (runner, casePath, NULL, NULL, NULL, suite->cases[index]) != 0) {
+            c_free (casePath);
+            c_free (suitePath);
             return -1;
-        runner->entries = entries;
-        runner->capacity = capacity;
+        }
+        c_free (casePath);
     }
-    runner->entries[runner->size].name = c_strdup (name);
-    if (runner->entries[runner->size].name == NULL)
-        return -1;
-    runner->entries[runner->size].func = NULL;
-    runner->entries[runner->size].resultFunc = func;
-    runner->entries[runner->size].userData = userData;
-    ++runner->size;
+    for (index = 0; index < suite->suiteSize; ++index) {
+        if (c_test_runner_add_suite_internal (runner, suite->suites[index], suitePath) != 0) {
+            c_free (suitePath);
+            return -1;
+        }
+    }
+    c_free (suitePath);
     return 0;
+}
+
+int c_test_runner_add_suite (CTestRunner* runner, const CTestSuite* suite)
+{
+    if (runner == NULL || suite == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    return c_test_runner_add_suite_internal (runner, suite, "");
 }
 
 static CTestResult c_test_runner_entry_result (const CTestEntry* entry)
 {
     int result;
+    void* fixture;
+
+    if (entry->testCase != NULL) {
+        fixture = NULL;
+        if (entry->testCase->fixtureSize != 0) {
+            fixture = c_malloc0 (entry->testCase->fixtureSize);
+            if (fixture == NULL)
+                return C_TEST_RESULT_FAIL;
+        }
+        if (entry->testCase->setup != NULL)
+            entry->testCase->setup (fixture, entry->testCase->userData);
+        entry->testCase->test (fixture, entry->testCase->userData);
+        if (entry->testCase->teardown != NULL)
+            entry->testCase->teardown (fixture, entry->testCase->userData);
+        c_free (fixture);
+        return C_TEST_RESULT_PASS;
+    }
 
     if (entry->resultFunc != NULL)
         return entry->resultFunc (entry->userData);
@@ -689,5 +788,123 @@ int c_test_rand_double_range (double rangeStart, double rangeEnd, double* value)
         return -1;
     }
     *value = rangeStart + (rangeEnd - rangeStart) * sample;
+    return 0;
+}
+
+CTestSuite* c_test_suite_new (const char* name)
+{
+    CTestSuite* suite;
+
+    if (name == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    suite = (CTestSuite*)c_malloc0 (sizeof (*suite));
+    if (suite == NULL)
+        return NULL;
+    suite->name = c_strdup (name);
+    if (suite->name == NULL) {
+        c_free (suite);
+        return NULL;
+    }
+    return suite;
+}
+
+void c_test_case_free (CTestCase* testCase)
+{
+    if (testCase == NULL)
+        return;
+    c_free (testCase->name);
+    c_free (testCase);
+}
+
+void c_test_suite_free (CTestSuite* suite)
+{
+    size_t index;
+
+    if (suite == NULL)
+        return;
+    for (index = 0; index < suite->caseSize; ++index)
+        c_test_case_free (suite->cases[index]);
+    for (index = 0; index < suite->suiteSize; ++index)
+        c_test_suite_free (suite->suites[index]);
+    c_free (suite->cases);
+    c_free (suite->suites);
+    c_free (suite->name);
+    c_free (suite);
+}
+
+CTestCase* c_test_case_new (const char* name, size_t fixtureSize, const void* userData, CTestFixtureFunc setup,
+                            CTestFixtureFunc test, CTestFixtureFunc teardown)
+{
+    CTestCase* testCase;
+
+    if (name == NULL || test == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    testCase = (CTestCase*)c_malloc0 (sizeof (*testCase));
+    if (testCase == NULL)
+        return NULL;
+    testCase->name = c_strdup (name);
+    if (testCase->name == NULL) {
+        c_free (testCase);
+        return NULL;
+    }
+    testCase->fixtureSize = fixtureSize;
+    testCase->userData = userData;
+    testCase->setup = setup;
+    testCase->test = test;
+    testCase->teardown = teardown;
+    return testCase;
+}
+
+int c_test_suite_add_case (CTestSuite* suite, CTestCase* testCase)
+{
+    CTestCase** cases;
+    size_t      capacity;
+
+    if (suite == NULL || testCase == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (suite->caseSize == suite->caseCapacity) {
+        capacity = suite->caseCapacity == 0 ? 4 : suite->caseCapacity * 2;
+        if (capacity < suite->caseCapacity || capacity > SIZE_MAX / sizeof (*cases)) {
+            errno = ERANGE;
+            return -1;
+        }
+        cases = (CTestCase**)c_realloc (suite->cases, capacity * sizeof (*cases));
+        if (cases == NULL)
+            return -1;
+        suite->cases = cases;
+        suite->caseCapacity = capacity;
+    }
+    suite->cases[suite->caseSize++] = testCase;
+    return 0;
+}
+
+int c_test_suite_add_suite (CTestSuite* suite, CTestSuite* childSuite)
+{
+    CTestSuite** suites;
+    size_t       capacity;
+
+    if (suite == NULL || childSuite == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (suite->suiteSize == suite->suiteCapacity) {
+        capacity = suite->suiteCapacity == 0 ? 4 : suite->suiteCapacity * 2;
+        if (capacity < suite->suiteCapacity || capacity > SIZE_MAX / sizeof (*suites)) {
+            errno = ERANGE;
+            return -1;
+        }
+        suites = (CTestSuite**)c_realloc (suite->suites, capacity * sizeof (*suites));
+        if (suites == NULL)
+            return -1;
+        suite->suites = suites;
+        suite->suiteCapacity = capacity;
+    }
+    suite->suites[suite->suiteSize++] = childSuite;
     return 0;
 }
