@@ -241,6 +241,14 @@ int main (void)
     }
     transferred = 23;
     errno = 0;
+    if (c_channel_write_utf8 (channel, (CCharsetEncoding)99, c_string_view_from_cstr ("x"), &transferred) != -1 ||
+        errno != EINVAL || transferred != 23 || c_channel_tell (channel, &offset) != 0 || offset != 0) {
+        c_channel_close (channel);
+        remove (path);
+        return 40;
+    }
+    transferred = 23;
+    errno = 0;
     if (channel == NULL || c_channel_write_utf8 (channel, C_CHARSET_WINDOWS_1252, invalidText, &transferred) != -1 ||
         errno != EINVAL || transferred != 23 || c_channel_tell (channel, &offset) != 0 || offset != 0 ||
         c_channel_write_utf8 (channel, C_CHARSET_WINDOWS_1252, c_string_view_from_cstr ("Euro: €\n"), NULL) != -1 ||
