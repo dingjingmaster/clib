@@ -1376,6 +1376,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-05 | task | 增加 Charset fallback 转换能力 | 在非法源序列或目标不可表示码点处使用调用方指定的 Unicode replacement code point，保持原转换 API 不变 | UTF8/Channel 静态/共享定向验证进行中 |
 | 2026-08-05 | task | 增加 Source ID 与 thread-default 构造入口 | 为 Source 分配非零单调 ID，提供带 ID 校验的取消和 idle/timeout/periodic 的 thread-default Context 构造入口 | Source 静态/共享定向验证进行中 |
 | 2026-08-05 | task | 补齐字符串基础工具 | 增加 prefix/suffix、按字符集 split、strip/chug/chomp 和 locale-free ASCII 大小写转换 | String util 静态/共享定向验证进行中 |
+| 2026-08-05 | task | 增加 UTF-8 casefold、substring 与 UCS-4 转换 | 使用现有 Unicode 表执行无 locale 的小写折叠、按 code point 子串和 UTF-8/UCS-4 容量查询转换 | UTF8 静态/共享定向验证进行中 |
 | 2026-08-02 | task | 完成 GLib core J.3 KeyFile 标量类型首切片 | 增加布尔/int64 类型读写、严格解析和失败输出保护 | KeyFile 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |
 | 2026-08-02 | task | 完成 GLib core J.4 KeyFile double/字符串列表首切片 | 增加 C locale double、分号/反斜杠字符串列表读写、失败输出保护 | KeyFile 静态/共享、导出/安装消费者、格式与全量 CTest 回归通过 |
 | 2026-08-02 | task | 完成 GLib core K.1 显式日志 Router 首切片 | 增加 handler 注册/移除、domain/level 过滤、fatal mask 和多线程 emit | Log 静态/共享、导出/安装消费者、ASan/UBSan/TSan、Valgrind、格式与全量 CTest 回归通过 |

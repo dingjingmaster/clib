@@ -1113,6 +1113,10 @@ set(
     c_utf8_grapheme_next
     c_utf8_word_next
     c_utf8_sentence_next
+    c_utf8_casefold
+    c_utf8_substring
+    c_utf8_to_ucs4
+    c_ucs4_to_utf8
     c_utf8_validate_with_error
     c_unicode_is_noncharacter
     c_unicode_is_scalar

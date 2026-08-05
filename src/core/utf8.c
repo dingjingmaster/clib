@@ -3,6 +3,7 @@
 #include <clib/unicode.h>
 
 #include <errno.h>
+#include <string.h>
 
 static bool c_utf8_continuation (unsigned char value)
 {
@@ -694,5 +695,157 @@ int c_utf8_sentence_next (CStringView text, size_t offset, size_t* nextOffset)
     }
 
     *nextOffset = text.size;
+    return 0;
+}
+
+int c_utf8_casefold (CStringView text, char* buffer, size_t capacity, size_t* required)
+{
+    size_t   offset = 0;
+    size_t   outputSize = 0;
+    size_t   outputOffset = 0;
+    char     encoded[4];
+    uint32_t codePoint;
+    size_t   width;
+    size_t   nextOffset;
+    if (required == NULL || (text.data == NULL && text.size != 0) || (buffer == NULL && capacity != 0)) {
+        errno = EINVAL;
+        return -1;
+    }
+    while (offset < text.size) {
+        if (c_utf8_next (text, offset, &nextOffset, &codePoint) != 0)
+            return -1;
+        codePoint = c_unicode_to_lowercase (codePoint);
+        if (c_utf8_encode (codePoint, encoded, sizeof (encoded), &width) != 0)
+            return -1;
+        if (outputSize > SIZE_MAX - width) {
+            errno = EOVERFLOW;
+            return -1;
+        }
+        outputSize += width;
+        offset = nextOffset;
+    }
+    *required = outputSize;
+    if (capacity < outputSize) {
+        errno = ERANGE;
+        return -1;
+    }
+    offset = 0;
+    while (offset < text.size) {
+        if (c_utf8_next (text, offset, &nextOffset, &codePoint) != 0)
+            return -1;
+        codePoint = c_unicode_to_lowercase (codePoint);
+        if (c_utf8_encode (codePoint, buffer + outputOffset, capacity - outputOffset, &width) != 0)
+            return -1;
+        outputOffset += width;
+        offset = nextOffset;
+    }
+    return 0;
+}
+
+int c_utf8_substring (CStringView text, size_t start, size_t length, char* buffer, size_t capacity, size_t* required)
+{
+    size_t offset = 0;
+    size_t begin;
+    size_t end;
+    size_t index;
+    if (required == NULL || (text.data == NULL && text.size != 0) || (buffer == NULL && capacity != 0)) {
+        errno = EINVAL;
+        return -1;
+    }
+    for (index = 0; index < start; ++index) {
+        if (c_utf8_next (text, offset, &offset, &(uint32_t){0}) != 0) {
+            errno = ERANGE;
+            return -1;
+        }
+    }
+    begin = offset;
+    for (index = 0; index < length; ++index) {
+        if (c_utf8_next (text, offset, &offset, &(uint32_t){0}) != 0) {
+            errno = ERANGE;
+            return -1;
+        }
+    }
+    end = offset;
+    *required = end - begin;
+    if (capacity < *required) {
+        errno = ERANGE;
+        return -1;
+    }
+    if (*required != 0)
+        memcpy (buffer, text.data + begin, *required);
+    return 0;
+}
+
+int c_utf8_to_ucs4 (CStringView text, uint32_t* buffer, size_t capacity, size_t* required)
+{
+    size_t   offset = 0;
+    size_t   count = 0;
+    uint32_t codePoint;
+    if (required == NULL || (text.data == NULL && text.size != 0) || (buffer == NULL && capacity != 0)) {
+        errno = EINVAL;
+        return -1;
+    }
+    while (offset < text.size) {
+        if (c_utf8_next (text, offset, &offset, &codePoint) != 0)
+            return -1;
+        if (count == SIZE_MAX) {
+            errno = EOVERFLOW;
+            return -1;
+        }
+        ++count;
+    }
+    *required = count;
+    if (capacity < count) {
+        errno = ERANGE;
+        return -1;
+    }
+    if (count != 0 && buffer == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    offset = 0;
+    count = 0;
+    while (offset < text.size) {
+        if (c_utf8_next (text, offset, &offset, &codePoint) != 0)
+            return -1;
+        buffer[count++] = codePoint;
+    }
+    return 0;
+}
+
+int c_ucs4_to_utf8 (const uint32_t* codePoints, size_t count, char* buffer, size_t capacity, size_t* required)
+{
+    size_t index;
+    size_t outputSize = 0;
+    size_t outputOffset = 0;
+    size_t width;
+    char   encoded[4];
+    if (required == NULL || (codePoints == NULL && count != 0) || (buffer == NULL && capacity != 0)) {
+        errno = EINVAL;
+        return -1;
+    }
+    for (index = 0; index < count; ++index) {
+        if (c_utf8_encode (codePoints[index], encoded, sizeof (encoded), &width) != 0)
+            return -1;
+        if (outputSize > SIZE_MAX - width) {
+            errno = EOVERFLOW;
+            return -1;
+        }
+        outputSize += width;
+    }
+    *required = outputSize;
+    if (capacity < outputSize) {
+        errno = ERANGE;
+        return -1;
+    }
+    if (outputSize != 0 && buffer == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    for (index = 0; index < count; ++index) {
+        if (c_utf8_encode (codePoints[index], buffer + outputOffset, capacity - outputOffset, &width) != 0)
+            return -1;
+        outputOffset += width;
+    }
     return 0;
 }

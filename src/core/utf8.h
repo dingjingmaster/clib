@@ -102,6 +102,11 @@ C_API int c_utf8_word_next (CStringView text, size_t offset, size_t* nextOffset)
  * @note 覆盖 Unicode 17.0.0 UAX #29 SB3、SB4、SB5、SB6-SB11 和 SB998/SB999 规则。
  */
 C_API int c_utf8_sentence_next (CStringView text, size_t offset, size_t* nextOffset);
+C_API int c_utf8_casefold (CStringView text, char* buffer, size_t capacity, size_t* required);
+C_API int c_utf8_substring (CStringView text, size_t start, size_t length, char* buffer, size_t capacity,
+                            size_t* required);
+C_API int c_utf8_to_ucs4 (CStringView text, uint32_t* buffer, size_t capacity, size_t* required);
+C_API int c_ucs4_to_utf8 (const uint32_t* codePoints, size_t count, char* buffer, size_t capacity, size_t* required);
 
 C_END_EXTERN_C
 

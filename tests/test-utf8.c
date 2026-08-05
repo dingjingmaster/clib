@@ -269,6 +269,18 @@ static void test_charset_convert (void)
     assert (c_charset_convert_with_fallback (c_string_view_from_cstr ("€"), C_CHARSET_UTF8, C_CHARSET_ISO_8859_1,
                                              buffer, sizeof (buffer), &required, '?') == 0 &&
             required == 1 && buffer[0] == '?');
+    assert (c_utf8_casefold (c_string_view_from_cstr ("ABC"), buffer, sizeof (buffer), &required) == 0 &&
+            required == 3 && memcmp (buffer, "abc", 3) == 0);
+    assert (c_utf8_substring (c_string_view_from_cstr ("hello"), 1, 3, buffer, sizeof (buffer), &required) == 0 &&
+            required == 3 && memcmp (buffer, "ell", 3) == 0);
+    {
+        uint32_t codePoints[4];
+        size_t   codePointCount;
+        assert (c_utf8_to_ucs4 (c_string_view_from_cstr ("A€"), codePoints, 4, &codePointCount) == 0 &&
+                codePointCount == 2 && codePoints[0] == 'A' && codePoints[1] == 0x20ac);
+        assert (c_ucs4_to_utf8 (codePoints, codePointCount, buffer, sizeof (buffer), &required) == 0 && required == 4 &&
+                memcmp (buffer, "A€", required) == 0);
+    }
 }
 
 int main (void)
