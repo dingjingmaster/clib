@@ -37,6 +37,7 @@
 - Channel 定向契约测试覆盖 `read_line`/`read_line_utf8` 参数失败时的行指针和长度保持。
 - File 元数据定向契约测试覆盖类型、大小和权限查询失败时输出值保持。
 - Directory 迭代器定向契约测试覆盖空路径/不存在路径、NULL 输出、EOF 输出保持和 NULL rewind。
+- Channel 定向契约测试补充 `write`/`write_utf8`/`tell`/`seek` 无效参数时的计数和位置保持。
 - 全量 `analyze` 仍被既有 clang-tidy 基线诊断阻断，主要集中于 `variant.c`、`variant-type.c` 和 `variant-serialize.c`。
 
 ## 审视与残余风险

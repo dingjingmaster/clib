@@ -159,5 +159,25 @@ int main (void)
         line != preservedLine || transferred != 23) {
         return 13;
     }
+    transferred = 23;
+    errno = 0;
+    if (c_channel_write (NULL, "x", 1, &transferred) != -1 || errno != EINVAL || transferred != 23) {
+        return 14;
+    }
+    transferred = 23;
+    errno = 0;
+    if (c_channel_write_utf8 (NULL, C_CHARSET_UTF8, c_string_view_from_cstr ("x"), &transferred) != -1 ||
+        errno != EINVAL || transferred != 23) {
+        return 15;
+    }
+    offset = 23;
+    errno = 0;
+    if (c_channel_tell (NULL, &offset) != -1 || errno != EINVAL || offset != 23) {
+        return 16;
+    }
+    errno = 0;
+    if (c_channel_seek (NULL, 0, SEEK_SET) != -1 || errno != EINVAL) {
+        return 17;
+    }
     return 0;
 }
