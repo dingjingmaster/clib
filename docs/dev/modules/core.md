@@ -317,6 +317,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - Date ISO-8601 解析允许 `errorOffset` 为 NULL；无效输入仍保持目标日期不变。
 - Date `days_in_month` 与 format/format_iso8601 的 NULL 输出参数返回 `EINVAL`。
 - Date `days_between` 的 NULL 或非法参数返回 `EINVAL`。
+- Date `add_days` 的 NULL 参数返回 `EINVAL`，溢出或超出可表示日期范围返回 `ERANGE` 且保持日期。
 - `c_source_new_poll()` 创建绑定单个 Context 的一次性 Poll Source，复用 `c_poll_wait()` 等待调用方提供的句柄，支持 IN/OUT/ERR/HUP；Poll Source 不拥有句柄，回调返回值不自动重复轮询。
 - Readable/Writable 构造拒绝负句柄，Signal 构造拒绝零或越界信号号，并返回 `EINVAL`。
 - 内建 readable/writable 和 custom Poll Source 的后台等待每 10ms 检查取消状态；`c_source_destroy()` 不关闭调用方句柄，空闲等待也会在一个短周期内结束。

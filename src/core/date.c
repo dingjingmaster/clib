@@ -730,20 +730,28 @@ bool c_date_add_days (CDate* date, int64_t days)
     uint32_t month;
     uint32_t day;
 
-    if (!c_date_is_valid (date))
+    if (!c_date_is_valid (date)) {
+        errno = EINVAL;
         return false;
+    }
     serial = c_date_days_from_civil (date->year, date->month, date->day);
-    if ((days > 0 && serial > INT64_MAX - days) || (days < 0 && serial < INT64_MIN - days))
+    if ((days > 0 && serial > INT64_MAX - days) || (days < 0 && serial < INT64_MIN - days)) {
+        errno = ERANGE;
         return false;
+    }
     target = serial + days;
     minimum = c_date_days_from_civil (1, 1, 1);
     maximum = c_date_days_from_civil (9999, 12, 31);
-    if (target < minimum || target > maximum)
+    if (target < minimum || target > maximum) {
+        errno = ERANGE;
         return false;
+    }
     serial = target;
     c_date_civil_from_days (serial, &year, &month, &day);
-    if (year < 1 || year > 9999)
+    if (year < 1 || year > 9999) {
+        errno = ERANGE;
         return false;
+    }
     date->year = year;
     date->month = (uint8_t)month;
     date->day = (uint8_t)day;

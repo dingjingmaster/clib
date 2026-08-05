@@ -123,8 +123,12 @@ int main (void)
     assert (c_date_days_between (&date, &other, NULL) == -1 && errno == EINVAL);
     assert (c_date_add_days (&date, -1));
     assert (date.year == 2000 && date.month == 2 && date.day == 28);
+    errno = 0;
+    assert (!c_date_add_days (NULL, 0) && errno == EINVAL);
     assert (c_date_add_days (&date, 2));
     assert (c_date_compare (&date, &other) == 0);
+    errno = 0;
+    assert (!c_date_add_days (&date, INT64_MAX) && errno == ERANGE && c_date_compare (&date, &other) == 0);
     assert (c_date_init (&date, 1999, 12, 31));
     assert (c_date_init (&other, 2000, 1, 1));
     assert (c_date_clamp (&date, &other, &other) && c_date_equal (&date, &other));
