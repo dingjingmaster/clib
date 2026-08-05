@@ -500,7 +500,11 @@ int c_datetime_get_ymd (const CDateTime* dateTime, int32_t* year, uint32_t* mont
 int c_datetime_get_year (const CDateTime* dateTime, int32_t* year)
 {
     CDate date;
-    if (year == NULL || c_datetime_get_date (dateTime, &date) != 0)
+    if (year == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_datetime_get_date (dateTime, &date) != 0)
         return -1;
     *year = date.year;
     return 0;
@@ -509,7 +513,11 @@ int c_datetime_get_year (const CDateTime* dateTime, int32_t* year)
 int c_datetime_get_month (const CDateTime* dateTime, uint32_t* month)
 {
     CDate date;
-    if (month == NULL || c_datetime_get_date (dateTime, &date) != 0)
+    if (month == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_datetime_get_date (dateTime, &date) != 0)
         return -1;
     *month = date.month;
     return 0;
@@ -518,7 +526,11 @@ int c_datetime_get_month (const CDateTime* dateTime, uint32_t* month)
 int c_datetime_get_day (const CDateTime* dateTime, uint32_t* day)
 {
     CDate date;
-    if (day == NULL || c_datetime_get_date (dateTime, &date) != 0)
+    if (day == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_datetime_get_date (dateTime, &date) != 0)
         return -1;
     *day = date.day;
     return 0;

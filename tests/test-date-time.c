@@ -72,9 +72,17 @@ int main (void)
     assert (c_datetime_get_time (&dateTime, &hour, &minute, &second, &microsecond) == 0);
     assert (hour == 0 && minute == 0 && second == 0 && microsecond == 0);
     assert (c_datetime_get_year (&dateTime, &year) == 0 && year == 1970);
+    errno = 0;
+    assert (c_datetime_get_year (&dateTime, NULL) == -1 && errno == EINVAL);
     assert (c_datetime_get_month (&dateTime, &month) == 0 && month == 1);
+    errno = 0;
+    assert (c_datetime_get_month (&dateTime, NULL) == -1 && errno == EINVAL);
     assert (c_datetime_get_day (&dateTime, &day) == 0 && day == 1);
+    errno = 0;
+    assert (c_datetime_get_day (&dateTime, NULL) == -1 && errno == EINVAL);
     assert (c_datetime_get_day_of_month (&dateTime, &day) == 0 && day == 1);
+    errno = 0;
+    assert (c_datetime_get_day_of_month (&dateTime, NULL) == -1 && errno == EINVAL);
     assert (c_datetime_get_ymd (&dateTime, &year, &month, &day) == 0 && year == 1970 && month == 1 && day == 1);
     year = 11;
     month = 22;
@@ -88,10 +96,20 @@ int main (void)
     assert (c_datetime_get_time (&dateTime, &hour, &minute, &second, NULL) == -1 && errno == EINVAL && hour == 1 &&
             minute == 2 && second == 3 && microsecond == 4);
     assert (c_datetime_get_day_of_week (&dateTime, &weekday) == 0 && weekday == 4);
+    errno = 0;
+    assert (c_datetime_get_day_of_week (&dateTime, NULL) == -1 && errno == EINVAL);
     assert (c_datetime_get_hour (&dateTime, &hour) == 0 && hour == 0);
+    errno = 0;
+    assert (c_datetime_get_hour (&dateTime, NULL) == -1 && errno == EINVAL);
     assert (c_datetime_get_minute (&dateTime, &minute) == 0 && minute == 0);
+    errno = 0;
+    assert (c_datetime_get_minute (&dateTime, NULL) == -1 && errno == EINVAL);
     assert (c_datetime_get_second (&dateTime, &seconds) == 0 && seconds == 0.0);
+    errno = 0;
+    assert (c_datetime_get_second (&dateTime, NULL) == -1 && errno == EINVAL);
     assert (c_datetime_get_microsecond (&dateTime, &microsecond) == 0 && microsecond == 0);
+    errno = 0;
+    assert (c_datetime_get_microsecond (&dateTime, NULL) == -1 && errno == EINVAL);
     errno = 0;
     assert (c_datetime_get_offset (&dateTime, NULL) == -1 && errno == EINVAL);
     errno = 0;
