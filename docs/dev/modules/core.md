@@ -210,6 +210,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - `c_channel_read_line()` 和 `c_channel_read_line_utf8()` 参数失败时保持调用方的行指针和长度输出；成功时返回拥有型 NUL 终止字符串。
 - `c_file_query_type()`、`c_file_size()` 和 `c_file_get_mode()` 查询失败时保持对应输出参数不变。
 - `c_directory_next()` 到达 EOF 或参数失败时保持名称输出；打开空路径/不存在路径和 `c_directory_rewind(NULL)` 均返回 `EINVAL` 或平台错误。
+- `c_directory_rewind()` 在迭代器到达 EOF 后可恢复后续 `c_directory_next()` 枚举。
 - `c_channel_write()`、`c_channel_write_utf8()` 的无效参数不修改 `transferred`；`c_channel_tell()` 不修改位置输出，`c_channel_seek()` 对 NULL Channel 返回 `EINVAL`。
 - 有效 Channel 的 `read`/`read_line`/`tell` NULL 输出参数返回 `EINVAL`，且不推进流状态。
 - 有效 Channel 的非法 `seek` 起点返回 `EINVAL`，且不改变当前位置。

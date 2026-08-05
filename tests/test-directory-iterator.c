@@ -67,6 +67,10 @@ int main (void)
         c_directory_free (directory);
         return 11;
     }
+    if (c_directory_rewind (directory) != 0 || c_directory_next (directory, &name) != 1 || name == NULL) {
+        c_directory_free (directory);
+        return 14;
+    }
     errno = 0;
     if (c_directory_next (NULL, &name) != -1 || errno != EINVAL) {
         c_directory_free (directory);
