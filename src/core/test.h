@@ -15,6 +15,8 @@ typedef struct _CTestRunner CTestRunner;
 typedef struct _CTestSuite CTestSuite;
 typedef struct _CTestCase CTestCase;
 typedef int (*CTestFunc) (void* userData);
+typedef void (*CTestSimpleFunc) (void);
+typedef void (*CTestDataFunc) (const void* userData);
 typedef void (*CTestFixtureFunc) (void* fixture, const void* userData);
 typedef enum
 {
@@ -33,6 +35,8 @@ typedef struct
 {
     int  exitCode;
     bool timedOut;
+    char* stdoutData;
+    char* stderrData;
 } CTestTrapResult;
 
 C_API CTestRunner* c_test_runner_new (void);
@@ -76,8 +80,19 @@ C_API int          c_test_rand_double (double* value);
 C_API int          c_test_rand_double_range (double rangeStart, double rangeEnd, double* value);
 C_API int          c_test_trap_subprocess (const char* executable, const char* const* argv, size_t argc,
                                            uint32_t timeoutMs, CTestTrapResult* result);
+C_API int          c_test_trap_subprocess_full (const char* executable, const char* const* argv, size_t argc,
+                                                uint32_t timeoutMs, CTestTrapResult* result);
 C_API bool         c_test_trap_has_passed (const CTestTrapResult* result);
 C_API bool         c_test_trap_has_failed (const CTestTrapResult* result);
+C_API int          c_test_trap_get_stdout (const CTestTrapResult* result, const char** output);
+C_API int          c_test_trap_get_stderr (const CTestTrapResult* result, const char** output);
+C_API bool         c_test_trap_stdout_contains (const CTestTrapResult* result, const char* needle);
+C_API bool         c_test_trap_stderr_contains (const CTestTrapResult* result, const char* needle);
+C_API void         c_test_trap_result_clear (CTestTrapResult* result);
+C_API int          c_test_init (void);
+C_API int          c_test_run (void);
+C_API int          c_test_add_func (const char* testPath, CTestSimpleFunc func);
+C_API int          c_test_add_data_func (const char* testPath, const void* userData, CTestDataFunc func);
 C_API CTestSuite*  c_test_suite_new (const char* name);
 C_API void         c_test_suite_free (CTestSuite* suite);
 C_API int          c_test_suite_add_case (CTestSuite* suite, CTestCase* testCase);

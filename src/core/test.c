@@ -5,6 +5,7 @@
 #include <clib/random.h>
 #include <clib/string-util.h>
 #include <clib/timer.h>
+#include <clib/time.h>
 
 #include <errno.h>
 #include <stdint.h>
@@ -77,6 +78,18 @@ static CTestPerfResultList c_test_perf_results;
 static CTestDestroyEntry*  c_test_destroy_queue;
 static size_t              c_test_destroy_queue_size;
 static CRandom*            c_test_random;
+static CTestRunner*        c_test_default_runner;
+
+typedef struct
+{
+    CTestSimpleFunc func;
+} CTestSimpleThunk;
+
+typedef struct
+{
+    CTestDataFunc func;
+    const void*   userData;
+} CTestDataThunk;
 
 struct _CTestRunner
 {
@@ -220,6 +233,54 @@ static CRandom* c_test_random_get (void)
         c_test_random = c_random_new (UINT64_C (0x4354455357545553));
     }
     return c_test_random;
+}
+
+static int c_test_capture_append (char** text, size_t* size, const char* data, size_t dataSize)
+{
+    char*  output;
+    size_t currentSize;
+
+    if (text == NULL || size == NULL || (data == NULL && dataSize != 0)) {
+        errno = EINVAL;
+        return -1;
+    }
+    currentSize = *size;
+    if (currentSize > SIZE_MAX - dataSize - 1u) {
+        errno = ERANGE;
+        return -1;
+    }
+    output = (char*)c_realloc (*text, currentSize + dataSize + 1u);
+    if (output == NULL) {
+        return -1;
+    }
+    if (dataSize != 0) {
+        memcpy (output + currentSize, data, dataSize);
+    }
+    output[currentSize + dataSize] = '\0';
+    *text = output;
+    *size = currentSize + dataSize;
+    return 0;
+}
+
+static int c_test_simple_thunk_run (void* userData)
+{
+    CTestSimpleThunk* thunk = (CTestSimpleThunk*)userData;
+
+    thunk->func ();
+    return 0;
+}
+
+static int c_test_data_thunk_run (void* userData)
+{
+    CTestDataThunk* thunk = (CTestDataThunk*)userData;
+
+    thunk->func (thunk->userData);
+    return 0;
+}
+
+static void c_test_thunk_free (void* data)
+{
+    c_free (data);
 }
 
 CTestRunner* c_test_runner_new (void)
@@ -795,27 +856,113 @@ int c_test_rand_double_range (double rangeStart, double rangeEnd, double* value)
 int c_test_trap_subprocess (const char* executable, const char* const* argv, size_t argc, uint32_t timeoutMs,
                             CTestTrapResult* result)
 {
+    if (c_test_trap_subprocess_full (executable, argv, argc, timeoutMs, result) != 0) {
+        return -1;
+    }
+    c_free (result->stdoutData);
+    c_free (result->stderrData);
+    result->stdoutData = NULL;
+    result->stderrData = NULL;
+    return 0;
+}
+
+int c_test_trap_subprocess_full (const char* executable, const char* const* argv, size_t argc, uint32_t timeoutMs,
+                                 CTestTrapResult* result)
+{
     CProcess* process;
     int       exitCode;
+    int64_t   deadline;
+    char      buffer[4096];
+    size_t    stdoutSize = 0;
+    size_t    stderrSize = 0;
+    bool      stdoutOpen = true;
+    bool      stderrOpen = true;
+    bool      waited = false;
 
     if (executable == NULL || argv == NULL || argc == 0 || result == NULL) {
         errno = EINVAL;
         return -1;
     }
-    process = c_process_spawn_search_path (executable, argv, argc, NULL);
+    result->exitCode = -1;
+    result->timedOut = false;
+    result->stdoutData = NULL;
+    result->stderrData = NULL;
+    if (c_time_monotonic_us (&deadline) != 0) {
+        return -1;
+    }
+    deadline += (int64_t)timeoutMs * 1000;
+    process = c_process_spawn_search_path_with_pipes (executable, argv, argc, NULL);
     if (process == NULL)
         return -1;
-    if (c_process_wait_timeout (process, timeoutMs, &exitCode) != 0) {
-        int savedErrno = errno;
-        if (savedErrno == ETIMEDOUT) {
+    (void)c_process_close_stdin (process);
+    while (!waited || stdoutOpen || stderrOpen) {
+        int64_t now;
+
+        if (stdoutOpen) {
+            size_t transferred = 0;
+
+            if (c_process_read_stdout_timeout (process, buffer, sizeof (buffer), &transferred, 1) == 0) {
+                if (transferred == 0) {
+                    stdoutOpen = false;
+                    (void)c_process_close_stdout (process);
+                } else if (c_test_capture_append (&result->stdoutData, &stdoutSize, buffer, transferred) != 0) {
+                    int savedErrno = errno;
+
+                    c_test_trap_result_clear (result);
+                    (void)c_process_terminate (process);
+                    (void)c_process_wait_shared (process, &exitCode);
+                    (void)c_process_free (process);
+                    errno = savedErrno;
+                    return -1;
+                }
+            } else if (errno != ETIMEDOUT) {
+                stdoutOpen = false;
+                (void)c_process_close_stdout (process);
+            }
+        }
+        if (stderrOpen) {
+            size_t transferred = 0;
+
+            if (c_process_read_stderr_timeout (process, buffer, sizeof (buffer), &transferred, 1) == 0) {
+                if (transferred == 0) {
+                    stderrOpen = false;
+                    (void)c_process_close_stderr (process);
+                } else if (c_test_capture_append (&result->stderrData, &stderrSize, buffer, transferred) != 0) {
+                    int savedErrno = errno;
+
+                    c_test_trap_result_clear (result);
+                    (void)c_process_terminate (process);
+                    (void)c_process_wait_shared (process, &exitCode);
+                    (void)c_process_free (process);
+                    errno = savedErrno;
+                    return -1;
+                }
+            } else if (errno != ETIMEDOUT) {
+                stderrOpen = false;
+                (void)c_process_close_stderr (process);
+            }
+        }
+        if (!waited) {
+            if (c_process_wait_timeout (process, 1, &exitCode) == 0) {
+                waited = true;
+            } else if (errno != ETIMEDOUT) {
+                int savedErrno = errno;
+
+                c_test_trap_result_clear (result);
+                (void)c_process_free (process);
+                errno = savedErrno;
+                return -1;
+            }
+        }
+        if (!waited && c_time_monotonic_us (&now) == 0 && now >= deadline) {
             (void)c_process_terminate (process);
             (void)c_process_wait_shared (process, &exitCode);
             result->exitCode = -1;
             result->timedOut = true;
+            (void)c_process_free (process);
+            errno = ETIMEDOUT;
+            return -1;
         }
-        (void)c_process_free (process);
-        errno = savedErrno;
-        return -1;
     }
     result->exitCode = exitCode;
     result->timedOut = false;
@@ -832,6 +979,123 @@ bool c_test_trap_has_passed (const CTestTrapResult* result)
 bool c_test_trap_has_failed (const CTestTrapResult* result)
 {
     return result != NULL && !result->timedOut && result->exitCode != 0;
+}
+
+int c_test_trap_get_stdout (const CTestTrapResult* result, const char** output)
+{
+    if (result == NULL || output == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *output = result->stdoutData != NULL ? result->stdoutData : "";
+    return 0;
+}
+
+int c_test_trap_get_stderr (const CTestTrapResult* result, const char** output)
+{
+    if (result == NULL || output == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *output = result->stderrData != NULL ? result->stderrData : "";
+    return 0;
+}
+
+bool c_test_trap_stdout_contains (const CTestTrapResult* result, const char* needle)
+{
+    return result != NULL && needle != NULL && result->stdoutData != NULL && strstr (result->stdoutData, needle) != NULL;
+}
+
+bool c_test_trap_stderr_contains (const CTestTrapResult* result, const char* needle)
+{
+    return result != NULL && needle != NULL && result->stderrData != NULL && strstr (result->stderrData, needle) != NULL;
+}
+
+void c_test_trap_result_clear (CTestTrapResult* result)
+{
+    if (result == NULL) {
+        return;
+    }
+    c_free (result->stdoutData);
+    c_free (result->stderrData);
+    result->exitCode = -1;
+    result->timedOut = false;
+    result->stdoutData = NULL;
+    result->stderrData = NULL;
+}
+
+int c_test_init (void)
+{
+    if (c_test_default_runner != NULL) {
+        c_test_runner_free (c_test_default_runner);
+    }
+    c_test_default_runner = c_test_runner_new ();
+    return c_test_default_runner == NULL ? -1 : 0;
+}
+
+int c_test_run (void)
+{
+    size_t passed;
+    size_t failed;
+    size_t skipped;
+    size_t incomplete;
+    int    result;
+
+    if (c_test_default_runner == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    result = c_test_runner_run_full (c_test_default_runner, &passed, &failed, &skipped, &incomplete);
+    c_test_runner_free (c_test_default_runner);
+    c_test_default_runner = NULL;
+    return result;
+}
+
+int c_test_add_func (const char* testPath, CTestSimpleFunc func)
+{
+    CTestSimpleThunk* thunk;
+
+    if (testPath == NULL || func == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_test_default_runner == NULL && c_test_init () != 0) {
+        return -1;
+    }
+    thunk = (CTestSimpleThunk*)c_malloc0 (sizeof (*thunk));
+    if (thunk == NULL) {
+        return -1;
+    }
+    thunk->func = func;
+    if (c_test_queue_destroy (c_test_thunk_free, thunk) != 0) {
+        c_free (thunk);
+        return -1;
+    }
+    return c_test_runner_add (c_test_default_runner, testPath, c_test_simple_thunk_run, thunk);
+}
+
+int c_test_add_data_func (const char* testPath, const void* userData, CTestDataFunc func)
+{
+    CTestDataThunk* thunk;
+
+    if (testPath == NULL || func == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_test_default_runner == NULL && c_test_init () != 0) {
+        return -1;
+    }
+    thunk = (CTestDataThunk*)c_malloc0 (sizeof (*thunk));
+    if (thunk == NULL) {
+        return -1;
+    }
+    thunk->func = func;
+    thunk->userData = userData;
+    if (c_test_queue_destroy (c_test_thunk_free, thunk) != 0) {
+        c_free (thunk);
+        return -1;
+    }
+    return c_test_runner_add (c_test_default_runner, testPath, c_test_data_thunk_run, thunk);
 }
 
 CTestSuite* c_test_suite_new (const char* name)

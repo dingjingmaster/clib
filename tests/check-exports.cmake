@@ -746,8 +746,18 @@ set(
     c_test_rand_double
     c_test_rand_double_range
     c_test_trap_subprocess
+    c_test_trap_subprocess_full
     c_test_trap_has_passed
     c_test_trap_has_failed
+    c_test_trap_get_stdout
+    c_test_trap_get_stderr
+    c_test_trap_stdout_contains
+    c_test_trap_stderr_contains
+    c_test_trap_result_clear
+    c_test_init
+    c_test_run
+    c_test_add_func
+    c_test_add_data_func
     c_test_suite_new
     c_test_suite_free
     c_test_suite_add_case

@@ -69,6 +69,19 @@ static CTestResult incomplete (void* data)
     return C_TEST_RESULT_INCOMPLETE;
 }
 
+static int global_func_count;
+static int global_data_count;
+
+static void global_func (void)
+{
+    ++global_func_count;
+}
+
+static void global_data_func (const void* data)
+{
+    global_data_count += *(const int*)data;
+}
+
 static void fixture_setup (void* fixture, const void* data)
 {
     Fixture* fixtureData = (Fixture*)fixture;
@@ -122,6 +135,15 @@ int main (void)
     const char*         trapExecutable = "sh";
 #endif
     CTestTrapResult     trapResult;
+    CTestTrapResult     trapOutputResult;
+    const char*         trapStdout;
+    const char*         trapStderr;
+    int                 globalData = 5;
+#if defined(_WIN32)
+    const char*         trapOutputArgs[] = {"cmd", "/C", "echo trap-out&&echo trap-err 1>&2", NULL};
+#else
+    const char*         trapOutputArgs[] = {"sh", "-c", "printf trap-out; printf trap-err >&2", NULL};
+#endif
 
     assert (runner != NULL);
     assert (c_test_runner_message (runner, "boot") == 0);
@@ -172,6 +194,14 @@ int main (void)
     assert (c_test_trap_subprocess (trapExecutable, trapFailArgs, 3, 5000, &trapResult) == 0);
     assert (!c_test_trap_has_passed (&trapResult));
     assert (c_test_trap_has_failed (&trapResult));
+    assert (c_test_trap_subprocess_full (trapExecutable, trapOutputArgs, 3, 5000, &trapOutputResult) == 0);
+    assert (c_test_trap_get_stdout (&trapOutputResult, &trapStdout) == 0);
+    assert (c_test_trap_get_stderr (&trapOutputResult, &trapStderr) == 0);
+    assert (trapStdout != NULL && strstr (trapStdout, "trap-out") != NULL);
+    assert (trapStderr != NULL && strstr (trapStderr, "trap-err") != NULL);
+    assert (c_test_trap_stdout_contains (&trapOutputResult, "trap-out"));
+    assert (c_test_trap_stderr_contains (&trapOutputResult, "trap-err"));
+    c_test_trap_result_clear (&trapOutputResult);
     assert (c_test_runner_add (runner, "pass", pass, runner) == 0);
     assert (c_test_runner_add (runner, "fail", fail, NULL) == 0);
     assert (c_test_runner_size (runner) == 2);
@@ -202,5 +232,12 @@ int main (void)
     assert (fixtureEvents[0] == 7 && fixtureEvents[1] == 8 && fixtureEvents[2] == 9);
     c_test_runner_free (runner);
     c_test_suite_free (suite);
+
+    assert (c_test_init () == 0);
+    assert (c_test_add_func ("/global/func", global_func) == 0);
+    assert (c_test_add_data_func ("/global/data", &globalData, global_data_func) == 0);
+    assert (c_test_run () == 0);
+    assert (global_func_count == 1);
+    assert (global_data_count == 5);
     return 0;
 }
