@@ -199,6 +199,61 @@ CThread* c_thread_get_current (void)
     return gsCurrentThread;
 }
 
+bool c_thread_private_init (CThreadPrivate* privateKey, CDestroyNotify destroy)
+{
+    if (privateKey == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    if (!c_tls_key_new_full (&privateKey->key, destroy))
+        return false;
+    privateKey->destroy = destroy;
+    return true;
+}
+
+void* c_thread_private_get (CThreadPrivate* privateKey)
+{
+    if (privateKey == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    return c_tls_get (privateKey->key);
+}
+
+bool c_thread_private_set (CThreadPrivate* privateKey, void* value)
+{
+    if (privateKey == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    return c_tls_set (privateKey->key, value);
+}
+
+bool c_thread_private_replace (CThreadPrivate* privateKey, void* value)
+{
+    void* oldValue;
+
+    if (privateKey == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    oldValue = c_tls_get (privateKey->key);
+    if (!c_tls_set (privateKey->key, value))
+        return false;
+    if (oldValue != NULL && privateKey->destroy != NULL)
+        privateKey->destroy (oldValue);
+    return true;
+}
+
+bool c_thread_private_clear (CThreadPrivate* privateKey)
+{
+    if (privateKey == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    return c_tls_key_free (privateKey->key);
+}
+
 bool c_thread_join (CThread* thread)
 {
     if (thread == NULL) {

@@ -32,9 +32,18 @@ static void blocking_worker (void* argument)
     assert (c_async_queue_pop (queue, &task));
 }
 
+static void private_destroy (void* data)
+{
+    int* count = (int*)data;
+
+    ++*count;
+}
+
 int main (void)
 {
     ThreadData data;
+    CThreadPrivate privateKey;
+    int            privateDestroyCount = 0;
 
     data.mainThread = c_thread_self ();
     data.workerThread = C_THREAD_ID_INVALID;
@@ -43,6 +52,12 @@ int main (void)
     assert (data.mainThread != C_THREAD_ID_INVALID);
     assert (c_thread_equal (data.mainThread, data.mainThread));
     assert (c_thread_get_current () == NULL);
+    assert (c_thread_private_init (&privateKey, private_destroy));
+    assert (c_thread_private_get (&privateKey) == NULL);
+    assert (c_thread_private_set (&privateKey, &privateDestroyCount));
+    assert (c_thread_private_get (&privateKey) == &privateDestroyCount);
+    assert (c_thread_private_replace (&privateKey, NULL));
+    assert (privateDestroyCount == 1 && c_thread_private_get (&privateKey) == NULL);
     c_thread_yield ();
     {
         CThread* thread = c_thread_new_named ("worker-thread", worker, &data);
@@ -84,5 +99,6 @@ int main (void)
     }
     assert (data.workerThread != C_THREAD_ID_INVALID);
     assert (!c_thread_equal (data.mainThread, data.workerThread));
+    assert (c_thread_private_clear (&privateKey));
     return 0;
 }

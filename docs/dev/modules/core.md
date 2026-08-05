@@ -1598,6 +1598,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 - `CAsyncQueue` 增加 `ref/unref`、`push_front`、`remove` 兼容入口；`CThread` 增加 `yield` 入口。
 - `CAsyncQueue` 增加显式 `lock/unlock`、unlocked push/pop/length 入口和按比较函数有序插入入口；unlocked 入口要求调用方已持有队列锁。
 - `CThread` 增加 `ref/unref`、命名构造、名称查询和当前线程对象查询；主线程没有 `CThread` 对象时 current 返回 NULL。
+- `CThreadPrivate` 提供现有 TLS key 的 GLib 风格薄封装，支持 init/get/set/replace/clear；replace 会对当前线程旧值执行该 private 的析构回调。
 - File、Spawn、Convert 错误域增加 `c_*_error_from_errno()` 映射入口，统一常见平台错误到公共枚举；原始 errno 返回契约不变。
 - `c_file_open_temp()` 提供创建并保持打开的临时文件入口，返回拥有型路径和调用方负责关闭的文件描述符；`c_file_create_temp()` 复用该入口后关闭 fd，保持原有返回路径语义。
 - `CTestRunner` 增加结果回调及 `run_full()`，显式统计 PASS/FAIL/SKIP/INCOMPLETE，同时保持旧 `CTestFunc` 和 `run()` 接口兼容。

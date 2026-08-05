@@ -1379,6 +1379,11 @@ set(
     c_thread_unref
     c_thread_get_name
     c_thread_get_current
+    c_thread_private_init
+    c_thread_private_get
+    c_thread_private_set
+    c_thread_private_replace
+    c_thread_private_clear
     c_thread_join
     c_thread_join_timeout
     c_thread_free

@@ -2,6 +2,7 @@
 #define CLIB_THREAD_H
 
 #include <clib/macro.h>
+#include <clib/types.h>
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -11,6 +12,11 @@ C_BEGIN_EXTERN_C
 typedef uintptr_t       CThreadId;
 typedef struct _CThread CThread;
 typedef void (*CThreadFunc) (void* userData);
+typedef struct
+{
+    uint32_t       key;
+    CDestroyNotify destroy;
+} CThreadPrivate;
 
 #define C_THREAD_ID_INVALID ((CThreadId)0)
 
@@ -43,6 +49,11 @@ C_API CThread* c_thread_ref (CThread* thread);
 C_API void     c_thread_unref (CThread* thread);
 C_API const char* c_thread_get_name (const CThread* thread);
 C_API CThread* c_thread_get_current (void);
+C_API bool c_thread_private_init (CThreadPrivate* privateKey, CDestroyNotify destroy);
+C_API void* c_thread_private_get (CThreadPrivate* privateKey);
+C_API bool c_thread_private_set (CThreadPrivate* privateKey, void* value);
+C_API bool c_thread_private_replace (CThreadPrivate* privateKey, void* value);
+C_API bool c_thread_private_clear (CThreadPrivate* privateKey);
 
 /**
  * @brief 等待线程结束。
