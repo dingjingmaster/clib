@@ -83,12 +83,19 @@ C_API int c_uri_object_get (const CUriObject* uri, CUriComponent component, CStr
 /** @brief 获取对象的完整组件快照。 */
 C_API int c_uri_object_get_view (const CUriObject* uri, const CUri** view);
 C_API CUriFlags c_uri_object_get_flags (const CUriObject* uri);
+C_API int c_uri_object_get_scheme (const CUriObject* uri, CStringView* scheme, bool* present);
+C_API int c_uri_object_get_host (const CUriObject* uri, CStringView* host, bool* present);
+C_API int c_uri_object_get_port (const CUriObject* uri, int defaultPort);
+C_API int c_uri_object_get_path (const CUriObject* uri, CStringView* path, bool* present);
+C_API int c_uri_object_get_query (const CUriObject* uri, CStringView* query, bool* present);
+C_API int c_uri_object_get_fragment (const CUriObject* uri, CStringView* fragment, bool* present);
 C_API int c_uri_object_get_authority (const CUriObject* uri, CUriAuthority* authority);
 C_API int c_uri_object_get_userinfo (const CUriObject* uri, CStringView* userInfo, bool* present);
 C_API int c_uri_object_get_user (const CUriObject* uri, CStringView* user, bool* present);
 C_API int c_uri_object_get_password (const CUriObject* uri, CStringView* password, bool* present);
 C_API int c_uri_object_get_auth_params (const CUriObject* uri, CStringView* params, bool* present);
 C_API int c_uri_object_dup_component (const CUriObject* uri, CUriComponent component, char** value, size_t* size);
+C_API int c_uri_object_dup_host (const CUriObject* uri, char** host, size_t* size);
 C_API int c_uri_object_dup_user (const CUriObject* uri, char** user, size_t* size);
 C_API int c_uri_object_dup_password (const CUriObject* uri, char** password, size_t* size);
 C_API int c_uri_object_dup_auth_params (const CUriObject* uri, char** params, size_t* size);

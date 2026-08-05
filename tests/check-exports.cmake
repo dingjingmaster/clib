@@ -1442,11 +1442,18 @@ set(
     c_uri_object_get_view
     c_uri_object_get_authority
     c_uri_object_get_flags
+    c_uri_object_get_scheme
+    c_uri_object_get_host
+    c_uri_object_get_port
+    c_uri_object_get_path
+    c_uri_object_get_query
+    c_uri_object_get_fragment
     c_uri_object_get_userinfo
     c_uri_object_get_user
     c_uri_object_get_password
     c_uri_object_get_auth_params
     c_uri_object_dup_component
+    c_uri_object_dup_host
     c_uri_object_dup_user
     c_uri_object_dup_password
     c_uri_object_dup_auth_params

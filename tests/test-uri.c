@@ -56,8 +56,13 @@ static void test_uri_parse (void)
         CStringView        user;
         CStringView        password;
         CStringView        authParams;
+        CStringView        scheme;
+        CStringView        host;
+        CStringView        queryView;
+        CStringView        fragmentView;
         char*              decodedUser;
         char*              decodedPassword;
+        char*              decodedHost;
         CUriAuthority      authority;
         CUriQueryIterator* query;
         bool               present;
@@ -73,9 +78,19 @@ static void test_uri_parse (void)
         assert (c_uri_object_get_view (object, &view) == 0 && view->hasScheme);
         assert (c_uri_object_get_authority (object, &authority) == 0 && !authority.hasPort &&
                 c_string_view_equal (authority.host, c_string_view_from_cstr ("example.test")));
+        assert (c_uri_object_get_scheme (object, &scheme, &present) == 0 && present &&
+                c_string_view_equal (scheme, c_string_view_from_cstr ("https")));
+        assert (c_uri_object_get_host (object, &host, &present) == 0 && present &&
+                c_string_view_equal (host, c_string_view_from_cstr ("example.test")));
+        assert (c_uri_object_get_port (object, -1) == -1);
         assert (c_uri_object_get_user (object, &user, &present) == 0 && !present);
         assert (c_uri_object_get (object, C_URI_COMPONENT_PATH, &path, &present) == 0 && present &&
                 c_string_view_equal (path, c_string_view_from_cstr ("/a%20b")));
+        assert (c_uri_object_get_path (object, &path, &present) == 0 && present &&
+                c_string_view_equal (path, c_string_view_from_cstr ("/a%20b")));
+        assert (c_uri_object_get_query (object, &queryView, &present) == 0 && present &&
+                c_string_view_equal (queryView, c_string_view_from_cstr ("q=1")));
+        assert (c_uri_object_get_fragment (object, &fragmentView, &present) == 0 && !present);
         query = c_uri_query_iterator_new (object);
         assert (query != NULL && c_uri_query_iterator_next (query, &key, &value, &hasValue, &hasParameter) == 0 &&
                 hasParameter && hasValue && c_string_view_equal (key, c_string_view_from_cstr ("q")) &&
@@ -141,6 +156,9 @@ static void test_uri_parse (void)
                               (CStringView){NULL, 0}, (CStringView){NULL, 0});
         assert (object != NULL && c_uri_object_to_string (object, &serialized, &serializedSize) == 0 &&
                 strcmp (serialized, "https://exa%20mple.test/") == 0);
+        assert (c_uri_object_dup_host (object, &decodedHost, &serializedSize) == 0 &&
+                strcmp (decodedHost, "exa mple.test") == 0);
+        c_free (decodedHost);
         c_free (serialized);
         c_uri_object_free (object);
         object = c_uri_build (C_URI_FLAGS_ENCODED, c_string_view_from_cstr ("https"), (CStringView){NULL, 0},

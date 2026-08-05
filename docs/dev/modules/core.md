@@ -1592,6 +1592,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 - MainContext/Source 增加 `ref/unref`、process default、thread default ref、poll func getter/setter、dispatch depth、current source、source name、`CSourceFuncs` 函数表构造、source find/remove、Source `add/remove_poll`、Unix fd tag、child source，以及 MainLoop `ref/unref/get_context/is_running` 入口；自定义 poll func 仍接收 Context 内部 wakeup fd，以保持唤醒语义。
 - Source 增加 ready time ns 兼容读写、`can_recurse` 状态读写、`idle_once`、`timeout_seconds`，以及按 user data 或函数表+user data 从全局 registry 移除的入口；`idle_once` 即使回调返回 true 也不自动重复投递。
 - CUriObject 保存构造 flags 并提供查询；构造时支持全局/路径/查询的已编码标记，未标记组件会执行 percent 编码并保留 URI 结构分隔符；`C_URI_FLAGS_SCHEME_NORMALIZE` 规范化 scheme 大小写。
+- CUriObject 增加 GLib 风格 component getter convenience：`get_scheme/host/port/path/query/fragment` 复用已解析视图，`dup_host` 返回 percent-decoded 拥有型 host 字符串。
 - `c_uri_build()` 的 host 组件在未设置 `C_URI_FLAGS_ENCODED` 时执行 host-safe percent 编码，保留 unreserved、sub-delims、`:` 和 IPv6 字面量括号，非法空白等字节转为 `%HH`。
 - `CForwardList` 与 `CPointerArray` 的 sort 回调统一按实际元素指针调用，和 `CList` 保持一致；foreach 入口继续复用 visit 语义。
 - `CHashTable` 增加 `ref/unref`、`lookup_extended`、`steal_extended`、`foreach`/`foreach_remove`/`foreach_steal` 兼容别名，以及借用 keys/values 列表和 NULL 结尾 keys 数组导出入口。

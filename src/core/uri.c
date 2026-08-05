@@ -526,6 +526,21 @@ int c_uri_object_dup_component (const CUriObject* uri, CUriComponent component, 
     return c_uri_dup_decoded_view (source, present, value, size);
 }
 
+int c_uri_object_dup_host (const CUriObject* uri, char** host, size_t* size)
+{
+    CStringView source;
+    bool        present;
+
+    if (uri == NULL || host == NULL || size == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_uri_object_get_host (uri, &source, &present) != 0) {
+        return -1;
+    }
+    return c_uri_dup_decoded_view (source, present, host, size);
+}
+
 static int c_uri_object_dup_user_component (const CUriObject* uri, int kind, char** value, size_t* size)
 {
     CStringView source;
@@ -644,6 +659,56 @@ int c_uri_object_get_authority (const CUriObject* uri, CUriAuthority* authority)
         authority->hasPort = true;
     }
     return 0;
+}
+
+int c_uri_object_get_scheme (const CUriObject* uri, CStringView* scheme, bool* present)
+{
+    return c_uri_object_get (uri, C_URI_COMPONENT_SCHEME, scheme, present);
+}
+
+int c_uri_object_get_host (const CUriObject* uri, CStringView* host, bool* present)
+{
+    CUriAuthority authority;
+
+    if (uri == NULL || host == NULL || present == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_uri_object_get_authority (uri, &authority) != 0) {
+        return -1;
+    }
+    *host = authority.host;
+    *present = uri->view.hasAuthority;
+    return 0;
+}
+
+int c_uri_object_get_port (const CUriObject* uri, int defaultPort)
+{
+    CUriAuthority authority;
+
+    if (uri == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_uri_object_get_authority (uri, &authority) != 0) {
+        return -1;
+    }
+    return authority.hasPort ? (int)authority.port : defaultPort;
+}
+
+int c_uri_object_get_path (const CUriObject* uri, CStringView* path, bool* present)
+{
+    return c_uri_object_get (uri, C_URI_COMPONENT_PATH, path, present);
+}
+
+int c_uri_object_get_query (const CUriObject* uri, CStringView* query, bool* present)
+{
+    return c_uri_object_get (uri, C_URI_COMPONENT_QUERY, query, present);
+}
+
+int c_uri_object_get_fragment (const CUriObject* uri, CStringView* fragment, bool* present)
+{
+    return c_uri_object_get (uri, C_URI_COMPONENT_FRAGMENT, fragment, present);
 }
 
 int c_uri_object_get_userinfo (const CUriObject* uri, CStringView* userInfo, bool* present)
