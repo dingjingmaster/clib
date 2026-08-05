@@ -54,6 +54,14 @@ int main (void)
         remove (path);
         return 30;
     }
+    transferred = 23;
+    errno = 0;
+    if (c_channel_write (channel, NULL, 0, &transferred) != 0 || errno != 0 || transferred != 0 ||
+        c_channel_tell (channel, &offset) != 0 || offset != 0) {
+        c_channel_close (channel);
+        remove (path);
+        return 36;
+    }
     if (c_channel_write (channel, expected, sizeof (expected) - 1, &transferred) != 0 ||
         transferred != sizeof (expected) - 1 || !c_channel_close (channel)) {
         remove (path);
@@ -63,6 +71,14 @@ int main (void)
     if (channel == NULL) {
         remove (path);
         return 2;
+    }
+    transferred = 23;
+    errno = 0;
+    if (c_channel_read (channel, NULL, 0, &transferred) != 0 || errno != 0 || transferred != 0 ||
+        c_channel_tell (channel, &offset) != 0 || offset != 0) {
+        c_channel_close (channel);
+        remove (path);
+        return 37;
     }
     errno = 0;
     if (c_channel_read (channel, buffer, 1, NULL) != -1 || errno != EINVAL) {

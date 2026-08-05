@@ -132,6 +132,10 @@ int c_channel_read (CChannel* channel, void* data, size_t size, size_t* transfer
         errno = EINVAL;
         return -1;
     }
+    if (size == 0) {
+        *transferred = 0;
+        return 0;
+    }
     result = fread (data, 1, size, channel->stream);
     *transferred = result;
     if (ferror (channel->stream) != 0) {
@@ -149,6 +153,10 @@ int c_channel_write (CChannel* channel, const void* data, size_t size, size_t* t
         !channel->writable) {
         errno = EINVAL;
         return -1;
+    }
+    if (size == 0) {
+        *transferred = 0;
+        return 0;
     }
     result = fwrite (data, 1, size, channel->stream);
     *transferred = result;
