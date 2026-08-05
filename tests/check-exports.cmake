@@ -993,6 +993,9 @@ set(
     c_variant_builder_new_typed
     c_variant_builder_new_dictionary
     c_variant_builder_new_signature
+    c_variant_builder_open
+    c_variant_builder_open_typed
+    c_variant_builder_close
     c_variant_dict_new
     c_variant_dict_free
     c_variant_dict_contains

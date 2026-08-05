@@ -1,6 +1,7 @@
 #include <clib/variant-builder.h>
 
 #include <assert.h>
+#include <errno.h>
 
 int main (void)
 {
@@ -26,10 +27,12 @@ int main (void)
     CVariant*        typedEntry;
     CVariant*        typedDictionary;
     CVariant*        stringValue = c_variant_new_string (c_string_view_from_cstr ("value"));
+    CVariantBuilder* nestedBuilder = c_variant_builder_new (C_VARIANT_BUILDER_TUPLE);
+    CVariant*        nested;
     assert (tupleBuilder != NULL && arrayBuilder != NULL && entryBuilder != NULL && dictionaryBuilder != NULL &&
             fixedBuilder != NULL && typedTupleBuilder != NULL && typedArrayBuilder != NULL &&
             typedEntryBuilder != NULL && typedDictionaryBuilder != NULL && first != NULL && second != NULL &&
-            entryKey != NULL && stringValue != NULL);
+            entryKey != NULL && stringValue != NULL && nestedBuilder != NULL);
     assert (c_variant_builder_add (tupleBuilder, first) == 0 && c_variant_builder_add (tupleBuilder, second) == 0);
     assert (c_variant_builder_add (arrayBuilder, first) == 0 && c_variant_builder_add (arrayBuilder, second) == 0);
     tuple = c_variant_builder_end (tupleBuilder);
@@ -58,6 +61,16 @@ int main (void)
     assert (c_variant_builder_add (typedDictionaryBuilder, typedEntry) == 0);
     typedDictionary = c_variant_builder_end (typedDictionaryBuilder);
     assert (typedDictionary != NULL);
+    assert (c_variant_builder_open (nestedBuilder, C_VARIANT_BUILDER_TUPLE) == 0);
+    assert (c_variant_builder_add (nestedBuilder, first) == 0);
+    assert (c_variant_builder_end (nestedBuilder) == NULL && errno == EBUSY);
+    assert (c_variant_builder_open (nestedBuilder, C_VARIANT_BUILDER_TUPLE) == 0);
+    assert (c_variant_builder_add (nestedBuilder, second) == 0);
+    assert (c_variant_builder_close (nestedBuilder) == 0);
+    assert (c_variant_builder_close (nestedBuilder) == 0);
+    assert (c_variant_builder_add (nestedBuilder, stringValue) == 0);
+    nested = c_variant_builder_end (nestedBuilder);
+    assert (nested != NULL);
     c_variant_unref (tuple);
     c_variant_unref (array);
     c_variant_unref (entry);
@@ -67,6 +80,7 @@ int main (void)
     c_variant_unref (typedArray);
     c_variant_unref (typedEntry);
     c_variant_unref (typedDictionary);
+    c_variant_unref (nested);
     c_variant_unref (entryKey);
     c_variant_unref (first);
     c_variant_unref (second);
@@ -80,5 +94,6 @@ int main (void)
     c_variant_builder_free (typedArrayBuilder);
     c_variant_builder_free (typedEntryBuilder);
     c_variant_builder_free (typedDictionaryBuilder);
+    c_variant_builder_free (nestedBuilder);
     return 0;
 }

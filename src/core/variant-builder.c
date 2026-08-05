@@ -15,7 +15,15 @@ struct _CVariantBuilder
     CVariantType        keyType;
     CVariantType        valueType;
     CVariantTypeSpec*   signature;
+    CVariantBuilder*    active;
 };
+
+static CVariantBuilder* c_variant_builder_active (CVariantBuilder* builder)
+{
+    while (builder != NULL && builder->active != NULL)
+        builder = builder->active;
+    return builder;
+}
 
 static void c_variant_builder_clear (CVariantBuilder* builder)
 {
@@ -72,9 +80,75 @@ void c_variant_builder_free (CVariantBuilder* builder)
 {
     if (builder == NULL)
         return;
+    c_variant_builder_free (builder->active);
+    builder->active = NULL;
     c_variant_builder_clear (builder);
     c_variant_type_spec_free (builder->signature);
     c_free (builder);
+}
+
+int c_variant_builder_open (CVariantBuilder* builder, CVariantBuilderType type)
+{
+    CVariantBuilder* active;
+    CVariantBuilder* child;
+    if (builder == NULL || (type != C_VARIANT_BUILDER_TUPLE && type != C_VARIANT_BUILDER_ARRAY)) {
+        errno = EINVAL;
+        return -1;
+    }
+    active = c_variant_builder_active (builder);
+    child = c_variant_builder_new (type);
+    if (child == NULL)
+        return -1;
+    active->active = child;
+    return 0;
+}
+
+int c_variant_builder_open_typed (CVariantBuilder* builder, CVariantBuilderType type, CVariantType elementType)
+{
+    CVariantBuilder* active;
+    CVariantBuilder* child;
+    if (builder == NULL || (type != C_VARIANT_BUILDER_DICT_ENTRY && type != C_VARIANT_BUILDER_FIXED_ARRAY) ||
+        elementType == C_VARIANT_TYPE_INVALID) {
+        errno = EINVAL;
+        return -1;
+    }
+    active = c_variant_builder_active (builder);
+    child = c_variant_builder_new_typed (type, elementType);
+    if (child == NULL)
+        return -1;
+    active->active = child;
+    return 0;
+}
+
+int c_variant_builder_close (CVariantBuilder* builder)
+{
+    CVariantBuilder* parent;
+    CVariantBuilder* child;
+    CVariant*        value;
+    if (builder == NULL || builder->active == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    parent = builder;
+    while (parent->active != NULL && parent->active->active != NULL)
+        parent = parent->active;
+    child = parent->active;
+    if (child->active != NULL) {
+        errno = EBUSY;
+        return -1;
+    }
+    value = c_variant_builder_end (child);
+    if (value == NULL)
+        return -1;
+    parent->active = NULL;
+    if (c_variant_builder_add (parent, value) != 0) {
+        parent->active = child;
+        c_variant_unref (value);
+        return -1;
+    }
+    c_variant_unref (value);
+    c_variant_builder_free (child);
+    return 0;
 }
 
 CVariantBuilder* c_variant_builder_new_signature (const char* signature)
@@ -161,6 +235,8 @@ int c_variant_builder_add (CVariantBuilder* builder, CVariant* value)
         errno = EINVAL;
         return -1;
     }
+    if (builder->active != NULL)
+        return c_variant_builder_add (builder->active, value);
     if (builder->signature != NULL && !c_variant_builder_signature_matches (builder, value)) {
         errno = EINVAL;
         return -1;
@@ -200,6 +276,10 @@ CVariant* c_variant_builder_end (CVariantBuilder* builder)
     CVariant* result;
     if (builder == NULL) {
         errno = EINVAL;
+        return NULL;
+    }
+    if (builder->active != NULL) {
+        errno = EBUSY;
         return NULL;
     }
     if (builder->signature != NULL &&

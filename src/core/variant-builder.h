@@ -27,6 +27,12 @@ C_API CVariantBuilder* c_variant_builder_new_typed (CVariantBuilderType type, CV
 C_API CVariantBuilder* c_variant_builder_new_dictionary (CVariantType keyType, CVariantType valueType);
 /** @brief 按完整类型签名创建 Builder；复杂空容器的 end 需要至少一个子值。 */
 C_API CVariantBuilder* c_variant_builder_new_signature (const char* signature);
+/** @brief 在当前 Builder 上打开一个 Tuple 或同质 Array 子 Builder。 */
+C_API int c_variant_builder_open (CVariantBuilder* builder, CVariantBuilderType type);
+/** @brief 在当前 Builder 上打开一个带元素类型的 DictEntry 或 FixedArray 子 Builder。 */
+C_API int c_variant_builder_open_typed (CVariantBuilder* builder, CVariantBuilderType type, CVariantType elementType);
+/** @brief 关闭最近打开的子 Builder，并将其结果加入父 Builder。 */
+C_API int c_variant_builder_close (CVariantBuilder* builder);
 /** @brief 释放 Builder 及其暂存子值引用。 */
 C_API void c_variant_builder_free (CVariantBuilder* builder);
 /** @brief 添加一个子值引用；Array Builder 要求类型一致。 */
