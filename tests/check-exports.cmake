@@ -502,6 +502,8 @@ set(
     c_spawn_check_wait_status
     c_spawn_sync
     c_spawn_command_line_sync
+    c_spawn_async_with_pipes
+    c_spawn_async_with_fds
     c_spawn_command_line_async
     c_process_spawn_with_environment
     c_process_spawn_with_directory

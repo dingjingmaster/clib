@@ -20,6 +20,7 @@
 | 2026-08-05 | L3 | public-contract, variant, release | core | task | - | 进行中 | GLib alignment follow-up 4 GVariant Dict 切片：补 `c_variant_dict_insert_value/insert_format/insert_va/lookup_format/lookup_va`、`c_variant_lookup/lookup_va`，`CVariantDict` 混合值 end 生成 `a{sv}` 并在 lookup/import 时解包；VariantDict 静态/共享和导出定向 3/3 通过，阶段验证继续 |
 | 2026-08-05 | L3 | public-contract, uri, release | core | task | - | 进行中 | GLib alignment follow-up 4 URI string-layer 切片：补 `c_uri_escape_string/unescape_string`、`c_uri_split`、`c_uri_join_to_string`、`c_uri_resolve_relative_to_string`，复用现有 URI 对象、join/resolver 和 percent 编解码；URI 静态/共享和导出定向 3/3 通过，阶段验证继续 |
 | 2026-08-05 | L3 | public-contract, testing, release | core | task | - | 进行中 | GLib alignment follow-up 4 GTest 便利入口切片：补 `c_test_message/summary/bug_base/bug` 全局 registry 包装和 `c_test_trap_assert_passed/failed/stdout/stderr` trap assert 入口；Test 静态/共享和导出定向 3/3 通过，阶段验证继续 |
+| 2026-08-05 | L3 | public-contract, process, release | core | task | - | 进行中 | GLib alignment follow-up 5 P0 spawn 切片：补 `c_spawn_async_with_pipes()` 和 POSIX `c_spawn_async_with_fds()`，并将 POSIX `c_spawn_sync()` 改为同时 poll stdout/stderr，覆盖双管道大输出避免死锁；Process 静态/共享和导出定向 3/3 通过，阶段验证继续 |
 
 | 2026-08-05 | L2 | bug-e2, release | core, workflow | fix | - | 已完成 | 继续收口 CI：Linux Ubuntu 18.04 container 补齐 `USER`/locale 环境和 `tzdata`，覆盖 system/timezone/date/context 相关测试；Windows 示例将 `%zu` 改为 `%llu` 显式转换以兼容 MinGW 格式检查；macOS Date 测试改用本地哨兵数组做指针保持断言；本地语法/格式/YAML/diff 检查、受影响目标构建和相关 CTest 12/12 通过 |
 

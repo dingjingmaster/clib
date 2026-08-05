@@ -7,6 +7,9 @@
 
 #include <errno.h>
 #include <string.h>
+#if !defined(_WIN32)
+#include <unistd.h>
+#endif
 
 typedef struct
 {
@@ -112,6 +115,17 @@ int main (void)
     const char* pipeArguments[] = {
         "sh", "-c", "read value; test \"$value\" = pipe-input; printf pipe-output; printf pipe-error >&2", NULL};
 #endif
+    const char* largeSyncArguments[] = {
+#if defined(_WIN32)
+        "cmd.exe", "/C",
+        "powershell -NoProfile -Command \"$s='x' * 131072; [Console]::Error.Write($s); [Console]::Out.Write($s)\"",
+        NULL
+#else
+        "sh", "-c",
+        "i=0; while [ $i -lt 2048 ]; do printf '%064d' 0; printf '%064d' 1 >&2; i=$((i+1)); done",
+        NULL
+#endif
+    };
     const char* syncArguments[] = {
 #if defined(_WIN32)
         "cmd.exe", "/C", "echo sync-output && echo sync-error 1>&2 && exit 6", NULL
@@ -162,6 +176,20 @@ int main (void)
         c_process_free (process);
         return 40;
     }
+
+    syncOutput = NULL;
+    syncError = NULL;
+    syncOutputSize = 0;
+    syncErrorSize = 0;
+    if (c_spawn_sync (NULL, executable, largeSyncArguments, 3, NULL, &syncOutput, &syncOutputSize, &syncError,
+                      &syncErrorSize, &exitCode) != 0 ||
+        exitCode != 0 || syncOutputSize < 131072 || syncErrorSize < 131072) {
+        c_free (syncOutput);
+        c_free (syncError);
+        return 41;
+    }
+    c_free (syncOutput);
+    c_free (syncError);
 
     owner = c_process_owner_spawn (executable, arguments, sizeof (arguments) / sizeof (arguments[0]) - 1, NULL, NULL);
     if (owner == NULL || c_process_owner_wait (owner, &exitCode) != 0 || exitCode != 7 ||
@@ -381,6 +409,42 @@ int main (void)
         c_process_free (process);
         return 7;
     }
+    process = c_spawn_async_with_pipes (NULL, executable, pipeArguments,
+                                        sizeof (pipeArguments) / sizeof (pipeArguments[0]) - 1, NULL);
+    output[0] = 'X';
+    transferred = 99;
+    if (process == NULL ||
+        c_process_write_stdin (process, "pipe-input\n", sizeof ("pipe-input\n") - 1, &transferred) != 0 ||
+        transferred != sizeof ("pipe-input\n") - 1 || !c_process_close_stdin (process) ||
+        c_process_read_stdout_timeout (process, output, sizeof (output) - 1, &transferred, 1000) != 0 ||
+        transferred < strlen ("pipe-output") || memcmp (output, "pipe-output", strlen ("pipe-output")) != 0 ||
+        c_process_wait (process, &exitCode) != 0 || exitCode != 0 || !c_process_close_stdout (process) ||
+        !c_process_close_stderr (process) || !c_process_free (process)) {
+        c_process_free (process);
+        return 42;
+    }
+#if !defined(_WIN32)
+    {
+        int         outputPipe[2] = {-1, -1};
+        const char* fdArguments[] = {"sh", "-c", "printf fd-output", NULL};
+        char        fdOutput[32] = {0};
+        ssize_t     readResult;
+
+        if (pipe (outputPipe) != 0) {
+            return 43;
+        }
+        process = c_spawn_async_with_fds (NULL, "sh", fdArguments, sizeof (fdArguments) / sizeof (fdArguments[0]) - 1,
+                                          NULL, -1, outputPipe[1], -1);
+        close (outputPipe[1]);
+        readResult = read (outputPipe[0], fdOutput, sizeof (fdOutput) - 1);
+        close (outputPipe[0]);
+        if (process == NULL || readResult < 0 || strcmp (fdOutput, "fd-output") != 0 ||
+            c_process_wait (process, &exitCode) != 0 || exitCode != 0 || !c_process_free (process)) {
+            c_process_free (process);
+            return 43;
+        }
+    }
+#endif
     process = c_process_spawn_with_pipes (executable, terminateArguments,
                                           sizeof (terminateArguments) / sizeof (terminateArguments[0]) - 1, NULL);
     if (process == NULL) {

@@ -82,6 +82,15 @@ C_API int c_spawn_sync (const char* workingDirectory, const char* executable, co
 /** @brief 解析命令行、同步运行并返回退出码。 */
 C_API int c_spawn_command_line_sync (const char* commandLine, int* exitCode);
 
+/** @brief 异步启动进程并创建 stdin/stdout/stderr 管道。 */
+C_API CProcess* c_spawn_async_with_pipes (const char* workingDirectory, const char* executable,
+                                          const char* const* argv, size_t argc, const char* const* envp);
+
+/** @brief 异步启动进程，并将子进程标准流重定向到调用方提供的文件描述符；-1 表示继承。 */
+C_API CProcess* c_spawn_async_with_fds (const char* workingDirectory, const char* executable, const char* const* argv,
+                                        size_t argc, const char* const* envp, int stdinFd, int stdoutFd,
+                                        int stderrFd);
+
 /** @brief 解析命令行并异步运行；返回的进程对象由调用者 wait/free。 */
 C_API CProcess* c_spawn_command_line_async (const char* commandLine);
 
