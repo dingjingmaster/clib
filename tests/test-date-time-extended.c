@@ -18,8 +18,10 @@ int main (void)
     uint32_t        weekday;
     uint32_t        dayOfYear;
     double          seconds;
+    bool            isDst;
     CDateTime       sentinel = {123, 456};
     char            sentinelText[] = "keep";
+    const char*     abbreviationSentinel = "keep";
 
     assert (c_datetime_parse_iso8601 (c_string_view_from_cstr ("2024-02-29T12:34:56.123456+08:00"), &value,
                                       &errorOffset) == 0);
@@ -87,10 +89,20 @@ int main (void)
     assert (c_datetime_parse_iso8601 (c_string_view_from_cstr ("2024-01-01T00:00:00Z"), &value, &errorOffset) == 0);
     rules = c_timezone_rules_new ("UTC");
     assert (rules != NULL && c_datetime_convert_timezone (&value, rules, &converted) == 0);
+    errno = 0;
+    assert (c_datetime_convert_timezone (&value, rules, NULL) == -1 && errno == EINVAL);
+    errno = 0;
+    assert (c_datetime_to_timezone (&value, rules, NULL) == -1 && errno == EINVAL);
+    abbreviation = abbreviationSentinel;
+    errno = 0;
+    assert (c_datetime_get_timezone_abbreviation (&value, rules, NULL) == -1 && errno == EINVAL &&
+            abbreviation == abbreviationSentinel);
+    isDst = true;
+    errno = 0;
+    assert (c_datetime_is_daylight_savings (&value, rules, NULL) == -1 && errno == EINVAL && isDst);
     c_timezone_rules_free (rules);
 
     {
-        bool isDst;
         rules = c_timezone_rules_new ("America/New_York");
         assert (rules != NULL);
         assert (c_datetime_parse_iso8601 (c_string_view_from_cstr ("2020-01-15T12:00:00Z"), &value, &errorOffset) == 0);
