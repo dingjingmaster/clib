@@ -18,6 +18,7 @@ int main (void)
 {
     const char  path[] = "clib-test-channel.bin";
     const char  expected[] = "channel";
+    const char  invalidUtf8[] = {(char)0xff};
     char        buffer[sizeof (expected)] = {0};
     char*       line = NULL;
     char*       preservedLine = (char*)"preserved";
@@ -228,6 +229,15 @@ int main (void)
         c_channel_close (channel);
         remove (path);
         return 38;
+    }
+    transferred = 23;
+    errno = 0;
+    if (c_channel_write_utf8 (channel, C_CHARSET_WINDOWS_1252, c_string_view_from_data (invalidUtf8, 1),
+                              &transferred) != -1 ||
+        errno != EILSEQ || transferred != 23 || c_channel_tell (channel, &offset) != 0 || offset != 0) {
+        c_channel_close (channel);
+        remove (path);
+        return 39;
     }
     transferred = 23;
     errno = 0;

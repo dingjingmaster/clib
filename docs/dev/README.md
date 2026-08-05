@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Channel 有效可写对象非法 UTF-8 写入契约收口：write_utf8 返回 EILSEQ 且保持计数与位置；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Channel write_utf8 空文本视图契约收口：成功返回 0 字节且位置保持；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | fix | - | 进行中 | 233 修复 Channel 零长度 NULL I/O 触发 UBSan 的未定义行为并补充契约；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Channel 零长度 I/O 契约收口：read/write NULL 数据成功返回 0 字节且位置保持；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
