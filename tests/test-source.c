@@ -294,6 +294,12 @@ int main (void)
         assert (c_source_prepare (source, &timeoutUs, &ready) && !ready && timeoutUs == 1000);
         assert (c_source_check (source, &ready) && ready);
         assert (c_source_set_ready_time (source, 1234));
+        errno = 0;
+        assert (!c_source_get_ready_time (source, NULL) && errno == EINVAL);
+        errno = 0;
+        assert (!c_source_get_poll_fd (source, NULL) && errno == EINVAL);
+        errno = 0;
+        assert (!c_source_get_priority (source, NULL) && errno == EINVAL);
         assert (c_source_get_ready_time (source, &timeoutUs) && timeoutUs == 1234);
         assert (c_source_detach (source));
         assert (!c_source_is_attached (source));

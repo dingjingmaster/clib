@@ -302,6 +302,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - Extended Source 已 attach 时重复 attach、已 detach 时重复 detach 均返回 `EALREADY`，不改变 attached 状态。
 - Source 的 NULL context/attached/poll/trigger/priority 查询或控制参数返回 `EINVAL`。
 - Extended Source 的 `prepare/query/check` NULL 输出参数返回 `EINVAL`，且不修改其他调用方输出。
+- 有效 Source 的 `get_ready_time/get_poll_fd/get_priority` NULL 输出参数返回 `EINVAL`。
 - `c_source_new_poll()` 创建绑定单个 Context 的一次性 Poll Source，复用 `c_poll_wait()` 等待调用方提供的句柄，支持 IN/OUT/ERR/HUP；Poll Source 不拥有句柄，回调返回值不自动重复轮询。
 - Readable/Writable 构造拒绝负句柄，Signal 构造拒绝零或越界信号号，并返回 `EINVAL`。
 - 内建 readable/writable 和 custom Poll Source 的后台等待每 10ms 检查取消状态；`c_source_destroy()` 不关闭调用方句柄，空闲等待也会在一个短周期内结束。

@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-05 | L4 | memory, public-contract, release | core/context-source | task | - | 进行中 | 233 Source NULL 输出参数契约收口：有效 Source 的 ready time/poll fd/priority 查询返回 EINVAL；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core/context-source | task | - | 进行中 | 233 Extended Source 查询输出契约收口：prepare/query/check NULL 输出返回 EINVAL 且保留已有值；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | lifecycle, public-contract, release | core/context-source | task | - | 进行中 | 233 Source NULL 查询/控制契约收口：context/attached/poll/trigger/priority 返回 EINVAL；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | concurrency, lifecycle, public-contract, release | core/context-source | task | - | 进行中 | 233 Context NULL 控制契约收口：wakeup/close 返回 EINVAL；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
