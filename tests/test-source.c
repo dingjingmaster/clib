@@ -356,9 +356,17 @@ int main (void)
     source = c_source_new_idle (context, repeat_three_times, &count);
     assert (source != NULL);
     {
-        int priority;
+        int     priority;
+        CPollFd pollFd = {(intptr_t)11, C_POLL_OUT, C_POLL_IN};
+        int64_t readyTime = 123;
+
         assert (c_source_get_priority (source, &priority) && priority == 0);
         assert (c_source_set_priority (source, -7) && c_source_get_priority (source, &priority) && priority == -7);
+        errno = 0;
+        assert (!c_source_get_poll_fd (source, &pollFd) && errno == ENOTSUP && pollFd.handle == (intptr_t)11 &&
+                pollFd.events == C_POLL_OUT && pollFd.revents == C_POLL_IN);
+        errno = 0;
+        assert (!c_source_get_ready_time (source, &readyTime) && errno == EINVAL && readyTime == 123);
     }
     assert (c_context_iteration (context, false));
     assert (c_context_iteration (context, false));
