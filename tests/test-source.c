@@ -225,6 +225,12 @@ int main (void)
 
     context = c_context_new ();
     assert (context != NULL);
+    errno = 0;
+    assert (c_source_new_poll (context, -1, C_POLL_IN, unexpected, NULL) == NULL && errno == EINVAL);
+    errno = 0;
+    assert (c_source_new_poll (context, 0, 0, unexpected, NULL) == NULL && errno == EINVAL);
+    errno = 0;
+    assert (c_source_new_timeout (context, 0, NULL, NULL) == NULL && errno == EINVAL);
     source = c_source_new_custom (context, custom_callback, &customCount);
     assert (source != NULL);
     assert (c_source_trigger (source));

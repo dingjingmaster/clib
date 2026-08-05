@@ -54,6 +54,7 @@
 - 修正 `c_datetime_get_time()` 底层组件校验遗漏 `EINVAL` 的问题，并覆盖 `get_ymd`/`get_time` 多输出 NULL 参数失败时输出保持。
 - Context 定向契约测试覆盖 NULL 任务回调、NULL handle 查询和非零数量 NULL poll 数组的 `EINVAL` 失败。
 - Source 定向契约测试覆盖非 I/O `get_poll_fd` 的 `ENOTSUP` 快照保持，以及非 Extended `get_ready_time` 的 `EINVAL` 输出保持。
+- Source 定向契约测试覆盖 Poll 非法句柄/事件和 Timeout NULL 回调的 `EINVAL` 构造失败。
 - TimeZone 定向契约测试覆盖固定时区和规则偏移的 NULL 输出参数，以及越界 transition 失败时所有输出保持。
 - 全量 `analyze` 仍被既有 clang-tidy 基线诊断阻断，主要集中于 `variant.c`、`variant-type.c` 和 `variant-serialize.c`。
 
