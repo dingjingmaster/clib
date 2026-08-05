@@ -44,6 +44,18 @@ int main (void)
     assert (c_mo_catalog_translate (catalog, c_string_view_from_cstr ("hello"), &translation) == 0 &&
             strcmp (translation, "one\0many") == 0);
     c_free (translation);
+    {
+        unsigned char invalid[28] = {0};
+
+        errorOffset = 99;
+        errno = 0;
+        assert (c_mo_catalog_load (catalog, c_string_view_from_data ((const char*)invalid, sizeof (invalid)),
+                                   &errorOffset) == -1 &&
+                errno == EINVAL && errorOffset == 0);
+        assert (c_mo_catalog_translate (catalog, c_string_view_from_cstr ("hello"), &translation) == 0 &&
+                strcmp (translation, "one\0many") == 0);
+        c_free (translation);
+    }
     assert (c_mo_catalog_translate_context (catalog, c_string_view_from_cstr ("menu"),
                                             c_string_view_from_cstr ("hello"), &translation) == 0 &&
             strcmp (translation, "hello") == 0);
