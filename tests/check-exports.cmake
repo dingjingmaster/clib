@@ -1489,11 +1489,16 @@ set(
     c_uri_object_resolve
     c_uri_build
     c_uri_join
+    c_uri_join_to_string
+    c_uri_split
+    c_uri_resolve_relative_to_string
     c_uri_query_iterator_new
     c_uri_query_iterator_free
     c_uri_query_iterator_next
     c_uri_percent_decode
     c_uri_percent_encode
+    c_uri_unescape_string
+    c_uri_escape_string
     c_utf8_decode
     c_utf8_encode
     c_utf8_count

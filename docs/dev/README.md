@@ -18,6 +18,7 @@
 
 | 2026-08-05 | L3 | public-contract, system, concurrency, release | core | task | - | 进行中 | GLib alignment follow-up 4 P0 首批：补 `c_spawn_sync`、command-line async/sync、spawn exit error/check status，新增 `c_unix_*` pipe/nonblocking/fd path 薄层和 `c_idle_add/c_timeout_add*` 全局 default Context 便利入口；Process/Source/Unix 静态共享及 header 定向 7/7 通过，阶段验证继续 |
 | 2026-08-05 | L3 | public-contract, variant, release | core | task | - | 进行中 | GLib alignment follow-up 4 GVariant Dict 切片：补 `c_variant_dict_insert_value/insert_format/insert_va/lookup_format/lookup_va`、`c_variant_lookup/lookup_va`，`CVariantDict` 混合值 end 生成 `a{sv}` 并在 lookup/import 时解包；VariantDict 静态/共享和导出定向 3/3 通过，阶段验证继续 |
+| 2026-08-05 | L3 | public-contract, uri, release | core | task | - | 进行中 | GLib alignment follow-up 4 URI string-layer 切片：补 `c_uri_escape_string/unescape_string`、`c_uri_split`、`c_uri_join_to_string`、`c_uri_resolve_relative_to_string`，复用现有 URI 对象、join/resolver 和 percent 编解码；URI 静态/共享和导出定向 3/3 通过，阶段验证继续 |
 
 | 2026-08-05 | L2 | bug-e2, release | core, workflow | fix | - | 已完成 | 继续收口 CI：Linux Ubuntu 18.04 container 补齐 `USER`/locale 环境和 `tzdata`，覆盖 system/timezone/date/context 相关测试；Windows 示例将 `%zu` 改为 `%llu` 显式转换以兼容 MinGW 格式检查；macOS Date 测试改用本地哨兵数组做指针保持断言；本地语法/格式/YAML/diff 检查、受影响目标构建和相关 CTest 12/12 通过 |
 

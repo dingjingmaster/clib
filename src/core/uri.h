@@ -107,6 +107,13 @@ C_API CUriObject* c_uri_build (CUriFlags flags, CStringView scheme, CStringView 
                                CStringView path, CStringView query, CStringView fragment);
 C_API CUriObject* c_uri_join (CUriFlags flags, CStringView scheme, CStringView userInfo, CStringView host, int port,
                               CStringView path, CStringView query, CStringView fragment);
+C_API int c_uri_join_to_string (CUriFlags flags, CStringView scheme, CStringView userInfo, CStringView host, int port,
+                                CStringView path, CStringView query, CStringView fragment, char** result,
+                                size_t* size);
+C_API int c_uri_split (CStringView text, CUriFlags flags, char** scheme, char** userInfo, char** host, int* port,
+                       char** path, char** query, char** fragment, size_t* errorOffset);
+C_API int c_uri_resolve_relative_to_string (CStringView base, CStringView reference, char** result, size_t* size,
+                                            size_t* errorOffset);
 C_API CUriQueryIterator* c_uri_query_iterator_new (const CUriObject* uri);
 C_API void               c_uri_query_iterator_free (CUriQueryIterator* iterator);
 C_API int c_uri_query_iterator_next (CUriQueryIterator* iterator, CStringView* key, CStringView* value, bool* hasValue,
@@ -141,6 +148,7 @@ C_API int c_uri_to_string (const CUri* uri, char** result, size_t* size);
  * @return 成功返回 0；参数无效、percent 编码无效或容量不足时返回 -1 并设置 errno。
  */
 C_API int c_uri_percent_decode (CStringView text, char* buffer, size_t capacity, size_t* required);
+C_API int c_uri_unescape_string (CStringView text, char** result, size_t* size);
 
 /**
  * @brief 将字节视图编码为 URI percent-encoded 形式。
@@ -152,6 +160,7 @@ C_API int c_uri_percent_decode (CStringView text, char* buffer, size_t capacity,
  * @note 仅保留 RFC 3986 unreserved 字节，其余字节编码为大写十六进制。
  */
 C_API int c_uri_percent_encode (CStringView text, char* buffer, size_t capacity, size_t* required);
+C_API int c_uri_escape_string (CStringView text, char** result, size_t* size);
 
 C_END_EXTERN_C
 

@@ -1047,6 +1047,147 @@ CUriObject* c_uri_join (CUriFlags flags, CStringView scheme, CStringView userInf
     return c_uri_build (flags, scheme, userInfo, host, port, path, query, fragment);
 }
 
+int c_uri_join_to_string (CUriFlags flags, CStringView scheme, CStringView userInfo, CStringView host, int port,
+                          CStringView path, CStringView query, CStringView fragment, char** result, size_t* size)
+{
+    CUriObject* uri;
+    int         status;
+
+    if (result == NULL || size == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    uri = c_uri_join (flags, scheme, userInfo, host, port, path, query, fragment);
+    if (uri == NULL)
+        return -1;
+    status = c_uri_object_to_string (uri, result, size);
+    c_uri_object_free (uri);
+    return status;
+}
+
+static int c_uri_dup_optional_view (CStringView value, bool present, char** result)
+{
+    if (result == NULL)
+        return 0;
+    if (!present) {
+        *result = NULL;
+        return 0;
+    }
+    *result = c_uri_dup_view (value);
+    return *result == NULL ? -1 : 0;
+}
+
+int c_uri_split (CStringView text, CUriFlags flags, char** scheme, char** userInfo, char** host, int* port, char** path,
+                 char** query, char** fragment, size_t* errorOffset)
+{
+    CUriObject*   uri;
+    CStringView   component;
+    CUriAuthority authority;
+    bool          present;
+    size_t        localOffset;
+    char*         splitScheme = NULL;
+    char*         splitUserInfo = NULL;
+    char*         splitHost = NULL;
+    char*         splitPath = NULL;
+    char*         splitQuery = NULL;
+    char*         splitFragment = NULL;
+
+    if (((uint32_t)flags & ~(uint32_t)(C_URI_FLAGS_ENCODED | C_URI_FLAGS_NON_DNS | C_URI_FLAGS_ENCODED_PATH |
+                                       C_URI_FLAGS_ENCODED_QUERY | C_URI_FLAGS_SCHEME_NORMALIZE)) != 0) {
+        errno = EINVAL;
+        return -1;
+    }
+    uri = c_uri_object_new (text, &localOffset);
+    if (uri == NULL) {
+        if (errorOffset != NULL)
+            *errorOffset = localOffset;
+        return -1;
+    }
+    uri->flags = flags;
+    if (c_uri_object_get_scheme (uri, &component, &present) != 0 ||
+        c_uri_dup_optional_view (component, present, &splitScheme) != 0 ||
+        c_uri_object_get_authority (uri, &authority) != 0 ||
+        c_uri_dup_optional_view (authority.userInfo, authority.hasUserInfo, &splitUserInfo) != 0 ||
+        c_uri_dup_optional_view (authority.host, uri->view.hasAuthority, &splitHost) != 0 ||
+        c_uri_object_get_path (uri, &component, &present) != 0 ||
+        c_uri_dup_optional_view (component, present, &splitPath) != 0 ||
+        c_uri_object_get_query (uri, &component, &present) != 0 ||
+        c_uri_dup_optional_view (component, present, &splitQuery) != 0 ||
+        c_uri_object_get_fragment (uri, &component, &present) != 0 ||
+        c_uri_dup_optional_view (component, present, &splitFragment) != 0) {
+        c_free (splitScheme);
+        c_free (splitUserInfo);
+        c_free (splitHost);
+        c_free (splitPath);
+        c_free (splitQuery);
+        c_free (splitFragment);
+        c_uri_object_free (uri);
+        return -1;
+    }
+    if (scheme != NULL)
+        *scheme = splitScheme;
+    else
+        c_free (splitScheme);
+    if (userInfo != NULL)
+        *userInfo = splitUserInfo;
+    else
+        c_free (splitUserInfo);
+    if (host != NULL)
+        *host = splitHost;
+    else
+        c_free (splitHost);
+    if (path != NULL)
+        *path = splitPath;
+    else
+        c_free (splitPath);
+    if (query != NULL)
+        *query = splitQuery;
+    else
+        c_free (splitQuery);
+    if (fragment != NULL)
+        *fragment = splitFragment;
+    else
+        c_free (splitFragment);
+    if (port != NULL)
+        *port = authority.hasPort ? (int)authority.port : -1;
+    if (errorOffset != NULL)
+        *errorOffset = text.size;
+    c_uri_object_free (uri);
+    return 0;
+}
+
+int c_uri_resolve_relative_to_string (CStringView base, CStringView reference, char** result, size_t* size,
+                                      size_t* errorOffset)
+{
+    CUriObject* baseUri;
+    CUriObject* resolved;
+    size_t      localOffset;
+    int         status;
+
+    if (result == NULL || size == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    baseUri = c_uri_object_new (base, &localOffset);
+    if (baseUri == NULL) {
+        if (errorOffset != NULL)
+            *errorOffset = localOffset;
+        return -1;
+    }
+    resolved = c_uri_object_resolve (baseUri, reference, &localOffset);
+    c_uri_object_free (baseUri);
+    if (resolved == NULL) {
+        if (errorOffset != NULL)
+            *errorOffset = localOffset;
+        return -1;
+    }
+    status = c_uri_object_to_string (resolved, result, size);
+    if (status == 0 && errorOffset != NULL)
+        *errorOffset = reference.size;
+    c_uri_object_free (resolved);
+    return status;
+}
+
 int c_uri_percent_decode (CStringView text, char* buffer, size_t capacity, size_t* required)
 {
     size_t offset;
@@ -1092,6 +1233,30 @@ int c_uri_percent_decode (CStringView text, char* buffer, size_t capacity, size_
     return 0;
 }
 
+int c_uri_unescape_string (CStringView text, char** result, size_t* size)
+{
+    char*  output;
+    size_t required;
+
+    if (result == NULL || size == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_uri_percent_decode (text, NULL, 0, &required) != 0 && errno != ERANGE)
+        return -1;
+    output = (char*)c_malloc (required + 1);
+    if (output == NULL)
+        return -1;
+    if (c_uri_percent_decode (text, output, required, &required) != 0) {
+        c_free (output);
+        return -1;
+    }
+    output[required] = '\0';
+    *result = output;
+    *size = required;
+    return 0;
+}
+
 int c_uri_percent_encode (CStringView text, char* buffer, size_t capacity, size_t* required)
 {
     static const char digits[] = "0123456789ABCDEF";
@@ -1128,6 +1293,30 @@ int c_uri_percent_encode (CStringView text, char* buffer, size_t capacity, size_
             buffer[length++] = digits[value & 0x0f];
         }
     }
+    return 0;
+}
+
+int c_uri_escape_string (CStringView text, char** result, size_t* size)
+{
+    char*  output;
+    size_t required;
+
+    if (result == NULL || size == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_uri_percent_encode (text, NULL, 0, &required) != 0 && errno != ERANGE)
+        return -1;
+    output = (char*)c_malloc (required + 1);
+    if (output == NULL)
+        return -1;
+    if (c_uri_percent_encode (text, output, required, &required) != 0) {
+        c_free (output);
+        return -1;
+    }
+    output[required] = '\0';
+    *result = output;
+    *size = required;
     return 0;
 }
 
