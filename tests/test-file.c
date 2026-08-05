@@ -94,6 +94,12 @@ int main (void)
         remove (path);
         return 24;
     }
+    errno = 0;
+    if (c_file_read_link (linkPath, NULL) != -1 || errno != EINVAL) {
+        remove (linkPath);
+        remove (path);
+        return 38;
+    }
     if (c_file_read_link (linkPath, &linkTarget) != 0 || strcmp (linkTarget, path) != 0) {
         c_free (linkTarget);
         remove (linkPath);
