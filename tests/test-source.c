@@ -267,9 +267,13 @@ int main (void)
         assert (c_source_get_ready_time (source, &timeoutUs) && timeoutUs == 1234);
         assert (c_source_detach (source));
         assert (!c_source_is_attached (source));
+        errno = 0;
+        assert (!c_source_detach (source) && errno == EALREADY);
         assert (!c_source_trigger (source) && errno == EPIPE);
         assert (c_source_attach (source));
         assert (c_source_is_attached (source));
+        errno = 0;
+        assert (!c_source_attach (source) && errno == EALREADY);
         assert (c_source_trigger (source));
         assert (c_context_iteration (context, false));
         assert (extendedCount == 5);
