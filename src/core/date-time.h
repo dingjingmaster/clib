@@ -131,6 +131,8 @@ C_API bool c_datetime_equal (const CDateTime* left, const CDateTime* right);
 C_API size_t c_datetime_hash (const CDateTime* dateTime);
 /** @brief 解析完整 ISO-8601 日期时间和 Z/数值 UTC 偏移。 */
 C_API int c_datetime_parse_iso8601 (CStringView text, CDateTime* dateTime, size_t* errorOffset);
+/** ISO-8601 解析兼容命名入口，语义等同于 c_datetime_parse_iso8601()。 */
+C_API int c_datetime_from_iso8601 (CStringView text, CDateTime* dateTime, size_t* errorOffset);
 /** @brief 格式化为 ISO-8601 文本；结果使用 c_free() 释放。 */
 C_API int c_datetime_format_iso8601 (const CDateTime* dateTime, bool includeMicroseconds, char** text, size_t* size);
 /** 按受限 strftime 风格模板格式化；结果使用 c_free() 释放。 */

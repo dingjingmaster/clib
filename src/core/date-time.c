@@ -965,6 +965,11 @@ parse_error:
     return -1;
 }
 
+int c_datetime_from_iso8601 (CStringView text, CDateTime* dateTime, size_t* errorOffset)
+{
+    return c_datetime_parse_iso8601 (text, dateTime, errorOffset);
+}
+
 int c_datetime_format_iso8601 (const CDateTime* dateTime, bool includeMicroseconds, char** text, size_t* size)
 {
     CDate    date;

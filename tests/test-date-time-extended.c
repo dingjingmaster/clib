@@ -22,6 +22,8 @@ int main (void)
 
     assert (c_datetime_parse_iso8601 (c_string_view_from_cstr ("2024-02-29T12:34:56.123456+08:00"), &value,
                                       &errorOffset) == 0);
+    assert (c_datetime_from_iso8601 (c_string_view_from_cstr ("2024-02-29T12:34:56.123456+08:00"), &value,
+                                     &errorOffset) == 0);
     assert (c_datetime_format_iso8601 (&value, true, &text, &size) == 0);
     assert (size == strlen ("2024-02-29T12:34:56.123456+08:00") &&
             strcmp (text, "2024-02-29T12:34:56.123456+08:00") == 0);

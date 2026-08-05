@@ -182,7 +182,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 
 - `CDateTime` 保存 Unix 微秒瞬时值和构造时固定的 UTC 偏移秒数；同一瞬时可由不同偏移表示，比较只比较 Unix 微秒值。支持 Unix 秒/微秒双向互操作、带固定偏移或调用时系统偏移的 Unix 秒/微秒构造以及按命名时区历史规则的 Unix 秒/微秒构造，秒级输出对负小数采用 floor；`c_datetime_to_unix()`/`c_datetime_to_unix_usec()` 与既有 Unix 输出 API 共享相同语义。`c_datetime_add_hours()`/`c_datetime_add_minutes()`/`c_datetime_add_seconds()` 提供带溢出检查的固定时长调整。`c_datetime_now_local()` 获取当前瞬时并附加调用时系统固定 UTC 偏移，`c_datetime_now_timezone()` 按命名规则查询当前瞬时偏移；`c_datetime_init_today_utc()`/`c_datetime_init_today_local()` 初始化当前日期午夜。
 - UTC/固定偏移构造会校验公历日期和时分秒微秒范围；字段读取按保存偏移展开，支持跨 Unix epoch 的负时间。
-- `c_datetime_parse_iso8601()` 和 `c_datetime_format_iso8601()` 支持固定宽度日期、时分秒、可选微秒和 `Z`/数值偏移；失败时保持 DateTime 输出不变。
+- `c_datetime_parse_iso8601()`/`c_datetime_from_iso8601()` 和 `c_datetime_format_iso8601()` 支持固定宽度日期、时分秒、可选微秒和 `Z`/数值偏移；失败时保持 DateTime 输出不变。
 - `c_datetime_format()`/`c_datetime_format_pattern()` 的 `%Z` 对零偏移输出 `UTC`，对固定非零偏移输出 `UTC±HH:MM`；它不伪造命名时区缩写。
 - `c_datetime_convert_timezone()`/`c_datetime_to_timezone()` 保持瞬时值不变，按命名 `CTimeZoneRules` 的历史偏移重新展开；当前仍不承诺 DateTime 跨线程并发访问。
 - `c_datetime_convert_offset()`、`c_datetime_to_utc()` 和 `c_datetime_to_local()` 保持瞬时值不变，支持原位或独立结果转换到固定偏移、UTC 或调用时系统偏移；由于 `CDateTime` 不保存命名时区身份，不承诺 GLib `get_timezone()` 或历史本地时区对象语义。
@@ -1398,6 +1398,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-05 | task | 增加 TimeZone 独立 DST 查询 | 增加按 Unix 秒查询夏令时状态的兼容入口，复用既有历史规则解析 | TimeZone 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-05 | task | 增加 Date valid 兼容入口 | 增加日期、年月日、Julian day 和字段级旧版有效性查询别名 | Date 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-05 | task | 增加 Date ISO-8601 格式化 | 增加固定 `YYYY-MM-DD` ASCII 输出入口，独立于 locale | Date 静态/共享、导出和全量 CTest 通过 |
+| 2026-08-05 | task | 增加 DateTime ISO-8601 解析兼容命名 | 增加 `from_iso8601` 入口，复用既有严格解析和错误偏移语义 | DateTime 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-05 | task | 增加 DateTime add_full | 增加组合年月日时分秒调整和小数秒微秒四舍五入，保持失败原子性 | DateTime 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-05 | task | 增加 DateTime Unix 输出兼容命名 | 增加 `to_unix`/`to_unix_usec` 别名，保持负时间 floor 和微秒输出语义 | DateTime 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-05 | task | 增加 DateTime 本地转换 | 增加同一瞬时按调用时系统固定偏移转换的入口，明确不承诺历史本地时区规则 | DateTime 静态/共享、导出和全量 CTest 通过 |
