@@ -25,6 +25,13 @@ int main (void)
     assert (c_variant_dict_insert (dict, c_string_view_from_cstr ("one"), one) == 0);
     result = c_variant_dict_end (dict);
     assert (result != NULL && c_variant_type (result) == C_VARIANT_TYPE_DICTIONARY);
+    value = c_variant_lookup_value (result, c_string_view_from_cstr ("one"), "x");
+    assert (value != NULL && c_variant_equal (value, one));
+    c_variant_unref (value);
+    errno = 0;
+    assert (c_variant_lookup_value (result, c_string_view_from_cstr ("one"), "s") == NULL && errno == EINVAL);
+    errno = 0;
+    assert (c_variant_lookup_value (result, c_string_view_from_cstr ("missing"), NULL) == NULL && errno == ENOENT);
     assert (!c_variant_dict_contains (dict, c_string_view_from_cstr ("one")));
     c_variant_unref (result);
     c_variant_dict_free (dict);

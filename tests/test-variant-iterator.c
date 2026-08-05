@@ -14,6 +14,7 @@ int main (void)
     CVariant*         child = NULL;
     CVariantIterator* iterator;
     bool              hasChild;
+    bool              boolValue = false;
 
     assert (first != NULL && second != NULL && tuple != NULL && array != NULL && scalar != NULL);
     errno = 0;
@@ -37,6 +38,15 @@ int main (void)
     iterator = c_variant_iterator_new (array);
     assert (iterator != NULL);
     assert (c_variant_iterator_next (iterator, NULL, &hasChild) == 0 && hasChild);
+    c_variant_iterator_free (iterator);
+    iterator = c_variant_iterator_new (array);
+    assert (iterator != NULL);
+    assert (c_variant_iterator_next_format (iterator, "b", &hasChild, &boolValue) == 0 && hasChild && boolValue);
+    assert (c_variant_iterator_loop (iterator, "b", &hasChild, &boolValue) == 0 && hasChild && !boolValue);
+    boolValue = true;
+    assert (c_variant_iterator_next_format (iterator, "b", &hasChild, &boolValue) == 0 && !hasChild && boolValue);
+    errno = 0;
+    assert (c_variant_iterator_next_format (iterator, "x", &hasChild, &boolValue) == 0 && !hasChild && boolValue);
     c_variant_iterator_free (iterator);
     c_variant_unref (array);
     c_variant_unref (scalar);

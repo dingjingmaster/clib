@@ -3,6 +3,7 @@
 #include "memory.h"
 
 #include <errno.h>
+#include <stdarg.h>
 
 struct _CVariantIterator
 {
@@ -92,4 +93,47 @@ int c_variant_iterator_next (CVariantIterator* iterator, CVariant** child, bool*
     ++iterator->index;
     *hasChild = true;
     return 0;
+}
+
+static int c_variant_iterator_next_va (CVariantIterator* iterator, const char* format, bool* hasChild,
+                                       va_list* arguments)
+{
+    CVariant* child = NULL;
+
+    if (format == NULL || arguments == NULL || hasChild == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_variant_iterator_next (iterator, &child, hasChild) != 0)
+        return -1;
+    if (!*hasChild)
+        return 0;
+    if (c_variant_get_va (child, format, arguments) != 0) {
+        c_variant_unref (child);
+        return -1;
+    }
+    c_variant_unref (child);
+    return 0;
+}
+
+int c_variant_iterator_next_format (CVariantIterator* iterator, const char* format, bool* hasChild, ...)
+{
+    va_list arguments;
+    int     result;
+
+    va_start (arguments, hasChild);
+    result = c_variant_iterator_next_va (iterator, format, hasChild, &arguments);
+    va_end (arguments);
+    return result;
+}
+
+int c_variant_iterator_loop (CVariantIterator* iterator, const char* format, bool* hasChild, ...)
+{
+    va_list arguments;
+    int     result;
+
+    va_start (arguments, hasChild);
+    result = c_variant_iterator_next_va (iterator, format, hasChild, &arguments);
+    va_end (arguments);
+    return result;
 }

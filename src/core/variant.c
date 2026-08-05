@@ -1532,6 +1532,32 @@ int c_variant_dictionary_lookup (const CVariant* variant, const CVariant* key, C
     return -1;
 }
 
+CVariant* c_variant_lookup_value (const CVariant* variant, CStringView key, const char* expectedType)
+{
+    CVariant* keyVariant;
+    CVariant* value = NULL;
+
+    if (variant == NULL || variant->type != C_VARIANT_TYPE_DICTIONARY || key.data == NULL ||
+        memchr (key.data, '\0', key.size) != NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    keyVariant = c_variant_new_string (key);
+    if (keyVariant == NULL)
+        return NULL;
+    if (c_variant_dictionary_lookup (variant, keyVariant, &value) != 0) {
+        c_variant_unref (keyVariant);
+        return NULL;
+    }
+    c_variant_unref (keyVariant);
+    if (expectedType != NULL && !c_variant_is_of_type (value, expectedType)) {
+        c_variant_unref (value);
+        errno = EINVAL;
+        return NULL;
+    }
+    return value;
+}
+
 bool c_variant_is_normal_form (const CVariant* variant)
 {
     size_t index;

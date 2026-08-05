@@ -36,6 +36,8 @@ C_API size_t c_variant_iterator_n_children (const CVariantIterator* iterator);
  * @return 成功或到达末尾返回 0；参数无效或内部引用失败返回 -1。
  */
 C_API int c_variant_iterator_next (CVariantIterator* iterator, CVariant** child, bool* hasChild);
+C_API int c_variant_iterator_next_format (CVariantIterator* iterator, const char* format, bool* hasChild, ...);
+C_API int c_variant_iterator_loop (CVariantIterator* iterator, const char* format, bool* hasChild, ...);
 
 C_END_EXTERN_C
 

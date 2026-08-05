@@ -1162,6 +1162,7 @@ set(
     c_variant_get_fixed_array_element_type
     c_variant_get_array_element_type
     c_variant_dictionary_lookup
+    c_variant_lookup_value
     c_variant_is_normal_form
     c_variant_equal
     c_variant_hash
@@ -1323,6 +1324,8 @@ set(
     c_variant_iterator_n_children
     c_variant_iterator_new
     c_variant_iterator_next
+    c_variant_iterator_next_format
+    c_variant_iterator_loop
     c_variant_from_binary
     c_variant_from_text
     c_variant_to_binary
