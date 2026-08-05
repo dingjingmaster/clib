@@ -285,6 +285,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - `CContext` 持有内部 Wakeup，并提供 `c_context_handle()`/`c_context_wakeup()`。
 - wakeup 只唤醒等待者，不创建任务；MainLoop 的退出兼容路径仍投递内部空任务以保持原有 iteration 语义。
 - thread-default 栈必须按压入逆序弹出；错误 Context pop 返回 `EINVAL` 且不改变当前栈顶。
+- `c_context_close()` 可重复调用并保持成功；关闭后新的 `c_context_invoke()` 返回 `EPIPE`。
 - `CMainLoop` 的 NULL 构造、运行、超时运行和 quit 参数返回 `EINVAL`；`c_main_loop_free(NULL)` 为幂等成功。
 
 ### 2.16 Custom Source

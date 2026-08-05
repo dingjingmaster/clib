@@ -119,7 +119,10 @@ int main (void)
     assert (orderValues[2] == 3);
     assert (c_context_close (context));
     assert (c_context_is_closed (context));
+    errno = 0;
     assert (!c_context_invoke (context, increment, &value));
+    assert (errno == EPIPE);
+    assert (c_context_close (context));
     assert (c_context_free (context));
     assert (value == 4);
     return 0;
