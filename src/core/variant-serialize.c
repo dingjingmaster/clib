@@ -1,6 +1,7 @@
 #include "variant-serialize.h"
 
 #include "memory.h"
+#include "string.h"
 
 #include <clib/ascii.h>
 
@@ -1237,6 +1238,27 @@ int c_variant_print (const CVariant* variant, char** data, size_t* size)
     return c_variant_to_text (variant, data, size);
 }
 
+CString* c_variant_print_string (const CVariant* variant, CString* string)
+{
+    char*    data;
+    size_t   size;
+    CString* result;
+
+    if (c_variant_print (variant, &data, &size) != 0)
+        return NULL;
+    if (string == NULL) {
+        result = c_string_new_length (data, size);
+        c_free (data);
+        return result;
+    }
+    if (c_string_append_length (string, data, size) != 0) {
+        c_free (data);
+        return NULL;
+    }
+    c_free (data);
+    return string;
+}
+
 CVariant* c_variant_from_text (CStringView data, size_t* errorOffset)
 {
     return c_variant_parse (data, false, errorOffset);
@@ -1245,6 +1267,23 @@ CVariant* c_variant_from_text (CStringView data, size_t* errorOffset)
 CVariant* c_variant_parse_text (CStringView data, size_t* errorOffset)
 {
     return c_variant_from_text (data, errorOffset);
+}
+
+CVariant* c_variant_parse_text_typed (CVariantType expectedType, CStringView data, size_t* errorOffset)
+{
+    CVariant* result;
+
+    result = c_variant_from_text (data, errorOffset);
+    if (result == NULL)
+        return NULL;
+    if (expectedType != C_VARIANT_TYPE_INVALID && c_variant_type (result) != expectedType) {
+        c_variant_unref (result);
+        errno = EINVAL;
+        if (errorOffset != NULL)
+            *errorOffset = 0;
+        return NULL;
+    }
+    return result;
 }
 
 int c_variant_to_binary (const CVariant* variant, unsigned char** data, size_t* size)

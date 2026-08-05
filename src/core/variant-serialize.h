@@ -2,6 +2,7 @@
 #define CLIB_VARIANT_SERIALIZE_H
 
 #include <clib/macro.h>
+#include <clib/string.h>
 #include <clib/string-view.h>
 #include <clib/variant.h>
 
@@ -19,6 +20,7 @@ C_BEGIN_EXTERN_C
  */
 C_API int c_variant_to_text (const CVariant* variant, char** data, size_t* size);
 C_API int c_variant_print (const CVariant* variant, char** data, size_t* size);
+C_API CString* c_variant_print_string (const CVariant* variant, CString* string);
 
 /**
  * @brief 从 canonical 文本创建 Variant。
@@ -28,6 +30,7 @@ C_API int c_variant_print (const CVariant* variant, char** data, size_t* size);
  */
 C_API CVariant* c_variant_from_text (CStringView data, size_t* errorOffset);
 C_API CVariant* c_variant_parse_text (CStringView data, size_t* errorOffset);
+C_API CVariant* c_variant_parse_text_typed (CVariantType expectedType, CStringView data, size_t* errorOffset);
 
 /**
  * @brief 将 Variant 编码为 canonical 二进制。

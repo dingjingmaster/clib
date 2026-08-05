@@ -1136,6 +1136,7 @@ set(
     c_variant_hash
     c_variant_compare
     c_variant_print
+    c_variant_print_string
     c_timezone_rules_new
     c_timezone_rules_new_identifier
     c_timezone_rules_new_utc
@@ -1254,6 +1255,7 @@ set(
     c_variant_get_va
     c_variant_dup_children
     c_variant_parse_text
+    c_variant_parse_text_typed
     c_variant_new_from_data
     c_variant_new_from_bytes
     c_variant_dup_data
