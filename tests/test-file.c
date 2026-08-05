@@ -220,6 +220,19 @@ int main (void)
     if (c_file_rename (NULL, renamedPath) != -1 || errno != EINVAL) {
         return 20;
     }
+    if (c_file_write_all (path, expected, sizeof (expected) - 1) != 0) {
+        return 48;
+    }
+    errno = 0;
+    if (c_file_rename (path, NULL) != -1 || errno != EINVAL || c_file_read_all (path, &data, &size) != 0 ||
+        size != sizeof (expected) - 1 || memcmp (data, expected, size) != 0) {
+        c_free (data);
+        remove (path);
+        return 49;
+    }
+    c_free (data);
+    data = NULL;
+    remove (path);
     if (c_file_write_all (renamedPath, expected, sizeof (expected) - 1) != 0 ||
         c_file_set_mode (renamedPath, 0600U) != 0 || c_file_get_mode (renamedPath, &mode) != 0 ||
         stat (renamedPath, &status) != 0) {

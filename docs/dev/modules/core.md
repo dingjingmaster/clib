@@ -218,6 +218,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - `c_file_read_all()`、`c_file_size()`、`c_file_query_type()` 和 `c_file_get_mode()` 在有效路径但输出参数为 NULL 时返回 `EINVAL`。
 - `c_file_read_link()` 在有效符号链接但目标输出为 NULL 时返回 `EINVAL`。
 - `c_file_write_all_atomic()` 的 NULL 非零长度数据返回 `EINVAL`，且不改变原文件内容。
+- `c_file_rename()` 的 NULL 目标返回 `EINVAL`，且保留源文件内容。
 - `c_channel_write()`、`c_channel_write_utf8()` 的无效参数不修改 `transferred`；`c_channel_tell()` 不修改位置输出，`c_channel_seek()` 对 NULL Channel 返回 `EINVAL`。
 - 有效 Channel 的 `read`/`read_line`/`tell` NULL 输出参数返回 `EINVAL`，且不推进流状态。
 - 有效 Channel 的非法 `seek` 起点返回 `EINVAL`，且不改变当前位置。
