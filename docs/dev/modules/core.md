@@ -1538,6 +1538,8 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 
 ## 6. 变更记录
 
+| 2026-08-05 | GLib semantic subset Task 8 | 增加 `CStdioFileInfo` 与 `c_stdio_fopen/remove/rename/stat` 跨平台 C stdio/stat 薄封装；NULL 参数统一返回 `EINVAL`，不改变既有文件 API | stdio 静态/共享、独立头、导出、安装消费者和格式检查通过 |
+
 | 日期 | 关联提交/文档 | 变更 | 影响 |
 |------|---------------|------|------|
 | 2026-07-31 | [实施计划](../1-plan-core-foundation.md) | 完成首个 core foundation 实现和 Linux 主机验证 | 可构建、安装并消费 0.1.0 静态库与动态库 |

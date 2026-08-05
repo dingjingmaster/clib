@@ -554,6 +554,10 @@ set(
     c_slist_clear
     c_slist_copy
     c_slist_visit
+    c_stdio_fopen
+    c_stdio_remove
+    c_stdio_rename
+    c_stdio_stat
     c_hash_table_add
     c_hash_table_clear
     c_hash_table_contains
