@@ -105,6 +105,7 @@ clib_add_dual_test(byte_array test-byte-array.c)
 clib_add_dual_test(forward_list test-forward-list.c)
 clib_add_dual_test(slist test-slist.c)
 clib_add_dual_test(stdio test-stdio.c)
+clib_add_dual_test(test test-test.c)
 clib_add_dual_test(hash_table test-hash-table.c)
 clib_add_dual_test(hash_iterator test-hash-iterator.c)
 clib_add_dual_test(tree test-tree.c)
@@ -189,6 +190,7 @@ foreach(header IN ITEMS
         main-loop
         source
         stdio
+        test
         format
         glob
         hostname

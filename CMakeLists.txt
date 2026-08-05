@@ -141,6 +141,7 @@ configure_file(src/core/context.h "${PROJECT_BINARY_DIR}/include/clib/context.h"
 configure_file(src/core/main-loop.h "${PROJECT_BINARY_DIR}/include/clib/main-loop.h" COPYONLY)
 configure_file(src/core/source.h "${PROJECT_BINARY_DIR}/include/clib/source.h" COPYONLY)
 configure_file(src/core/stdio.h "${PROJECT_BINARY_DIR}/include/clib/stdio.h" COPYONLY)
+configure_file(src/core/test.h "${PROJECT_BINARY_DIR}/include/clib/test.h" COPYONLY)
 configure_file(
     src/core/bytes.h
     "${PROJECT_BINARY_DIR}/include/clib/bytes.h"
@@ -337,6 +338,7 @@ set(CLIB_SOURCES
     src/core/bytes.c
     src/core/charset.c
     src/core/stdio.c
+    src/core/test.c
     src/core/checksum.c
     src/core/checked-math.c
     src/core/error.c
@@ -618,6 +620,7 @@ set(
     src/core/bytes.c
     src/core/charset.c
     src/core/stdio.c
+    src/core/test.c
     src/core/checksum.c
     src/core/checked-math.c
     src/core/error.c
@@ -723,6 +726,8 @@ set(
     src/core/slist.c
     src/core/stdio.h
     src/core/stdio.c
+    src/core/test.h
+    src/core/test.c
     src/core/hash-table.h
     src/core/hash-table.c
     src/core/hash-table-private.h
@@ -901,6 +906,7 @@ set(
     tests/test-forward-list.c
     tests/test-slist.c
     tests/test-stdio.c
+    tests/test-test.c
     tests/test-list.c
     tests/test-queue.c
     tests/test-async-queue.c
@@ -983,6 +989,7 @@ set(
     tests/headers/forward-list.c
     tests/headers/slist.c
     tests/headers/stdio.c
+    tests/headers/test.c
     tests/headers/list.c
     tests/headers/queue.c
     tests/headers/async_queue.c

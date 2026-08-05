@@ -26,6 +26,7 @@ install(
         "${PROJECT_BINARY_DIR}/include/clib/bytes.h"
         "${PROJECT_BINARY_DIR}/include/clib/charset.h"
         "${PROJECT_BINARY_DIR}/include/clib/stdio.h"
+        "${PROJECT_BINARY_DIR}/include/clib/test.h"
         "${PROJECT_BINARY_DIR}/include/clib/checked-math.h"
         "${PROJECT_BINARY_DIR}/include/clib/checksum.h"
         "${PROJECT_BINARY_DIR}/include/clib/dataset.h"

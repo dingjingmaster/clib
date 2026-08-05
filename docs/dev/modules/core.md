@@ -1542,6 +1542,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-05 | GLib semantic subset Task 5 | 增加整数解析、C 风格转义和 UTF-8/UTF-16 双向转换；无效代理项、溢出和容量不足保持失败原子性 | String/UTF-8 静态/共享、格式检查和导出通过 |
 | 2026-08-05 | GLib semantic subset Task 3 | 增加 `c_channel_get_poll_handle()` 与非拥有 `c_channel_watch()`，复用 `CSource` poll 机制且不转移 descriptor 所有权 | Channel 静态/共享、格式、导出和安装消费者通过 |
 | 2026-08-05 | GLib semantic subset Task 4 | 增加默认 Context 下的 poll/readable/writable/child Source 构造；Source ID 继续采用对象+ID 校验，不暴露悬空裸 ID 删除 | Source 静态/共享、格式、导出和安装消费者通过 |
+| 2026-08-05 | GLib semantic subset Task 8 | 增加显式 `CTestRunner` 注册/运行/统计工具；runner 不依赖全局状态，失败测试通过返回值和计数报告 | Test runner 静态/共享、独立头、格式、导出和安装消费者通过；MO/gettext 与 Log 原有 API 已覆盖设计边界 |
 
 | 日期 | 关联提交/文档 | 变更 | 影响 |
 |------|---------------|------|------|

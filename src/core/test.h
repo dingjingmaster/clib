@@ -1,0 +1,21 @@
+#ifndef CLIB_TEST_H
+#define CLIB_TEST_H
+
+#include <clib/macro.h>
+
+#include <stddef.h>
+
+C_BEGIN_EXTERN_C
+
+typedef struct _CTestRunner CTestRunner;
+typedef int (*CTestFunc) (void* userData);
+
+C_API CTestRunner* c_test_runner_new (void);
+C_API void         c_test_runner_free (CTestRunner* runner);
+C_API int          c_test_runner_add (CTestRunner* runner, const char* name, CTestFunc func, void* userData);
+C_API int          c_test_runner_run (CTestRunner* runner, size_t* passed, size_t* failed);
+C_API size_t       c_test_runner_size (const CTestRunner* runner);
+
+C_END_EXTERN_C
+
+#endif

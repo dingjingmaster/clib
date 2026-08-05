@@ -564,6 +564,11 @@ set(
     c_stdio_remove
     c_stdio_rename
     c_stdio_stat
+    c_test_runner_new
+    c_test_runner_free
+    c_test_runner_add
+    c_test_runner_run
+    c_test_runner_size
     c_hash_table_add
     c_hash_table_clear
     c_hash_table_contains

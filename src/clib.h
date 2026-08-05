@@ -80,6 +80,7 @@
 #include <clib/string.h>
 #include <clib/strv-builder.h>
 #include <clib/system-info.h>
+#include <clib/test.h>
 #include <clib/thread-pool.h>
 #include <clib/thread.h>
 #include <clib/time-zone.h>
