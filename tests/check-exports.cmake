@@ -153,6 +153,7 @@ set(
     c_date_days_between
     c_date_clamp
     c_date_order
+    c_date_to_struct_tm
     c_date_add_days
     c_date_add_months
     c_date_add_years

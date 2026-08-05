@@ -520,6 +520,29 @@ bool c_date_order (CDate* left, CDate* right)
     return true;
 }
 
+int c_date_to_struct_tm (const CDate* date, struct tm* result)
+{
+    struct tm converted;
+    uint32_t  weekday;
+    uint32_t  dayOfYear;
+
+    if (!c_date_is_valid (date) || result == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_date_get_weekday (date, &weekday) != 0 || c_date_get_day_of_year (date, &dayOfYear) != 0)
+        return -1;
+    converted = (struct tm){0};
+    converted.tm_year = date->year - 1900;
+    converted.tm_mon = (int)date->month - 1;
+    converted.tm_mday = date->day;
+    converted.tm_yday = (int)dayOfYear - 1;
+    converted.tm_wday = weekday == 7 ? 0 : (int)weekday;
+    converted.tm_isdst = -1;
+    *result = converted;
+    return 0;
+}
+
 bool c_date_add_days (CDate* date, int64_t days)
 {
     int64_t  serial;

@@ -6,15 +6,16 @@
 
 int main (void)
 {
-    CDate    date;
-    CDate    other;
-    int64_t  days;
-    uint32_t weekday;
-    uint32_t julian;
-    int32_t  year;
-    uint32_t month;
-    uint32_t day;
-    uint32_t week;
+    CDate     date;
+    CDate     other;
+    int64_t   days;
+    uint32_t  weekday;
+    uint32_t  julian;
+    int32_t   year;
+    uint32_t  month;
+    uint32_t  day;
+    uint32_t  week;
+    struct tm brokenDown;
 
     assert (c_date_init (&date, 2000, 2, 29));
     assert (c_date_is_leap_year (2000));
@@ -34,6 +35,9 @@ int main (void)
     assert (c_date_get_day (&date, &day) == 0 && day == 29);
     assert (c_date_get_weekday (&date, &weekday) == 0 && weekday == 2);
     assert (c_date_get_day_of_year (&date, &weekday) == 0 && weekday == 60);
+    assert (c_date_to_struct_tm (&date, &brokenDown) == 0 && brokenDown.tm_year == 100 && brokenDown.tm_mon == 1 &&
+            brokenDown.tm_mday == 29 && brokenDown.tm_yday == 59 && brokenDown.tm_wday == 2 &&
+            brokenDown.tm_hour == 0 && brokenDown.tm_isdst == -1);
     assert (!c_date_is_first_of_month (&date));
     assert (c_date_is_last_of_month (&date));
     assert (c_date_get_iso_week (&date, &week) == 0 && week == 9);

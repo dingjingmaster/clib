@@ -19,6 +19,7 @@
 | 2026-08-04 | L4 | memory, public-contract, abi, release | core | task | - | 已完成 | 增加 DateTime 固定偏移/UTC 转换入口，保持瞬时值不变并明确命名时区身份边界；定向构建、全量 CTest、格式和导出检查通过 |
 | 2026-08-05 | L4 | memory, lifecycle, public-contract, abi, release | core | task | - | 已完成 | 扩展 TimeZone 标识符、UTC 和固定偏移构造入口；定向构建、全量 CTest、格式和导出检查通过 |
 | 2026-08-05 | L4 | public-contract, abi, release | core | task | - | 已完成 | 增加 Date clamp/order 辅助入口，覆盖日期边界与无效边界；定向构建、全量 CTest、格式和导出检查通过 |
+| 2026-08-05 | L4 | public-contract, abi, release | core | task | - | 已完成 | 增加 Date 到 `struct tm` 转换入口，覆盖公历字段映射与失败不改输出；定向构建、全量 CTest、格式和导出检查通过 |
 | 2026-08-04 | L4 | memory, lifecycle, concurrency, public-contract, release | core | task | - | 已完成 | 扩展 M2 CTimeZone 规则引用计数，增加原子 `ref/unref` 生命周期入口，保留 `free` 单引用兼容行为并覆盖共享引用释放；定向构建、全量 CTest、格式和导出检查通过 |
 
 | 2026-08-03 | L3 | public-contract, memory, concurrency, release | core/variant | research | [222-research-glib-core-gvariant-full.md](222-research-glib-core-gvariant-full.md) | 已完成 | 对照 GLib GVariant 类型集合，拆分 G1 标量、G2 Maybe/Variant、G3 Dictionary、G4 canonical 扩展 |

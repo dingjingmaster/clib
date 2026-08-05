@@ -5,6 +5,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include <time.h>
 
 C_BEGIN_EXTERN_C
 
@@ -89,6 +90,8 @@ C_API int c_date_days_between (const CDate* left, const CDate* right, int64_t* d
 C_API bool c_date_clamp (CDate* date, const CDate* minimum, const CDate* maximum);
 /** 按日期顺序交换两个值，使 left 不晚于 right。 */
 C_API bool c_date_order (CDate* left, CDate* right);
+/** 将日期转换为标准 struct tm；时间字段固定为午夜且不携带夏令时信息。 */
+C_API int c_date_to_struct_tm (const CDate* date, struct tm* result);
 /** 将日期增加 days 天。 */
 C_API bool c_date_add_days (CDate* date, int64_t days);
 /** 将日期增加 months 个月；目标月份没有原日时截断到月末。 */
