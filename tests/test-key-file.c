@@ -53,6 +53,8 @@ static void test_key_file_file_io (void)
     c_key_file_free (loaded);
     remove (path);
     c_free (path);
+    errno = 0;
+    assert (c_key_file_load_from_data_dirs (loaded, NULL, NULL, &offset) == -1 && errno == EINVAL);
 }
 
 static void test_key_file_format_preservation (void)

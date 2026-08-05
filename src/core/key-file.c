@@ -13,6 +13,7 @@
 #include <clib/system-info.h>
 
 #include <errno.h>
+#include <stdlib.h>
 #include <string.h>
 
 typedef struct
@@ -451,6 +452,65 @@ int c_key_file_load_from_dirs (CKeyFile* keyFile, const char* file, const char* 
             return -1;
         }
         c_free (candidate);
+    }
+    errno = ENOENT;
+    return -1;
+}
+
+int c_key_file_load_from_data_dirs (CKeyFile* keyFile, const char* file, char** fullPath, size_t* errorOffset)
+{
+    const char* dataHome;
+    const char* dataDirs;
+    const char* start;
+    const char* end;
+    char        separator;
+    char*       directory;
+    const char* directories[1];
+    size_t      length;
+    int         result;
+
+    if (keyFile == NULL || file == NULL || file[0] == '\0') {
+        errno = EINVAL;
+        return -1;
+    }
+    dataHome = getenv ("XDG_DATA_HOME");
+    if (dataHome != NULL && dataHome[0] != '\0') {
+        directories[0] = dataHome;
+        result = c_key_file_load_from_dirs (keyFile, file, directories, 1, fullPath, errorOffset);
+        if (result == 0 || errno != ENOENT)
+            return result;
+    }
+    dataDirs = getenv ("XDG_DATA_DIRS");
+#if defined(_WIN32)
+    separator = ';';
+    if (dataDirs == NULL || dataDirs[0] == '\0') {
+        errno = ENOENT;
+        return -1;
+    }
+#else
+    separator = ':';
+    if (dataDirs == NULL || dataDirs[0] == '\0')
+        dataDirs = "/usr/local/share:/usr/share";
+#endif
+    start = dataDirs;
+    for (;;) {
+        end = strchr (start, separator);
+        length = end == NULL ? strlen (start) : (size_t)(end - start);
+        if (length != 0) {
+            directory = c_malloc (length + 1);
+            if (directory == NULL)
+                return -1;
+            memcpy (directory, start, length);
+            directory[length] = '\0';
+            directories[0] = directory;
+            result = c_key_file_load_from_dirs (keyFile, file, directories, 1, fullPath, errorOffset);
+            c_free (directory);
+            if (result == 0 || errno != ENOENT)
+                return result;
+        }
+        if (end == NULL)
+            break;
+        start = end + 1;
     }
     errno = ENOENT;
     return -1;

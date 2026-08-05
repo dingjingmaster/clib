@@ -39,6 +39,8 @@ C_API int c_key_file_load_from_bytes (CKeyFile* keyFile, const CBytes* bytes, si
 /** 按目录顺序查找并加载文件；成功时可返回命中的完整路径。 */
 C_API int c_key_file_load_from_dirs (CKeyFile* keyFile, const char* file, const char* const* directories,
                                      size_t directoryCount, char** fullPath, size_t* errorOffset);
+/** 按用户和系统数据目录搜索并加载文件。 */
+C_API int c_key_file_load_from_data_dirs (CKeyFile* keyFile, const char* file, char** fullPath, size_t* errorOffset);
 /** 从文件读取 UTF-8 Key File；失败时保持原对象不变。 */
 C_API int c_key_file_load_from_file (CKeyFile* keyFile, const char* path, size_t* errorOffset);
 
