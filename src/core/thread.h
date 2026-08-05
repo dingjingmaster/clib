@@ -28,6 +28,7 @@ C_API CThreadId c_thread_self (void);
  * @return 相同返回 true。
  */
 C_API bool c_thread_equal (CThreadId left, CThreadId right);
+C_API void c_thread_yield (void);
 
 /**
  * @brief 创建并启动线程。

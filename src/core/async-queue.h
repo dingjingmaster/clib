@@ -20,6 +20,8 @@ typedef struct _CAsyncQueue CAsyncQueue;
  * @return 新队列；失败返回 NULL。
  */
 C_API CAsyncQueue* c_async_queue_new (CDestroyNotify destroy);
+C_API CAsyncQueue* c_async_queue_ref (CAsyncQueue* queue);
+C_API void         c_async_queue_unref (CAsyncQueue* queue);
 
 /**
  * @brief 释放队列及剩余元素。
@@ -35,6 +37,7 @@ C_API void c_async_queue_free (CAsyncQueue* queue);
  * @return 成功返回 0；失败返回 -1 且不接管。
  */
 C_API int c_async_queue_push (CAsyncQueue* queue, void* value);
+C_API int c_async_queue_push_front (CAsyncQueue* queue, void* value);
 
 /**
  * @brief 尝试弹出队首元素并转移所有权。
@@ -43,6 +46,7 @@ C_API int c_async_queue_push (CAsyncQueue* queue, void* value);
  * @return 成功返回 true；队列为空返回 false。
  */
 C_API bool c_async_queue_try_pop (CAsyncQueue* queue, void** value);
+C_API bool c_async_queue_remove (CAsyncQueue* queue, const void* value);
 
 /**
  * @brief 等待并弹出队首元素。

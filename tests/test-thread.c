@@ -33,6 +33,7 @@ int main (void)
     data.workerThread = C_THREAD_ID_INVALID;
     assert (data.mainThread != C_THREAD_ID_INVALID);
     assert (c_thread_equal (data.mainThread, data.mainThread));
+    c_thread_yield ();
     {
         CThread* thread = c_thread_new (worker, &data);
         assert (thread != NULL);

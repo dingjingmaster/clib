@@ -13,6 +13,7 @@
 #include <windows.h>
 #else
 #include <pthread.h>
+#include <sched.h>
 #endif
 
 static C_INTERNAL_THREAD_LOCAL uint8_t gsThreadIdentity;
@@ -60,6 +61,15 @@ CThreadId c_thread_self (void)
 bool c_thread_equal (CThreadId left, CThreadId right)
 {
     return left == right;
+}
+
+void c_thread_yield (void)
+{
+#ifdef _WIN32
+    (void)SwitchToThread ();
+#else
+    (void)sched_yield ();
+#endif
 }
 
 CThread* c_thread_new (CThreadFunc func, void* userData)

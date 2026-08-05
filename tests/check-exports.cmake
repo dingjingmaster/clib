@@ -1288,9 +1288,13 @@ set(
     c_once_init
     c_once_call
     c_async_queue_new
+    c_async_queue_ref
+    c_async_queue_unref
     c_async_queue_free
     c_async_queue_push
+    c_async_queue_push_front
     c_async_queue_try_pop
+    c_async_queue_remove
     c_async_queue_pop
     c_async_queue_pop_timeout
     c_async_queue_length
@@ -1304,6 +1308,7 @@ set(
     c_tls_thread_cleanup
     c_thread_self
     c_thread_equal
+    c_thread_yield
     c_thread_new
     c_thread_join
     c_thread_join_timeout

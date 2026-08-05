@@ -70,7 +70,15 @@ int main (void)
     void*        value;
 
     assert (queue != NULL);
+    assert (c_async_queue_ref (queue) == queue);
+    c_async_queue_unref (queue);
     assert (!c_async_queue_try_pop (queue, &value));
+    assert (c_async_queue_push (queue, (void*)1) == 0);
+    assert (c_async_queue_push_front (queue, (void*)2) == 0);
+    assert (c_async_queue_length (queue) == 2);
+    assert (c_async_queue_remove (queue, (void*)1));
+    value = NULL;
+    assert (c_async_queue_try_pop (queue, &value) && value == (void*)2);
     value = (void*)0x1234;
     errno = 0;
     assert (!c_async_queue_pop_timeout (queue, &value, 0) && errno == ETIMEDOUT && value == (void*)0x1234);
