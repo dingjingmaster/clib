@@ -11,6 +11,7 @@ int main (void)
     CDirectory* directory;
     const char* name;
     const char* firstName;
+    const char* preservedName = "preserved";
     char*       firstCopy;
     size_t      count = 0;
     int         result;
@@ -18,6 +19,14 @@ int main (void)
     errno = 0;
     if (c_directory_open (NULL) != NULL || errno != EINVAL) {
         return 1;
+    }
+    errno = 0;
+    if (c_directory_open ("") != NULL || errno != EINVAL) {
+        return 9;
+    }
+    errno = 0;
+    if (c_directory_open ("clib-no-such-directory") != NULL || errno == 0) {
+        return 10;
     }
     directory = c_directory_open (".");
     if (directory == NULL) {
@@ -48,13 +57,31 @@ int main (void)
         }
         ++count;
     }
-    c_directory_free (directory);
     if (result != 0 || count == 0) {
+        c_directory_free (directory);
         return 7;
+    }
+    name = preservedName;
+    errno = 0;
+    if (c_directory_next (directory, &name) != 0 || name != preservedName) {
+        c_directory_free (directory);
+        return 11;
     }
     errno = 0;
     if (c_directory_next (NULL, &name) != -1 || errno != EINVAL) {
+        c_directory_free (directory);
         return 8;
     }
+    errno = 0;
+    if (c_directory_next (directory, NULL) != -1 || errno != EINVAL) {
+        c_directory_free (directory);
+        return 12;
+    }
+    errno = 0;
+    if (c_directory_rewind (NULL) != -1 || errno != EINVAL) {
+        c_directory_free (directory);
+        return 13;
+    }
+    c_directory_free (directory);
     return 0;
 }
