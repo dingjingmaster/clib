@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 DateTime Unix seconds/usec 转换 NULL 输出契约收口：含兼容别名返回 EINVAL；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 DateTime 周历 getter NULL 输出契约收口：week_numbering_year/week_of_year 返回 EINVAL；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 DateTime today/now/Unix 构造与转换 NULL 目标契约收口：返回 EINVAL；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 DateTime add_full NULL/范围错误码契约收口：返回 EINVAL/ERANGE 且失败保持对象；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |

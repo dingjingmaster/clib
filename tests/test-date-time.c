@@ -59,6 +59,12 @@ int main (void)
     assert (c_datetime_get_offset (&localNow, &offset) == 0);
     assert (c_timezone_get_offset (&localTimezone, &localOffset) == 0 && offset == localOffset);
     assert (c_datetime_to_unix_us (&dateTime, &unixUs) == 0 && unixUs == 0);
+    errno = 0;
+    assert (c_datetime_to_unix_seconds (&dateTime, NULL) == -1 && errno == EINVAL);
+    errno = 0;
+    assert (c_datetime_to_unix_usec (&dateTime, NULL) == -1 && errno == EINVAL);
+    errno = 0;
+    assert (c_datetime_to_unix (&dateTime, NULL) == -1 && errno == EINVAL);
     assert (c_datetime_from_unix_us_offset (&shifted, 0, 3600) == 0);
     assert (c_datetime_get_offset (&shifted, &offset) == 0 && offset == 3600);
     assert (c_datetime_from_unix_us (&shifted, 0) == 0);
