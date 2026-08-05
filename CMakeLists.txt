@@ -85,6 +85,7 @@ configure_file(
 configure_file(src/core/ascii.h "${PROJECT_BINARY_DIR}/include/clib/ascii.h" COPYONLY)
 configure_file(src/core/format.h "${PROJECT_BINARY_DIR}/include/clib/format.h" COPYONLY)
 configure_file(src/core/glob.h "${PROJECT_BINARY_DIR}/include/clib/glob.h" COPYONLY)
+configure_file(src/core/pattern.h "${PROJECT_BINARY_DIR}/include/clib/pattern.h" COPYONLY)
 configure_file(src/core/hostname.h "${PROJECT_BINARY_DIR}/include/clib/hostname.h" COPYONLY)
 configure_file(src/core/idna.h "${PROJECT_BINARY_DIR}/include/clib/idna.h" COPYONLY)
 configure_file(src/core/regex.h "${PROJECT_BINARY_DIR}/include/clib/regex.h" COPYONLY)
@@ -100,6 +101,7 @@ configure_file(src/core/plural.h "${PROJECT_BINARY_DIR}/include/clib/plural.h" C
 configure_file(src/core/log.h "${PROJECT_BINARY_DIR}/include/clib/log.h" COPYONLY)
 configure_file(src/core/assert.h "${PROJECT_BINARY_DIR}/include/clib/assert.h" COPYONLY)
 configure_file(src/core/system-info.h "${PROJECT_BINARY_DIR}/include/clib/system-info.h" COPYONLY)
+configure_file(src/core/utils.h "${PROJECT_BINARY_DIR}/include/clib/utils.h" COPYONLY)
 configure_file(src/core/backtrace.h "${PROJECT_BINARY_DIR}/include/clib/backtrace.h" COPYONLY)
 configure_file(src/core/variant.h "${PROJECT_BINARY_DIR}/include/clib/variant.h" COPYONLY)
 configure_file(src/core/variant-type.h "${PROJECT_BINARY_DIR}/include/clib/variant-type.h" COPYONLY)
@@ -134,6 +136,10 @@ configure_file(src/core/path.h "${PROJECT_BINARY_DIR}/include/clib/path.h" COPYO
 configure_file(src/core/file.h "${PROJECT_BINARY_DIR}/include/clib/file.h" COPYONLY)
 configure_file(src/core/directory.h "${PROJECT_BINARY_DIR}/include/clib/directory.h" COPYONLY)
 configure_file(src/core/file-mapping.h "${PROJECT_BINARY_DIR}/include/clib/file-mapping.h" COPYONLY)
+configure_file(src/core/mapped-file.h "${PROJECT_BINARY_DIR}/include/clib/mapped-file.h" COPYONLY)
+configure_file(src/core/hmac.h "${PROJECT_BINARY_DIR}/include/clib/hmac.h" COPYONLY)
+configure_file(src/core/slice.h "${PROJECT_BINARY_DIR}/include/clib/slice.h" COPYONLY)
+configure_file(src/core/trash-stack.h "${PROJECT_BINARY_DIR}/include/clib/trash-stack.h" COPYONLY)
 configure_file(src/core/channel.h "${PROJECT_BINARY_DIR}/include/clib/channel.h" COPYONLY)
 configure_file(src/core/timezone.h "${PROJECT_BINARY_DIR}/include/clib/timezone.h" COPYONLY)
 configure_file(src/core/process.h "${PROJECT_BINARY_DIR}/include/clib/process.h" COPYONLY)
@@ -340,11 +346,15 @@ set(CLIB_SOURCES
     src/core/stdio.c
     src/core/test.c
     src/core/checksum.c
+    src/core/hmac.c
+    src/core/slice.c
+    src/core/trash-stack.c
     src/core/checked-math.c
     src/core/error.c
     src/core/environment.c
     src/core/format.c
     src/core/glob.c
+    src/core/pattern.c
     src/core/hostname.c
     src/core/idna.c
     src/core/regex.c
@@ -361,6 +371,7 @@ set(CLIB_SOURCES
     src/core/log.c
     src/core/assert.c
     src/core/system-info.c
+    src/core/utils.c
     src/core/utility.c
     src/core/backtrace.c
     src/core/variant.c
@@ -395,6 +406,7 @@ set(CLIB_SOURCES
     src/core/file.c
     src/core/directory.c
     src/core/file-mapping.c
+    src/core/mapped-file.c
     src/core/channel.c
     src/core/timezone.c
     src/core/process.c
@@ -622,11 +634,13 @@ set(
     src/core/stdio.c
     src/core/test.c
     src/core/checksum.c
+    src/core/hmac.c
     src/core/checked-math.c
     src/core/error.c
     src/core/environment.c
     src/core/format.c
     src/core/glob.c
+    src/core/pattern.c
     src/core/hostname.c
     src/core/regex.c
     src/core/uri.c
@@ -641,6 +655,7 @@ set(
     src/core/log.c
     src/core/assert.c
     src/core/system-info.c
+    src/core/utils.c
     src/core/utility.c
     src/core/backtrace.c
     src/core/variant.c
@@ -776,6 +791,8 @@ set(
     src/core/format.h
     src/core/format.c
     src/core/glob.h
+    src/core/pattern.h
+    src/core/pattern.c
     src/core/glob.c
     src/core/hostname.h
     src/core/hostname.c

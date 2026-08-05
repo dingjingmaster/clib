@@ -772,6 +772,20 @@ CVariant* c_variant_ref (CVariant* variant)
     return variant;
 }
 
+CVariant* c_variant_ref_sink (CVariant* variant)
+{
+    if (variant == NULL)
+        errno = EINVAL;
+    return variant;
+}
+
+CVariant* c_variant_take_ref (CVariant* variant)
+{
+    if (variant == NULL)
+        errno = EINVAL;
+    return variant;
+}
+
 void c_variant_unref (CVariant* variant)
 {
     if (variant == NULL)

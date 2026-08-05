@@ -8,6 +8,7 @@
 #include "internal/portability/atomic.h"
 
 #include <clib/memory.h>
+#include <clib/quark.h>
 
 #include <errno.h>
 #include <stdint.h>
@@ -44,6 +45,15 @@ static CFileType c_file_type_from_mode (mode_t mode)
 #endif
 
 static CInternalAtomicUint32 gsFileTemporaryCounter;
+
+CQuark c_file_error_quark (void)
+{
+    static CQuark quark = C_QUARK_INVALID;
+
+    if (quark == C_QUARK_INVALID)
+        quark = c_quark_from_static_string ("clib-file-error-quark");
+    return quark;
+}
 
 int c_file_query_type (const char* path, bool follow, CFileType* type)
 {

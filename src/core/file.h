@@ -2,11 +2,25 @@
 #define CLIB_FILE_H
 
 #include <clib/macro.h>
+#include <clib/quark.h>
 
 #include <stdbool.h>
 #include <stddef.h>
 
 C_BEGIN_EXTERN_C
+
+typedef enum
+{
+    C_FILE_ERROR_FAILED = 1,
+    C_FILE_ERROR_EXIST,
+    C_FILE_ERROR_IS_DIRECTORY,
+    C_FILE_ERROR_NOT_FOUND,
+    C_FILE_ERROR_PERMISSION_DENIED,
+    C_FILE_ERROR_TOO_MANY_OPEN_FILES,
+    C_FILE_ERROR_FILENAME_TOO_LONG
+} CFileError;
+
+C_API CQuark c_file_error_quark (void);
 
 typedef enum
 {

@@ -11,6 +11,8 @@ typedef struct _CFileMapping CFileMapping;
 
 /** @brief 以只读方式打开并映射整个文件。失败返回 NULL 并设置 errno。 */
 C_API CFileMapping* c_file_mapping_open (const char* path);
+C_API CFileMapping* c_file_mapping_ref (CFileMapping* mapping);
+C_API void          c_file_mapping_unref (CFileMapping* mapping);
 
 /** @brief 获取映射数据的只读地址；空文件返回 NULL。 */
 C_API const void* c_file_mapping_data (const CFileMapping* mapping);

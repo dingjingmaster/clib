@@ -2,12 +2,26 @@
 #define CLIB_PROCESS_H
 
 #include <clib/macro.h>
+#include <clib/quark.h>
 
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
 C_BEGIN_EXTERN_C
+
+typedef enum
+{
+    C_SPAWN_ERROR_FAILED = 1,
+    C_SPAWN_ERROR_FORK,
+    C_SPAWN_ERROR_READ,
+    C_SPAWN_ERROR_CHDIR,
+    C_SPAWN_ERROR_ACCES,
+    C_SPAWN_ERROR_NOEXEC,
+    C_SPAWN_ERROR_NOT_FOUND
+} CSpawnError;
+
+C_API CQuark c_spawn_error_quark (void);
 
 typedef struct _CProcess      CProcess;
 typedef struct _CProcessOwner CProcessOwner;

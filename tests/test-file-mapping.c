@@ -26,12 +26,15 @@ int main (void)
         c_file_mapping_free (mapping);
         return 2;
     }
+    if (c_file_mapping_ref (mapping) != mapping)
+        return 3;
     data = c_file_mapping_data (mapping);
     if (data == NULL || memcmp (data, expected, sizeof (expected) - 1) != 0) {
         c_file_mapping_free (mapping);
         return 3;
     }
     c_file_mapping_free (mapping);
+    c_file_mapping_unref (mapping);
     errno = 0;
     if (c_file_mapping_open (NULL) != NULL || errno != EINVAL) {
         return 5;

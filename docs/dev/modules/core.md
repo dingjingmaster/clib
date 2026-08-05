@@ -1559,3 +1559,13 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-07-31 | [开发概览](../../overview-product-dev.md) | 确认 CMake 3.20、双产物、安装头布局、版本 API 和首批平台 | 首个实现计划以该构建切片为边界 |
 | 2026-07-31 | [开发概览](../../overview-product-dev.md) | 固化 C99 命名、内存、错误、所有权、ABI、平台和验证契约 | 后续 core 及上层模块实现必须遵守 |
 | 2026-08-01 | 本次 Makefile/Doxyfile 变更 | 增加 `build/` 构建入口和受限 API 文档输入 | 可独立构建静态库、动态库并生成 HTML API 文档 |
+# 2026-08-05 GLib semantic subset follow-up 3
+
+- `CContext` 新增带显式 poll 适配器的通用 source 注册入口；内置 `CSource` 通过适配器提供 poll 描述符，通用 source 不再依赖具体类型强转。
+- `CCharsetConverter` 提供 POSIX iconv handle 的打开、增量转换、reset、free；增加 Convert、File、Spawn、URI 错误域 quark 入口。Windows 无 iconv 时返回 `ENOTSUP`。
+- `CTestRunner` 增加过滤器；`CLogRouter` 增加单行 JSON structured writer。
+- URI、Tree、FileMapping 增加显式 `ref/unref` 生命周期入口；Variant 增加无 floating state 下的 `ref_sink/take_ref` 兼容入口。
+- 新增 `CPatternSpec` 薄兼容层，复用既有 Glob 实现。所有新入口均覆盖静态/共享链接、导出检查和安装消费者。
+- 新增 `c_get_*` gutils 兼容入口、HMAC 和 mapped-file 别名；增加显式 `CSliceAllocator` 与 `CTrashStack`，不改变既有 `c_malloc`/`CBytes` 所有权规则。
+
+本轮仍保持语义子集边界：不承诺 GLib ABI、GError ABI、GObject/GIO、iconv Windows 后端或进程全局日志/locale 状态兼容。

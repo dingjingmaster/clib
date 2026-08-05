@@ -1,0 +1,26 @@
+#ifndef CLIB_UTILS_H
+#define CLIB_UTILS_H
+
+#include <clib/macro.h>
+
+#include <stdbool.h>
+
+C_BEGIN_EXTERN_C
+
+C_API int c_get_user_name (char** value);
+C_API int c_get_real_name (char** value);
+C_API int c_get_home_dir (char** value);
+C_API int c_get_tmp_dir (char** value);
+C_API int c_get_current_dir (char** value);
+C_API int c_get_codeset (char** value);
+C_API int c_get_locale (char** value);
+C_API int c_get_charset (char** value, bool* isUtf8);
+C_API int c_get_program_name (char** value);
+C_API int c_set_program_name (const char* name);
+C_API int c_get_application_name (char** value);
+C_API int c_set_application_name (const char* name);
+C_API int c_find_program_in_path (const char* program, char** path);
+
+C_END_EXTERN_C
+
+#endif

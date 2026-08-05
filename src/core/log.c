@@ -3,7 +3,55 @@
 #include "memory.h"
 
 #include <errno.h>
+#include <stdio.h>
 #include <string.h>
+
+static void c_log_json_string (FILE* stream, CStringView value)
+{
+    size_t index;
+
+    fputc ('"', stream);
+    for (index = 0; index < value.size; ++index) {
+        unsigned char character = (unsigned char)value.data[index];
+        if (character == '"' || character == '\\') {
+            fputc ('\\', stream);
+            fputc ((int)character, stream);
+        } else if (character == '\n') {
+            fputs ("\\n", stream);
+        } else if (character == '\r') {
+            fputs ("\\r", stream);
+        } else if (character == '\t') {
+            fputs ("\\t", stream);
+        } else if (character < 0x20) {
+            fprintf (stream, "\\u%04x", (unsigned int)character);
+        } else {
+            fputc ((int)character, stream);
+        }
+    }
+    fputc ('"', stream);
+}
+
+void c_log_write_json (CStringView domain, CLogLevel level, CStringView message, const CLogField* fields,
+                       size_t count, void* userData)
+{
+    FILE* stream = userData == NULL ? stderr : (FILE*)userData;
+    size_t index;
+
+    fputs ("{\"domain\":", stream);
+    c_log_json_string (stream, domain);
+    fprintf (stream, ",\"level\":%d,\"message\":", (int)level);
+    c_log_json_string (stream, message);
+    fputs (",\"fields\":{", stream);
+    for (index = 0; index < count; ++index) {
+        if (index != 0)
+            fputc (',', stream);
+        c_log_json_string (stream, fields[index].name);
+        fputc (':', stream);
+        c_log_json_string (stream, fields[index].value);
+    }
+    fputs ("}}\n", stream);
+    (void)fflush (stream);
+}
 
 typedef struct
 {

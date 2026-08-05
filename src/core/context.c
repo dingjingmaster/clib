@@ -65,6 +65,7 @@ struct _CContextSource
     void*                      source;
     CContextSourceQueryFunc    query;
     CContextSourceDispatchFunc dispatch;
+    CContextSourcePollFunc     poll;
     CContextSourceRefFunc      ref;
     CContextSourceRefFunc      unref;
     CInternalAtomicUint32      refs;
@@ -98,9 +99,9 @@ static void c_context_source_unref (CContextSource* entry)
         c_free (entry);
 }
 
-bool c_context_source_register (CContext* context, void* source, CContextSourceQueryFunc query,
-                                CContextSourceDispatchFunc dispatch, CContextSourceRefFunc ref,
-                                CContextSourceRefFunc unref)
+bool c_context_source_register_full (CContext* context, void* source, CContextSourceQueryFunc query,
+                                     CContextSourceDispatchFunc dispatch, CContextSourcePollFunc poll,
+                                     CContextSourceRefFunc ref, CContextSourceRefFunc unref)
 {
     CContextSource* entry;
 
@@ -114,6 +115,7 @@ bool c_context_source_register (CContext* context, void* source, CContextSourceQ
     entry->source = source;
     entry->query = query;
     entry->dispatch = dispatch;
+    entry->poll = poll;
     entry->ref = ref;
     entry->unref = unref;
     c_internal_atomic_uint32_init (&entry->refs, 1);
@@ -130,6 +132,13 @@ bool c_context_source_register (CContext* context, void* source, CContextSourceQ
     c_internal_mutex_unlock (&context->mutex);
     (void)c_context_wakeup (context);
     return true;
+}
+
+bool c_context_source_register (CContext* context, void* source, CContextSourceQueryFunc query,
+                                CContextSourceDispatchFunc dispatch, CContextSourceRefFunc ref,
+                                CContextSourceRefFunc unref)
+{
+    return c_context_source_register_full (context, source, query, dispatch, NULL, ref, unref);
 }
 
 bool c_context_source_unregister (CContext* context, void* source)
@@ -486,7 +495,7 @@ int c_context_query (CContext* context, int priority, int64_t* timeoutUs, CPollF
             else if (sourceTimeoutUs >= 0 && (*timeoutUs < 0 || sourceTimeoutUs < *timeoutUs))
                 *timeoutUs = sourceTimeoutUs;
         }
-        if (c_source_get_poll_fd ((const CSource*)entry->source, &pollFd)) {
+        if (entry->poll != NULL && entry->poll (entry->source, &pollFd)) {
             if (count < capacity)
                 fds[count] = pollFd;
             ++count;

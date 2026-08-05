@@ -2,6 +2,7 @@
 #define CLIB_TEST_H
 
 #include <clib/macro.h>
+#include <clib/string-view.h>
 
 #include <stddef.h>
 
@@ -17,6 +18,7 @@ C_API int          c_test_runner_run (CTestRunner* runner, size_t* passed, size_
 C_API size_t       c_test_runner_size (const CTestRunner* runner);
 C_API int          c_test_runner_run_one (CTestRunner* runner, size_t index, int* result);
 C_API int          c_test_runner_get_name (const CTestRunner* runner, size_t index, const char** name);
+C_API int          c_test_runner_set_filter (CTestRunner* runner, CStringView filter);
 
 C_END_EXTERN_C
 

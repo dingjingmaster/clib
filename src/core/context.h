@@ -15,6 +15,7 @@ typedef struct _CContextSource CContextSource;
 typedef void (*CContextTaskFunc) (void* userData);
 typedef bool (*CContextSourceQueryFunc) (void* source, int64_t* timeoutUs, bool* ready);
 typedef bool (*CContextSourceDispatchFunc) (void* source);
+typedef bool (*CContextSourcePollFunc) (void* source, CPollFd* pollFd);
 typedef void (*CContextSourceRefFunc) (void* source);
 
 /** @brief 准备阶段：报告当前是否存在立即可 dispatch 的工作。 */
@@ -27,10 +28,16 @@ C_API bool c_context_check (CContext* context, int priority, const CPollFd* fds,
 /** @brief dispatch 阶段：执行一个已检查的任务或 Source。 */
 C_API bool c_context_dispatch (CContext* context);
 
-bool c_context_source_register (CContext* context, void* source, CContextSourceQueryFunc query,
-                                CContextSourceDispatchFunc dispatch, CContextSourceRefFunc ref,
-                                CContextSourceRefFunc unref);
-bool c_context_source_unregister (CContext* context, void* source);
+C_API bool c_context_source_register (CContext* context, void* source, CContextSourceQueryFunc query,
+                                      CContextSourceDispatchFunc dispatch, CContextSourceRefFunc ref,
+                                      CContextSourceRefFunc unref);
+/** @brief 注册带有显式 poll 描述符适配器的通用 Source。
+ * @note poll 为 NULL 时表示 Source 没有可轮询描述符；Context 不会猜测 source 的具体类型。
+ */
+C_API bool c_context_source_register_full (CContext* context, void* source, CContextSourceQueryFunc query,
+                                           CContextSourceDispatchFunc dispatch, CContextSourcePollFunc poll,
+                                           CContextSourceRefFunc ref, CContextSourceRefFunc unref);
+C_API bool c_context_source_unregister (CContext* context, void* source);
 
 /** @brief 创建线程安全的任务 Context。 */
 C_API CContext* c_context_new (void);

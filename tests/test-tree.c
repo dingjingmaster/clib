@@ -75,6 +75,7 @@ static int test_empty_and_null_value (void)
     gsKeyDestroyCount = 0;
     gsValueDestroyCount = 0;
     CHECK (tree != NULL && key != NULL);
+    CHECK (c_tree_ref (tree) == tree);
     CHECK (c_tree_is_empty (tree));
     CHECK (c_tree_size (tree) == 0);
     CHECK (c_tree_height (tree) == 0);
@@ -88,6 +89,7 @@ static int test_empty_and_null_value (void)
     CHECK (c_tree_is_empty (tree));
     CHECK (gsKeyDestroyCount == 1 && gsValueDestroyCount == 1);
     c_tree_free (tree);
+    c_tree_unref (tree);
     return 0;
 }
 

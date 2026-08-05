@@ -33,6 +33,38 @@ static void record (void* userData)
     argument->order->values[argument->order->length++] = argument->value;
 }
 
+static bool generic_source_query (void* userData, int64_t* timeoutUs, bool* ready)
+{
+    (void)userData;
+    *timeoutUs = -1;
+    *ready = false;
+    return true;
+}
+
+static bool generic_source_dispatch (void* userData)
+{
+    (void)userData;
+    return false;
+}
+
+static bool generic_source_poll (void* userData, CPollFd* pollFd)
+{
+    pollFd->handle = *(intptr_t*)userData;
+    pollFd->events = C_POLL_IN;
+    pollFd->revents = 0;
+    return true;
+}
+
+static void generic_source_ref (void* userData)
+{
+    (void)userData;
+}
+
+static void generic_source_unref (void* userData)
+{
+    (void)userData;
+}
+
 int main (void)
 {
     CContext* context;
@@ -146,6 +178,26 @@ int main (void)
         assert (!ready);
         assert (!c_context_dispatch (context));
     }
+#if !defined(_WIN32)
+    {
+        int       descriptors[2];
+        intptr_t  handle;
+        CPollFd   fds[3];
+        size_t    required;
+        int64_t   timeoutUs;
+
+        assert (pipe (descriptors) == 0);
+        handle = descriptors[0];
+        assert (c_context_source_register_full (context, &handle, generic_source_query,
+                                                generic_source_dispatch, generic_source_poll,
+                                                generic_source_ref, generic_source_unref));
+        assert (c_context_query (context, 0, &timeoutUs, fds, 3, &required) == 2);
+        assert (required == 2 && fds[1].handle == handle && fds[1].events == C_POLL_IN);
+        assert (c_context_source_unregister (context, &handle));
+        close (descriptors[0]);
+        close (descriptors[1]);
+    }
+#endif
     assert (c_context_close (context));
     assert (c_context_is_closed (context));
     errno = 0;

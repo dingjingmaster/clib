@@ -3,6 +3,8 @@
 
 #include "tree.h"
 
+#include <stdint.h>
+
 /* NOLINTBEGIN(bugprone-reserved-identifier): project-required C struct tag format. */
 /* NOLINTEND(bugprone-reserved-identifier) */
 
@@ -21,6 +23,7 @@ struct _CTree
     CTreeNode*     root;
     size_t         size;
     size_t         version;
+    uint32_t       references;
     CCompareFunc   compare;
     CDestroyNotify keyDestroy;
     CDestroyNotify valueDestroy;

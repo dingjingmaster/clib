@@ -217,16 +217,37 @@ CTree* c_tree_new (CCompareFunc compare, CDestroyNotify keyDestroy, CDestroyNoti
     tree->compare = compare;
     tree->keyDestroy = keyDestroy;
     tree->valueDestroy = valueDestroy;
+    tree->references = 1;
     return tree;
+}
+
+CTree* c_tree_ref (CTree* tree)
+{
+    if (tree == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    if (tree->references == UINT32_MAX) {
+        errno = EOVERFLOW;
+        return NULL;
+    }
+    ++tree->references;
+    return tree;
+}
+
+void c_tree_unref (CTree* tree)
+{
+    if (tree == NULL)
+        return;
+    if (--tree->references != 0)
+        return;
+    c_tree_destroy_nodes (tree, tree->root);
+    c_free (tree);
 }
 
 void c_tree_free (CTree* tree)
 {
-    if (tree == NULL) {
-        return;
-    }
-    c_tree_destroy_nodes (tree, tree->root);
-    c_free (tree);
+    c_tree_unref (tree);
 }
 
 size_t c_tree_size (const CTree* tree)

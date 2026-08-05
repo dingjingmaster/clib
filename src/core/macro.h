@@ -27,8 +27,12 @@
 
 #if defined(__GNUC__) || defined(__clang__)
 #define C_PRINTF(formatIndex, firstArgument) __attribute__ ((format (printf, formatIndex, firstArgument)))
+#define C_CONSTRUCTOR __attribute__ ((constructor))
+#define C_DESTRUCTOR __attribute__ ((destructor))
 #else
 #define C_PRINTF(formatIndex, firstArgument)
+#define C_CONSTRUCTOR
+#define C_DESTRUCTOR
 #endif
 
 #if !(defined(C_STMT_START) && defined(C_STMT_END))

@@ -4,6 +4,8 @@
 #endif
 
 #include <clib/file.h>
+
+#include <assert.h>
 #include <clib/memory.h>
 
 #include <errno.h>
@@ -16,6 +18,7 @@
 
 int main (void)
 {
+    assert (c_file_error_quark () != C_QUARK_INVALID);
     const char* path = "clib-test-file.bin";
     const char* renamedPath = "clib-test-file-renamed.bin";
 #if !defined(_WIN32)

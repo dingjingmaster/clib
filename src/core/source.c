@@ -172,6 +172,11 @@ static bool c_source_context_dispatch (void* userData)
     return repeat;
 }
 
+static bool c_source_context_poll (void* userData, CPollFd* pollFd)
+{
+    return c_source_get_poll_fd ((const CSource*)userData, pollFd);
+}
+
 static void c_source_ref_callback (void* userData)
 {
     CSource* source = (CSource*)userData;
@@ -552,8 +557,8 @@ CSource* c_source_new_extended_full (CContext* context, CSourcePrepareFunc prepa
     c_internal_atomic_uint32_init (&source->active, 1);
     c_internal_atomic_uint32_init (&source->refs, 1);
     c_internal_atomic_uint32_init (&source->priority, c_source_encode_priority (0));
-    if (!c_context_source_register (context, source, c_source_context_query, c_source_context_dispatch,
-                                    c_source_ref_callback, c_source_unref_callback)) {
+    if (!c_context_source_register_full (context, source, c_source_context_query, c_source_context_dispatch,
+                                         c_source_context_poll, c_source_ref_callback, c_source_unref_callback)) {
         c_source_release (source);
         return NULL;
     }

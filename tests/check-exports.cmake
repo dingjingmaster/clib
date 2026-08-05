@@ -262,6 +262,11 @@ set(
     c_charset_convert_with_error
     c_charset_convert_with_fallback
     c_charset_convert_named
+    c_convert_error_quark
+    c_charset_converter_new
+    c_charset_converter_convert
+    c_charset_converter_reset
+    c_charset_converter_free
     c_locale_to_utf8
     c_locale_from_utf8
     c_filename_to_utf8
@@ -276,6 +281,23 @@ set(
     c_checksum_hmac_reset
     c_checksum_hmac_copy
     c_checksum_hmac_free
+    c_hmac_new
+    c_hmac_update
+    c_hmac_final
+    c_hmac_reset
+    c_hmac_copy
+    c_hmac_free
+    c_slice_allocator_new
+    c_slice_allocator_alloc
+    c_slice_allocator_alloc0
+    c_slice_allocator_free
+    c_slice_allocator_free_chain
+    c_slice_allocator_free_object
+    c_trash_stack_new
+    c_trash_stack_free
+    c_trash_stack_push
+    c_trash_stack_pop
+    c_trash_stack_size
     c_checksum_sha256
     c_checksum_sha1
     c_checksum_get_digest_size
@@ -316,6 +338,7 @@ set(
     c_path_dirname
     c_file_read_all
     c_file_query_type
+    c_file_error_quark
     c_file_read_link
     c_file_write_all
     c_file_write_all_atomic
@@ -341,9 +364,17 @@ set(
     c_directory_remove
     c_directory_remove_recursive
     c_file_mapping_open
+    c_file_mapping_ref
+    c_file_mapping_unref
     c_file_mapping_data
     c_file_mapping_size
     c_file_mapping_free
+    c_mapped_file_open
+    c_mapped_file_ref
+    c_mapped_file_unref
+    c_mapped_file_data
+    c_mapped_file_size
+    c_mapped_file_free
     c_channel_open
     c_channel_open_fd
     c_channel_read
@@ -374,6 +405,9 @@ set(
     c_context_is_closed
     c_context_close
     c_context_prepare
+    c_context_source_register
+    c_context_source_register_full
+    c_context_source_unregister
     c_context_query
     c_context_check
     c_context_dispatch
@@ -421,6 +455,7 @@ set(
     c_timezone_rules_get_next_transition
     c_timezone_rules_get_previous_transition
     c_process_spawn
+    c_spawn_error_quark
     c_process_spawn_with_environment
     c_process_spawn_with_directory
     c_process_spawn_search_path
@@ -466,6 +501,11 @@ set(
     c_glob_pattern_free
     c_glob_pattern_match
     c_glob_pattern_equal
+    c_pattern_spec_new
+    c_pattern_spec_copy
+    c_pattern_spec_free
+    c_pattern_spec_match
+    c_pattern_spec_equal
     c_hook_append
     c_hook_append_check
     c_hook_destroy
@@ -616,6 +656,7 @@ set(
     c_test_runner_size
     c_test_runner_run_one
     c_test_runner_get_name
+    c_test_runner_set_filter
     c_hash_table_add
     c_hash_table_clear
     c_hash_table_contains
@@ -920,6 +961,7 @@ set(
     c_log_router_add
     c_log_router_emit
     c_log_router_set_writer
+    c_log_write_json
     c_log_router_free
     c_log_router_get_fatal_mask
     c_log_router_new
@@ -941,6 +983,19 @@ set(
     c_system_set_program_name
     c_system_get_application_name
     c_system_set_application_name
+    c_get_user_name
+    c_get_real_name
+    c_get_home_dir
+    c_get_tmp_dir
+    c_get_current_dir
+    c_get_codeset
+    c_get_locale
+    c_get_charset
+    c_get_program_name
+    c_set_program_name
+    c_get_application_name
+    c_set_application_name
+    c_find_program_in_path
     c_system_find_program_in_path
     c_system_get_temp_dir
     c_system_get_current_dir
@@ -1084,6 +1139,8 @@ set(
     c_variant_new_tuple
     c_variant_new_uint64
     c_variant_ref
+    c_variant_ref_sink
+    c_variant_take_ref
     c_variant_type
     c_variant_dup_type_signature
     c_variant_dup_bytestring
@@ -1186,6 +1243,9 @@ set(
     c_uri_parse
     c_uri_to_string
     c_uri_object_new
+    c_uri_error_quark
+    c_uri_object_ref
+    c_uri_object_unref
     c_uri_object_copy
     c_uri_object_free
     c_uri_object_get
@@ -1195,6 +1255,10 @@ set(
     c_uri_object_get_user
     c_uri_object_get_password
     c_uri_object_get_auth_params
+    c_uri_object_dup_component
+    c_uri_object_dup_user
+    c_uri_object_dup_password
+    c_uri_object_dup_auth_params
     c_uri_object_to_string
     c_uri_object_resolve
     c_uri_build
@@ -1356,6 +1420,8 @@ set(
     c_tree_is_empty
     c_tree_lookup
     c_tree_new
+    c_tree_ref
+    c_tree_unref
     c_tree_remove
     c_tree_replace
     c_tree_size

@@ -1,5 +1,7 @@
 #include <clib/async-queue.h>
 #include <clib/process.h>
+
+#include <assert.h>
 #include <clib/thread.h>
 
 #include <errno.h>
@@ -78,6 +80,7 @@ static void read_process_worker (void* userData)
 
 int main (void)
 {
+    assert (c_spawn_error_quark () != C_QUARK_INVALID);
     int            exitCode;
     CProcess*      process;
     CProcessOwner* owner;

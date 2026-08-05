@@ -2,6 +2,7 @@
 #define CLIB_URI_H
 
 #include <clib/macro.h>
+#include <clib/quark.h>
 #include <clib/string-view.h>
 
 #include <stdbool.h>
@@ -9,6 +10,20 @@
 #include <stdint.h>
 
 C_BEGIN_EXTERN_C
+
+typedef enum
+{
+    C_URI_ERROR_FAILED = 1,
+    C_URI_ERROR_BAD_SCHEME,
+    C_URI_ERROR_BAD_HOST,
+    C_URI_ERROR_BAD_PORT,
+    C_URI_ERROR_BAD_USER,
+    C_URI_ERROR_BAD_PASSWORD,
+    C_URI_ERROR_BAD_QUERY,
+    C_URI_ERROR_BAD_FRAGMENT
+} CUriError;
+
+C_API CQuark c_uri_error_quark (void);
 
 typedef struct _CUri              CUri;
 typedef struct _CUriObject        CUriObject;
@@ -59,6 +74,8 @@ typedef enum
 C_API CUriObject* c_uri_object_new (CStringView text, size_t* errorOffset);
 /** @brief 复制 URI 对象。 */
 C_API CUriObject* c_uri_object_copy (const CUriObject* uri);
+C_API CUriObject* c_uri_object_ref (CUriObject* uri);
+C_API void        c_uri_object_unref (CUriObject* uri);
 /** @brief 释放 URI 对象。 */
 C_API void c_uri_object_free (CUriObject* uri);
 /** @brief 获取对象的借用组件视图。 */
@@ -70,6 +87,10 @@ C_API int c_uri_object_get_userinfo (const CUriObject* uri, CStringView* userInf
 C_API int c_uri_object_get_user (const CUriObject* uri, CStringView* user, bool* present);
 C_API int c_uri_object_get_password (const CUriObject* uri, CStringView* password, bool* present);
 C_API int c_uri_object_get_auth_params (const CUriObject* uri, CStringView* params, bool* present);
+C_API int c_uri_object_dup_component (const CUriObject* uri, CUriComponent component, char** value, size_t* size);
+C_API int c_uri_object_dup_user (const CUriObject* uri, char** user, size_t* size);
+C_API int c_uri_object_dup_password (const CUriObject* uri, char** password, size_t* size);
+C_API int c_uri_object_dup_auth_params (const CUriObject* uri, char** params, size_t* size);
 /** @brief 将 URI 对象序列化为拥有型字符串。 */
 C_API int c_uri_object_to_string (const CUriObject* uri, char** result, size_t* size);
 /** @brief 将 reference 按 RFC 3986 基础路径规则解析到 base 上。 */

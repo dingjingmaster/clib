@@ -9,12 +9,22 @@
 #include "internal/portability/wait.h"
 
 #include <clib/memory.h>
+#include <clib/quark.h>
 #include <clib/thread.h>
 #include <clib/time.h>
 
 #include <errno.h>
 #include <limits.h>
 #include <string.h>
+
+CQuark c_spawn_error_quark (void)
+{
+    static CQuark quark = C_QUARK_INVALID;
+
+    if (quark == C_QUARK_INVALID)
+        quark = c_quark_from_static_string ("clib-spawn-error-quark");
+    return quark;
+}
 #include <time.h>
 
 #if defined(_WIN32)

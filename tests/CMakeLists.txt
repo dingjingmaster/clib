@@ -193,6 +193,7 @@ foreach(header IN ITEMS
         test
         format
         glob
+        pattern
         hostname
         idna
         regex
@@ -209,6 +210,11 @@ foreach(header IN ITEMS
         assert
         backtrace
         system-info
+        utils
+        hmac
+        mapped-file
+        slice
+        trash-stack
         variant
         variant-type
         variant_builder

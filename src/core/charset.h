@@ -2,12 +2,23 @@
 #define CLIB_CHARSET_H
 
 #include <clib/macro.h>
+#include <clib/quark.h>
 #include <clib/string-view.h>
 
 #include <stddef.h>
 #include <stdint.h>
 
 C_BEGIN_EXTERN_C
+
+typedef struct _CCharsetConverter CCharsetConverter;
+
+typedef enum
+{
+    C_CONVERT_ERROR_FAILED = 1,
+    C_CONVERT_ERROR_NO_CONVERSION,
+    C_CONVERT_ERROR_ILLEGAL_SEQUENCE,
+    C_CONVERT_ERROR_INCOMPLETE_SEQUENCE
+} CConvertError;
 
 /**
  * @brief 内置字符集编码。
@@ -74,6 +85,18 @@ C_API int c_locale_from_utf8 (CStringView text, char** result, size_t* bytesRead
 C_API int c_filename_to_utf8 (CStringView text, char** result, size_t* bytesRead, size_t* bytesWritten);
 /** @brief 将 UTF-8 转换为本地文件名字节；POSIX 下使用当前 locale 编码。 */
 C_API int c_filename_from_utf8 (CStringView text, char** result, size_t* bytesRead, size_t* bytesWritten);
+
+/** @brief 返回字符集转换错误域。 */
+C_API CQuark c_convert_error_quark (void);
+/** @brief 打开一个可复用的命名字符集转换器。 */
+C_API CCharsetConverter* c_charset_converter_new (const char* fromCodeset, const char* toCodeset);
+/** @brief 使用转换器处理一段输入；输入输出游标按 iconv 语义原地更新。 */
+C_API int c_charset_converter_convert (CCharsetConverter* converter, const char** input, size_t* inputBytes,
+                                        char** output, size_t* outputBytes);
+/** @brief 重置转换器的移位状态。 */
+C_API int c_charset_converter_reset (CCharsetConverter* converter);
+/** @brief 关闭并释放转换器。 */
+C_API void c_charset_converter_free (CCharsetConverter* converter);
 
 C_END_EXTERN_C
 

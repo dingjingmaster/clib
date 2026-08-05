@@ -5,6 +5,7 @@
 
 #include <errno.h>
 #include <stdint.h>
+#include <string.h>
 
 typedef struct
 {
@@ -18,6 +19,7 @@ struct _CTestRunner
     CTestEntry* entries;
     size_t      size;
     size_t      capacity;
+    char*       filter;
 };
 
 CTestRunner* c_test_runner_new (void)
@@ -33,6 +35,7 @@ void c_test_runner_free (CTestRunner* runner)
         return;
     for (index = 0; index < runner->size; ++index)
         c_free (runner->entries[index].name);
+    c_free (runner->filter);
     c_free (runner->entries);
     c_free (runner);
 }
@@ -78,6 +81,8 @@ int c_test_runner_run (CTestRunner* runner, size_t* passed, size_t* failed)
         return -1;
     }
     for (index = 0; index < runner->size; ++index) {
+        if (runner->filter != NULL && strstr (runner->entries[index].name, runner->filter) == NULL)
+            continue;
         if (runner->entries[index].func (runner->entries[index].userData) == 0)
             ++passedCount;
         else
@@ -86,6 +91,26 @@ int c_test_runner_run (CTestRunner* runner, size_t* passed, size_t* failed)
     *passed = passedCount;
     *failed = failedCount;
     return failedCount == 0 ? 0 : -1;
+}
+
+int c_test_runner_set_filter (CTestRunner* runner, CStringView filter)
+{
+    char* value = NULL;
+
+    if (runner == NULL || (filter.data == NULL && filter.size != 0)) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (filter.data != NULL) {
+        value = (char*)c_malloc (filter.size + 1);
+        if (value == NULL)
+            return -1;
+        memcpy (value, filter.data, filter.size);
+        value[filter.size] = '\0';
+    }
+    c_free (runner->filter);
+    runner->filter = value;
+    return 0;
 }
 
 size_t c_test_runner_size (const CTestRunner* runner)

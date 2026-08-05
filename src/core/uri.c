@@ -9,8 +9,9 @@
 
 struct _CUriObject
 {
-    char* text;
-    CUri  view;
+    char*    text;
+    CUri     view;
+    uint32_t references;
 };
 
 struct _CUriQueryIterator
@@ -18,6 +19,15 @@ struct _CUriQueryIterator
     const CUriObject* uri;
     size_t            offset;
 };
+
+CQuark c_uri_error_quark (void)
+{
+    static CQuark quark = C_QUARK_INVALID;
+
+    if (quark == C_QUARK_INVALID)
+        quark = c_quark_from_static_string ("clib-uri-error-quark");
+    return quark;
+}
 
 static char* c_uri_dup_view (CStringView value)
 {
@@ -245,6 +255,7 @@ CUriObject* c_uri_object_new (CStringView text, size_t* errorOffset)
         return NULL;
     }
     object->text = owned;
+    object->references = 1;
     if (c_uri_parse ((CStringView){owned, text.size}, &object->view, &localOffset) != 0) {
         c_free (owned);
         c_free (object);
@@ -265,12 +276,33 @@ CUriObject* c_uri_object_copy (const CUriObject* uri)
     return c_uri_object_new ((CStringView){uri->text, strlen (uri->text)}, &errorOffset);
 }
 
-void c_uri_object_free (CUriObject* uri)
+CUriObject* c_uri_object_ref (CUriObject* uri)
+{
+    if (uri == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    if (uri->references == UINT32_MAX) {
+        errno = EOVERFLOW;
+        return NULL;
+    }
+    ++uri->references;
+    return uri;
+}
+
+void c_uri_object_unref (CUriObject* uri)
 {
     if (uri == NULL)
         return;
+    if (--uri->references != 0)
+        return;
     c_free (uri->text);
     c_free (uri);
+}
+
+void c_uri_object_free (CUriObject* uri)
+{
+    c_uri_object_unref (uri);
 }
 
 int c_uri_object_get (const CUriObject* uri, CUriComponent component, CStringView* value, bool* present)
@@ -312,6 +344,99 @@ int c_uri_object_get_view (const CUriObject* uri, const CUri** view)
     }
     *view = &uri->view;
     return 0;
+}
+
+static int c_uri_dup_decoded_view (CStringView source, bool present, char** value, size_t* size)
+{
+    size_t      required;
+    char*       result;
+
+    if (value == NULL || size == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (!present) {
+        result = (char*)c_malloc (1);
+        if (result == NULL)
+            return -1;
+        result[0] = '\0';
+        *value = result;
+        *size = 0;
+        return 0;
+    }
+    if (c_uri_percent_decode (source, NULL, 0, &required) == 0)
+        required = 0;
+    else if (errno != ERANGE)
+        return -1;
+    result = (char*)c_malloc (required + 1);
+    if (result == NULL)
+        return -1;
+    if (c_uri_percent_decode (source, result, required, &required) != 0) {
+        c_free (result);
+        return -1;
+    }
+    result[required] = '\0';
+    *value = result;
+    *size = required;
+    return 0;
+}
+
+int c_uri_object_dup_component (const CUriObject* uri, CUriComponent component, char** value, size_t* size)
+{
+    CStringView source;
+    bool        present;
+
+    if (uri == NULL || value == NULL || size == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_uri_object_get (uri, component, &source, &present) != 0)
+        return -1;
+    return c_uri_dup_decoded_view (source, present, value, size);
+}
+
+static int c_uri_object_dup_user_component (const CUriObject* uri, int kind, char** value, size_t* size)
+{
+    CStringView source;
+    bool        present;
+    int         status;
+
+    if (kind == 0)
+        status = c_uri_object_get_user (uri, &source, &present);
+    else if (kind == 1)
+        status = c_uri_object_get_password (uri, &source, &present);
+    else
+        status = c_uri_object_get_auth_params (uri, &source, &present);
+    if (status != 0)
+        return -1;
+    return c_uri_dup_decoded_view (source, present, value, size);
+}
+
+int c_uri_object_dup_user (const CUriObject* uri, char** user, size_t* size)
+{
+    if (uri == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    return c_uri_object_dup_user_component (uri, 0, user, size);
+}
+
+int c_uri_object_dup_password (const CUriObject* uri, char** password, size_t* size)
+{
+    if (uri == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    return c_uri_object_dup_user_component (uri, 1, password, size);
+}
+
+int c_uri_object_dup_auth_params (const CUriObject* uri, char** params, size_t* size)
+{
+    if (uri == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    return c_uri_object_dup_user_component (uri, 2, params, size);
 }
 
 int c_uri_object_get_authority (const CUriObject* uri, CUriAuthority* authority)

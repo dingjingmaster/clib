@@ -18,6 +18,7 @@ struct _CFileMapping
 {
     const void* data;
     size_t      size;
+    uint32_t    references;
 #if defined(_WIN32)
     HANDLE file;
     HANDLE mapping;
@@ -38,6 +39,7 @@ CFileMapping* c_file_mapping_open (const char* path)
     if (result == NULL) {
         return NULL;
     }
+    result->references = 1;
 #if defined(_WIN32)
     {
         LARGE_INTEGER size;
@@ -113,11 +115,27 @@ size_t c_file_mapping_size (const CFileMapping* mapping)
     return mapping == NULL ? 0 : mapping->size;
 }
 
-void c_file_mapping_free (CFileMapping* mapping)
+CFileMapping* c_file_mapping_ref (CFileMapping* mapping)
+{
+    if (mapping == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    if (mapping->references == UINT32_MAX) {
+        errno = EOVERFLOW;
+        return NULL;
+    }
+    ++mapping->references;
+    return mapping;
+}
+
+void c_file_mapping_unref (CFileMapping* mapping)
 {
     if (mapping == NULL) {
         return;
     }
+    if (--mapping->references != 0)
+        return;
 #if defined(_WIN32)
     if (mapping->data != NULL) {
         UnmapViewOfFile (mapping->data);
@@ -137,4 +155,9 @@ void c_file_mapping_free (CFileMapping* mapping)
     }
 #endif
     c_free (mapping);
+}
+
+void c_file_mapping_free (CFileMapping* mapping)
+{
+    c_file_mapping_unref (mapping);
 }

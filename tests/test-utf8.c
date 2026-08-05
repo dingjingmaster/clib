@@ -309,6 +309,27 @@ static void test_named_charset_convert (void)
     c_free (converted);
 }
 
+static void test_charset_converter (void)
+{
+#if !defined(_WIN32)
+    CCharsetConverter* converter;
+    const char*        input = "caf\303\251";
+    char               output[32];
+    const char*        inputCursor = input;
+    char*              outputCursor = output;
+    size_t             inputBytes = 5;
+    size_t             outputBytes = sizeof (output);
+
+    assert (c_convert_error_quark () != C_QUARK_INVALID);
+    converter = c_charset_converter_new ("UTF-8", "ISO-8859-1");
+    assert (converter != NULL);
+    assert (c_charset_converter_convert (converter, &inputCursor, &inputBytes, &outputCursor, &outputBytes) == 0);
+    assert (inputBytes == 0 && output[0] == 'c' && output[3] == (char)0xe9);
+    assert (c_charset_converter_reset (converter) == 0);
+    c_charset_converter_free (converter);
+#endif
+}
+
 int main (void)
 {
     test_valid ();
@@ -319,6 +340,7 @@ int main (void)
     test_sentence_next ();
     test_charset_convert ();
     test_named_charset_convert ();
+    test_charset_converter ();
     assert (c_utf8_validate (c_string_view_from_data (NULL, 0)));
     return 0;
 }

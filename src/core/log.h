@@ -83,6 +83,9 @@ C_API int c_log_router_get_fatal_mask (const CLogRouter* router, CLogLevelMask* 
 C_API int c_log_router_emit (const CLogRouter* router, CStringView domain, CLogLevel level, CStringView message,
                              const CLogField* fields, size_t count);
 C_API int c_log_router_set_writer (CLogRouter* router, CLogWriter writer, void* userData);
+/** @brief 将结构化事件写为单行 JSON；userData 为 FILE*，NULL 时使用 stderr。 */
+C_API void c_log_write_json (CStringView domain, CLogLevel level, CStringView message, const CLogField* fields,
+                             size_t count, void* userData);
 
 C_END_EXTERN_C
 

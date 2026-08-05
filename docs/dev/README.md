@@ -16,6 +16,8 @@
 
 ## 索引
 
+| 2026-08-05 | L3 | public-contract, portability, encoding, uri, containers, logging, testing, release | core | task | - | 进行中 | GLib alignment follow-up 3：通用 Context source poll/lifecycle 适配、Convert/iconv handle 与错误域、CTest runner filter、JSON structured writer、file/spawn/URI 错误域、URI/Tree/FileMapping 引用生命周期、PatternSpec、gutils/HMAC/mapped-file/slice/trash-stack 兼容入口；全量 CTest 320/320 通过 |
+
 | 2026-08-05 | L3 | public-contract, portability, release | core | task | - | 进行中 | GLib semantic subset Task 8 首切片：增加 `c_stdio_*` 与 `CStdioFileInfo`，静态/共享、独立头、导出和安装消费者通过；gettext/CTest 仍在继续 |
 | 2026-08-05 | L3 | public-contract, encoding, uri, containers, release | core | task | - | 进行中 | alignment follow-up 2：递归 GVariant format/get、命名字符集与 locale/filename 转换、URI 构造/认证字段、数组/指针数组/链表 ref/sort/foreach、Tree Node/Sequence iterator、stdio、Log writer、gettext 兼容入口已实现，阶段验证继续 |
 | 2026-08-05 | L3 | public-contract, encoding, unicode, release | core | task | - | 进行中 | GLib semantic subset Task 5 首切片：增加整数解析、转义和 UTF-8/UTF-16 转换；静态/共享、格式和导出通过 |

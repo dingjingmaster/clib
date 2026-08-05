@@ -13,6 +13,95 @@
 #include <iconv.h>
 #endif
 
+struct _CCharsetConverter
+{
+#if !defined(_WIN32)
+    iconv_t handle;
+#else
+    int unsupported;
+#endif
+};
+
+CQuark c_convert_error_quark (void)
+{
+    static CQuark quark = C_QUARK_INVALID;
+
+    if (quark == C_QUARK_INVALID)
+        quark = c_quark_from_static_string ("clib-convert-error-quark");
+    return quark;
+}
+
+CCharsetConverter* c_charset_converter_new (const char* fromCodeset, const char* toCodeset)
+{
+    CCharsetConverter* converter;
+
+    if (fromCodeset == NULL || toCodeset == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+#if defined(_WIN32)
+    (void)fromCodeset;
+    (void)toCodeset;
+    errno = ENOTSUP;
+    return NULL;
+#else
+    converter = (CCharsetConverter*)c_malloc (sizeof (*converter));
+    if (converter == NULL)
+        return NULL;
+    converter->handle = iconv_open (toCodeset, fromCodeset);
+    if (converter->handle == (iconv_t)-1) {
+        c_free (converter);
+        return NULL;
+    }
+    return converter;
+#endif
+}
+
+int c_charset_converter_convert (CCharsetConverter* converter, const char** input, size_t* inputBytes,
+                                  char** output, size_t* outputBytes)
+{
+    if (converter == NULL || input == NULL || inputBytes == NULL || output == NULL || outputBytes == NULL ||
+        (*input == NULL && *inputBytes != 0) || (*output == NULL && *outputBytes != 0)) {
+        errno = EINVAL;
+        return -1;
+    }
+#if defined(_WIN32)
+    (void)converter;
+    errno = ENOTSUP;
+    return -1;
+#else
+    if (iconv (converter->handle, (char**)input, inputBytes, output, outputBytes) == (size_t)-1)
+        return -1;
+    return 0;
+#endif
+}
+
+int c_charset_converter_reset (CCharsetConverter* converter)
+{
+    if (converter == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+#if defined(_WIN32)
+    errno = ENOTSUP;
+    return -1;
+#else
+    if (iconv (converter->handle, NULL, NULL, NULL, NULL) == (size_t)-1)
+        return -1;
+    return 0;
+#endif
+}
+
+void c_charset_converter_free (CCharsetConverter* converter)
+{
+    if (converter == NULL)
+        return;
+#if !defined(_WIN32)
+    (void)iconv_close (converter->handle);
+#endif
+    c_free (converter);
+}
+
 static bool c_charset_valid (CCharsetEncoding encoding)
 {
     return encoding <= C_CHARSET_ISO_8859_9;

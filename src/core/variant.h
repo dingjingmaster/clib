@@ -72,6 +72,8 @@ C_API CVariant* c_variant_new_tuple (CVariant* const* children, size_t count);
 C_API CVariant* c_variant_new_array (CVariant* const* children, size_t count);
 /** @brief 增加 Variant 引用。 */
 C_API CVariant* c_variant_ref (CVariant* variant);
+C_API CVariant* c_variant_ref_sink (CVariant* variant);
+C_API CVariant* c_variant_take_ref (CVariant* variant);
 /** @brief 释放 Variant 引用。 */
 C_API void c_variant_unref (CVariant* variant);
 /** @brief 获取 Variant 类型。 */

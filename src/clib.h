@@ -32,6 +32,12 @@
 #include <clib/format.h>
 #include <clib/forward-list.h>
 #include <clib/glob.h>
+#include <clib/pattern.h>
+#include <clib/utils.h>
+#include <clib/hmac.h>
+#include <clib/mapped-file.h>
+#include <clib/slice.h>
+#include <clib/trash-stack.h>
 #include <clib/hash-iterator.h>
 #include <clib/hash-table.h>
 #include <clib/hook.h>

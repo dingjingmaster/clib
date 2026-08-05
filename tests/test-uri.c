@@ -56,6 +56,8 @@ static void test_uri_parse (void)
         CStringView        user;
         CStringView        password;
         CStringView        authParams;
+        char*              decodedUser;
+        char*              decodedPassword;
         CUriAuthority      authority;
         CUriQueryIterator* query;
         bool               present;
@@ -66,6 +68,7 @@ static void test_uri_parse (void)
 
         object = c_uri_object_new (c_string_view_from_cstr ("https://example.test/a%20b?q=1"), &errorOffset);
         assert (object != NULL);
+        assert (c_uri_error_quark () != C_QUARK_INVALID && c_uri_object_ref (object) == object);
         assert (c_uri_object_get_view (object, &view) == 0 && view->hasScheme);
         assert (c_uri_object_get_authority (object, &authority) == 0 && !authority.hasPort &&
                 c_string_view_equal (authority.host, c_string_view_from_cstr ("example.test")));
@@ -78,6 +81,7 @@ static void test_uri_parse (void)
                 c_string_view_equal (value, c_string_view_from_cstr ("1")));
         assert (c_uri_query_iterator_next (query, &key, &value, &hasValue, &hasParameter) == 0 && !hasParameter);
         c_uri_query_iterator_free (query);
+        c_uri_object_unref (object);
         copy = c_uri_object_copy (object);
         assert (copy != NULL && c_uri_object_to_string (copy, &serialized, &serializedSize) == 0 &&
                 strcmp (serialized, "https://example.test/a%20b?q=1") == 0);
@@ -101,6 +105,12 @@ static void test_uri_parse (void)
                 c_string_view_equal (password, c_string_view_from_cstr ("secret")));
         assert (c_uri_object_get_auth_params (object, &authParams, &present) == 0 && present &&
                 c_string_view_equal (authParams, c_string_view_from_cstr ("token")));
+        assert (c_uri_object_dup_user (object, &decodedUser, &serializedSize) == 0 &&
+                strcmp (decodedUser, "alice") == 0);
+        c_free (decodedUser);
+        assert (c_uri_object_dup_password (object, &decodedPassword, &serializedSize) == 0 &&
+                strcmp (decodedPassword, "secret") == 0);
+        c_free (decodedPassword);
         c_uri_object_free (object);
     }
 }

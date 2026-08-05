@@ -31,6 +31,8 @@ typedef bool (*CTreeVisitFunc) (void* key, void* value, void* userData);
  * @return 新树；失败返回 NULL 并设置 errno。
  */
 C_API CTree* c_tree_new (CCompareFunc compare, CDestroyNotify keyDestroy, CDestroyNotify valueDestroy);
+C_API CTree* c_tree_ref (CTree* tree);
+C_API void   c_tree_unref (CTree* tree);
 
 /**
  * @brief 释放树及其全部键值。
