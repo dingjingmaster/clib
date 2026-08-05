@@ -153,6 +153,7 @@ static void test_charset_convert (void)
     char              buffer[16];
     size_t            required;
     size_t            errorOffset;
+    CStringView       invalidView = {NULL, 1};
 
     assert (c_charset_convert (c_string_view_from_data (latin, sizeof (latin)), C_CHARSET_ISO_8859_1, C_CHARSET_UTF8,
                                buffer, sizeof (buffer), &required) == 0 &&
@@ -248,6 +249,17 @@ static void test_charset_convert (void)
     assert (c_charset_convert (c_string_view_from_data ("\xc3\x90", 2), C_CHARSET_UTF8, C_CHARSET_ISO_8859_9, buffer,
                                sizeof (buffer), &required) == -1 &&
             errno == EILSEQ);
+    required = 23;
+    errno = 0;
+    assert (c_charset_convert_with_error (c_string_view_from_data ("A", 1), C_CHARSET_UTF8, C_CHARSET_UTF8, buffer,
+                                          sizeof (buffer), &required, NULL) == -1 &&
+            errno == EINVAL && required == 23);
+    required = 23;
+    errorOffset = 17;
+    errno = 0;
+    assert (c_charset_convert_with_error (invalidView, C_CHARSET_UTF8, C_CHARSET_UTF8, buffer, sizeof (buffer),
+                                          &required, &errorOffset) == -1 &&
+            errno == EINVAL && required == 23 && errorOffset == 17);
 }
 
 int main (void)
