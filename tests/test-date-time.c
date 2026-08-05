@@ -170,6 +170,7 @@ int main (void)
     assert (c_datetime_get_offset (&shifted, &offset) == 0 && offset == -18000);
     assert (c_datetime_from_unix_seconds_timezone (&shifted, 1579093200, rules) == 0);
     assert (c_datetime_get_offset (&shifted, &offset) == 0 && offset == -18000);
+    assert (c_datetime_now_timezone (&localNow, rules) == 0);
     assert (c_datetime_to_unix_seconds (&shifted, &unixUs) == 0 && unixUs == 1579093200);
     assert (c_datetime_from_unix_us_timezone (&shifted, INT64_C (1579093200123456), rules) == 0);
     assert (c_datetime_get_offset (&shifted, &offset) == 0 && offset == -18000);

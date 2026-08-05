@@ -333,6 +333,19 @@ int c_datetime_from_unix_us_local (CDateTime* dateTime, int64_t unixUs)
     return c_datetime_from_unix_us_offset (dateTime, unixUs, offsetSeconds);
 }
 
+int c_datetime_now_timezone (CDateTime* dateTime, const CTimeZoneRules* rules)
+{
+    int64_t unixUs;
+
+    if (dateTime == NULL || rules == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_time_real_us (&unixUs) != 0)
+        return -1;
+    return c_datetime_from_unix_us_timezone (dateTime, unixUs, rules);
+}
+
 int c_datetime_from_unix_seconds (CDateTime* dateTime, int64_t unixSeconds)
 {
     if (unixSeconds > INT64_MAX / C_DATETIME_US_PER_SECOND || unixSeconds < INT64_MIN / C_DATETIME_US_PER_SECOND) {
