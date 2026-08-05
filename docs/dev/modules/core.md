@@ -212,6 +212,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - `c_channel_write()`、`c_channel_write_utf8()` 的无效参数不修改 `transferred`；`c_channel_tell()` 不修改位置输出，`c_channel_seek()` 对 NULL Channel 返回 `EINVAL`。
 - 有效 Channel 的 `read`/`read_line`/`tell` NULL 输出参数返回 `EINVAL`，且不推进流状态。
 - 有效 Channel 的非法 `seek` 起点返回 `EINVAL`，且不改变当前位置。
+- 有效 Channel 的负 `SEEK_SET` 偏移定位失败返回 `EIO`，且不改变当前位置。
 - 只写 Channel 的 `read`、只读 Channel 的 `write` 返回 `EINVAL`，且不修改 `transferred` 或流位置。
 - 只读 Channel 的 `flush` 返回 `EINVAL`，且不改变流位置。
 - 有效可写 Channel 的 `write`/`write_utf8` NULL 计数参数返回 `EINVAL`，且不写入数据。

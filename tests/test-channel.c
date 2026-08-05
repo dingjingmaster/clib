@@ -95,6 +95,13 @@ int main (void)
         remove (path);
         return 29;
     }
+    errno = 0;
+    if (c_channel_seek (channel, -1, SEEK_SET) != -1 || errno != EIO || c_channel_tell (channel, &offset) != 0 ||
+        offset != (long)(sizeof (expected) - 1)) {
+        c_channel_close (channel);
+        remove (path);
+        return 34;
+    }
     transferred = 23;
     errno = 0;
     if (c_channel_write (channel, "x", 1, &transferred) != -1 || errno != EINVAL || transferred != 23 ||
