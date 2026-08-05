@@ -27,6 +27,9 @@ C_API int c_bookmark_file_load (CBookmarkFile* bookmark, CStringView data, size_
 C_API int c_bookmark_file_load_from_data (CBookmarkFile* bookmark, CStringView data, size_t* errorOffset);
 /** 从文件读取 UTF-8 XBEL；失败时保持原对象不变。 */
 C_API int c_bookmark_file_load_from_file (CBookmarkFile* bookmark, const char* path, size_t* errorOffset);
+/** 按用户和系统数据目录搜索并加载 XBEL 文件。 */
+C_API int c_bookmark_file_load_from_data_dirs (CBookmarkFile* bookmark, const char* file, char** fullPath,
+                                               size_t* errorOffset);
 /** @brief 序列化为 UTF-8 XBEL 文本，输出使用 c_free() 释放。 */
 C_API int c_bookmark_file_to_data (const CBookmarkFile* bookmark, char** data, size_t* size);
 /** 以原子替换方式保存 UTF-8 XBEL。 */

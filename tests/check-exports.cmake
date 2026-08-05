@@ -741,6 +741,7 @@ set(
     c_bookmark_file_has_item
     c_bookmark_file_load
     c_bookmark_file_load_from_file
+    c_bookmark_file_load_from_data_dirs
     c_bookmark_file_load_from_data
     c_bookmark_file_new
     c_bookmark_file_copy

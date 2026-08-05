@@ -3,6 +3,7 @@
 #include "file.h"
 #include "markup.h"
 #include "memory.h"
+#include "path.h"
 #include "string-array.h"
 #include "string.h"
 #include "uri.h"
@@ -539,6 +540,86 @@ int c_bookmark_file_load_from_file (CBookmarkFile* bookmark, const char* path, s
 int c_bookmark_file_load_from_data (CBookmarkFile* bookmark, CStringView data, size_t* errorOffset)
 {
     return c_bookmark_file_load (bookmark, data, errorOffset);
+}
+
+int c_bookmark_file_load_from_data_dirs (CBookmarkFile* bookmark, const char* file, char** fullPath,
+                                         size_t* errorOffset)
+{
+    const char* dataHome;
+    const char* dataDirs;
+    const char* start;
+    const char* end;
+    char*       directory;
+    char*       candidate;
+    size_t      length;
+    int         result;
+    char        separator;
+
+    if (bookmark == NULL || file == NULL || file[0] == '\0') {
+        errno = EINVAL;
+        return -1;
+    }
+    dataHome = getenv ("XDG_DATA_HOME");
+    if (dataHome != NULL && dataHome[0] != '\0') {
+        candidate = c_path_join (dataHome, file);
+        if (candidate == NULL)
+            return -1;
+        result = c_bookmark_file_load_from_file (bookmark, candidate, errorOffset);
+        if (result == 0 && fullPath != NULL) {
+            *fullPath = c_strdup (candidate);
+            if (*fullPath == NULL) {
+                c_free (candidate);
+                return -1;
+            }
+        }
+        c_free (candidate);
+        if (result == 0 || errno != ENOENT)
+            return result;
+    }
+    dataDirs = getenv ("XDG_DATA_DIRS");
+#if defined(_WIN32)
+    separator = ';';
+    if (dataDirs == NULL || dataDirs[0] == '\0') {
+        errno = ENOENT;
+        return -1;
+    }
+#else
+    separator = ':';
+    if (dataDirs == NULL || dataDirs[0] == '\0')
+        dataDirs = "/usr/local/share:/usr/share";
+#endif
+    start = dataDirs;
+    for (;;) {
+        end = strchr (start, separator);
+        length = end == NULL ? strlen (start) : (size_t)(end - start);
+        if (length != 0) {
+            directory = c_malloc (length + 1);
+            if (directory == NULL)
+                return -1;
+            memcpy (directory, start, length);
+            directory[length] = '\0';
+            candidate = c_path_join (directory, file);
+            c_free (directory);
+            if (candidate == NULL)
+                return -1;
+            result = c_bookmark_file_load_from_file (bookmark, candidate, errorOffset);
+            if (result == 0 && fullPath != NULL) {
+                *fullPath = c_strdup (candidate);
+                if (*fullPath == NULL) {
+                    c_free (candidate);
+                    return -1;
+                }
+            }
+            c_free (candidate);
+            if (result == 0 || errno != ENOENT)
+                return result;
+        }
+        if (end == NULL)
+            break;
+        start = end + 1;
+    }
+    errno = ENOENT;
+    return -1;
 }
 
 int c_bookmark_file_add_item (CBookmarkFile* bookmark, CStringView uri)

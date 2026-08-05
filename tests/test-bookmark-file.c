@@ -42,6 +42,8 @@ static void test_copy (void)
     char*          title;
 
     assert (bookmark != NULL);
+    errno = 0;
+    assert (c_bookmark_file_load_from_data_dirs (bookmark, NULL, NULL, NULL) == -1 && errno == EINVAL);
     assert (c_bookmark_file_set_title (bookmark, c_string_view_from_cstr ("https://example.test/copy"),
                                        c_string_view_from_cstr ("original")) == 0);
     copy = c_bookmark_file_copy (bookmark);

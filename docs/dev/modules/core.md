@@ -627,7 +627,7 @@ Default_Ignorable_Code_Point 范围。
 `c_key_file_get_boolean()`/`c_key_file_set_boolean()`、`c_key_file_get_int32()`/`c_key_file_set_int32()`、`c_key_file_get_integer()`/`c_key_file_set_integer()`、`c_key_file_get_int64()`/`c_key_file_set_int64()` 和 `c_key_file_get_uint64()`/`c_key_file_set_uint64()` 提供严格标量转换；`c_key_file_get_double()`/`c_key_file_set_double()` 使用项目自有 C locale 文本转换；`c_key_file_get_string_list()`/`c_key_file_set_string_list()` 使用分号分隔并支持 `\\;`、`\\\\` 转义，`c_key_file_get_boolean_list()`/`c_key_file_set_boolean_list()` 提供严格布尔列表，`c_key_file_get_double_list()`/`c_key_file_set_double_list()` 提供 C locale double 列表，`c_key_file_get_int64_list()`/`c_key_file_set_int64_list()`、`c_key_file_get_int32_list()`/`c_key_file_set_int32_list()` 和 `c_key_file_get_uint64_list()`/`c_key_file_set_uint64_list()` 提供严格十进制整数列表。locale 专属查询按显式 locale 的变体链逐级尝试，`c_key_file_get_locale_for_key()` 返回实际命中的 locale，再回退基础 key。解析失败返回 `EINVAL` 或 `EILSEQ` 且不改输出参数；其他复杂类型列表和 GLib 兼容转义语法仍未实现。
 `c_key_file_get_integer_list()`/`c_key_file_set_integer_list()` 是 GLib integer 列表命名入口，语义等同于 int32 列表。
 
-`CBookmarkFile` 在内存中处理 XBEL 子集，支持 URI 项、标题、描述、条目数量、URI 快照、分组批量替换、URI 移动、深复制、get_size、load_from_data/to_file、private/application_info/add_application/icon 和 DateTime 时间兼容命名入口、预定义 XML 实体、加载和序列化；icon 使用 `bookmark:icon` 元数据保存 href 和 MIME 类型，DateTime 时间入口按 UTC Unix 秒保存并恢复。`c_bookmark_file_load_from_file()` 从文件读取，`c_bookmark_file_save_to_file()` 使用原子替换保存，加载失败保持原对象不变。加载后未修改时原始 XML 文本可 round-trip 保留；首次成功修改后回退到本库稳定序列化格式。
+`CBookmarkFile` 在内存中处理 XBEL 子集，支持 URI 项、标题、描述、条目数量、URI 快照、分组批量替换、URI 移动、深复制、get_size、load_from_data/to_file、private/application_info/add_application/icon 和 DateTime 时间兼容命名入口、预定义 XML 实体、加载和序列化；icon 使用 `bookmark:icon` 元数据保存 href 和 MIME 类型，DateTime 时间入口按 UTC Unix 秒保存并恢复。`c_bookmark_file_load_from_file()`/`c_bookmark_file_load_from_data_dirs()` 从文件或用户/系统数据目录读取，`c_bookmark_file_save_to_file()` 使用原子替换保存，加载失败保持原对象不变。加载后未修改时原始 XML 文本可 round-trip 保留；首次成功修改后回退到本库稳定序列化格式。
 
 `c_option_parse()` 使用调用方提供的静态选项表解析布尔、字符串、`int64`、`uint64`、`int32`、`uint32`、浮点和字符串数组参数，支持长短选项、内联值、`--` 和剩余参数压缩；字符串结果由 clib 分配并由调用方释放。`COptionContext` 可复制摘要、选项定义和带标题的选项分组，生成帮助文本，在解析完成后调用应用层 callback、延迟到 parse 时执行，并在解析后冻结上下文；target 仍由调用方拥有。该接口不访问系统 getopt、环境或 Shell。
 
@@ -1392,6 +1392,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-05 | task | 增加 KeyFile bytes 加载 | 从不可变 `CBytes` 读取 UTF-8 配置，借用输入且复用现有失败保持语义 | KeyFile 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-05 | task | 增加 KeyFile 目录搜索加载 | 按目录顺序查找首个文件并返回命中路径，复用文件加载和失败保持语义 | KeyFile 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-05 | task | 增加 KeyFile 数据目录搜索加载 | 按 XDG 用户/系统数据目录顺序搜索配置文件，复用目录加载和失败原子性 | KeyFile 静态/共享、导出和全量 CTest 通过 |
+| 2026-08-05 | task | 增加 Bookmark 数据目录搜索加载 | 按 XDG 用户/系统数据目录顺序搜索 XBEL 文件并返回命中路径 | Bookmark 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-05 | task | 增加 DateTime add_full | 增加组合年月日时分秒调整和小数秒微秒四舍五入，保持失败原子性 | DateTime 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-05 | task | 增加 DateTime Unix 输出兼容命名 | 增加 `to_unix`/`to_unix_usec` 别名，保持负时间 floor 和微秒输出语义 | DateTime 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-05 | task | 增加 DateTime 本地转换 | 增加同一瞬时按调用时系统固定偏移转换的入口，明确不承诺历史本地时区规则 | DateTime 静态/共享、导出和全量 CTest 通过 |
