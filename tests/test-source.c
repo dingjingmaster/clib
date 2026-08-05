@@ -176,6 +176,12 @@ typedef struct
     int      observed;
 } CurrentSourceState;
 
+typedef struct
+{
+    int parentCount;
+    int childCount;
+} ChildSourceState;
+
 static bool inspect_current_source (void* userData)
 {
     CurrentSourceState* state = (CurrentSourceState*)userData;
@@ -200,6 +206,32 @@ static bool funcs_dispatch_once (CSource* source, void* userData)
 
     assert (c_source_get_current () == source);
     ++*count;
+    return false;
+}
+
+static bool funcs_prepare_wait (CSource* source, int64_t* timeoutUs, void* userData)
+{
+    (void)source;
+    (void)userData;
+    *timeoutUs = 1000000;
+    return false;
+}
+
+static bool child_source_parent_dispatch (CSource* source, void* userData)
+{
+    ChildSourceState* state = (ChildSourceState*)userData;
+
+    assert (c_source_get_current () == source);
+    ++state->parentCount;
+    return false;
+}
+
+static bool child_source_child_dispatch (CSource* source, void* userData)
+{
+    ChildSourceState* state = (ChildSourceState*)userData;
+
+    (void)source;
+    ++state->childCount;
     return false;
 }
 
@@ -407,6 +439,73 @@ int main (void)
         assert (destroyCount == 1);
         assert (c_source_destroy (source));
         assert (destroyCount == 101);
+    }
+#if !defined(_WIN32)
+    {
+        CSourceFuncs funcs = {funcs_prepare_wait, NULL, funcs_dispatch_once, NULL};
+        CPollFd      pollFd;
+        CPollFd      snapshot;
+        int          descriptors[2];
+        int          pollCount = 0;
+
+        assert (pipe (descriptors) == 0);
+        source = c_source_new (context, &funcs, &pollCount);
+        assert (source != NULL);
+        pollFd.handle = descriptors[0];
+        pollFd.events = C_POLL_IN;
+        pollFd.revents = 0;
+        assert (c_source_add_poll (source, &pollFd));
+        assert (c_source_get_poll_fd (source, &snapshot));
+        assert (snapshot.handle == descriptors[0] && snapshot.events == C_POLL_IN);
+        assert (write (descriptors[1], "x", 1) == 1);
+        assert (c_context_iteration_timeout (context, 100));
+        assert (pollCount == 1);
+        assert ((pollFd.revents & C_POLL_IN) != 0);
+        assert (c_source_remove_poll (source, &pollFd));
+        assert (c_source_destroy (source));
+        assert (close (descriptors[0]) == 0);
+        assert (close (descriptors[1]) == 0);
+    }
+    {
+        CSourceFuncs   funcs = {funcs_prepare_wait, NULL, funcs_dispatch_once, NULL};
+        CSourcePollTag tag;
+        short          revents = 0;
+        int            descriptors[2];
+        int            unixCount = 0;
+
+        assert (pipe (descriptors) == 0);
+        source = c_source_new (context, &funcs, &unixCount);
+        assert (source != NULL);
+        tag = c_source_add_unix_fd (source, descriptors[0], C_POLL_IN);
+        assert (tag != NULL);
+        assert (write (descriptors[1], "y", 1) == 1);
+        assert (c_source_query_unix_fd (source, tag, &revents));
+        assert ((revents & C_POLL_IN) != 0);
+        c_source_modify_unix_fd (source, tag, C_POLL_OUT);
+        assert (c_source_query_unix_fd (source, tag, &revents));
+        c_source_remove_unix_fd (source, tag);
+        assert (c_source_destroy (source));
+        assert (close (descriptors[0]) == 0);
+        assert (close (descriptors[1]) == 0);
+    }
+#endif
+    {
+        CSourceFuncs     parentFuncs = {funcs_prepare_wait, NULL, child_source_parent_dispatch, NULL};
+        CSourceFuncs     childFuncs = {funcs_prepare_ready, NULL, child_source_child_dispatch, NULL};
+        ChildSourceState state = {0, 0};
+        CSource*         child;
+
+        child = c_source_new (context, &childFuncs, &state);
+        assert (child != NULL);
+        source = c_source_new (context, &parentFuncs, &state);
+        assert (source != NULL);
+        assert (c_source_add_child_source (source, child));
+        assert (c_context_iteration (context, false));
+        assert (state.parentCount == 1);
+        assert (state.childCount == 0);
+        assert (c_source_remove_child_source (source, child));
+        assert (c_source_destroy (source));
+        assert (c_source_destroy (child));
     }
 #if !defined(_WIN32)
     {

@@ -45,6 +45,12 @@ typedef struct
     unsigned int depth;
 } CSourceDispatchState;
 
+typedef struct _CSourceChildLink
+{
+    CSource*                 child;
+    struct _CSourceChildLink* next;
+} CSourceChildLink;
+
 static uint32_t c_source_next_id (void)
 {
     uint32_t id = c_internal_atomic_uint32_fetch_add (&gsSourceNextId, 1) + 1;
@@ -140,6 +146,10 @@ struct _CSource
     bool                  manual;
     bool                  customPoll;
     short                 pollEvents;
+    CPollFd*              addedPollFd;
+    bool                  unixPollActive;
+    CPollFd               unixPollFd;
+    CSourceChildLink*     children;
     bool                  extended;
     const CSourceFuncs*   funcs;
     CSourcePrepareFunc    prepare;
@@ -342,6 +352,63 @@ static bool c_source_ready_time_query (CSource* source, int64_t* timeoutUs, bool
     return true;
 }
 
+static bool c_source_poll_query (CSource* source, bool* ready)
+{
+    CPollFd descriptor;
+    int     result;
+
+    if (ready == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    *ready = false;
+    if (source->addedPollFd != NULL) {
+        descriptor = *source->addedPollFd;
+    } else if (source->unixPollActive) {
+        descriptor = source->unixPollFd;
+    } else {
+        return true;
+    }
+    descriptor.revents = 0;
+    result = c_poll_wait (&descriptor, 1, 0);
+    if (result < 0)
+        return false;
+    if (result > 0 && descriptor.revents != 0) {
+        *ready = true;
+        if (source->addedPollFd != NULL)
+            source->addedPollFd->revents = descriptor.revents;
+        if (source->unixPollActive)
+            source->unixPollFd.revents = descriptor.revents;
+    }
+    return true;
+}
+
+static bool c_source_child_query (CSource* source, int64_t* timeoutUs, bool* ready)
+{
+    CSourceChildLink* link;
+
+    if (ready == NULL || timeoutUs == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    for (link = source->children; link != NULL; link = link->next) {
+        int64_t childTimeoutUs = -1;
+        bool    childReady = false;
+
+        if (c_internal_atomic_uint32_load (&link->child->active) == 0)
+            continue;
+        if (!link->child->extended)
+            continue;
+        if (!c_source_query (link->child, &childTimeoutUs, &childReady))
+            continue;
+        if (childReady)
+            *ready = true;
+        else if (childTimeoutUs >= 0 && (*timeoutUs < 0 || childTimeoutUs < *timeoutUs))
+            *timeoutUs = childTimeoutUs;
+    }
+    return true;
+}
+
 static bool c_source_invoke (CSource* source)
 {
     return c_context_invoke_priority (source->context, c_source_priority_value (source), c_source_dispatch, source);
@@ -350,6 +417,13 @@ static bool c_source_invoke (CSource* source)
 static void c_source_release (CSource* source)
 {
     if (c_internal_atomic_uint32_fetch_add (&source->refs, UINT32_MAX) == 1) {
+        while (source->children != NULL) {
+            CSourceChildLink* link = source->children;
+
+            source->children = link->next;
+            c_source_release (link->child);
+            c_free (link);
+        }
         if (source->funcs != NULL && source->funcs->finalize != NULL)
             source->funcs->finalize (source, source->userData);
         if (source->destroyNotify != NULL)
@@ -766,6 +840,10 @@ bool c_source_query (CSource* source, int64_t* timeoutUs, bool* ready)
     *ready = source->prepare == NULL ? false : source->prepare (source, timeoutUs, source->userData);
     if (!*ready && source->check != NULL)
         *ready = source->check (source, source->userData);
+    if (!*ready && !c_source_poll_query (source, ready))
+        return false;
+    if (!*ready && !c_source_child_query (source, timeoutUs, ready))
+        return false;
     return c_source_ready_time_query (source, timeoutUs, ready);
 }
 
@@ -780,6 +858,8 @@ bool c_source_check (CSource* source, bool* ready)
         return false;
     }
     *ready = source->check == NULL ? false : source->check (source, source->userData);
+    if (!*ready && !c_source_poll_query (source, ready))
+        return false;
     return true;
 }
 
@@ -880,6 +960,16 @@ bool c_source_get_poll_fd (const CSource* source, CPollFd* pollFd)
         errno = EPIPE;
         return false;
     }
+    if (source->addedPollFd != NULL) {
+        *pollFd = *source->addedPollFd;
+        pollFd->revents = 0;
+        return true;
+    }
+    if (source->unixPollActive) {
+        *pollFd = source->unixPollFd;
+        pollFd->revents = 0;
+        return true;
+    }
     if (!source->customPoll && !source->readable && !source->writable) {
         errno = ENOTSUP;
         return false;
@@ -889,6 +979,148 @@ bool c_source_get_poll_fd (const CSource* source, CPollFd* pollFd)
         source->customPoll ? source->pollEvents : (source->writable ? C_POLL_OUT : C_POLL_IN) | C_POLL_ERR | C_POLL_HUP;
     pollFd->revents = 0;
     return true;
+}
+
+bool c_source_add_poll (CSource* source, CPollFd* pollFd)
+{
+    if (source == NULL || pollFd == NULL || pollFd->handle < 0 || pollFd->events == 0) {
+        errno = EINVAL;
+        return false;
+    }
+    if (c_internal_atomic_uint32_load (&source->active) == 0) {
+        errno = EPIPE;
+        return false;
+    }
+    if (source->addedPollFd != NULL || source->unixPollActive || source->customPoll || source->readable ||
+        source->writable) {
+        errno = EBUSY;
+        return false;
+    }
+    pollFd->revents = 0;
+    source->addedPollFd = pollFd;
+    return c_context_wakeup (source->context);
+}
+
+bool c_source_remove_poll (CSource* source, CPollFd* pollFd)
+{
+    if (source == NULL || pollFd == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    if (source->addedPollFd != pollFd) {
+        errno = ENOENT;
+        return false;
+    }
+    source->addedPollFd = NULL;
+    pollFd->revents = 0;
+    return c_context_wakeup (source->context);
+}
+
+CSourcePollTag c_source_add_unix_fd (CSource* source, int fd, short events)
+{
+    if (source == NULL || fd < 0 || events == 0) {
+        errno = EINVAL;
+        return NULL;
+    }
+    if (c_internal_atomic_uint32_load (&source->active) == 0) {
+        errno = EPIPE;
+        return NULL;
+    }
+    if (source->addedPollFd != NULL || source->unixPollActive || source->customPoll || source->readable ||
+        source->writable) {
+        errno = EBUSY;
+        return NULL;
+    }
+    source->unixPollFd.handle = (intptr_t)fd;
+    source->unixPollFd.events = events;
+    source->unixPollFd.revents = 0;
+    source->unixPollActive = true;
+    (void)c_context_wakeup (source->context);
+    return (CSourcePollTag)source;
+}
+
+void c_source_modify_unix_fd (CSource* source, CSourcePollTag tag, short events)
+{
+    if (source == NULL || tag != (CSourcePollTag)source || events == 0 || !source->unixPollActive)
+        return;
+    source->unixPollFd.events = events;
+    source->unixPollFd.revents = 0;
+    (void)c_context_wakeup (source->context);
+}
+
+bool c_source_query_unix_fd (CSource* source, CSourcePollTag tag, short* revents)
+{
+    bool ready = false;
+
+    if (source == NULL || tag != (CSourcePollTag)source || revents == NULL || !source->unixPollActive) {
+        errno = EINVAL;
+        return false;
+    }
+    if (!c_source_poll_query (source, &ready))
+        return false;
+    *revents = source->unixPollFd.revents;
+    return true;
+}
+
+void c_source_remove_unix_fd (CSource* source, CSourcePollTag tag)
+{
+    if (source == NULL || tag != (CSourcePollTag)source || !source->unixPollActive)
+        return;
+    source->unixPollActive = false;
+    source->unixPollFd.handle = 0;
+    source->unixPollFd.events = 0;
+    source->unixPollFd.revents = 0;
+    (void)c_context_wakeup (source->context);
+}
+
+bool c_source_add_child_source (CSource* source, CSource* child)
+{
+    CSourceChildLink* link;
+
+    if (source == NULL || child == NULL || source == child || source->context != child->context) {
+        errno = EINVAL;
+        return false;
+    }
+    if (c_internal_atomic_uint32_load (&source->active) == 0 || c_internal_atomic_uint32_load (&child->active) == 0) {
+        errno = EPIPE;
+        return false;
+    }
+    for (link = source->children; link != NULL; link = link->next) {
+        if (link->child == child) {
+            errno = EALREADY;
+            return false;
+        }
+    }
+    link = c_malloc (sizeof (*link));
+    if (link == NULL)
+        return false;
+    link->child = c_source_ref (child);
+    link->next = source->children;
+    source->children = link;
+    return c_context_wakeup (source->context);
+}
+
+bool c_source_remove_child_source (CSource* source, CSource* child)
+{
+    CSourceChildLink** cursor;
+    CSourceChildLink*  link;
+
+    if (source == NULL || child == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    cursor = &source->children;
+    while (*cursor != NULL && (*cursor)->child != child)
+        cursor = &(*cursor)->next;
+    if (*cursor == NULL) {
+        errno = ENOENT;
+        return false;
+    }
+    link = *cursor;
+    *cursor = link->next;
+    c_source_release (link->child);
+    c_free (link);
+    return c_context_wakeup (source->context);
 }
 
 CSource* c_source_new_poll (CContext* context, intptr_t handle, short events, CSourceFunc func, void* userData)

@@ -12,6 +12,7 @@
 C_BEGIN_EXTERN_C
 
 typedef struct _CSource CSource;
+typedef void*           CSourcePollTag;
 
 typedef bool (*CSourceFunc) (void* userData);
 typedef void (*CChildSourceFunc) (int exitCode, void* userData);
@@ -57,6 +58,14 @@ C_API bool      c_source_set_ready_time (CSource* source, int64_t readyTimeUs);
 C_API bool      c_source_get_ready_time (const CSource* source, int64_t* readyTimeUs);
 /** @brief 获取可轮询 Source 的句柄和事件；非 I/O Source 返回 ENOTSUP。 */
 C_API bool c_source_get_poll_fd (const CSource* source, CPollFd* pollFd);
+C_API bool c_source_add_poll (CSource* source, CPollFd* pollFd);
+C_API bool c_source_remove_poll (CSource* source, CPollFd* pollFd);
+C_API CSourcePollTag c_source_add_unix_fd (CSource* source, int fd, short events);
+C_API void           c_source_modify_unix_fd (CSource* source, CSourcePollTag tag, short events);
+C_API bool           c_source_query_unix_fd (CSource* source, CSourcePollTag tag, short* revents);
+C_API void           c_source_remove_unix_fd (CSource* source, CSourcePollTag tag);
+C_API bool           c_source_add_child_source (CSource* source, CSource* child);
+C_API bool           c_source_remove_child_source (CSource* source, CSource* child);
 
 /** @brief 创建由 Poll 事件触发一次的 Source；handle 所有权仍归调用方。 */
 C_API CSource* c_source_new_poll (CContext* context, intptr_t handle, short events, CSourceFunc func, void* userData);

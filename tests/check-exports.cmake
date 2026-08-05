@@ -1142,6 +1142,14 @@ set(
     c_source_set_ready_time
     c_source_get_ready_time
     c_source_get_poll_fd
+    c_source_add_poll
+    c_source_remove_poll
+    c_source_add_unix_fd
+    c_source_modify_unix_fd
+    c_source_query_unix_fd
+    c_source_remove_unix_fd
+    c_source_add_child_source
+    c_source_remove_child_source
     c_datetime_init_timezone
     c_datetime_parse_iso8601
     c_datetime_from_iso8601
