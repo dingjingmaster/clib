@@ -41,6 +41,21 @@ CVariantIterator* c_variant_iterator_new (const CVariant* variant)
     return iterator;
 }
 
+int c_variant_iterator_init (CVariantIterator** iterator, const CVariant* variant)
+{
+    CVariantIterator* result;
+
+    if (iterator == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    result = c_variant_iterator_new (variant);
+    if (result == NULL)
+        return -1;
+    *iterator = result;
+    return 0;
+}
+
 void c_variant_iterator_free (CVariantIterator* iterator)
 {
     if (iterator == NULL)
@@ -93,6 +108,16 @@ int c_variant_iterator_next (CVariantIterator* iterator, CVariant** child, bool*
     ++iterator->index;
     *hasChild = true;
     return 0;
+}
+
+CVariant* c_variant_iterator_next_value (CVariantIterator* iterator)
+{
+    CVariant* child = NULL;
+    bool      hasChild = false;
+
+    if (c_variant_iterator_next (iterator, &child, &hasChild) != 0)
+        return NULL;
+    return hasChild ? child : NULL;
 }
 
 static int c_variant_iterator_next_va (CVariantIterator* iterator, const char* format, bool* hasChild,

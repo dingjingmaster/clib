@@ -48,6 +48,16 @@ int main (void)
     errno = 0;
     assert (c_variant_iterator_next_format (iterator, "x", &hasChild, &boolValue) == 0 && !hasChild && boolValue);
     c_variant_iterator_free (iterator);
+    iterator = NULL;
+    assert (c_variant_iterator_init (&iterator, array) == 0 && iterator != NULL);
+    child = c_variant_iterator_next_value (iterator);
+    assert (child == first);
+    c_variant_unref (child);
+    child = c_variant_iterator_next_value (iterator);
+    assert (child == second);
+    c_variant_unref (child);
+    assert (c_variant_iterator_next_value (iterator) == NULL);
+    c_variant_iterator_free (iterator);
     c_variant_unref (array);
     c_variant_unref (scalar);
     c_variant_unref (first);

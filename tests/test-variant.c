@@ -255,6 +255,32 @@ int main (void)
         extractedArray = NULL;
         assert (c_variant_get_format (emptyFormattedArray, "a(is)", &formattedCount, &extractedArray) == 0 &&
                 formattedCount == 0 && extractedArray[0] == NULL);
+        {
+            const char* strv[] = {"alpha", "beta", NULL};
+            char**      extractedStrv = NULL;
+            const char* borrowedText = NULL;
+            CVariant*   embedded = c_variant_new_format ("@s", stringValue);
+            CVariant*   wildcard = c_variant_new_format ("?", integerValue);
+            CVariant*   caretArray = c_variant_new_format ("^as", strv);
+            CVariant*   embeddedOut = NULL;
+            CVariant*   wildcardOut = NULL;
+
+            assert (embedded != NULL && c_variant_get_format (embedded, "@s", &embeddedOut) == 0 &&
+                    embeddedOut == stringValue);
+            assert (wildcard != NULL && c_variant_get_format (wildcard, "?", &wildcardOut) == 0 &&
+                    wildcardOut == integerValue);
+            assert (c_variant_get_format (stringValue, "&s", &borrowedText) == 0 &&
+                    strcmp (borrowedText, "hello") == 0);
+            assert (caretArray != NULL && c_variant_get_format (caretArray, "^as", &extractedStrv) == 0 &&
+                    strcmp (extractedStrv[0], "alpha") == 0 && strcmp (extractedStrv[1], "beta") == 0 &&
+                    extractedStrv[2] == NULL);
+            c_strfreev (extractedStrv);
+            c_variant_unref (embeddedOut);
+            c_variant_unref (wildcardOut);
+            c_variant_unref (embedded);
+            c_variant_unref (wildcard);
+            c_variant_unref (caretArray);
+        }
         assert (c_variant_dup_children (formatted, &extracted, &extractedCount) == 0 && extractedCount == 2);
         c_variant_unref (extracted[0]);
         c_variant_unref (extracted[1]);

@@ -406,6 +406,15 @@ CVariant* c_variant_new_string (CStringView value)
     return variant;
 }
 
+static bool c_variant_basic_type_valid (CVariantType type)
+{
+    return type == C_VARIANT_TYPE_BOOLEAN || type == C_VARIANT_TYPE_BYTE || type == C_VARIANT_TYPE_INT16 ||
+           type == C_VARIANT_TYPE_UINT16 || type == C_VARIANT_TYPE_INT32 || type == C_VARIANT_TYPE_UINT32 ||
+           type == C_VARIANT_TYPE_HANDLE || type == C_VARIANT_TYPE_INT64 || type == C_VARIANT_TYPE_UINT64 ||
+           type == C_VARIANT_TYPE_DOUBLE || type == C_VARIANT_TYPE_STRING || type == C_VARIANT_TYPE_OBJECT_PATH ||
+           type == C_VARIANT_TYPE_SIGNATURE;
+}
+
 static bool c_variant_format_scan_one (const char** cursor, int depth)
 {
     char tag;
@@ -415,8 +424,23 @@ static bool c_variant_format_scan_one (const char** cursor, int depth)
     tag = *(*cursor)++;
     if (strchr ("bdynquxtihsog", tag) != NULL)
         return true;
-    if (tag == 'v')
+    if (tag == 'v' || tag == '?')
         return true;
+    if (tag == '@')
+        return c_variant_format_scan_one (cursor, depth + 1);
+    if (tag == '&') {
+        tag = *(*cursor)++;
+        return tag == 's' || tag == 'o' || tag == 'g';
+    }
+    if (tag == '^') {
+        if (**cursor != 'a')
+            return false;
+        ++*cursor;
+        if (**cursor == '&')
+            ++*cursor;
+        tag = *(*cursor)++;
+        return tag == 's' || tag == 'o';
+    }
     if (tag == 'a' || tag == 'm')
         return c_variant_format_scan_one (cursor, depth + 1);
     if (tag == '(') {
@@ -462,6 +486,17 @@ static bool c_variant_matches_format (const CVariant* variant, const char* start
     return matches;
 }
 
+static size_t c_variant_count_null_terminated (const char* const* values)
+{
+    size_t count = 0;
+
+    if (values == NULL)
+        return 0;
+    while (values[count] != NULL)
+        ++count;
+    return count;
+}
+
 static CVariant* c_variant_new_format_va (const char** cursor, va_list* arguments, int depth)
 {
     char       tag;
@@ -503,6 +538,65 @@ static CVariant* c_variant_new_format_va (const char** cursor, va_list* argument
         return c_variant_new_object_path (c_string_view_from_cstr (va_arg (*arguments, const char*)));
     case 'g':
         return c_variant_new_signature (c_string_view_from_cstr (va_arg (*arguments, const char*)));
+    case '&': {
+        const char* text;
+
+        tag = *(*cursor)++;
+        text = va_arg (*arguments, const char*);
+        if (tag == 's')
+            return c_variant_new_string (c_string_view_from_cstr (text));
+        if (tag == 'o')
+            return c_variant_new_object_path (c_string_view_from_cstr (text));
+        if (tag == 'g')
+            return c_variant_new_signature (c_string_view_from_cstr (text));
+        errno = EINVAL;
+        return NULL;
+    }
+    case '^': {
+        const char* const* values;
+        size_t             valueCount;
+
+        if (**cursor != 'a') {
+            errno = EINVAL;
+            return NULL;
+        }
+        ++*cursor;
+        if (**cursor == '&')
+            ++*cursor;
+        tag = *(*cursor)++;
+        values = va_arg (*arguments, const char* const*);
+        valueCount = c_variant_count_null_terminated (values);
+        if (tag == 's')
+            return c_variant_new_string_array (values, valueCount);
+        if (tag == 'o')
+            return c_variant_new_object_path_array (values, valueCount);
+        errno = EINVAL;
+        return NULL;
+    }
+    case '@': {
+        const char* valueStart = *cursor;
+        const char* valueEnd;
+        CVariant*   value;
+
+        if (!c_variant_format_scan_one (cursor, depth + 1)) {
+            errno = EINVAL;
+            return NULL;
+        }
+        valueEnd = *cursor;
+        value = va_arg (*arguments, CVariant*);
+        if (!c_variant_matches_format (value, valueStart, valueEnd)) {
+            errno = EINVAL;
+            return NULL;
+        }
+        return c_variant_ref (value);
+    }
+    case '?':
+        child = va_arg (*arguments, CVariant*);
+        if (child == NULL || !c_variant_basic_type_valid (child->type)) {
+            errno = EINVAL;
+            return NULL;
+        }
+        return c_variant_ref (child);
     case 'v':
         child = va_arg (*arguments, CVariant*);
         return c_variant_new_variant (child);
@@ -1189,6 +1283,84 @@ static int c_variant_get_format_va (const CVariant* variant, const char** cursor
         return c_variant_get_object_path (variant, va_arg (*arguments, CStringView*));
     case 'g':
         return c_variant_get_signature (variant, va_arg (*arguments, CStringView*));
+    case '&': {
+        const char** output;
+        CStringView  view;
+
+        tag = *(*cursor)++;
+        output = va_arg (*arguments, const char**);
+        if (output == NULL) {
+            errno = EINVAL;
+            return -1;
+        }
+        if (tag == 's') {
+            if (c_variant_get_string (variant, &view) != 0)
+                return -1;
+        } else if (tag == 'o') {
+            if (c_variant_get_object_path (variant, &view) != 0)
+                return -1;
+        } else if (tag == 'g') {
+            if (c_variant_get_signature (variant, &view) != 0)
+                return -1;
+        } else {
+            errno = EINVAL;
+            return -1;
+        }
+        *output = view.data;
+        return 0;
+    }
+    case '^': {
+        char*** values;
+        size_t  valueCount = 0;
+
+        if (**cursor != 'a') {
+            errno = EINVAL;
+            return -1;
+        }
+        ++*cursor;
+        if (**cursor == '&')
+            ++*cursor;
+        tag = *(*cursor)++;
+        values = va_arg (*arguments, char***);
+        if (values == NULL) {
+            errno = EINVAL;
+            return -1;
+        }
+        if (tag == 's')
+            return c_variant_dup_string_array (variant, values, &valueCount);
+        if (tag == 'o')
+            return c_variant_dup_object_path_array (variant, values, &valueCount);
+        errno = EINVAL;
+        return -1;
+    }
+    case '@': {
+        const char* valueStart = *cursor;
+        const char* valueEnd;
+        CVariant**  output;
+
+        if (!c_variant_format_scan_one (cursor, depth + 1)) {
+            errno = EINVAL;
+            return -1;
+        }
+        valueEnd = *cursor;
+        output = va_arg (*arguments, CVariant**);
+        if (output == NULL || !c_variant_matches_format (variant, valueStart, valueEnd)) {
+            errno = EINVAL;
+            return -1;
+        }
+        *output = c_variant_ref ((CVariant*)variant);
+        return *output == NULL ? -1 : 0;
+    }
+    case '?': {
+        CVariant** output = va_arg (*arguments, CVariant**);
+
+        if (output == NULL || !c_variant_basic_type_valid (variant->type)) {
+            errno = EINVAL;
+            return -1;
+        }
+        *output = c_variant_ref ((CVariant*)variant);
+        return *output == NULL ? -1 : 0;
+    }
     case 'v':
         return c_variant_get_variant (variant, va_arg (*arguments, CVariant**));
     case 'm':
