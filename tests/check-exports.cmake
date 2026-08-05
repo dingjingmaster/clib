@@ -655,7 +655,9 @@ set(
     c_test_runner_new
     c_test_runner_free
     c_test_runner_add
+    c_test_runner_add_result
     c_test_runner_run
+    c_test_runner_run_full
     c_test_runner_size
     c_test_runner_run_one
     c_test_runner_get_name
