@@ -165,6 +165,8 @@ int main (void)
             status == C_DATETIME_LOCAL_AMBIGUOUS);
     assert (c_datetime_from_unix_seconds (&dateTime, -1) == 0);
     assert (c_datetime_to_unix_seconds (&dateTime, &unixUs) == 0 && unixUs == -1);
+    assert (c_datetime_to_unix (&dateTime, &unixUs) == 0 && unixUs == -1);
+    assert (c_datetime_to_unix_usec (&dateTime, &unixUs) == 0 && unixUs == -1000000);
     assert (c_datetime_from_unix_seconds_offset (&shifted, -1, -18000) == 0);
     assert (c_datetime_to_unix_seconds (&shifted, &unixUs) == 0 && unixUs == -1);
     assert (c_datetime_get_offset (&shifted, &offset) == 0 && offset == -18000);

@@ -428,6 +428,11 @@ int c_datetime_to_unix_us (const CDateTime* dateTime, int64_t* unixUs)
     return 0;
 }
 
+int c_datetime_to_unix_usec (const CDateTime* dateTime, int64_t* unixUs)
+{
+    return c_datetime_to_unix_us (dateTime, unixUs);
+}
+
 int c_datetime_to_unix_seconds (const CDateTime* dateTime, int64_t* unixSeconds)
 {
     int64_t unixUs;
@@ -442,6 +447,11 @@ int c_datetime_to_unix_seconds (const CDateTime* dateTime, int64_t* unixSeconds)
     if (unixUs < 0 && unixUs % C_DATETIME_US_PER_SECOND != 0)
         --*unixSeconds;
     return 0;
+}
+
+int c_datetime_to_unix (const CDateTime* dateTime, int64_t* unixSeconds)
+{
+    return c_datetime_to_unix_seconds (dateTime, unixSeconds);
 }
 
 int c_datetime_get_date (const CDateTime* dateTime, CDate* date)

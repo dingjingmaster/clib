@@ -178,7 +178,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 
 ### 2.5 DateTime
 
-- `CDateTime` 保存 Unix 微秒瞬时值和构造时固定的 UTC 偏移秒数；同一瞬时可由不同偏移表示，比较只比较 Unix 微秒值。支持 Unix 秒/微秒双向互操作、带固定偏移或调用时系统偏移的 Unix 秒/微秒构造以及按命名时区历史规则的 Unix 秒/微秒构造，秒级输出对负小数采用 floor；`c_datetime_add_hours()`/`c_datetime_add_minutes()`/`c_datetime_add_seconds()` 提供带溢出检查的固定时长调整。`c_datetime_now_local()` 获取当前瞬时并附加调用时系统固定 UTC 偏移，`c_datetime_now_timezone()` 按命名规则查询当前瞬时偏移；`c_datetime_init_today_utc()`/`c_datetime_init_today_local()` 初始化当前日期午夜。
+- `CDateTime` 保存 Unix 微秒瞬时值和构造时固定的 UTC 偏移秒数；同一瞬时可由不同偏移表示，比较只比较 Unix 微秒值。支持 Unix 秒/微秒双向互操作、带固定偏移或调用时系统偏移的 Unix 秒/微秒构造以及按命名时区历史规则的 Unix 秒/微秒构造，秒级输出对负小数采用 floor；`c_datetime_to_unix()`/`c_datetime_to_unix_usec()` 与既有 Unix 输出 API 共享相同语义。`c_datetime_add_hours()`/`c_datetime_add_minutes()`/`c_datetime_add_seconds()` 提供带溢出检查的固定时长调整。`c_datetime_now_local()` 获取当前瞬时并附加调用时系统固定 UTC 偏移，`c_datetime_now_timezone()` 按命名规则查询当前瞬时偏移；`c_datetime_init_today_utc()`/`c_datetime_init_today_local()` 初始化当前日期午夜。
 - UTC/固定偏移构造会校验公历日期和时分秒微秒范围；字段读取按保存偏移展开，支持跨 Unix epoch 的负时间。
 - `c_datetime_parse_iso8601()` 和 `c_datetime_format_iso8601()` 支持固定宽度日期、时分秒、可选微秒和 `Z`/数值偏移；失败时保持 DateTime 输出不变。
 - `c_datetime_format()`/`c_datetime_format_pattern()` 的 `%Z` 对零偏移输出 `UTC`，对固定非零偏移输出 `UTC±HH:MM`；它不伪造命名时区缩写。
@@ -1389,6 +1389,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-04 | task | 增加 KeyFile 未修改格式保留 | 加载后缓存原始 UTF-8 文本，未修改序列化时保留注释、CRLF 和空白；修改后继续使用既有确定性序列化 | KeyFile 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-05 | task | 扩展 KeyFile 引用计数 | 增加原子 `ref/unref` 生命周期入口，保留 `free` 单引用兼容行为并覆盖共享引用释放 | KeyFile 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-05 | task | 增加 KeyFile bytes 加载 | 从不可变 `CBytes` 读取 UTF-8 配置，借用输入且复用现有失败保持语义 | KeyFile 静态/共享、导出和全量 CTest 通过 |
+| 2026-08-05 | task | 增加 DateTime Unix 输出兼容命名 | 增加 `to_unix`/`to_unix_usec` 别名，保持负时间 floor 和微秒输出语义 | DateTime 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-05 | task | 增加 DateTime 本地转换 | 增加同一瞬时按调用时系统固定偏移转换的入口，明确不承诺历史本地时区规则 | DateTime 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-05 | task | 增加 DateTime 时区转换兼容入口 | 增加 `to_timezone` 命名别名，复用既有命名规则瞬时转换语义 | DateTime 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-05 | task | 增加 TimeZone 本地构造入口 | 按 `TZ` 或 POSIX `/etc/localtime` zoneinfo 链接发现当前本地规则，无法发现时返回 `ENOTSUP` | TimeZone 静态/共享、导出和全量 CTest 通过 |

@@ -190,7 +190,9 @@ set(
     c_datetime_from_unix_seconds_timezone
     c_datetime_from_unix_us_timezone
     c_datetime_to_unix_us
+    c_datetime_to_unix_usec
     c_datetime_to_unix_seconds
+    c_datetime_to_unix
     c_datetime_get_date
     c_datetime_get_ymd
     c_datetime_get_year

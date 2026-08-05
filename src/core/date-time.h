@@ -61,8 +61,12 @@ C_API int c_datetime_from_unix_seconds_timezone (CDateTime* dateTime, int64_t un
 C_API int c_datetime_from_unix_us_timezone (CDateTime* dateTime, int64_t unixUs, const CTimeZoneRules* rules);
 /** 获取 Unix 微秒时间戳。 */
 C_API int c_datetime_to_unix_us (const CDateTime* dateTime, int64_t* unixUs);
+/** Unix 微秒输出兼容命名入口，语义等同于 c_datetime_to_unix_us()。 */
+C_API int c_datetime_to_unix_usec (const CDateTime* dateTime, int64_t* unixUs);
 /** 获取 Unix 秒时间戳；负时间按 floor 取整。 */
 C_API int c_datetime_to_unix_seconds (const CDateTime* dateTime, int64_t* unixSeconds);
+/** Unix 秒输出兼容命名入口，语义等同于 c_datetime_to_unix_seconds()。 */
+C_API int c_datetime_to_unix (const CDateTime* dateTime, int64_t* unixSeconds);
 /** 读取按保存偏移展开的日期。 */
 C_API int c_datetime_get_date (const CDateTime* dateTime, CDate* date);
 /** @brief 一次读取年份、月份和月份日。 */
