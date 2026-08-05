@@ -222,21 +222,29 @@ static bool c_source_wait_io (CSource* source)
         int     result;
 
         do {
-            result = c_poll_wait (&descriptor, 1, UINT32_MAX);
+            result = c_poll_wait (&descriptor, 1, 10);
         } while (result == 0 && c_internal_atomic_uint32_load (&source->active) != 0);
         return result > 0 && descriptor.revents != 0;
     }
 #if defined(_WIN32)
-    return WaitForSingleObject ((HANDLE)(uintptr_t)source->handle, INFINITE) == WAIT_OBJECT_0;
+    while (c_internal_atomic_uint32_load (&source->active) != 0) {
+        if (WaitForSingleObject ((HANDLE)(uintptr_t)source->handle, 10) == WAIT_OBJECT_0)
+            return true;
+    }
+    return false;
 #else
     struct pollfd descriptor = {(int)source->handle, source->writable ? POLLOUT : POLLIN, 0};
     int           result;
 
-    do {
-        result = poll (&descriptor, 1, -1);
-    } while (result < 0 && errno == EINTR);
-    return result > 0 &&
-           (descriptor.revents & (source->writable ? (POLLOUT | POLLERR) : (POLLIN | POLLHUP | POLLERR))) != 0;
+    while (c_internal_atomic_uint32_load (&source->active) != 0) {
+        do {
+            result = poll (&descriptor, 1, 10);
+        } while (result < 0 && errno == EINTR);
+        if (result > 0 &&
+            (descriptor.revents & (source->writable ? (POLLOUT | POLLERR) : (POLLIN | POLLHUP | POLLERR))) != 0)
+            return true;
+    }
+    return false;
 #endif
 }
 

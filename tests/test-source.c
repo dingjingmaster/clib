@@ -334,6 +334,21 @@ int main (void)
         close (descriptors[0]);
         close (descriptors[1]);
     }
+    {
+        int      descriptors[2];
+        int64_t  started;
+        int64_t  finished;
+        CSource* readable;
+
+        assert (pipe (descriptors) == 0);
+        readable = c_source_new_readable (context, descriptors[0], record_source_event, NULL);
+        assert (readable != NULL);
+        assert (c_time_monotonic_us (&started) == 0);
+        assert (c_source_destroy (readable));
+        assert (c_time_monotonic_us (&finished) == 0 && finished - started < 500000);
+        close (descriptors[0]);
+        close (descriptors[1]);
+    }
 #endif
     source = c_source_new_idle (context, repeat_three_times, &count);
     assert (source != NULL);
