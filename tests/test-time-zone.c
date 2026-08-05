@@ -99,6 +99,10 @@ int main (void)
             errno == ERANGE && transition == INT64_C (11) && oldOffset == 22 && newOffset == 33 && isDst);
     assert (c_timezone_rules_get_abbreviation (rules, 1593561600, &abbreviation) == 0 &&
             strcmp (abbreviation, "EDT") == 0);
+    errno = 0;
+    assert (c_timezone_rules_get_abbreviation (rules, 1593561600, NULL) == -1 && errno == EINVAL);
+    errno = 0;
+    assert (c_timezone_rules_is_daylight_savings (rules, 1593561600, NULL) == -1 && errno == EINVAL);
     assert (c_timezone_rules_get_next_transition (rules, 1577836800, &transition, &oldOffset, &newOffset, &isDst) == 0);
     assert (transition > 1577836800 && oldOffset == -18000 && newOffset == -14400 && isDst);
     oldOffset = 22;
@@ -138,6 +142,10 @@ int main (void)
     {
         size_t count;
         size_t required;
+        errno = 0;
+        assert (c_timezone_rules_get_transition_count (rules, NULL) == -1 && errno == EINVAL);
+        errno = 0;
+        assert (c_timezone_rules_get_offsets (rules, NULL, 0, NULL) == -1 && errno == EINVAL);
         errno = 0;
         assert (c_timezone_rules_get_offsets (rules, NULL, 0, &required) == -1 && errno == ERANGE && required >= 2);
         assert (c_timezone_rules_get_offsets (rules, offsets, 1, &count) == -1 && errno == ERANGE && count == required);
