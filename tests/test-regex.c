@@ -136,6 +136,26 @@ static void test_regex_replace_split (void)
     c_regex_free (regex);
 }
 
+static void test_regex_failure_outputs (void)
+{
+    CRegex*       regex;
+    CRegexCapture capture = {11, 22};
+    char**        values = (char**)0x1;
+    size_t        count = 17;
+    size_t        captureCount = 19;
+    size_t        errorOffset;
+
+    regex = c_regex_new (c_string_view_from_cstr ("a"), &errorOffset);
+    assert (regex != NULL);
+    errno = 0;
+    assert (c_regex_split (regex, c_string_view_from_data ("\xff", 1), &values, &count) == -1 && errno == EILSEQ &&
+            values == (char**)0x1 && count == 17);
+    errno = 0;
+    assert (c_regex_match_captures (regex, c_string_view_from_cstr ("a"), &capture, 0, &captureCount) == -1 &&
+            errno == ERANGE && captureCount == 1 && capture.start == 11 && capture.end == 22);
+    c_regex_free (regex);
+}
+
 static void test_regex_flags (void)
 {
     CRegex* regex;
@@ -157,6 +177,7 @@ int main (void)
     test_regex_match_info ();
     test_regex_match_info_next ();
     test_regex_replace_split ();
+    test_regex_failure_outputs ();
     test_regex_flags ();
     return 0;
 }

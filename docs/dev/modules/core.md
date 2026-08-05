@@ -585,7 +585,7 @@ Default_Ignorable_Code_Point 范围。
 
 ### 2.22 PCRE2 UTF-8 正则
 
-`c_regex_new()`、`c_regex_new_full()`、`c_regex_match()` 和 `c_regex_match_captures()` 使用仓库内私有静态 PCRE2 10.47 8-bit 库，按 UTF-8/UCP 语义编译并匹配；`c_regex_new()` 保持默认 flags，`c_regex_new_full()` 支持 caseless、multiline、dotall 和 extended。编译错误返回 `EILSEQ` 和错误偏移，输入 UTF-8 无效同样返回 `EILSEQ`。匹配上下文设置固定 match/depth/heap 上限，资源耗尽返回 `ERANGE`。捕获范围使用文本字节偏移，`captures[0]` 是完整匹配，未参与匹配的可选捕获使用 `SIZE_MAX`；`CRegexMatchInfo` 复制输入文本和编译模式并拥有捕获结果，支持按索引或命名组读取，可在正则对象释放后通过 `c_regex_match_info_next()` 继续迭代。`c_regex_replace()` 对全部匹配执行替换，支持 `\\1`、`\\g{1}` 和 `\\g{name}` 反向引用，未参与匹配的组替换为空；`c_regex_split()` 返回拥有型字符串向量并在成功转移后释放内部 Builder；两者均不暴露 PCRE2 对象或系统依赖符号。
+`c_regex_new()`、`c_regex_new_full()`、`c_regex_match()` 和 `c_regex_match_captures()` 使用仓库内私有静态 PCRE2 10.47 8-bit 库，按 UTF-8/UCP 语义编译并匹配；`c_regex_new()` 保持默认 flags，`c_regex_new_full()` 支持 caseless、multiline、dotall 和 extended。编译错误返回 `EILSEQ` 和错误偏移，输入 UTF-8 无效同样返回 `EILSEQ`。匹配上下文设置固定 match/depth/heap 上限，资源耗尽返回 `ERANGE`。捕获范围使用文本字节偏移，`captures[0]` 是完整匹配，未参与匹配的可选捕获使用 `SIZE_MAX`；`CRegexMatchInfo` 复制输入文本和编译模式并拥有捕获结果，支持按索引或命名组读取，可在正则对象释放后通过 `c_regex_match_info_next()` 继续迭代。`c_regex_replace()` 对全部匹配执行替换，支持 `\\1`、`\\g{1}` 和 `\\g{name}` 反向引用，未参与匹配的组替换为空；`c_regex_split()` 返回拥有型字符串向量并在成功转移后释放内部 Builder，失败时不修改输出参数；两者均不暴露 PCRE2 对象或系统依赖符号。
 
 ### 2.23 严格 IDNA2008 ToASCII
 
@@ -600,7 +600,7 @@ Default_Ignorable_Code_Point 范围。
 `c_scanner_set_integer_as_float()` 可选将整数 token 返回为浮点 token。
 `c_scanner_set_identifier_as_string()` 可选将标识符 token 返回为字符串 token。
 
-`CScanner` 借用 UTF-8 输入视图，不复制输入；`c_scanner_next()` 输出带字节范围、1-based 行列和数值字段的 token，当前支持 EOF、错误、标识符、整数、浮点数、字符串、字符和单字节符号。空白默认跳过，可通过 `c_scanner_set_skip_whitespace()` 关闭；`#` 单行注释和 `/* */` 多行注释默认跳过，`//` C++ 风格单行注释可显式开启；整数默认识别十进制、`0b` 二进制、`0o` 八进制和 `0x` 十六进制，可通过 `c_scanner_set_number_bases()` 独立关闭后三种进制；浮点扫描默认开启，可通过 `c_scanner_set_scan_float()` 关闭；单引号和双引号字符串可通过 `c_scanner_set_scan_strings()` 独立关闭；标识符扫描默认开启，可通过 `c_scanner_set_scan_identifier()` 关闭；符号表匹配默认开启，可通过 `c_scanner_set_scan_symbols()` 关闭；反斜杠字符转义默认开启，可通过 `c_scanner_set_scan_character()` 关闭；标识符连字符默认开启，可通过 `c_scanner_set_identifier_dash()` 关闭。符号表默认大小写敏感，可通过 `c_scanner_set_case_sensitive_symbols()` 关闭并启用 ASCII 大小写折叠。输入、数值、转义和未闭合结构错误终止扫描并保留错误 token。`c_scanner_add_symbol()`/`c_scanner_remove_symbol()` 可增删带 `symbolValue` 的 `SYMBOL` token，重复注册更新值，删除不存在的符号返回 `ENOENT`；未注册标识符保持原语义。扫描器不执行文件/环境访问，不依赖 locale 或第三方库。
+`CScanner` 借用 UTF-8 输入视图，不复制输入；`c_scanner_next()` 输出带字节范围、1-based 行列和数值字段的 token，当前支持 EOF、错误、标识符、整数、浮点数、字符串、字符和单字节符号；`c_scanner_is_finished()` 在 EOF 或错误终止后报告扫描结束。空白默认跳过，可通过 `c_scanner_set_skip_whitespace()` 关闭；`#` 单行注释和 `/* */` 多行注释默认跳过，`//` C++ 风格单行注释可显式开启；整数默认识别十进制、`0b` 二进制、`0o` 八进制和 `0x` 十六进制，可通过 `c_scanner_set_number_bases()` 独立关闭后三种进制；浮点扫描默认开启，可通过 `c_scanner_set_scan_float()` 关闭；单引号和双引号字符串可通过 `c_scanner_set_scan_strings()` 独立关闭；标识符扫描默认开启，可通过 `c_scanner_set_scan_identifier()` 关闭；符号表匹配默认开启，可通过 `c_scanner_set_scan_symbols()` 关闭；反斜杠字符转义默认开启，可通过 `c_scanner_set_scan_character()` 关闭；标识符连字符默认开启，可通过 `c_scanner_set_identifier_dash()` 关闭。符号表默认大小写敏感，可通过 `c_scanner_set_case_sensitive_symbols()` 关闭并启用 ASCII 大小写折叠。输入、数值、转义和未闭合结构错误终止扫描并保留错误 token。`c_scanner_add_symbol()`/`c_scanner_remove_symbol()` 可增删带 `symbolValue` 的 `SYMBOL` token，重复注册更新值，删除不存在的符号返回 `ENOENT`；未注册标识符保持原语义。扫描器不执行文件/环境访问，不依赖 locale 或第三方库。
 
 ### 2.25 所有权词汇
 
@@ -632,7 +632,7 @@ Default_Ignorable_Code_Point 范围。
 
 `CBookmarkFile` 在内存中处理 XBEL 子集，支持 URI 项、标题、描述、条目数量、URI 快照、分组批量替换、URI 移动、深复制、get_size、load_from_data/to_file、private/application_info/add_application/icon 和 DateTime 时间兼容命名入口、预定义 XML 实体、加载和序列化；icon 使用 `bookmark:icon` 元数据保存 href 和 MIME 类型，DateTime 时间入口按 UTC Unix 秒保存并恢复。`c_bookmark_file_load_from_file()`/`c_bookmark_file_load_from_data_dirs()` 从文件或用户/系统数据目录读取，`c_bookmark_file_save_to_file()` 使用原子替换保存，加载失败保持原对象不变。加载后未修改时原始 XML 文本可 round-trip 保留；首次成功修改后回退到本库稳定序列化格式。
 
-`c_option_parse()` 使用调用方提供的静态选项表解析布尔、字符串、`int64`、`uint64`、`int32`、`uint32`、浮点和字符串数组参数，支持长短选项、内联值、`--` 和剩余参数压缩；字符串结果由 clib 分配并由调用方释放。`COptionContext` 可复制摘要、选项定义和带标题的选项分组，生成帮助文本，在解析完成后调用应用层 callback、延迟到 parse 时执行，并在解析后冻结上下文；target 仍由调用方拥有。该接口不访问系统 getopt、环境或 Shell。
+`c_option_parse()` 使用调用方提供的静态选项表解析布尔、字符串、`int64`、`uint64`、`int32`、`uint32`、浮点和字符串数组参数，支持长短选项、内联值、`--` 和剩余参数压缩；未知选项在严格模式返回 `EINVAL` 且不修改 `argc/argv`，`ignoreUnknown` 模式保留未知参数。字符串结果由 clib 分配并由调用方释放。`COptionContext` 可复制摘要、选项定义和带标题的选项分组，生成帮助文本，在解析完成后调用应用层 callback、延迟到 parse 时执行，并在解析后冻结上下文；target 仍由调用方拥有。该接口不访问系统 getopt、环境或 Shell。
 
 `CMoCatalog` 校验并读取 GNU MO little/big endian 目录，支持内存加载、`c_mo_catalog_load_from_file()` 文件加载和 `c_mo_catalog_load_domain()` 按 locale variants 搜索 `LC_MESSAGES/domain.mo`，提供单数、context、双形式复数和 context+复数查询；context 使用 GNU gettext 的 `context\\004msgid` 键，未命中返回输入消息副本，目录加载失败保持原对象不变。当前不自动修改进程 locale，也不求值 GNU plural 表达式。
 

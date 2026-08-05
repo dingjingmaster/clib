@@ -275,6 +275,18 @@ static void test_scanner_skip_characters (void)
     c_scanner_free (scanner);
 }
 
+static void test_scanner_finished (void)
+{
+    CScanner*      scanner = c_scanner_new (c_string_view_from_cstr ("x"));
+    CScannerToken  token;
+
+    assert (scanner != NULL && !c_scanner_is_finished (scanner));
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_IDENTIFIER);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_EOF);
+    assert (c_scanner_is_finished (scanner));
+    c_scanner_free (scanner);
+}
+
 int main (void)
 {
     test_scanner_tokens ();
@@ -288,6 +300,7 @@ int main (void)
     test_scanner_symbol_configuration ();
     test_scanner_character_configuration ();
     test_scanner_skip_characters ();
+    test_scanner_finished ();
     test_scanner_hex_dollar ();
     test_scanner_integer_as_float ();
     return 0;

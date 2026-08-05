@@ -141,6 +141,16 @@ int main (void)
         assert (c_option_parse (&wideArgumentCount, &wideArgumentPointer, entries, 9, false) == -1 && errno == ERANGE &&
                 port == UINT32_C (65535));
     }
+    {
+        char* unknownArguments[] = {arg0, "--unknown", NULL};
+        char** unknownPointer = unknownArguments;
+        int unknownCount = 2;
+        errno = 0;
+        assert (c_option_parse (&unknownCount, &unknownPointer, entries, 9, false) == -1 && errno == EINVAL &&
+                unknownCount == 2 && unknownPointer == unknownArguments);
+        assert (c_option_parse (&unknownCount, &unknownPointer, entries, 9, true) == 0 && unknownCount == 2 &&
+                unknownPointer == unknownArguments);
+    }
     test_context ();
     test_group_help ();
     return 0;
