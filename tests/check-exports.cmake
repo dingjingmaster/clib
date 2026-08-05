@@ -144,6 +144,13 @@ set(
     c_date_days_in_month
     c_date_get_days_in_month
     c_date_is_valid
+    c_date_valid
+    c_date_valid_dmy
+    c_date_valid_julian
+    c_date_valid_year
+    c_date_valid_month
+    c_date_valid_day
+    c_date_valid_weekday
     c_date_get_year
     c_date_get_month
     c_date_get_day

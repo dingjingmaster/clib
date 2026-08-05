@@ -43,6 +43,20 @@ C_API uint32_t c_date_days_in_month (int32_t year, uint32_t month);
 C_API int c_date_get_days_in_month (int32_t year, uint32_t month, uint32_t* days);
 /** 判断日期是否为合法的公历日期。 */
 C_API bool c_date_is_valid (const CDate* date);
+/** GLib 旧版兼容命名入口：判断日期是否有效。 */
+C_API bool c_date_valid (const CDate* date);
+/** GLib 旧版兼容命名入口：判断年月日字段组合是否有效。 */
+C_API bool c_date_valid_dmy (int32_t year, uint32_t month, uint32_t day);
+/** GLib 旧版兼容命名入口：判断 Julian day 是否在支持范围内。 */
+C_API bool c_date_valid_julian (uint32_t julian);
+/** GLib 旧版兼容命名入口：判断年份字段是否有效。 */
+C_API bool c_date_valid_year (int32_t year);
+/** GLib 旧版兼容命名入口：判断月份字段是否有效。 */
+C_API bool c_date_valid_month (uint32_t month);
+/** GLib 旧版兼容命名入口：判断日字段是否有效。 */
+C_API bool c_date_valid_day (uint32_t day);
+/** GLib 旧版兼容命名入口：判断星期字段是否有效。 */
+C_API bool c_date_valid_weekday (uint32_t weekday);
 /** 读取日期年份。 */
 C_API int c_date_get_year (const CDate* date, int32_t* year);
 /** 读取日期月份。 */

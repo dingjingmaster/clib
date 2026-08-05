@@ -35,6 +35,9 @@ int main (void)
     assert (c_date_days_in_month (2000, 13) == 0);
     assert (c_date_get_days_in_month (2000, 2, &month) == 0 && month == 29);
     assert (c_date_is_valid (&date));
+    assert (c_date_valid (&date) && c_date_valid_dmy (2000, 2, 29) && !c_date_valid_dmy (1900, 2, 29));
+    assert (c_date_valid_julian (730179) && !c_date_valid_julian (0));
+    assert (c_date_valid_year (2000) && c_date_valid_month (12) && c_date_valid_day (31) && c_date_valid_weekday (7));
     assert (c_date_get_year (&date, &year) == 0 && year == 2000);
     assert (c_date_get_month (&date, &month) == 0 && month == 2);
     assert (c_date_get_day (&date, &day) == 0 && day == 29);

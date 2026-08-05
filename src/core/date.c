@@ -193,6 +193,43 @@ bool c_date_is_valid (const CDate* date)
            date->day >= 1 && date->day <= c_date_days_in_month_impl (date->year, date->month);
 }
 
+bool c_date_valid (const CDate* date)
+{
+    return c_date_is_valid (date);
+}
+
+bool c_date_valid_dmy (int32_t year, uint32_t month, uint32_t day)
+{
+    CDate date;
+
+    return c_date_init (&date, year, month, day);
+}
+
+bool c_date_valid_julian (uint32_t julian)
+{
+    return julian >= UINT32_C (1) && julian <= UINT32_C (3652059);
+}
+
+bool c_date_valid_year (int32_t year)
+{
+    return c_date_is_valid_year (year);
+}
+
+bool c_date_valid_month (uint32_t month)
+{
+    return c_date_is_valid_month (month);
+}
+
+bool c_date_valid_day (uint32_t day)
+{
+    return c_date_is_valid_day (day);
+}
+
+bool c_date_valid_weekday (uint32_t weekday)
+{
+    return c_date_is_valid_weekday (weekday);
+}
+
 int c_date_get_year (const CDate* date, int32_t* year)
 {
     if (!c_date_is_valid (date) || year == NULL) {
