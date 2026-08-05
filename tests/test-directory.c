@@ -102,6 +102,12 @@ int main (void)
         fclose (preserved);
     }
     errno = 0;
+    if (c_directory_remove_recursive ("clib-test-directory/a-file") != -1 || errno == 0) {
+        remove ("clib-test-directory/a-file");
+        c_directory_remove (createdPath);
+        return 43;
+    }
+    errno = 0;
     if (c_directory_create_parents ("clib-test-directory/a-file/b") != -1 || errno == 0) {
         remove ("clib-test-directory/a-file");
         c_directory_remove (createdPath);

@@ -36,6 +36,7 @@
 - Directory 定向契约测试覆盖有效路径缺少 `count` 输出时返回 `EINVAL`。
 - Directory 构造定向契约测试覆盖普通文件路径打开失败且不创建迭代器。
 - Directory 删除定向契约测试覆盖普通文件路径删除失败且保留文件。
+- Directory 递归删除定向契约测试覆盖普通文件路径失败且保留文件。
 - Directory 迭代器定向契约测试覆盖到达 EOF 后 `rewind` 可恢复首项迭代。
 - Path/PathBuf 定向契约测试覆盖 NULL 失败、空路径、根路径和失败后路径值保持。
 - Channel 定向契约测试覆盖 `read_line`/`read_line_utf8` 参数失败时的行指针和长度保持。
