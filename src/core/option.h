@@ -27,6 +27,7 @@ typedef struct _COptionContext COptionContext;
 typedef struct _COptionGroup   COptionGroup;
 typedef bool (*COptionContextCallback) (int* argc, char*** argv, void* userData);
 typedef bool (*COptionGroupCallback) (COptionGroup* group, void* userData);
+typedef const char* (*COptionTranslateFunc) (const char* text, void* userData);
 
 typedef struct
 {
@@ -56,6 +57,8 @@ C_API int         c_option_context_set_ignore_unknown_options (COptionContext* c
 C_API bool        c_option_context_get_ignore_unknown_options (const COptionContext* context);
 C_API int         c_option_context_set_strict_posix (COptionContext* context, bool strictPosix);
 C_API bool        c_option_context_get_strict_posix (const COptionContext* context);
+C_API int         c_option_context_set_translate_func (COptionContext* context, COptionTranslateFunc translate,
+                                                       void* userData);
 /** 生成上下文帮助文本；结果使用 c_free() 释放。 */
 C_API int  c_option_context_get_help (const COptionContext* context, char** help);
 C_API int  c_option_context_set_callback (COptionContext* context, COptionContextCallback callback, void* userData);

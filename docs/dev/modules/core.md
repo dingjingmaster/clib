@@ -1582,7 +1582,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 - GVariant text API 增加 `c_variant_print_string()`、`c_variant_new_parsed()`/`new_parsed_va()` 与 `c_variant_parse_text_typed()`；print string 可追加到既有 `CString` 或创建新 builder，new_parsed 先按 printf 风格生成 canonical text 再复用 parser，typed parse 在 canonical text parse 后做期望类型约束。
 - GVariant iterator 增加 format 解包入口 `c_variant_iterator_next_format()` 和 `c_variant_iterator_loop()`，字典 Variant 增加字符串键 `c_variant_lookup_value()` 和可选签名过滤。
 - Option parser 增加轻量 `COptionGroup` 对象层：支持 group 独立 entries、pre/post parse hooks、context 接收 option group 与 main group，解析核心仍复用既有 `c_option_parse()`。
-- OptionContext 增加 description、ignore-unknown、strict POSIX 状态入口、NULL 结尾 `parse_strv()` 和 `c_option_error_quark()`；strict POSIX 在首个非选项参数后停止解析后续选项。
+- OptionContext 增加 description、ignore-unknown、strict POSIX 状态入口、NULL 结尾 `parse_strv()`、translate hook 和 `c_option_error_quark()`；strict POSIX 在首个非选项参数后停止解析后续选项，translate hook 只作用于帮助文本的人类可读字符串，不改 option 名称。
 - String util 增加 `c_strjoinv()`、`c_strconcat()`、`c_strv_length()` 与 countless `c_strfreev()`，覆盖常见 GLib 字符串向量/拼接兼容入口。
 - gstdio 兼容短入口补齐：`c_fopen/c_rename/c_unlink/c_mkdir/c_open/c_close` 等函数转发到既有 `c_stdio_*` 包装，降低移植代码改名成本。
 - Logging 增加全局默认 router 入口：`c_log_set_handler/remove_handler/log/log_structured`、全局 writer 和 fatal mask，复用显式 `CLogRouter` 的同步分发语义。

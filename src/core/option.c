@@ -33,6 +33,8 @@ struct _COptionContext
     bool                   parsed;
     COptionContextCallback callback;
     void*                  callbackData;
+    COptionTranslateFunc   translate;
+    void*                  translateData;
     struct
     {
         char*                title;
@@ -459,6 +461,28 @@ bool c_option_context_get_strict_posix (const COptionContext* context)
     return context != NULL && context->strictPosix;
 }
 
+int c_option_context_set_translate_func (COptionContext* context, COptionTranslateFunc translate, void* userData)
+{
+    if (context == NULL || context->parsed) {
+        errno = EINVAL;
+        return -1;
+    }
+    context->translate = translate;
+    context->translateData = userData;
+    return 0;
+}
+
+static const char* c_option_translate (const COptionContext* context, const char* text)
+{
+    const char* translated;
+
+    if (text == NULL || context->translate == NULL) {
+        return text;
+    }
+    translated = context->translate (text, context->translateData);
+    return translated == NULL ? text : translated;
+}
+
 int c_option_context_get_help (const COptionContext* context, char** help)
 {
     CString*    output;
@@ -470,7 +494,7 @@ int c_option_context_get_help (const COptionContext* context, char** help)
         errno = EINVAL;
         return -1;
     }
-    output = c_string_new (context->summary == NULL ? "" : context->summary);
+    output = c_string_new (context->summary == NULL ? "" : c_option_translate (context, context->summary));
     if (output == NULL)
         return -1;
     if (context->summary != NULL && c_string_append_char (output, '\n') != 0)
@@ -480,7 +504,7 @@ int c_option_context_get_help (const COptionContext* context, char** help)
         size_t              groupIndex;
         for (groupIndex = 0; groupIndex != context->groupCount; ++groupIndex)
             if (context->groups[groupIndex].first == index) {
-                if (c_string_append (output, context->groups[groupIndex].title) != 0 ||
+                if (c_string_append (output, c_option_translate (context, context->groups[groupIndex].title)) != 0 ||
                     c_string_append_char (output, ':') != 0 || c_string_append_char (output, '\n') != 0)
                     goto error;
                 break;
@@ -511,11 +535,13 @@ int c_option_context_get_help (const COptionContext* context, char** help)
                        : entry->arg == C_OPTION_ARG_UINT64       ? " UINT64"
                        : entry->arg == C_OPTION_ARG_UINT32       ? " UINT32"
                                                                  : "";
-        if (c_string_append (output, argumentName) != 0 || c_string_append_char (output, '\n') != 0)
+        if (c_string_append (output, c_option_translate (context, argumentName)) != 0 ||
+            c_string_append_char (output, '\n') != 0)
             goto error;
     }
     if (context->description != NULL) {
-        if (c_string_append (output, context->description) != 0 || c_string_append_char (output, '\n') != 0)
+        if (c_string_append (output, c_option_translate (context, context->description)) != 0 ||
+            c_string_append_char (output, '\n') != 0)
             goto error;
     }
     return c_string_free_to_data (output, help, &index);

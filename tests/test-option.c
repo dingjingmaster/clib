@@ -22,6 +22,18 @@ static bool option_group_callback (COptionGroup* group, void* userData)
     return true;
 }
 
+static const char* translate_option_text (const char* text, void* userData)
+{
+    (void)userData;
+    if (strcmp (text, "summary") == 0)
+        return "translated summary";
+    if (strcmp (text, "Output") == 0)
+        return "Translated Output";
+    if (strcmp (text, " BOOLEAN") == 0)
+        return " BOOL";
+    return text;
+}
+
 static void test_context (void)
 {
     bool            verbose = false;
@@ -88,8 +100,9 @@ static void test_group_help (void)
     char*           help;
     assert (context != NULL);
     assert (c_option_context_add_group (context, "Output", &entry, 1) == 0);
+    assert (c_option_context_set_translate_func (context, translate_option_text, NULL) == 0);
     assert (c_option_context_get_help (context, &help) == 0);
-    assert (strcmp (help, "summary\nOutput:\n  -q, --quiet\n") == 0);
+    assert (strcmp (help, "translated summary\nTranslated Output:\n  -q, --quiet\n") == 0);
     c_free (help);
     c_option_context_free (context);
 }

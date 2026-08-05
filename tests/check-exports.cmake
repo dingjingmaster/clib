@@ -1073,6 +1073,7 @@ set(
     c_option_context_get_ignore_unknown_options
     c_option_context_set_strict_posix
     c_option_context_get_strict_posix
+    c_option_context_set_translate_func
     c_option_context_get_help
     c_option_context_set_callback
     c_option_context_parse
