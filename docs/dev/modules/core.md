@@ -290,6 +290,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - `c_context_release()` 仅允许当前线程释放已获取的 Context；未获取或重复 release 返回 `EPERM`。
 - `c_context_pending()`、`c_context_is_owner()` 和 `c_context_is_closed()` 接收 NULL 时返回 false 并设置 `EINVAL`。
 - `CMainLoop` 的 NULL 构造、运行、超时运行和 quit 参数返回 `EINVAL`；`c_main_loop_free(NULL)` 为幂等成功。
+- `c_main_loop_free()` 在 loop 尚未 quit 时返回 `EBUSY`，quit 后才释放对象。
 
 ### 2.16 Custom Source
 

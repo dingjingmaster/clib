@@ -57,7 +57,9 @@ int main (void)
     assert (context != NULL);
     loop = c_main_loop_new (context);
     assert (loop != NULL);
+    errno = 0;
     assert (!c_main_loop_free (loop));
+    assert (errno == EBUSY);
     assert (c_context_invoke (context, stop_loop, loop));
     assert (c_main_loop_run (loop));
     assert (c_main_loop_free (loop));
