@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 DateTime add_full NULL/范围错误码契约收口：返回 EINVAL/ERANGE 且失败保持对象；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Date add_months NULL/范围错误码契约收口：返回 EINVAL/ERANGE 且失败保持对象；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | task | - | 进行中 | 233 Date add_years/add_days 边界错误码契约收口：日期范围失败返回 ERANGE 且保持对象；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |
 | 2026-08-05 | L4 | memory, public-contract, release | core | fix | - | 进行中 | 233 修正 Date add_days NULL/溢出错误码并补充失败保持契约；普通/ASan+UBSan/TSan 定向 2/2，Valgrind 待执行 |

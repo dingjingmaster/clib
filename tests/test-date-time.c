@@ -165,6 +165,11 @@ int main (void)
     assert (c_datetime_add_hours (&dateTime, INT64_MAX) == -1 && errno == ERANGE);
     assert (c_datetime_equal (&dateTime, &beforeParse));
     errno = 0;
+    assert (c_datetime_add_full (NULL, 0, 0, 0, 0, 0, 0.0) == -1 && errno == EINVAL);
+    errno = 0;
+    assert (c_datetime_add_full (&dateTime, INT64_MAX, 0, 0, 0, 0, 0.0) == -1 && errno == ERANGE &&
+            c_datetime_equal (&dateTime, &beforeParse));
+    errno = 0;
     assert (c_datetime_add_years (&dateTime, INT64_MAX) == -1 && errno == ERANGE);
     assert (c_datetime_equal (&dateTime, &beforeParse));
     errno = 0;
