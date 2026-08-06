@@ -74,6 +74,9 @@ C_API int c_markup_context_end_parse (CMarkupContext* context, size_t* errorOffs
 /** @brief 获取当前上下文位置；offset 为字节偏移，line/column 为 1-based。 */
 C_API int c_markup_context_get_position (const CMarkupContext* context, size_t* offset, size_t* line, size_t* column);
 
+/** @brief 获取当前上下文的字节偏移；错误后返回错误 offset。 */
+C_API int c_markup_context_get_offset (const CMarkupContext* context, size_t* offset);
+
 /** @brief 获取当前打开或正在回调处理的元素名；没有打开元素时返回空视图。 */
 C_API int c_markup_context_get_element (const CMarkupContext* context, CStringView* element);
 

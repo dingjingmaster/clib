@@ -222,9 +222,11 @@ static void test_markup_context (void)
     assert (context != NULL);
     assert (c_markup_context_get_position (context, &offset, &line, &column) == 0);
     assert (offset == 0 && line == 1 && column == 1);
+    assert (c_markup_context_get_offset (context, &offset) == 0 && offset == 0);
     assert (c_markup_context_parse (context, c_string_view_from_cstr ("<root id=\"7\">")) == 0);
     assert (c_markup_context_get_position (context, &offset, &line, &column) == 0);
     assert (offset == strlen ("<root id=\"7\">") && line == 1 && column == strlen ("<root id=\"7\">") + 1);
+    assert (c_markup_context_get_offset (context, &offset) == 0 && offset == strlen ("<root id=\"7\">"));
     assert (state.starts == 1 && state.ends == 0);
     assert (c_markup_context_parse (context, c_string_view_from_cstr ("ok\n</root>")) == 0);
     assert (c_markup_context_get_position (context, &offset, &line, &column) == 0);
@@ -242,9 +244,14 @@ static void test_markup_context (void)
             errno == EINVAL);
     assert (c_markup_context_get_position (context, &offset, &line, &column) == 0);
     assert (offset == strlen ("<a x=\"1\" ") && line == 1 && column == strlen ("<a x=\"1\" ") + 1);
+    assert (c_markup_context_get_offset (context, &offset) == 0 && offset == strlen ("<a x=\"1\" "));
+    errno = 0;
+    assert (c_markup_context_get_offset (context, NULL) == -1 && errno == EINVAL);
     c_markup_context_free (context);
     errno = 0;
     assert (c_markup_context_get_position (NULL, &offset, &line, &column) == -1 && errno == EINVAL);
+    errno = 0;
+    assert (c_markup_context_get_offset (NULL, &offset) == -1 && errno == EINVAL);
 }
 
 static void test_markup_context_get_element (void)
