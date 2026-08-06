@@ -1591,7 +1591,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 - GVariant Builder 增加 `c_variant_builder_add_value()`、`c_variant_builder_add_format()` 和 `c_variant_builder_add_parsed()`；format 入口先构造临时 Variant 再按既有 add 引用语义加入，parsed 入口按 printf 风格生成 canonical text 后复用 text parser。
 - `glib-compat.h` 的 GVariant 命名层增加 `g_variant_new_bytestring()` 与 `g_variant_dup_bytestring()`；底层 bytestring 仍是 byte fixed-array，compat dup wrapper 返回额外 NUL 结尾的拥有型 `gchar*`。
 - `glib-compat.h` 增加对象式 `GList/GSList/GQueue/GSequence/GTree` 类型别名和常用 g_ wrapper；这些入口复用 clib 拥有型容器对象，降低函数改名成本，但不提供 GLib 裸 `GList`/`GSList` 节点结构体 ABI 或 `node->data` 字段兼容。
-- `glib-compat.h` 增加 `g_file_get_contents()`/`g_file_set_contents()`；get wrapper 在 `c_file_get_contents()` 基础上返回 NUL 结尾拥有型缓冲，set wrapper 支持 GLib 常用 `length=-1` 字符串长度推导，`GError**` 参数当前为兼容占位。
+- `glib-compat.h` 增加 `g_file_get_contents()`/`g_file_set_contents()` 和 `g_file_open_tmp()`；get wrapper 在 `c_file_get_contents()` 基础上返回 NUL 结尾拥有型缓冲，set wrapper 支持 GLib 常用 `length=-1` 字符串长度推导，open tmp 复用模板临时文件创建入口并返回打开 fd，`GError**` 参数当前为兼容占位。
 - `glib-compat.h` 增加 `GOptionContext/GOptionGroup/GOptionEntry/GTranslateFunc` 兼容层；`GOptionEntry` 使用 GLib 字段顺序，wrapper 在 add entries 时转换为 clib 内部 `COptionEntry` 后复用现有 parser，`g_option_context_set_translate_func()` 复用底层 translate hook，`GError**` 和 translation domain 参数当前为兼容占位。
 - `glib-compat.h` 增加 `GUri` 兼容层；parse/parse_relative/resolve_relative/ref/unref/to_string/get_host/get_path/split/join/escape/unescape wrapper 复用现有 `CUriObject` 与 URI string-layer API，getter 当前返回兼容头内部小缓存指针。
 - `glib-compat.h` 的 GIOChannel 兼容层增加 `GIOStatus`、`GIOError`、`g_io_channel_error_quark()` 和 `g_io_channel_error_from_errno()`；read/write/flush/read_line/read_to_end wrapper 将 clib `0/-1` 与 EOF 状态映射为 `G_IO_STATUS_NORMAL`、`G_IO_STATUS_EOF` 或 `G_IO_STATUS_ERROR`，errno 映射覆盖 GLib 常见 Channel error 常量。
@@ -1618,6 +1618,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 - GSequence 增加有序 `search/lookup` 与半开区间 `range_midpoint`；`search` 复用 lower-bound 插入位置语义，`lookup` 在该位置做等值确认并报告 found。
 - File/Path 增加 `c_file_open_temp_template()`、`c_file_create_temp_template()`、`c_build_pathv()`、`c_build_filenamev()` 和 `c_path_canonicalize()`；模板临时文件要求 `XXXXXX` 占位符，canonicalize 只做字符串级规范化，不解析符号链接。
 - File/Path 增加 `c_mkstemp()`、`c_mkstemp_full()` 和 `c_path_skip_root()`；`c_mkstemp*` 按 GLib 风格原地改写 `XXXXXX` 模板并返回打开 fd，POSIX `c_mkstemp_full()` 支持 mode 和 `O_CLOEXEC`，`c_path_skip_root()` 返回根组件后的借用指针。
+- `glib-compat.h` 的 gstdio 兼容层中 `g_close()` 是接受 `GError**` 的薄 wrapper，返回底层 `c_close()` 状态；不填充 `GError` 对象。
 - Poll 在 POSIX 平台不再依赖非标准 `NFDS_MAX`，改用 `nfds_t` 可表示范围作为溢出边界。
 - MainContext/Source 增加 `ref/unref`、process default、thread default ref、poll func getter/setter、dispatch depth、current source、source name、`CSourceFuncs` 函数表构造、source find/remove、Source `add/remove_poll`、Unix fd tag、child source，以及 MainLoop `ref/unref/get_context/is_running` 入口；自定义 poll func 仍接收 Context 内部 wakeup fd，以保持唤醒语义。
 - MainContext 增加 `c_context_invoke_full()` 和 `c_context_get_time()`；`invoke_full` 的 destroy notify 在任务执行后或 Context 释放丢弃待执行任务时调用，时间查询复用单调微秒时钟。

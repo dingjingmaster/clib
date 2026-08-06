@@ -340,7 +340,20 @@ static inline gchar** g_strsplit_set (const gchar* string, const gchar* delimite
 #define g_mkdir c_mkdir
 #define g_open c_open
 #define g_creat c_creat
-#define g_close c_close
+
+static inline gint g_close (gint fd, GError** error)
+{
+    (void)error;
+    return c_close (fd);
+}
+
+static inline gint g_file_open_tmp (const gchar* tmpl, gchar** nameUsed, GError** error)
+{
+    gint fd = -1;
+
+    (void)error;
+    return c_file_open_temp_template (tmpl == NULL ? "clib-XXXXXX" : tmpl, nameUsed, &fd) == 0 ? fd : -1;
+}
 
 static inline gboolean g_file_get_contents (const gchar* filename, gchar** contents, gsize* length, GError** error)
 {
