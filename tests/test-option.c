@@ -157,18 +157,20 @@ static void test_group_help (void)
     COptionEntry    entries[] = {
         {"quiet", 'q', C_OPTION_ARG_NONE, NULL, C_OPTION_FLAG_NONE, "be quiet", NULL},
         {"hidden", 0, C_OPTION_ARG_NONE, NULL, C_OPTION_FLAG_HIDDEN, "hidden option", NULL},
+        {"old", 0, C_OPTION_ARG_NONE, NULL, C_OPTION_FLAG_DEPRECATED, "old option", NULL},
         {"output", 'o', C_OPTION_ARG_STRING, NULL, C_OPTION_FLAG_NONE, "write output", "PATH"},
         {"mode", 'm', C_OPTION_ARG_STRING, NULL, C_OPTION_FLAG_OPTIONAL_ARG, "set mode", "MODE"},
         {"main-output", 0, C_OPTION_ARG_NONE, NULL, C_OPTION_FLAG_IN_MAIN, "show output controls", NULL},
     };
     char* help;
     assert (context != NULL);
-    assert (c_option_context_add_group (context, "Output", entries, 5) == 0);
+    assert (c_option_context_add_group (context, "Output", entries, 6) == 0);
     assert (c_option_context_set_translate_func (context, translate_option_text, NULL) == 0);
     assert (c_option_context_get_help (context, &help) == 0);
     assert (strcmp (help,
                     "translated summary\n    --main-output  show output controls\nTranslated Output:\n  -q, "
-                    "--quiet  be quiet\n  -o, --output PATH  write output\n  -m, --mode [MODE]  set mode\n") == 0);
+                    "--quiet  be quiet\n    --old (deprecated)  old option\n  -o, --output PATH  write output\n  -m, "
+                    "--mode [MODE]  set mode\n") == 0);
     c_free (help);
     c_option_context_free (context);
 }

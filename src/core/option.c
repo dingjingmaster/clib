@@ -720,6 +720,11 @@ static int c_option_help_append_entry (const COptionContext* context, CString* o
         return -1;
     if (optionalArg && c_string_append_char (output, ']') != 0)
         return -1;
+    if ((entry->flags & C_OPTION_FLAG_DEPRECATED) != 0 &&
+        (c_string_append (output, " (") != 0 ||
+         c_string_append (output, c_option_translate (context, "deprecated")) != 0 ||
+         c_string_append_char (output, ')') != 0))
+        return -1;
     if (entry->description != NULL && (c_string_append (output, "  ") != 0 ||
                                        c_string_append (output, c_option_translate (context, entry->description)) != 0))
         return -1;
