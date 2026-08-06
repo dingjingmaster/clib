@@ -22,6 +22,34 @@ static bool option_group_callback (COptionGroup* group, void* userData)
     return true;
 }
 
+typedef struct
+{
+    int  valueCalls;
+    int  noArgCalls;
+    int  optionalNullCalls;
+    bool failed;
+} OptionCallbackState;
+
+static bool option_arg_callback (const char* optionName, const char* value, void* userData)
+{
+    OptionCallbackState* state = userData;
+
+    if (strcmp (optionName, "--callback") == 0 && value != NULL && strcmp (value, "payload") == 0) {
+        state->valueCalls++;
+        return true;
+    }
+    if (strcmp (optionName, "-x") == 0 && value == NULL) {
+        state->noArgCalls++;
+        return true;
+    }
+    if (strcmp (optionName, "--maybe") == 0 && value == NULL) {
+        state->optionalNullCalls++;
+        return true;
+    }
+    state->failed = true;
+    return false;
+}
+
 static const char* translate_option_text (const char* text, void* userData)
 {
     (void)userData;
@@ -178,6 +206,29 @@ static void test_optional_argument (void)
         assert (argumentCount == 2 && arguments[1] == arg2);
     }
     c_free (mode);
+}
+
+static void test_callback_argument (void)
+{
+    OptionCallbackState state = {0};
+    COptionArgFunc      callback = option_arg_callback;
+    COptionEntry        entries[] = {
+        {"callback", 'C', C_OPTION_ARG_CALLBACK, &callback, C_OPTION_FLAG_NONE, NULL, "VALUE"},
+        {"execute", 'x', C_OPTION_ARG_CALLBACK, &callback, C_OPTION_FLAG_NO_ARG, NULL, NULL},
+        {"maybe", 'm', C_OPTION_ARG_CALLBACK, &callback, C_OPTION_FLAG_OPTIONAL_ARG, NULL, "VALUE"},
+    };
+    char   arg0[] = "app";
+    char   arg1[] = "--callback";
+    char   arg2[] = "payload";
+    char   arg3[] = "-x";
+    char   arg4[] = "--maybe";
+    char*  arguments[] = {arg0, arg1, arg2, arg3, arg4, NULL};
+    char** argumentPointer = arguments;
+    int    argumentCount = 5;
+
+    assert (c_option_parse_with_data (&argumentCount, &argumentPointer, entries, 3, false, &state) == 0);
+    assert (state.valueCalls == 1 && state.noArgCalls == 1 && state.optionalNullCalls == 1 && !state.failed);
+    assert (argumentCount == 1);
 }
 
 static void test_option_group_object (void)
@@ -339,6 +390,7 @@ int main (void)
     test_context ();
     test_group_help ();
     test_optional_argument ();
+    test_callback_argument ();
     test_option_group_object ();
     return 0;
 }

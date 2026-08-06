@@ -1151,6 +1151,7 @@ set(
     c_bookmark_file_get_modified_date_time
     c_bookmark_file_get_visited_date_time
     c_option_parse
+    c_option_parse_with_data
     c_option_error_quark
     c_option_context_new
     c_option_context_add_entries

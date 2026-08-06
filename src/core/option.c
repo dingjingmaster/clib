@@ -84,6 +84,40 @@ static bool c_option_entry_has_optional_arg (const COptionEntry* entry)
     return entry->arg != C_OPTION_ARG_NONE && (entry->flags & C_OPTION_FLAG_OPTIONAL_ARG) != 0;
 }
 
+static bool c_option_entry_has_no_arg (const COptionEntry* entry)
+{
+    return entry->arg == C_OPTION_ARG_CALLBACK && (entry->flags & C_OPTION_FLAG_NO_ARG) != 0;
+}
+
+static int c_option_callback_name (const COptionEntry* entry, char shortName, char** name)
+{
+    size_t length;
+
+    if (shortName != '\0') {
+        *name = c_strdup ("- ");
+        if (*name == NULL)
+            return -1;
+        (*name)[1] = shortName;
+        return 0;
+    }
+    if (entry->longName == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    length = strlen (entry->longName);
+    if (length > SIZE_MAX - 3) {
+        errno = EOVERFLOW;
+        return -1;
+    }
+    *name = c_malloc (length + 3);
+    if (*name == NULL)
+        return -1;
+    (*name)[0] = '-';
+    (*name)[1] = '-';
+    memcpy (*name + 2, entry->longName, length + 1);
+    return 0;
+}
+
 static int c_option_append_string_array (void* target, const char* value)
 {
     char** values;
@@ -116,7 +150,7 @@ static int c_option_append_string_array (void* target, const char* value)
     return 0;
 }
 
-static int c_option_value (const COptionEntry* entry, const char* value)
+static int c_option_value (const COptionEntry* entry, const char* optionName, const char* value, void* userData)
 {
     int64_t  integerValue;
     uint64_t unsignedValue;
@@ -127,6 +161,20 @@ static int c_option_value (const COptionEntry* entry, const char* value)
     if (entry->arg == C_OPTION_ARG_NONE) {
         if (entry->target != NULL)
             *(bool*)entry->target = (entry->flags & C_OPTION_FLAG_REVERSE) == 0;
+        return 0;
+    }
+    if (entry->arg == C_OPTION_ARG_CALLBACK) {
+        COptionArgFunc callback;
+
+        if (entry->target == NULL || optionName == NULL) {
+            errno = EINVAL;
+            return -1;
+        }
+        callback = *(COptionArgFunc*)entry->target;
+        if (callback == NULL || !callback (optionName, value, userData)) {
+            errno = EINVAL;
+            return -1;
+        }
         return 0;
     }
     if (value == NULL) {
@@ -207,7 +255,7 @@ static int c_option_value (const COptionEntry* entry, const char* value)
 }
 
 static int c_option_parse_full (int* argc, char*** argv, const COptionEntry* entries, size_t count, bool ignoreUnknown,
-                                bool strictPosix)
+                                bool strictPosix, void* userData)
 {
     int                 readIndex;
     int                 writeIndex = 1;
@@ -254,15 +302,29 @@ static int c_option_parse_full (int* argc, char*** argv, const COptionEntry* ent
                 errno = EINVAL;
                 return -1;
             }
-            if (value == NULL && entry->arg != C_OPTION_ARG_NONE && !c_option_entry_has_optional_arg (entry)) {
+            if (value != NULL && c_option_entry_has_no_arg (entry)) {
+                errno = EINVAL;
+                return -1;
+            }
+            if (value == NULL && entry->arg != C_OPTION_ARG_NONE && !c_option_entry_has_optional_arg (entry) &&
+                !c_option_entry_has_no_arg (entry)) {
                 if (++readIndex >= argumentCount) {
                     errno = EINVAL;
                     return -1;
                 }
                 value = arguments[readIndex];
             }
-            if ((value != NULL || !c_option_entry_has_optional_arg (entry)) && c_option_value (entry, value) != 0)
-                return -1;
+            if (value != NULL || !c_option_entry_has_optional_arg (entry) || entry->arg == C_OPTION_ARG_CALLBACK) {
+                char* optionName = NULL;
+                int   result;
+
+                if (entry->arg == C_OPTION_ARG_CALLBACK && c_option_callback_name (entry, '\0', &optionName) != 0)
+                    return -1;
+                result = c_option_value (entry, optionName, value, userData);
+                c_free (optionName);
+                if (result != 0)
+                    return -1;
+            }
             continue;
         }
         if (!endOptions && argument[0] == '-' && argument[1] != '\0' && argument[1] != '-') {
@@ -277,19 +339,30 @@ static int c_option_parse_full (int* argc, char*** argv, const COptionEntry* ent
                 }
                 value = NULL;
                 if (entry->arg != C_OPTION_ARG_NONE) {
-                    if (argument[index + 1] != '\0')
+                    if (argument[index + 1] != '\0' && !c_option_entry_has_no_arg (entry))
                         value = argument + index + 1;
-                    else if (!c_option_entry_has_optional_arg (entry))
+                    else if (!c_option_entry_has_optional_arg (entry) && !c_option_entry_has_no_arg (entry))
                         value = ++readIndex < argumentCount ? arguments[readIndex] : NULL;
-                    if (value == NULL && !c_option_entry_has_optional_arg (entry)) {
+                    if (value == NULL && !c_option_entry_has_optional_arg (entry) &&
+                        !c_option_entry_has_no_arg (entry)) {
                         errno = EINVAL;
                         return -1;
                     }
-                    if (value != NULL && c_option_value (entry, value) != 0)
-                        return -1;
+                    if (value != NULL || entry->arg == C_OPTION_ARG_CALLBACK) {
+                        char* optionName = NULL;
+                        int   result;
+
+                        if (entry->arg == C_OPTION_ARG_CALLBACK &&
+                            c_option_callback_name (entry, argument[index], &optionName) != 0)
+                            return -1;
+                        result = c_option_value (entry, optionName, value, userData);
+                        c_free (optionName);
+                        if (result != 0)
+                            return -1;
+                    }
                     break;
                 }
-                if (c_option_value (entry, NULL) != 0)
+                if (c_option_value (entry, NULL, NULL, userData) != 0)
                     return -1;
             }
             continue;
@@ -300,7 +373,8 @@ static int c_option_parse_full (int* argc, char*** argv, const COptionEntry* ent
             break;
         }
         if (remaining != NULL) {
-            if (remaining->arg != C_OPTION_ARG_STRING_ARRAY || c_option_value (remaining, argument) != 0)
+            if (remaining->arg != C_OPTION_ARG_STRING_ARRAY ||
+                c_option_value (remaining, NULL, argument, userData) != 0)
                 return -1;
             continue;
         }
@@ -313,7 +387,13 @@ static int c_option_parse_full (int* argc, char*** argv, const COptionEntry* ent
 
 int c_option_parse (int* argc, char*** argv, const COptionEntry* entries, size_t count, bool ignoreUnknown)
 {
-    return c_option_parse_full (argc, argv, entries, count, ignoreUnknown, false);
+    return c_option_parse_with_data (argc, argv, entries, count, ignoreUnknown, NULL);
+}
+
+int c_option_parse_with_data (int* argc, char*** argv, const COptionEntry* entries, size_t count, bool ignoreUnknown,
+                              void* userData)
+{
+    return c_option_parse_full (argc, argv, entries, count, ignoreUnknown, false, userData);
 }
 
 CQuark c_option_error_quark (void)
@@ -574,7 +654,8 @@ int c_option_context_get_help (const COptionContext* context, char** help)
                        : entry->arg == C_OPTION_ARG_STRING_ARRAY ? " STRINGS"
                        : entry->arg == C_OPTION_ARG_UINT64       ? " UINT64"
                        : entry->arg == C_OPTION_ARG_UINT32       ? " UINT32"
-                                                                 : "";
+                       : entry->arg == C_OPTION_ARG_CALLBACK && !c_option_entry_has_no_arg (entry) ? " ARG"
+                                                                                                   : "";
         optionalArg = c_option_entry_has_optional_arg (entry);
         argumentDisplay =
             optionalArg && entry->argDescription == NULL && argumentName[0] == ' ' ? argumentName + 1 : argumentName;
@@ -648,7 +729,7 @@ int c_option_context_parse (COptionContext* context, int* argc, char*** argv, bo
         }
     }
     if (c_option_parse_full (argc, argv, context->entries, context->count, ignoreUnknown || context->ignoreUnknown,
-                             context->strictPosix) != 0)
+                             context->strictPosix, context->callbackData) != 0)
         return -1;
     context->parsed = true;
     for (index = 0; index != context->groupCount; ++index) {

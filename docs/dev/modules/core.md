@@ -717,7 +717,7 @@ Default_Ignorable_Code_Point 范围。
 
 `CBookmarkFile` 在内存中处理 XBEL 子集，支持 URI 项、标题、描述、条目数量、URI 快照、分组批量替换、URI 移动、深复制、get_size、load_from_data/to_file、private/application_info/add_application/icon 和 DateTime 时间兼容命名入口、预定义 XML 实体、加载和序列化；icon 使用 `bookmark:icon` 元数据保存 href 和 MIME 类型，条目 added/modified/visited 以及 application info stamp 均可通过 DateTime 入口按 UTC Unix 秒保存并恢复。`c_bookmark_file_load_from_file()`/`c_bookmark_file_load_from_data_dirs()` 从文件或用户/系统数据目录读取，`c_bookmark_file_save_to_file()` 使用原子替换保存，加载失败保持原对象不变。加载后未修改时原始 XML 文本可 round-trip 保留；首次成功修改后回退到本库稳定序列化格式。
 
-`c_option_parse()` 使用调用方提供的静态选项表解析布尔、字符串、`int64`、`uint64`、`int32`、`uint32`、浮点和字符串数组参数，支持长短选项、内联值、`--` 和剩余参数压缩；`C_OPTION_FLAG_OPTIONAL_ARG` 对带参数选项启用可选内联值，长/短选项无内联值时接受该选项但不消费后续位置参数且不修改 target，有内联值时按原类型解析，help 输出使用 `[ARG]` 标注。未知选项在严格模式返回 `EINVAL` 且不修改 `argc/argv`，`ignoreUnknown` 模式保留未知参数。字符串结果由 clib 分配并由调用方释放。`COptionContext` 可复制摘要、选项定义和带标题的选项分组，生成帮助文本，在解析完成后调用应用层 callback、延迟到 parse 时执行，并在解析后冻结上下文；target 仍由调用方拥有。该接口不访问系统 getopt、环境或 Shell。
+`c_option_parse()` 使用调用方提供的静态选项表解析布尔、字符串、`int64`、`uint64`、`int32`、`uint32`、浮点、字符串数组和 callback 参数，支持长短选项、内联值、`--` 和剩余参数压缩；`C_OPTION_ARG_CALLBACK` 的 entry target 指向 `COptionArgFunc` 变量，`c_option_parse_with_data()` 向 callback 传入 user data，`C_OPTION_FLAG_NO_ARG` 使 callback 以 NULL 值调用，`C_OPTION_FLAG_OPTIONAL_ARG` 使无值 callback 接收 NULL。`C_OPTION_FLAG_OPTIONAL_ARG` 对其他带参数选项启用可选内联值，长/短选项无内联值时接受该选项但不消费后续位置参数且不修改 target，有内联值时按原类型解析，help 输出使用 `[ARG]` 标注。未知选项在严格模式返回 `EINVAL` 且不修改 `argc/argv`，`ignoreUnknown` 模式保留未知参数。字符串结果由 clib 分配并由调用方释放。`COptionContext` 可复制摘要、选项定义和带标题的选项分组，生成帮助文本，在解析完成后调用应用层 callback、延迟到 parse 时执行，并在解析后冻结上下文；target 仍由调用方拥有。该接口不访问系统 getopt、环境或 Shell。
 
 `CMoCatalog` 校验并读取 GNU MO little/big endian 目录，支持内存加载、`c_mo_catalog_load_from_file()` 文件加载和 `c_mo_catalog_load_domain()` 按 locale variants 搜索 `LC_MESSAGES/domain.mo`，提供单数、context、双形式复数和 context+复数查询；context 使用 GNU gettext 的 `context\\004msgid` 键，未命中返回输入消息副本，目录加载失败保持原对象不变。当前不自动修改进程 locale，也不求值 GNU plural 表达式。
 
@@ -1299,6 +1299,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-02 | task | 完成 M9 Markup 回调解析 | 增加 UTF-8 XML-like 嵌套解析、属性/注释/CDATA 回调、转义和公共发布接线 | Markup 定向、ASan/UBSan、全量 CTest 173/173、格式与安装导出通过 |
 | 2026-08-06 | task | 增加 Bookmark 应用信息 DateTime 入口 | 新增 `c_bookmark_file_set/get_application_info_date_time()`，应用 stamp 可通过 `CDateTime` 读写并继续按 UTC Unix 秒保存 | Bookmark 静态/共享、头文件和导出测试通过 |
 | 2026-08-06 | task | 增加 KeyFile 列表转义语义 | 字符串列表支持 `\\n`、`\\t`、`\\r`、`\\s` 读写，未知转义保持 `EILSEQ` 失败 | KeyFile 静态/共享测试通过 |
+| 2026-08-06 | task | 增加 Option callback 参数 | 新增 `C_OPTION_ARG_CALLBACK`、`C_OPTION_FLAG_NO_ARG` 和 `c_option_parse_with_data()`，覆盖必选值、无值和可选 NULL 值 callback | Option 静态/共享和头文件测试通过 |
 | 2026-08-04 | task | 增加 Markup 分块 Context | 增加可跨 UTF-8/标记边界追加输入的拥有型上下文、结束解析和生命周期校验，保持原有一次性 API | Markup 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-04 | task | 增加 Markup 实体解码 | 新增预定义、十进制和十六进制数字实体解码，保持容量查询和非法标量失败语义 | Markup 静态/共享、格式检查和共享库导出测试通过 |
 | 2026-08-02 | task | 完成 M9 Key File 内存解析 | 增加 UTF-8 组/键值解析、查询、修改、确定性序列化和失败原子性 | Key File 静态/共享、ASan/UBSan、全量 CTest 177/177、格式与安装导出通过 |
