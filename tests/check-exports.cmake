@@ -1023,6 +1023,7 @@ set(
     c_scanner_scope_remove_symbol
     c_scanner_set_scope
     c_scanner_get_scope
+    c_scanner_set_scope_0_fallback
     c_scanner_lookup_symbol
     c_scanner_scope_lookup_symbol
     c_scanner_scope_foreach_symbol

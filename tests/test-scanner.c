@@ -142,6 +142,36 @@ static void test_scanner_scope_symbols (void)
     assert (c_scanner_scope_lookup_symbol (NULL, 1, c_string_view_from_cstr ("if"), &value) == -1 && errno == EINVAL);
 }
 
+static void test_scanner_scope_0_fallback (void)
+{
+    CScanner*     scanner;
+    CScannerToken token;
+    int64_t       value = 77;
+
+    scanner = c_scanner_new (c_string_view_from_cstr ("if local"));
+    assert (scanner != NULL);
+    assert (c_scanner_scope_add_symbol (scanner, 0, c_string_view_from_cstr ("if"), 7) == 0);
+    assert (c_scanner_scope_add_symbol (scanner, 2, c_string_view_from_cstr ("local"), 22) == 0);
+    assert (c_scanner_set_scope (scanner, 2, NULL) == 0);
+
+    errno = 0;
+    assert (c_scanner_lookup_symbol (scanner, c_string_view_from_cstr ("if"), &value) == -1 && errno == ENOENT &&
+            value == 77);
+    assert (c_scanner_set_scope_0_fallback (scanner, true) == 0);
+    assert (c_scanner_lookup_symbol (scanner, c_string_view_from_cstr ("if"), &value) == 0 && value == 7);
+    errno = 0;
+    value = 77;
+    assert (c_scanner_scope_lookup_symbol (scanner, 2, c_string_view_from_cstr ("if"), &value) == -1 &&
+            errno == ENOENT && value == 77);
+
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_SYMBOL && token.symbolValue == 7);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_SYMBOL && token.symbolValue == 22);
+    c_scanner_free (scanner);
+
+    errno = 0;
+    assert (c_scanner_set_scope_0_fallback (NULL, true) == -1 && errno == EINVAL);
+}
+
 struct ScannerSymbolVisitData
 {
     size_t  count;
@@ -463,6 +493,7 @@ int main (void)
     test_scanner_tokens ();
     test_scanner_symbols ();
     test_scanner_scope_symbols ();
+    test_scanner_scope_0_fallback ();
     test_scanner_scope_foreach_symbol ();
     test_scanner_errors ();
     test_scanner_peek ();

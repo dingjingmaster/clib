@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-06 | L3 | public-contract, scanner, release | core | task | - | 进行中 | GLib 功能对齐 Scanner scope0 fallback 切片：不做 `g_*` 兼容层，新增 `c_scanner_set_scope_0_fallback()`，开启后当前非 0 scope 的普通符号查询和扫描匹配在未命中当前 scope 时回退 scope 0，指定 scope 查询/遍历仍保持精确 scope；Scanner 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, config-format, release | core | task | - | 进行中 | GLib 功能对齐 Bookmark application_info count0 删除切片：不做 `g_*` 兼容层，`c_bookmark_file_set_app_info()`/`set_application_info()` 在 count 为 0 时删除指定应用记录，缺失 URI 或应用仍返回 `ENOENT`；Bookmark 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, config-format, datetime, release | core | task | - | 进行中 | GLib 功能对齐 Bookmark add_application 时间戳切片：不做 `g_*` 兼容层，`c_bookmark_file_add_application()` 新增或重复注册应用时写入当前 UTC Unix 秒，重复注册继续递增 count；Bookmark 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, config-format, system, release | core | task | - | 进行中 | GLib 功能对齐 Bookmark add_application 默认应用信息切片：不做 `g_*` 兼容层，`c_bookmark_file_add_application()` 在 name 为空时使用当前应用名/程序名回退，在 exec 为空时生成 `程序名 %u`；Bookmark 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |

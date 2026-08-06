@@ -63,6 +63,8 @@ C_API int c_scanner_scope_remove_symbol (CScanner* scanner, uint32_t scope, CStr
 C_API int c_scanner_set_scope (CScanner* scanner, uint32_t scope, uint32_t* previousScope);
 /** @brief 查询当前符号作用域；scanner 为 NULL 时返回 0。 */
 C_API uint32_t c_scanner_get_scope (const CScanner* scanner);
+/** @brief 设置当前非 0 scope 未命中符号时是否回退查询 scope 0；默认关闭。 */
+C_API int c_scanner_set_scope_0_fallback (CScanner* scanner, bool fallback);
 /** @brief 查询已注册符号值；未命中返回 ENOENT 且不修改 value。 */
 C_API int c_scanner_lookup_symbol (const CScanner* scanner, CStringView name, int64_t* value);
 /** @brief 查询指定符号作用域中的已注册符号值；未命中返回 ENOENT 且不修改 value。 */

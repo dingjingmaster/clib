@@ -33,6 +33,7 @@ struct _CScanner
     bool        identifierAsString;
     bool        scanSymbols;
     bool        scanCharacter;
+    bool        scope0Fallback;
     bool        skipCharacters[256];
     uint32_t    scope;
     struct
@@ -72,6 +73,26 @@ static bool c_scanner_symbol_equal (const CScanner* scanner, CStringView text, c
             return false;
     }
     return true;
+}
+
+static bool c_scanner_find_symbol_in_scope (const CScanner* scanner, uint32_t scope, CStringView name, int64_t* value)
+{
+    size_t index;
+
+    for (index = 0; index != scanner->symbolCount; ++index)
+        if (scanner->symbols[index].scope == scope &&
+            c_scanner_symbol_equal (scanner, name, scanner->symbols[index].name, scanner->symbols[index].size)) {
+            *value = scanner->symbols[index].value;
+            return true;
+        }
+    return false;
+}
+
+static bool c_scanner_find_symbol (const CScanner* scanner, uint32_t scope, CStringView name, int64_t* value)
+{
+    if (c_scanner_find_symbol_in_scope (scanner, scope, name, value))
+        return true;
+    return scope != 0 && scanner->scope0Fallback && c_scanner_find_symbol_in_scope (scanner, 0, name, value);
 }
 
 static void c_scanner_advance (CScanner* scanner, size_t end)
@@ -298,31 +319,38 @@ uint32_t c_scanner_get_scope (const CScanner* scanner)
     return scanner == NULL ? 0 : scanner->scope;
 }
 
+int c_scanner_set_scope_0_fallback (CScanner* scanner, bool fallback)
+{
+    if (scanner == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    scanner->scope0Fallback = fallback;
+    return 0;
+}
+
 int c_scanner_scope_lookup_symbol (const CScanner* scanner, uint32_t scope, CStringView name, int64_t* value)
 {
-    size_t index;
-
     if (scanner == NULL || value == NULL || !c_utf8_validate (name)) {
         errno = EINVAL;
         return -1;
     }
-    for (index = 0; index != scanner->symbolCount; ++index)
-        if (scanner->symbols[index].scope == scope &&
-            c_scanner_symbol_equal (scanner, name, scanner->symbols[index].name, scanner->symbols[index].size)) {
-            *value = scanner->symbols[index].value;
-            return 0;
-        }
+    if (c_scanner_find_symbol_in_scope (scanner, scope, name, value))
+        return 0;
     errno = ENOENT;
     return -1;
 }
 
 int c_scanner_lookup_symbol (const CScanner* scanner, CStringView name, int64_t* value)
 {
-    if (scanner == NULL) {
+    if (scanner == NULL || value == NULL || !c_utf8_validate (name)) {
         errno = EINVAL;
         return -1;
     }
-    return c_scanner_scope_lookup_symbol (scanner, scanner->scope, name, value);
+    if (c_scanner_find_symbol (scanner, scanner->scope, name, value))
+        return 0;
+    errno = ENOENT;
+    return -1;
 }
 
 int c_scanner_scope_foreach_symbol (const CScanner* scanner, uint32_t scope, CScannerSymbolFunc func, void* userData)
@@ -618,15 +646,9 @@ int c_scanner_next (CScanner* scanner, CScannerToken* token)
         token->text = (CStringView){scanner->input.data + start, scanner->offset - start};
         token->startOffset = start;
         token->endOffset = scanner->offset;
-        if (scanner->scanSymbols && !scanner->identifierAsString)
-            for (size_t index = 0; index != scanner->symbolCount; ++index)
-                if (scanner->symbols[index].scope == scanner->scope &&
-                    c_scanner_symbol_equal (scanner, token->text, scanner->symbols[index].name,
-                                            scanner->symbols[index].size)) {
-                    token->type = C_SCANNER_TOKEN_SYMBOL;
-                    token->symbolValue = scanner->symbols[index].value;
-                    break;
-                }
+        if (scanner->scanSymbols && !scanner->identifierAsString &&
+            c_scanner_find_symbol (scanner, scanner->scope, token->text, &token->symbolValue))
+            token->type = C_SCANNER_TOKEN_SYMBOL;
         return 0;
     }
     if ((scanner->input.data[start] >= '0' && scanner->input.data[start] <= '9') ||
