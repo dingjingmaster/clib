@@ -88,6 +88,9 @@ C_API void c_regex_match_info_free (CRegexMatchInfo* info);
 /** @brief 判断结果对象是否包含匹配。 */
 C_API bool c_regex_match_info_has_match (const CRegexMatchInfo* info);
 
+/** @brief 返回匹配对象持有的原始输入文本借用视图；info 为 NULL 时返回空视图。 */
+C_API CStringView c_regex_match_info_get_subject (const CRegexMatchInfo* info);
+
 /** @brief 获取完整匹配及所有捕获组的数量。 */
 C_API size_t c_regex_match_info_count (const CRegexMatchInfo* info);
 

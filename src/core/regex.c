@@ -117,6 +117,23 @@ size_t c_regex_get_capture_count (const CRegex* regex)
     return regex == NULL ? 0 : regex->captureCount;
 }
 
+static char* c_regex_text_copy (CStringView text)
+{
+    char* copy;
+
+    if (text.size == SIZE_MAX) {
+        errno = ERANGE;
+        return NULL;
+    }
+    copy = c_malloc (text.size + 1);
+    if (copy == NULL)
+        return NULL;
+    if (text.size != 0)
+        memcpy (copy, text.data, text.size);
+    copy[text.size] = '\0';
+    return copy;
+}
+
 static bool c_regex_char_needs_escape (unsigned char value)
 {
     return value == '\\' || value == '^' || value == '$' || value == '.' || value == '|' || value == '?' ||
@@ -285,6 +302,12 @@ CRegexMatchInfo* c_regex_match_info_new (const CRegex* regex, CStringView text)
         if (info == NULL) {
             return NULL;
         }
+        info->text = c_regex_text_copy (text);
+        if (info->text == NULL) {
+            c_regex_match_info_free (info);
+            return NULL;
+        }
+        info->textSize = text.size;
         info->matched = false;
         return info;
     }
@@ -295,14 +318,13 @@ CRegexMatchInfo* c_regex_match_info_new (const CRegex* regex, CStringView text)
     if (info == NULL) {
         return NULL;
     }
-    info->text = c_memdup (text.data, text.size + 1);
+    info->text = c_regex_text_copy (text);
     info->captures = c_malloc_array (count, sizeof (*info->captures));
     info->code = pcre2_code_copy (regex->code);
     if (info->text == NULL || info->captures == NULL || info->code == NULL) {
         c_regex_match_info_free (info);
         return NULL;
     }
-    info->text[text.size] = '\0';
     if (c_regex_match_captures (regex, c_string_view_from_data (info->text, text.size), info->captures, count,
                                 &info->count) != 0) {
         c_regex_match_info_free (info);
@@ -330,6 +352,13 @@ void c_regex_match_info_free (CRegexMatchInfo* info)
 bool c_regex_match_info_has_match (const CRegexMatchInfo* info)
 {
     return info != NULL && info->matched;
+}
+
+CStringView c_regex_match_info_get_subject (const CRegexMatchInfo* info)
+{
+    if (info == NULL)
+        return c_string_view_from_data (NULL, 0);
+    return c_string_view_from_data (info->text, info->textSize);
 }
 
 size_t c_regex_match_info_count (const CRegexMatchInfo* info)

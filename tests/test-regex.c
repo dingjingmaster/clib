@@ -57,6 +57,7 @@ static void test_regex_match_info (void)
     assert (regex != NULL);
     info = c_regex_match_info_new (regex, c_string_view_from_cstr ("b"));
     assert (info != NULL && c_regex_match_info_has_match (info) && c_regex_match_info_count (info) == 3);
+    assert (c_string_view_equal (c_regex_match_info_get_subject (info), c_string_view_from_cstr ("b")));
     assert (c_regex_match_info_get_capture (info, 2, &capture, &value) == 0 && capture.start == 0 && capture.end == 1 &&
             c_string_view_equal (value, c_string_view_from_cstr ("b")));
     assert (c_regex_match_info_get_capture (info, 1, &capture, &value) == 0 && capture.start == SIZE_MAX &&
@@ -105,6 +106,7 @@ static void test_regex_match_info (void)
     c_regex_match_info_free (info);
     info = c_regex_match_info_new (regex, c_string_view_from_cstr ("c"));
     assert (info != NULL && !c_regex_match_info_has_match (info) && c_regex_match_info_count (info) == 0);
+    assert (c_string_view_equal (c_regex_match_info_get_subject (info), c_string_view_from_cstr ("c")));
     errno = 0;
     assert (c_regex_match_info_expand_references (info, c_string_view_from_cstr ("\\0"), &owned) == -1 &&
             errno == EINVAL);
