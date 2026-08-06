@@ -17,6 +17,8 @@ static void test_regex (void)
 
     regex = c_regex_new (c_string_view_from_cstr ("^(hello|你好)$"), &errorOffset);
     assert (regex != NULL && errorOffset == strlen ("^(hello|你好)$"));
+    assert (c_string_view_equal (c_regex_get_pattern (regex), c_string_view_from_cstr ("^(hello|你好)$")));
+    assert (c_regex_get_capture_count (regex) == 1);
     assert (c_regex_match (regex, c_string_view_from_cstr ("你好"), &matched) == 0 && matched);
     assert (c_regex_match (regex, c_string_view_from_cstr ("world"), &matched) == 0 && !matched);
     errno = 0;

@@ -37,6 +37,10 @@ enum
 C_API CRegex* c_regex_new (CStringView pattern, size_t* errorOffset);
 /** @brief 按 flags 编译 UTF-8 PCRE2 正则表达式。 */
 C_API CRegex* c_regex_new_full (CStringView pattern, unsigned int flags, size_t* errorOffset);
+/** @brief 返回编译正则时使用的 UTF-8 pattern 借用视图；regex 为 NULL 时返回空视图。 */
+C_API CStringView c_regex_get_pattern (const CRegex* regex);
+/** @brief 返回编译 pattern 中的捕获组数量，不包含完整匹配；regex 为 NULL 时返回 0。 */
+C_API size_t c_regex_get_capture_count (const CRegex* regex);
 /** @brief 将 UTF-8 文本转义成可作为正则字面量匹配的 pattern。 */
 C_API int c_regex_escape_string (CStringView text, char** result);
 

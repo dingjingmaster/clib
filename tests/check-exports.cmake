@@ -1003,6 +1003,8 @@ set(
     c_regex_split
     c_regex_new
     c_regex_new_full
+    c_regex_get_pattern
+    c_regex_get_capture_count
     c_regex_escape_string
     c_scanner_free
     c_scanner_add_symbol

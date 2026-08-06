@@ -21,6 +21,9 @@
 struct _CRegex
 {
     pcre2_code* code;
+    char*       pattern;
+    size_t      patternSize;
+    size_t      captureCount;
 };
 
 struct _CRegexMatchInfo
@@ -43,6 +46,8 @@ CRegex* c_regex_new_full (CStringView pattern, unsigned int flags, size_t* error
 {
     CRegex*     regex;
     pcre2_code* code;
+    char*       patternCopy;
+    uint32_t    captureCount;
     PCRE2_SIZE  pcreErrorOffset;
     int         pcreError;
 
@@ -68,14 +73,48 @@ CRegex* c_regex_new_full (CStringView pattern, unsigned int flags, size_t* error
         errno = pcreError == PCRE2_ERROR_NOMEMORY ? ENOMEM : EILSEQ;
         return NULL;
     }
+    if (pcre2_pattern_info (code, PCRE2_INFO_CAPTURECOUNT, &captureCount) != 0) {
+        pcre2_code_free (code);
+        errno = EINVAL;
+        return NULL;
+    }
+    if (pattern.size == SIZE_MAX) {
+        pcre2_code_free (code);
+        errno = ERANGE;
+        return NULL;
+    }
+    patternCopy = c_malloc (pattern.size + 1);
+    if (patternCopy == NULL) {
+        pcre2_code_free (code);
+        return NULL;
+    }
+    if (pattern.size != 0)
+        memcpy (patternCopy, pattern.data, pattern.size);
+    patternCopy[pattern.size] = '\0';
     regex = c_malloc (sizeof (*regex));
     if (regex == NULL) {
+        c_free (patternCopy);
         pcre2_code_free (code);
         return NULL;
     }
     regex->code = code;
+    regex->pattern = patternCopy;
+    regex->patternSize = pattern.size;
+    regex->captureCount = (size_t)captureCount;
     *errorOffset = pattern.size;
     return regex;
+}
+
+CStringView c_regex_get_pattern (const CRegex* regex)
+{
+    if (regex == NULL)
+        return (CStringView){NULL, 0};
+    return c_string_view_from_data (regex->pattern, regex->patternSize);
+}
+
+size_t c_regex_get_capture_count (const CRegex* regex)
+{
+    return regex == NULL ? 0 : regex->captureCount;
 }
 
 static bool c_regex_char_needs_escape (unsigned char value)
@@ -126,6 +165,7 @@ void c_regex_free (CRegex* regex)
 {
     if (regex != NULL) {
         pcre2_code_free (regex->code);
+        c_free (regex->pattern);
         c_free (regex);
     }
 }
