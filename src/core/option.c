@@ -181,7 +181,7 @@ static int c_option_value (const COptionEntry* entry, const char* optionName, co
         errno = EINVAL;
         return -1;
     }
-    if (entry->arg == C_OPTION_ARG_STRING) {
+    if (entry->arg == C_OPTION_ARG_STRING || entry->arg == C_OPTION_ARG_FILENAME) {
         stringValue = c_malloc (strlen (value) + 1);
         if (stringValue == NULL)
             return -1;
@@ -193,7 +193,7 @@ static int c_option_value (const COptionEntry* entry, const char* optionName, co
             c_free (stringValue);
         return 0;
     }
-    if (entry->arg == C_OPTION_ARG_STRING_ARRAY) {
+    if (entry->arg == C_OPTION_ARG_STRING_ARRAY || entry->arg == C_OPTION_ARG_FILENAME_ARRAY) {
         return c_option_append_string_array (entry->target, value);
     }
     if (entry->arg == C_OPTION_ARG_BOOLEAN) {
@@ -373,7 +373,7 @@ static int c_option_parse_full (int* argc, char*** argv, const COptionEntry* ent
             break;
         }
         if (remaining != NULL) {
-            if (remaining->arg != C_OPTION_ARG_STRING_ARRAY ||
+            if ((remaining->arg != C_OPTION_ARG_STRING_ARRAY && remaining->arg != C_OPTION_ARG_FILENAME_ARRAY) ||
                 c_option_value (remaining, NULL, argument, userData) != 0)
                 return -1;
             continue;
@@ -645,15 +645,17 @@ int c_option_context_get_help (const COptionContext* context, char** help)
             if (c_string_append (output, "--") != 0 || c_string_append (output, entry->longName) != 0)
                 goto error;
         }
-        argumentName = entry->argDescription != NULL             ? entry->argDescription
-                       : entry->arg == C_OPTION_ARG_STRING       ? " STRING"
-                       : entry->arg == C_OPTION_ARG_INT64        ? " INT64"
-                       : entry->arg == C_OPTION_ARG_BOOLEAN      ? " BOOLEAN"
-                       : entry->arg == C_OPTION_ARG_DOUBLE       ? " DOUBLE"
-                       : entry->arg == C_OPTION_ARG_INT32        ? " INT32"
-                       : entry->arg == C_OPTION_ARG_STRING_ARRAY ? " STRINGS"
-                       : entry->arg == C_OPTION_ARG_UINT64       ? " UINT64"
-                       : entry->arg == C_OPTION_ARG_UINT32       ? " UINT32"
+        argumentName = entry->argDescription != NULL               ? entry->argDescription
+                       : entry->arg == C_OPTION_ARG_STRING         ? " STRING"
+                       : entry->arg == C_OPTION_ARG_INT64          ? " INT64"
+                       : entry->arg == C_OPTION_ARG_BOOLEAN        ? " BOOLEAN"
+                       : entry->arg == C_OPTION_ARG_DOUBLE         ? " DOUBLE"
+                       : entry->arg == C_OPTION_ARG_INT32          ? " INT32"
+                       : entry->arg == C_OPTION_ARG_STRING_ARRAY   ? " STRINGS"
+                       : entry->arg == C_OPTION_ARG_UINT64         ? " UINT64"
+                       : entry->arg == C_OPTION_ARG_UINT32         ? " UINT32"
+                       : entry->arg == C_OPTION_ARG_FILENAME       ? " FILENAME"
+                       : entry->arg == C_OPTION_ARG_FILENAME_ARRAY ? " FILENAMES"
                        : entry->arg == C_OPTION_ARG_CALLBACK && !c_option_entry_has_no_arg (entry) ? " ARG"
                                                                                                    : "";
         optionalArg = c_option_entry_has_optional_arg (entry);

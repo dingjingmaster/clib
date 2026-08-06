@@ -248,6 +248,8 @@ static void test_option_group_object (void)
     char**          argumentPointer = arguments;
     int             argumentCount = 3;
     char*           help;
+    char*           filename = NULL;
+    char**          filenames = NULL;
 
     assert (context != NULL);
     assert (group != NULL);
@@ -262,6 +264,20 @@ static void test_option_group_object (void)
     assert (c_option_context_get_help (context, &help) == 0 &&
             strcmp (help, "groups\nAdvanced:\n  -d, --debug\n  -q, --quiet\n") == 0);
     c_free (help);
+    {
+        COptionContext* filenameContext = c_option_context_new ("files");
+        COptionEntry    filenameEntries[] = {
+            {"file", 'f', C_OPTION_ARG_FILENAME, &filename, C_OPTION_FLAG_NONE, "input file", NULL},
+            {"include", 'I', C_OPTION_ARG_FILENAME_ARRAY, &filenames, C_OPTION_FLAG_NONE, "include path", "PATH"},
+        };
+
+        assert (filenameContext != NULL);
+        assert (c_option_context_add_entries (filenameContext, filenameEntries, 2) == 0);
+        assert (c_option_context_get_help (filenameContext, &help) == 0 && strstr (help, "--file FILENAME") != NULL &&
+                strstr (help, "--include PATH") != NULL);
+        c_free (help);
+        c_option_context_free (filenameContext);
+    }
     assert (c_option_context_parse (context, &argumentCount, &argumentPointer, false) == 0);
     assert (debug && quiet && argumentCount == 1 && calls == 4);
     c_option_context_free (context);
@@ -278,22 +294,30 @@ int main (void)
     uint64_t size = 0;
     uint32_t port = 0;
     char**   tags = NULL;
+    char*    filename = NULL;
+    char**   filenames = NULL;
     assert (c_option_error_quark () != 0);
-    char  arg0[] = "app";
-    char  arg1[] = "-v";
-    char  arg2[] = "--number=42";
-    char  arg3[] = "--name";
-    char  arg4[] = "demo";
-    char  arg5[] = "rest";
-    char  arg6[] = "--enabled=false";
-    char  arg7[] = "--ratio=1.25";
-    char  arg8[] = "--count=-7";
-    char  arg9[] = "--tag=one";
-    char  arg10[] = "--tag";
-    char  arg11[] = "two";
-    char  arg12[] = "--size=18446744073709551615";
-    char  arg13[] = "--port=65535";
-    char* arguments[] = {arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, NULL};
+    char         arg0[] = "app";
+    char         arg1[] = "-v";
+    char         arg2[] = "--number=42";
+    char         arg3[] = "--name";
+    char         arg4[] = "demo";
+    char         arg5[] = "rest";
+    char         arg6[] = "--enabled=false";
+    char         arg7[] = "--ratio=1.25";
+    char         arg8[] = "--count=-7";
+    char         arg9[] = "--tag=one";
+    char         arg10[] = "--tag";
+    char         arg11[] = "two";
+    char         arg12[] = "--size=18446744073709551615";
+    char         arg13[] = "--port=65535";
+    char         arg14[] = "--file";
+    char         arg15[] = "input.txt";
+    char         arg16[] = "--include=inc1";
+    char         arg17[] = "--include";
+    char         arg18[] = "inc2";
+    char*        arguments[] = {arg0,  arg1,  arg2,  arg3,  arg4,  arg5,  arg6,  arg7,  arg8,  arg9,
+                                arg10, arg11, arg12, arg13, arg14, arg15, arg16, arg17, arg18, NULL};
     COptionEntry entries[] = {
         {"verbose", 'v', C_OPTION_ARG_NONE, &verbose, C_OPTION_FLAG_NONE, NULL, NULL},
         {"number", 'n', C_OPTION_ARG_INT64, &number, C_OPTION_FLAG_NONE, NULL, NULL},
@@ -304,43 +328,50 @@ int main (void)
         {"tag", 't', C_OPTION_ARG_STRING_ARRAY, &tags, C_OPTION_FLAG_NONE, NULL, NULL},
         {"size", 's', C_OPTION_ARG_UINT64, &size, C_OPTION_FLAG_NONE, NULL, NULL},
         {"port", 'p', C_OPTION_ARG_UINT32, &port, C_OPTION_FLAG_NONE, NULL, NULL},
+        {"file", 'f', C_OPTION_ARG_FILENAME, &filename, C_OPTION_FLAG_NONE, NULL, NULL},
+        {"include", 'I', C_OPTION_ARG_FILENAME_ARRAY, &filenames, C_OPTION_FLAG_NONE, NULL, NULL},
     };
-    int    argumentCount = 14;
+    int    argumentCount = 19;
     char** argumentPointer = arguments;
-    assert (c_option_parse (&argumentCount, &argumentPointer, entries, 9, false) == 0);
+    assert (c_option_parse (&argumentCount, &argumentPointer, entries, 11, false) == 0);
     assert (verbose && number == 42 && name != NULL && strcmp (name, "demo") == 0 && !enabled && ratio == 1.25 &&
             count == -7 && size == UINT64_MAX && port == UINT32_C (65535));
     assert (tags != NULL && strcmp (tags[0], "one") == 0 && strcmp (tags[1], "two") == 0 && tags[2] == NULL);
+    assert (filename != NULL && strcmp (filename, "input.txt") == 0);
+    assert (filenames != NULL && strcmp (filenames[0], "inc1") == 0 && strcmp (filenames[1], "inc2") == 0 &&
+            filenames[2] == NULL);
     assert (argumentCount == 2 && strcmp (arguments[1], "rest") == 0);
     c_free (name);
+    c_free (filename);
     c_strv_free (tags, 2);
+    c_strv_free (filenames, 2);
     enabled = true;
     {
         char*  booleanArguments[] = {arg0, "--enabled", "true", NULL};
         char** booleanArgumentPointer = booleanArguments;
         int    booleanArgumentCount = 3;
-        assert (c_option_parse (&booleanArgumentCount, &booleanArgumentPointer, entries, 9, false) == 0 && enabled);
+        assert (c_option_parse (&booleanArgumentCount, &booleanArgumentPointer, entries, 11, false) == 0 && enabled);
     }
     {
         char*  booleanArguments[] = {arg0, "--enabled=maybe", NULL};
         char** booleanArgumentPointer = booleanArguments;
         int    booleanArgumentCount = 2;
         errno = 0;
-        assert (c_option_parse (&booleanArgumentCount, &booleanArgumentPointer, entries, 9, false) == -1 &&
+        assert (c_option_parse (&booleanArgumentCount, &booleanArgumentPointer, entries, 11, false) == -1 &&
                 errno == EINVAL);
     }
     {
         char*  doubleArguments[] = {arg0, "--ratio", "2.5", NULL};
         char** doubleArgumentPointer = doubleArguments;
         int    doubleArgumentCount = 3;
-        assert (c_option_parse (&doubleArgumentCount, &doubleArgumentPointer, entries, 9, false) == 0 && ratio == 2.5);
+        assert (c_option_parse (&doubleArgumentCount, &doubleArgumentPointer, entries, 11, false) == 0 && ratio == 2.5);
     }
     {
         char*  integerArguments[] = {arg0, "--count=2147483648", NULL};
         char** integerArgumentPointer = integerArguments;
         int    integerArgumentCount = 2;
         errno = 0;
-        assert (c_option_parse (&integerArgumentCount, &integerArgumentPointer, entries, 9, false) == -1 &&
+        assert (c_option_parse (&integerArgumentCount, &integerArgumentPointer, entries, 11, false) == -1 &&
                 errno == ERANGE && count == -7);
     }
     {
@@ -348,7 +379,7 @@ int main (void)
         char** unsignedArgumentPointer = unsignedArguments;
         int    unsignedArgumentCount = 2;
         errno = 0;
-        assert (c_option_parse (&unsignedArgumentCount, &unsignedArgumentPointer, entries, 9, false) == -1 &&
+        assert (c_option_parse (&unsignedArgumentCount, &unsignedArgumentPointer, entries, 11, false) == -1 &&
                 errno == EINVAL && size == UINT64_MAX);
     }
     {
@@ -356,17 +387,17 @@ int main (void)
         char** wideArgumentPointer = wideArguments;
         int    wideArgumentCount = 2;
         errno = 0;
-        assert (c_option_parse (&wideArgumentCount, &wideArgumentPointer, entries, 9, false) == -1 && errno == ERANGE &&
-                port == UINT32_C (65535));
+        assert (c_option_parse (&wideArgumentCount, &wideArgumentPointer, entries, 11, false) == -1 &&
+                errno == ERANGE && port == UINT32_C (65535));
     }
     {
         char*  unknownArguments[] = {arg0, "--unknown", NULL};
         char** unknownPointer = unknownArguments;
         int    unknownCount = 2;
         errno = 0;
-        assert (c_option_parse (&unknownCount, &unknownPointer, entries, 9, false) == -1 && errno == EINVAL &&
+        assert (c_option_parse (&unknownCount, &unknownPointer, entries, 11, false) == -1 && errno == EINVAL &&
                 unknownCount == 2 && unknownPointer == unknownArguments);
-        assert (c_option_parse (&unknownCount, &unknownPointer, entries, 9, true) == 0 && unknownCount == 2 &&
+        assert (c_option_parse (&unknownCount, &unknownPointer, entries, 11, true) == 0 && unknownCount == 2 &&
                 unknownPointer == unknownArguments);
     }
     {
