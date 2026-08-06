@@ -646,14 +646,90 @@ static const char* c_option_translate (const COptionContext* context, const char
     return translated == NULL ? text : translated;
 }
 
-int c_option_context_get_help (const COptionContext* context, char** help)
+static bool c_option_entry_is_help_visible (const COptionEntry* entry)
 {
-    CString*    output;
-    size_t      index;
+    return (entry->flags & C_OPTION_FLAG_HIDDEN) == 0 && (entry->longName == NULL || entry->longName[0] != '\0');
+}
+
+static size_t c_option_group_end (const COptionContext* context, size_t groupIndex)
+{
+    return groupIndex + 1 == context->groupCount ? context->count : context->groups[groupIndex + 1].first;
+}
+
+static bool c_option_entry_group_index (const COptionContext* context, size_t entryIndex, size_t* groupIndex)
+{
+    size_t index;
+
+    for (index = 0; index != context->groupCount; ++index) {
+        if (entryIndex >= context->groups[index].first && entryIndex < c_option_group_end (context, index)) {
+            *groupIndex = index;
+            return true;
+        }
+    }
+    return false;
+}
+
+static int c_option_help_append_entry (const COptionContext* context, CString* output, const COptionEntry* entry)
+{
     char        shortName[3];
     const char* argumentName;
     const char* argumentDisplay;
     bool        optionalArg;
+
+    if (c_string_append (output, "  ") != 0)
+        return -1;
+    if (entry->shortName != '\0') {
+        shortName[0] = '-';
+        shortName[1] = entry->shortName;
+        shortName[2] = '\0';
+        if (c_string_append (output, shortName) != 0)
+            return -1;
+    } else if (entry->longName != NULL && c_string_append (output, "  ") != 0) {
+        return -1;
+    }
+    if (entry->longName != NULL) {
+        if (entry->shortName != '\0' && c_string_append (output, ", ") != 0)
+            return -1;
+        if (c_string_append (output, "--") != 0 || c_string_append (output, entry->longName) != 0)
+            return -1;
+    }
+    argumentName = entry->argDescription != NULL                                               ? entry->argDescription
+                   : entry->arg == C_OPTION_ARG_STRING                                         ? " STRING"
+                   : entry->arg == C_OPTION_ARG_INT64                                          ? " INT64"
+                   : entry->arg == C_OPTION_ARG_BOOLEAN                                        ? " BOOLEAN"
+                   : entry->arg == C_OPTION_ARG_DOUBLE                                         ? " DOUBLE"
+                   : entry->arg == C_OPTION_ARG_INT32                                          ? " INT32"
+                   : entry->arg == C_OPTION_ARG_STRING_ARRAY                                   ? " STRINGS"
+                   : entry->arg == C_OPTION_ARG_UINT64                                         ? " UINT64"
+                   : entry->arg == C_OPTION_ARG_UINT32                                         ? " UINT32"
+                   : entry->arg == C_OPTION_ARG_FILENAME                                       ? " FILENAME"
+                   : entry->arg == C_OPTION_ARG_FILENAME_ARRAY                                 ? " FILENAMES"
+                   : entry->arg == C_OPTION_ARG_CALLBACK && !c_option_entry_has_no_arg (entry) ? " ARG"
+                                                                                               : "";
+    optionalArg = c_option_entry_has_optional_arg (entry);
+    argumentDisplay =
+        optionalArg && entry->argDescription == NULL && argumentName[0] == ' ' ? argumentName + 1 : argumentName;
+    if (optionalArg) {
+        if (c_string_append (output, " [") != 0)
+            return -1;
+    } else if (entry->argDescription != NULL) {
+        if (c_string_append_char (output, ' ') != 0)
+            return -1;
+    }
+    if (c_string_append (output, c_option_translate (context, argumentDisplay)) != 0)
+        return -1;
+    if (optionalArg && c_string_append_char (output, ']') != 0)
+        return -1;
+    if (entry->description != NULL && (c_string_append (output, "  ") != 0 ||
+                                       c_string_append (output, c_option_translate (context, entry->description)) != 0))
+        return -1;
+    return c_string_append_char (output, '\n');
+}
+
+int c_option_context_get_help (const COptionContext* context, char** help)
+{
+    CString* output;
+    size_t   index;
 
     if (context == NULL || help == NULL) {
         errno = EINVAL;
@@ -666,66 +742,38 @@ int c_option_context_get_help (const COptionContext* context, char** help)
         goto error;
     for (index = 0; index != context->count; ++index) {
         const COptionEntry* entry = &context->entries[index];
-        size_t              groupIndex;
-        if ((entry->flags & C_OPTION_FLAG_HIDDEN) != 0 || (entry->longName != NULL && entry->longName[0] == '\0'))
+        size_t              entryGroup;
+
+        if (!c_option_entry_is_help_visible (entry))
             continue;
-        for (groupIndex = 0; groupIndex != context->groupCount; ++groupIndex)
-            if (context->groups[groupIndex].first == index) {
-                if (c_string_append (output, c_option_translate (context, context->groups[groupIndex].title)) != 0 ||
-                    c_string_append_char (output, ':') != 0 || c_string_append_char (output, '\n') != 0)
-                    goto error;
+        if (c_option_entry_group_index (context, index, &entryGroup) && (entry->flags & C_OPTION_FLAG_IN_MAIN) == 0)
+            continue;
+        if (c_option_help_append_entry (context, output, entry) != 0)
+            goto error;
+    }
+    for (index = 0; index != context->groupCount; ++index) {
+        size_t entryIndex;
+        size_t end = c_option_group_end (context, index);
+        bool   hasVisible = false;
+
+        for (entryIndex = context->groups[index].first; entryIndex != end; ++entryIndex) {
+            const COptionEntry* entry = &context->entries[entryIndex];
+            if (c_option_entry_is_help_visible (entry) && (entry->flags & C_OPTION_FLAG_IN_MAIN) == 0) {
+                hasVisible = true;
                 break;
             }
-        if (c_string_append (output, "  ") != 0)
-            goto error;
-        if (entry->shortName != '\0') {
-            shortName[0] = '-';
-            shortName[1] = entry->shortName;
-            shortName[2] = '\0';
-            if (c_string_append (output, shortName) != 0)
-                goto error;
-        } else if (entry->longName != NULL && c_string_append (output, "  ") != 0) {
-            goto error;
         }
-        if (entry->longName != NULL) {
-            if (entry->shortName != '\0' && c_string_append (output, ", ") != 0)
-                goto error;
-            if (c_string_append (output, "--") != 0 || c_string_append (output, entry->longName) != 0)
+        if (!hasVisible)
+            continue;
+        if (c_string_append (output, c_option_translate (context, context->groups[index].title)) != 0 ||
+            c_string_append_char (output, ':') != 0 || c_string_append_char (output, '\n') != 0)
+            goto error;
+        for (entryIndex = context->groups[index].first; entryIndex != end; ++entryIndex) {
+            const COptionEntry* entry = &context->entries[entryIndex];
+            if (c_option_entry_is_help_visible (entry) && (entry->flags & C_OPTION_FLAG_IN_MAIN) == 0 &&
+                c_option_help_append_entry (context, output, entry) != 0)
                 goto error;
         }
-        argumentName = entry->argDescription != NULL               ? entry->argDescription
-                       : entry->arg == C_OPTION_ARG_STRING         ? " STRING"
-                       : entry->arg == C_OPTION_ARG_INT64          ? " INT64"
-                       : entry->arg == C_OPTION_ARG_BOOLEAN        ? " BOOLEAN"
-                       : entry->arg == C_OPTION_ARG_DOUBLE         ? " DOUBLE"
-                       : entry->arg == C_OPTION_ARG_INT32          ? " INT32"
-                       : entry->arg == C_OPTION_ARG_STRING_ARRAY   ? " STRINGS"
-                       : entry->arg == C_OPTION_ARG_UINT64         ? " UINT64"
-                       : entry->arg == C_OPTION_ARG_UINT32         ? " UINT32"
-                       : entry->arg == C_OPTION_ARG_FILENAME       ? " FILENAME"
-                       : entry->arg == C_OPTION_ARG_FILENAME_ARRAY ? " FILENAMES"
-                       : entry->arg == C_OPTION_ARG_CALLBACK && !c_option_entry_has_no_arg (entry) ? " ARG"
-                                                                                                   : "";
-        optionalArg = c_option_entry_has_optional_arg (entry);
-        argumentDisplay =
-            optionalArg && entry->argDescription == NULL && argumentName[0] == ' ' ? argumentName + 1 : argumentName;
-        if (optionalArg) {
-            if (c_string_append (output, " [") != 0)
-                goto error;
-        } else if (entry->argDescription != NULL) {
-            if (c_string_append_char (output, ' ') != 0)
-                goto error;
-        }
-        if (c_string_append (output, c_option_translate (context, argumentDisplay)) != 0)
-            goto error;
-        if (optionalArg && c_string_append_char (output, ']') != 0)
-            goto error;
-        if (entry->description != NULL &&
-            (c_string_append (output, "  ") != 0 ||
-             c_string_append (output, c_option_translate (context, entry->description)) != 0))
-            goto error;
-        if (c_string_append_char (output, '\n') != 0)
-            goto error;
     }
     if (context->description != NULL) {
         if (c_string_append (output, c_option_translate (context, context->description)) != 0 ||
