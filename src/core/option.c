@@ -651,6 +651,17 @@ static bool c_option_entry_is_help_visible (const COptionEntry* entry)
     return (entry->flags & C_OPTION_FLAG_HIDDEN) == 0 && (entry->longName == NULL || entry->longName[0] != '\0');
 }
 
+static bool c_option_context_has_short_name (const COptionContext* context, char shortName)
+{
+    size_t index;
+
+    for (index = 0; index != context->count; ++index) {
+        if (context->entries[index].shortName == shortName)
+            return true;
+    }
+    return false;
+}
+
 static size_t c_option_group_end (const COptionContext* context, size_t groupIndex)
 {
     return groupIndex + 1 == context->groupCount ? context->count : context->groups[groupIndex + 1].first;
@@ -731,6 +742,26 @@ static int c_option_help_append_entry (const COptionContext* context, CString* o
     return c_string_append_char (output, '\n');
 }
 
+static int c_option_help_append_builtin (const COptionContext* context, CString* output)
+{
+    char token = c_option_context_has_short_name (context, 'h') ? '?' : 'h';
+
+    if (!context->helpEnabled)
+        return 0;
+    if (c_string_append (output, c_option_translate (context, "Help Options:")) != 0 ||
+        c_string_append (output, "\n  -") != 0 || c_string_append_char (output, token) != 0 ||
+        c_string_append (output, ", --help  ") != 0 ||
+        c_string_append (output, c_option_translate (context, "Show help options")) != 0 ||
+        c_string_append_char (output, '\n') != 0)
+        return -1;
+    if (context->groupCount != 0 &&
+        (c_string_append (output, "    --help-all  ") != 0 ||
+         c_string_append (output, c_option_translate (context, "Show all help options")) != 0 ||
+         c_string_append_char (output, '\n') != 0))
+        return -1;
+    return 0;
+}
+
 int c_option_context_get_help (const COptionContext* context, char** help)
 {
     CString* output;
@@ -744,6 +775,8 @@ int c_option_context_get_help (const COptionContext* context, char** help)
     if (output == NULL)
         return -1;
     if (context->summary != NULL && c_string_append_char (output, '\n') != 0)
+        goto error;
+    if (c_option_help_append_builtin (context, output) != 0)
         goto error;
     for (index = 0; index != context->count; ++index) {
         const COptionEntry* entry = &context->entries[index];

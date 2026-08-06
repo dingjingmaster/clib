@@ -93,6 +93,8 @@ static void test_context (void)
     assert (!c_option_context_get_help_enabled (NULL));
     assert (c_option_context_set_help_enabled (context, false) == 0);
     assert (!c_option_context_get_help_enabled (context));
+    assert (c_option_context_get_help (context, &help) == 0 && strcmp (help, "context summary\n") == 0);
+    c_free (help);
     assert (c_option_context_set_help_enabled (context, true) == 0);
     assert (c_option_context_get_help_enabled (context));
     errno = 0;
@@ -103,7 +105,8 @@ static void test_context (void)
     assert (c_option_context_add_entries (context, entries, 2) == 0);
     assert (c_option_context_set_callback (context, check_callback, &called) == 0);
     assert (c_option_context_get_help (context, &help) == 0 &&
-            strcmp (help, "context summary\n  -v, --verbose\n  -q, --quiet\ncontext description\n") == 0);
+            strcmp (help, "context summary\nHelp Options:\n  -h, --help  Show help options\n  -v, --verbose\n  -q, "
+                          "--quiet\ncontext description\n") == 0);
     c_free (help);
     assert (c_system_set_program_name (NULL) == 0);
     arguments[0] = "/tmp/clib-option";
@@ -116,6 +119,17 @@ static void test_context (void)
     assert (c_option_context_parse (context, &argumentCount, &argumentPointer, false) == -1 && errno == EINVAL);
     errno = 0;
     assert (c_option_context_set_summary (context, "late summary") == -1 && errno == EINVAL);
+    c_option_context_free (context);
+
+    context = c_option_context_new (NULL);
+    {
+        COptionEntry helpEntry = {"human", 'h', C_OPTION_ARG_NONE, NULL, C_OPTION_FLAG_NONE, NULL, NULL};
+        assert (context != NULL);
+        assert (c_option_context_add_entries (context, &helpEntry, 1) == 0);
+        assert (c_option_context_get_help (context, &help) == 0 &&
+                strstr (help, "  -?, --help  Show help options\n") != NULL);
+        c_free (help);
+    }
     c_option_context_free (context);
 
     context = c_option_context_new (NULL);
@@ -168,7 +182,8 @@ static void test_group_help (void)
     assert (c_option_context_set_translate_func (context, translate_option_text, NULL) == 0);
     assert (c_option_context_get_help (context, &help) == 0);
     assert (strcmp (help,
-                    "translated summary\n    --main-output  show output controls\nTranslated Output:\n  -q, "
+                    "translated summary\nHelp Options:\n  -h, --help  Show help options\n    --help-all  Show all help "
+                    "options\n    --main-output  show output controls\nTranslated Output:\n  -q, "
                     "--quiet  be quiet\n    --old (deprecated)  old option\n  -o, --output PATH  write output\n  -m, "
                     "--mode [MODE]  set mode\n") == 0);
     c_free (help);
@@ -297,7 +312,8 @@ static void test_option_group_object (void)
     currentMainGroup = c_option_context_get_main_group (context);
     assert (currentMainGroup != NULL && strcmp (c_option_group_get_title (currentMainGroup), "Main") == 0);
     assert (c_option_context_get_help (context, &help) == 0 &&
-            strcmp (help, "groups\nAdvanced:\n  -d, --debug\n  -q, --quiet\n") == 0);
+            strcmp (help, "groups\nHelp Options:\n  -h, --help  Show help options\n    --help-all  Show all help "
+                          "options\nAdvanced:\n  -d, --debug\n  -q, --quiet\n") == 0);
     c_free (help);
     {
         COptionContext* filenameContext = c_option_context_new ("files");
