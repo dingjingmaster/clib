@@ -189,6 +189,7 @@ C_API CArray* c_array_copy (const CArray* array, CElementCopyFunc copy, void* us
  */
 C_API int  c_array_to_data (CArray* array, void** data, size_t* size);
 C_API int  c_array_sort (CArray* array, CCompareFunc compare);
+C_API bool c_array_binary_search (const CArray* array, const void* target, CCompareFunc compare, size_t* index);
 C_API void c_array_foreach (CArray* array, CVisitFunc visit, void* userData);
 
 C_END_EXTERN_C

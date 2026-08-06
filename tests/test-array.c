@@ -22,6 +22,14 @@ static size_t gsDestroyCount;
 static size_t gsCopyCount;
 static size_t gsCopyFailAt = SIZE_MAX;
 
+static int compare_ints (const void* left, const void* right)
+{
+    int leftValue = *(const int*)left;
+    int rightValue = *(const int*)right;
+
+    return (leftValue > rightValue) - (leftValue < rightValue);
+}
+
 static void destroy_resource (void* element)
 {
     Resource* resource = (Resource*)element;
@@ -103,6 +111,7 @@ int main (void)
     CArray*   copy;
     int*      data;
     size_t    count;
+    size_t    foundIndex;
     Resource  resources[3];
     size_t    index;
 
@@ -122,18 +131,24 @@ int main (void)
     CHECK (c_array_resize (array, 6) == 0);
     CHECK (*(const int*)c_array_get (array, 4) == 0);
     CHECK (c_array_resize (array, 2) == 0);
+    c_array_clear (array);
+    CHECK (c_array_append (array, (int[]){1, 3, 5, 7}, 4) == 0);
+    CHECK (c_array_binary_search (array, &(int){5}, compare_ints, &foundIndex));
+    CHECK (foundIndex == 2);
+    CHECK (!c_array_binary_search (array, &(int){6}, compare_ints, &foundIndex));
+    CHECK (foundIndex == 3);
 
     copy = c_array_copy (array, NULL, NULL, NULL);
     CHECK (copy != NULL);
-    CHECK (memcmp (c_array_data (array), c_array_data (copy), 2 * sizeof (int)) == 0);
+    CHECK (memcmp (c_array_data (array), c_array_data (copy), 4 * sizeof (int)) == 0);
     c_array_free (copy);
 
     errno = 0;
     CHECK (c_array_reserve (array, SIZE_MAX) == -1);
     CHECK (errno == EOVERFLOW);
-    CHECK (c_array_size (array) == 2);
+    CHECK (c_array_size (array) == 4);
     CHECK (c_array_to_data (array, (void**)&data, &count) == 0);
-    CHECK (count == 2);
+    CHECK (count == 4);
     free (data);
 
     gsDestroyCount = 0;

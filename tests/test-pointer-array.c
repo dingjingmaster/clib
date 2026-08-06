@@ -42,6 +42,14 @@ static int copy_int (const void* source, void** result, void* userData)
     return 0;
 }
 
+static int compare_int_values (const void* left, const void* right)
+{
+    int leftValue = *(const int*)left;
+    int rightValue = *(const int*)right;
+
+    return (leftValue > rightValue) - (leftValue < rightValue);
+}
+
 static void visit_value (void* value, void* userData)
 {
     (void)value;
@@ -212,6 +220,10 @@ int main (void)
     CHECK (c_pointer_array_extend (copy, source, copy_int, NULL) == 0);
     CHECK (*(int*)c_pointer_array_get (copy, 1) == 5);
     CHECK (c_pointer_array_extend_take (copy, source) == 0);
+    CHECK (*(int*)c_pointer_array_get (copy, 2) == 5);
+    CHECK (c_pointer_array_sort_values (copy, compare_int_values) == 0);
+    CHECK (*(int*)c_pointer_array_get (copy, 0) == 4);
+    CHECK (*(int*)c_pointer_array_get (copy, 1) == 5);
     CHECK (*(int*)c_pointer_array_get (copy, 2) == 5);
 
     gsVisitCount = 0;

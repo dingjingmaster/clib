@@ -212,6 +212,7 @@ C_API int c_pointer_array_to_data (CPointerArray* array, void*** data, size_t* s
  */
 C_API void c_pointer_array_visit (CPointerArray* array, CVisitFunc visit, void* userData);
 C_API int  c_pointer_array_sort (CPointerArray* array, CCompareFunc compare);
+C_API int  c_pointer_array_sort_values (CPointerArray* array, CCompareFunc compare);
 C_API void c_pointer_array_foreach (CPointerArray* array, CVisitFunc visit, void* userData);
 
 C_END_EXTERN_C

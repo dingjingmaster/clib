@@ -1611,6 +1611,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 - `c_uri_build()` 的 host 组件在未设置 `C_URI_FLAGS_ENCODED` 时执行 host-safe percent 编码，保留 unreserved、sub-delims、`:` 和 IPv6 字面量括号，非法空白等字节转为 `%HH`。
 - `CForwardList` 与 `CPointerArray` 的 sort 回调统一按实际元素指针调用，和 `CList` 保持一致；foreach 入口继续复用 visit 语义。
 - `CHashTable` 增加 `ref/unref`、`lookup_extended`、`steal_extended`、`foreach`/`foreach_remove`/`foreach_steal` 兼容别名，以及借用 keys/values 列表和 NULL 结尾 keys 数组导出入口。
+- Array/PointerArray 增加 `c_array_binary_search()` 和 `c_pointer_array_sort_values()`；二分查找按已排序数组返回命中索引，未命中时输出 lower-bound 插入位置。
 - `CAsyncQueue` 增加 `ref/unref`、`push_front`、`remove` 兼容入口；`CThread` 增加 `yield` 入口。
 - `CAsyncQueue` 增加显式 `lock/unlock`、unlocked push/pop/length 入口和按比较函数有序插入入口；unlocked 入口要求调用方已持有队列锁。
 - `CThread` 增加 `ref/unref`、命名构造、名称查询和当前线程对象查询；主线程没有 `CThread` 对象时 current 返回 NULL。

@@ -495,6 +495,11 @@ int c_pointer_array_sort (CPointerArray* array, CCompareFunc compare)
     return 0;
 }
 
+int c_pointer_array_sort_values (CPointerArray* array, CCompareFunc compare)
+{
+    return c_pointer_array_sort (array, compare);
+}
+
 void c_pointer_array_foreach (CPointerArray* array, CVisitFunc visit, void* userData)
 {
     c_pointer_array_visit (array, visit, userData);

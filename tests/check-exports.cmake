@@ -82,6 +82,7 @@ set(
     c_array_is_zero_terminated
     c_array_to_data
     c_array_sort
+    c_array_binary_search
     c_array_foreach
     c_byte_array_append
     c_byte_array_capacity
@@ -917,6 +918,7 @@ set(
     c_pointer_array_to_data
     c_pointer_array_visit
     c_pointer_array_sort
+    c_pointer_array_sort_values
     c_pointer_array_foreach
     c_quark_from_static_string
     c_quark_from_string

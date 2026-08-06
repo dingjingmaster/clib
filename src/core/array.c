@@ -477,6 +477,36 @@ int c_array_sort (CArray* array, CCompareFunc compare)
     return 0;
 }
 
+bool c_array_binary_search (const CArray* array, const void* target, CCompareFunc compare, size_t* index)
+{
+    size_t lower;
+    size_t upper;
+
+    if (array == NULL || target == NULL || compare == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    lower = 0;
+    upper = array->size;
+    while (lower < upper) {
+        size_t midpoint = lower + (upper - lower) / 2u;
+        int    result = compare (array->data + midpoint * array->elementSize, target);
+
+        if (result == 0) {
+            if (index != NULL)
+                *index = midpoint;
+            return true;
+        }
+        if (result < 0)
+            lower = midpoint + 1u;
+        else
+            upper = midpoint;
+    }
+    if (index != NULL)
+        *index = lower;
+    return false;
+}
+
 void c_array_foreach (CArray* array, CVisitFunc visit, void* userData)
 {
     size_t index;
