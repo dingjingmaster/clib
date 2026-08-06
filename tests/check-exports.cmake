@@ -327,6 +327,7 @@ set(
     c_checksum_update
     c_checksum_final
     c_checksum_final_hex
+    c_checksum_get_string
     c_checksum_reset
     c_checksum_copy
     c_checksum_free

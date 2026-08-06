@@ -458,6 +458,33 @@ int c_checksum_final_hex (const CChecksum* context, char* buffer, size_t capacit
     return 0;
 }
 
+int c_checksum_get_string (const CChecksum* context, char** value)
+{
+    char*  result;
+    size_t digestSize;
+    size_t required;
+
+    if (context == NULL || value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    digestSize = c_checksum_get_digest_size (context->type);
+    if (digestSize == 0) {
+        errno = EINVAL;
+        return -1;
+    }
+    required = digestSize * 2;
+    result = c_malloc (required + 1);
+    if (result == NULL)
+        return -1;
+    if (c_checksum_final_hex (context, result, required + 1, &required) != 0) {
+        c_free (result);
+        return -1;
+    }
+    *value = result;
+    return 0;
+}
+
 int c_checksum_reset (CChecksum* context)
 {
     if (context == NULL) {

@@ -581,7 +581,7 @@ Hook，返回 false 的检查型 Hook 会被摘除。调用中追加的新 Hook 
 
 ### 2.14 CSHA256 摘要
 
-`c_checksum_md5()`、`c_checksum_sha1()`、`c_checksum_sha384()`、`c_checksum_sha512()`、`c_checksum_crc32()` 和 `c_checksum_sha256()` 使用标准压缩函数计算一次性摘要，分别输出固定 16/20/48/64/4/32 字节；CRC32 输出 IEEE 标准值的大端字节序。输入使用显式长度，空输入有效；输出由调用方提供，函数不分配内存。MD5/SHA-1 仅用于兼容已有格式或协议。SHA-1 另提供专用上下文；`CChecksum` 提供覆盖六种算法的统一 update/final/reset/copy/free 接口，六种算法上下文均按块增量计算，空消息和 `final` 重复查询不改变上下文，`reset` 保留算法类型，`copy` 产生独立分支。`c_checksum_hmac_sha256()` 使用同一 SHA-256 核心计算一次性 HMAC，支持任意长度密钥和输入。
+`c_checksum_md5()`、`c_checksum_sha1()`、`c_checksum_sha384()`、`c_checksum_sha512()`、`c_checksum_crc32()` 和 `c_checksum_sha256()` 使用标准压缩函数计算一次性摘要，分别输出固定 16/20/48/64/4/32 字节；CRC32 输出 IEEE 标准值的大端字节序。输入使用显式长度，空输入有效；输出由调用方提供，函数不分配内存。MD5/SHA-1 仅用于兼容已有格式或协议。SHA-1 另提供专用上下文；`CChecksum` 提供覆盖六种算法的统一 update/final/reset/copy/free 接口，六种算法上下文均按块增量计算，空消息和 `final` 重复查询不改变上下文，`reset` 保留算法类型，`copy` 产生独立分支。`c_checksum_final_hex()` 将当前摘要输出到调用方缓冲区，`c_checksum_get_string()` 返回当前摘要的小写十六进制拥有型字符串，两者都不结束上下文。`c_checksum_hmac_sha256()` 使用同一 SHA-256 核心计算一次性 HMAC，支持任意长度密钥和输入。
 
 ### 2.15 CUuid UUID
 
@@ -680,7 +680,7 @@ Default_Ignorable_Code_Point 范围。
 `c_scanner_set_skip_characters()` 可替换默认的空格、制表、回车和换行跳过集合。
 `c_scanner_set_scan_hex_dollar()` 可选开启 `$FF` 形式的十六进制整数。
 
-`c_checksum_final_hex()` 将六种通用摘要上下文的当前结果输出为小写十六进制文本，支持容量查询和 `ERANGE` 截断语义。
+`c_checksum_final_hex()` 将六种通用摘要上下文的当前结果输出为小写十六进制文本，支持容量查询和 `ERANGE` 截断语义；`c_checksum_get_string()` 返回同一内容的拥有型字符串。
 `c_scanner_set_integer_as_float()` 可选将整数 token 返回为浮点 token。
 `c_scanner_set_identifier_as_string()` 可选将标识符 token 返回为字符串 token。
 `c_scanner_peek()` 使用当前配置非消费式预读下一 token；成功、EOF 和错误结果均不推进原 scanner 的位置、行列或 finished 状态。
@@ -1474,6 +1474,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-04 | task | 增加 SHA-384/SHA-512 增量上下文 | 统一 `CChecksum` 的 SHA-384/SHA-512 分段 update/final/reset/copy 路径，复用 128 字节压缩函数并处理 128 位长度编码 | Checksum 静态/共享、分段标准向量、独立头和共享库导出通过 |
 | 2026-08-04 | task | 增加 SHA-1 增量上下文 | 统一 `CChecksum` 的 SHA-1 分段 update/final/reset/copy 路径，复用既有 SHA-1 状态机并增加标准向量 | Checksum 静态/共享、分段标准向量、独立头和共享库导出通过 |
 | 2026-08-04 | fix | 收口统一 Checksum 状态存储 | 移除已不再使用的消息缓存，六种统一摘要上下文均只保留按块增量状态 | Checksum 静态/共享、copy/reset/free、格式和全量 CTest 通过 |
+| 2026-08-06 | task | GLib 功能对齐 Checksum hex string | 增加 `c_checksum_get_string()`，返回当前通用摘要上下文的小写十六进制拥有型字符串，复用可重复 final 语义且不结束上下文；不新增 `g_*` 兼容入口 | Checksum 静态/共享、header/export 定向验证通过，完整阶段验证继续 |
 | 2026-08-04 | task | 增加 TimeZone abbreviation 查询 | 保留 TZif ttinfo 缩写表并按 Unix 瞬时查询 EST/EDT 等时区缩写 | TimeZone 定向 8/8、format-check 和共享库导出测试通过 |
 | 2026-08-04 | task | 扩展 TimeZone 规则引用计数 | 增加原子 `ref/unref` 生命周期入口，保留 `free` 单引用兼容行为并覆盖共享引用释放 | TimeZone 静态/共享、导出和全量 CTest 通过 |
 | 2026-08-05 | task | 扩展 TimeZone 构造入口 | 增加标识符、UTC 和固定偏移规则构造，并覆盖固定偏移查询与标识符格式 | TimeZone 静态/共享、导出和全量 CTest通过 |

@@ -1,4 +1,5 @@
 #include <clib/checksum.h>
+#include <clib/memory.h>
 
 #include <assert.h>
 #include <errno.h>
@@ -209,15 +210,24 @@ static void test_checksum_hex (void)
 {
     CChecksum* context = c_checksum_new (C_CHECKSUM_SHA256);
     char       text[65];
+    char*      owned;
     size_t     required = 0;
 
     assert (context != NULL);
     assert (c_checksum_update (context, "abc", 3) == 0);
     assert (c_checksum_final_hex (context, text, sizeof (text), &required) == 0);
     assert (required == 64 && strcmp (text, "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad") == 0);
+    assert (c_checksum_get_string (context, &owned) == 0);
+    assert (strcmp (owned, text) == 0);
+    c_free (owned);
+    assert (c_checksum_get_string (context, &owned) == 0);
+    assert (strcmp (owned, text) == 0);
+    c_free (owned);
     errno = 0;
     assert (c_checksum_final_hex (context, text, 4, &required) == -1 && errno == ERANGE && required == 64 &&
             text[3] == '\0');
+    errno = 0;
+    assert (c_checksum_get_string (context, NULL) == -1 && errno == EINVAL);
     c_checksum_free (context);
 }
 
