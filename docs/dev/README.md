@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-06 | L3 | public-contract, compatibility, uri, release | core | task | - | 进行中 | GLib alignment follow-up P2 URI compat 切片：`glib-compat.h` 增加 `GUri/GUriFlags/GUriError`、parse/ref/unref/to_string/get_host/get_path/split/join/escape/unescape wrapper，复用现有 URI 对象和 string-layer API；阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, compatibility, config-format, release | core | task | - | 进行中 | GLib alignment follow-up P2 Option compat 切片：`glib-compat.h` 增加 `GOptionContext/GOptionGroup/GOptionEntry`、flags/arg 常量和常用 g_ wrapper；wrapper 将 GLib 字段顺序转换为 clib `COptionEntry` 后复用现有 parser；阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, compatibility, io, release | core | task | - | 进行中 | GLib alignment follow-up P2 fileutils compat 切片：`glib-compat.h` 增加 `GError` 占位类型、`g_file_get_contents()` 和 `g_file_set_contents()` wrapper，get 返回 NUL 结尾拥有型缓冲，set 支持 length=-1；阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, io, compatibility, release | core | task | - | 进行中 | GLib alignment follow-up P2 GIOChannel 状态切片：补 `c_channel_get_buffering()`，Channel 记录最近 set_buffering 的 mode/size，`glib-compat.h` 增加 `g_io_channel_set/get_buffered()` 与 `g_io_channel_get_buffer_size()`；阶段验证继续 |

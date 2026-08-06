@@ -74,6 +74,15 @@ int main (void)
     GSequenceIter* sequenceIter;
     GSequenceIter* insertedIter;
     GTree* tree;
+    GUri* uri;
+    gchar* uriText;
+    gchar* joinedUri;
+    gchar* escaped;
+    gchar* unescaped;
+    gchar* splitScheme = NULL;
+    gchar* splitHost = NULL;
+    gchar* splitPath = NULL;
+    gint splitPort = -1;
     GOptionContext* optionContext;
     GOptionGroup* optionGroup;
     gchar* optionName = NULL;
@@ -293,6 +302,42 @@ int main (void)
     g_free (optionHelp);
     g_free (optionName);
     g_option_context_free (optionContext);
+
+    uri = g_uri_parse ("https://example.test:443/a%20b?q=1", G_URI_FLAGS_NONE, NULL);
+    uriText = uri == NULL ? NULL : g_uri_to_string (uri);
+    if (uri == NULL || uriText == NULL || strcmp (g_uri_get_host (uri), "example.test") != 0 ||
+        strcmp (g_uri_get_path (uri), "/a b") != 0 || strcmp (uriText, "https://example.test:443/a%20b?q=1") != 0)
+        return 36;
+    g_free (uriText);
+    g_uri_unref (uri);
+    joinedUri = g_uri_join (G_URI_FLAGS_NONE, "https", NULL, "example.test", 443, "/a b", "q=1", NULL);
+    if (joinedUri == NULL || strcmp (joinedUri, "https://example.test:443/a%20b?q=1") != 0) {
+        g_free (joinedUri);
+        return 36;
+    }
+    g_free (joinedUri);
+    escaped = g_uri_escape_string ("a b", NULL, FALSE);
+    unescaped = g_uri_unescape_string ("a%20b", NULL);
+    if (escaped == NULL || unescaped == NULL || strcmp (escaped, "a%20b") != 0 || strcmp (unescaped, "a b") != 0) {
+        g_free (escaped);
+        g_free (unescaped);
+        return 37;
+    }
+    g_free (escaped);
+    g_free (unescaped);
+    if (!g_uri_split ("https://example.test:8443/path", G_URI_FLAGS_NONE, &splitScheme, NULL, &splitHost, &splitPort,
+                      &splitPath, NULL, NULL, NULL) ||
+        splitScheme == NULL || strcmp (splitScheme, "https") != 0 || splitHost == NULL ||
+        strcmp (splitHost, "example.test") != 0 || splitPort != 8443 || splitPath == NULL ||
+        strcmp (splitPath, "/path") != 0) {
+        g_free (splitScheme);
+        g_free (splitHost);
+        g_free (splitPath);
+        return 38;
+    }
+    g_free (splitScheme);
+    g_free (splitHost);
+    g_free (splitPath);
 
     context = g_main_context_new ();
     source = g_idle_source_new (context, idle_cb, &idleCount);

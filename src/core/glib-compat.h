@@ -28,6 +28,7 @@
 #include <clib/tree.h>
 #include <clib/tree-iterator.h>
 #include <clib/types.h>
+#include <clib/uri.h>
 #include <clib/variant.h>
 #include <clib/variant-builder.h>
 #include <clib/variant-iterator.h>
@@ -84,6 +85,9 @@ typedef CSequenceIterator GSequenceIter;
 typedef CTree GTree;
 typedef CTreeNode GTreeNode;
 typedef CTreeIterator GTreeIter;
+typedef CUriObject GUri;
+typedef CUriFlags GUriFlags;
+typedef CUriError GUriError;
 typedef CHashTable GHashTable;
 typedef struct
 {
@@ -171,6 +175,20 @@ typedef struct
 #define G_OPTION_ARG_FILENAME_ARRAY C_OPTION_ARG_STRING_ARRAY
 #define G_OPTION_ARG_DOUBLE C_OPTION_ARG_DOUBLE
 #define G_OPTION_ARG_INT C_OPTION_ARG_INT32
+
+#define G_URI_FLAGS_NONE C_URI_FLAGS_NONE
+#define G_URI_FLAGS_ENCODED C_URI_FLAGS_ENCODED
+#define G_URI_FLAGS_NON_DNS C_URI_FLAGS_NON_DNS
+#define G_URI_FLAGS_ENCODED_PATH C_URI_FLAGS_ENCODED_PATH
+#define G_URI_FLAGS_ENCODED_QUERY C_URI_FLAGS_ENCODED_QUERY
+#define G_URI_ERROR_FAILED C_URI_ERROR_FAILED
+#define G_URI_ERROR_BAD_SCHEME C_URI_ERROR_BAD_SCHEME
+#define G_URI_ERROR_BAD_HOST C_URI_ERROR_BAD_HOST
+#define G_URI_ERROR_BAD_PORT C_URI_ERROR_BAD_PORT
+#define G_URI_ERROR_BAD_USER C_URI_ERROR_BAD_USER
+#define G_URI_ERROR_BAD_PASSWORD C_URI_ERROR_BAD_PASSWORD
+#define G_URI_ERROR_BAD_QUERY C_URI_ERROR_BAD_QUERY
+#define G_URI_ERROR_BAD_FRAGMENT C_URI_ERROR_BAD_FRAGMENT
 
 #define g_malloc c_malloc
 #define g_malloc0 c_malloc0
@@ -430,6 +448,91 @@ static inline gboolean g_option_context_set_main_group (GOptionContext* context,
 
 #define g_option_group_free c_option_group_free
 #define g_option_group_get_title c_option_group_get_title
+
+static inline GUri* g_uri_parse (const gchar* uriString, GUriFlags flags, GError** error)
+{
+    size_t errorOffset;
+
+    (void)error;
+    (void)flags;
+    return c_uri_object_new (c_string_view_from_cstr (uriString), &errorOffset);
+}
+
+#define g_uri_ref c_uri_object_ref
+#define g_uri_unref c_uri_object_unref
+#define g_uri_error_quark c_uri_error_quark
+
+static inline gchar* g_uri_to_string (GUri* uri)
+{
+    gchar* result = NULL;
+    size_t size;
+
+    return c_uri_object_to_string (uri, &result, &size) == 0 ? result : NULL;
+}
+
+static inline const gchar* g_uri_get_host (GUri* uri)
+{
+    static gchar* gsCompatUriHost;
+    size_t        size;
+
+    c_free (gsCompatUriHost);
+    gsCompatUriHost = NULL;
+    return c_uri_object_dup_host (uri, &gsCompatUriHost, &size) == 0 ? gsCompatUriHost : NULL;
+}
+
+static inline const gchar* g_uri_get_path (GUri* uri)
+{
+    static gchar* gsCompatUriPath;
+    size_t        size;
+
+    c_free (gsCompatUriPath);
+    gsCompatUriPath = NULL;
+    return c_uri_object_dup_component (uri, C_URI_COMPONENT_PATH, &gsCompatUriPath, &size) == 0 ? gsCompatUriPath
+                                                                                                : NULL;
+}
+
+static inline gchar* g_uri_escape_string (const gchar* unescaped, const gchar* reservedCharsAllowed,
+                                          gboolean allowUtf8)
+{
+    gchar* result = NULL;
+    size_t size;
+
+    (void)reservedCharsAllowed;
+    (void)allowUtf8;
+    return c_uri_escape_string (c_string_view_from_cstr (unescaped), &result, &size) == 0 ? result : NULL;
+}
+
+static inline gchar* g_uri_unescape_string (const gchar* escaped, const gchar* illegalCharacters)
+{
+    gchar* result = NULL;
+    size_t size;
+
+    (void)illegalCharacters;
+    return c_uri_unescape_string (c_string_view_from_cstr (escaped), &result, &size) == 0 ? result : NULL;
+}
+
+static inline gboolean g_uri_split (const gchar* uriRef, GUriFlags flags, gchar** scheme, gchar** userinfo,
+                                    gchar** host, gint* port, gchar** path, gchar** query, gchar** fragment,
+                                    GError** error)
+{
+    (void)error;
+    return c_uri_split (c_string_view_from_cstr (uriRef), flags, scheme, userinfo, host, port, path, query, fragment,
+                        NULL) == 0;
+}
+
+static inline gchar* g_uri_join (GUriFlags flags, const gchar* scheme, const gchar* userinfo, const gchar* host,
+                                 gint port, const gchar* path, const gchar* query, const gchar* fragment)
+{
+    gchar* result = NULL;
+    size_t size;
+
+    return c_uri_join_to_string (flags, c_string_view_from_cstr (scheme), c_string_view_from_cstr (userinfo),
+                                 c_string_view_from_cstr (host), port, c_string_view_from_cstr (path),
+                                 c_string_view_from_cstr (query), c_string_view_from_cstr (fragment), &result,
+                                 &size) == 0
+               ? result
+               : NULL;
+}
 
 #define g_array_ref c_array_ref
 #define g_array_unref c_array_unref
