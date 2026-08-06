@@ -469,6 +469,25 @@ int c_channel_get_buffered (const CChannel* channel, bool* buffered)
     return 0;
 }
 
+int c_channel_set_buffer_size (CChannel* channel, size_t size)
+{
+    if (channel == NULL || channel->stream == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    return c_channel_set_buffering (channel, channel->bufferMode, size);
+}
+
+int c_channel_get_buffer_size (const CChannel* channel, size_t* size)
+{
+    if (channel == NULL || channel->stream == NULL || size == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *size = channel->bufferSize;
+    return 0;
+}
+
 int c_channel_get_buffering (const CChannel* channel, CChannelBufferMode* mode, size_t* size)
 {
     if (channel == NULL || channel->stream == NULL || mode == NULL || size == NULL) {

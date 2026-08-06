@@ -89,6 +89,8 @@ C_API int c_channel_tell (const CChannel* channel, long* offset);
 C_API int c_channel_get_flags (const CChannel* channel, unsigned int* flags);
 C_API int c_channel_set_buffered (CChannel* channel, bool buffered);
 C_API int c_channel_get_buffered (const CChannel* channel, bool* buffered);
+C_API int c_channel_set_buffer_size (CChannel* channel, size_t size);
+C_API int c_channel_get_buffer_size (const CChannel* channel, size_t* size);
 C_API int c_channel_set_buffering (CChannel* channel, CChannelBufferMode mode, size_t size);
 C_API int c_channel_get_buffering (const CChannel* channel, CChannelBufferMode* mode, size_t* size);
 C_API int c_channel_set_encoding (CChannel* channel, CCharsetEncoding encoding);

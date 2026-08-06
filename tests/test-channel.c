@@ -81,15 +81,16 @@ int main (void)
     if (c_channel_get_buffered (channel, &buffered) != 0 || !buffered ||
         c_channel_get_buffering (channel, &bufferMode, &bufferSize) != 0 || bufferMode != C_CHANNEL_BUFFER_FULL ||
         bufferSize != 0 || c_channel_set_buffering (channel, C_CHANNEL_BUFFER_LINE, 128) != 0 ||
-        c_channel_get_buffered (channel, &buffered) != 0 || !buffered ||
+        c_channel_get_buffer_size (channel, &bufferSize) != 0 || bufferSize != 128 ||
+        c_channel_set_buffer_size (channel, 256) != 0 ||
         c_channel_get_buffering (channel, &bufferMode, &bufferSize) != 0 || bufferMode != C_CHANNEL_BUFFER_LINE ||
-        bufferSize != 128 || c_channel_set_buffered (channel, false) != 0 ||
-        c_channel_get_buffered (channel, &buffered) != 0 || buffered ||
+        bufferSize != 256 || c_channel_get_buffered (channel, &buffered) != 0 || !buffered ||
+        c_channel_set_buffered (channel, false) != 0 || c_channel_get_buffered (channel, &buffered) != 0 || buffered ||
         c_channel_get_buffering (channel, &bufferMode, &bufferSize) != 0 || bufferMode != C_CHANNEL_BUFFER_NONE ||
         c_channel_get_flags (channel, &flags) != 0 || (flags & C_CHANNEL_FLAG_BUFFERED) != 0 ||
-        c_channel_set_buffered (channel, true) != 0 ||
+        c_channel_set_buffered (channel, true) != 0 || c_channel_set_buffer_size (channel, 512) != 0 ||
         c_channel_get_buffering (channel, &bufferMode, &bufferSize) != 0 || bufferMode != C_CHANNEL_BUFFER_FULL ||
-        bufferSize != 0) {
+        bufferSize != 512) {
         c_channel_close (channel);
         remove (path);
         return 40;
@@ -704,6 +705,14 @@ int main (void)
     errno = 0;
     if (c_channel_get_buffered (NULL, &buffered) != -1 || errno != EINVAL) {
         return 71;
+    }
+    errno = 0;
+    if (c_channel_set_buffer_size (NULL, 64) != -1 || errno != EINVAL) {
+        return 72;
+    }
+    errno = 0;
+    if (c_channel_get_buffer_size (NULL, &bufferSize) != -1 || errno != EINVAL) {
+        return 73;
     }
     return 0;
 }

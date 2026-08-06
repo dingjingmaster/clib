@@ -8,6 +8,7 @@ int main (void)
     CChannel*    channel = NULL;
     CStringView  terminator;
     unsigned int flags;
+    size_t       bufferSize;
     size_t       terminatorPosition;
     bool         closeOnUnref;
     bool         buffered;
@@ -15,6 +16,7 @@ int main (void)
     (void)terminatorPosition;
     (void)terminator;
     (void)flags;
+    (void)bufferSize;
     (void)closeOnUnref;
     (void)buffered;
     assert (c_channel_error_quark () != C_QUARK_INVALID);
@@ -26,6 +28,8 @@ int main (void)
     assert (c_channel_get_flags (channel, &flags) == -1);
     assert (c_channel_set_buffered (channel, true) == -1);
     assert (c_channel_get_buffered (channel, &buffered) == -1);
+    assert (c_channel_set_buffer_size (channel, 64) == -1);
+    assert (c_channel_get_buffer_size (channel, &bufferSize) == -1);
     assert (c_channel_get_line_terminator (channel, &terminator) == -1);
     assert (c_channel_read_line_full (channel, NULL, NULL, &terminatorPosition) == -1);
     return 0;

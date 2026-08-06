@@ -425,6 +425,8 @@ set(
     c_channel_get_flags
     c_channel_set_buffered
     c_channel_get_buffered
+    c_channel_set_buffer_size
+    c_channel_get_buffer_size
     c_channel_set_buffering
     c_channel_get_buffering
     c_channel_set_encoding

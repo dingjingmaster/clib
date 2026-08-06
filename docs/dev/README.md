@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-06 | L3 | public-contract, io, release | core | task | - | 进行中 | GLib 功能对齐 Channel buffer size 切片：不做 `g_*` 兼容层，新增 `c_channel_set_buffer_size()`/`c_channel_get_buffer_size()`，在不改变当前缓冲 mode 的前提下更新/查询 Channel 记录的 setvbuf size；Channel 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, io, error-domain, release | core | task | - | 进行中 | GLib 功能对齐 Channel 错误域切片：不做 `g_*` 兼容层，新增 `CChannelError`、`c_channel_error_quark()` 和 `c_channel_error_from_errno()`，将常见 I/O errno 分类到 channel 错误码，现有 I/O API 仍保持 errno 返回契约；Channel 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, io, release | core | task | - | 进行中 | GLib 功能对齐 Channel buffered 状态切片：不做 `g_*` 兼容层，新增 `c_channel_set_buffered()`/`c_channel_get_buffered()`，作为现有 `C_CHANNEL_BUFFER_FULL`/`NONE` 缓冲模式的布尔便利入口，并与 `C_CHANNEL_FLAG_BUFFERED` 快照一致；Channel 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, random, release | core | task | - | 进行中 | GLib 功能对齐 Random 对象 set_seed 切片：不做 `g_*` 兼容层，新增 `c_random_set_seed()` 用 32 位 seed 重置已有 `CRandom` 到可复现初始序列，与 `c_random_new(seed)` 的 32 位 MT19937 序列一致；Random 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
