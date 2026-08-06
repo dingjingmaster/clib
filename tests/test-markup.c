@@ -240,10 +240,17 @@ static void test_markup_context (void)
     c_markup_context_free (context);
     context = c_markup_context_new (&parser, &state);
     assert (context != NULL);
+    assert (c_markup_context_parse (context, c_string_view_from_cstr ("<root/>")) == 0);
+    assert (c_markup_context_end_parse (context, NULL) == 0);
+    c_markup_context_free (context);
+    context = c_markup_context_new (&parser, &state);
+    assert (context != NULL);
     assert (c_markup_context_get_user_data (context) == &state);
     errno = 0;
     assert (c_markup_context_parse (context, c_string_view_from_cstr ("<a x=\"1\" x=\"2\"/>")) == -1 &&
             errno == EINVAL);
+    errno = 0;
+    assert (c_markup_context_end_parse (context, NULL) == -1 && errno == EINVAL);
     assert (c_markup_context_get_position (context, &offset, &line, &column) == 0);
     assert (offset == strlen ("<a x=\"1\" ") && line == 1 && column == strlen ("<a x=\"1\" ") + 1);
     assert (c_markup_context_get_offset (context, &offset) == 0 && offset == strlen ("<a x=\"1\" "));

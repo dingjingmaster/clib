@@ -875,24 +875,30 @@ int c_markup_context_end_parse (CMarkupContext* context, size_t* errorOffset)
 {
     size_t invalidOffset;
 
-    if (context == NULL || errorOffset == NULL || context->ended) {
+    if (context == NULL || context->ended) {
         errno = EINVAL;
         return -1;
     }
     context->ended = true;
     if (context->error != 0) {
-        *errorOffset = context->errorOffset;
+        if (errorOffset != NULL)
+            *errorOffset = context->errorOffset;
         errno = context->error == C_MARKUP_ERROR_INVALID_UTF8 ? EILSEQ : EINVAL;
         return -1;
     }
     if (c_utf8_validate_with_error (c_string_view_from_data (context->data, context->size), &invalidOffset) != 0) {
         (void)c_markup_context_fail (context, invalidOffset, C_MARKUP_ERROR_INVALID_UTF8);
-        *errorOffset = invalidOffset;
+        if (errorOffset != NULL)
+            *errorOffset = invalidOffset;
         return -1;
     }
-    if (context->parseOffset < context->size || context->stackSize != 0 || !context->seenRoot)
+    if (context->parseOffset < context->size || context->stackSize != 0 || !context->seenRoot) {
+        if (errorOffset != NULL)
+            *errorOffset = context->parseOffset;
         return c_markup_context_fail (context, context->parseOffset, C_MARKUP_ERROR_UNEXPECTED_EOF);
-    *errorOffset = context->size;
+    }
+    if (errorOffset != NULL)
+        *errorOffset = context->size;
     return 0;
 }
 
