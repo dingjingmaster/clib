@@ -787,6 +787,7 @@ int c_bookmark_file_get_mime_type (const CBookmarkFile* bookmark, CStringView ur
 int c_bookmark_file_set_icon (CBookmarkFile* bookmark, CStringView uri, CStringView href, CStringView mimeType)
 {
     CBookmarkItem* item;
+    CStringView    storedMimeType = mimeType;
 
     if (!c_utf8_validate (href) || !c_utf8_validate (mimeType)) {
         errno = EILSEQ;
@@ -794,8 +795,10 @@ int c_bookmark_file_set_icon (CBookmarkFile* bookmark, CStringView uri, CStringV
     }
     if (bookmark == NULL || c_bookmark_add (bookmark, uri, &item) != 0)
         return -1;
+    if (href.size != 0 && mimeType.size == 0)
+        storedMimeType = c_string_view_from_cstr ("application/octet-stream");
     if (c_string_assign_length (item->iconHref, href.data, href.size) != 0 ||
-        c_string_assign_length (item->iconMimeType, mimeType.data, mimeType.size) != 0)
+        c_string_assign_length (item->iconMimeType, storedMimeType.data, storedMimeType.size) != 0)
         return -1;
     c_bookmark_mark_dirty (bookmark);
     return 0;

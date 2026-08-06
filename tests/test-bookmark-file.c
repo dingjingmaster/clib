@@ -83,6 +83,20 @@ int main (void)
     assert (c_bookmark_file_set_icon (bookmark, c_string_view_from_cstr ("https://example.test/a"),
                                       c_string_view_from_cstr ("file:///tmp/icon.png"),
                                       c_string_view_from_cstr ("image/png")) == 0);
+    assert (c_bookmark_file_set_icon (bookmark, c_string_view_from_cstr ("https://example.test/default-icon"),
+                                      c_string_view_from_cstr ("file:///tmp/default.png"),
+                                      (CStringView){NULL, 0}) == 0);
+    {
+        char* iconHref;
+        char* iconMime;
+
+        assert (c_bookmark_file_get_icon (bookmark, c_string_view_from_cstr ("https://example.test/default-icon"),
+                                          &iconHref, &iconMime) == 0);
+        assert (strcmp (iconHref, "file:///tmp/default.png") == 0 &&
+                strcmp (iconMime, "application/octet-stream") == 0);
+        c_free (iconHref);
+        c_free (iconMime);
+    }
     assert (c_bookmark_file_add_group (bookmark, c_string_view_from_cstr ("https://example.test/a"),
                                        c_string_view_from_cstr ("work")) == 0);
     {
