@@ -37,6 +37,7 @@ int main (void)
     long               offset;
     intptr_t           pollHandle;
     int                channelFd;
+    bool               buffered;
 
     remove (path);
     remove (lifecyclePath);
@@ -54,10 +55,18 @@ int main (void)
         remove (path);
         return 43;
     }
-    if (c_channel_get_buffering (channel, &bufferMode, &bufferSize) != 0 || bufferMode != C_CHANNEL_BUFFER_FULL ||
+    if (c_channel_get_buffered (channel, &buffered) != 0 || !buffered ||
+        c_channel_get_buffering (channel, &bufferMode, &bufferSize) != 0 || bufferMode != C_CHANNEL_BUFFER_FULL ||
         bufferSize != 0 || c_channel_set_buffering (channel, C_CHANNEL_BUFFER_LINE, 128) != 0 ||
+        c_channel_get_buffered (channel, &buffered) != 0 || !buffered ||
         c_channel_get_buffering (channel, &bufferMode, &bufferSize) != 0 || bufferMode != C_CHANNEL_BUFFER_LINE ||
-        bufferSize != 128) {
+        bufferSize != 128 || c_channel_set_buffered (channel, false) != 0 ||
+        c_channel_get_buffered (channel, &buffered) != 0 || buffered ||
+        c_channel_get_buffering (channel, &bufferMode, &bufferSize) != 0 || bufferMode != C_CHANNEL_BUFFER_NONE ||
+        c_channel_get_flags (channel, &flags) != 0 || (flags & C_CHANNEL_FLAG_BUFFERED) != 0 ||
+        c_channel_set_buffered (channel, true) != 0 ||
+        c_channel_get_buffering (channel, &bufferMode, &bufferSize) != 0 || bufferMode != C_CHANNEL_BUFFER_FULL ||
+        bufferSize != 0) {
         c_channel_close (channel);
         remove (path);
         return 40;
@@ -664,6 +673,14 @@ int main (void)
     errno = 0;
     if (c_channel_get_close_on_unref (NULL, NULL) != -1 || errno != EINVAL) {
         return 53;
+    }
+    errno = 0;
+    if (c_channel_set_buffered (NULL, true) != -1 || errno != EINVAL) {
+        return 70;
+    }
+    errno = 0;
+    if (c_channel_get_buffered (NULL, &buffered) != -1 || errno != EINVAL) {
+        return 71;
     }
     return 0;
 }

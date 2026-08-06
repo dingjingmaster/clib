@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-06 | L3 | public-contract, io, release | core | task | - | 进行中 | GLib 功能对齐 Channel buffered 状态切片：不做 `g_*` 兼容层，新增 `c_channel_set_buffered()`/`c_channel_get_buffered()`，作为现有 `C_CHANNEL_BUFFER_FULL`/`NONE` 缓冲模式的布尔便利入口，并与 `C_CHANNEL_FLAG_BUFFERED` 快照一致；Channel 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, random, release | core | task | - | 进行中 | GLib 功能对齐 Random 对象 set_seed 切片：不做 `g_*` 兼容层，新增 `c_random_set_seed()` 用 32 位 seed 重置已有 `CRandom` 到可复现初始序列，与 `c_random_new(seed)` 的 32 位 MT19937 序列一致；Random 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, scanner, release | core | task | - | 进行中 | GLib 功能对齐 Scanner scope0 fallback 切片：不做 `g_*` 兼容层，新增 `c_scanner_set_scope_0_fallback()`，开启后当前非 0 scope 的普通符号查询和扫描匹配在未命中当前 scope 时回退 scope 0，指定 scope 查询/遍历仍保持精确 scope；Scanner 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, config-format, release | core | task | - | 进行中 | GLib 功能对齐 Bookmark application_info count0 删除切片：不做 `g_*` 兼容层，`c_bookmark_file_set_app_info()`/`set_application_info()` 在 count 为 0 时删除指定应用记录，缺失 URI 或应用仍返回 `ENOENT`；Bookmark 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
