@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-06 | L3 | public-contract, option, release | core | task | - | 进行中 | GLib 功能对齐 Option optional-arg 切片：不做 `g_*` 兼容层，补 `C_OPTION_FLAG_OPTIONAL_ARG` 解析语义；长/短选项无内联值时不消费后续位置参数，有内联值时按原类型解析，help 使用 `[ARG]` 标注；option/header 定向验证和全量 CTest 324/324 通过，阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, scanner, release | core | task | - | 进行中 | GLib 功能对齐 Scanner lookahead 切片：不做 `g_*` 兼容层，补 `c_scanner_peek()` 非消费式预读下一 token，成功/EOF/错误均不推进原 scanner 状态；scanner/header/export 定向验证和全量 CTest 324/324 通过，阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, regex, release | core | task | - | 进行中 | GLib 功能对齐 Regex literal escape 切片：不做 `g_*` 兼容层，补 `c_regex_escape_string()` 将 UTF-8 文本转为字面量正则 pattern；regex/header/export 定向验证通过，阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, regex, release | core | task | - | 进行中 | GLib 功能对齐 Regex MatchInfo 切片：不做 `g_*` 兼容层，补 `c_regex_match_info_fetch/fetch_named/fetch_all` 拥有型捕获复制；regex/header/export 定向验证通过，阶段验证继续 |

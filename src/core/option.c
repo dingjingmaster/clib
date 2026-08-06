@@ -42,8 +42,8 @@ struct _COptionContext
         COptionGroupCallback preParse;
         COptionGroupCallback postParse;
         void*                callbackData;
-    }*     groups;
-    size_t groupCount;
+    }*                   groups;
+    size_t               groupCount;
     COptionGroupCallback mainPreParse;
     COptionGroupCallback mainPostParse;
     void*                mainCallbackData;
@@ -77,6 +77,11 @@ static const COptionEntry* c_option_remaining (const COptionEntry* entries, size
         if (entries[index].longName != NULL && entries[index].longName[0] == '\0')
             return &entries[index];
     return NULL;
+}
+
+static bool c_option_entry_has_optional_arg (const COptionEntry* entry)
+{
+    return entry->arg != C_OPTION_ARG_NONE && (entry->flags & C_OPTION_FLAG_OPTIONAL_ARG) != 0;
 }
 
 static int c_option_append_string_array (void* target, const char* value)
@@ -249,14 +254,14 @@ static int c_option_parse_full (int* argc, char*** argv, const COptionEntry* ent
                 errno = EINVAL;
                 return -1;
             }
-            if (value == NULL && entry->arg != C_OPTION_ARG_NONE) {
+            if (value == NULL && entry->arg != C_OPTION_ARG_NONE && !c_option_entry_has_optional_arg (entry)) {
                 if (++readIndex >= argumentCount) {
                     errno = EINVAL;
                     return -1;
                 }
                 value = arguments[readIndex];
             }
-            if (c_option_value (entry, value) != 0)
+            if ((value != NULL || !c_option_entry_has_optional_arg (entry)) && c_option_value (entry, value) != 0)
                 return -1;
             continue;
         }
@@ -272,13 +277,15 @@ static int c_option_parse_full (int* argc, char*** argv, const COptionEntry* ent
                 }
                 value = NULL;
                 if (entry->arg != C_OPTION_ARG_NONE) {
-                    value = argument[index + 1] == '\0' ? (++readIndex < argumentCount ? arguments[readIndex] : NULL)
-                                                        : argument + index + 1;
-                    if (value == NULL) {
+                    if (argument[index + 1] != '\0')
+                        value = argument + index + 1;
+                    else if (!c_option_entry_has_optional_arg (entry))
+                        value = ++readIndex < argumentCount ? arguments[readIndex] : NULL;
+                    if (value == NULL && !c_option_entry_has_optional_arg (entry)) {
                         errno = EINVAL;
                         return -1;
                     }
-                    if (c_option_value (entry, value) != 0)
+                    if (value != NULL && c_option_value (entry, value) != 0)
                         return -1;
                     break;
                 }
@@ -517,6 +524,8 @@ int c_option_context_get_help (const COptionContext* context, char** help)
     size_t      index;
     char        shortName[3];
     const char* argumentName;
+    const char* argumentDisplay;
+    bool        optionalArg;
 
     if (context == NULL || help == NULL) {
         errno = EINVAL;
@@ -530,8 +539,7 @@ int c_option_context_get_help (const COptionContext* context, char** help)
     for (index = 0; index != context->count; ++index) {
         const COptionEntry* entry = &context->entries[index];
         size_t              groupIndex;
-        if ((entry->flags & C_OPTION_FLAG_HIDDEN) != 0 ||
-            (entry->longName != NULL && entry->longName[0] == '\0'))
+        if ((entry->flags & C_OPTION_FLAG_HIDDEN) != 0 || (entry->longName != NULL && entry->longName[0] == '\0'))
             continue;
         for (groupIndex = 0; groupIndex != context->groupCount; ++groupIndex)
             if (context->groups[groupIndex].first == index) {
@@ -557,8 +565,8 @@ int c_option_context_get_help (const COptionContext* context, char** help)
             if (c_string_append (output, "--") != 0 || c_string_append (output, entry->longName) != 0)
                 goto error;
         }
-        argumentName = entry->argDescription != NULL            ? entry->argDescription
-                       : entry->arg == C_OPTION_ARG_STRING      ? " STRING"
+        argumentName = entry->argDescription != NULL             ? entry->argDescription
+                       : entry->arg == C_OPTION_ARG_STRING       ? " STRING"
                        : entry->arg == C_OPTION_ARG_INT64        ? " INT64"
                        : entry->arg == C_OPTION_ARG_BOOLEAN      ? " BOOLEAN"
                        : entry->arg == C_OPTION_ARG_DOUBLE       ? " DOUBLE"
@@ -567,11 +575,19 @@ int c_option_context_get_help (const COptionContext* context, char** help)
                        : entry->arg == C_OPTION_ARG_UINT64       ? " UINT64"
                        : entry->arg == C_OPTION_ARG_UINT32       ? " UINT32"
                                                                  : "";
-        if (entry->argDescription != NULL) {
+        optionalArg = c_option_entry_has_optional_arg (entry);
+        argumentDisplay =
+            optionalArg && entry->argDescription == NULL && argumentName[0] == ' ' ? argumentName + 1 : argumentName;
+        if (optionalArg) {
+            if (c_string_append (output, " [") != 0)
+                goto error;
+        } else if (entry->argDescription != NULL) {
             if (c_string_append_char (output, ' ') != 0)
                 goto error;
         }
-        if (c_string_append (output, c_option_translate (context, argumentName)) != 0)
+        if (c_string_append (output, c_option_translate (context, argumentDisplay)) != 0)
+            goto error;
+        if (optionalArg && c_string_append_char (output, ']') != 0)
             goto error;
         if (entry->description != NULL &&
             (c_string_append (output, "  ") != 0 ||
@@ -610,7 +626,8 @@ int c_option_context_parse (COptionContext* context, int* argc, char*** argv, bo
         errno = EINVAL;
         return -1;
     }
-    if (context->mainPreParse != NULL && !context->mainPreParse (&context->mainCallbackGroup, context->mainCallbackData)) {
+    if (context->mainPreParse != NULL &&
+        !context->mainPreParse (&context->mainCallbackGroup, context->mainCallbackData)) {
         errno = EINVAL;
         return -1;
     }
@@ -618,9 +635,9 @@ int c_option_context_parse (COptionContext* context, int* argc, char*** argv, bo
         if (context->groups[index].preParse != NULL) {
             COptionGroup group = {context->groups[index].title,
                                   context->entries + context->groups[index].first,
-                                  index + 1 == context->groupCount ? context->count - context->groups[index].first
-                                                                   : context->groups[index + 1].first -
-                                                                         context->groups[index].first,
+                                  index + 1 == context->groupCount
+                                      ? context->count - context->groups[index].first
+                                      : context->groups[index + 1].first - context->groups[index].first,
                                   context->groups[index].preParse,
                                   context->groups[index].postParse,
                                   context->groups[index].callbackData};
@@ -638,9 +655,9 @@ int c_option_context_parse (COptionContext* context, int* argc, char*** argv, bo
         if (context->groups[index].postParse != NULL) {
             COptionGroup group = {context->groups[index].title,
                                   context->entries + context->groups[index].first,
-                                  index + 1 == context->groupCount ? context->count - context->groups[index].first
-                                                                   : context->groups[index + 1].first -
-                                                                         context->groups[index].first,
+                                  index + 1 == context->groupCount
+                                      ? context->count - context->groups[index].first
+                                      : context->groups[index + 1].first - context->groups[index].first,
                                   context->groups[index].preParse,
                                   context->groups[index].postParse,
                                   context->groups[index].callbackData};
@@ -724,8 +741,8 @@ int c_option_group_add_entries (COptionGroup* group, const COptionEntry* entries
     return 0;
 }
 
-int c_option_group_set_parse_hooks (COptionGroup* group, COptionGroupCallback preParse,
-                                    COptionGroupCallback postParse, void* userData)
+int c_option_group_set_parse_hooks (COptionGroup* group, COptionGroupCallback preParse, COptionGroupCallback postParse,
+                                    void* userData)
 {
     if (group == NULL) {
         errno = EINVAL;

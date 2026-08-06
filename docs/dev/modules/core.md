@@ -716,7 +716,7 @@ Default_Ignorable_Code_Point 范围。
 
 `CBookmarkFile` 在内存中处理 XBEL 子集，支持 URI 项、标题、描述、条目数量、URI 快照、分组批量替换、URI 移动、深复制、get_size、load_from_data/to_file、private/application_info/add_application/icon 和 DateTime 时间兼容命名入口、预定义 XML 实体、加载和序列化；icon 使用 `bookmark:icon` 元数据保存 href 和 MIME 类型，DateTime 时间入口按 UTC Unix 秒保存并恢复。`c_bookmark_file_load_from_file()`/`c_bookmark_file_load_from_data_dirs()` 从文件或用户/系统数据目录读取，`c_bookmark_file_save_to_file()` 使用原子替换保存，加载失败保持原对象不变。加载后未修改时原始 XML 文本可 round-trip 保留；首次成功修改后回退到本库稳定序列化格式。
 
-`c_option_parse()` 使用调用方提供的静态选项表解析布尔、字符串、`int64`、`uint64`、`int32`、`uint32`、浮点和字符串数组参数，支持长短选项、内联值、`--` 和剩余参数压缩；未知选项在严格模式返回 `EINVAL` 且不修改 `argc/argv`，`ignoreUnknown` 模式保留未知参数。字符串结果由 clib 分配并由调用方释放。`COptionContext` 可复制摘要、选项定义和带标题的选项分组，生成帮助文本，在解析完成后调用应用层 callback、延迟到 parse 时执行，并在解析后冻结上下文；target 仍由调用方拥有。该接口不访问系统 getopt、环境或 Shell。
+`c_option_parse()` 使用调用方提供的静态选项表解析布尔、字符串、`int64`、`uint64`、`int32`、`uint32`、浮点和字符串数组参数，支持长短选项、内联值、`--` 和剩余参数压缩；`C_OPTION_FLAG_OPTIONAL_ARG` 对带参数选项启用可选内联值，长/短选项无内联值时接受该选项但不消费后续位置参数且不修改 target，有内联值时按原类型解析，help 输出使用 `[ARG]` 标注。未知选项在严格模式返回 `EINVAL` 且不修改 `argc/argv`，`ignoreUnknown` 模式保留未知参数。字符串结果由 clib 分配并由调用方释放。`COptionContext` 可复制摘要、选项定义和带标题的选项分组，生成帮助文本，在解析完成后调用应用层 callback、延迟到 parse 时执行，并在解析后冻结上下文；target 仍由调用方拥有。该接口不访问系统 getopt、环境或 Shell。
 
 `CMoCatalog` 校验并读取 GNU MO little/big endian 目录，支持内存加载、`c_mo_catalog_load_from_file()` 文件加载和 `c_mo_catalog_load_domain()` 按 locale variants 搜索 `LC_MESSAGES/domain.mo`，提供单数、context、双形式复数和 context+复数查询；context 使用 GNU gettext 的 `context\\004msgid` 键，未命中返回输入消息副本，目录加载失败保持原对象不变。当前不自动修改进程 locale，也不求值 GNU plural 表达式。
 

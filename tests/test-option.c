@@ -43,13 +43,13 @@ static void test_context (void)
         {"verbose", 'v', C_OPTION_ARG_NONE, &verbose, C_OPTION_FLAG_NONE, NULL, NULL},
         {"quiet", 'q', C_OPTION_ARG_NONE, &quiet, C_OPTION_FLAG_NONE, NULL, NULL},
     };
-    char*           help;
-    bool            called = false;
-    char            arg0[] = "app";
-    char            arg1[] = "-v";
-    char*           arguments[] = {arg0, arg1, NULL};
-    char**          argumentPointer = arguments;
-    int             argumentCount = 2;
+    char*  help;
+    bool   called = false;
+    char   arg0[] = "app";
+    char   arg1[] = "-v";
+    char*  arguments[] = {arg0, arg1, NULL};
+    char** argumentPointer = arguments;
+    int    argumentCount = 2;
 
     context = c_option_context_new ("context summary");
     assert (context != NULL && strcmp (c_option_context_get_summary (context), "context summary") == 0);
@@ -72,8 +72,8 @@ static void test_context (void)
     assert (c_option_context_add_entries (context, entries, 2) == 0);
     assert (c_option_context_set_ignore_unknown_options (context, true) == 0);
     {
-        char unknown[] = "--unknown";
-        char* strv[] = {arg0, unknown, arg1, NULL};
+        char   unknown[] = "--unknown";
+        char*  strv[] = {arg0, unknown, arg1, NULL};
         char** strvPointer = strv;
         verbose = false;
         assert (c_option_context_parse_strv (context, &strvPointer) == 0 && verbose && strv[1] == unknown &&
@@ -86,8 +86,8 @@ static void test_context (void)
     assert (c_option_context_add_entries (context, entries, 2) == 0);
     assert (c_option_context_set_strict_posix (context, true) == 0);
     {
-        char rest[] = "rest";
-        char* strv[] = {arg0, rest, arg1, NULL};
+        char   rest[] = "rest";
+        char*  strv[] = {arg0, rest, arg1, NULL};
         char** strvPointer = strv;
         verbose = false;
         assert (c_option_context_parse_strv (context, &strvPointer) == 0 && !verbose && strv[1] == rest &&
@@ -103,17 +103,81 @@ static void test_group_help (void)
         {"quiet", 'q', C_OPTION_ARG_NONE, NULL, C_OPTION_FLAG_NONE, "be quiet", NULL},
         {"hidden", 0, C_OPTION_ARG_NONE, NULL, C_OPTION_FLAG_HIDDEN, "hidden option", NULL},
         {"output", 'o', C_OPTION_ARG_STRING, NULL, C_OPTION_FLAG_NONE, "write output", "PATH"},
+        {"mode", 'm', C_OPTION_ARG_STRING, NULL, C_OPTION_FLAG_OPTIONAL_ARG, "set mode", "MODE"},
     };
-    char*           help;
+    char* help;
     assert (context != NULL);
-    assert (c_option_context_add_group (context, "Output", entries, 3) == 0);
+    assert (c_option_context_add_group (context, "Output", entries, 4) == 0);
     assert (c_option_context_set_translate_func (context, translate_option_text, NULL) == 0);
     assert (c_option_context_get_help (context, &help) == 0);
-    assert (strcmp (help,
-                    "translated summary\nTranslated Output:\n  -q, --quiet  be quiet\n  -o, --output PATH  "
-                    "write output\n") == 0);
+    assert (strcmp (help, "translated summary\nTranslated Output:\n  -q, --quiet  be quiet\n  -o, --output PATH  "
+                          "write output\n  -m, --mode [MODE]  set mode\n") == 0);
     c_free (help);
     c_option_context_free (context);
+}
+
+static void test_optional_argument (void)
+{
+    char*        mode = NULL;
+    COptionEntry entries[] = {
+        {"mode", 'm', C_OPTION_ARG_STRING, &mode, C_OPTION_FLAG_OPTIONAL_ARG, NULL, "MODE"},
+    };
+
+    {
+        char   arg0[] = "app";
+        char   arg1[] = "--mode=auto";
+        char*  arguments[] = {arg0, arg1, NULL};
+        char** argumentPointer = arguments;
+        int    argumentCount = 2;
+
+        assert (c_option_parse (&argumentCount, &argumentPointer, entries, 1, false) == 0);
+        assert (mode != NULL && strcmp (mode, "auto") == 0);
+        assert (argumentCount == 1);
+    }
+    c_free (mode);
+    mode = c_strdup ("default");
+    assert (mode != NULL);
+    {
+        char   arg0[] = "app";
+        char   arg1[] = "--mode";
+        char   arg2[] = "file.txt";
+        char*  arguments[] = {arg0, arg1, arg2, NULL};
+        char** argumentPointer = arguments;
+        int    argumentCount = 3;
+
+        assert (c_option_parse (&argumentCount, &argumentPointer, entries, 1, false) == 0);
+        assert (mode != NULL && strcmp (mode, "default") == 0);
+        assert (argumentCount == 2 && arguments[1] == arg2);
+    }
+    c_free (mode);
+    mode = NULL;
+    {
+        char   arg0[] = "app";
+        char   arg1[] = "-mmanual";
+        char*  arguments[] = {arg0, arg1, NULL};
+        char** argumentPointer = arguments;
+        int    argumentCount = 2;
+
+        assert (c_option_parse (&argumentCount, &argumentPointer, entries, 1, false) == 0);
+        assert (mode != NULL && strcmp (mode, "manual") == 0);
+        assert (argumentCount == 1);
+    }
+    c_free (mode);
+    mode = c_strdup ("short-default");
+    assert (mode != NULL);
+    {
+        char   arg0[] = "app";
+        char   arg1[] = "-m";
+        char   arg2[] = "file.txt";
+        char*  arguments[] = {arg0, arg1, arg2, NULL};
+        char** argumentPointer = arguments;
+        int    argumentCount = 3;
+
+        assert (c_option_parse (&argumentCount, &argumentPointer, entries, 1, false) == 0);
+        assert (mode != NULL && strcmp (mode, "short-default") == 0);
+        assert (argumentCount == 2 && arguments[1] == arg2);
+    }
+    c_free (mode);
 }
 
 static void test_option_group_object (void)
@@ -164,20 +228,20 @@ int main (void)
     uint32_t port = 0;
     char**   tags = NULL;
     assert (c_option_error_quark () != 0);
-    char     arg0[] = "app";
-    char     arg1[] = "-v";
-    char     arg2[] = "--number=42";
-    char     arg3[] = "--name";
-    char     arg4[] = "demo";
-    char     arg5[] = "rest";
-    char     arg6[] = "--enabled=false";
-    char     arg7[] = "--ratio=1.25";
-    char     arg8[] = "--count=-7";
-    char     arg9[] = "--tag=one";
-    char     arg10[] = "--tag";
-    char     arg11[] = "two";
-    char     arg12[] = "--size=18446744073709551615";
-    char     arg13[] = "--port=65535";
+    char  arg0[] = "app";
+    char  arg1[] = "-v";
+    char  arg2[] = "--number=42";
+    char  arg3[] = "--name";
+    char  arg4[] = "demo";
+    char  arg5[] = "rest";
+    char  arg6[] = "--enabled=false";
+    char  arg7[] = "--ratio=1.25";
+    char  arg8[] = "--count=-7";
+    char  arg9[] = "--tag=one";
+    char  arg10[] = "--tag";
+    char  arg11[] = "two";
+    char  arg12[] = "--size=18446744073709551615";
+    char  arg13[] = "--port=65535";
     char* arguments[] = {arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, arg9, arg10, arg11, arg12, arg13, NULL};
     COptionEntry entries[] = {
         {"verbose", 'v', C_OPTION_ARG_NONE, &verbose, C_OPTION_FLAG_NONE, NULL, NULL},
@@ -245,9 +309,9 @@ int main (void)
                 port == UINT32_C (65535));
     }
     {
-        char* unknownArguments[] = {arg0, "--unknown", NULL};
+        char*  unknownArguments[] = {arg0, "--unknown", NULL};
         char** unknownPointer = unknownArguments;
-        int unknownCount = 2;
+        int    unknownCount = 2;
         errno = 0;
         assert (c_option_parse (&unknownCount, &unknownPointer, entries, 9, false) == -1 && errno == EINVAL &&
                 unknownCount == 2 && unknownPointer == unknownArguments);
@@ -255,11 +319,11 @@ int main (void)
                 unknownPointer == unknownArguments);
     }
     {
-        bool  enabledByDefault = true;
-        char* restValues[] = {arg0, "--disable", "input.txt", "--", "--literal", NULL};
-        char** restPointer = restValues;
-        char** remaining = NULL;
-        int    restCount = 5;
+        bool         enabledByDefault = true;
+        char*        restValues[] = {arg0, "--disable", "input.txt", "--", "--literal", NULL};
+        char**       restPointer = restValues;
+        char**       remaining = NULL;
+        int          restCount = 5;
         COptionEntry remainingEntries[] = {
             {"disable", 'd', C_OPTION_ARG_NONE, &enabledByDefault, C_OPTION_FLAG_REVERSE, "disable feature", NULL},
             {C_OPTION_REMAINING, 0, C_OPTION_ARG_STRING_ARRAY, &remaining, C_OPTION_FLAG_NONE, "remaining args", NULL},
@@ -274,6 +338,7 @@ int main (void)
     }
     test_context ();
     test_group_help ();
+    test_optional_argument ();
     test_option_group_object ();
     return 0;
 }
