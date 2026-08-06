@@ -15,3 +15,6 @@ shared: configure
 
 docs: configure
 	doxygen Doxyfile
+
+clean:
+	make -C $(BUILD_DIR) clean
