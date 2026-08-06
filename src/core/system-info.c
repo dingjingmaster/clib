@@ -74,6 +74,29 @@ static int c_system_set_name (char** target, const char* name)
     return 0;
 }
 
+static bool c_system_set_name_once (char** target, const char* name)
+{
+    char* copy;
+    bool  initialized;
+
+    if (name != NULL && name[0] == '\0') {
+        errno = EINVAL;
+        return false;
+    }
+    copy = name == NULL ? NULL : c_strdup (name);
+    if (name != NULL && copy == NULL)
+        return false;
+    c_internal_mutex_lock (&c_system_info_name_mutex);
+    initialized = *target == NULL;
+    if (initialized && copy != NULL) {
+        *target = copy;
+        copy = NULL;
+    }
+    c_internal_mutex_unlock (&c_system_info_name_mutex);
+    c_free (copy);
+    return initialized;
+}
+
 static int c_system_get_name (char** target, char** fallback, char** value)
 {
     const char* source;
@@ -112,6 +135,11 @@ int c_system_get_program_name (char** value)
 int c_system_set_program_name (const char* name)
 {
     return c_system_set_name (&c_system_info_program_name, name);
+}
+
+bool c_system_set_program_name_once (const char* name)
+{
+    return c_system_set_name_once (&c_system_info_program_name, name);
 }
 
 int c_system_get_application_name (char** value)

@@ -1250,6 +1250,7 @@ set(
     c_system_get_user_special_dir
     c_system_get_program_name
     c_system_set_program_name
+    c_system_set_program_name_once
     c_system_get_application_name
     c_system_set_application_name
     c_get_user_name
@@ -1277,6 +1278,7 @@ set(
     c_get_user_special_dir
     c_get_program_name
     c_set_program_name
+    c_set_program_name_once
     c_get_application_name
     c_set_application_name
     c_find_program_in_path

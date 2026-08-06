@@ -77,6 +77,11 @@ int c_set_program_name (const char* name)
     return c_system_set_program_name (name);
 }
 
+bool c_set_program_name_once (const char* name)
+{
+    return c_system_set_program_name_once (name);
+}
+
 int c_get_application_name (char** value)
 {
     return c_system_get_application_name (value);

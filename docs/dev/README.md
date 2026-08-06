@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-06 | L3 | public-contract, system, release | core | task | - | 进行中 | GLib 功能对齐系统工具程序名 once 切片：不做 `g_*` 兼容层，新增 `c_system_set_program_name_once()` 和 `c_set_program_name_once()`，仅在程序名未设置时初始化并返回 true，已设置时不覆盖，NULL 只执行 once 检查，空字符串返回 `EINVAL`；SystemInfo 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, io, release | core | task | - | 进行中 | GLib 功能对齐 Channel read-char 可选 value 切片：不做 `g_*` 兼容层，`c_channel_read_char()` 允许 value 输出为 NULL，成功时仍消费一个字节；Channel 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, io, release | core | task | - | 进行中 | GLib 功能对齐 Channel read/write 可选 transferred 切片：不做 `g_*` 兼容层，`c_channel_read()`、`c_channel_write()`、`c_channel_write_utf8()` 和默认编码写入入口允许 transferred 输出为 NULL，零长度读写仍成功且不移动位置；Channel 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, io, release | core | task | - | 进行中 | GLib 功能对齐 Channel read-line 可选 length 切片：不做 `g_*` 兼容层，`c_channel_read_line()`、`c_channel_read_line_full()`、`c_channel_read_line_utf8()` 和默认编码入口允许 length 输出为 NULL，仍返回拥有型 NUL 终止行缓冲；Channel 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
