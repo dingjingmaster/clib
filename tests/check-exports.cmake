@@ -984,6 +984,7 @@ set(
     c_queue_visit
     c_regex_free
     c_regex_match
+    c_regex_match_from
     c_regex_match_captures
     c_regex_match_info_new
     c_regex_match_info_free

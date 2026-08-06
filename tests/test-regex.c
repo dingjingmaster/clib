@@ -26,6 +26,14 @@ static void test_regex (void)
             errno == ERANGE && count == 2);
     c_regex_free (regex);
 
+    regex = c_regex_new (c_string_view_from_cstr ("a"), &errorOffset);
+    assert (regex != NULL);
+    assert (c_regex_match_from (regex, c_string_view_from_cstr ("ba"), 1, &matched) == 0 && matched);
+    assert (c_regex_match_from (regex, c_string_view_from_cstr ("ba"), 2, &matched) == 0 && !matched);
+    errno = 0;
+    assert (c_regex_match_from (regex, c_string_view_from_cstr ("éa"), 1, &matched) == -1 && errno == EILSEQ);
+    c_regex_free (regex);
+
     regex = c_regex_new (c_string_view_from_cstr ("^(?<first>a)?(?<second>b)$"), &errorOffset);
     assert (regex != NULL);
     assert (c_regex_get_string_number (regex, c_string_view_from_cstr ("first"), &count) == 0 && count == 1);

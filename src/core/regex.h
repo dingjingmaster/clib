@@ -61,6 +61,8 @@ C_API void c_regex_free (CRegex* regex);
  * @note 未匹配不是错误；匹配资源限制由内置适配层统一设置。
  */
 C_API int c_regex_match (const CRegex* regex, CStringView text, bool* matched);
+/** @brief 从指定 UTF-8 字节边界开始执行正则匹配；startOffset 可等于 text.size。 */
+C_API int c_regex_match_from (const CRegex* regex, CStringView text, size_t startOffset, bool* matched);
 
 /**
  * @brief 在 UTF-8 文本中执行匹配并返回捕获范围。
