@@ -13,6 +13,7 @@ typedef struct _CContext       CContext;
 typedef struct _CContextSource CContextSource;
 
 typedef void (*CContextTaskFunc) (void* userData);
+typedef void (*CContextDestroyNotify) (void* userData);
 typedef bool (*CContextSourceQueryFunc) (void* source, int64_t* timeoutUs, bool* ready);
 typedef bool (*CContextSourceDispatchFunc) (void* source);
 typedef bool (*CContextSourcePollFunc) (void* source, CPollFd* pollFd);
@@ -52,6 +53,9 @@ C_API bool c_context_invoke (CContext* context, CContextTaskFunc func, void* use
 
 /** @brief 按优先级投递任务；数值越小越先执行，同优先级保持 FIFO。 */
 C_API bool c_context_invoke_priority (CContext* context, int priority, CContextTaskFunc func, void* userData);
+C_API bool c_context_invoke_full (CContext* context, int priority, CContextTaskFunc func, void* userData,
+                                  CContextDestroyNotify destroyNotify, void* destroyData);
+C_API bool c_context_get_time (CContext* context, int64_t* timeUs);
 
 /** @brief 执行一个待处理任务；mayBlock 为 true 且队列为空时等待。 */
 C_API bool c_context_iteration (CContext* context, bool mayBlock);

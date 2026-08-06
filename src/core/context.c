@@ -58,6 +58,8 @@ typedef struct _CContextTask
 {
     CContextTaskFunc      func;
     void*                 userData;
+    CContextDestroyNotify destroyNotify;
+    void*                 destroyData;
     int                   priority;
     struct _CContextTask* next;
 } CContextTask;
@@ -177,6 +179,8 @@ static void c_context_task_list_free (CContextTask* task)
     while (task != NULL) {
         CContextTask* next = task->next;
 
+        if (task->destroyNotify != NULL)
+            task->destroyNotify (task->destroyData);
         c_free (task);
         task = next;
     }
@@ -304,6 +308,12 @@ bool c_context_invoke (CContext* context, CContextTaskFunc func, void* userData)
 
 bool c_context_invoke_priority (CContext* context, int priority, CContextTaskFunc func, void* userData)
 {
+    return c_context_invoke_full (context, priority, func, userData, NULL, NULL);
+}
+
+bool c_context_invoke_full (CContext* context, int priority, CContextTaskFunc func, void* userData,
+                            CContextDestroyNotify destroyNotify, void* destroyData)
+{
     CContextTask*  task;
     CContextTask** cursor;
 
@@ -317,6 +327,8 @@ bool c_context_invoke_priority (CContext* context, int priority, CContextTaskFun
     }
     task->func = func;
     task->userData = userData;
+    task->destroyNotify = destroyNotify;
+    task->destroyData = destroyData;
     task->priority = priority;
     task->next = NULL;
     c_internal_mutex_lock (&context->mutex);
@@ -337,6 +349,15 @@ bool c_context_invoke_priority (CContext* context, int priority, CContextTaskFun
     return true;
 }
 
+bool c_context_get_time (CContext* context, int64_t* timeUs)
+{
+    if (context == NULL || timeUs == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    return c_time_monotonic_us (timeUs) == 0;
+}
+
 bool c_context_iteration (CContext* context, bool mayBlock)
 {
     CContextTask*   task;
@@ -355,6 +376,8 @@ bool c_context_iteration (CContext* context, bool mayBlock)
             context->head = task->next;
             c_internal_mutex_unlock (&context->mutex);
             task->func (task->userData);
+            if (task->destroyNotify != NULL)
+                task->destroyNotify (task->destroyData);
             c_free (task);
             return true;
         }
@@ -411,6 +434,8 @@ bool c_context_iteration_timeout (CContext* context, uint32_t timeoutMs)
             context->head = task->next;
             c_internal_mutex_unlock (&context->mutex);
             task->func (task->userData);
+            if (task->destroyNotify != NULL)
+                task->destroyNotify (task->destroyData);
             c_free (task);
             return true;
         }

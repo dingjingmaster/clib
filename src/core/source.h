@@ -20,6 +20,7 @@ typedef bool (*CSourcePrepareFunc) (CSource* source, int64_t* timeoutUs, void* u
 typedef bool (*CSourceCheckFunc) (CSource* source, void* userData);
 typedef bool (*CSourceDispatchFunc) (CSource* source, void* userData);
 typedef void (*CSourceDestroyNotify) (void* userData);
+typedef void (*CSourceDisposeFunc) (CSource* source, void* userData);
 typedef void (*CSourceFinalizeFunc) (CSource* source, void* userData);
 
 typedef struct
@@ -37,6 +38,8 @@ C_API CSource* c_source_new_idle_once (CContext* context, CSourceFunc func, void
 C_API CSource* c_source_new_idle_once_default (CSourceFunc func, void* userData);
 C_API uint32_t c_idle_add (CSourceFunc func, void* userData);
 C_API uint32_t c_idle_add_once (CSourceFunc func, void* userData);
+C_API uint32_t c_idle_add_full (int priority, CSourceFunc func, void* userData,
+                                CSourceDestroyNotify destroyNotify, void* destroyData);
 
 /** @brief 创建手动触发的 Custom Source；Source 只绑定创建时的单个 Context。 */
 C_API CSource* c_source_new_custom (CContext* context, CSourceFunc func, void* userData);
@@ -90,6 +93,8 @@ C_API CSource* c_source_new_timeout_seconds (CContext* context, uint32_t timeout
 C_API CSource* c_source_new_timeout_seconds_default (uint32_t timeoutSeconds, CSourceFunc func, void* userData);
 C_API uint32_t c_timeout_add (uint32_t timeoutMs, CSourceFunc func, void* userData);
 C_API uint32_t c_timeout_add_seconds (uint32_t timeoutSeconds, CSourceFunc func, void* userData);
+C_API uint32_t c_timeout_add_full (int priority, uint32_t timeoutMs, CSourceFunc func, void* userData,
+                                   CSourceDestroyNotify destroyNotify, void* destroyData);
 
 /** @brief 创建按间隔重复触发的 Timer Source；回调返回 false 时停止。 */
 C_API CSource* c_source_new_periodic (CContext* context, uint32_t intervalMs, CSourceFunc func, void* userData);
@@ -129,7 +134,10 @@ C_API CSource* c_context_find_source_by_id (CContext* context, uint32_t id);
 C_API CSource* c_context_find_source_by_user_data (CContext* context, void* userData);
 C_API CSource* c_context_find_source_by_funcs_user_data (CContext* context, const CSourceFuncs* funcs, void* userData);
 C_API bool     c_source_set_name (CSource* source, const char* name);
+C_API bool     c_source_set_static_name (CSource* source, const char* name);
 C_API bool     c_source_get_name (const CSource* source, const char** name);
+C_API bool     c_source_get_time (CSource* source, int64_t* timeUs);
+C_API bool     c_source_set_dispose_function (CSource* source, CSourceDisposeFunc dispose, void* userData);
 
 /**
  * @brief 设置 Source 后续投递到 Context 的优先级。

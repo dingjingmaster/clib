@@ -106,6 +106,14 @@ static void extended_destroy (void* userData)
     *(int*)userData += 100;
 }
 
+static void source_dispose (CSource* source, void* userData)
+{
+    int* count = (int*)userData;
+
+    assert (source != NULL);
+    ++*count;
+}
+
 static bool stop_signal (void* userData)
 {
     int* count = (int*)userData;
@@ -369,6 +377,21 @@ int main (void)
     assert (c_source_destroy (source));
 
     {
+        const char* sourceName = NULL;
+        int         disposeCount = 0;
+        int64_t     sourceTime = 0;
+
+        source = c_source_new_custom (context, custom_callback, &customCount);
+        assert (source != NULL);
+        assert (c_source_set_static_name (source, "static-source"));
+        assert (c_source_get_name (source, &sourceName) && strcmp (sourceName, "static-source") == 0);
+        assert (c_source_get_time (source, &sourceTime) && sourceTime > 0);
+        assert (c_source_set_dispose_function (source, source_dispose, &disposeCount));
+        assert (c_source_destroy (source));
+        assert (disposeCount == 1);
+    }
+
+    {
         int     autoCount = 0;
         int64_t started;
         int64_t finished;
@@ -619,16 +642,17 @@ int main (void)
     assert (c_source_destroy (source));
     {
         int convenienceCount = 0;
+        int destroyCount = 0;
 
-        sourceId = c_idle_add (unexpected, &convenienceCount);
+        sourceId = c_idle_add_full (-1, unexpected, &convenienceCount, extended_destroy, &destroyCount);
         assert (sourceId != 0);
         assert (c_context_iteration_timeout (c_context_default (), 100));
-        assert (convenienceCount == 1);
+        assert (convenienceCount == 1 && destroyCount == 100);
         convenienceCount = 0;
-        sourceId = c_timeout_add (1, unexpected, &convenienceCount);
+        sourceId = c_timeout_add_full (-1, 1, unexpected, &convenienceCount, extended_destroy, &destroyCount);
         assert (sourceId != 0);
         assert (c_context_iteration_timeout (c_context_default (), 100));
-        assert (convenienceCount == 1);
+        assert (convenienceCount == 1 && destroyCount == 200);
         convenienceCount = 0;
         sourceId = c_timeout_add_seconds (1, unexpected, &convenienceCount);
         assert (sourceId != 0);

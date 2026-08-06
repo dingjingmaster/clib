@@ -122,6 +122,7 @@ struct _CSource
     CSourceFunc           func;
     void*                 userData;
     CInternalAtomicUint32 active;
+    CInternalAtomicUint32 destroyed;
     CInternalAtomicUint32 refs;
     CInternalAtomicUint32 priority;
     char*                 name;
@@ -158,6 +159,9 @@ struct _CSource
     CSourceCheckFunc      check;
     CSourceDispatchFunc   dispatch;
     CSourceDestroyNotify  destroyNotify;
+    void*                 destroyData;
+    CSourceDisposeFunc    dispose;
+    void*                 disposeData;
     CInternalAtomicUint32 attached;
     int64_t               readyTimeUs;
     bool                  registered;
@@ -452,8 +456,10 @@ static void c_source_release (CSource* source)
         }
         if (source->funcs != NULL && source->funcs->finalize != NULL)
             source->funcs->finalize (source, source->userData);
+        if (source->dispose != NULL)
+            source->dispose (source, source->disposeData);
         if (source->destroyNotify != NULL)
-            source->destroyNotify (source->userData);
+            source->destroyNotify (source->destroyData);
         c_free (source->name);
         c_free (source);
     }
@@ -494,6 +500,10 @@ static void c_source_dispatch (void* userData)
         c_internal_atomic_uint32_load (&source->active) != 0 && c_source_invoke (source)) {
         c_source_dispatch_pop (dispatchState, previousSource);
         return;
+    }
+    if (!source->manual) {
+        c_internal_atomic_uint32_store (&source->active, 0);
+        c_source_registry_remove (source);
     }
     c_source_dispatch_pop (dispatchState, previousSource);
     c_source_release (source);
@@ -677,6 +687,7 @@ CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* userData)
     source->func = func;
     source->userData = userData;
     c_internal_atomic_uint32_init (&source->active, 1);
+    c_internal_atomic_uint32_init (&source->destroyed, 0);
     c_internal_atomic_uint32_init (&source->refs, 2);
     c_internal_atomic_uint32_init (&source->priority, c_source_encode_priority (0));
     source->timerThread = NULL;
@@ -743,6 +754,22 @@ uint32_t c_idle_add_once (CSourceFunc func, void* userData)
     return c_source_add_take (c_source_new_idle_once (c_context_default (), func, userData));
 }
 
+uint32_t c_idle_add_full (int priority, CSourceFunc func, void* userData, CSourceDestroyNotify destroyNotify,
+                          void* destroyData)
+{
+    CSource* source = c_source_new_idle (c_context_default (), func, userData);
+
+    if (source == NULL)
+        return 0;
+    source->destroyNotify = destroyNotify;
+    source->destroyData = destroyData;
+    if (!c_source_set_priority (source, priority)) {
+        c_source_destroy (source);
+        return 0;
+    }
+    return c_source_add_take (source);
+}
+
 CSource* c_source_new_custom (CContext* context, CSourceFunc func, void* userData)
 {
     CSource* source;
@@ -776,6 +803,7 @@ CSource* c_source_new_custom (CContext* context, CSourceFunc func, void* userDat
     source->pollEvents = 0;
     source->timerThread = NULL;
     c_internal_atomic_uint32_init (&source->active, 1);
+    c_internal_atomic_uint32_init (&source->destroyed, 0);
     c_internal_atomic_uint32_init (&source->refs, 1);
     c_internal_atomic_uint32_init (&source->priority, c_source_encode_priority (0));
     return c_source_registry_add (source);
@@ -809,9 +837,11 @@ CSource* c_source_new_extended_full (CContext* context, CSourcePrepareFunc prepa
     source->check = check;
     source->dispatch = dispatch;
     source->destroyNotify = destroyNotify;
+    source->destroyData = userData;
     c_internal_atomic_uint32_init (&source->attached, 1);
     source->readyTimeUs = -1;
     c_internal_atomic_uint32_init (&source->active, 1);
+    c_internal_atomic_uint32_init (&source->destroyed, 0);
     c_internal_atomic_uint32_init (&source->refs, 1);
     c_internal_atomic_uint32_init (&source->priority, c_source_encode_priority (0));
     if (!c_context_source_register_full (context, source, c_source_context_query, c_source_context_dispatch,
@@ -867,11 +897,12 @@ bool c_source_set_callback (CSource* source, CSourceFunc func, void* userData, C
         return false;
     }
     if (source->destroyNotify != NULL && source->userData != userData)
-        source->destroyNotify (source->userData);
+        source->destroyNotify (source->destroyData);
     if (!source->extended)
         source->func = func;
     source->userData = userData;
     source->destroyNotify = destroyNotify;
+    source->destroyData = userData;
     return true;
 }
 
@@ -1267,6 +1298,7 @@ CSource* c_source_new_poll (CContext* context, intptr_t handle, short events, CS
     source->pollEvents = events;
     source->timerThread = NULL;
     c_internal_atomic_uint32_init (&source->active, 1);
+    c_internal_atomic_uint32_init (&source->destroyed, 0);
     c_internal_atomic_uint32_init (&source->refs, 2);
     c_internal_atomic_uint32_init (&source->priority, c_source_encode_priority (0));
     source->timerThread = c_thread_new (c_source_timer_thread, source);
@@ -1337,6 +1369,7 @@ CSource* c_source_new_timeout (CContext* context, uint32_t timeoutMs, CSourceFun
     source->customPoll = false;
     source->pollEvents = 0;
     c_internal_atomic_uint32_init (&source->active, 1);
+    c_internal_atomic_uint32_init (&source->destroyed, 0);
     c_internal_atomic_uint32_init (&source->refs, 2);
     c_internal_atomic_uint32_init (&source->priority, c_source_encode_priority (0));
     source->timerThread = c_thread_new (c_source_timer_thread, source);
@@ -1369,6 +1402,22 @@ CSource* c_source_new_timeout_seconds_default (uint32_t timeoutSeconds, CSourceF
 uint32_t c_timeout_add (uint32_t timeoutMs, CSourceFunc func, void* userData)
 {
     return c_source_add_take (c_source_new_timeout (c_context_default (), timeoutMs, func, userData));
+}
+
+uint32_t c_timeout_add_full (int priority, uint32_t timeoutMs, CSourceFunc func, void* userData,
+                             CSourceDestroyNotify destroyNotify, void* destroyData)
+{
+    CSource* source = c_source_new_timeout (c_context_default (), timeoutMs, func, userData);
+
+    if (source == NULL)
+        return 0;
+    source->destroyNotify = destroyNotify;
+    source->destroyData = destroyData;
+    if (!c_source_set_priority (source, priority)) {
+        c_source_destroy (source);
+        return 0;
+    }
+    return c_source_add_take (source);
 }
 
 uint32_t c_timeout_add_seconds (uint32_t timeoutSeconds, CSourceFunc func, void* userData)
@@ -1409,6 +1458,7 @@ CSource* c_source_new_readable (CContext* context, intptr_t handle, CSourceFunc 
     source->pollEvents = 0;
     source->timerThread = NULL;
     c_internal_atomic_uint32_init (&source->active, 1);
+    c_internal_atomic_uint32_init (&source->destroyed, 0);
     c_internal_atomic_uint32_init (&source->refs, 2);
     c_internal_atomic_uint32_init (&source->priority, c_source_encode_priority (0));
     source->timerThread = c_thread_new (c_source_timer_thread, source);
@@ -1457,6 +1507,7 @@ CSource* c_source_new_writable (CContext* context, intptr_t handle, CSourceFunc 
     source->pollEvents = 0;
     source->timerThread = NULL;
     c_internal_atomic_uint32_init (&source->active, 1);
+    c_internal_atomic_uint32_init (&source->destroyed, 0);
     c_internal_atomic_uint32_init (&source->refs, 2);
     c_internal_atomic_uint32_init (&source->priority, c_source_encode_priority (0));
     source->timerThread = c_thread_new (c_source_timer_thread, source);
@@ -1533,6 +1584,7 @@ CSource* c_source_new_signal (CContext* context, int signalNumber, CSourceFunc f
         return NULL;
     }
     c_internal_atomic_uint32_init (&source->active, 1);
+    c_internal_atomic_uint32_init (&source->destroyed, 0);
     c_internal_atomic_uint32_init (&source->refs, 2);
     c_internal_atomic_uint32_init (&source->priority, c_source_encode_priority (0));
     source->timerThread = c_thread_new (c_source_signal_thread, source);
@@ -1594,6 +1646,7 @@ CSource* c_source_new_periodic (CContext* context, uint32_t intervalMs, CSourceF
         return NULL;
     }
     c_internal_atomic_uint32_init (&source->active, 1);
+    c_internal_atomic_uint32_init (&source->destroyed, 0);
     c_internal_atomic_uint32_init (&source->refs, 2);
     c_internal_atomic_uint32_init (&source->priority, c_source_encode_priority (0));
     source->timerThread = c_thread_new (c_source_periodic_thread, source);
@@ -1644,6 +1697,7 @@ CSource* c_source_new_child (CContext* context, CProcess* process, CChildSourceF
     source->pollEvents = 0;
     source->timerThread = NULL;
     c_internal_atomic_uint32_init (&source->active, 1);
+    c_internal_atomic_uint32_init (&source->destroyed, 0);
     c_internal_atomic_uint32_init (&source->refs, 2);
     c_internal_atomic_uint32_init (&source->priority, c_source_encode_priority (0));
     source->timerThread = c_thread_new (c_source_timer_thread, source);
@@ -1666,8 +1720,12 @@ bool c_source_destroy (CSource* source)
     if (source == NULL) {
         return true;
     }
-    if (!c_internal_atomic_uint32_compare_exchange (&source->active, &expected, 0)) {
+    if (c_internal_atomic_uint32_fetch_add (&source->destroyed, 1) != 0)
         return false;
+    if (!c_internal_atomic_uint32_compare_exchange (&source->active, &expected, 0)) {
+        c_source_registry_remove (source);
+        c_source_release (source);
+        return true;
     }
     if (source->periodic || source->signalSource) {
         c_internal_mutex_lock (&source->callbackMutex);
@@ -1860,6 +1918,11 @@ bool c_source_set_name (CSource* source, const char* name)
     return true;
 }
 
+bool c_source_set_static_name (CSource* source, const char* name)
+{
+    return c_source_set_name (source, name);
+}
+
 bool c_source_get_name (const CSource* source, const char** name)
 {
     if (source == NULL || name == NULL) {
@@ -1867,6 +1930,26 @@ bool c_source_get_name (const CSource* source, const char** name)
         return false;
     }
     *name = source->name;
+    return true;
+}
+
+bool c_source_get_time (CSource* source, int64_t* timeUs)
+{
+    if (source == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    return c_context_get_time (source->context, timeUs);
+}
+
+bool c_source_set_dispose_function (CSource* source, CSourceDisposeFunc dispose, void* userData)
+{
+    if (source == NULL || dispose == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    source->dispose = dispose;
+    source->disposeData = userData;
     return true;
 }
 

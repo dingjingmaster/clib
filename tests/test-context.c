@@ -14,6 +14,13 @@ static void increment (void* userData)
     ++*value;
 }
 
+static void increment_destroy (void* userData)
+{
+    int* value = (int*)userData;
+
+    ++*value;
+}
+
 typedef struct
 {
     int* values;
@@ -84,6 +91,8 @@ int main (void)
     RecordArg high = {&order, 2};
     RecordArg last = {&order, 3};
     int       pollCalls = 0;
+    int       destroyCount = 0;
+    int64_t   contextTime;
 
     context = c_context_new ();
     assert (context != NULL);
@@ -165,15 +174,19 @@ int main (void)
     assert (c_context_pending (context));
     assert (c_context_iteration (context, false));
     assert (value == 1);
+    assert (c_context_invoke_full (context, 0, increment, &value, increment_destroy, &destroyCount));
+    assert (c_context_iteration (context, false));
+    assert (value == 2 && destroyCount == 1);
     assert (c_context_invoke (context, increment, &value));
     assert (c_context_invoke (context, increment, &value));
     assert (c_context_iteration (context, false));
     assert (c_context_poll (context, NULL, 0, 100) == 0);
     assert (c_context_iteration (context, false));
-    assert (value == 3);
+    assert (value == 4);
     assert (c_context_invoke (context, increment, &value));
     assert (c_context_iteration_timeout (context, 0));
-    assert (value == 4);
+    assert (value == 5);
+    assert (c_context_get_time (context, &contextTime) && contextTime > 0);
     assert (!c_context_pending (context));
     assert (c_context_invoke_priority (context, 10, record, &first));
     assert (c_context_invoke_priority (context, -10, record, &high));
@@ -225,6 +238,12 @@ int main (void)
     assert (errno == EPIPE);
     assert (c_context_close (context));
     assert (c_context_free (context));
-    assert (value == 4);
+    assert (value == 5);
+    context = c_context_new ();
+    assert (context != NULL);
+    destroyCount = 0;
+    assert (c_context_invoke_full (context, 0, increment, &value, increment_destroy, &destroyCount));
+    assert (c_context_free (context));
+    assert (destroyCount == 1);
     return 0;
 }

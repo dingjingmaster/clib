@@ -427,6 +427,8 @@ set(
     c_context_ref_thread_default
     c_context_invoke
     c_context_invoke_priority
+    c_context_invoke_full
+    c_context_get_time
     c_context_iteration
     c_context_iteration_timeout
     c_context_pending
@@ -471,6 +473,7 @@ set(
     c_source_new_idle_once_default
     c_idle_add
     c_idle_add_once
+    c_idle_add_full
     c_source_new_custom
     c_source_set_funcs
     c_source_set_callback
@@ -483,6 +486,7 @@ set(
     c_source_new_timeout_seconds
     c_source_new_timeout_seconds_default
     c_timeout_add
+    c_timeout_add_full
     c_timeout_add_seconds
     c_source_new_periodic
     c_source_new_periodic_default
@@ -504,7 +508,10 @@ set(
     c_source_unref
     c_source_get_current
     c_source_set_name
+    c_source_set_static_name
     c_source_get_name
+    c_source_get_time
+    c_source_set_dispose_function
     c_source_set_priority
     c_source_get_priority
     c_timezone_current_offset

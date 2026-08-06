@@ -1604,8 +1604,10 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 - File/Path 增加 `c_mkstemp()`、`c_mkstemp_full()` 和 `c_path_skip_root()`；`c_mkstemp*` 按 GLib 风格原地改写 `XXXXXX` 模板并返回打开 fd，POSIX `c_mkstemp_full()` 支持 mode 和 `O_CLOEXEC`，`c_path_skip_root()` 返回根组件后的借用指针。
 - Poll 在 POSIX 平台不再依赖非标准 `NFDS_MAX`，改用 `nfds_t` 可表示范围作为溢出边界。
 - MainContext/Source 增加 `ref/unref`、process default、thread default ref、poll func getter/setter、dispatch depth、current source、source name、`CSourceFuncs` 函数表构造、source find/remove、Source `add/remove_poll`、Unix fd tag、child source，以及 MainLoop `ref/unref/get_context/is_running` 入口；自定义 poll func 仍接收 Context 内部 wakeup fd，以保持唤醒语义。
+- MainContext 增加 `c_context_invoke_full()` 和 `c_context_get_time()`；`invoke_full` 的 destroy notify 在任务执行后或 Context 释放丢弃待执行任务时调用，时间查询复用单调微秒时钟。
 - Source 增加 ready time ns 兼容读写、`can_recurse` 状态读写、`idle_once`、`timeout_seconds`，以及按 user data 或函数表+user data 从全局 registry 移除的入口；`idle_once` 即使回调返回 true 也不自动重复投递。
-- Source 增加 GLib 风格全局便利入口 `c_idle_add()`、`c_idle_add_once()`、`c_timeout_add()` 和 `c_timeout_add_seconds()`；这些入口绑定全局 default Context，返回 Source ID，并释放调用方对象引用，后续由 registry 保活到 dispatch 或 `c_source_remove()`。
+- Source 增加 GLib 风格全局便利入口 `c_idle_add()`、`c_idle_add_once()`、`c_idle_add_full()`、`c_timeout_add()`、`c_timeout_add_full()` 和 `c_timeout_add_seconds()`；这些入口绑定全局 default Context，返回 Source ID，并释放调用方对象引用，后续由 registry 保活到 dispatch 或 `c_source_remove()`。
+- Source 增加 `c_source_set_static_name()`、`c_source_get_time()` 和 `c_source_set_dispose_function()`；一次性非 manual Source 在 dispatch 返回 false 后会从全局 registry 自动移除，最后引用释放时按 finalize、dispose、destroy notify 顺序清理。
 - CUriObject 保存构造 flags 并提供查询；构造时支持全局/路径/查询的已编码标记，未标记组件会执行 percent 编码并保留 URI 结构分隔符；`C_URI_FLAGS_SCHEME_NORMALIZE` 规范化 scheme 大小写。
 - CUriObject 增加 GLib 风格 component getter convenience：`get_scheme/host/port/path/query/fragment` 复用已解析视图，`dup_host` 返回 percent-decoded 拥有型 host 字符串。
 - `c_uri_build()` 的 host 组件在未设置 `C_URI_FLAGS_ENCODED` 时执行 host-safe percent 编码，保留 unreserved、sub-delims、`:` 和 IPv6 字面量括号，非法空白等字节转为 `%HH`。
