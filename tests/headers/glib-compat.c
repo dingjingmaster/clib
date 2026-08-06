@@ -10,6 +10,14 @@ static gboolean idle_cb (gpointer data)
     return FALSE;
 }
 
+static gint compare_int_ptr (gconstpointer left, gconstpointer right)
+{
+    const gint* leftValue = (const gint*)left;
+    const gint* rightValue = (const gint*)right;
+
+    return (*leftValue > *rightValue) - (*leftValue < *rightValue);
+}
+
 int main (void)
 {
     gchar* values[] = {(gchar*)"alpha", (gchar*)"beta", NULL};
@@ -54,11 +62,25 @@ int main (void)
     GArray* array;
     GPtrArray* pointerArray;
     GByteArray* byteArray;
+    GList* list;
+    GListNode* listNode;
+    GSList* slist;
+    GSListNode* slistNode;
+    GQueue* queue;
+    GSequence* sequence;
+    GSequenceIter* sequenceIter;
+    GSequenceIter* insertedIter;
+    GTree* tree;
     gint idleCount = 0;
+    gint one = 1;
+    gint two = 2;
+    gint three = 3;
+    gint four = 4;
     guint sourceId;
     gsize length;
     gpointer key;
     gpointer value;
+    gpointer treeValue;
 
     if (copy == NULL || allocated == NULL || signed32 != -1 || unsigned32 != 1 || number <= 1.0)
         return 1;
@@ -171,6 +193,55 @@ int main (void)
     if (!g_hash_table_iter_next (&iterator, &key, &value) || key == NULL || value == NULL)
         return 13;
     g_hash_table_unref (table);
+
+    list = g_list_append (NULL, &one);
+    list = g_list_prepend (list, &two);
+    listNode = g_list_first (list);
+    if (list == NULL || g_list_length (list) != 2 || g_list_node_data (listNode) != &two ||
+        g_list_nth_data (list, 1) != &one)
+        return 26;
+    g_list_free (list);
+
+    slist = g_slist_append (NULL, &one);
+    slist = g_slist_prepend (slist, &two);
+    slistNode = g_slist_first (slist);
+    if (slist == NULL || g_slist_length (slist) != 2 || g_slist_node_data (slistNode) != &two ||
+        g_slist_nth_data (slist, 1) != &one)
+        return 27;
+    g_slist_free (slist);
+
+    queue = g_queue_new ();
+    if (queue == NULL || !g_queue_is_empty (queue))
+        return 28;
+    g_queue_push_head (queue, &one);
+    g_queue_push_tail (queue, &two);
+    if (g_queue_get_length (queue) != 2 || g_queue_peek_head (queue) != &one || g_queue_pop_tail (queue) != &two)
+        return 29;
+    g_queue_free (queue);
+
+    sequence = g_sequence_new (NULL);
+    if (sequence == NULL)
+        return 30;
+    insertedIter = g_sequence_append (sequence, &one);
+    if (insertedIter == NULL)
+        return 30;
+    g_sequence_iter_free (insertedIter);
+    insertedIter = g_sequence_prepend (sequence, &two);
+    if (insertedIter == NULL)
+        return 30;
+    g_sequence_iter_free (insertedIter);
+    sequenceIter = g_sequence_get_begin_iter (sequence);
+    if (sequenceIter == NULL || g_sequence_get (sequenceIter) != &two ||
+        g_sequence_iter_next (sequenceIter) == NULL || g_sequence_get (sequenceIter) != &one)
+        return 31;
+    g_sequence_iter_free (sequenceIter);
+    g_sequence_free (sequence);
+
+    tree = g_tree_new (compare_int_ptr);
+    if (tree == NULL || !g_tree_insert (tree, &three, &four) || g_tree_nnodes (tree) != 1 ||
+        !g_tree_lookup_extended (tree, &three, &key, &treeValue) || key != &three || treeValue != &four)
+        return 32;
+    g_tree_unref (tree);
 
     context = g_main_context_new ();
     source = g_idle_source_new (context, idle_cb, &idleCount);

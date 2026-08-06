@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-06 | L3 | public-contract, compatibility, containers, release | core | task | - | 进行中 | GLib alignment follow-up P1 container compat 切片：`glib-compat.h` 增加对象式 `GList/GSList/GQueue/GSequence/GTree` 类型别名与常用 g_ wrapper；由于 clib 容器不是 GLib 裸节点 ABI，该层只承诺源码少改名的对象式入口；阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, compatibility, variant, release | core | task | - | 进行中 | GLib alignment follow-up P1 GVariant bytestring compat 切片：`glib-compat.h` 增加 `guchar`、`g_variant_new_bytestring()` 和 NUL 结尾的 `g_variant_dup_bytestring()` wrapper；阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, compatibility, variant, release | core | task | - | 进行中 | GLib alignment follow-up P1 GVariant builder 切片：补 `c_variant_builder_add_value()`、`c_variant_builder_add_format()`、`c_variant_builder_add_parsed()`，`glib-compat.h` 增加 builder add/add_value/add_parsed/end/free/open 命名层；阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, concurrency, lifecycle, release | core | task | - | 进行中 | GLib alignment follow-up P1 MainContext/Source 细节：补 `c_context_invoke_full()`/`c_context_get_time()`、`c_idle_add_full()`/`c_timeout_add_full()`、Source static name/get_time/dispose function，并让一次性非 manual Source dispatch 返回 false 后按 ID registry 自动移除；阶段验证继续 |

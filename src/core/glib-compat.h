@@ -9,16 +9,23 @@
 #include <clib/file.h>
 #include <clib/hash-iterator.h>
 #include <clib/hash-table.h>
+#include <clib/list.h>
 #include <clib/log.h>
 #include <clib/macro.h>
 #include <clib/memory.h>
 #include <clib/path.h>
 #include <clib/poll.h>
 #include <clib/pointer-array.h>
+#include <clib/queue.h>
+#include <clib/sequence.h>
+#include <clib/sequence-iterator.h>
+#include <clib/slist.h>
 #include <clib/source.h>
 #include <clib/stdio.h>
 #include <clib/string-util.h>
 #include <clib/test.h>
+#include <clib/tree.h>
+#include <clib/tree-iterator.h>
 #include <clib/types.h>
 #include <clib/variant.h>
 #include <clib/variant-builder.h>
@@ -66,6 +73,16 @@ typedef CHashFunc GHashFunc;
 typedef CArray GArray;
 typedef CPointerArray GPtrArray;
 typedef CByteArray GByteArray;
+typedef CList GList;
+typedef CListNode GListNode;
+typedef CSList GSList;
+typedef CSListNode GSListNode;
+typedef CQueue GQueue;
+typedef CSequence GSequence;
+typedef CSequenceIterator GSequenceIter;
+typedef CTree GTree;
+typedef CTreeNode GTreeNode;
+typedef CTreeIterator GTreeIter;
 typedef CHashTable GHashTable;
 typedef struct
 {
@@ -251,6 +268,235 @@ typedef CTestTrapResult GTestTrapResult;
 #define g_byte_array_set_size c_byte_array_resize
 #define g_byte_array_steal c_byte_array_steal
 #define g_byte_array_free_to_bytes c_byte_array_to_bytes
+
+static inline GList* g_list_alloc (void)
+{
+    return c_list_new (NULL);
+}
+
+static inline GList* g_list_append (GList* list, gpointer data)
+{
+    GList* result = list == NULL ? c_list_new (NULL) : list;
+
+    if (result == NULL || c_list_push_back (result, data) != 0) {
+        if (list == NULL)
+            c_list_free (result);
+        return NULL;
+    }
+    return result;
+}
+
+static inline GList* g_list_prepend (GList* list, gpointer data)
+{
+    GList* result = list == NULL ? c_list_new (NULL) : list;
+
+    if (result == NULL || c_list_push_front (result, data) != 0) {
+        if (list == NULL)
+            c_list_free (result);
+        return NULL;
+    }
+    return result;
+}
+
+#define g_list_free c_list_free
+#define g_list_length c_list_size
+#define g_list_first c_list_front_node
+#define g_list_last c_list_back_node
+#define g_list_next c_list_node_next
+#define g_list_previous c_list_node_previous
+#define g_list_node_data c_list_node_data
+#define g_list_remove c_list_remove
+#define g_list_reverse c_list_reverse
+#define g_list_foreach c_list_foreach
+
+static inline gpointer g_list_nth_data (GList* list, guint n)
+{
+    GListNode* node = c_list_front_node (list);
+    guint      index;
+
+    for (index = 0; node != NULL && index < n; ++index)
+        node = c_list_node_next (node);
+    return node == NULL ? NULL : c_list_node_data (node);
+}
+
+static inline GSList* g_slist_append (GSList* list, gpointer data)
+{
+    GSList* result = list == NULL ? c_slist_new (NULL) : list;
+
+    if (result == NULL || c_slist_push_back (result, data) != 0) {
+        if (list == NULL)
+            c_slist_free (result);
+        return NULL;
+    }
+    return result;
+}
+
+static inline GSList* g_slist_prepend (GSList* list, gpointer data)
+{
+    GSList* result = list == NULL ? c_slist_new (NULL) : list;
+
+    if (result == NULL || c_slist_push_front (result, data) != 0) {
+        if (list == NULL)
+            c_slist_free (result);
+        return NULL;
+    }
+    return result;
+}
+
+#define g_slist_free c_slist_free
+#define g_slist_length c_slist_size
+#define g_slist_first c_slist_front_node
+#define g_slist_next c_slist_node_next
+#define g_slist_node_data c_slist_node_data
+#define g_slist_remove c_slist_remove
+#define g_slist_reverse c_slist_reverse
+#define g_slist_foreach c_slist_foreach
+#define g_slist_nth_data c_slist_nth_data
+
+#define g_queue_new() c_queue_new (NULL)
+#define g_queue_free c_queue_free
+#define g_queue_clear c_queue_clear
+#define g_queue_get_length c_queue_size
+#define g_queue_is_empty c_queue_is_empty
+#define g_queue_push_head c_queue_push_front
+#define g_queue_push_tail c_queue_push_back
+#define g_queue_push_nth c_queue_push_at
+#define g_queue_peek_head c_queue_peek_front
+#define g_queue_peek_tail c_queue_peek_back
+#define g_queue_peek_nth c_queue_peek_at
+#define g_queue_pop_head c_queue_pop_front
+#define g_queue_pop_tail c_queue_pop_back
+#define g_queue_pop_nth c_queue_pop_at
+#define g_queue_remove c_queue_remove
+#define g_queue_remove_all c_queue_remove_all
+#define g_queue_reverse c_queue_reverse
+
+#define g_sequence_new c_sequence_new
+#define g_sequence_free c_sequence_free
+#define g_sequence_get_length c_sequence_size
+#define g_sequence_remove c_sequence_iterator_remove
+#define g_sequence_move c_sequence_iterator_move_to
+#define g_sequence_swap c_sequence_iterator_swap
+#define g_sequence_iter_free c_sequence_iterator_free
+
+static inline GSequenceIter* g_sequence_append (GSequence* sequence, gpointer data)
+{
+    GSequenceIter* iterator;
+    void*          ignored = NULL;
+    gboolean       hasEntry = FALSE;
+
+    if (c_sequence_append (sequence, data) != 0)
+        return NULL;
+    iterator = c_sequence_iterator_new (sequence);
+    if (iterator == NULL)
+        return NULL;
+    if (c_sequence_iterator_last (iterator, &ignored, &hasEntry) != 0 || !hasEntry) {
+        c_sequence_iterator_free (iterator);
+        return NULL;
+    }
+    return iterator;
+}
+
+static inline GSequenceIter* g_sequence_prepend (GSequence* sequence, gpointer data)
+{
+    GSequenceIter* iterator;
+    void*          ignored = NULL;
+    gboolean       hasEntry = FALSE;
+
+    if (c_sequence_prepend (sequence, data) != 0)
+        return NULL;
+    iterator = c_sequence_iterator_new (sequence);
+    if (iterator == NULL)
+        return NULL;
+    if (c_sequence_iterator_first (iterator, &ignored, &hasEntry) != 0 || !hasEntry) {
+        c_sequence_iterator_free (iterator);
+        return NULL;
+    }
+    return iterator;
+}
+
+static inline GSequenceIter* g_sequence_get_begin_iter (GSequence* sequence)
+{
+    GSequenceIter* iterator = c_sequence_iterator_new (sequence);
+    void*          ignored = NULL;
+    gboolean       hasEntry = FALSE;
+
+    if (iterator == NULL)
+        return NULL;
+    if (c_sequence_iterator_first (iterator, &ignored, &hasEntry) != 0 || !hasEntry) {
+        c_sequence_iterator_free (iterator);
+        return NULL;
+    }
+    return iterator;
+}
+
+static inline gpointer g_sequence_get (GSequenceIter* iterator)
+{
+    gpointer value = NULL;
+
+    return c_sequence_iterator_get (iterator, &value) == 0 ? value : NULL;
+}
+
+static inline GSequenceIter* g_sequence_iter_next (GSequenceIter* iterator)
+{
+    void*    ignored = NULL;
+    gboolean hasEntry = FALSE;
+
+    return c_sequence_iterator_next (iterator, &ignored, &hasEntry) == 0 && hasEntry ? iterator : NULL;
+}
+
+static inline GSequenceIter* g_sequence_iter_prev (GSequenceIter* iterator)
+{
+    void*    ignored = NULL;
+    gboolean hasEntry = FALSE;
+
+    return c_sequence_iterator_previous (iterator, &ignored, &hasEntry) == 0 && hasEntry ? iterator : NULL;
+}
+
+static inline gint g_sequence_iter_compare (GSequenceIter* left, GSequenceIter* right)
+{
+    int order = 0;
+
+    return c_sequence_iterator_compare (left, right, &order) == 0 ? order : 0;
+}
+
+static inline gint g_sequence_iter_get_position (GSequenceIter* iterator)
+{
+    size_t position = 0;
+
+    return c_sequence_iterator_position (iterator, &position) == 0 ? (gint)position : -1;
+}
+
+static inline GTree* g_tree_new (GCompareFunc compare)
+{
+    return c_tree_new (compare, NULL, NULL);
+}
+
+static inline gboolean g_tree_insert (GTree* tree, gpointer key, gpointer value)
+{
+    return c_tree_insert (tree, key, value, NULL) == 0;
+}
+
+static inline gboolean g_tree_replace (GTree* tree, gpointer key, gpointer value)
+{
+    return c_tree_replace (tree, key, value, NULL) == 0;
+}
+
+#define g_tree_ref c_tree_ref
+#define g_tree_unref c_tree_unref
+#define g_tree_destroy c_tree_unref
+#define g_tree_nnodes c_tree_size
+#define g_tree_height c_tree_height
+#define g_tree_remove c_tree_remove
+#define g_tree_steal c_tree_steal
+#define g_tree_lookup_extended c_tree_lookup
+#define g_tree_lookup_node c_tree_lookup_node
+#define g_tree_node_first c_tree_node_first
+#define g_tree_node_last c_tree_node_last
+#define g_tree_node_next c_tree_node_next
+#define g_tree_node_previous c_tree_node_previous
+#define g_tree_node_key c_tree_node_key
+#define g_tree_node_value c_tree_node_value
 
 #define g_hash_table_new(hash, equal) c_hash_table_new ((hash), (equal), NULL, NULL)
 #define g_hash_table_new_full c_hash_table_new
