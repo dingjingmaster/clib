@@ -108,30 +108,30 @@ C_API int c_key_file_get_double (const CKeyFile* keyFile, CStringView group, CSt
 
 /**
  * @brief 获取分号分隔的字符串列表。
- * @note 支持反斜杠转义分号和反斜杠；结果使用 c_strv_free() 释放。
+ * @note 支持反斜杠转义分号和反斜杠；count 可为 NULL，结果使用 c_strv_free() 或 c_strfreev() 释放。
  *       失败时不修改 values 和 count。
  */
 C_API int c_key_file_get_string_list (const CKeyFile* keyFile, CStringView group, CStringView key, char*** values,
                                       size_t* count);
-/** @brief 获取 locale 回退后的字符串列表；结果使用 c_strv_free() 释放。 */
+/** @brief 获取 locale 回退后的字符串列表；count 可为 NULL，结果使用 c_strv_free() 或 c_strfreev() 释放。 */
 C_API int c_key_file_get_locale_string_list (const CKeyFile* keyFile, CStringView group, CStringView key,
                                              CStringView locale, char*** values, size_t* count);
-/** @brief 获取分号分隔的严格布尔列表；结果使用 c_free() 释放。 */
+/** @brief 获取分号分隔的严格布尔列表；count 可为 NULL，结果使用 c_free() 释放。 */
 C_API int c_key_file_get_boolean_list (const CKeyFile* keyFile, CStringView group, CStringView key, bool** values,
                                        size_t* count);
-/** @brief 获取分号分隔的严格 C locale double 列表；结果使用 c_free() 释放。 */
+/** @brief 获取分号分隔的严格 C locale double 列表；count 可为 NULL，结果使用 c_free() 释放。 */
 C_API int c_key_file_get_double_list (const CKeyFile* keyFile, CStringView group, CStringView key, double** values,
                                       size_t* count);
-/** @brief 获取分号分隔的严格 int64 列表；结果使用 c_free() 释放。 */
+/** @brief 获取分号分隔的严格 int64 列表；count 可为 NULL，结果使用 c_free() 释放。 */
 C_API int c_key_file_get_int64_list (const CKeyFile* keyFile, CStringView group, CStringView key, int64_t** values,
                                      size_t* count);
-/** @brief 获取分号分隔的严格 int32 列表；结果使用 c_free() 释放。 */
+/** @brief 获取分号分隔的严格 int32 列表；count 可为 NULL，结果使用 c_free() 释放。 */
 C_API int c_key_file_get_int32_list (const CKeyFile* keyFile, CStringView group, CStringView key, int32_t** values,
                                      size_t* count);
-/** @brief 获取严格的 integer 列表；语义等同于 int32 列表。 */
+/** @brief 获取严格的 integer 列表；语义等同于 int32 列表，count 可为 NULL。 */
 C_API int c_key_file_get_integer_list (const CKeyFile* keyFile, CStringView group, CStringView key, int32_t** values,
                                        size_t* count);
-/** @brief 获取分号分隔的严格 uint64 列表；结果使用 c_free() 释放。 */
+/** @brief 获取分号分隔的严格 uint64 列表；count 可为 NULL，结果使用 c_free() 释放。 */
 C_API int c_key_file_get_uint64_list (const CKeyFile* keyFile, CStringView group, CStringView key, uint64_t** values,
                                       size_t* count);
 

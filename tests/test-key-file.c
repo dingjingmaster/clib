@@ -223,11 +223,20 @@ static void test_key_file_round_trip (void)
                                              c_string_view_from_cstr ("flags"), &flagValues, &flagCount) == 0 &&
                 flagCount == 3 && flagValues[0] && !flagValues[1] && flagValues[2]);
         c_free (flagValues);
+        assert (c_key_file_get_boolean_list (keyFile, c_string_view_from_cstr ("new"),
+                                             c_string_view_from_cstr ("flags"), &flagValues, NULL) == 0 &&
+                flagValues[0] && !flagValues[1] && flagValues[2]);
+        c_free (flagValues);
         assert (c_key_file_set_double_list (keyFile, c_string_view_from_cstr ("new"),
                                             c_string_view_from_cstr ("ratios"), ratios, 3) == 0);
         assert (c_key_file_get_double_list (keyFile, c_string_view_from_cstr ("new"),
                                             c_string_view_from_cstr ("ratios"), &ratioValues, &ratioCount) == 0 &&
                 ratioCount == 3 && fabs (ratioValues[0] - 1.25) < 0.000001 && fabs (ratioValues[1] + 0.5) < 0.000001 &&
+                fabs (ratioValues[2] - 3.0) < 0.000001);
+        c_free (ratioValues);
+        assert (c_key_file_get_double_list (keyFile, c_string_view_from_cstr ("new"),
+                                            c_string_view_from_cstr ("ratios"), &ratioValues, NULL) == 0 &&
+                fabs (ratioValues[0] - 1.25) < 0.000001 && fabs (ratioValues[1] + 0.5) < 0.000001 &&
                 fabs (ratioValues[2] - 3.0) < 0.000001);
         c_free (ratioValues);
         assert (c_key_file_set_uint64_list (keyFile, c_string_view_from_cstr ("new"),
@@ -237,11 +246,20 @@ static void test_key_file_round_trip (void)
                                             &unsignedNumberCount) == 0 &&
                 unsignedNumberCount == 2 && unsignedNumberValues[0] == 0 && unsignedNumberValues[1] == UINT64_MAX);
         c_free (unsignedNumberValues);
+        assert (c_key_file_get_uint64_list (keyFile, c_string_view_from_cstr ("new"),
+                                            c_string_view_from_cstr ("unsigned-numbers"), &unsignedNumberValues,
+                                            NULL) == 0 &&
+                unsignedNumberValues[0] == 0 && unsignedNumberValues[1] == UINT64_MAX);
+        c_free (unsignedNumberValues);
         assert (c_key_file_set_int64_list (keyFile, c_string_view_from_cstr ("new"),
                                            c_string_view_from_cstr ("numbers"), numbers, 3) == 0);
         assert (c_key_file_get_int64_list (keyFile, c_string_view_from_cstr ("new"),
                                            c_string_view_from_cstr ("numbers"), &numberValues, &numberCount) == 0 &&
                 numberCount == 3 && numberValues[0] == -7 && numberValues[1] == 0 && numberValues[2] == 42);
+        c_free (numberValues);
+        assert (c_key_file_get_int64_list (keyFile, c_string_view_from_cstr ("new"),
+                                           c_string_view_from_cstr ("numbers"), &numberValues, NULL) == 0 &&
+                numberValues[0] == -7 && numberValues[1] == 0 && numberValues[2] == 42);
         c_free (numberValues);
         assert (c_key_file_set_int32_list (keyFile, c_string_view_from_cstr ("new"),
                                            c_string_view_from_cstr ("small-numbers"), smallNumbers, 3) == 0);
@@ -251,6 +269,10 @@ static void test_key_file_round_trip (void)
                 smallNumberCount == 3 && smallNumberValues[0] == INT32_MIN && smallNumberValues[1] == 0 &&
                 smallNumberValues[2] == INT32_MAX);
         c_free (smallNumberValues);
+        assert (c_key_file_get_int32_list (keyFile, c_string_view_from_cstr ("new"),
+                                           c_string_view_from_cstr ("small-numbers"), &smallNumberValues, NULL) == 0 &&
+                smallNumberValues[0] == INT32_MIN && smallNumberValues[1] == 0 && smallNumberValues[2] == INT32_MAX);
+        c_free (smallNumberValues);
         assert (c_key_file_set_integer_list (keyFile, c_string_view_from_cstr ("new"),
                                              c_string_view_from_cstr ("integer-numbers"), (const int32_t[]){-1, 0, 1},
                                              3) == 0);
@@ -259,6 +281,12 @@ static void test_key_file_round_trip (void)
                                              c_string_view_from_cstr ("integer-numbers"), &smallNumberValues,
                                              &smallNumberCount) == 0 &&
                 smallNumberCount == 3 && smallNumberValues[2] == 1);
+        c_free (smallNumberValues);
+        smallNumberValues = NULL;
+        assert (c_key_file_get_integer_list (keyFile, c_string_view_from_cstr ("new"),
+                                             c_string_view_from_cstr ("integer-numbers"), &smallNumberValues,
+                                             NULL) == 0 &&
+                smallNumberValues[0] == -1 && smallNumberValues[2] == 1);
         c_free (smallNumberValues);
         assert (c_key_file_set_string (keyFile, c_string_view_from_cstr ("new"), c_string_view_from_cstr ("overflow"),
                                        c_string_view_from_cstr ("2147483648")) == 0);

@@ -1208,7 +1208,7 @@ int c_key_file_get_boolean_list (const CKeyFile* keyFile, CStringView group, CSt
     bool*  result;
     size_t index;
 
-    if (values == NULL || count == NULL) {
+    if (values == NULL) {
         errno = EINVAL;
         return -1;
     }
@@ -1220,7 +1220,8 @@ int c_key_file_get_boolean_list (const CKeyFile* keyFile, CStringView group, CSt
         if (result == NULL)
             return -1;
         *values = result;
-        *count = 0;
+        if (count != NULL)
+            *count = 0;
         return 0;
     }
     result = c_malloc_array (stringCount, sizeof (*result));
@@ -1244,7 +1245,8 @@ int c_key_file_get_boolean_list (const CKeyFile* keyFile, CStringView group, CSt
     }
     c_strv_free (strings, stringCount);
     *values = result;
-    *count = stringCount;
+    if (count != NULL)
+        *count = stringCount;
     return 0;
 }
 
@@ -1256,7 +1258,7 @@ int c_key_file_get_double_list (const CKeyFile* keyFile, CStringView group, CStr
     double* result;
     size_t  index;
 
-    if (values == NULL || count == NULL) {
+    if (values == NULL) {
         errno = EINVAL;
         return -1;
     }
@@ -1268,7 +1270,8 @@ int c_key_file_get_double_list (const CKeyFile* keyFile, CStringView group, CStr
         if (result == NULL)
             return -1;
         *values = result;
-        *count = 0;
+        if (count != NULL)
+            *count = 0;
         return 0;
     }
     result = c_malloc_array (stringCount, sizeof (*result));
@@ -1288,7 +1291,8 @@ int c_key_file_get_double_list (const CKeyFile* keyFile, CStringView group, CStr
     }
     c_strv_free (strings, stringCount);
     *values = result;
-    *count = stringCount;
+    if (count != NULL)
+        *count = stringCount;
     return 0;
 }
 
@@ -1300,7 +1304,7 @@ int c_key_file_get_int64_list (const CKeyFile* keyFile, CStringView group, CStri
     int64_t* result;
     size_t   index;
 
-    if (values == NULL || count == NULL) {
+    if (values == NULL) {
         errno = EINVAL;
         return -1;
     }
@@ -1312,7 +1316,8 @@ int c_key_file_get_int64_list (const CKeyFile* keyFile, CStringView group, CStri
         if (result == NULL)
             return -1;
         *values = result;
-        *count = 0;
+        if (count != NULL)
+            *count = 0;
         return 0;
     }
     result = c_malloc_array (stringCount, sizeof (*result));
@@ -1332,7 +1337,8 @@ int c_key_file_get_int64_list (const CKeyFile* keyFile, CStringView group, CStri
     }
     c_strv_free (strings, stringCount);
     *values = result;
-    *count = stringCount;
+    if (count != NULL)
+        *count = stringCount;
     return 0;
 }
 
@@ -1344,7 +1350,7 @@ int c_key_file_get_int32_list (const CKeyFile* keyFile, CStringView group, CStri
     int32_t* result;
     size_t   index;
 
-    if (values == NULL || count == NULL) {
+    if (values == NULL) {
         errno = EINVAL;
         return -1;
     }
@@ -1366,7 +1372,8 @@ int c_key_file_get_int32_list (const CKeyFile* keyFile, CStringView group, CStri
     }
     c_free (wideValues);
     *values = result;
-    *count = valueCount;
+    if (count != NULL)
+        *count = valueCount;
     return 0;
 }
 
@@ -1384,7 +1391,7 @@ int c_key_file_get_uint64_list (const CKeyFile* keyFile, CStringView group, CStr
     uint64_t* result;
     size_t    index;
 
-    if (values == NULL || count == NULL) {
+    if (values == NULL) {
         errno = EINVAL;
         return -1;
     }
@@ -1396,7 +1403,8 @@ int c_key_file_get_uint64_list (const CKeyFile* keyFile, CStringView group, CStr
         if (result == NULL)
             return -1;
         *values = result;
-        *count = 0;
+        if (count != NULL)
+            *count = 0;
         return 0;
     }
     result = c_malloc_array (stringCount, sizeof (*result));
@@ -1416,7 +1424,8 @@ int c_key_file_get_uint64_list (const CKeyFile* keyFile, CStringView group, CStr
     }
     c_strv_free (strings, stringCount);
     *values = result;
-    *count = stringCount;
+    if (count != NULL)
+        *count = stringCount;
     return 0;
 }
 
