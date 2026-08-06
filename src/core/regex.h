@@ -99,6 +99,12 @@ C_API int c_regex_match_info_get_capture (const CRegexMatchInfo* info, size_t in
 /** @brief 按命名捕获组读取范围和文本；未知名称返回 ENOENT。 */
 C_API int c_regex_match_info_get_named_capture (const CRegexMatchInfo* info, CStringView name, CRegexCapture* capture,
                                                 CStringView* value);
+/** @brief 复制指定捕获组文本；未参与匹配的组返回空字符串。 */
+C_API int c_regex_match_info_fetch (const CRegexMatchInfo* info, size_t index, char** value);
+/** @brief 按命名捕获组复制文本；未知名称返回 ENOENT。 */
+C_API int c_regex_match_info_fetch_named (const CRegexMatchInfo* info, CStringView name, char** value);
+/** @brief 复制完整匹配及所有捕获组文本；结果使用 c_strv_free() 释放。 */
+C_API int c_regex_match_info_fetch_all (const CRegexMatchInfo* info, char*** values, size_t* count);
 /** 前进到下一个匹配；无后续匹配时 matched 为 false。 */
 C_API int c_regex_match_info_next (CRegexMatchInfo* info, bool* matched);
 

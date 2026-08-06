@@ -44,6 +44,9 @@ static void test_regex_match_info (void)
     CRegexMatchInfo* info;
     CRegexCapture    capture;
     CStringView      value;
+    char*            owned;
+    char**           all;
+    size_t           allCount;
     size_t           errorOffset;
 
     regex = c_regex_new (c_string_view_from_cstr ("^(?<first>a)?(?<second>b)$"), &errorOffset);
@@ -58,12 +61,27 @@ static void test_regex_match_info (void)
             c_string_view_equal (value, c_string_view_from_cstr ("b")));
     assert (c_regex_match_info_get_named_capture (info, c_string_view_from_cstr ("first"), &capture, &value) == 0 &&
             capture.start == SIZE_MAX && value.size == 0);
+    assert (c_regex_match_info_fetch (info, 2, &owned) == 0 && strcmp (owned, "b") == 0);
+    c_free (owned);
+    assert (c_regex_match_info_fetch (info, 1, &owned) == 0 && strcmp (owned, "") == 0);
+    c_free (owned);
+    assert (c_regex_match_info_fetch_named (info, c_string_view_from_cstr ("second"), &owned) == 0 &&
+            strcmp (owned, "b") == 0);
+    c_free (owned);
+    assert (c_regex_match_info_fetch_all (info, &all, &allCount) == 0 && allCount == 3 && strcmp (all[0], "b") == 0 &&
+            strcmp (all[1], "") == 0 && strcmp (all[2], "b") == 0 && all[3] == NULL);
+    c_strv_free (all, allCount);
     errno = 0;
     assert (c_regex_match_info_get_named_capture (info, c_string_view_from_cstr ("missing"), &capture, &value) == -1 &&
+            errno == ENOENT);
+    errno = 0;
+    assert (c_regex_match_info_fetch_named (info, c_string_view_from_cstr ("missing"), &owned) == -1 &&
             errno == ENOENT);
     c_regex_match_info_free (info);
     info = c_regex_match_info_new (regex, c_string_view_from_cstr ("c"));
     assert (info != NULL && !c_regex_match_info_has_match (info) && c_regex_match_info_count (info) == 0);
+    errno = 0;
+    assert (c_regex_match_info_fetch (info, 0, &owned) == -1 && errno == EINVAL);
     c_regex_match_info_free (info);
     c_regex_free (regex);
 }

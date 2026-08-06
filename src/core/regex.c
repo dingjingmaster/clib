@@ -1,6 +1,7 @@
 #include "regex.h"
 
 #include <clib/memory.h>
+#include <clib/string-util.h>
 #include <clib/string.h>
 #include <clib/strv-builder.h>
 
@@ -290,6 +291,88 @@ int c_regex_match_info_get_named_capture (const CRegexMatchInfo* info, CStringVi
         return -1;
     }
     return c_regex_match_info_get_capture (info, (size_t)number, capture, value);
+}
+
+static char* c_regex_capture_dup (CStringView value)
+{
+    if (value.data == NULL)
+        return c_strdup ("");
+    return c_strndup (value.data, value.size);
+}
+
+int c_regex_match_info_fetch (const CRegexMatchInfo* info, size_t index, char** value)
+{
+    CRegexCapture capture;
+    CStringView   view;
+    char*         copy;
+
+    if (value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_regex_match_info_get_capture (info, index, &capture, &view) != 0)
+        return -1;
+    copy = c_regex_capture_dup (view);
+    if (copy == NULL)
+        return -1;
+    *value = copy;
+    return 0;
+}
+
+int c_regex_match_info_fetch_named (const CRegexMatchInfo* info, CStringView name, char** value)
+{
+    CRegexCapture capture;
+    CStringView   view;
+    char*         copy;
+
+    if (value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_regex_match_info_get_named_capture (info, name, &capture, &view) != 0)
+        return -1;
+    copy = c_regex_capture_dup (view);
+    if (copy == NULL)
+        return -1;
+    *value = copy;
+    return 0;
+}
+
+int c_regex_match_info_fetch_all (const CRegexMatchInfo* info, char*** values, size_t* count)
+{
+    char** result;
+    size_t index;
+
+    if (info == NULL || values == NULL || count == NULL || !info->matched) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (info->count == SIZE_MAX) {
+        errno = EOVERFLOW;
+        return -1;
+    }
+    result = c_malloc_array (info->count + 1, sizeof (*result));
+    if (result == NULL)
+        return -1;
+    for (index = 0; index <= info->count; ++index)
+        result[index] = NULL;
+    for (index = 0; index < info->count; ++index) {
+        CStringView view;
+
+        if (info->captures[index].start == SIZE_MAX)
+            view = c_string_view_from_data (NULL, 0);
+        else
+            view = c_string_view_from_data (info->text + info->captures[index].start,
+                                            info->captures[index].end - info->captures[index].start);
+        result[index] = c_regex_capture_dup (view);
+        if (result[index] == NULL) {
+            c_strv_free (result, info->count);
+            return -1;
+        }
+    }
+    *values = result;
+    *count = info->count;
+    return 0;
 }
 
 int c_regex_match_info_next (CRegexMatchInfo* info, bool* matched)

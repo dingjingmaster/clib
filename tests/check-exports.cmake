@@ -986,6 +986,9 @@ set(
     c_regex_match_info_count
     c_regex_match_info_get_capture
     c_regex_match_info_get_named_capture
+    c_regex_match_info_fetch
+    c_regex_match_info_fetch_named
+    c_regex_match_info_fetch_all
     c_regex_match_info_next
     c_regex_replace
     c_regex_split
