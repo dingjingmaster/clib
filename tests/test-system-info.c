@@ -1,6 +1,7 @@
 #include <clib/memory.h>
 #include <clib/string-util.h>
 #include <clib/system-info.h>
+#include <clib/utils.h>
 
 #include <assert.h>
 #include <errno.h>
@@ -46,17 +47,31 @@ int main (void)
     c_free (value);
     assert (c_system_get_user_data_dir (&value) == 0 && value[0] != '\0');
     c_free (value);
+    assert (c_get_user_data_dir (&value) == 0 && value[0] != '\0');
+    c_free (value);
     assert (c_system_get_user_config_dir (&value) == 0 && value[0] != '\0');
+    c_free (value);
+    assert (c_get_user_config_dir (&value) == 0 && value[0] != '\0');
     c_free (value);
     assert (c_system_get_user_cache_dir (&value) == 0 && value[0] != '\0');
     c_free (value);
+    assert (c_get_user_cache_dir (&value) == 0 && value[0] != '\0');
+    c_free (value);
     assert (c_system_get_user_state_dir (&value) == 0 && value[0] != '\0');
+    c_free (value);
+    assert (c_get_user_state_dir (&value) == 0 && value[0] != '\0');
     c_free (value);
 #if defined(_WIN32)
     assert (c_system_get_user_runtime_dir (&value) == 0 && value[0] != '\0');
     c_free (value);
+    assert (c_get_user_runtime_dir (&value) == 0 && value[0] != '\0');
+    c_free (value);
 #else
     if (c_system_get_user_runtime_dir (&value) == 0)
+        c_free (value);
+    else
+        assert (errno == ENOENT);
+    if (c_get_user_runtime_dir (&value) == 0)
         c_free (value);
     else
         assert (errno == ENOENT);
@@ -67,7 +82,11 @@ int main (void)
 
         assert (c_system_get_system_data_dirs (&values, &count) == 0 && count != 0);
         c_strv_free (values, count);
+        assert (c_get_system_data_dirs (&values, &count) == 0 && count != 0);
+        c_strv_free (values, count);
         assert (c_system_get_system_config_dirs (&values, &count) == 0 && count != 0);
+        c_strv_free (values, count);
+        assert (c_get_system_config_dirs (&values, &count) == 0 && count != 0);
         c_strv_free (values, count);
     }
     {
@@ -76,6 +95,8 @@ int main (void)
         assert (c_system_get_os_info ("NAME", &osInfo) == -1 && errno == ENOTSUP);
 #else
         assert (c_system_get_os_info ("NAME", &osInfo) == 0 && osInfo[0] != '\0');
+        c_free (osInfo);
+        assert (c_get_os_info ("NAME", &osInfo) == 0 && osInfo[0] != '\0');
         c_free (osInfo);
 #endif
     }
@@ -88,9 +109,15 @@ int main (void)
             c_free (special);
         else
             assert (errno == ENOENT);
+        if (c_get_user_special_dir ("DESKTOP", &special) == 0)
+            c_free (special);
+        else
+            assert (errno == ENOENT);
 #endif
         errno = 0;
         assert (c_system_get_user_special_dir ("UNKNOWN", &special) == -1 && errno == EINVAL);
+        errno = 0;
+        assert (c_get_user_special_dir ("UNKNOWN", &special) == -1 && errno == EINVAL);
     }
     assert (c_system_set_program_name ("clib-test") == 0);
     assert (c_system_get_program_name (&value) == 0 && strcmp (value, "clib-test") == 0);

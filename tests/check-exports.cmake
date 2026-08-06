@@ -1226,6 +1226,15 @@ set(
     c_get_codeset
     c_get_locale
     c_get_charset
+    c_get_user_data_dir
+    c_get_user_config_dir
+    c_get_user_cache_dir
+    c_get_user_runtime_dir
+    c_get_user_state_dir
+    c_get_system_data_dirs
+    c_get_system_config_dirs
+    c_get_os_info
+    c_get_user_special_dir
     c_get_program_name
     c_set_program_name
     c_get_application_name
