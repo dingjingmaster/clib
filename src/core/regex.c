@@ -427,7 +427,7 @@ int c_regex_match_info_fetch_all (const CRegexMatchInfo* info, char*** values, s
     char** result;
     size_t index;
 
-    if (info == NULL || values == NULL || count == NULL || !info->matched) {
+    if (info == NULL || values == NULL || !info->matched) {
         errno = EINVAL;
         return -1;
     }
@@ -455,7 +455,8 @@ int c_regex_match_info_fetch_all (const CRegexMatchInfo* info, char*** values, s
         }
     }
     *values = result;
-    *count = info->count;
+    if (count != NULL)
+        *count = info->count;
     return 0;
 }
 
@@ -853,10 +854,11 @@ int c_regex_split (const CRegex* regex, CStringView text, char*** values, size_t
     size_t               start;
     size_t               end;
     size_t               nextOffset;
+    size_t               resultCount;
     char*                part = NULL;
     int                  matchResult;
 
-    if (regex == NULL || (text.data == NULL && text.size != 0) || values == NULL || count == NULL) {
+    if (regex == NULL || (text.data == NULL && text.size != 0) || values == NULL) {
         errno = EINVAL;
         return -1;
     }
@@ -896,7 +898,9 @@ int c_regex_split (const CRegex* regex, CStringView text, char*** values, size_t
     part = NULL;
     pcre2_match_data_free (matchData);
     pcre2_match_context_free (matchContext);
-    matchResult = c_strv_builder_end (builder, values, count);
+    matchResult = c_strv_builder_end (builder, values, &resultCount);
+    if (matchResult == 0 && count != NULL)
+        *count = resultCount;
     c_strv_builder_unref (builder);
     return matchResult;
 

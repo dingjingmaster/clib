@@ -109,7 +109,7 @@ C_API int c_regex_match_info_get_named_capture (const CRegexMatchInfo* info, CSt
 C_API int c_regex_match_info_fetch (const CRegexMatchInfo* info, size_t index, char** value);
 /** @brief 按命名捕获组复制文本；未知名称返回 ENOENT。 */
 C_API int c_regex_match_info_fetch_named (const CRegexMatchInfo* info, CStringView name, char** value);
-/** @brief 复制完整匹配及所有捕获组文本；结果使用 c_strv_free() 释放。 */
+/** @brief 复制完整匹配及所有捕获组文本；count 可为 NULL，结果使用 c_strv_free() 或 c_strfreev() 释放。 */
 C_API int c_regex_match_info_fetch_all (const CRegexMatchInfo* info, char*** values, size_t* count);
 /** @brief 获取指定捕获组的起止字节位置；未参与匹配的组返回 SIZE_MAX/SIZE_MAX。 */
 C_API int c_regex_match_info_fetch_pos (const CRegexMatchInfo* info, size_t index, size_t* start, size_t* end);
@@ -128,7 +128,7 @@ C_API int c_regex_replace (const CRegex* regex, CStringView text, CStringView re
 /** @brief 检查 replacement 语法并报告是否包含反向引用。 */
 C_API int c_regex_check_replacement (CStringView replacement, bool* hasReferences);
 
-/** 按全部正则匹配分割文本；结果使用 c_strv_free() 释放。 */
+/** 按全部正则匹配分割文本；count 可为 NULL，结果使用 c_strv_free() 或 c_strfreev() 释放。 */
 C_API int c_regex_split (const CRegex* regex, CStringView text, char*** values, size_t* count);
 
 C_END_EXTERN_C

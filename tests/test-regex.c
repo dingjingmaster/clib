@@ -79,6 +79,9 @@ static void test_regex_match_info (void)
     assert (c_regex_match_info_fetch_all (info, &all, &allCount) == 0 && allCount == 3 && strcmp (all[0], "b") == 0 &&
             strcmp (all[1], "") == 0 && strcmp (all[2], "b") == 0 && all[3] == NULL);
     c_strv_free (all, allCount);
+    assert (c_regex_match_info_fetch_all (info, &all, NULL) == 0 && c_strv_length ((const char* const*)all) == 3 &&
+            strcmp (all[0], "b") == 0 && strcmp (all[1], "") == 0 && strcmp (all[2], "b") == 0);
+    c_strfreev (all);
     assert (c_regex_match_info_expand_references (info,
                                                   c_string_view_from_cstr ("whole=\\0 named=\\g{second} "
                                                                            "missing=\\g{first}"),
@@ -157,6 +160,10 @@ static void test_regex_replace_split (void)
     assert (c_regex_split (regex, c_string_view_from_cstr ("a,b;c"), &values, &count) == 0 && count == 3 &&
             strcmp (values[0], "a") == 0 && strcmp (values[1], "b") == 0 && strcmp (values[2], "c") == 0);
     c_strv_free (values, count);
+    assert (c_regex_split (regex, c_string_view_from_cstr ("a,b;c"), &values, NULL) == 0 &&
+            c_strv_length ((const char* const*)values) == 3 && strcmp (values[0], "a") == 0 &&
+            strcmp (values[1], "b") == 0 && strcmp (values[2], "c") == 0);
+    c_strfreev (values);
     c_regex_free (regex);
 
     regex = c_regex_new (c_string_view_from_cstr ("(\\w+)-(\\w+)"), &errorOffset);
