@@ -77,6 +77,16 @@ static void test_regex_match_info (void)
     assert (c_regex_match_info_fetch_all (info, &all, &allCount) == 0 && allCount == 3 && strcmp (all[0], "b") == 0 &&
             strcmp (all[1], "") == 0 && strcmp (all[2], "b") == 0 && all[3] == NULL);
     c_strv_free (all, allCount);
+    assert (c_regex_match_info_expand_references (info,
+                                                  c_string_view_from_cstr ("whole=\\0 named=\\g{second} "
+                                                                           "missing=\\g{first}"),
+                                                  &owned) == 0 &&
+            strcmp (owned, "whole=b named=b missing=") == 0);
+    c_free (owned);
+    owned = (char*)0x1;
+    errno = 0;
+    assert (c_regex_match_info_expand_references (info, c_string_view_from_cstr ("bad=\\g{missing}"), &owned) == -1 &&
+            errno == EINVAL && owned == (char*)0x1);
     errno = 0;
     assert (c_regex_match_info_get_named_capture (info, c_string_view_from_cstr ("missing"), &capture, &value) == -1 &&
             errno == ENOENT);
@@ -90,6 +100,9 @@ static void test_regex_match_info (void)
     c_regex_match_info_free (info);
     info = c_regex_match_info_new (regex, c_string_view_from_cstr ("c"));
     assert (info != NULL && !c_regex_match_info_has_match (info) && c_regex_match_info_count (info) == 0);
+    errno = 0;
+    assert (c_regex_match_info_expand_references (info, c_string_view_from_cstr ("\\0"), &owned) == -1 &&
+            errno == EINVAL);
     errno = 0;
     assert (c_regex_match_info_fetch (info, 0, &owned) == -1 && errno == EINVAL);
     c_regex_match_info_free (info);

@@ -569,7 +569,7 @@ static int c_regex_append_replacement (CString* output, const char* replacement,
             ++index;
             continue;
         }
-        if (index + 1 < replacementSize && replacement[index + 1] >= '1' && replacement[index + 1] <= '9') {
+        if (index + 1 < replacementSize && replacement[index + 1] >= '0' && replacement[index + 1] <= '9') {
             reference = true;
             capture = 0;
             do {
@@ -642,6 +642,44 @@ static int c_regex_append_replacement (CString* output, const char* replacement,
     if (literal < replacementSize &&
         c_string_append_length (output, replacement + literal, replacementSize - literal) != 0)
         return -1;
+    return 0;
+}
+
+int c_regex_match_info_expand_references (const CRegexMatchInfo* info, CStringView text, char** result)
+{
+    CString*    output;
+    PCRE2_SIZE* ovector;
+    char*       expanded;
+    size_t      outputSize;
+    size_t      index;
+    size_t      errorOffset;
+
+    if (info == NULL || (text.data == NULL && text.size != 0) || result == NULL || !info->matched) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_utf8_validate_with_error (text, &errorOffset) != 0)
+        return -1;
+    output = c_string_new_capacity (text.size);
+    ovector = c_malloc_array (info->count == 0 ? 1 : info->count * 2, sizeof (*ovector));
+    if (output == NULL || ovector == NULL) {
+        c_string_free (output);
+        c_free (ovector);
+        return -1;
+    }
+    for (index = 0; index < info->count; ++index) {
+        ovector[index * 2] = info->captures[index].start == SIZE_MAX ? PCRE2_SIZE_MAX : info->captures[index].start;
+        ovector[index * 2 + 1] = info->captures[index].end == SIZE_MAX ? PCRE2_SIZE_MAX : info->captures[index].end;
+    }
+    if (c_regex_append_replacement (output, text.data == NULL ? "" : text.data, text.size, info->text, ovector,
+                                    info->count, info->code) != 0 ||
+        c_string_free_to_data (output, &expanded, &outputSize) != 0) {
+        c_string_free (output);
+        c_free (ovector);
+        return -1;
+    }
+    c_free (ovector);
+    *result = expanded;
     return 0;
 }
 

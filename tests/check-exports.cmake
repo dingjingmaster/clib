@@ -996,6 +996,7 @@ set(
     c_regex_match_info_fetch_all
     c_regex_match_info_fetch_pos
     c_regex_match_info_fetch_named_pos
+    c_regex_match_info_expand_references
     c_regex_match_info_next
     c_regex_replace
     c_regex_split

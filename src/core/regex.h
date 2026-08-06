@@ -112,6 +112,8 @@ C_API int c_regex_match_info_fetch_pos (const CRegexMatchInfo* info, size_t inde
 /** @brief 按命名捕获组获取起止字节位置；未知名称返回 ENOENT。 */
 C_API int c_regex_match_info_fetch_named_pos (const CRegexMatchInfo* info, CStringView name, size_t* start,
                                               size_t* end);
+/** @brief 按当前匹配展开反向引用文本；支持 `\\0`、`\\1` 和 `\\g{name}`。 */
+C_API int c_regex_match_info_expand_references (const CRegexMatchInfo* info, CStringView text, char** result);
 /** 前进到下一个匹配；无后续匹配时 matched 为 false。 */
 C_API int c_regex_match_info_next (CRegexMatchInfo* info, bool* matched);
 
