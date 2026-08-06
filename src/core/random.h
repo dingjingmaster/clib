@@ -29,6 +29,13 @@ C_API CRandom* c_random_new (uint64_t seed);
 C_API CRandom* c_random_new_system_seeded (void);
 
 /**
+ * @brief 创建自动播种的非安全伪随机生成器。
+ * @return 成功时返回新生成器；内存不足时返回 NULL 并设置 errno。
+ * @note 优先使用系统熵源；熵源失败时回退到时间/进程扰动。生成器本身仍不提供密码学安全性。
+ */
+C_API CRandom* c_random_new_auto_seeded (void);
+
+/**
  * @brief 使用 32 位 seed 数组创建可复现伪随机生成器。
  * @param seeds: seed 数组；count 非 0 时不可为 NULL。
  * @param count: seed 数量；0 表示使用固定默认 seed。

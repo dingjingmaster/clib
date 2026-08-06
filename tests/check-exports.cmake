@@ -1609,6 +1609,7 @@ set(
     c_random_int32_range
     c_random_int_range
     c_random_new
+    c_random_new_auto_seeded
     c_random_new_seed_array
     c_random_new_system_seeded
     c_random_next_boolean

@@ -7,6 +7,13 @@
 #include <clib/once.h>
 
 #include <errno.h>
+#include <time.h>
+
+#if defined(_WIN32)
+#include <process.h>
+#else
+#include <unistd.h>
+#endif
 
 #define C_RANDOM_MT_N 624u
 #define C_RANDOM_MT_M 397u
@@ -155,6 +162,25 @@ CRandom* c_random_new_system_seeded (void)
     if (c_random_system_bytes (&seed, sizeof (seed)) != 0)
         return NULL;
     return c_random_new (seed);
+}
+
+CRandom* c_random_new_auto_seeded (void)
+{
+    uint32_t  seeds[4];
+    uintptr_t addressMix = (uintptr_t)&seeds;
+
+    if (c_random_system_bytes (seeds, sizeof (seeds)) == 0)
+        return c_random_new_seed_array (seeds, sizeof (seeds) / sizeof (seeds[0]));
+
+    seeds[0] = (uint32_t)time (NULL);
+    seeds[1] = (uint32_t)clock ();
+#if defined(_WIN32)
+    seeds[2] = (uint32_t)_getpid ();
+#else
+    seeds[2] = (uint32_t)getpid ();
+#endif
+    seeds[3] = (uint32_t)(addressMix ^ (addressMix >> 32));
+    return c_random_new_seed_array (seeds, sizeof (seeds) / sizeof (seeds[0]));
 }
 
 CRandom* c_random_new_seed_array (const uint32_t* seeds, size_t count)

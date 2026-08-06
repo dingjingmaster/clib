@@ -11,6 +11,7 @@ int main (void)
     CRandom* systemSeeded;
     CRandom* seedArrayFirst;
     CRandom* seedArraySecond;
+    CRandom* autoSeeded;
     CRandom* copy;
     uint32_t firstValue;
     uint32_t secondValue;
@@ -97,6 +98,10 @@ int main (void)
     systemSeeded = c_random_new_system_seeded ();
     assert (systemSeeded != NULL);
     c_random_free (systemSeeded);
+    autoSeeded = c_random_new_auto_seeded ();
+    assert (autoSeeded != NULL);
+    assert (c_random_next_uint32 (autoSeeded, &firstValue) == 0);
+    c_random_free (autoSeeded);
     {
         const uint32_t seeds[] = {1u, 2u, 3u, 4u};
 

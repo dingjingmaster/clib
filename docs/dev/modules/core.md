@@ -730,7 +730,7 @@ Default_Ignorable_Code_Point 范围。
 
 K.1 增加显式 `CLogRouter`，承载 handler 注册、移除、domain/level 过滤、fatal mask 和同步分发；全局日志状态、fatal 自动终止、printf 族和系统日志后端暂不实现。
 
-`CRandom` 是显式 seed 的可复现伪随机生成器，内部使用 MT19937 状态模型；32 位 seed `5489` 的 `c_random_next_uint32()` 序列按标准 MT19937 向量验证，进程级全局生成器在 `c_random_global_set_seed()` 后复用同一序列。它支持单 seed、32 位 seed 数组、从系统熵源派生初始 seed、状态复制和重置；对象级采样提供 uint32/uint64、bool、`[0, 1)` double、无偏 uint32 range、有符号 int32 range 和 double range。`c_random_global_*()` 提供受内部 mutex 保护的进程级全局生成器，覆盖 uint32/uint64、bool、double、无符号 uint32 range、有符号 int32 range 和 double range，适合非安全便利采样；需要独立可复现序列时使用 `CRandom` 对象。`c_random_system_bytes()` 独立使用平台安全熵源，不回退到 `CRandom`，可用于安全随机初始材料。
+`CRandom` 是显式 seed 的可复现伪随机生成器，内部使用 MT19937 状态模型；32 位 seed `5489` 的 `c_random_next_uint32()` 序列按标准 MT19937 向量验证，进程级全局生成器在 `c_random_global_set_seed()` 后复用同一序列。它支持单 seed、32 位 seed 数组、从系统熵源派生初始 seed、自动播种、状态复制和重置；`c_random_new_auto_seeded()` 优先使用系统熵源，熵源失败时回退时间/进程扰动初始化非安全 PRNG。对象级采样提供 uint32/uint64、bool、`[0, 1)` double、无偏 uint32 range、有符号 int32 range 和 double range。`c_random_global_*()` 提供受内部 mutex 保护的进程级全局生成器，覆盖 uint32/uint64、bool、double、无符号 uint32 range、有符号 int32 range 和 double range，适合非安全便利采样；需要独立可复现序列时使用 `CRandom` 对象。`c_random_system_bytes()` 独立使用平台安全熵源，不回退到 `CRandom`，可用于安全随机初始材料。
 
 `c_backtrace_capture()` 只捕获当前线程的原始栈帧地址到调用方数组，不分配堆内存、不做符号解析、不输出或改变进程控制流；符号化和错误现场处理留给上层诊断工具。
 
@@ -1212,6 +1212,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-04 | task | 扩展 M6 CRandom 双精度采样 | 增加 `[0, 1)` 双精度采样 API、范围边界测试与导出接线 | 定向构建、全量 CTest、格式和导出检查通过 |
 | 2026-08-04 | task | 扩展 M6 CRandom 布尔采样 | 增加布尔采样 API、确定性序列测试与导出接线 | 定向构建、全量 CTest、格式和导出检查通过 |
 | 2026-08-06 | task | GLib 功能对齐 Random 算法语义 | 将 `CRandom` 内部 PRNG 从 xorshift64* 切到 MT19937 状态模型，单 seed `5489` 和全局 seed 后的 uint32 序列按标准向量验证；保留现有 `c_*` API 和错误契约 | random/header 定向、格式、diff check 和全量 CTest 通过 |
+| 2026-08-06 | task | GLib 功能对齐 Random 自动播种对象 | 增加 `c_random_new_auto_seeded()`，优先使用系统熵源，熵源失败时回退时间/进程扰动初始化非安全 PRNG；不新增 `g_*` 兼容入口 | Random 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | task | GLib 功能对齐 Random 全局无符号范围 | 增加 `c_random_global_int_range()`，在进程级全局生成器上复用无偏 uint32 range 采样并保持 mutex 保护；不新增 `g_*` 兼容入口 | Random 静态/共享、header/export 定向验证通过，完整阶段验证继续 |
 | 2026-08-04 | task | 扩展 M6 CUuid nil 查询 | 增加全零 UUID 查询 API、有效/非 nil/无效参数测试与导出接线 | 定向构建、全量 CTest、格式和导出检查通过 |
 | 2026-08-04 | task | 扩展 M6 CUuid 内容比较 | 增加 UUID 内容相等判断、差异值和无效参数测试与导出接线 | 定向构建、全量 CTest、格式和导出检查通过 |
