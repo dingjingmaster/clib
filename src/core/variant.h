@@ -39,6 +39,29 @@ typedef enum
     C_VARIANT_TYPE_FIXED_ARRAY
 } CVariantType;
 
+typedef enum
+{
+    C_VARIANT_CLASS_INVALID = 0,
+    C_VARIANT_CLASS_BOOLEAN = 'b',
+    C_VARIANT_CLASS_BYTE = 'y',
+    C_VARIANT_CLASS_INT16 = 'n',
+    C_VARIANT_CLASS_UINT16 = 'q',
+    C_VARIANT_CLASS_INT32 = 'i',
+    C_VARIANT_CLASS_UINT32 = 'u',
+    C_VARIANT_CLASS_INT64 = 'x',
+    C_VARIANT_CLASS_UINT64 = 't',
+    C_VARIANT_CLASS_HANDLE = 'h',
+    C_VARIANT_CLASS_DOUBLE = 'd',
+    C_VARIANT_CLASS_STRING = 's',
+    C_VARIANT_CLASS_OBJECT_PATH = 'o',
+    C_VARIANT_CLASS_SIGNATURE = 'g',
+    C_VARIANT_CLASS_VARIANT = 'v',
+    C_VARIANT_CLASS_MAYBE = 'm',
+    C_VARIANT_CLASS_ARRAY = 'a',
+    C_VARIANT_CLASS_TUPLE = '(',
+    C_VARIANT_CLASS_DICT_ENTRY = '{'
+} CVariantClass;
+
 /** @brief 创建布尔 Variant。 */
 C_API CVariant* c_variant_new_boolean (bool value);
 /** @brief 创建双精度浮点 Variant。 */
@@ -81,12 +104,14 @@ C_API CVariant* c_variant_take_ref (CVariant* variant);
 C_API void c_variant_unref (CVariant* variant);
 /** @brief 获取 Variant 类型。 */
 C_API CVariantType c_variant_type (const CVariant* variant);
+C_API CVariantClass c_variant_classify (const CVariant* variant);
 /** @brief 返回递归类型签名副本；使用 c_free() 释放。 */
 C_API char* c_variant_dup_type_signature (const CVariant* variant);
 /** @brief 判断 Variant 是否为容器类型。 */
 C_API bool c_variant_is_container (const CVariant* variant);
 /** @brief 判断 Variant 的完整类型签名是否与 signature 相同。 */
 C_API bool c_variant_is_of_type (const CVariant* variant, const char* signature);
+C_API bool c_variant_check_format_string (const CVariant* variant, const char* format, bool copyOnly);
 /** @brief 获取布尔值。 */
 C_API int c_variant_get_boolean (const CVariant* variant, bool* value);
 /** @brief 获取双精度浮点值。 */
@@ -107,6 +132,9 @@ C_API int c_variant_get_va (const CVariant* variant, const char* format, va_list
 C_API int c_variant_get_string (const CVariant* variant, CStringView* value);
 C_API int c_variant_get_object_path (const CVariant* variant, CStringView* value);
 C_API int c_variant_get_signature (const CVariant* variant, CStringView* value);
+C_API int c_variant_dup_string (const CVariant* variant, char** value, size_t* size);
+C_API int c_variant_dup_object_path (const CVariant* variant, char** value, size_t* size);
+C_API int c_variant_dup_signature (const CVariant* variant, char** value, size_t* size);
 C_API int c_variant_dup_bytestring (const CVariant* variant, unsigned char** data, size_t* size);
 C_API int c_variant_dup_string_array (const CVariant* variant, char*** values, size_t* count);
 C_API int c_variant_dup_object_path_array (const CVariant* variant, char*** values, size_t* count);

@@ -72,6 +72,8 @@ int main (void)
     CVariantType   elementType;
     unsigned char* bytesResult;
     size_t         bytesSize;
+    char*          duplicatedString;
+    size_t         duplicatedStringSize;
     char**         stringArrayResult;
     size_t         stringArrayCount;
     char**         objectPathArrayResult;
@@ -107,6 +109,21 @@ int main (void)
     assert (c_variant_get_uint32 (uint32Value, &uint32Result) == 0 && uint32Result == 32);
     assert (c_variant_get_object_path (pathValue, &pathResult) == 0 && pathResult.size == 17);
     assert (c_variant_get_signature (signatureValue, &signatureResult) == 0 && signatureResult.size == 5);
+    assert (c_variant_classify (stringValue) == C_VARIANT_CLASS_STRING);
+    assert (c_variant_classify (dictionary) == C_VARIANT_CLASS_ARRAY);
+    assert (c_variant_check_format_string (stringValue, "s", false));
+    assert (c_variant_check_format_string (stringValue, "&s", false));
+    assert (!c_variant_check_format_string (stringValue, "&s", true));
+    assert (!c_variant_check_format_string (stringValue, "x", false));
+    assert (c_variant_dup_string (stringValue, &duplicatedString, &duplicatedStringSize) == 0 &&
+            duplicatedStringSize == 5 && strcmp (duplicatedString, "hello") == 0);
+    c_free (duplicatedString);
+    assert (c_variant_dup_object_path (pathValue, &duplicatedString, &duplicatedStringSize) == 0 &&
+            duplicatedStringSize == 17 && strcmp (duplicatedString, "/org/example/Test") == 0);
+    c_free (duplicatedString);
+    assert (c_variant_dup_signature (signatureValue, &duplicatedString, &duplicatedStringSize) == 0 &&
+            duplicatedStringSize == 5 && strcmp (duplicatedString, "a{sv}") == 0);
+    c_free (duplicatedString);
     assert (c_variant_get_maybe (maybeValue, &child) == 0 && c_variant_type (child) == C_VARIANT_TYPE_INT64);
     c_variant_unref (child);
     assert (c_variant_get_maybe (emptyMaybe, &child) == 0 && child == NULL);

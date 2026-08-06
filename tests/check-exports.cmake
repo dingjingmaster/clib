@@ -1240,6 +1240,8 @@ set(
     c_variant_equal
     c_variant_hash
     c_variant_compare
+    c_variant_classify
+    c_variant_check_format_string
     c_variant_print
     c_variant_print_string
     c_variant_new_parsed
@@ -1359,6 +1361,9 @@ set(
     c_variant_take_ref
     c_variant_type
     c_variant_dup_type_signature
+    c_variant_dup_string
+    c_variant_dup_object_path
+    c_variant_dup_signature
     c_variant_dup_bytestring
     c_variant_dup_string_array
     c_variant_dup_object_path_array

@@ -974,6 +974,55 @@ CVariantType c_variant_type (const CVariant* variant)
     return variant == NULL ? C_VARIANT_TYPE_INVALID : variant->type;
 }
 
+CVariantClass c_variant_classify (const CVariant* variant)
+{
+    if (variant == NULL)
+        return C_VARIANT_CLASS_INVALID;
+    switch (variant->type) {
+    case C_VARIANT_TYPE_BOOLEAN:
+        return C_VARIANT_CLASS_BOOLEAN;
+    case C_VARIANT_TYPE_BYTE:
+        return C_VARIANT_CLASS_BYTE;
+    case C_VARIANT_TYPE_INT16:
+        return C_VARIANT_CLASS_INT16;
+    case C_VARIANT_TYPE_UINT16:
+        return C_VARIANT_CLASS_UINT16;
+    case C_VARIANT_TYPE_INT32:
+        return C_VARIANT_CLASS_INT32;
+    case C_VARIANT_TYPE_UINT32:
+        return C_VARIANT_CLASS_UINT32;
+    case C_VARIANT_TYPE_INT64:
+        return C_VARIANT_CLASS_INT64;
+    case C_VARIANT_TYPE_UINT64:
+        return C_VARIANT_CLASS_UINT64;
+    case C_VARIANT_TYPE_HANDLE:
+        return C_VARIANT_CLASS_HANDLE;
+    case C_VARIANT_TYPE_DOUBLE:
+        return C_VARIANT_CLASS_DOUBLE;
+    case C_VARIANT_TYPE_STRING:
+        return C_VARIANT_CLASS_STRING;
+    case C_VARIANT_TYPE_OBJECT_PATH:
+        return C_VARIANT_CLASS_OBJECT_PATH;
+    case C_VARIANT_TYPE_SIGNATURE:
+        return C_VARIANT_CLASS_SIGNATURE;
+    case C_VARIANT_TYPE_VARIANT:
+        return C_VARIANT_CLASS_VARIANT;
+    case C_VARIANT_TYPE_MAYBE:
+        return C_VARIANT_CLASS_MAYBE;
+    case C_VARIANT_TYPE_ARRAY:
+    case C_VARIANT_TYPE_DICTIONARY:
+    case C_VARIANT_TYPE_FIXED_ARRAY:
+        return C_VARIANT_CLASS_ARRAY;
+    case C_VARIANT_TYPE_TUPLE:
+        return C_VARIANT_CLASS_TUPLE;
+    case C_VARIANT_TYPE_DICT_ENTRY:
+        return C_VARIANT_CLASS_DICT_ENTRY;
+    case C_VARIANT_TYPE_INVALID:
+    default:
+        return C_VARIANT_CLASS_INVALID;
+    }
+}
+
 bool c_variant_is_container (const CVariant* variant)
 {
     if (variant == NULL)
@@ -997,6 +1046,47 @@ bool c_variant_is_of_type (const CVariant* variant, const char* signature)
     c_free (actual);
     c_variant_type_spec_free (type);
     return result;
+}
+
+static bool c_variant_matches_decorated_format (const CVariant* variant, const char* start, const char* end)
+{
+    size_t length;
+
+    if (variant == NULL || start == NULL || end == NULL || end < start)
+        return false;
+    length = (size_t)(end - start);
+    if (length >= 1 && start[0] == '@')
+        return c_variant_matches_format (variant, start + 1, end);
+    if (length == 1 && start[0] == '?')
+        return c_variant_basic_type_valid (variant->type);
+    if (length == 2 && start[0] == '&')
+        return c_variant_matches_format (variant, start + 1, end);
+    if (length >= 3 && start[0] == '^' && start[1] == 'a') {
+        const char* element = start + 2;
+
+        if (*element == '&')
+            ++element;
+        if (element + 1 == end && (*element == 's' || *element == 'o')) {
+            char signature[3];
+
+            signature[0] = 'a';
+            signature[1] = *element;
+            signature[2] = '\0';
+            return c_variant_is_of_type (variant, signature);
+        }
+    }
+    return c_variant_matches_format (variant, start, end);
+}
+
+bool c_variant_check_format_string (const CVariant* variant, const char* format, bool copyOnly)
+{
+    const char* cursor = format;
+
+    if (variant == NULL || format == NULL || !c_variant_format_scan_one (&cursor, 0) || *cursor != '\0')
+        return false;
+    if (copyOnly && strchr (format, '&') != NULL)
+        return false;
+    return c_variant_matches_decorated_format (variant, format, cursor);
 }
 
 static int c_variant_append_type_signature (const CVariant* variant, CString* signature)
@@ -1242,6 +1332,36 @@ int c_variant_get_object_path (const CVariant* variant, CStringView* value)
 int c_variant_get_signature (const CVariant* variant, CStringView* value)
 {
     return c_variant_get_string_type (variant, C_VARIANT_TYPE_SIGNATURE, value);
+}
+
+static int c_variant_dup_string_type (const CVariant* variant, CVariantType type, char** value, size_t* size)
+{
+    CStringView view;
+
+    if (value == NULL || size == NULL || c_variant_get_string_type (variant, type, &view) != 0) {
+        errno = EINVAL;
+        return -1;
+    }
+    *value = c_strndup (view.data, view.size);
+    if (*value == NULL)
+        return -1;
+    *size = view.size;
+    return 0;
+}
+
+int c_variant_dup_string (const CVariant* variant, char** value, size_t* size)
+{
+    return c_variant_dup_string_type (variant, C_VARIANT_TYPE_STRING, value, size);
+}
+
+int c_variant_dup_object_path (const CVariant* variant, char** value, size_t* size)
+{
+    return c_variant_dup_string_type (variant, C_VARIANT_TYPE_OBJECT_PATH, value, size);
+}
+
+int c_variant_dup_signature (const CVariant* variant, char** value, size_t* size)
+{
+    return c_variant_dup_string_type (variant, C_VARIANT_TYPE_SIGNATURE, value, size);
 }
 
 static int c_variant_get_format_va (const CVariant* variant, const char** cursor, va_list* arguments, int depth)
