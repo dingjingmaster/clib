@@ -60,6 +60,7 @@ int main (void)
     GSource* source;
     GIOChannel* channel;
     GIOCondition condition = G_IO_IN;
+    GIOStatus ioStatus;
     GHashTableIter iterator;
     GHashTable* table;
     GArray* array;
@@ -355,11 +356,21 @@ int main (void)
     channel = g_io_channel_new_file ("clib-compat-channel.tmp", "w");
     if (channel == NULL)
         return 17;
-    if (g_io_channel_write_chars (channel, "ok", 2, &length) != 0 || length != 2 ||
+    if (g_io_channel_write_chars (channel, "ok", 2, &length, NULL) != G_IO_STATUS_NORMAL || length != 2 ||
         g_io_channel_get_encoding (channel, &encoding) != 0 ||
         g_io_channel_set_buffered (channel, FALSE) != 0 || g_io_channel_get_buffered (channel, &buffered) != 0 ||
         buffered || g_io_channel_get_buffer_size (channel) != 0 || condition != G_IO_IN)
         return 18;
+    g_io_channel_unref (channel);
+    channel = g_io_channel_new_file ("clib-compat-channel.tmp", "r");
+    if (channel == NULL)
+        return 39;
+    ioStatus = g_io_channel_read_chars (channel, buffer, sizeof (buffer), &length, NULL);
+    if (ioStatus != G_IO_STATUS_NORMAL || length != 2)
+        return 40;
+    ioStatus = g_io_channel_read_chars (channel, buffer, sizeof (buffer), &length, NULL);
+    if (ioStatus != G_IO_STATUS_EOF || length != 0)
+        return 41;
     g_io_channel_unref (channel);
     g_remove ("clib-compat-channel.tmp");
     return ok ? 0 : 6;

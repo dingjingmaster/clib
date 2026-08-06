@@ -103,6 +103,13 @@ typedef CChannelMode GIOChannelMode;
 typedef CChannelBufferMode GIOChannelBufferMode;
 typedef CCharsetEncoding GCharsetEncoding;
 typedef short GIOCondition;
+typedef enum
+{
+    G_IO_STATUS_ERROR,
+    G_IO_STATUS_NORMAL,
+    G_IO_STATUS_EOF,
+    G_IO_STATUS_AGAIN
+} GIOStatus;
 typedef CVariant GVariant;
 typedef CVariantBuilder GVariantBuilder;
 typedef CVariantIterator GVariantIter;
@@ -918,16 +925,69 @@ static inline GSource* g_timeout_source_new (GMainContext* context, guint interv
 }
 
 #define g_io_channel_unref c_channel_close
-#define g_io_channel_flush c_channel_flush
-#define g_io_channel_read_chars c_channel_read
-#define g_io_channel_write_chars c_channel_write
-#define g_io_channel_read_line c_channel_read_line
-#define g_io_channel_read_to_end c_channel_read_to_end
 #define g_io_channel_get_encoding c_channel_get_encoding
 #define g_io_channel_set_encoding c_channel_set_encoding
 #define g_io_channel_set_buffer_size(channel, size) c_channel_set_buffering ((channel), C_CHANNEL_BUFFER_FULL, (size))
 #define g_io_channel_unix_get_fd c_channel_get_poll_handle
 #define g_io_create_watch c_channel_watch
+
+static inline GIOStatus g_io_channel_status_from_result (GIOChannel* channel, int result, gsize transferred)
+{
+    if (result != 0)
+        return G_IO_STATUS_ERROR;
+    return transferred == 0 && c_channel_eof (channel) ? G_IO_STATUS_EOF : G_IO_STATUS_NORMAL;
+}
+
+static inline GIOStatus g_io_channel_read_chars (GIOChannel* channel, gchar* buffer, gsize count, gsize* bytesRead,
+                                                 GError** error)
+{
+    gsize transferred = 0;
+    int   result;
+
+    (void)error;
+    result = c_channel_read (channel, buffer, count, &transferred);
+    if (bytesRead != NULL)
+        *bytesRead = transferred;
+    return g_io_channel_status_from_result (channel, result, transferred);
+}
+
+static inline GIOStatus g_io_channel_write_chars (GIOChannel* channel, const gchar* buffer, gssize count,
+                                                  gsize* bytesWritten, GError** error)
+{
+    gsize transferred = 0;
+    int   result;
+
+    (void)error;
+    if (count < -1)
+        return G_IO_STATUS_ERROR;
+    result = c_channel_write (channel, buffer, count < 0 ? strlen (buffer) : (gsize)count, &transferred);
+    if (bytesWritten != NULL)
+        *bytesWritten = transferred;
+    return result == 0 ? G_IO_STATUS_NORMAL : G_IO_STATUS_ERROR;
+}
+
+static inline GIOStatus g_io_channel_flush (GIOChannel* channel, GError** error)
+{
+    (void)error;
+    return c_channel_flush (channel) == 0 ? G_IO_STATUS_NORMAL : G_IO_STATUS_ERROR;
+}
+
+static inline GIOStatus g_io_channel_read_line (GIOChannel* channel, gchar** strReturn, gsize* length,
+                                                gsize* terminatorPos, GError** error)
+{
+    int result;
+
+    (void)terminatorPos;
+    (void)error;
+    result = c_channel_read_line (channel, strReturn, length);
+    return result == 0 ? G_IO_STATUS_NORMAL : errno == ENOENT ? G_IO_STATUS_EOF : G_IO_STATUS_ERROR;
+}
+
+static inline GIOStatus g_io_channel_read_to_end (GIOChannel* channel, gchar** strReturn, gsize* length, GError** error)
+{
+    (void)error;
+    return c_channel_read_to_end (channel, strReturn, length) == 0 ? G_IO_STATUS_NORMAL : G_IO_STATUS_ERROR;
+}
 
 static inline gsize g_io_channel_get_buffer_size (GIOChannel* channel)
 {
