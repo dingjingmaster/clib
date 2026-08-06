@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-06 | L3 | public-contract, io, lifecycle, release | core | task | - | 进行中 | GLib 功能对齐 Channel 生命周期切片：不做 `g_*` 兼容层，补 `c_channel_ref/unref` 和 close-on-unref 状态；默认最后 unref 关闭流，非最后 unref 后对象保持可用；channel/header/export 定向验证和全量 CTest 324/324 通过，阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, markup, release | core | task | - | 进行中 | GLib 功能对齐 Markup position 切片：不做 `g_*` 兼容层，补 `c_markup_context_get_position()` 返回分块解析上下文当前/错误字节 offset 与 1-based 行列；markup/header/export 定向验证和全量 CTest 324/324 通过，阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, option, release | core | task | - | 进行中 | GLib 功能对齐 Option optional-arg 切片：不做 `g_*` 兼容层，补 `C_OPTION_FLAG_OPTIONAL_ARG` 解析语义；长/短选项无内联值时不消费后续位置参数，有内联值时按原类型解析，help 使用 `[ARG]` 标注；option/header 定向验证和全量 CTest 324/324 通过，阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, scanner, release | core | task | - | 进行中 | GLib 功能对齐 Scanner lookahead 切片：不做 `g_*` 兼容层，补 `c_scanner_peek()` 非消费式预读下一 token，成功/EOF/错误均不推进原 scanner 状态；scanner/header/export 定向验证和全量 CTest 324/324 通过，阶段验证继续 |

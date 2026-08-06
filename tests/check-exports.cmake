@@ -409,6 +409,10 @@ set(
     c_mapped_file_free
     c_channel_open
     c_channel_open_fd
+    c_channel_ref
+    c_channel_unref
+    c_channel_set_close_on_unref
+    c_channel_get_close_on_unref
     c_channel_read
     c_channel_write
     c_channel_flush

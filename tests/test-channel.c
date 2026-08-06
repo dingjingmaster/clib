@@ -17,6 +17,7 @@
 int main (void)
 {
     const char         path[] = "clib-test-channel.bin";
+    const char         lifecyclePath[] = "clib-test-channel-lifecycle.bin";
     const char         expected[] = "channel";
     const char         invalidUtf8[] = {(char)0xff};
     char               buffer[sizeof (expected)] = {0};
@@ -35,6 +36,8 @@ int main (void)
     long               offset;
     intptr_t           pollHandle;
 
+    remove (path);
+    remove (lifecyclePath);
     channel = c_channel_open (path, C_CHANNEL_WRITE);
     if (channel == NULL) {
         remove (path);
@@ -93,6 +96,43 @@ int main (void)
         remove (path);
         return 1;
     }
+    remove (lifecyclePath);
+    channel = c_channel_open (lifecyclePath, C_CHANNEL_WRITE);
+    if (channel == NULL || c_channel_ref (channel) != channel || c_channel_set_close_on_unref (channel, false) != 0) {
+        c_channel_close (channel);
+        remove (path);
+        return 47;
+    }
+    {
+        bool closeOnUnref = true;
+
+        if (c_channel_get_close_on_unref (channel, &closeOnUnref) != 0 || closeOnUnref ||
+            c_channel_set_close_on_unref (channel, true) != 0 ||
+            c_channel_get_close_on_unref (channel, &closeOnUnref) != 0 || !closeOnUnref) {
+            c_channel_close (channel);
+            c_channel_unref (channel);
+            remove (lifecyclePath);
+            remove (path);
+            return 48;
+        }
+    }
+    c_channel_unref (channel);
+    if (c_channel_write (channel, "ref", 3, &transferred) != 0 || transferred != 3) {
+        c_channel_close (channel);
+        remove (lifecyclePath);
+        remove (path);
+        return 49;
+    }
+    c_channel_unref (channel);
+    channel = c_channel_open (lifecyclePath, C_CHANNEL_READ);
+    if (channel == NULL || c_channel_read (channel, buffer, 3, &transferred) != 0 || transferred != 3 ||
+        memcmp (buffer, "ref", 3) != 0 || !c_channel_close (channel)) {
+        c_channel_close (channel);
+        remove (lifecyclePath);
+        remove (path);
+        return 50;
+    }
+    remove (lifecyclePath);
     channel = c_channel_open (path, C_CHANNEL_READ);
     if (channel == NULL) {
         remove (path);
@@ -472,6 +512,19 @@ int main (void)
     errno = 0;
     if (c_channel_open_fd (0, (CChannelMode)99) != NULL || errno != EINVAL) {
         return 22;
+    }
+    errno = 0;
+    if (c_channel_ref (NULL) != NULL || errno != EINVAL) {
+        return 51;
+    }
+    c_channel_unref (NULL);
+    errno = 0;
+    if (c_channel_set_close_on_unref (NULL, true) != -1 || errno != EINVAL) {
+        return 52;
+    }
+    errno = 0;
+    if (c_channel_get_close_on_unref (NULL, NULL) != -1 || errno != EINVAL) {
+        return 53;
     }
     return 0;
 }

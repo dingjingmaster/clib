@@ -9,10 +9,16 @@ int main (void)
     CStringView  terminator;
     unsigned int flags;
     size_t       terminatorPosition;
+    bool         closeOnUnref;
 
     (void)terminatorPosition;
     (void)terminator;
     (void)flags;
+    (void)closeOnUnref;
+    assert (c_channel_ref (channel) == NULL);
+    c_channel_unref (channel);
+    assert (c_channel_set_close_on_unref (channel, true) == -1);
+    assert (c_channel_get_close_on_unref (channel, &closeOnUnref) == -1);
     assert (c_channel_get_flags (channel, &flags) == -1);
     assert (c_channel_get_line_terminator (channel, &terminator) == -1);
     assert (c_channel_read_line_full (channel, NULL, NULL, &terminatorPosition) == -1);

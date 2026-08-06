@@ -5,6 +5,7 @@
 
 #include "channel.h"
 
+#include "ref-count.h"
 #include "source.h"
 
 #include <clib/memory.h>
@@ -24,10 +25,12 @@
 
 struct _CChannel
 {
+    CRefCount          refCount;
     FILE*              stream;
     bool               readable;
     bool               writable;
     bool               append;
+    bool               closeOnUnref;
     char*              lineTerminator;
     size_t             lineTerminatorSize;
     CChannelBufferMode bufferMode;
@@ -74,9 +77,11 @@ static const char gcChannelDefaultTerminator[] = "\n";
 static void c_channel_init_state (CChannel* channel, FILE* stream, CChannelMode mode)
 {
     channel->stream = stream;
+    c_ref_count_init (&channel->refCount);
     channel->readable = mode == C_CHANNEL_READ || mode == C_CHANNEL_READ_WRITE;
     channel->writable = mode != C_CHANNEL_READ;
     channel->append = mode == C_CHANNEL_APPEND;
+    channel->closeOnUnref = true;
     channel->lineTerminator = (char*)gcChannelDefaultTerminator;
     channel->lineTerminatorSize = 1;
     channel->bufferMode = C_CHANNEL_BUFFER_FULL;
@@ -121,6 +126,52 @@ CChannel* c_channel_open (const char* path, CChannelMode mode)
     }
     c_channel_init_state (channel, channel->stream, mode);
     return channel;
+}
+
+CChannel* c_channel_ref (CChannel* channel)
+{
+    if (channel == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    c_ref_count_inc (&channel->refCount);
+    return channel;
+}
+
+static void c_channel_free (CChannel* channel)
+{
+    if (channel->lineTerminator != gcChannelDefaultTerminator)
+        c_free (channel->lineTerminator);
+    c_free (channel);
+}
+
+void c_channel_unref (CChannel* channel)
+{
+    if (channel == NULL || !c_ref_count_dec (&channel->refCount))
+        return;
+    if (channel->closeOnUnref && channel->stream != NULL)
+        (void)fclose (channel->stream);
+    c_channel_free (channel);
+}
+
+int c_channel_set_close_on_unref (CChannel* channel, bool closeOnUnref)
+{
+    if (channel == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    channel->closeOnUnref = closeOnUnref;
+    return 0;
+}
+
+int c_channel_get_close_on_unref (const CChannel* channel, bool* closeOnUnref)
+{
+    if (channel == NULL || closeOnUnref == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *closeOnUnref = channel->closeOnUnref;
+    return 0;
 }
 
 CChannel* c_channel_open_fd (int descriptor, CChannelMode mode)
@@ -626,12 +677,10 @@ bool c_channel_close (CChannel* channel)
     if (channel == NULL) {
         return true;
     }
-    result = fclose (channel->stream) == 0;
-    if (!result) {
+    result = channel->stream == NULL || fclose (channel->stream) == 0;
+    if (!result)
         errno = EIO;
-    }
-    if (channel->lineTerminator != gcChannelDefaultTerminator)
-        c_free (channel->lineTerminator);
-    c_free (channel);
+    channel->stream = NULL;
+    c_channel_unref (channel);
     return result;
 }

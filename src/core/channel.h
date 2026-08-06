@@ -44,6 +44,15 @@ C_API CChannel* c_channel_open (const char* path, CChannelMode mode);
 /** @brief 从文件描述符创建同步 Channel；内部复制 descriptor，关闭 Channel 不关闭原 descriptor。 */
 C_API CChannel* c_channel_open_fd (int descriptor, CChannelMode mode);
 
+/** @brief 增加 Channel 引用；Channel 不承诺跨线程共享语义。 */
+C_API CChannel* c_channel_ref (CChannel* channel);
+
+/** @brief 释放一个 Channel 引用；最后一个引用按 close-on-unref 状态处理底层流。 */
+C_API void c_channel_unref (CChannel* channel);
+
+C_API int c_channel_set_close_on_unref (CChannel* channel, bool closeOnUnref);
+C_API int c_channel_get_close_on_unref (const CChannel* channel, bool* closeOnUnref);
+
 /** @brief 读取最多 size 字节，并通过 transferred 返回实际读取量。 */
 C_API int c_channel_read (CChannel* channel, void* data, size_t size, size_t* transferred);
 
