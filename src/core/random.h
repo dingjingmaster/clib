@@ -22,6 +22,21 @@ typedef struct _CRandom CRandom;
 C_API CRandom* c_random_new (uint64_t seed);
 
 /**
+ * @brief 使用操作系统熵源创建不可复现的伪随机生成器。
+ * @return 成功时返回新生成器；熵源或内存失败时返回 NULL 并设置 errno。
+ * @note 熵源只用于初始化可预测的 CRandom 状态；生成器本身仍不提供密码学安全性。
+ */
+C_API CRandom* c_random_new_system_seeded (void);
+
+/**
+ * @brief 使用 32 位 seed 数组创建可复现伪随机生成器。
+ * @param seeds: seed 数组；count 非 0 时不可为 NULL。
+ * @param count: seed 数量；0 表示使用固定默认 seed。
+ * @return 成功时返回新生成器；参数无效或内存不足时返回 NULL 并设置 errno。
+ */
+C_API CRandom* c_random_new_seed_array (const uint32_t* seeds, size_t count);
+
+/**
  * @brief 复制伪随机生成器的当前状态。
  * @param random: 有效生成器，不可为 NULL。
  * @return 成功时返回状态相同的新生成器；参数无效或内存不足时返回 NULL 并设置 errno。
@@ -35,6 +50,15 @@ C_API CRandom* c_random_copy (const CRandom* random);
  * @return 成功返回 0；参数无效返回 -1 并设置 errno。
  */
 C_API int c_random_reset (CRandom* random, uint64_t seed);
+
+/**
+ * @brief 将伪随机生成器重置到 32 位 seed 数组派生的初始状态。
+ * @param random: 有效生成器，不可为 NULL。
+ * @param seeds: seed 数组；count 非 0 时不可为 NULL。
+ * @param count: seed 数量；0 表示使用固定默认 seed。
+ * @return 成功返回 0；参数无效返回 -1 并设置 errno。
+ */
+C_API int c_random_set_seed_array (CRandom* random, const uint32_t* seeds, size_t count);
 
 /**
  * @brief 释放伪随机生成器。
@@ -83,6 +107,80 @@ C_API int c_random_next_boolean (CRandom* random, bool* value);
  * @return 成功返回 0；参数无效返回 -1 并设置 errno。
  */
 C_API int c_random_int_range (CRandom* random, uint32_t begin, uint32_t end, uint32_t* value);
+
+/**
+ * @brief 在半开区间 [begin, end) 中生成有符号 32 位值。
+ * @param random: 有效生成器，不可为 NULL。
+ * @param begin: 区间下界，包含。
+ * @param end: 区间上界，不包含，必须大于 begin。
+ * @param value: 接收结果的位置，不可为 NULL。
+ * @return 成功返回 0；参数无效返回 -1 并设置 errno。
+ */
+C_API int c_random_int32_range (CRandom* random, int32_t begin, int32_t end, int32_t* value);
+
+/**
+ * @brief 在半开区间 [begin, end) 中生成双精度值。
+ * @param random: 有效生成器，不可为 NULL。
+ * @param begin: 区间下界，包含。
+ * @param end: 区间上界，不包含，必须大于 begin。
+ * @param value: 接收结果的位置，不可为 NULL。
+ * @return 成功返回 0；参数无效返回 -1 并设置 errno。
+ */
+C_API int c_random_double_range (CRandom* random, double begin, double end, double* value);
+
+/**
+ * @brief 重置进程级全局伪随机生成器 seed。
+ * @param seed: 新 seed。
+ * @return 成功返回 0；初始化全局锁失败返回 -1 并设置 errno。
+ * @note 全局生成器只用于非安全随机便利调用；需要独立可复现序列时使用 CRandom 对象。
+ */
+C_API int c_random_global_set_seed (uint32_t seed);
+
+/**
+ * @brief 从进程级全局伪随机生成器读取 32 位值。
+ * @param value: 接收结果的位置，不可为 NULL。
+ * @return 成功返回 0；参数无效或全局状态初始化失败返回 -1 并设置 errno。
+ */
+C_API int c_random_global_next_uint32 (uint32_t* value);
+
+/**
+ * @brief 从进程级全局伪随机生成器读取 64 位值。
+ * @param value: 接收结果的位置，不可为 NULL。
+ * @return 成功返回 0；参数无效或全局状态初始化失败返回 -1 并设置 errno。
+ */
+C_API int c_random_global_next_uint64 (uint64_t* value);
+
+/**
+ * @brief 从进程级全局伪随机生成器读取布尔值。
+ * @param value: 接收结果的位置，不可为 NULL。
+ * @return 成功返回 0；参数无效或全局状态初始化失败返回 -1 并设置 errno。
+ */
+C_API int c_random_global_next_boolean (bool* value);
+
+/**
+ * @brief 从进程级全局伪随机生成器读取 [0, 1) 双精度值。
+ * @param value: 接收结果的位置，不可为 NULL。
+ * @return 成功返回 0；参数无效或全局状态初始化失败返回 -1 并设置 errno。
+ */
+C_API int c_random_global_next_double (double* value);
+
+/**
+ * @brief 从进程级全局伪随机生成器读取 [begin, end) 有符号 32 位值。
+ * @param begin: 区间下界，包含。
+ * @param end: 区间上界，不包含，必须大于 begin。
+ * @param value: 接收结果的位置，不可为 NULL。
+ * @return 成功返回 0；参数无效或全局状态初始化失败返回 -1 并设置 errno。
+ */
+C_API int c_random_global_int32_range (int32_t begin, int32_t end, int32_t* value);
+
+/**
+ * @brief 从进程级全局伪随机生成器读取 [begin, end) 双精度值。
+ * @param begin: 区间下界，包含。
+ * @param end: 区间上界，不包含，必须大于 begin。
+ * @param value: 接收结果的位置，不可为 NULL。
+ * @return 成功返回 0；参数无效或全局状态初始化失败返回 -1 并设置 errno。
+ */
+C_API int c_random_global_double_range (double begin, double end, double* value);
 
 /**
  * @brief 从操作系统安全熵源读取字节。

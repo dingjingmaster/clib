@@ -727,7 +727,7 @@ Default_Ignorable_Code_Point 范围。
 
 K.1 增加显式 `CLogRouter`，承载 handler 注册、移除、domain/level 过滤、fatal mask 和同步分发；全局日志状态、fatal 自动终止、printf 族和系统日志后端暂不实现。
 
-`CRandom` 是显式 seed 的可复现伪随机生成器；`c_random_system_bytes()` 独立使用平台安全熵源，不回退到 `CRandom`，可用于安全随机初始材料。该接口不承诺跨平台可复现输出。
+`CRandom` 是显式 seed 的可复现伪随机生成器，支持单 seed、32 位 seed 数组、从系统熵源派生初始 seed、状态复制和重置；对象级采样提供 uint32/uint64、bool、`[0, 1)` double、无偏 uint32 range、有符号 int32 range 和 double range。`c_random_global_*()` 提供受内部 mutex 保护的进程级全局生成器，适合非安全便利采样；需要独立可复现序列时使用 `CRandom` 对象。`c_random_system_bytes()` 独立使用平台安全熵源，不回退到 `CRandom`，可用于安全随机初始材料。该接口不承诺跨平台可复现输出。
 
 `c_backtrace_capture()` 只捕获当前线程的原始栈帧地址到调用方数组，不分配堆内存、不做符号解析、不输出或改变进程控制流；符号化和错误现场处理留给上层诊断工具。
 

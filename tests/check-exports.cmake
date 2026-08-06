@@ -1524,14 +1524,26 @@ set(
     c_thread_pool_new_with_result_collect
     c_thread_pool_free
     c_random_copy
+    c_random_double_range
     c_random_free
+    c_random_global_double_range
+    c_random_global_int32_range
+    c_random_global_next_boolean
+    c_random_global_next_double
+    c_random_global_next_uint32
+    c_random_global_next_uint64
+    c_random_global_set_seed
+    c_random_int32_range
     c_random_int_range
     c_random_new
+    c_random_new_seed_array
+    c_random_new_system_seeded
     c_random_next_boolean
     c_random_next_double
     c_random_next_uint32
     c_random_next_uint64
     c_random_reset
+    c_random_set_seed_array
     c_random_system_bytes
     c_uuid_format
     c_uuid_generate_v4
