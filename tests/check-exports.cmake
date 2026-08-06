@@ -1173,6 +1173,7 @@ set(
     c_option_context_add_group
     c_option_context_add_option_group
     c_option_context_set_main_group
+    c_option_context_get_main_group
     c_option_context_get_summary
     c_option_context_set_description
     c_option_context_get_description

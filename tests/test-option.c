@@ -233,27 +233,29 @@ static void test_callback_argument (void)
 
 static void test_option_group_object (void)
 {
-    COptionContext* context = c_option_context_new ("groups");
-    COptionGroup*   group = c_option_group_new ("Advanced");
-    COptionGroup*   mainGroup = c_option_group_new ("Main");
-    bool            debug = false;
-    bool            quiet = false;
-    int             calls = 0;
-    COptionEntry    debugEntry = {"debug", 'd', C_OPTION_ARG_NONE, &debug, C_OPTION_FLAG_NONE, NULL, NULL};
-    COptionEntry    quietEntry = {"quiet", 'q', C_OPTION_ARG_NONE, &quiet, C_OPTION_FLAG_NONE, NULL, NULL};
-    char            arg0[] = "app";
-    char            arg1[] = "--debug";
-    char            arg2[] = "-q";
-    char*           arguments[] = {arg0, arg1, arg2, NULL};
-    char**          argumentPointer = arguments;
-    int             argumentCount = 3;
-    char*           help;
-    char*           filename = NULL;
-    char**          filenames = NULL;
+    COptionContext*     context = c_option_context_new ("groups");
+    COptionGroup*       group = c_option_group_new ("Advanced");
+    COptionGroup*       mainGroup = c_option_group_new ("Main");
+    bool                debug = false;
+    bool                quiet = false;
+    int                 calls = 0;
+    COptionEntry        debugEntry = {"debug", 'd', C_OPTION_ARG_NONE, &debug, C_OPTION_FLAG_NONE, NULL, NULL};
+    COptionEntry        quietEntry = {"quiet", 'q', C_OPTION_ARG_NONE, &quiet, C_OPTION_FLAG_NONE, NULL, NULL};
+    char                arg0[] = "app";
+    char                arg1[] = "--debug";
+    char                arg2[] = "-q";
+    char*               arguments[] = {arg0, arg1, arg2, NULL};
+    char**              argumentPointer = arguments;
+    int                 argumentCount = 3;
+    char*               help;
+    char*               filename = NULL;
+    char**              filenames = NULL;
+    const COptionGroup* currentMainGroup;
 
     assert (context != NULL);
     assert (group != NULL);
     assert (mainGroup != NULL);
+    assert (c_option_context_get_main_group (context) == NULL);
     assert (strcmp (c_option_group_get_title (group), "Advanced") == 0);
     assert (c_option_group_add_entries (group, &debugEntry, 1) == 0);
     assert (c_option_group_set_parse_hooks (group, option_group_callback, option_group_callback, &calls) == 0);
@@ -261,6 +263,8 @@ static void test_option_group_object (void)
     assert (c_option_group_set_parse_hooks (mainGroup, option_group_callback, option_group_callback, &calls) == 0);
     assert (c_option_context_add_option_group (context, group) == 0);
     assert (c_option_context_set_main_group (context, mainGroup) == 0);
+    currentMainGroup = c_option_context_get_main_group (context);
+    assert (currentMainGroup != NULL && strcmp (c_option_group_get_title (currentMainGroup), "Main") == 0);
     assert (c_option_context_get_help (context, &help) == 0 &&
             strcmp (help, "groups\nAdvanced:\n  -d, --debug\n  -q, --quiet\n") == 0);
     c_free (help);

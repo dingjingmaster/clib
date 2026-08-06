@@ -518,6 +518,17 @@ int c_option_context_set_main_group (COptionContext* context, COptionGroup* grou
     return 0;
 }
 
+const COptionGroup* c_option_context_get_main_group (const COptionContext* context)
+{
+    if (context == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    return context->mainCallbackGroup.title == NULL && context->mainCallbackGroup.entries == NULL
+               ? NULL
+               : &context->mainCallbackGroup;
+}
+
 const char* c_option_context_get_summary (const COptionContext* context)
 {
     return context == NULL ? NULL : context->summary;

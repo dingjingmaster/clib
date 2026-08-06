@@ -70,17 +70,18 @@ C_API CQuark c_option_error_quark (void);
 
 C_API COptionContext* c_option_context_new (const char* summary);
 C_API int             c_option_context_add_entries (COptionContext* context, const COptionEntry* entries, size_t count);
-C_API int         c_option_context_add_group (COptionContext* context, const char* title, const COptionEntry* entries,
-                                              size_t count);
-C_API int         c_option_context_add_option_group (COptionContext* context, COptionGroup* group);
-C_API int         c_option_context_set_main_group (COptionContext* context, COptionGroup* group);
-C_API const char* c_option_context_get_summary (const COptionContext* context);
-C_API int         c_option_context_set_description (COptionContext* context, const char* description);
-C_API const char* c_option_context_get_description (const COptionContext* context);
-C_API int         c_option_context_set_ignore_unknown_options (COptionContext* context, bool ignoreUnknown);
-C_API bool        c_option_context_get_ignore_unknown_options (const COptionContext* context);
-C_API int         c_option_context_set_strict_posix (COptionContext* context, bool strictPosix);
-C_API bool        c_option_context_get_strict_posix (const COptionContext* context);
+C_API int c_option_context_add_group (COptionContext* context, const char* title, const COptionEntry* entries,
+                                      size_t count);
+C_API int c_option_context_add_option_group (COptionContext* context, COptionGroup* group);
+C_API int c_option_context_set_main_group (COptionContext* context, COptionGroup* group);
+C_API const COptionGroup* c_option_context_get_main_group (const COptionContext* context);
+C_API const char*         c_option_context_get_summary (const COptionContext* context);
+C_API int                 c_option_context_set_description (COptionContext* context, const char* description);
+C_API const char*         c_option_context_get_description (const COptionContext* context);
+C_API int                 c_option_context_set_ignore_unknown_options (COptionContext* context, bool ignoreUnknown);
+C_API bool                c_option_context_get_ignore_unknown_options (const COptionContext* context);
+C_API int                 c_option_context_set_strict_posix (COptionContext* context, bool strictPosix);
+C_API bool                c_option_context_get_strict_posix (const COptionContext* context);
 C_API int c_option_context_set_translate_func (COptionContext* context, COptionTranslateFunc translate, void* userData);
 /** 生成上下文帮助文本；结果使用 c_free() 释放。 */
 C_API int  c_option_context_get_help (const COptionContext* context, char** help);
