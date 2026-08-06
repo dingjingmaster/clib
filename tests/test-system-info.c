@@ -45,6 +45,8 @@ int main (void)
     }
     assert (c_system_get_host_name (&value) == 0 && value[0] != '\0');
     c_free (value);
+    assert (c_get_host_name (&value) == 0 && value[0] != '\0');
+    c_free (value);
     assert (c_system_get_user_data_dir (&value) == 0 && value[0] != '\0');
     c_free (value);
     assert (c_get_user_data_dir (&value) == 0 && value[0] != '\0');

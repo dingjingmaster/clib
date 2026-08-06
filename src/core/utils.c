@@ -11,6 +11,7 @@
 C_UTILS_FORWARD (c_get_user_name, c_system_get_user_name)
 C_UTILS_FORWARD (c_get_real_name, c_system_get_real_name)
 C_UTILS_FORWARD (c_get_home_dir, c_system_get_home_dir)
+C_UTILS_FORWARD (c_get_host_name, c_system_get_host_name)
 C_UTILS_FORWARD (c_get_tmp_dir, c_system_get_temp_dir)
 C_UTILS_FORWARD (c_get_current_dir, c_system_get_current_dir)
 C_UTILS_FORWARD (c_get_codeset, c_system_get_codeset)

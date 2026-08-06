@@ -1235,6 +1235,7 @@ set(
     c_get_user_name
     c_get_real_name
     c_get_home_dir
+    c_get_host_name
     c_get_tmp_dir
     c_get_current_dir
     c_get_codeset
