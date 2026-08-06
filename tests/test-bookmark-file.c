@@ -184,6 +184,26 @@ int main (void)
         assert (strcmp (iconHref, "file:///tmp/icon.png") == 0 && strcmp (iconMime, "image/png") == 0);
         c_free (iconHref);
         c_free (iconMime);
+        {
+            CBookmarkFile* defaultIconBookmark = c_bookmark_file_new ();
+
+            assert (defaultIconBookmark != NULL);
+            assert (c_bookmark_file_load (
+                        defaultIconBookmark,
+                        c_string_view_from_cstr ("<xbel><bookmark href=\"https://example.test/default-loaded\">"
+                                                 "<info><metadata><bookmark:icon "
+                                                 "href=\"file:///tmp/default-loaded.png\"/>"
+                                                 "</metadata></info></bookmark></xbel>"),
+                        &errorOffset) == 0);
+            assert (c_bookmark_file_get_icon (defaultIconBookmark,
+                                              c_string_view_from_cstr ("https://example.test/default-loaded"),
+                                              &iconHref, &iconMime) == 0);
+            assert (strcmp (iconHref, "file:///tmp/default-loaded.png") == 0 &&
+                    strcmp (iconMime, "application/octet-stream") == 0);
+            c_free (iconHref);
+            c_free (iconMime);
+            c_bookmark_file_free (defaultIconBookmark);
+        }
         assert (c_bookmark_file_get_app_info (bookmark, c_string_view_from_cstr ("https://example.test/a"),
                                               c_string_view_from_cstr ("clib"), &exec, &count, &stamp) == 0);
         assert (strcmp (exec, "clib %u") == 0 && count == 2 && stamp == 123);

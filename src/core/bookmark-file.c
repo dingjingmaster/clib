@@ -423,6 +423,7 @@ static void c_bookmark_start (CStringView element, const CStringView* names, con
     } else if (c_bookmark_name (element, "bookmark:icon") || c_bookmark_name (element, "icon")) {
         CStringView href = {NULL, 0};
         CStringView mimeType = {NULL, 0};
+        CStringView storedMimeType;
 
         for (index = 0; index < count; ++index) {
             if (c_bookmark_name (names[index], "href"))
@@ -430,9 +431,11 @@ static void c_bookmark_start (CStringView element, const CStringView* names, con
             else if (c_bookmark_name (names[index], "type"))
                 mimeType = values[index];
         }
+        storedMimeType =
+            href.size != 0 && mimeType.size == 0 ? c_string_view_from_cstr ("application/octet-stream") : mimeType;
         if (context->current == NULL || href.data == NULL || !c_utf8_validate (href) || !c_utf8_validate (mimeType) ||
             c_string_assign_length (context->current->iconHref, href.data, href.size) != 0 ||
-            c_string_assign_length (context->current->iconMimeType, mimeType.data, mimeType.size) != 0)
+            c_string_assign_length (context->current->iconMimeType, storedMimeType.data, storedMimeType.size) != 0)
             context->error = context->error == 0 ? EINVAL : context->error;
     }
 }

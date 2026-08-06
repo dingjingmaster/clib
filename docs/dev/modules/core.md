@@ -1301,6 +1301,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-02 | task | 完成 M9 Markup 回调解析 | 增加 UTF-8 XML-like 嵌套解析、属性/注释/CDATA 回调、转义和公共发布接线 | Markup 定向、ASan/UBSan、全量 CTest 173/173、格式与安装导出通过 |
 | 2026-08-06 | task | 增加 Bookmark 应用信息 DateTime 入口 | 新增 `c_bookmark_file_set/get_application_info_date_time()`，应用 stamp 可通过 `CDateTime` 读写并继续按 UTC Unix 秒保存 | Bookmark 静态/共享、头文件和导出测试通过 |
 | 2026-08-06 | GLib 功能对齐 Bookmark icon 默认 MIME | `c_bookmark_file_set_icon()` 在 href 非空且 MIME 为空时默认保存 `application/octet-stream`；不新增 `g_*` 兼容入口 | Bookmark 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 324/324 通过 |
+| 2026-08-06 | GLib 功能对齐 Bookmark icon 加载默认 MIME | 加载 `<bookmark:icon href=...>` 且缺少 type 时默认恢复 MIME 为 `application/octet-stream`；不新增 `g_*` 兼容入口 | Bookmark 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 324/324 通过 |
 | 2026-08-06 | task | 增加 KeyFile 列表转义语义 | 字符串列表支持 `\\n`、`\\t`、`\\r`、`\\s` 读写，未知转义保持 `EILSEQ` 失败 | KeyFile 静态/共享测试通过 |
 | 2026-08-06 | task | 增加 Option callback 参数 | 新增 `C_OPTION_ARG_CALLBACK`、`C_OPTION_FLAG_NO_ARG` 和 `c_option_parse_with_data()`，覆盖必选值、无值和可选 NULL 值 callback | Option 静态/共享和头文件测试通过 |
 | 2026-08-06 | GLib 功能对齐 Option filename 参数 | 增加 `C_OPTION_ARG_FILENAME` 和 `C_OPTION_ARG_FILENAME_ARRAY`，按本库字符串语义解析单值和重复文件名数组；help 输出显示 `FILENAME`/`FILENAMES`，remaining 可收集 filename array；不新增 `g_*` 兼容入口 | Option 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 324/324 通过 |
