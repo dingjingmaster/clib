@@ -60,7 +60,6 @@ int main (void)
     gchar* duplicatedBytes = NULL;
     gchar* typeString = NULL;
     gchar* fileContents = NULL;
-    gchar* tmpName = NULL;
     gsize duplicatedCount = 0;
     gsize duplicatedBytesSize = 0;
     gsize fileContentsSize = 0;
@@ -118,7 +117,6 @@ int main (void)
     gchar** optionArgvPointer = optionArgv;
     gint optionArgc = 5;
     gboolean optionVerbose = FALSE;
-    gint tmpFd;
     GOptionEntry optionEntries[] = {
         {"verbose", 'v', G_OPTION_FLAG_NONE, G_OPTION_ARG_NONE, &optionVerbose, "Verbose", NULL},
         {"name", 'n', G_OPTION_FLAG_NONE, G_OPTION_ARG_STRING, &optionName, "Name", "NAME"},
@@ -187,17 +185,6 @@ int main (void)
     }
     g_free (fileContents);
     g_remove ("clib-compat-file.txt");
-    tmpName = NULL;
-    tmpFd = g_file_open_tmp ("clib-compat-XXXXXX", &tmpName, NULL);
-    if (tmpFd < 0 || tmpName == NULL || !g_file_test (tmpName, G_FILE_TEST_EXISTS)) {
-        g_free (tmpName);
-        return 47;
-    }
-    if (g_close (tmpFd, NULL) != 0 || g_remove (tmpName) != 0) {
-        g_free (tmpName);
-        return 48;
-    }
-    g_free (tmpName);
     path = g_build_filename ("alpha", "beta", NULL);
     if (path == NULL)
         return 5;

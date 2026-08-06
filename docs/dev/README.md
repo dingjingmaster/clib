@@ -16,7 +16,6 @@
 
 ## 索引
 
-| 2026-08-06 | L3 | public-contract, compatibility, io, release | core | task | - | 进行中 | GLib alignment follow-up P2 fileutils/gstdio compat 切片：`glib-compat.h` 增加 `g_file_open_tmp()` wrapper，并将 `g_close()` 从宏改为接受 `GError**` 的 GLib 风格 wrapper；阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, compatibility, release | core | task | - | 进行中 | GLib alignment follow-up P2 ASCII string compat 切片：`glib-compat.h` 增加 `g_ascii_strdown()`/`g_ascii_strup()` wrapper，支持 `len < 0` 全字符串和指定长度复制转换；阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, compatibility, release | core | task | - | 进行中 | GLib alignment follow-up P2 string compat 切片：`glib-compat.h` 增加 `g_strsplit()` 和 `g_strsplit_set()` wrapper，复用现有 `c_str_split*` 并按 `max_tokens < 1` 映射为无限制；阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, compatibility, config-format, release | core | task | - | 进行中 | GLib alignment follow-up P2 Option compat 切片：`glib-compat.h` 增加 `GTranslateFunc` 和 `g_option_context_set_translate_func()` wrapper，复用现有 OptionContext translate hook；阶段验证继续 |
