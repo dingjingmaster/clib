@@ -213,6 +213,22 @@ static void test_regex_replace_split (void)
             strcmp (result, "right/left") == 0);
     c_free (result);
     c_regex_free (regex);
+    regex = c_regex_new (c_string_view_from_cstr ("(a)"), &errorOffset);
+    assert (regex != NULL);
+    assert (c_regex_replace_from (regex, c_string_view_from_cstr ("a a"), 2, c_string_view_from_cstr ("[\\1]"), &result,
+                                  &replacements) == 0 &&
+            strcmp (result, "a [a]") == 0 && replacements == 1);
+    c_free (result);
+    assert (c_regex_replace_literal_from (regex, c_string_view_from_cstr ("a a"), 2, c_string_view_from_cstr ("[\\1]"),
+                                          &result, &replacements) == 0 &&
+            strcmp (result, "a [\\1]") == 0 && replacements == 1);
+    c_free (result);
+    result = (char*)0x1;
+    errno = 0;
+    assert (c_regex_replace_from (regex, c_string_view_from_cstr ("éa"), 1, c_string_view_from_cstr ("x"), &result,
+                                  NULL) == -1 &&
+            errno == EILSEQ && result == (char*)0x1);
+    c_regex_free (regex);
     regex = c_regex_new (c_string_view_from_cstr ("(?<left>\\w+)-(?<right>\\w+)"), &errorOffset);
     assert (regex != NULL);
     assert (c_regex_replace (regex, c_string_view_from_cstr ("left-right"),

@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-06 | L3 | public-contract, regex, release | core | task | - | 进行中 | GLib 功能对齐 Regex 起始偏移替换切片：不做 `g_*` 兼容层，新增 `c_regex_replace_from()`/`c_regex_replace_literal_from()` 从指定 UTF-8 字节边界开始替换且保留前缀文本；修正 Regex replace/split 零长度匹配推进时 `c_utf8_next()` 的 codepoint 参数；Regex 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, scanner, release | core | task | - | 进行中 | GLib 功能对齐 Scanner 指定作用域符号遍历切片：不做 `g_*` 兼容层，新增 `c_scanner_scope_foreach_symbol()` 遍历指定 scope 的符号名和值且不改变当前扫描 scope；Scanner 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, scanner, release | core | task | - | 进行中 | GLib 功能对齐 Scanner 指定作用域符号管理切片：不做 `g_*` 兼容层，新增 `c_scanner_scope_add_symbol()`/`c_scanner_scope_remove_symbol()`/`c_scanner_scope_lookup_symbol()` 对指定 scope 增删查符号且不改变当前扫描 scope；Scanner 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, scanner, release | core | task | - | 进行中 | GLib 功能对齐 Scanner 符号作用域切片：不做 `g_*` 兼容层，新增 `c_scanner_set_scope()`/`c_scanner_get_scope()`；符号增删查和扫描匹配限定当前 scope，同名符号可在不同 scope 独立存在；Scanner 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |

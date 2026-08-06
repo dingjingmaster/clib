@@ -804,7 +804,7 @@ int c_regex_match_info_expand_references (const CRegexMatchInfo* info, CStringVi
     return 0;
 }
 
-static int c_regex_replace_internal (const CRegex* regex, CStringView text, CStringView replacement,
+static int c_regex_replace_internal (const CRegex* regex, CStringView text, size_t startOffset, CStringView replacement,
                                      bool expandReferences, char** result, size_t* replacements)
 {
     const char*          textData = text.data == NULL ? "" : text.data;
@@ -812,22 +812,25 @@ static int c_regex_replace_internal (const CRegex* regex, CStringView text, CStr
     CString*             output;
     pcre2_match_data*    matchData;
     pcre2_match_context* matchContext;
-    size_t               searchOffset = 0;
+    size_t               searchOffset = startOffset;
     size_t               sourceOffset = 0;
     size_t               start;
     size_t               end;
     size_t               nextOffset;
     size_t               count = 0;
     size_t               outputSize;
+    uint32_t             codePoint;
     int                  matchResult = 1;
 
-    if (regex == NULL || (text.data == NULL && text.size != 0) || (replacement.data == NULL && replacement.size != 0) ||
-        result == NULL) {
+    if (regex == NULL || (text.data == NULL && text.size != 0) || startOffset > text.size ||
+        (replacement.data == NULL && replacement.size != 0) || result == NULL) {
         errno = EINVAL;
         return -1;
     }
     if (c_utf8_validate_with_error (text, &nextOffset) != 0 ||
         c_utf8_validate_with_error (replacement, &nextOffset) != 0)
+        return -1;
+    if (startOffset > 0 && startOffset < text.size && c_utf8_next (text, startOffset, &nextOffset, &codePoint) != 0)
         return -1;
     output = c_string_new (NULL);
     if (output == NULL)
@@ -862,7 +865,7 @@ static int c_regex_replace_internal (const CRegex* regex, CStringView text, CStr
             searchOffset = end;
         else if (end == text.size)
             break;
-        else if (c_utf8_next (c_string_view_from_data (textData, text.size), end, &nextOffset, NULL) != 0)
+        else if (c_utf8_next (c_string_view_from_data (textData, text.size), end, &nextOffset, &codePoint) != 0)
             goto replace_error;
         else
             searchOffset = nextOffset;
@@ -887,13 +890,25 @@ replace_error:
 int c_regex_replace (const CRegex* regex, CStringView text, CStringView replacement, char** result,
                      size_t* replacements)
 {
-    return c_regex_replace_internal (regex, text, replacement, true, result, replacements);
+    return c_regex_replace_internal (regex, text, 0, replacement, true, result, replacements);
+}
+
+int c_regex_replace_from (const CRegex* regex, CStringView text, size_t startOffset, CStringView replacement,
+                          char** result, size_t* replacements)
+{
+    return c_regex_replace_internal (regex, text, startOffset, replacement, true, result, replacements);
 }
 
 int c_regex_replace_literal (const CRegex* regex, CStringView text, CStringView replacement, char** result,
                              size_t* replacements)
 {
-    return c_regex_replace_internal (regex, text, replacement, false, result, replacements);
+    return c_regex_replace_internal (regex, text, 0, replacement, false, result, replacements);
+}
+
+int c_regex_replace_literal_from (const CRegex* regex, CStringView text, size_t startOffset, CStringView replacement,
+                                  char** result, size_t* replacements)
+{
+    return c_regex_replace_internal (regex, text, startOffset, replacement, false, result, replacements);
 }
 
 int c_regex_check_replacement (CStringView replacement, bool* hasReferences)
@@ -951,6 +966,7 @@ int c_regex_split (const CRegex* regex, CStringView text, char*** values, size_t
     size_t               end;
     size_t               nextOffset;
     size_t               resultCount;
+    uint32_t             codePoint;
     char*                part = NULL;
     int                  matchResult;
 
@@ -983,7 +999,7 @@ int c_regex_split (const CRegex* regex, CStringView text, char*** values, size_t
             searchOffset = end;
         else if (end == text.size)
             break;
-        else if (c_utf8_next (c_string_view_from_data (textData, text.size), end, &nextOffset, NULL) != 0)
+        else if (c_utf8_next (c_string_view_from_data (textData, text.size), end, &nextOffset, &codePoint) != 0)
             goto split_error;
         else
             searchOffset = nextOffset;

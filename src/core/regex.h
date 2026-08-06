@@ -136,9 +136,15 @@ C_API int c_regex_match_info_next (CRegexMatchInfo* info, bool* matched);
 /** 替换文本中的全部正则匹配；支持 `\\1` 和 `\\g{1}` 反向引用。 */
 C_API int c_regex_replace (const CRegex* regex, CStringView text, CStringView replacement, char** result,
                            size_t* replacements);
+/** 从指定 UTF-8 字节边界开始替换；起始偏移前的文本原样保留。 */
+C_API int c_regex_replace_from (const CRegex* regex, CStringView text, size_t startOffset, CStringView replacement,
+                                char** result, size_t* replacements);
 /** 按字面量替换文本中的全部正则匹配；不展开 replacement 中的反向引用。 */
 C_API int c_regex_replace_literal (const CRegex* regex, CStringView text, CStringView replacement, char** result,
                                    size_t* replacements);
+/** 从指定 UTF-8 字节边界开始执行字面量替换；起始偏移前的文本原样保留。 */
+C_API int c_regex_replace_literal_from (const CRegex* regex, CStringView text, size_t startOffset,
+                                        CStringView replacement, char** result, size_t* replacements);
 
 /** @brief 检查 replacement 语法并报告是否包含反向引用。 */
 C_API int c_regex_check_replacement (CStringView replacement, bool* hasReferences);

@@ -1003,7 +1003,9 @@ set(
     c_regex_match_info_expand_references
     c_regex_match_info_next
     c_regex_replace
+    c_regex_replace_from
     c_regex_replace_literal
+    c_regex_replace_literal_from
     c_regex_check_replacement
     c_regex_split
     c_regex_new
