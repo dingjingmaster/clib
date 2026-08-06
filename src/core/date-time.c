@@ -194,6 +194,14 @@ int c_datetime_init_local (CDateTime* dateTime, const CDate* date, uint32_t hour
 int c_datetime_init_timezone (CDateTime* dateTime, const CTimeZoneRules* rules, const CDate* date, uint32_t hour,
                               uint32_t minute, uint32_t second, uint32_t microsecond, CDateTimeLocalStatus* status)
 {
+    return c_datetime_init_timezone_full (dateTime, rules, date, hour, minute, second, microsecond,
+                                          C_DATETIME_LOCAL_CHOICE_REJECT, status);
+}
+
+int c_datetime_init_timezone_full (CDateTime* dateTime, const CTimeZoneRules* rules, const CDate* date, uint32_t hour,
+                                   uint32_t minute, uint32_t second, uint32_t microsecond, CDateTimeLocalChoice choice,
+                                   CDateTimeLocalStatus* status)
+{
     int64_t  localUs;
     int64_t  localSeconds;
     size_t   offsetCount;
@@ -202,8 +210,12 @@ int c_datetime_init_timezone (CDateTime* dateTime, const CTimeZoneRules* rules, 
     int32_t* offsets;
     int32_t  matchedOffset = 0;
     int64_t  matchedUnixUs = 0;
+    int32_t  selectedOffset = 0;
+    int64_t  selectedUnixUs = 0;
 
-    if (dateTime == NULL || rules == NULL || status == NULL) {
+    if (dateTime == NULL || rules == NULL || status == NULL ||
+        (choice != C_DATETIME_LOCAL_CHOICE_REJECT && choice != C_DATETIME_LOCAL_CHOICE_EARLIEST &&
+         choice != C_DATETIME_LOCAL_CHOICE_LATEST)) {
         errno = EINVAL;
         return -1;
     }
@@ -235,6 +247,11 @@ int c_datetime_init_timezone (CDateTime* dateTime, const CTimeZoneRules* rules, 
             ++matches;
             matchedOffset = actualOffset;
             matchedUnixUs = localUs - (int64_t)actualOffset * C_DATETIME_US_PER_SECOND;
+            if (matches == 1 || (choice == C_DATETIME_LOCAL_CHOICE_LATEST ? matchedUnixUs > selectedUnixUs
+                                                                          : matchedUnixUs < selectedUnixUs)) {
+                selectedUnixUs = matchedUnixUs;
+                selectedOffset = actualOffset;
+            }
         }
     }
     c_free (offsets);
@@ -244,6 +261,11 @@ int c_datetime_init_timezone (CDateTime* dateTime, const CTimeZoneRules* rules, 
         return 0;
     }
     *status = matches == 0 ? C_DATETIME_LOCAL_NONEXISTENT : C_DATETIME_LOCAL_AMBIGUOUS;
+    if (matches != 0 && choice != C_DATETIME_LOCAL_CHOICE_REJECT) {
+        dateTime->unixUs = selectedUnixUs;
+        dateTime->utcOffsetSeconds = selectedOffset;
+        return 0;
+    }
     errno = EINVAL;
     return -1;
 }

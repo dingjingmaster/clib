@@ -184,6 +184,7 @@ ASCII 判断/转换宏、`C_BREAK_*` 控制流宏和 `C_RETURN_*` 返回宏。�
 - UTC/固定偏移构造会校验公历日期和时分秒微秒范围；字段读取按保存偏移展开，支持跨 Unix epoch 的负时间。
 - `c_datetime_parse_iso8601()`/`c_datetime_from_iso8601()` 和 `c_datetime_format_iso8601()` 支持固定宽度日期、时分秒、可选微秒和 `Z`/数值偏移；失败时保持 DateTime 输出不变。
 - `c_datetime_format()`/`c_datetime_format_pattern()` 的 `%Z` 对零偏移输出 `UTC`，对固定非零偏移输出 `UTC±HH:MM`；它不伪造命名时区缩写。
+- `c_datetime_init_timezone()` 对命名时区本地字段执行历史规则反查；正常本地时间成功，不存在和歧义本地时间失败并通过 `CDateTimeLocalStatus` 报告原因。`c_datetime_init_timezone_full()` 增加 `CDateTimeLocalChoice`，歧义时间可显式选择 reject、较早瞬时或较晚瞬时；不存在时间仍失败。
 - `c_datetime_convert_timezone()`/`c_datetime_to_timezone()` 保持瞬时值不变，按命名 `CTimeZoneRules` 的历史偏移重新展开；当前仍不承诺 DateTime 跨线程并发访问。
 - `c_datetime_convert_offset()`、`c_datetime_to_utc()` 和 `c_datetime_to_local()` 保持瞬时值不变，支持原位或独立结果转换到固定偏移、UTC 或调用时系统偏移；无效偏移或系统查询失败时保持目标结果不变；由于 `CDateTime` 不保存命名时区身份，不承诺 GLib `get_timezone()` 或历史本地时区对象语义。
 - `c_datetime_add_us()` 只改变瞬时值并保留偏移；负 Unix 时间和负偏移的展开会进行无溢出检查。`c_datetime_add_days()`、`c_datetime_add_weeks()`、`c_datetime_add_months()` 和 `c_datetime_add_years()` 按保存的 UTC 偏移重新展开日历字段，月末和闰日沿用 `CDate` 的截断规则，失败保持原值。`c_datetime_difference()` 返回 `right - left` 的 Unix 微秒差，溢出时保持输出不变。
@@ -1559,6 +1560,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-06 | GLib 功能对齐 Channel 切片 | 增加 `c_channel_get_flags()`、`c_channel_get_line_terminator()` 和 `c_channel_read_line_full()`，覆盖模式 flag 快照、行终止符查询和行终止符位置输出，不新增 `g_*` 兼容入口 | Channel 静态/共享、header/export、全量 CTest 324/324、触及文件格式和 diff check 通过 |
 | 2026-08-06 | GLib 功能对齐 Channel 生命周期切片 | 增加 `c_channel_ref/unref` 与 `c_channel_set/get_close_on_unref()`，默认最后 unref 关闭流，`c_channel_close()` 关闭流并释放一个引用，不新增 `g_*` 兼容入口 | Channel 静态/共享、header/export 定向验证和全量 CTest 324/324 通过，阶段验证继续 |
 | 2026-08-06 | GLib 功能对齐 GVariant format 借用 bytestring 切片 | 增加 `^&ay` 格式扫描/匹配/构造/读取，读取返回 Variant 生命周期内稳定的借用 bytes 缓存，`^ay` 保持拥有型复制；不新增 `g_*` 兼容入口 | Variant 静态/共享定向验证和全量 CTest 324/324 通过，阶段验证继续 |
+| 2026-08-06 | GLib 功能对齐 DateTime/TimeZone 本地歧义时间切片 | 增加 `c_datetime_init_timezone_full()` 与 `CDateTimeLocalChoice`，歧义本地时间支持 reject/earliest/latest，正常时间保持原语义，不存在时间仍失败；不新增 `g_*` 兼容入口 | DateTime 静态/共享、header/export 定向验证和全量 CTest 324/324 通过 |
 | 2026-08-06 | GLib 功能对齐系统工具切片 | 扩展 `c_get_*` 便利层，补用户数据/配置/缓存/runtime/state 目录、系统数据/配置目录、OS info 和 special dir 转发入口，不新增 `g_*` 兼容入口 | SystemInfo 静态/共享、header_utils/export 定向验证通过 |
 | 2026-08-06 | GLib 功能对齐 Regex MatchInfo 切片 | 增加 `c_regex_match_info_fetch()`、`c_regex_match_info_fetch_named()` 和 `c_regex_match_info_fetch_all()`，提供拥有型捕获文本复制，不新增 `g_*` 兼容入口 | Regex 静态/共享、header/export 定向验证通过 |
 | 2026-08-06 | GLib 功能对齐 Regex literal escape 切片 | 增加 `c_regex_escape_string()`，将 UTF-8 文本转为正则字面量 pattern 并保持失败输出参数不变，不新增 `g_*` 兼容入口 | Regex 静态/共享、header/export 定向验证通过 |

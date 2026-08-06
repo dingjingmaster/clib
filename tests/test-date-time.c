@@ -233,6 +233,20 @@ int main (void)
     assert (c_date_init (&date, 2020, 11, 1));
     assert (c_datetime_init_timezone (&dateTime, rules, &date, 1, 30, 0, 0, &status) == -1 &&
             status == C_DATETIME_LOCAL_AMBIGUOUS);
+    assert (c_datetime_init_timezone_full (&dateTime, rules, &date, 1, 30, 0, 0, C_DATETIME_LOCAL_CHOICE_EARLIEST,
+                                           &status) == 0 &&
+            status == C_DATETIME_LOCAL_AMBIGUOUS);
+    assert (c_datetime_to_unix_seconds (&dateTime, &unixUs) == 0 && unixUs == INT64_C (1604208600));
+    assert (c_datetime_get_offset (&dateTime, &offset) == 0 && offset == -14400);
+    assert (c_datetime_init_timezone_full (&dateTime, rules, &date, 1, 30, 0, 0, C_DATETIME_LOCAL_CHOICE_LATEST,
+                                           &status) == 0 &&
+            status == C_DATETIME_LOCAL_AMBIGUOUS);
+    assert (c_datetime_to_unix_seconds (&dateTime, &unixUs) == 0 && unixUs == INT64_C (1604212200));
+    assert (c_datetime_get_offset (&dateTime, &offset) == 0 && offset == -18000);
+    errno = 0;
+    assert (c_datetime_init_timezone_full (&dateTime, rules, &date, 1, 30, 0, 0, (CDateTimeLocalChoice)99, &status) ==
+                -1 &&
+            errno == EINVAL);
     assert (c_datetime_from_unix_seconds (&dateTime, -1) == 0);
     assert (c_datetime_to_unix_seconds (&dateTime, &unixUs) == 0 && unixUs == -1);
     assert (c_datetime_to_unix (&dateTime, &unixUs) == 0 && unixUs == -1);

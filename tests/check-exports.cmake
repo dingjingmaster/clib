@@ -1340,6 +1340,7 @@ set(
     c_source_add_child_source
     c_source_remove_child_source
     c_datetime_init_timezone
+    c_datetime_init_timezone_full
     c_datetime_parse_iso8601
     c_datetime_from_iso8601
     c_datetime_format_iso8601

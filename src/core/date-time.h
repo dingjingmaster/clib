@@ -24,6 +24,13 @@ typedef enum
     C_DATETIME_LOCAL_NONEXISTENT
 } CDateTimeLocalStatus;
 
+typedef enum
+{
+    C_DATETIME_LOCAL_CHOICE_REJECT,
+    C_DATETIME_LOCAL_CHOICE_EARLIEST,
+    C_DATETIME_LOCAL_CHOICE_LATEST
+} CDateTimeLocalChoice;
+
 /** 按 UTC 日历字段初始化日期时间。 */
 C_API int c_datetime_init_utc (CDateTime* dateTime, const CDate* date, uint32_t hour, uint32_t minute, uint32_t second,
                                uint32_t microsecond);
@@ -36,6 +43,9 @@ C_API int c_datetime_init_local (CDateTime* dateTime, const CDate* date, uint32_
 C_API int c_datetime_init_timezone (CDateTime* dateTime, const CTimeZoneRules* rules, const CDate* date, uint32_t hour,
                                     uint32_t minute, uint32_t second, uint32_t microsecond,
                                     CDateTimeLocalStatus* status);
+C_API int c_datetime_init_timezone_full (CDateTime* dateTime, const CTimeZoneRules* rules, const CDate* date,
+                                         uint32_t hour, uint32_t minute, uint32_t second, uint32_t microsecond,
+                                         CDateTimeLocalChoice choice, CDateTimeLocalStatus* status);
 /** 获取当前 UTC 日期时间。 */
 C_API int c_datetime_now_utc (CDateTime* dateTime);
 /** 获取当前本地日期时间；偏移取调用时系统当前固定 UTC 偏移。 */
