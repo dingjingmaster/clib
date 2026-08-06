@@ -13,6 +13,7 @@
 #include <clib/log.h>
 #include <clib/macro.h>
 #include <clib/memory.h>
+#include <clib/option.h>
 #include <clib/path.h>
 #include <clib/poll.h>
 #include <clib/pointer-array.h>
@@ -110,6 +111,20 @@ typedef CLogFunc GLogFunc;
 typedef CTestResult GTestResult;
 typedef CTestTrapResult GTestTrapResult;
 typedef void GError;
+typedef COptionContext GOptionContext;
+typedef COptionGroup GOptionGroup;
+typedef int GOptionArg;
+typedef int GOptionFlags;
+typedef struct
+{
+    const gchar* longName;
+    gchar        shortName;
+    gint         flags;
+    GOptionArg   arg;
+    gpointer     argData;
+    const gchar* description;
+    const gchar* argDescription;
+} GOptionEntry;
 
 #ifndef TRUE
 #define TRUE true
@@ -137,6 +152,25 @@ typedef void GError;
 #define G_IO_OUT C_POLL_OUT
 #define G_IO_ERR C_POLL_ERR
 #define G_IO_HUP C_POLL_HUP
+
+#define G_OPTION_FLAG_NONE C_OPTION_FLAG_NONE
+#define G_OPTION_FLAG_HIDDEN C_OPTION_FLAG_HIDDEN
+#define G_OPTION_FLAG_IN_MAIN C_OPTION_FLAG_IN_MAIN
+#define G_OPTION_FLAG_REVERSE C_OPTION_FLAG_REVERSE
+#define G_OPTION_FLAG_FILENAME C_OPTION_FLAG_FILENAME
+#define G_OPTION_FLAG_OPTIONAL_ARG C_OPTION_FLAG_OPTIONAL_ARG
+#define G_OPTION_FLAG_NOALIAS C_OPTION_FLAG_NOALIAS
+#define G_OPTION_FLAG_DEPRECATED C_OPTION_FLAG_DEPRECATED
+#define G_OPTION_REMAINING C_OPTION_REMAINING
+#define G_OPTION_ARG_NONE C_OPTION_ARG_NONE
+#define G_OPTION_ARG_STRING C_OPTION_ARG_STRING
+#define G_OPTION_ARG_INT64 C_OPTION_ARG_INT64
+#define G_OPTION_ARG_CALLBACK C_OPTION_ARG_STRING
+#define G_OPTION_ARG_FILENAME C_OPTION_ARG_STRING
+#define G_OPTION_ARG_STRING_ARRAY C_OPTION_ARG_STRING_ARRAY
+#define G_OPTION_ARG_FILENAME_ARRAY C_OPTION_ARG_STRING_ARRAY
+#define G_OPTION_ARG_DOUBLE C_OPTION_ARG_DOUBLE
+#define G_OPTION_ARG_INT C_OPTION_ARG_INT32
 
 #define g_malloc c_malloc
 #define g_malloc0 c_malloc0
@@ -264,6 +298,138 @@ static inline gboolean g_file_set_contents (const gchar* filename, const gchar* 
         return FALSE;
     return c_file_set_contents (filename, contents, length < 0 ? strlen (contents) : (gsize)length) == 0;
 }
+
+static inline gsize g_option_entry_count (const GOptionEntry* entries)
+{
+    gsize count = 0;
+
+    if (entries == NULL)
+        return 0;
+    while (entries[count].longName != NULL)
+        ++count;
+    return count;
+}
+
+static inline COptionEntry* g_option_entries_to_c (const GOptionEntry* entries, gsize* count)
+{
+    COptionEntry* result;
+    gsize         entryCount;
+    gsize         index;
+
+    if (count == NULL)
+        return NULL;
+    entryCount = g_option_entry_count (entries);
+    *count = entryCount;
+    if (entryCount == 0)
+        return NULL;
+    result = (COptionEntry*)c_calloc_array (entryCount, sizeof (*result));
+    if (result == NULL)
+        return NULL;
+    for (index = 0; index < entryCount; ++index) {
+        result[index].longName = entries[index].longName;
+        result[index].shortName = entries[index].shortName;
+        result[index].arg = (COptionArg)entries[index].arg;
+        result[index].target = entries[index].argData;
+        result[index].flags = entries[index].flags;
+        result[index].description = entries[index].description;
+        result[index].argDescription = entries[index].argDescription;
+    }
+    return result;
+}
+
+#define g_option_context_new c_option_context_new
+#define g_option_context_free c_option_context_free
+#define g_option_context_get_summary c_option_context_get_summary
+#define g_option_context_get_description c_option_context_get_description
+#define g_option_context_get_ignore_unknown_options c_option_context_get_ignore_unknown_options
+#define g_option_context_get_strict_posix c_option_context_get_strict_posix
+#define g_option_error_quark c_option_error_quark
+
+static inline gboolean g_option_context_add_main_entries (GOptionContext* context, const GOptionEntry* entries,
+                                                          const gchar* translationDomain)
+{
+    COptionEntry* converted;
+    gsize         count = 0;
+    int           result;
+
+    (void)translationDomain;
+    converted = g_option_entries_to_c (entries, &count);
+    result = c_option_context_add_entries (context, converted, count);
+    c_free (converted);
+    return result == 0;
+}
+
+static inline gboolean g_option_context_set_description (GOptionContext* context, const gchar* description)
+{
+    return c_option_context_set_description (context, description) == 0;
+}
+
+static inline gboolean g_option_context_set_ignore_unknown_options (GOptionContext* context, gboolean ignoreUnknown)
+{
+    return c_option_context_set_ignore_unknown_options (context, ignoreUnknown) == 0;
+}
+
+static inline gboolean g_option_context_set_strict_posix (GOptionContext* context, gboolean strictPosix)
+{
+    return c_option_context_set_strict_posix (context, strictPosix) == 0;
+}
+
+static inline gboolean g_option_context_parse (GOptionContext* context, gint* argc, gchar*** argv, GError** error)
+{
+    (void)error;
+    return c_option_context_parse (context, argc, argv, false) == 0;
+}
+
+static inline gboolean g_option_context_parse_strv (GOptionContext* context, gchar*** argv, GError** error)
+{
+    (void)error;
+    return c_option_context_parse_strv (context, argv) == 0;
+}
+
+static inline gchar* g_option_context_get_help (GOptionContext* context, gboolean mainHelp, GOptionGroup* group)
+{
+    gchar* help = NULL;
+
+    (void)mainHelp;
+    (void)group;
+    return c_option_context_get_help (context, &help) == 0 ? help : NULL;
+}
+
+static inline GOptionGroup* g_option_group_new (const gchar* name, const gchar* description,
+                                                const gchar* helpDescription, gpointer userData,
+                                                GDestroyNotify destroy)
+{
+    (void)name;
+    (void)helpDescription;
+    (void)userData;
+    (void)destroy;
+    return c_option_group_new (description);
+}
+
+static inline gboolean g_option_group_add_entries (GOptionGroup* group, const GOptionEntry* entries)
+{
+    COptionEntry* converted;
+    gsize         count = 0;
+    int           result;
+
+    converted = g_option_entries_to_c (entries, &count);
+    result = c_option_group_add_entries (group, converted, count);
+    c_free (converted);
+    return result == 0;
+}
+
+static inline gboolean g_option_context_add_group (GOptionContext* context, GOptionGroup* group)
+{
+    return c_option_context_add_option_group (context, group) == 0;
+}
+
+static inline gboolean g_option_context_set_main_group (GOptionContext* context, GOptionGroup* group)
+{
+    return c_option_context_set_main_group (context, group) == 0;
+}
+
+#define g_option_group_free c_option_group_free
+#define g_option_group_get_title c_option_group_get_title
 
 #define g_array_ref c_array_ref
 #define g_array_unref c_array_unref

@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-06 | L3 | public-contract, compatibility, config-format, release | core | task | - | 进行中 | GLib alignment follow-up P2 Option compat 切片：`glib-compat.h` 增加 `GOptionContext/GOptionGroup/GOptionEntry`、flags/arg 常量和常用 g_ wrapper；wrapper 将 GLib 字段顺序转换为 clib `COptionEntry` 后复用现有 parser；阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, compatibility, io, release | core | task | - | 进行中 | GLib alignment follow-up P2 fileutils compat 切片：`glib-compat.h` 增加 `GError` 占位类型、`g_file_get_contents()` 和 `g_file_set_contents()` wrapper，get 返回 NUL 结尾拥有型缓冲，set 支持 length=-1；阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, io, compatibility, release | core | task | - | 进行中 | GLib alignment follow-up P2 GIOChannel 状态切片：补 `c_channel_get_buffering()`，Channel 记录最近 set_buffering 的 mode/size，`glib-compat.h` 增加 `g_io_channel_set/get_buffered()` 与 `g_io_channel_get_buffer_size()`；阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, compatibility, containers, release | core | task | - | 进行中 | GLib alignment follow-up P1 container compat 切片：`glib-compat.h` 增加对象式 `GList/GSList/GQueue/GSequence/GTree` 类型别名与常用 g_ wrapper；由于 clib 容器不是 GLib 裸节点 ABI，该层只承诺源码少改名的对象式入口；阶段验证继续 |

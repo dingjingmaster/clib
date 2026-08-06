@@ -74,6 +74,24 @@ int main (void)
     GSequenceIter* sequenceIter;
     GSequenceIter* insertedIter;
     GTree* tree;
+    GOptionContext* optionContext;
+    GOptionGroup* optionGroup;
+    gchar* optionName = NULL;
+    gchar* optionHelp = NULL;
+    gchar optionProgram[] = "tool";
+    gchar optionVerboseArg[] = "--verbose";
+    gchar optionNameArg[] = "--name";
+    gchar optionNameValue[] = "demo";
+    gchar optionRest[] = "rest";
+    gchar* optionArgv[] = {optionProgram, optionVerboseArg, optionNameArg, optionNameValue, optionRest, NULL};
+    gchar** optionArgvPointer = optionArgv;
+    gint optionArgc = 5;
+    gboolean optionVerbose = FALSE;
+    GOptionEntry optionEntries[] = {
+        {"verbose", 'v', G_OPTION_FLAG_NONE, G_OPTION_ARG_NONE, &optionVerbose, "Verbose", NULL},
+        {"name", 'n', G_OPTION_FLAG_NONE, G_OPTION_ARG_STRING, &optionName, "Name", "NAME"},
+        {NULL, 0, 0, 0, NULL, NULL, NULL},
+    };
     gint idleCount = 0;
     gint one = 1;
     gint two = 2;
@@ -254,6 +272,27 @@ int main (void)
         !g_tree_lookup_extended (tree, &three, &key, &treeValue) || key != &three || treeValue != &four)
         return 32;
     g_tree_unref (tree);
+
+    optionContext = g_option_context_new ("summary");
+    optionGroup = g_option_group_new ("main", "Main", "Main options", NULL, NULL);
+    if (optionContext == NULL || optionGroup == NULL ||
+        !g_option_group_add_entries (optionGroup, optionEntries) ||
+        !g_option_context_set_main_group (optionContext, optionGroup) ||
+        !g_option_context_set_description (optionContext, "description") ||
+        !g_option_context_parse (optionContext, &optionArgc, &optionArgvPointer, NULL) || !optionVerbose ||
+        optionName == NULL || strcmp (optionName, "demo") != 0 || optionArgc != 2 ||
+        strcmp (optionArgvPointer[1], "rest") != 0 || g_option_context_get_help (optionContext, FALSE, NULL) == NULL)
+        return 34;
+    optionHelp = g_option_context_get_help (optionContext, FALSE, NULL);
+    if (optionHelp == NULL || strstr (optionHelp, "summary") == NULL || strstr (optionHelp, "--name") == NULL) {
+        g_free (optionHelp);
+        g_free (optionName);
+        g_option_context_free (optionContext);
+        return 35;
+    }
+    g_free (optionHelp);
+    g_free (optionName);
+    g_option_context_free (optionContext);
 
     context = g_main_context_new ();
     source = g_idle_source_new (context, idle_cb, &idleCount);
