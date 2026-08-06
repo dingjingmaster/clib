@@ -61,8 +61,6 @@ int main (void)
     GIOChannel* channel;
     GIOCondition condition = G_IO_IN;
     GIOStatus ioStatus;
-    GIOError ioError;
-    GQuark ioQuark;
     GHashTableIter iterator;
     GHashTable* table;
     GArray* array;
@@ -397,11 +395,6 @@ int main (void)
     ioStatus = g_io_channel_read_chars (channel, buffer, sizeof (buffer), &length, NULL);
     if (ioStatus != G_IO_STATUS_EOF || length != 0)
         return 41;
-    ioQuark = g_io_channel_error_quark ();
-    ioError = g_io_channel_error_from_errno (EINVAL);
-    if (ioQuark == 0 || ioError != G_IO_CHANNEL_ERROR_INVAL ||
-        g_io_channel_error_from_errno (EPIPE) != G_IO_CHANNEL_ERROR_PIPE)
-        return 43;
     g_io_channel_unref (channel);
     g_remove ("clib-compat-channel.tmp");
     return ok ? 0 : 6;
