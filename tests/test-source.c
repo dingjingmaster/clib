@@ -777,6 +777,11 @@ int main (void)
         assert (c_source_set_name (source, "inspect-current"));
         assert (c_source_get_name (source, &sourceName) && sourceName != NULL &&
                 strcmp (sourceName, "inspect-current") == 0);
+        assert (c_source_set_name_by_id (c_source_get_id (source), "inspect-by-id"));
+        assert (c_source_get_name (source, &sourceName) && sourceName != NULL &&
+                strcmp (sourceName, "inspect-by-id") == 0);
+        errno = 0;
+        assert (!c_source_set_name_by_id (c_source_get_id (source) + 1000, "missing") && errno == ENOENT);
         assert (c_source_get_current () == NULL);
         assert (c_context_depth () == 0);
         assert (c_context_iteration (context, false));

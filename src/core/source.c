@@ -47,7 +47,7 @@ typedef struct
 
 typedef struct _CSourceChildLink
 {
-    CSource*                 child;
+    CSource*                  child;
     struct _CSourceChildLink* next;
 } CSourceChildLink;
 
@@ -467,10 +467,10 @@ static void c_source_release (CSource* source)
 
 static void c_source_dispatch (void* userData)
 {
-    CSource*               source = (CSource*)userData;
-    CSourceDispatchState*  dispatchState;
-    CSource*               previousSource = NULL;
-    bool                   repeat;
+    CSource*              source = (CSource*)userData;
+    CSourceDispatchState* dispatchState;
+    CSource*              previousSource = NULL;
+    bool                  repeat;
 
     if (c_internal_atomic_uint32_load (&source->active) == 0) {
         c_source_release (source);
@@ -1921,6 +1921,23 @@ bool c_source_set_name (CSource* source, const char* name)
 bool c_source_set_static_name (CSource* source, const char* name)
 {
     return c_source_set_name (source, name);
+}
+
+bool c_source_set_name_by_id (uint32_t id, const char* name)
+{
+    CSource* source;
+    bool     result;
+
+    if (id == 0 || name == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    source = c_source_registry_find_global (c_source_registry_match_id, &id);
+    if (source == NULL)
+        return false;
+    result = c_source_set_name (source, name);
+    c_source_release (source);
+    return result;
 }
 
 bool c_source_get_name (const CSource* source, const char** name)

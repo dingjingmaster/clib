@@ -38,8 +38,8 @@ C_API CSource* c_source_new_idle_once (CContext* context, CSourceFunc func, void
 C_API CSource* c_source_new_idle_once_default (CSourceFunc func, void* userData);
 C_API uint32_t c_idle_add (CSourceFunc func, void* userData);
 C_API uint32_t c_idle_add_once (CSourceFunc func, void* userData);
-C_API uint32_t c_idle_add_full (int priority, CSourceFunc func, void* userData,
-                                CSourceDestroyNotify destroyNotify, void* destroyData);
+C_API uint32_t c_idle_add_full (int priority, CSourceFunc func, void* userData, CSourceDestroyNotify destroyNotify,
+                                void* destroyData);
 
 /** @brief 创建手动触发的 Custom Source；Source 只绑定创建时的单个 Context。 */
 C_API CSource* c_source_new_custom (CContext* context, CSourceFunc func, void* userData);
@@ -68,9 +68,9 @@ C_API bool      c_source_get_ready_time_ns (const CSource* source, int64_t* read
 C_API bool      c_source_set_can_recurse (CSource* source, bool canRecurse);
 C_API bool      c_source_get_can_recurse (const CSource* source);
 /** @brief 获取可轮询 Source 的句柄和事件；非 I/O Source 返回 ENOTSUP。 */
-C_API bool c_source_get_poll_fd (const CSource* source, CPollFd* pollFd);
-C_API bool c_source_add_poll (CSource* source, CPollFd* pollFd);
-C_API bool c_source_remove_poll (CSource* source, CPollFd* pollFd);
+C_API bool           c_source_get_poll_fd (const CSource* source, CPollFd* pollFd);
+C_API bool           c_source_add_poll (CSource* source, CPollFd* pollFd);
+C_API bool           c_source_remove_poll (CSource* source, CPollFd* pollFd);
 C_API CSourcePollTag c_source_add_unix_fd (CSource* source, int fd, short events);
 C_API void           c_source_modify_unix_fd (CSource* source, CSourcePollTag tag, short events);
 C_API bool           c_source_query_unix_fd (CSource* source, CSourcePollTag tag, short* revents);
@@ -135,6 +135,7 @@ C_API CSource* c_context_find_source_by_user_data (CContext* context, void* user
 C_API CSource* c_context_find_source_by_funcs_user_data (CContext* context, const CSourceFuncs* funcs, void* userData);
 C_API bool     c_source_set_name (CSource* source, const char* name);
 C_API bool     c_source_set_static_name (CSource* source, const char* name);
+C_API bool     c_source_set_name_by_id (uint32_t id, const char* name);
 C_API bool     c_source_get_name (const CSource* source, const char** name);
 C_API bool     c_source_get_time (CSource* source, int64_t* timeUs);
 C_API bool     c_source_set_dispose_function (CSource* source, CSourceDisposeFunc dispose, void* userData);

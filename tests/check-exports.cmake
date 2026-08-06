@@ -534,6 +534,7 @@ set(
     c_source_get_current
     c_source_set_name
     c_source_set_static_name
+    c_source_set_name_by_id
     c_source_get_name
     c_source_get_time
     c_source_set_dispose_function
