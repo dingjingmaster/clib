@@ -41,6 +41,8 @@ C_API CRegex* c_regex_new_full (CStringView pattern, unsigned int flags, size_t*
 C_API CStringView c_regex_get_pattern (const CRegex* regex);
 /** @brief 返回编译 pattern 中的捕获组数量，不包含完整匹配；regex 为 NULL 时返回 0。 */
 C_API size_t c_regex_get_capture_count (const CRegex* regex);
+/** @brief 查询命名捕获组编号；未知名称返回 ENOENT 且不修改 number。 */
+C_API int c_regex_get_string_number (const CRegex* regex, CStringView name, size_t* number);
 /** @brief 将 UTF-8 文本转义成可作为正则字面量匹配的 pattern。 */
 C_API int c_regex_escape_string (CStringView text, char** result);
 

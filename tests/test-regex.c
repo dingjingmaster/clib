@@ -28,6 +28,11 @@ static void test_regex (void)
 
     regex = c_regex_new (c_string_view_from_cstr ("^(?<first>a)?(?<second>b)$"), &errorOffset);
     assert (regex != NULL);
+    assert (c_regex_get_string_number (regex, c_string_view_from_cstr ("first"), &count) == 0 && count == 1);
+    count = 42;
+    errno = 0;
+    assert (c_regex_get_string_number (regex, c_string_view_from_cstr ("missing"), &count) == -1 && errno == ENOENT &&
+            count == 42);
     assert (c_regex_match_captures (regex, c_string_view_from_cstr ("b"), captures, 3, &count) == 0 && count == 3 &&
             captures[0].start == 0 && captures[0].end == 1 && captures[1].start == SIZE_MAX &&
             captures[1].end == SIZE_MAX && captures[2].start == 0 && captures[2].end == 1);

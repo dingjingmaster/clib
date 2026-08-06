@@ -117,6 +117,43 @@ size_t c_regex_get_capture_count (const CRegex* regex)
     return regex == NULL ? 0 : regex->captureCount;
 }
 
+static int c_regex_get_string_number_from_code (pcre2_code* code, CStringView name, size_t* number)
+{
+    char* nameData;
+    int   pcreNumber;
+
+    if (code == NULL || (name.data == NULL && name.size != 0) || name.size == 0 || number == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (name.size == SIZE_MAX) {
+        errno = ERANGE;
+        return -1;
+    }
+    nameData = c_malloc (name.size + 1);
+    if (nameData == NULL)
+        return -1;
+    memcpy (nameData, name.data, name.size);
+    nameData[name.size] = '\0';
+    pcreNumber = pcre2_substring_number_from_name (code, (PCRE2_SPTR)nameData);
+    c_free (nameData);
+    if (pcreNumber < 0) {
+        errno = ENOENT;
+        return -1;
+    }
+    *number = (size_t)pcreNumber;
+    return 0;
+}
+
+int c_regex_get_string_number (const CRegex* regex, CStringView name, size_t* number)
+{
+    if (regex == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    return c_regex_get_string_number_from_code (regex->code, name, number);
+}
+
 static char* c_regex_text_copy (CStringView text)
 {
     char* copy;
@@ -385,25 +422,15 @@ int c_regex_match_info_get_capture (const CRegexMatchInfo* info, size_t index, C
 int c_regex_match_info_get_named_capture (const CRegexMatchInfo* info, CStringView name, CRegexCapture* capture,
                                           CStringView* value)
 {
-    char* nameData;
-    int   number;
+    size_t number;
 
     if (info == NULL || (name.data == NULL && name.size != 0) || name.size == 0 || capture == NULL || value == NULL) {
         errno = EINVAL;
         return -1;
     }
-    nameData = c_malloc (name.size + 1);
-    if (nameData == NULL)
+    if (c_regex_get_string_number_from_code (info->code, name, &number) != 0)
         return -1;
-    memcpy (nameData, name.data, name.size);
-    nameData[name.size] = '\0';
-    number = pcre2_substring_number_from_name (info->code, (PCRE2_SPTR)nameData);
-    c_free (nameData);
-    if (number < 0) {
-        errno = ENOENT;
-        return -1;
-    }
-    return c_regex_match_info_get_capture (info, (size_t)number, capture, value);
+    return c_regex_match_info_get_capture (info, number, capture, value);
 }
 
 static char* c_regex_capture_dup (CStringView value)
