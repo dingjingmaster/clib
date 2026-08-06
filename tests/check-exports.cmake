@@ -1177,6 +1177,8 @@ set(
     c_option_context_get_summary
     c_option_context_set_description
     c_option_context_get_description
+    c_option_context_set_help_enabled
+    c_option_context_get_help_enabled
     c_option_context_set_ignore_unknown_options
     c_option_context_get_ignore_unknown_options
     c_option_context_set_strict_posix

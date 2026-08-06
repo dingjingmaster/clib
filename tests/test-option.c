@@ -81,6 +81,14 @@ static void test_context (void)
 
     context = c_option_context_new ("context summary");
     assert (context != NULL && strcmp (c_option_context_get_summary (context), "context summary") == 0);
+    assert (c_option_context_get_help_enabled (context));
+    assert (!c_option_context_get_help_enabled (NULL));
+    assert (c_option_context_set_help_enabled (context, false) == 0);
+    assert (!c_option_context_get_help_enabled (context));
+    assert (c_option_context_set_help_enabled (context, true) == 0);
+    assert (c_option_context_get_help_enabled (context));
+    errno = 0;
+    assert (c_option_context_set_help_enabled (NULL, true) == -1 && errno == EINVAL);
     assert (c_option_context_get_description (context) == NULL);
     assert (c_option_context_set_description (context, "context description") == 0);
     assert (strcmp (c_option_context_get_description (context), "context description") == 0);

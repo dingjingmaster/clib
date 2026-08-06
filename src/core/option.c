@@ -28,6 +28,7 @@ struct _COptionContext
     char*                  description;
     COptionEntry*          entries;
     size_t                 count;
+    bool                   helpEnabled;
     bool                   ignoreUnknown;
     bool                   strictPosix;
     bool                   parsed;
@@ -406,6 +407,7 @@ COptionContext* c_option_context_new (const char* summary)
     COptionContext* context = c_malloc0 (sizeof (*context));
     if (context == NULL)
         return NULL;
+    context->helpEnabled = true;
     if (summary != NULL) {
         context->summary = c_strdup (summary);
         if (context->summary == NULL) {
@@ -555,6 +557,21 @@ int c_option_context_set_description (COptionContext* context, const char* descr
 const char* c_option_context_get_description (const COptionContext* context)
 {
     return context == NULL ? NULL : context->description;
+}
+
+int c_option_context_set_help_enabled (COptionContext* context, bool helpEnabled)
+{
+    if (context == NULL || context->parsed) {
+        errno = EINVAL;
+        return -1;
+    }
+    context->helpEnabled = helpEnabled;
+    return 0;
+}
+
+bool c_option_context_get_help_enabled (const COptionContext* context)
+{
+    return context != NULL && context->helpEnabled;
 }
 
 int c_option_context_set_ignore_unknown_options (COptionContext* context, bool ignoreUnknown)
