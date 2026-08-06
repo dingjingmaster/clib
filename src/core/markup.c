@@ -1,5 +1,6 @@
 #include "markup.h"
 
+#include <clib/format.h>
 #include <clib/memory.h>
 #include <clib/string-util.h>
 #include <clib/utf8.h>
@@ -49,6 +50,94 @@ static int c_markup_fail (size_t* errorOffset, size_t offset, int error)
 static bool c_markup_equal (CStringView left, CStringView right)
 {
     return left.size == right.size && memcmp (left.data, right.data, left.size) == 0;
+}
+
+static const char* c_markup_find_conversion (const char* format, const char** after)
+{
+    const char* start = format;
+    const char* current;
+
+    while (*start != '\0' && *start != '%')
+        ++start;
+    if (*start == '\0') {
+        *after = start;
+        return NULL;
+    }
+    current = start + 1;
+    if (*current == '\0') {
+        *after = current;
+        return NULL;
+    }
+    if (*current >= '0' && *current <= '9') {
+        const char* next = current;
+
+        while (*next >= '0' && *next <= '9')
+            ++next;
+        if (*next == '$')
+            current = next + 1;
+    }
+    while (*current == '\'' || *current == '-' || *current == '+' || *current == ' ' || *current == '#' ||
+           *current == '0')
+        ++current;
+    if (*current == '*') {
+        ++current;
+        if (*current >= '0' && *current <= '9') {
+            const char* next = current;
+
+            while (*next >= '0' && *next <= '9')
+                ++next;
+            if (*next == '$')
+                current = next + 1;
+        }
+    } else {
+        while (*current >= '0' && *current <= '9')
+            ++current;
+    }
+    if (*current == '.') {
+        ++current;
+        if (*current == '*') {
+            ++current;
+            if (*current >= '0' && *current <= '9') {
+                const char* next = current;
+
+                while (*next >= '0' && *next <= '9')
+                    ++next;
+                if (*next == '$')
+                    current = next + 1;
+            }
+        } else {
+            while (*current >= '0' && *current <= '9')
+                ++current;
+        }
+    }
+    while (*current == 'h' || *current == 'L' || *current == 'l' || *current == 'j' || *current == 'z' ||
+           *current == 'Z' || *current == 't')
+        ++current;
+    if (*current != '\0')
+        ++current;
+    *after = current;
+    return start;
+}
+
+static int c_markup_append_escaped_text (CString* string, const char* text, size_t size)
+{
+    char*  escaped;
+    size_t required = 0;
+    int    status;
+
+    status = c_markup_escape_text ((CStringView){text, size}, NULL, 0, &required);
+    if (status != 0 && errno != ERANGE)
+        return -1;
+    escaped = c_malloc (required + 1);
+    if (escaped == NULL)
+        return -1;
+    if (c_markup_escape_text ((CStringView){text, size}, escaped, required + 1, &required) != 0) {
+        c_free (escaped);
+        return -1;
+    }
+    status = c_string_append_length (string, escaped, required);
+    c_free (escaped);
+    return status;
 }
 
 typedef struct
@@ -966,6 +1055,111 @@ int c_markup_escape_text (CStringView text, char* buffer, size_t capacity, size_
         }
     }
     return 0;
+}
+
+char* c_markup_vprintf_escaped (const char* format, va_list args)
+{
+    CString*    format1 = NULL;
+    CString*    format2 = NULL;
+    CString*    result = NULL;
+    char*       output1 = NULL;
+    char*       output2 = NULL;
+    char*       data = NULL;
+    size_t      size = 0;
+    const char* scan;
+    const char* out1;
+    const char* out2;
+    va_list     args1;
+    va_list     args2;
+
+    if (format == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    format1 = c_string_new (NULL);
+    format2 = c_string_new (NULL);
+    result = c_string_new (NULL);
+    if (format1 == NULL || format2 == NULL || result == NULL)
+        goto cleanup;
+    scan = format;
+    for (;;) {
+        const char* after;
+        const char* conversion = c_markup_find_conversion (scan, &after);
+
+        if (conversion == NULL)
+            break;
+        if (c_string_append_length (format1, conversion, (size_t)(after - conversion)) != 0 ||
+            c_string_append_char (format1, 'X') != 0 ||
+            c_string_append_length (format2, conversion, (size_t)(after - conversion)) != 0 ||
+            c_string_append_char (format2, 'Y') != 0)
+            goto cleanup;
+        scan = after;
+    }
+    va_copy (args1, args);
+    output1 = c_strdup_vprintf (c_string_data (format1), args1);
+    va_end (args1);
+    if (output1 == NULL)
+        goto cleanup;
+    va_copy (args2, args);
+    output2 = c_strdup_vprintf (c_string_data (format2), args2);
+    va_end (args2);
+    if (output2 == NULL)
+        goto cleanup;
+
+    scan = format;
+    out1 = output1;
+    out2 = output2;
+    for (;;) {
+        const char* after;
+        const char* outputStart;
+        const char* conversion = c_markup_find_conversion (scan, &after);
+
+        if (conversion == NULL) {
+            if (c_string_append_length (result, scan, (size_t)(after - scan)) != 0)
+                goto cleanup;
+            break;
+        }
+        if (c_string_append_length (result, scan, (size_t)(conversion - scan)) != 0)
+            goto cleanup;
+        outputStart = out1;
+        while (*out1 != '\0' && *out1 == *out2) {
+            ++out1;
+            ++out2;
+        }
+        if (c_markup_append_escaped_text (result, outputStart, (size_t)(out1 - outputStart)) != 0)
+            goto cleanup;
+        scan = after;
+        if (*out1 != '\0')
+            ++out1;
+        if (*out2 != '\0')
+            ++out2;
+    }
+    if (c_string_free_to_data (result, &data, &size) != 0)
+        data = NULL;
+    result = NULL;
+
+cleanup:
+    c_string_free (format1);
+    c_string_free (format2);
+    c_string_free (result);
+    c_free (output1);
+    c_free (output2);
+    return data;
+}
+
+char* c_markup_printf_escaped (const char* format, ...)
+{
+    char*   result;
+    va_list args;
+
+    if (format == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    va_start (args, format);
+    result = c_markup_vprintf_escaped (format, args);
+    va_end (args);
+    return result;
 }
 
 static int c_markup_entity (CStringView text, size_t offset, uint32_t* value, size_t* consumed)

@@ -4,6 +4,7 @@
 #include <clib/macro.h>
 #include <clib/string-view.h>
 
+#include <stdarg.h>
 #include <stdbool.h>
 #include <stddef.h>
 
@@ -47,6 +48,9 @@ C_API int c_markup_parse (CStringView input, const CMarkupParser* parser, void* 
 C_API int c_markup_escape_text (CStringView text, char* buffer, size_t capacity, size_t* required);
 /** 解码预定义和数字字符实体；required 为不含结尾 NUL 的字节数。 */
 C_API int c_markup_unescape_text (CStringView text, char* buffer, size_t capacity, size_t* required);
+/** @brief 格式化 printf 参数并只转义转换项输出；返回拥有型字符串。 */
+C_API char* c_markup_vprintf_escaped (const char* format, va_list args) C_PRINTF (1, 0);
+C_API char* c_markup_printf_escaped (const char* format, ...) C_PRINTF (1, 2);
 
 /**
  * @brief 从 startElement 回调收到的属性数组中收集已知属性。

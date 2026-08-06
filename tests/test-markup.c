@@ -1,5 +1,6 @@
 #include <assert.h>
 #include <errno.h>
+#include <stdarg.h>
 #include <string.h>
 
 #include <clib/markup.h>
@@ -84,6 +85,17 @@ static void on_passthrough (CStringView text, void* userData)
     ++state->passthrough;
 }
 
+static char* markup_vprintf_helper (const char* format, ...)
+{
+    char*   result;
+    va_list args;
+
+    va_start (args, format);
+    result = c_markup_vprintf_escaped (format, args);
+    va_end (args);
+    return result;
+}
+
 static void on_element_start (CStringView element, const CStringView* names, const CStringView* values, size_t count,
                               void* userData)
 {
@@ -161,6 +173,24 @@ static void test_markup_parse (void)
     errno = 0;
     assert (c_markup_unescape_text (c_string_view_from_cstr ("&amp;"), buffer, 0, &required) == -1 && errno == ERANGE &&
             required == 1);
+}
+
+static void test_markup_printf_escaped (void)
+{
+    char* output;
+
+    output = c_markup_printf_escaped ("<item name=\"%s\" count=\"%d\">%s</item>", "Tea & <Coffee>", 5, "A\"B'");
+    assert (output != NULL);
+    assert (strcmp (output, "<item name=\"Tea &amp; &lt;Coffee&gt;\" count=\"5\">A&quot;B&apos;</item>") == 0);
+    c_free (output);
+
+    output = markup_vprintf_helper ("<root>%s</root>", "<literal>");
+    assert (output != NULL);
+    assert (strcmp (output, "<root>&lt;literal&gt;</root>") == 0);
+    c_free (output);
+
+    errno = 0;
+    assert (c_markup_printf_escaped (NULL) == NULL && errno == EINVAL);
 }
 
 static void test_markup_errors (void)
@@ -297,6 +327,7 @@ static void test_markup_collect_attributes (void)
 int main (void)
 {
     test_markup_parse ();
+    test_markup_printf_escaped ();
     test_markup_errors ();
     test_markup_context ();
     test_markup_context_get_element ();
