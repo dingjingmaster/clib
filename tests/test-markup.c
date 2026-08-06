@@ -13,6 +13,26 @@ typedef struct
     size_t passthrough;
 } MarkupState;
 
+typedef struct
+{
+    CMarkupContext* context;
+    size_t          starts;
+    size_t          texts;
+    size_t          ends;
+} MarkupElementState;
+
+static void assert_current_markup_element (const CMarkupContext* context, const char* expected)
+{
+    CStringView element = {0};
+
+    assert (c_markup_context_get_element (context, &element) == 0);
+    if (expected == NULL) {
+        assert (element.data == NULL && element.size == 0);
+    } else {
+        assert (c_string_view_equal (element, c_string_view_from_cstr (expected)));
+    }
+}
+
 static void on_start (CStringView element, const CStringView* names, const CStringView* values, size_t count,
                       void* userData)
 {
@@ -45,6 +65,40 @@ static void on_passthrough (CStringView text, void* userData)
     MarkupState* state = userData;
     assert (text.size >= 4);
     ++state->passthrough;
+}
+
+static void on_element_start (CStringView element, const CStringView* names, const CStringView* values, size_t count,
+                              void* userData)
+{
+    MarkupElementState* state = userData;
+
+    (void)names;
+    (void)values;
+    (void)count;
+    assert_current_markup_element (state->context, state->starts == 0 ? "root" : "child");
+    assert (c_string_view_equal (element, state->starts == 0 ? c_string_view_from_cstr ("root")
+                                                             : c_string_view_from_cstr ("child")));
+    ++state->starts;
+}
+
+static void on_element_text (CStringView text, void* userData)
+{
+    MarkupElementState* state = userData;
+
+    if (text.size == 0)
+        return;
+    assert_current_markup_element (state->context, "child");
+    ++state->texts;
+}
+
+static void on_element_end (CStringView element, void* userData)
+{
+    MarkupElementState* state = userData;
+
+    assert_current_markup_element (state->context, state->ends == 0 ? "child" : "root");
+    assert (c_string_view_equal (element, state->ends == 0 ? c_string_view_from_cstr ("child")
+                                                           : c_string_view_from_cstr ("root")));
+    ++state->ends;
 }
 
 static void test_markup_parse (void)
@@ -132,6 +186,28 @@ static void test_markup_context (void)
     assert (c_markup_context_get_position (NULL, &offset, &line, &column) == -1 && errno == EINVAL);
 }
 
+static void test_markup_context_get_element (void)
+{
+    static const CMarkupParser parser = {on_element_start, on_element_end, on_element_text, NULL};
+    MarkupElementState         state = {0};
+    CMarkupContext*            context;
+    size_t                     errorOffset;
+
+    context = c_markup_context_new (&parser, &state);
+    assert (context != NULL);
+    state.context = context;
+    assert_current_markup_element (context, NULL);
+    assert (c_markup_context_parse (context, c_string_view_from_cstr ("<root><child>text</child></root>")) == 0);
+    assert_current_markup_element (context, NULL);
+    assert (c_markup_context_end_parse (context, &errorOffset) == 0);
+    assert_current_markup_element (context, NULL);
+    assert (state.starts == 2 && state.texts == 1 && state.ends == 2);
+    c_markup_context_free (context);
+
+    errno = 0;
+    assert (c_markup_context_get_element (NULL, &(CStringView){0}) == -1 && errno == EINVAL);
+}
+
 static void test_markup_collect_attributes (void)
 {
     CStringView names[] = {
@@ -187,6 +263,7 @@ int main (void)
     test_markup_parse ();
     test_markup_errors ();
     test_markup_context ();
+    test_markup_context_get_element ();
     test_markup_collect_attributes ();
     return 0;
 }

@@ -213,6 +213,22 @@ struct _CMarkupContext
     bool   ended;
 };
 
+static int c_markup_context_push_element (CMarkupContext* context, size_t nameStart, size_t nameSize)
+{
+    if (context->stackSize == context->stackCapacity) {
+        size_t nextCapacity = context->stackCapacity == 0 ? 8 : context->stackCapacity * 2;
+        void*  nextStack = c_realloc (context->stack, nextCapacity * sizeof (*context->stack));
+        if (nextStack == NULL)
+            return -1;
+        context->stack = nextStack;
+        context->stackCapacity = nextCapacity;
+    }
+    context->stack[context->stackSize].start = nameStart;
+    context->stack[context->stackSize].size = nameSize;
+    ++context->stackSize;
+    return 0;
+}
+
 int c_markup_parse (CStringView input, const CMarkupParser* parser, void* userData, size_t* errorOffset)
 {
     CStringView* stack = NULL;
@@ -702,6 +718,11 @@ static int c_markup_context_consume (CMarkupContext* context)
                 return c_markup_context_fail (context, start, C_MARKUP_ERROR_PARSE);
             }
             context->seenRoot = true;
+            if (c_markup_context_push_element (context, nameStart, nameEnd - nameStart) != 0) {
+                c_free (names);
+                c_free (values);
+                return -1;
+            }
             if (context->parser.startElement != NULL)
                 context->parser.startElement ((CStringView){context->data + nameStart, nameEnd - nameStart}, names,
                                               values, attributeCount, context->userData);
@@ -711,18 +732,7 @@ static int c_markup_context_consume (CMarkupContext* context)
                 if (context->parser.endElement != NULL)
                     context->parser.endElement ((CStringView){context->data + nameStart, nameEnd - nameStart},
                                                 context->userData);
-            } else {
-                if (context->stackSize == context->stackCapacity) {
-                    size_t nextCapacity = context->stackCapacity == 0 ? 8 : context->stackCapacity * 2;
-                    void*  nextStack = c_realloc (context->stack, nextCapacity * sizeof (*context->stack));
-                    if (nextStack == NULL)
-                        return -1;
-                    context->stack = nextStack;
-                    context->stackCapacity = nextCapacity;
-                }
-                context->stack[context->stackSize].start = nameStart;
-                context->stack[context->stackSize].size = nameEnd - nameStart;
-                ++context->stackSize;
+                --context->stackSize;
             }
             continue;
         }
@@ -823,6 +833,23 @@ int c_markup_context_get_position (const CMarkupContext* context, size_t* offset
         *line = currentLine;
     if (column != NULL)
         *column = currentColumn;
+    return 0;
+}
+
+int c_markup_context_get_element (const CMarkupContext* context, CStringView* element)
+{
+    if (context == NULL || element == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (context->stackSize == 0) {
+        *element = (CStringView){0};
+        return 0;
+    }
+    *element = (CStringView){
+        context->data + context->stack[context->stackSize - 1].start,
+        context->stack[context->stackSize - 1].size,
+    };
     return 0;
 }
 
