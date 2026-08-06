@@ -618,6 +618,32 @@ static inline GSource* g_timeout_source_new (GMainContext* context, guint interv
 #define g_io_channel_unix_get_fd c_channel_get_poll_handle
 #define g_io_create_watch c_channel_watch
 
+static inline gsize g_io_channel_get_buffer_size (GIOChannel* channel)
+{
+    CChannelBufferMode mode;
+    size_t             size = 0;
+
+    return c_channel_get_buffering (channel, &mode, &size) == 0 ? size : 0;
+}
+
+static inline int g_io_channel_set_buffered (GIOChannel* channel, gboolean buffered)
+{
+    return c_channel_set_buffering (channel, buffered ? C_CHANNEL_BUFFER_FULL : C_CHANNEL_BUFFER_NONE, 0);
+}
+
+static inline int g_io_channel_get_buffered (GIOChannel* channel, gboolean* buffered)
+{
+    CChannelBufferMode mode;
+    size_t             size;
+
+    if (buffered == NULL)
+        return -1;
+    if (c_channel_get_buffering (channel, &mode, &size) != 0)
+        return -1;
+    *buffered = mode != C_CHANNEL_BUFFER_NONE;
+    return 0;
+}
+
 static inline GIOChannel* g_io_channel_new_file (const gchar* path, const gchar* mode)
 {
     if (mode == NULL || mode[0] == '\0')

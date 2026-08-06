@@ -53,6 +53,7 @@ int main (void)
     gint64 builderInteger = 0;
     GLogLevelMask mask;
     GCharsetEncoding encoding;
+    gboolean buffered = FALSE;
     GMainContext* context;
     GSource* source;
     GIOChannel* channel;
@@ -260,7 +261,9 @@ int main (void)
     if (channel == NULL)
         return 17;
     if (g_io_channel_write_chars (channel, "ok", 2, &length) != 0 || length != 2 ||
-        g_io_channel_get_encoding (channel, &encoding) != 0 || condition != G_IO_IN)
+        g_io_channel_get_encoding (channel, &encoding) != 0 ||
+        g_io_channel_set_buffered (channel, FALSE) != 0 || g_io_channel_get_buffered (channel, &buffered) != 0 ||
+        buffered || g_io_channel_get_buffer_size (channel) != 0 || condition != G_IO_IN)
         return 18;
     g_io_channel_unref (channel);
     g_remove ("clib-compat-channel.tmp");

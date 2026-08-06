@@ -27,6 +27,8 @@ struct _CChannel
     bool   writable;
     char*  lineTerminator;
     size_t lineTerminatorSize;
+    CChannelBufferMode bufferMode;
+    size_t bufferSize;
     CCharsetEncoding encoding;
 };
 
@@ -105,6 +107,8 @@ CChannel* c_channel_open (const char* path, CChannelMode mode)
     channel->writable = mode != C_CHANNEL_READ;
     channel->lineTerminator = (char*)gcChannelDefaultTerminator;
     channel->lineTerminatorSize = 1;
+    channel->bufferMode = C_CHANNEL_BUFFER_FULL;
+    channel->bufferSize = 0;
     channel->encoding = C_CHARSET_UTF8;
     return channel;
 }
@@ -167,6 +171,8 @@ CChannel* c_channel_open_fd (int descriptor, CChannelMode mode)
     channel->writable = mode != C_CHANNEL_READ;
     channel->lineTerminator = (char*)gcChannelDefaultTerminator;
     channel->lineTerminatorSize = 1;
+    channel->bufferMode = C_CHANNEL_BUFFER_FULL;
+    channel->bufferSize = 0;
     channel->encoding = C_CHARSET_UTF8;
     return channel;
 }
@@ -290,6 +296,19 @@ int c_channel_set_buffering (CChannel* channel, CChannelBufferMode mode, size_t 
         errno = EIO;
         return -1;
     }
+    channel->bufferMode = mode;
+    channel->bufferSize = size;
+    return 0;
+}
+
+int c_channel_get_buffering (const CChannel* channel, CChannelBufferMode* mode, size_t* size)
+{
+    if (channel == NULL || channel->stream == NULL || mode == NULL || size == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *mode = channel->bufferMode;
+    *size = channel->bufferSize;
     return 0;
 }
 

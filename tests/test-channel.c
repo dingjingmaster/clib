@@ -26,6 +26,8 @@ int main (void)
     CStringView emptyText = {NULL, 0};
     CStringView invalidText = {NULL, 1};
     CCharsetEncoding encoding;
+    CChannelBufferMode bufferMode;
+    size_t      bufferSize;
     size_t      transferred;
     long        offset;
     intptr_t    pollHandle;
@@ -34,6 +36,15 @@ int main (void)
     if (channel == NULL) {
         remove (path);
         return 1;
+    }
+    if (c_channel_get_buffering (channel, &bufferMode, &bufferSize) != 0 ||
+        bufferMode != C_CHANNEL_BUFFER_FULL || bufferSize != 0 ||
+        c_channel_set_buffering (channel, C_CHANNEL_BUFFER_LINE, 128) != 0 ||
+        c_channel_get_buffering (channel, &bufferMode, &bufferSize) != 0 ||
+        bufferMode != C_CHANNEL_BUFFER_LINE || bufferSize != 128) {
+        c_channel_close (channel);
+        remove (path);
+        return 40;
     }
     transferred = 23;
     errno = 0;

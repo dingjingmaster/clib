@@ -416,6 +416,7 @@ set(
     c_channel_seek
     c_channel_tell
     c_channel_set_buffering
+    c_channel_get_buffering
     c_channel_set_encoding
     c_channel_get_encoding
     c_channel_set_line_terminator
