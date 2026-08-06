@@ -53,10 +53,10 @@ C_API void c_channel_unref (CChannel* channel);
 C_API int c_channel_set_close_on_unref (CChannel* channel, bool closeOnUnref);
 C_API int c_channel_get_close_on_unref (const CChannel* channel, bool* closeOnUnref);
 
-/** @brief 读取最多 size 字节，并通过 transferred 返回实际读取量。 */
+/** @brief 读取最多 size 字节；transferred 可为 NULL。 */
 C_API int c_channel_read (CChannel* channel, void* data, size_t size, size_t* transferred);
 
-/** @brief 写入最多 size 字节，并通过 transferred 返回实际写入量。 */
+/** @brief 写入最多 size 字节；transferred 可为 NULL。 */
 C_API int c_channel_write (CChannel* channel, const void* data, size_t size, size_t* transferred);
 
 /** @brief 刷新写缓冲。 */
@@ -103,7 +103,7 @@ C_API int c_channel_read_line_full (CChannel* channel, char** line, size_t* leng
 C_API int c_channel_read_line_utf8 (CChannel* channel, CCharsetEncoding encoding, char** line, size_t* length);
 C_API int c_channel_read_line_to_utf8 (CChannel* channel, char** line, size_t* length);
 
-/** @brief 将 UTF-8 字节视图转换为指定内置编码后写入 Channel。 */
+/** @brief 将 UTF-8 字节视图转换为指定内置编码后写入 Channel；transferred 可为 NULL。 */
 C_API int c_channel_write_utf8 (CChannel* channel, CCharsetEncoding encoding, CStringView text, size_t* transferred);
 C_API int c_channel_write_string (CChannel* channel, CStringView text, size_t* transferred);
 

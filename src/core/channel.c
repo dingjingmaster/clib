@@ -235,17 +235,18 @@ int c_channel_read (CChannel* channel, void* data, size_t size, size_t* transfer
 {
     size_t result;
 
-    if (channel == NULL || channel->stream == NULL || (data == NULL && size != 0) || transferred == NULL ||
-        !channel->readable) {
+    if (channel == NULL || channel->stream == NULL || (data == NULL && size != 0) || !channel->readable) {
         errno = EINVAL;
         return -1;
     }
     if (size == 0) {
-        *transferred = 0;
+        if (transferred != NULL)
+            *transferred = 0;
         return 0;
     }
     result = fread (data, 1, size, channel->stream);
-    *transferred = result;
+    if (transferred != NULL)
+        *transferred = result;
     if (ferror (channel->stream) != 0) {
         errno = EIO;
         return -1;
@@ -257,17 +258,18 @@ int c_channel_write (CChannel* channel, const void* data, size_t size, size_t* t
 {
     size_t result;
 
-    if (channel == NULL || channel->stream == NULL || (data == NULL && size != 0) || transferred == NULL ||
-        !channel->writable) {
+    if (channel == NULL || channel->stream == NULL || (data == NULL && size != 0) || !channel->writable) {
         errno = EINVAL;
         return -1;
     }
     if (size == 0) {
-        *transferred = 0;
+        if (transferred != NULL)
+            *transferred = 0;
         return 0;
     }
     result = fwrite (data, 1, size, channel->stream);
-    *transferred = result;
+    if (transferred != NULL)
+        *transferred = result;
     if (result != size && ferror (channel->stream) != 0) {
         errno = EIO;
         return -1;
@@ -646,7 +648,7 @@ int c_channel_write_utf8 (CChannel* channel, CCharsetEncoding encoding, CStringV
     size_t required;
     int    result;
 
-    if (transferred == NULL || (text.data == NULL && text.size != 0)) {
+    if (text.data == NULL && text.size != 0) {
         errno = EINVAL;
         return -1;
     }

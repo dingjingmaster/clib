@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-06 | L3 | public-contract, io, release | core | task | - | 进行中 | GLib 功能对齐 Channel read/write 可选 transferred 切片：不做 `g_*` 兼容层，`c_channel_read()`、`c_channel_write()`、`c_channel_write_utf8()` 和默认编码写入入口允许 transferred 输出为 NULL，零长度读写仍成功且不移动位置；Channel 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, io, release | core | task | - | 进行中 | GLib 功能对齐 Channel read-line 可选 length 切片：不做 `g_*` 兼容层，`c_channel_read_line()`、`c_channel_read_line_full()`、`c_channel_read_line_utf8()` 和默认编码入口允许 length 输出为 NULL，仍返回拥有型 NUL 终止行缓冲；Channel 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, io, release | core | task | - | 进行中 | GLib 功能对齐 Channel read-to-end 可选 length 切片：不做 `g_*` 兼容层，`c_channel_read_to_end()` 允许 size 输出为 NULL，仍返回拥有型 NUL 终止缓冲；Channel 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, markup, release | core | task | - | 进行中 | GLib 功能对齐 Markup collect attributes 切片：不做 `g_*` 兼容层，新增 `c_markup_collect_attributes()` 和 `CMarkupCollectType`，支持 borrowed string、strdup、boolean、tristate、optional，未知/缺失/非法布尔返回 `EINVAL` 且失败不写输出；markup/header 定向验证通过，阶段验证继续 |
