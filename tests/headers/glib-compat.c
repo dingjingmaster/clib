@@ -76,7 +76,11 @@ int main (void)
     GSequenceIter* insertedIter;
     GTree* tree;
     GUri* uri;
+    GUri* baseUri;
+    GUri* relativeUri;
     gchar* uriText;
+    gchar* relativeText;
+    gchar* resolvedText;
     gchar* joinedUri;
     gchar* escaped;
     gchar* unescaped;
@@ -339,6 +343,26 @@ int main (void)
     g_free (splitScheme);
     g_free (splitHost);
     g_free (splitPath);
+    baseUri = g_uri_parse ("https://example.test/base/dir/file", G_URI_FLAGS_NONE, NULL);
+    relativeUri = baseUri == NULL ? NULL : g_uri_parse_relative (baseUri, "../next#frag", G_URI_FLAGS_NONE, NULL);
+    relativeText = relativeUri == NULL ? NULL : g_uri_to_string (relativeUri);
+    resolvedText = g_uri_resolve_relative ("https://example.test/base/dir/file", "../next#frag", G_URI_FLAGS_NONE,
+                                           NULL);
+    if (baseUri == NULL || relativeUri == NULL || relativeText == NULL || resolvedText == NULL ||
+        strcmp (relativeText, "https://example.test/base/next#frag") != 0 ||
+        strcmp (resolvedText, "https://example.test/base/next#frag") != 0) {
+        g_free (relativeText);
+        g_free (resolvedText);
+        if (relativeUri != NULL)
+            g_uri_unref (relativeUri);
+        if (baseUri != NULL)
+            g_uri_unref (baseUri);
+        return 42;
+    }
+    g_free (relativeText);
+    g_free (resolvedText);
+    g_uri_unref (relativeUri);
+    g_uri_unref (baseUri);
 
     context = g_main_context_new ();
     source = g_idle_source_new (context, idle_cb, &idleCount);

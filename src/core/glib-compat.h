@@ -477,6 +477,30 @@ static inline gchar* g_uri_to_string (GUri* uri)
     return c_uri_object_to_string (uri, &result, &size) == 0 ? result : NULL;
 }
 
+static inline GUri* g_uri_parse_relative (GUri* baseUri, const gchar* uriRef, GUriFlags flags, GError** error)
+{
+    size_t errorOffset;
+
+    (void)error;
+    (void)flags;
+    return c_uri_object_resolve (baseUri, c_string_view_from_cstr (uriRef), &errorOffset);
+}
+
+static inline gchar* g_uri_resolve_relative (const gchar* baseUriString, const gchar* uriRef, GUriFlags flags,
+                                             GError** error)
+{
+    gchar* result = NULL;
+    size_t size;
+    size_t errorOffset;
+
+    (void)error;
+    (void)flags;
+    return c_uri_resolve_relative_to_string (c_string_view_from_cstr (baseUriString), c_string_view_from_cstr (uriRef),
+                                             &result, &size, &errorOffset) == 0
+               ? result
+               : NULL;
+}
+
 static inline const gchar* g_uri_get_host (GUri* uri)
 {
     static gchar* gsCompatUriHost;
