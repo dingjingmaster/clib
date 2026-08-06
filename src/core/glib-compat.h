@@ -109,6 +109,7 @@ typedef CLogField GLogField;
 typedef CLogFunc GLogFunc;
 typedef CTestResult GTestResult;
 typedef CTestTrapResult GTestTrapResult;
+typedef void GError;
 
 #ifndef TRUE
 #define TRUE true
@@ -222,6 +223,47 @@ typedef CTestTrapResult GTestTrapResult;
 #define g_open c_open
 #define g_creat c_creat
 #define g_close c_close
+
+static inline gboolean g_file_get_contents (const gchar* filename, gchar** contents, gsize* length, GError** error)
+{
+    void*  data = NULL;
+    size_t size = 0;
+    gchar* result;
+
+    (void)error;
+    if (contents == NULL)
+        return FALSE;
+    if (c_file_get_contents (filename, &data, &size) != 0)
+        return FALSE;
+    if (size == (size_t)-1) {
+        c_free (data);
+        errno = EOVERFLOW;
+        return FALSE;
+    }
+    result = (gchar*)c_malloc (size + 1u);
+    if (result == NULL) {
+        c_free (data);
+        return FALSE;
+    }
+    if (size != 0)
+        memcpy (result, data, size);
+    result[size] = '\0';
+    c_free (data);
+    *contents = result;
+    if (length != NULL)
+        *length = size;
+    return TRUE;
+}
+
+static inline gboolean g_file_set_contents (const gchar* filename, const gchar* contents, gssize length, GError** error)
+{
+    (void)error;
+    if (length < -1)
+        return FALSE;
+    if (contents == NULL && length < 0)
+        return FALSE;
+    return c_file_set_contents (filename, contents, length < 0 ? strlen (contents) : (gsize)length) == 0;
+}
 
 #define g_array_ref c_array_ref
 #define g_array_unref c_array_unref

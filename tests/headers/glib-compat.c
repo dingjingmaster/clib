@@ -46,8 +46,10 @@ int main (void)
     gchar** duplicatedValues = NULL;
     gchar* duplicatedBytes = NULL;
     gchar* typeString = NULL;
+    gchar* fileContents = NULL;
     gsize duplicatedCount = 0;
     gsize duplicatedBytesSize = 0;
+    gsize fileContentsSize = 0;
     gboolean iterBool = FALSE;
     gboolean iterHasValue = FALSE;
     gint64 builderInteger = 0;
@@ -102,6 +104,15 @@ int main (void)
     g_free (joined);
     if (!ok)
         return 4;
+    if (!g_file_set_contents ("clib-compat-file.txt", "file", 4, NULL) ||
+        !g_file_get_contents ("clib-compat-file.txt", &fileContents, &fileContentsSize, NULL) ||
+        fileContentsSize != 4 || memcmp (fileContents, "file", 4) != 0) {
+        g_free (fileContents);
+        g_remove ("clib-compat-file.txt");
+        return 33;
+    }
+    g_free (fileContents);
+    g_remove ("clib-compat-file.txt");
     path = g_build_filename ("alpha", "beta", NULL);
     if (path == NULL)
         return 5;
