@@ -1191,6 +1191,16 @@ static inline GIOChannel* g_io_channel_unix_new (int fd)
 #define G_VARIANT_CLASS_ARRAY C_VARIANT_CLASS_ARRAY
 #define G_VARIANT_CLASS_TUPLE C_VARIANT_CLASS_TUPLE
 #define G_VARIANT_CLASS_DICT_ENTRY C_VARIANT_CLASS_DICT_ENTRY
+#define g_variant_new_boolean c_variant_new_boolean
+#define g_variant_new_byte c_variant_new_byte
+#define g_variant_new_int16 c_variant_new_int16
+#define g_variant_new_uint16 c_variant_new_uint16
+#define g_variant_new_int32 c_variant_new_int32
+#define g_variant_new_uint32 c_variant_new_uint32
+#define g_variant_new_int64 c_variant_new_int64
+#define g_variant_new_uint64 c_variant_new_uint64
+#define g_variant_new_handle c_variant_new_handle
+#define g_variant_new_double c_variant_new_double
 #define g_variant_new_string(s) c_variant_new_string (c_string_view_from_cstr (s))
 #define g_variant_new_object_path(s) c_variant_new_object_path (c_string_view_from_cstr (s))
 #define g_variant_new_signature(s) c_variant_new_signature (c_string_view_from_cstr (s))
@@ -1204,6 +1214,16 @@ static inline GIOChannel* g_io_channel_unix_new (int fd)
 #define g_variant_dup_string c_variant_dup_string
 #define g_variant_dup_object_path c_variant_dup_object_path
 #define g_variant_dup_signature c_variant_dup_signature
+#define g_variant_get_boolean(variant, value) (c_variant_get_boolean ((variant), (value)) == 0)
+#define g_variant_get_byte(variant, value) (c_variant_get_byte ((variant), (value)) == 0)
+#define g_variant_get_int16(variant, value) (c_variant_get_int16 ((variant), (value)) == 0)
+#define g_variant_get_uint16(variant, value) (c_variant_get_uint16 ((variant), (value)) == 0)
+#define g_variant_get_int32(variant, value) (c_variant_get_int32 ((variant), (value)) == 0)
+#define g_variant_get_uint32(variant, value) (c_variant_get_uint32 ((variant), (value)) == 0)
+#define g_variant_get_int64(variant, value) (c_variant_get_int64 ((variant), (value)) == 0)
+#define g_variant_get_uint64(variant, value) (c_variant_get_uint64 ((variant), (value)) == 0)
+#define g_variant_get_handle(variant, value) (c_variant_get_handle ((variant), (value)) == 0)
+#define g_variant_get_double(variant, value) (c_variant_get_double ((variant), (value)) == 0)
 #define g_variant_builder_add_value c_variant_builder_add_value
 #define g_variant_builder_end c_variant_builder_end
 #define g_variant_builder_free c_variant_builder_free
