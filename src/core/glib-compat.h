@@ -77,7 +77,6 @@ typedef CHashFunc GHashFunc;
 typedef CArray GArray;
 typedef CPointerArray GPtrArray;
 typedef CByteArray GByteArray;
-typedef CBytes GBytes;
 typedef CList GList;
 typedef CListNode GListNode;
 typedef CSList GSList;
@@ -1212,10 +1211,6 @@ static inline GIOChannel* g_io_channel_unix_new (int fd)
 #define g_variant_classify c_variant_classify
 #define g_variant_is_of_type c_variant_is_of_type
 #define g_variant_check_format_string c_variant_check_format_string
-#define g_variant_get_data c_variant_get_data
-#define g_variant_is_normal_form c_variant_is_normal_form
-#define g_variant_get_normal_form c_variant_get_normal_form
-#define g_variant_byteswap c_variant_byteswap
 #define g_variant_dup_string c_variant_dup_string
 #define g_variant_dup_object_path c_variant_dup_object_path
 #define g_variant_dup_signature c_variant_dup_signature
@@ -1229,9 +1224,6 @@ static inline GIOChannel* g_io_channel_unix_new (int fd)
 #define g_variant_get_uint64(variant, value) (c_variant_get_uint64 ((variant), (value)) == 0)
 #define g_variant_get_handle(variant, value) (c_variant_get_handle ((variant), (value)) == 0)
 #define g_variant_get_double(variant, value) (c_variant_get_double ((variant), (value)) == 0)
-#define g_bytes_unref c_bytes_unref
-#define g_bytes_get_size c_bytes_size
-#define g_bytes_get_data c_bytes_data
 #define g_variant_builder_add_value c_variant_builder_add_value
 #define g_variant_builder_end c_variant_builder_end
 #define g_variant_builder_free c_variant_builder_free
@@ -1247,25 +1239,6 @@ static inline GIOChannel* g_io_channel_unix_new (int fd)
 static inline int g_variant_iter_init (GVariantIter** iterator, const GVariant* variant)
 {
     return c_variant_iterator_init (iterator, variant);
-}
-
-static inline gsize g_variant_get_size (const GVariant* variant)
-{
-    gsize size = 0;
-
-    return c_variant_get_size (variant, &size) == 0 ? size : 0;
-}
-
-static inline void g_variant_store (GVariant* variant, gpointer data)
-{
-    (void)c_variant_store (variant, data, (gsize)-1);
-}
-
-static inline GBytes* g_variant_get_data_as_bytes (GVariant* variant)
-{
-    GBytes* bytes = NULL;
-
-    return c_variant_get_data_as_bytes (variant, &bytes) == 0 ? bytes : NULL;
 }
 
 static inline int g_variant_builder_add (GVariantBuilder* builder, const gchar* format, ...)
