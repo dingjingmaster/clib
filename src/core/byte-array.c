@@ -2,6 +2,7 @@
 
 #include <clib/checked-math.h>
 #include <clib/memory.h>
+#include <clib/ref-count.h>
 
 #include <errno.h>
 #include <stdint.h>
@@ -12,6 +13,7 @@ struct _CByteArray
     unsigned char* data;
     size_t         size;
     size_t         capacity;
+    CRefCount      refCount;
 };
 
 CByteArray* c_byte_array_new_capacity (size_t capacity)
@@ -22,6 +24,7 @@ CByteArray* c_byte_array_new_capacity (size_t capacity)
         errno = ENOMEM;
         return NULL;
     }
+    c_ref_count_init (&array->refCount);
     if (c_byte_array_reserve (array, capacity) != 0) {
         c_free (array);
         return NULL;
@@ -50,14 +53,32 @@ CByteArray* c_byte_array_new_take (unsigned char* data, size_t size)
     array->data = data;
     array->size = size;
     array->capacity = size;
+    c_ref_count_init (&array->refCount);
     return array;
 }
 
 void c_byte_array_free (CByteArray* array)
 {
+    c_byte_array_unref (array);
+}
+
+CByteArray* c_byte_array_ref (CByteArray* array)
+{
+    if (array == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    c_ref_count_inc (&array->refCount);
+    return array;
+}
+
+void c_byte_array_unref (CByteArray* array)
+{
     if (array == NULL) {
         return;
     }
+    if (!c_ref_count_dec (&array->refCount))
+        return;
     c_free (array->data);
     c_free (array);
 }
@@ -129,6 +150,32 @@ const unsigned char* c_byte_array_get (const CByteArray* array, size_t index)
         return NULL;
     }
     return array->data + index;
+}
+
+bool c_byte_array_find (const CByteArray* array, const void* needle, size_t size, size_t* index)
+{
+    size_t offset;
+
+    if (array == NULL || (needle == NULL && size != 0)) {
+        errno = EINVAL;
+        return false;
+    }
+    if (size == 0) {
+        if (index != NULL)
+            *index = 0;
+        return true;
+    }
+    if (size > array->size) {
+        return false;
+    }
+    for (offset = 0; offset <= array->size - size; ++offset) {
+        if (memcmp (array->data + offset, needle, size) == 0) {
+            if (index != NULL)
+                *index = offset;
+            return true;
+        }
+    }
+    return false;
 }
 
 int c_byte_array_reserve (CByteArray* array, size_t capacity)
@@ -256,6 +303,11 @@ int c_byte_array_append (CByteArray* array, const void* data, size_t size)
     return c_byte_array_insert (array, array->size, data, size);
 }
 
+int c_byte_array_extend (CByteArray* array, const void* data, size_t size)
+{
+    return c_byte_array_append (array, data, size);
+}
+
 int c_byte_array_prepend (CByteArray* array, const void* data, size_t size)
 {
     return c_byte_array_insert (array, 0, data, size);
@@ -311,7 +363,7 @@ void c_byte_array_clear (CByteArray* array)
 
 int c_byte_array_to_data (CByteArray* array, unsigned char** data, size_t* size)
 {
-    if (array == NULL || data == NULL || size == NULL) {
+    if (array == NULL || data == NULL || size == NULL || !c_ref_count_compare (&array->refCount, 1)) {
         errno = EINVAL;
         return -1;
     }
@@ -321,11 +373,16 @@ int c_byte_array_to_data (CByteArray* array, unsigned char** data, size_t* size)
     return 0;
 }
 
+int c_byte_array_steal (CByteArray* array, unsigned char** data, size_t* size)
+{
+    return c_byte_array_to_data (array, data, size);
+}
+
 CBytes* c_byte_array_to_bytes (CByteArray* array)
 {
     CBytes* bytes;
 
-    if (array == NULL) {
+    if (array == NULL || !c_ref_count_compare (&array->refCount, 1)) {
         errno = EINVAL;
         return NULL;
     }

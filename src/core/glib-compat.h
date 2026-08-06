@@ -2,10 +2,14 @@
 #define CLIB_GLIB_COMPAT_H
 
 #include <clib/ascii.h>
+#include <clib/array.h>
+#include <clib/byte-array.h>
 #include <clib/file.h>
+#include <clib/hash-table.h>
 #include <clib/macro.h>
 #include <clib/memory.h>
 #include <clib/path.h>
+#include <clib/pointer-array.h>
 #include <clib/stdio.h>
 #include <clib/string-util.h>
 #include <clib/types.h>
@@ -44,6 +48,10 @@ typedef CCompareFunc GCompareFunc;
 typedef CCompareDataFunc GCompareDataFunc;
 typedef CEqualFunc GEqualFunc;
 typedef CHashFunc GHashFunc;
+typedef CArray GArray;
+typedef CPointerArray GPtrArray;
+typedef CByteArray GByteArray;
+typedef CHashTable GHashTable;
 
 #ifndef TRUE
 #define TRUE true
@@ -150,6 +158,40 @@ typedef CHashFunc GHashFunc;
 #define g_open c_open
 #define g_creat c_creat
 #define g_close c_close
+
+#define g_array_ref c_array_ref
+#define g_array_unref c_array_unref
+#define g_array_get_element_size c_array_element_size
+#define g_array_binary_search c_array_binary_search
+
+#define g_ptr_array_ref c_pointer_array_ref
+#define g_ptr_array_unref c_pointer_array_unref
+#define g_ptr_array_find c_pointer_array_find
+#define g_ptr_array_find_with_equal_func c_pointer_array_find_with
+#define g_ptr_array_extend c_pointer_array_extend
+#define g_ptr_array_extend_and_steal c_pointer_array_extend_take
+#define g_ptr_array_copy c_pointer_array_copy
+
+#define g_byte_array_ref c_byte_array_ref
+#define g_byte_array_unref c_byte_array_unref
+#define g_byte_array_copy c_byte_array_copy
+#define g_byte_array_append c_byte_array_append
+#define g_byte_array_prepend c_byte_array_prepend
+#define g_byte_array_remove_index c_byte_array_remove
+#define g_byte_array_remove_index_fast c_byte_array_remove_fast
+#define g_byte_array_remove_range c_byte_array_remove_range
+#define g_byte_array_steal c_byte_array_steal
+#define g_byte_array_free_to_bytes c_byte_array_to_bytes
+
+#define g_hash_table_ref c_hash_table_ref
+#define g_hash_table_unref c_hash_table_unref
+#define g_hash_table_contains c_hash_table_contains
+#define g_hash_table_find c_hash_table_find
+#define g_hash_table_remove_all c_hash_table_remove_all
+#define g_hash_table_steal_all c_hash_table_steal_all
+#define g_hash_table_foreach c_hash_table_foreach
+#define g_hash_table_foreach_remove c_hash_table_foreach_remove
+#define g_hash_table_foreach_steal c_hash_table_foreach_steal
 
 C_END_EXTERN_C
 

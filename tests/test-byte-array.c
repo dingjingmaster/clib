@@ -64,9 +64,11 @@ int main (void)
     const unsigned char values[] = {1, 2, 3, 4};
     CByteArray*         array = c_byte_array_new ();
     CByteArray*         copy;
+    CByteArray*         ref;
     CBytes*             bytes;
     unsigned char*      data;
     size_t              size;
+    size_t              index;
 
     CHECK (array != NULL);
     CHECK (c_byte_array_append (array, values, sizeof (values)) == 0);
@@ -89,13 +91,27 @@ int main (void)
     CHECK (memcmp (c_byte_array_data (copy), c_byte_array_data (array), c_byte_array_size (array)) == 0);
     c_byte_array_free (copy);
 
+    CHECK (c_byte_array_find (array, (const unsigned char[]){2, 3}, 2, &index));
+    CHECK (index == 1);
+    CHECK (!c_byte_array_find (array, (const unsigned char[]){3, 2}, 2, &index));
+    CHECK (c_byte_array_extend (array, (const unsigned char[]){9, 10}, 2) == 0);
+    CHECK (c_byte_array_size (array) == 8);
+    CHECK (*c_byte_array_get (array, 6) == 9);
+    CHECK (*c_byte_array_get (array, 7) == 10);
+
+    ref = c_byte_array_ref (array);
+    CHECK (ref == array);
+    errno = 0;
+    CHECK (c_byte_array_steal (array, &data, &size) == -1 && errno == EINVAL);
+    c_byte_array_unref (ref);
+
     errno = 0;
     CHECK (c_byte_array_reserve (array, SIZE_MAX) == -1);
     CHECK (errno == EOVERFLOW);
-    CHECK (c_byte_array_size (array) == 6);
+    CHECK (c_byte_array_size (array) == 8);
 
-    CHECK (c_byte_array_to_data (array, &data, &size) == 0);
-    CHECK (size == 6);
+    CHECK (c_byte_array_steal (array, &data, &size) == 0);
+    CHECK (size == 8);
     free (data);
 
     data = (unsigned char*)malloc (sizeof (values));

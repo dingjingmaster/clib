@@ -4,6 +4,7 @@
 #include <clib/bytes.h>
 #include <clib/macro.h>
 
+#include <stdbool.h>
 #include <stddef.h>
 
 C_BEGIN_EXTERN_C
@@ -37,7 +38,9 @@ C_API CByteArray* c_byte_array_new_take (unsigned char* data, size_t size);
  * @brief 释放字节数组。
  * @param array: 数组，可以为 NULL。
  */
-C_API void c_byte_array_free (CByteArray* array);
+C_API void        c_byte_array_free (CByteArray* array);
+C_API CByteArray* c_byte_array_ref (CByteArray* array);
+C_API void        c_byte_array_unref (CByteArray* array);
 
 /**
  * @brief 复制字节数组。
@@ -81,6 +84,7 @@ C_API unsigned char* c_byte_array_data_mutable (CByteArray* array);
  * @return 借用字节地址；越界返回 NULL。
  */
 C_API const unsigned char* c_byte_array_get (const CByteArray* array, size_t index);
+C_API bool                 c_byte_array_find (const CByteArray* array, const void* needle, size_t size, size_t* index);
 
 /**
  * @brief 确保字节容量。
@@ -107,6 +111,7 @@ C_API int c_byte_array_resize (CByteArray* array, size_t size);
  * @return 成功返回 0，失败返回 -1。
  */
 C_API int c_byte_array_append (CByteArray* array, const void* data, size_t size);
+C_API int c_byte_array_extend (CByteArray* array, const void* data, size_t size);
 
 /**
  * @brief 前置字节。
@@ -168,6 +173,7 @@ C_API void c_byte_array_clear (CByteArray* array);
  * @note 使用 c_free() 或 free() 释放 *data。
  */
 C_API int c_byte_array_to_data (CByteArray* array, unsigned char** data, size_t* size);
+C_API int c_byte_array_steal (CByteArray* array, unsigned char** data, size_t* size);
 
 /**
  * @brief 消费数组并创建不可变共享字节对象。
