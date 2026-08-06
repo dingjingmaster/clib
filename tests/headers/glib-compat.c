@@ -18,6 +18,16 @@ static gint compare_int_ptr (gconstpointer left, gconstpointer right)
     return (*leftValue > *rightValue) - (*leftValue < *rightValue);
 }
 
+static const gchar* option_translate (const gchar* text, gpointer data)
+{
+    (void)data;
+    if (strcmp (text, "summary") == 0)
+        return "translated summary";
+    if (strcmp (text, "description") == 0)
+        return "translated description";
+    return text;
+}
+
 int main (void)
 {
     gchar* values[] = {(gchar*)"alpha", (gchar*)"beta", NULL};
@@ -92,6 +102,7 @@ int main (void)
     gint splitPort = -1;
     GOptionContext* optionContext;
     GOptionGroup* optionGroup;
+    GTranslateFunc optionTranslate = option_translate;
     gchar* optionName = NULL;
     gchar* optionHelp = NULL;
     gchar optionProgram[] = "tool";
@@ -295,12 +306,14 @@ int main (void)
         !g_option_group_add_entries (optionGroup, optionEntries) ||
         !g_option_context_set_main_group (optionContext, optionGroup) ||
         !g_option_context_set_description (optionContext, "description") ||
+        !g_option_context_set_translate_func (optionContext, optionTranslate, NULL, NULL) ||
         !g_option_context_parse (optionContext, &optionArgc, &optionArgvPointer, NULL) || !optionVerbose ||
         optionName == NULL || strcmp (optionName, "demo") != 0 || optionArgc != 2 ||
         strcmp (optionArgvPointer[1], "rest") != 0 || g_option_context_get_help (optionContext, FALSE, NULL) == NULL)
         return 34;
     optionHelp = g_option_context_get_help (optionContext, FALSE, NULL);
-    if (optionHelp == NULL || strstr (optionHelp, "summary") == NULL || strstr (optionHelp, "--name") == NULL) {
+    if (optionHelp == NULL || strstr (optionHelp, "translated summary") == NULL ||
+        strstr (optionHelp, "translated description") == NULL || strstr (optionHelp, "--name") == NULL) {
         g_free (optionHelp);
         g_free (optionName);
         g_option_context_free (optionContext);
