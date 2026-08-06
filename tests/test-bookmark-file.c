@@ -2,6 +2,7 @@
 #include <clib/file.h>
 #include <clib/memory.h>
 #include <clib/string-util.h>
+#include <clib/system-info.h>
 
 #include <assert.h>
 #include <errno.h>
@@ -124,6 +125,22 @@ int main (void)
     assert (c_bookmark_file_set_application_info (bookmark, c_string_view_from_cstr ("https://example.test/a"),
                                                   c_string_view_from_cstr ("clib2"),
                                                   c_string_view_from_cstr ("clib2 %u"), 3, 456) == 0);
+    assert (c_system_set_program_name ("bookmark-tool") == 0);
+    assert (c_system_set_application_name ("Bookmark App") == 0);
+    assert (c_bookmark_file_add_application (bookmark, c_string_view_from_cstr ("https://example.test/default-app"),
+                                             (CStringView){NULL, 0}, c_string_view_from_cstr ("")) == 0);
+    {
+        char*    exec = NULL;
+        unsigned count = 0;
+
+        assert (c_bookmark_file_get_application_info (
+                    bookmark, c_string_view_from_cstr ("https://example.test/default-app"),
+                    c_string_view_from_cstr ("Bookmark App"), &exec, &count, NULL) == 0);
+        assert (strcmp (exec, "bookmark-tool %u") == 0 && count == 1);
+        c_free (exec);
+    }
+    assert (c_system_set_application_name (NULL) == 0);
+    assert (c_system_set_program_name (NULL) == 0);
     assert (c_datetime_from_unix_seconds (&applicationStamp, 789) == 0);
     assert (c_bookmark_file_set_application_info_date_time (
                 bookmark, c_string_view_from_cstr ("https://example.test/a"), c_string_view_from_cstr ("clib-date"),

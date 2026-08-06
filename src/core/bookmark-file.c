@@ -6,6 +6,7 @@
 #include "path.h"
 #include "string-array.h"
 #include "string.h"
+#include "system-info.h"
 #include "uri.h"
 #include "utf8.h"
 
@@ -940,28 +941,75 @@ int c_bookmark_file_get_application_info_date_time (const CBookmarkFile* bookmar
     return 0;
 }
 
+static int c_bookmark_default_application (CStringView name, CStringView exec, char** defaultName, char** defaultExec,
+                                           CStringView* resolvedName, CStringView* resolvedExec)
+{
+    char* programName = NULL;
+
+    *defaultName = NULL;
+    *defaultExec = NULL;
+    if (name.data != NULL && name.size != 0) {
+        *resolvedName = name;
+    } else {
+        if (c_system_get_application_name (defaultName) != 0 && c_system_get_program_name (defaultName) != 0) {
+            *defaultName = c_strdup ("clib");
+            if (*defaultName == NULL)
+                return -1;
+        }
+        *resolvedName = c_string_view_from_cstr (*defaultName);
+    }
+    if (exec.data != NULL && exec.size != 0) {
+        *resolvedExec = exec;
+        return 0;
+    }
+    if (c_system_get_program_name (&programName) != 0)
+        programName = c_bookmark_dup (*resolvedName);
+    if (programName == NULL)
+        return -1;
+    *defaultExec = c_strconcat (programName, " %u", NULL);
+    c_free (programName);
+    if (*defaultExec == NULL)
+        return -1;
+    *resolvedExec = c_string_view_from_cstr (*defaultExec);
+    return 0;
+}
+
 int c_bookmark_file_add_application (CBookmarkFile* bookmark, CStringView uri, CStringView name, CStringView exec)
 {
-    char*    oldExec = NULL;
-    unsigned count = 0;
-    int64_t  stamp = 0;
-    int      result;
+    CStringView resolvedName;
+    CStringView resolvedExec;
+    char*       defaultName = NULL;
+    char*       defaultExec = NULL;
+    char*       oldExec = NULL;
+    unsigned    count = 0;
+    int64_t     stamp = 0;
+    int         result;
 
-    result = c_bookmark_file_get_app_info (bookmark, uri, name, &oldExec, &count, &stamp);
-    if (result != 0 && errno != ENOENT)
+    if (c_bookmark_default_application (name, exec, &defaultName, &defaultExec, &resolvedName, &resolvedExec) != 0)
         return -1;
+    result = c_bookmark_file_get_app_info (bookmark, uri, resolvedName, &oldExec, &count, &stamp);
+    if (result != 0 && errno != ENOENT)
+        goto fail;
     if (result == 0) {
         c_free (oldExec);
         if (count == UINT_MAX) {
             errno = EOVERFLOW;
-            return -1;
+            goto fail;
         }
         ++count;
     } else {
         count = 1;
         stamp = 0;
     }
-    return c_bookmark_file_set_app_info (bookmark, uri, name, exec, count, stamp);
+    result = c_bookmark_file_set_app_info (bookmark, uri, resolvedName, resolvedExec, count, stamp);
+    c_free (defaultName);
+    c_free (defaultExec);
+    return result;
+
+fail:
+    c_free (defaultName);
+    c_free (defaultExec);
+    return -1;
 }
 
 bool c_bookmark_file_has_application (const CBookmarkFile* bookmark, CStringView uri, CStringView name)

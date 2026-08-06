@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-06 | L3 | public-contract, config-format, system, release | core | task | - | 进行中 | GLib 功能对齐 Bookmark add_application 默认应用信息切片：不做 `g_*` 兼容层，`c_bookmark_file_add_application()` 在 name 为空时使用当前应用名/程序名回退，在 exec 为空时生成 `程序名 %u`；Bookmark 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, config-format, release | core | task | - | 进行中 | GLib 功能对齐 KeyFile locale 基础回退来源切片：不做 `g_*` 兼容层，`c_key_file_get_locale_for_key()` 在未命中 locale 专属 key 但命中未翻译基础 key 时返回 `C`，与 `get_locale_string/list()` 的基础值来源一致；KeyFile 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, config-format, release | core | task | - | 进行中 | GLib 功能对齐 KeyFile locale C 基础键切片：不做 `g_*` 兼容层，`c_key_file_set_locale_string/list(..., "C", ...)` 写入未翻译基础 key，`get_locale_*("C")` 读取基础 key 且 `get_locale_for_key(..., "C")` 报告 `C`；KeyFile 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, random, release | core | task | - | 进行中 | GLib 功能对齐 Random 自动播种对象切片：不做 `g_*` 兼容层，新增 `c_random_new_auto_seeded()`，优先使用系统熵源，熵源失败时回退时间/进程扰动初始化非安全 PRNG；Random 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
