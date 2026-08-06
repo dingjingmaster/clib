@@ -76,6 +76,7 @@ C_API int c_channel_set_encoding (CChannel* channel, CCharsetEncoding encoding);
 C_API int c_channel_get_encoding (const CChannel* channel, CCharsetEncoding* encoding);
 C_API int c_channel_set_line_terminator (CChannel* channel, CStringView terminator);
 C_API int c_channel_get_line_terminator (const CChannel* channel, CStringView* terminator);
+/** @brief 读取并消费一个字节；value 可为 NULL。 */
 C_API int c_channel_read_char (CChannel* channel, unsigned char* value);
 /** @brief 读取剩余数据并返回拥有型 NUL 终止字节串；size 可为 NULL。 */
 C_API int      c_channel_read_to_end (CChannel* channel, char** data, size_t* size);

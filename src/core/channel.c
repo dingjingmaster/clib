@@ -459,7 +459,7 @@ int c_channel_get_line_terminator (const CChannel* channel, CStringView* termina
 int c_channel_read_char (CChannel* channel, unsigned char* value)
 {
     int character;
-    if (channel == NULL || channel->stream == NULL || value == NULL || !channel->readable) {
+    if (channel == NULL || channel->stream == NULL || !channel->readable) {
         errno = EINVAL;
         return -1;
     }
@@ -468,7 +468,8 @@ int c_channel_read_char (CChannel* channel, unsigned char* value)
         errno = feof (channel->stream) != 0 ? ENOENT : EIO;
         return -1;
     }
-    *value = (unsigned char)character;
+    if (value != NULL)
+        *value = (unsigned char)character;
     return 0;
 }
 

@@ -543,9 +543,10 @@ int main (void)
         return 41;
     }
     c_free (line);
+    line = NULL;
     if (c_channel_read_char (channel, (unsigned char*)buffer) != 0 || buffer[0] != 't' ||
-        c_channel_read_to_end (channel, &line, &transferred) != 0 || transferred != 8 ||
-        strcmp (line, "wo||tail") != 0) {
+        c_channel_read_char (channel, NULL) != 0 || c_channel_read_to_end (channel, &line, &transferred) != 0 ||
+        transferred != 7 || strcmp (line, "o||tail") != 0) {
         c_free (line);
         c_channel_close (channel);
         remove (path);
