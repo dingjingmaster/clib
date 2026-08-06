@@ -857,11 +857,10 @@ int c_bookmark_file_get_app_info (const CBookmarkFile* bookmark, CStringView uri
 {
     CBookmarkItem*        item = bookmark == NULL ? NULL : c_bookmark_find ((CBookmarkFile*)bookmark, uri);
     CBookmarkApplication* application;
-    if (exec == NULL || count == NULL || stamp == NULL) {
-        errno = EINVAL;
-        return -1;
-    }
-    *exec = NULL;
+    char*                 execCopy = NULL;
+
+    if (exec != NULL)
+        *exec = NULL;
     if (item == NULL) {
         errno = ENOENT;
         return -1;
@@ -871,11 +870,17 @@ int c_bookmark_file_get_app_info (const CBookmarkFile* bookmark, CStringView uri
         errno = ENOENT;
         return -1;
     }
-    *exec = c_strdup (application->exec);
-    if (*exec == NULL)
-        return -1;
-    *count = application->count;
-    *stamp = application->stamp;
+    if (exec != NULL) {
+        execCopy = c_strdup (application->exec);
+        if (execCopy == NULL)
+            return -1;
+    }
+    if (exec != NULL)
+        *exec = execCopy;
+    if (count != NULL)
+        *count = application->count;
+    if (stamp != NULL)
+        *stamp = application->stamp;
     return 0;
 }
 
@@ -909,23 +914,24 @@ int c_bookmark_file_get_application_info_date_time (const CBookmarkFile* bookmar
                                                     char** exec, unsigned* count, CDateTime* stamp)
 {
     CDateTime stampValue;
-    char*     execValue;
+    char*     execValue = NULL;
     unsigned  countValue;
     int64_t   unixSeconds;
 
-    if (exec == NULL || count == NULL || stamp == NULL) {
-        errno = EINVAL;
+    if (c_bookmark_file_get_application_info (bookmark, uri, name, exec == NULL ? NULL : &execValue,
+                                              count == NULL ? NULL : &countValue,
+                                              stamp == NULL ? NULL : &unixSeconds) != 0)
         return -1;
-    }
-    if (c_bookmark_file_get_application_info (bookmark, uri, name, &execValue, &countValue, &unixSeconds) != 0)
-        return -1;
-    if (c_datetime_from_unix_seconds (&stampValue, unixSeconds) != 0) {
+    if (stamp != NULL && c_datetime_from_unix_seconds (&stampValue, unixSeconds) != 0) {
         c_free (execValue);
         return -1;
     }
-    *exec = execValue;
-    *count = countValue;
-    *stamp = stampValue;
+    if (exec != NULL)
+        *exec = execValue;
+    if (count != NULL)
+        *count = countValue;
+    if (stamp != NULL)
+        *stamp = stampValue;
     return 0;
 }
 

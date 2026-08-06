@@ -139,6 +139,22 @@ int main (void)
                 restoredApplicationStamp.unixUs == applicationStamp.unixUs &&
                 restoredApplicationStamp.utcOffsetSeconds == 0);
         c_free (exec);
+        assert (c_bookmark_file_get_application_info_date_time (
+                    bookmark, c_string_view_from_cstr ("https://example.test/a"), c_string_view_from_cstr ("clib-date"),
+                    &exec, NULL, NULL) == 0);
+        assert (strcmp (exec, "clib-date %u") == 0);
+        c_free (exec);
+        assert (c_bookmark_file_get_application_info_date_time (
+                    bookmark, c_string_view_from_cstr ("https://example.test/a"), c_string_view_from_cstr ("clib-date"),
+                    NULL, &count, NULL) == 0 &&
+                count == 5);
+        assert (c_bookmark_file_get_application_info_date_time (
+                    bookmark, c_string_view_from_cstr ("https://example.test/a"), c_string_view_from_cstr ("clib-date"),
+                    NULL, NULL, &restoredApplicationStamp) == 0 &&
+                restoredApplicationStamp.unixUs == applicationStamp.unixUs);
+        assert (c_bookmark_file_get_application_info_date_time (
+                    bookmark, c_string_view_from_cstr ("https://example.test/a"), c_string_view_from_cstr ("clib-date"),
+                    NULL, NULL, NULL) == 0);
     }
     assert (c_bookmark_file_set_private (bookmark, c_string_view_from_cstr ("https://example.test/a"), true) == 0);
     assert (c_bookmark_file_set_is_private (bookmark, c_string_view_from_cstr ("https://example.test/a"), true) == 0);
@@ -218,6 +234,18 @@ int main (void)
                                               c_string_view_from_cstr ("clib"), &exec, &count, &stamp) == 0);
         assert (strcmp (exec, "clib %u") == 0 && count == 2 && stamp == 123);
         c_free (exec);
+        assert (c_bookmark_file_get_app_info (bookmark, c_string_view_from_cstr ("https://example.test/a"),
+                                              c_string_view_from_cstr ("clib"), &exec, NULL, NULL) == 0);
+        assert (strcmp (exec, "clib %u") == 0);
+        c_free (exec);
+        assert (c_bookmark_file_get_app_info (bookmark, c_string_view_from_cstr ("https://example.test/a"),
+                                              c_string_view_from_cstr ("clib"), NULL, &count, NULL) == 0 &&
+                count == 2);
+        assert (c_bookmark_file_get_app_info (bookmark, c_string_view_from_cstr ("https://example.test/a"),
+                                              c_string_view_from_cstr ("clib"), NULL, NULL, &stamp) == 0 &&
+                stamp == 123);
+        assert (c_bookmark_file_get_app_info (bookmark, c_string_view_from_cstr ("https://example.test/a"),
+                                              c_string_view_from_cstr ("clib"), NULL, NULL, NULL) == 0);
         assert (c_bookmark_file_get_application_info (bookmark, c_string_view_from_cstr ("https://example.test/a"),
                                                       c_string_view_from_cstr ("clib2"), &exec, &count, &stamp) == 0 &&
                 strcmp (exec, "clib2 %u") == 0 && count == 3 && stamp == 456);
