@@ -14,11 +14,13 @@
 
 struct _CVariant
 {
-    uint32_t     references;
-    CVariantType type;
-    char*        declaredArrayElementSignature;
+    uint32_t       references;
+    CVariantType   type;
+    char*          declaredArrayElementSignature;
     unsigned char* dataCache;
     size_t         dataCacheSize;
+    unsigned char* byteStringCache;
+    size_t         byteStringCacheSize;
     union
     {
         bool     booleanValue;
@@ -58,6 +60,8 @@ static CVariant* c_variant_alloc (CVariantType type)
     variant->declaredArrayElementSignature = NULL;
     variant->dataCache = NULL;
     variant->dataCacheSize = 0;
+    variant->byteStringCache = NULL;
+    variant->byteStringCacheSize = 0;
     memset (&variant->value, 0, sizeof (variant->value));
     return variant;
 }
@@ -485,12 +489,19 @@ static bool c_variant_format_scan_one (const char** cursor, int depth)
         return tag == 's' || tag == 'o' || tag == 'g';
     }
     if (tag == '^') {
+        bool borrowedFirst = false;
+        if (**cursor == '&') {
+            borrowedFirst = true;
+            ++*cursor;
+        }
         if (**cursor != 'a')
             return false;
         ++*cursor;
-        if (**cursor == '&')
+        if (!borrowedFirst && **cursor == '&')
             ++*cursor;
         tag = *(*cursor)++;
+        if (borrowedFirst)
+            return tag == 'y';
         return tag == 's' || tag == 'o' || tag == 'g' || tag == 'y';
     }
     if (tag == 'a' || tag == 'm')
@@ -549,6 +560,8 @@ static size_t c_variant_count_null_terminated (const char* const* values)
     return count;
 }
 
+static int c_variant_get_bytestring (const CVariant* variant, const unsigned char** data, size_t* size);
+
 static CVariant* c_variant_new_format_va (const char** cursor, va_list* arguments, int depth)
 {
     char       tag;
@@ -605,19 +618,28 @@ static CVariant* c_variant_new_format_va (const char** cursor, va_list* argument
         return NULL;
     }
     case '^': {
-        const char* const* values;
-        size_t             valueCount;
+        const char* const*   values;
+        size_t               valueCount;
         const unsigned char* bytes;
         size_t               byteCount;
+        bool                 borrowedFirst = false;
 
+        if (**cursor == '&') {
+            borrowedFirst = true;
+            ++*cursor;
+        }
         if (**cursor != 'a') {
             errno = EINVAL;
             return NULL;
         }
         ++*cursor;
-        if (**cursor == '&')
+        if (!borrowedFirst && **cursor == '&')
             ++*cursor;
         tag = *(*cursor)++;
+        if (borrowedFirst && tag != 'y') {
+            errno = EINVAL;
+            return NULL;
+        }
         if (tag == 'y') {
             bytes = va_arg (*arguments, const unsigned char*);
             byteCount = va_arg (*arguments, size_t);
@@ -689,7 +711,7 @@ static CVariant* c_variant_new_format_va (const char** cursor, va_list* argument
     case 'a': {
         const char* elementStart = *cursor;
         const char* elementEnd;
-        size_t       index;
+        size_t      index;
         count = va_arg (*arguments, size_t);
         children = va_arg (*arguments, CVariant**);
         if (!c_variant_format_scan_one (cursor, depth + 1) || (count != 0 && children == NULL)) {
@@ -703,8 +725,7 @@ static CVariant* c_variant_new_format_va (const char** cursor, va_list* argument
                 return NULL;
             }
         }
-        return c_variant_new_array_with_signature (children, count, elementStart,
-                                                   (size_t)(elementEnd - elementStart));
+        return c_variant_new_array_with_signature (children, count, elementStart, (size_t)(elementEnd - elementStart));
     }
     case '(':
         while (**cursor != '\0' && **cursor != ')') {
@@ -1035,6 +1056,7 @@ void c_variant_unref (CVariant* variant)
         return;
     c_free (variant->declaredArrayElementSignature);
     c_free (variant->dataCache);
+    c_free (variant->byteStringCache);
     if (variant->type == C_VARIANT_TYPE_STRING || variant->type == C_VARIANT_TYPE_OBJECT_PATH ||
         variant->type == C_VARIANT_TYPE_SIGNATURE)
         c_free (variant->value.stringValue);
@@ -1144,11 +1166,18 @@ static bool c_variant_matches_decorated_format (const CVariant* variant, const c
         return c_variant_basic_type_valid (variant->type);
     if (length == 2 && start[0] == '&')
         return c_variant_matches_format (variant, start + 1, end);
-    if (length >= 3 && start[0] == '^' && start[1] == 'a') {
-        const char* element = start + 2;
+    if (length >= 3 && start[0] == '^') {
+        bool        borrowedFirst = start[1] == '&';
+        const char* element = start + (borrowedFirst ? 3 : 2);
 
-        if (*element == '&')
+        if (borrowedFirst) {
+            if (length != 4 || start[2] != 'a' || *element != 'y')
+                return false;
+        } else if (start[1] != 'a') {
+            return c_variant_matches_format (variant, start, end);
+        } else if (*element == '&') {
             ++element;
+        }
         if (element + 1 == end && (*element == 's' || *element == 'o' || *element == 'g' || *element == 'y')) {
             char signature[3];
 
@@ -1513,20 +1542,37 @@ static int c_variant_get_format_va (const CVariant* variant, const char** cursor
         return 0;
     }
     case '^': {
-        char***        values;
-        unsigned char** bytes;
-        size_t*         byteCount;
-        size_t          valueCount = 0;
+        char***               values;
+        unsigned char**       bytes;
+        const unsigned char** borrowedBytes;
+        size_t*               byteCount;
+        size_t                valueCount = 0;
+        bool                  borrowed = false;
 
+        if (**cursor == '&') {
+            borrowed = true;
+            ++*cursor;
+        }
         if (**cursor != 'a') {
             errno = EINVAL;
             return -1;
         }
         ++*cursor;
-        if (**cursor == '&')
+        if (!borrowed && **cursor == '&') {
+            borrowed = true;
             ++*cursor;
+        }
         tag = *(*cursor)++;
+        if (borrowed && tag != 'y') {
+            errno = EINVAL;
+            return -1;
+        }
         if (tag == 'y') {
+            if (borrowed) {
+                borrowedBytes = va_arg (*arguments, const unsigned char**);
+                byteCount = va_arg (*arguments, size_t*);
+                return c_variant_get_bytestring (variant, borrowedBytes, byteCount);
+            }
             bytes = va_arg (*arguments, unsigned char**);
             byteCount = va_arg (*arguments, size_t*);
             return c_variant_dup_bytestring (variant, bytes, byteCount);
@@ -1607,8 +1653,8 @@ static int c_variant_get_format_va (const CVariant* variant, const char** cursor
     case 'a': {
         const char* elementStart = *cursor;
         const char* elementEnd;
-        size_t*      countOutput;
-        CVariant***  childrenOutput;
+        size_t*     countOutput;
+        CVariant*** childrenOutput;
         if (!c_variant_format_scan_one (cursor, depth + 1) ||
             (variant->type != C_VARIANT_TYPE_ARRAY && variant->type != C_VARIANT_TYPE_FIXED_ARRAY)) {
             errno = EINVAL;
@@ -1790,6 +1836,31 @@ int c_variant_dup_bytestring (const CVariant* variant, unsigned char** data, siz
         result[index] = variant->value.tuple.children[index]->value.byteValue;
     *data = result;
     *size = count;
+    return 0;
+}
+
+static int c_variant_get_bytestring (const CVariant* variant, const unsigned char** data, size_t* size)
+{
+    CVariant* mutableVariant = (CVariant*)variant;
+    size_t    count;
+    size_t    index;
+
+    if (variant == NULL || variant->type != C_VARIANT_TYPE_FIXED_ARRAY ||
+        variant->value.tuple.elementType != C_VARIANT_TYPE_BYTE || data == NULL || size == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    count = variant->value.tuple.count;
+    if (mutableVariant->byteStringCache == NULL) {
+        mutableVariant->byteStringCache = c_malloc (count == 0 ? 1 : count);
+        if (mutableVariant->byteStringCache == NULL)
+            return -1;
+        for (index = 0; index < count; ++index)
+            mutableVariant->byteStringCache[index] = variant->value.tuple.children[index]->value.byteValue;
+        mutableVariant->byteStringCacheSize = count;
+    }
+    *data = mutableVariant->byteStringCache;
+    *size = mutableVariant->byteStringCacheSize;
     return 0;
 }
 
@@ -2131,7 +2202,7 @@ static CVariant* c_variant_normal_form_copy (const CVariant* variant)
             children[index] = entry;
         }
         {
-            size_t uniqueCount = 0;
+            size_t     uniqueCount = 0;
             CVariant** compact = (CVariant**)c_calloc_array (count == 0 ? 1 : count, sizeof (*compact));
             if (compact == NULL)
                 goto fail;
@@ -2155,8 +2226,9 @@ static CVariant* c_variant_normal_form_copy (const CVariant* variant)
             result = c_variant_new_fixed_array (children, count, variant->value.tuple.elementType);
         else {
             char* signature = c_variant_dup_type_signature (variant);
-            result = signature == NULL ? NULL : c_variant_new_array_with_signature (
-                children, count, signature + 1, strlen (signature) - 1);
+            result = signature == NULL
+                         ? NULL
+                         : c_variant_new_array_with_signature (children, count, signature + 1, strlen (signature) - 1);
             c_free (signature);
         }
     }
