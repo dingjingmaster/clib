@@ -1028,6 +1028,7 @@ set(
     c_scanner_set_scan_symbols
     c_scanner_set_scan_character
     c_scanner_is_finished
+    c_scanner_get_position
     c_scanner_new
     c_scanner_next
     c_scanner_peek

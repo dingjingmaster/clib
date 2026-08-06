@@ -93,6 +93,8 @@ C_API int  c_scanner_set_scan_character (CScanner* scanner, bool scanCharacter);
 C_API int  c_scanner_next (CScanner* scanner, CScannerToken* token);
 C_API int  c_scanner_peek (const CScanner* scanner, CScannerToken* token);
 C_API bool c_scanner_is_finished (const CScanner* scanner);
+/** @brief 查询当前扫描游标；offset/line/column 输出参数均可为 NULL。 */
+C_API int c_scanner_get_position (const CScanner* scanner, size_t* offset, size_t* line, size_t* column);
 
 C_END_EXTERN_C
 

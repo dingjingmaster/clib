@@ -7,15 +7,24 @@ static void test_scanner_tokens (void)
 {
     CScanner*     scanner = c_scanner_new (c_string_view_from_cstr ("foo 42 1.5 'x' # comment\n/* ok */ +"));
     CScannerToken token;
+    size_t        offset = 99;
+    size_t        line = 99;
+    size_t        column = 99;
 
     assert (scanner != NULL);
+    assert (c_scanner_get_position (scanner, &offset, &line, &column) == 0 && offset == 0 && line == 1 && column == 1);
     assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_IDENTIFIER);
     assert (c_string_view_equal (token.text, c_string_view_from_cstr ("foo")) && token.line == 1 && token.column == 1);
+    assert (c_scanner_get_position (scanner, &offset, &line, &column) == 0 && offset == 3 && line == 1 && column == 4);
     assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_INTEGER && token.integerValue == 42);
+    assert (c_scanner_get_position (scanner, &offset, NULL, NULL) == 0 && offset == 6);
     assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_FLOAT && token.floatValue == 1.5);
     assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_STRING);
     assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_SYMBOL && token.text.data[0] == '+');
+    assert (c_scanner_get_position (scanner, &offset, &line, &column) == 0 && offset == 35 && line == 2 &&
+            column == 11);
     assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_EOF);
+    assert (c_scanner_get_position (scanner, NULL, NULL, NULL) == 0);
     c_scanner_free (scanner);
     scanner = c_scanner_new (c_string_view_from_cstr ("1.5"));
     assert (scanner != NULL);
@@ -47,6 +56,9 @@ static void test_scanner_tokens (void)
     assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_IDENTIFIER &&
             c_string_view_equal (token.text, c_string_view_from_cstr ("bar")));
     c_scanner_free (scanner);
+
+    errno = 0;
+    assert (c_scanner_get_position (NULL, &offset, &line, &column) == -1 && errno == EINVAL);
 }
 
 static void test_scanner_symbols (void)

@@ -460,6 +460,21 @@ bool c_scanner_is_finished (const CScanner* scanner)
     return scanner != NULL && scanner->finished;
 }
 
+int c_scanner_get_position (const CScanner* scanner, size_t* offset, size_t* line, size_t* column)
+{
+    if (scanner == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (offset != NULL)
+        *offset = scanner->offset;
+    if (line != NULL)
+        *line = scanner->line;
+    if (column != NULL)
+        *column = scanner->column;
+    return 0;
+}
+
 int c_scanner_peek (const CScanner* scanner, CScannerToken* token)
 {
     CScanner copy;
