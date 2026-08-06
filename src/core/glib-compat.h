@@ -59,6 +59,7 @@ typedef int64_t gint64;
 typedef uint64_t guint64;
 typedef size_t gsize;
 typedef int64_t gssize;
+typedef CQuark GQuark;
 typedef double gdouble;
 typedef float gfloat;
 typedef bool gboolean;
@@ -110,6 +111,18 @@ typedef enum
     G_IO_STATUS_EOF,
     G_IO_STATUS_AGAIN
 } GIOStatus;
+typedef enum
+{
+    G_IO_CHANNEL_ERROR_FBIG,
+    G_IO_CHANNEL_ERROR_INVAL,
+    G_IO_CHANNEL_ERROR_IO,
+    G_IO_CHANNEL_ERROR_ISDIR,
+    G_IO_CHANNEL_ERROR_NOSPC,
+    G_IO_CHANNEL_ERROR_NXIO,
+    G_IO_CHANNEL_ERROR_OVERFLOW,
+    G_IO_CHANNEL_ERROR_PIPE,
+    G_IO_CHANNEL_ERROR_FAILED
+} GIOError;
 typedef CVariant GVariant;
 typedef CVariantBuilder GVariantBuilder;
 typedef CVariantIterator GVariantIter;
@@ -954,6 +967,42 @@ static inline GSource* g_timeout_source_new (GMainContext* context, guint interv
 #define g_io_channel_set_buffer_size(channel, size) c_channel_set_buffering ((channel), C_CHANNEL_BUFFER_FULL, (size))
 #define g_io_channel_unix_get_fd c_channel_get_poll_handle
 #define g_io_create_watch c_channel_watch
+
+static inline GQuark g_io_channel_error_quark (void)
+{
+    return c_quark_from_static_string ("g-io-channel-error-quark");
+}
+
+static inline GIOError g_io_channel_error_from_errno (gint errorNumber)
+{
+#ifdef EFBIG
+    if (errorNumber == EFBIG)
+        return G_IO_CHANNEL_ERROR_FBIG;
+#endif
+    if (errorNumber == EINVAL)
+        return G_IO_CHANNEL_ERROR_INVAL;
+#ifdef EISDIR
+    if (errorNumber == EISDIR)
+        return G_IO_CHANNEL_ERROR_ISDIR;
+#endif
+#ifdef ENOSPC
+    if (errorNumber == ENOSPC)
+        return G_IO_CHANNEL_ERROR_NOSPC;
+#endif
+#ifdef ENXIO
+    if (errorNumber == ENXIO)
+        return G_IO_CHANNEL_ERROR_NXIO;
+#endif
+#ifdef EOVERFLOW
+    if (errorNumber == EOVERFLOW)
+        return G_IO_CHANNEL_ERROR_OVERFLOW;
+#endif
+#ifdef EPIPE
+    if (errorNumber == EPIPE)
+        return G_IO_CHANNEL_ERROR_PIPE;
+#endif
+    return errorNumber == EIO ? G_IO_CHANNEL_ERROR_IO : G_IO_CHANNEL_ERROR_FAILED;
+}
 
 static inline GIOStatus g_io_channel_status_from_result (GIOChannel* channel, int result, gsize transferred)
 {
