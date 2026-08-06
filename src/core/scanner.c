@@ -443,6 +443,18 @@ bool c_scanner_is_finished (const CScanner* scanner)
     return scanner != NULL && scanner->finished;
 }
 
+int c_scanner_peek (const CScanner* scanner, CScannerToken* token)
+{
+    CScanner copy;
+
+    if (scanner == NULL || token == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    copy = *scanner;
+    return c_scanner_next (&copy, token);
+}
+
 int c_scanner_next (CScanner* scanner, CScannerToken* token)
 {
     size_t   start;

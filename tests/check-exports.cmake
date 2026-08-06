@@ -1018,6 +1018,7 @@ set(
     c_scanner_is_finished
     c_scanner_new
     c_scanner_next
+    c_scanner_peek
     c_shell_parse_argv
     c_shell_quote
     c_shell_unquote

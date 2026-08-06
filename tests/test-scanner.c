@@ -89,6 +89,52 @@ static void test_scanner_errors (void)
     c_scanner_free (scanner);
 }
 
+static void test_scanner_peek (void)
+{
+    CScanner*     scanner = c_scanner_new (c_string_view_from_cstr ("foo 42"));
+    CScannerToken token;
+
+    assert (scanner != NULL);
+    assert (c_scanner_peek (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_IDENTIFIER);
+    assert (c_string_view_equal (token.text, c_string_view_from_cstr ("foo")) && token.startOffset == 0 &&
+            token.endOffset == 3 && token.line == 1 && token.column == 1);
+    assert (!c_scanner_is_finished (scanner));
+    assert (c_scanner_peek (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_IDENTIFIER);
+    assert (c_string_view_equal (token.text, c_string_view_from_cstr ("foo")));
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_IDENTIFIER);
+    assert (c_string_view_equal (token.text, c_string_view_from_cstr ("foo")));
+    assert (c_scanner_peek (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_INTEGER);
+    assert (token.integerValue == 42 && token.startOffset == 4 && token.endOffset == 6);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_INTEGER);
+    assert (token.integerValue == 42);
+    assert (c_scanner_peek (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_EOF);
+    assert (!c_scanner_is_finished (scanner));
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_EOF);
+    assert (c_scanner_is_finished (scanner));
+    assert (c_scanner_peek (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_EOF);
+    c_scanner_free (scanner);
+
+    scanner = c_scanner_new (c_string_view_from_cstr ("/*"));
+    assert (scanner != NULL);
+    errno = 0;
+    assert (c_scanner_peek (scanner, &token) == -1 && errno == EINVAL && token.type == C_SCANNER_TOKEN_ERROR &&
+            token.error == C_SCANNER_ERROR_UNEXPECTED_EOF);
+    assert (!c_scanner_is_finished (scanner));
+    errno = 0;
+    assert (c_scanner_next (scanner, &token) == -1 && errno == EINVAL && token.type == C_SCANNER_TOKEN_ERROR &&
+            token.error == C_SCANNER_ERROR_UNEXPECTED_EOF);
+    assert (c_scanner_is_finished (scanner));
+    c_scanner_free (scanner);
+
+    errno = 0;
+    assert (c_scanner_peek (NULL, &token) == -1 && errno == EINVAL);
+    scanner = c_scanner_new (c_string_view_from_cstr ("x"));
+    assert (scanner != NULL);
+    errno = 0;
+    assert (c_scanner_peek (scanner, NULL) == -1 && errno == EINVAL);
+    c_scanner_free (scanner);
+}
+
 static void test_scanner_configuration (void)
 {
     CScanner*     scanner;
@@ -277,8 +323,8 @@ static void test_scanner_skip_characters (void)
 
 static void test_scanner_finished (void)
 {
-    CScanner*      scanner = c_scanner_new (c_string_view_from_cstr ("x"));
-    CScannerToken  token;
+    CScanner*     scanner = c_scanner_new (c_string_view_from_cstr ("x"));
+    CScannerToken token;
 
     assert (scanner != NULL && !c_scanner_is_finished (scanner));
     assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_IDENTIFIER);
@@ -292,6 +338,7 @@ int main (void)
     test_scanner_tokens ();
     test_scanner_symbols ();
     test_scanner_errors ();
+    test_scanner_peek ();
     test_scanner_configuration ();
     test_scanner_number_bases ();
     test_scanner_strings ();

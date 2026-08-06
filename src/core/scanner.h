@@ -89,6 +89,7 @@ C_API int c_scanner_set_scan_symbols (CScanner* scanner, bool scanSymbols);
 /** @brief 设置是否扫描反斜杠字符转义；默认启用。 */
 C_API int  c_scanner_set_scan_character (CScanner* scanner, bool scanCharacter);
 C_API int  c_scanner_next (CScanner* scanner, CScannerToken* token);
+C_API int  c_scanner_peek (const CScanner* scanner, CScannerToken* token);
 C_API bool c_scanner_is_finished (const CScanner* scanner);
 
 C_END_EXTERN_C
