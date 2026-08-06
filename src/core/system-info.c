@@ -994,11 +994,11 @@ int c_system_get_user_special_dir (const char* name, char** value)
     errno = ENOTSUP;
     return -1;
 #else
+    char*              home;
     static const char* names[] = {"DESKTOP",  "DOCUMENTS",   "DOWNLOAD",  "MUSIC",
                                   "PICTURES", "PUBLICSHARE", "TEMPLATES", "VIDEOS"};
     char               variable[64];
     char*              configHome;
-    char*              home;
     char*              configPath;
     char*              data = NULL;
     size_t             dataSize = 0;
@@ -1038,7 +1038,20 @@ int c_system_get_user_special_dir (const char* name, char** value)
     if (configPath == NULL)
         return -1;
     if (c_file_read_all (configPath, (void**)&data, &dataSize) != 0) {
+        int savedErrno = errno;
+
         c_free (configPath);
+        if (savedErrno == ENOENT && strcmp (name, "DESKTOP") == 0) {
+            if (c_system_get_home_dir (&home) != 0)
+                return -1;
+            configPath = c_path_join (home, "Desktop");
+            c_free (home);
+            if (configPath == NULL)
+                return -1;
+            *value = configPath;
+            return 0;
+        }
+        errno = savedErrno;
         return -1;
     }
     c_free (configPath);
@@ -1091,6 +1104,16 @@ int c_system_get_user_special_dir (const char* name, char** value)
         lineStart = lineEnd == dataSize ? dataSize : lineEnd + 1;
     }
     c_free (data);
+    if (strcmp (name, "DESKTOP") == 0) {
+        if (c_system_get_home_dir (&home) != 0)
+            return -1;
+        configPath = c_path_join (home, "Desktop");
+        c_free (home);
+        if (configPath == NULL)
+            return -1;
+        *value = configPath;
+        return 0;
+    }
     errno = ENOENT;
     return -1;
 #endif

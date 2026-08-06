@@ -1,3 +1,4 @@
+#include <clib/directory.h>
 #include <clib/environment.h>
 #include <clib/memory.h>
 #include <clib/path.h>
@@ -185,6 +186,35 @@ int main (void)
 #if defined(_WIN32)
         assert (c_system_get_user_special_dir ("DESKTOP", &special) == -1 && errno == ENOTSUP);
 #else
+        {
+            char* savedHome = c_environment_get ("HOME");
+            char* savedConfigHome = c_environment_get ("XDG_CONFIG_HOME");
+            char* temporaryRoot = NULL;
+            char* temporaryHome = NULL;
+            char* temporaryConfig = NULL;
+            char* expected = NULL;
+
+            assert (c_directory_create_temp (&temporaryRoot) == 0);
+            temporaryHome = c_path_join (temporaryRoot, "home");
+            temporaryConfig = c_path_join (temporaryRoot, "config");
+            expected = c_path_join (temporaryHome, "Desktop");
+            assert (temporaryHome != NULL && temporaryConfig != NULL && expected != NULL);
+            assert (c_directory_create_parents (temporaryHome) == 0);
+            assert (c_directory_create_parents (temporaryConfig) == 0);
+            test_set_environment ("HOME", temporaryHome);
+            test_set_environment ("XDG_CONFIG_HOME", temporaryConfig);
+            assert (c_system_get_user_special_dir ("DESKTOP", &special) == 0 && strcmp (special, expected) == 0);
+            c_free (special);
+            test_set_environment ("HOME", savedHome);
+            test_set_environment ("XDG_CONFIG_HOME", savedConfigHome);
+            c_free (savedHome);
+            c_free (savedConfigHome);
+            c_free (temporaryHome);
+            c_free (temporaryConfig);
+            c_free (expected);
+            assert (c_directory_remove_recursive (temporaryRoot) == 0);
+            c_free (temporaryRoot);
+        }
         if (c_system_get_user_special_dir ("DESKTOP", &special) == 0)
             c_free (special);
         else
