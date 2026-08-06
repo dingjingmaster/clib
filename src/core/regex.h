@@ -88,6 +88,8 @@ C_API int c_regex_match_captures_from (const CRegex* regex, CStringView text, si
  * @note 结果对象复制 text，因此其生命周期独立于输入视图和 regex。
  */
 C_API CRegexMatchInfo* c_regex_match_info_new (const CRegex* regex, CStringView text);
+/** @brief 从指定 UTF-8 字节边界开始创建匹配结果对象。 */
+C_API CRegexMatchInfo* c_regex_match_info_new_from (const CRegex* regex, CStringView text, size_t startOffset);
 
 /** @brief 释放匹配结果对象。 */
 C_API void c_regex_match_info_free (CRegexMatchInfo* info);

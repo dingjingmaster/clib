@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-06 | L3 | public-contract, regex, release | core | task | - | 进行中 | GLib 功能对齐 Regex MatchInfo 起始偏移切片：不做 `g_*` 兼容层，新增 `c_regex_match_info_new_from()` 从指定 UTF-8 字节边界创建 MatchInfo，后续迭代从该首个匹配继续；Regex 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, regex, release | core | task | - | 进行中 | GLib 功能对齐 Regex 捕获起始偏移切片：不做 `g_*` 兼容层，新增 `c_regex_match_captures_from()` 从指定 UTF-8 字节边界开始匹配并返回捕获范围；Regex 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, regex, release | core | task | - | 进行中 | GLib 功能对齐 Regex 起始偏移匹配切片：不做 `g_*` 兼容层，新增 `c_regex_match_from()` 从指定 UTF-8 字节边界开始匹配，偏移在多字节字符中间返回 `EILSEQ`；Regex 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, regex, release | core | task | - | 进行中 | GLib 功能对齐 Regex 字面量替换切片：不做 `g_*` 兼容层，新增 `c_regex_replace_literal()` 对全部匹配执行 UTF-8 字面量替换，不展开 replacement 中的反向引用；Regex 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |

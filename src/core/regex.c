@@ -346,14 +346,19 @@ int c_regex_match_captures_from (const CRegex* regex, CStringView text, size_t s
 
 CRegexMatchInfo* c_regex_match_info_new (const CRegex* regex, CStringView text)
 {
+    return c_regex_match_info_new_from (regex, text, 0);
+}
+
+CRegexMatchInfo* c_regex_match_info_new_from (const CRegex* regex, CStringView text, size_t startOffset)
+{
     CRegexMatchInfo* info;
     size_t           count;
 
-    if (regex == NULL || (text.data == NULL && text.size != 0)) {
+    if (regex == NULL || (text.data == NULL && text.size != 0) || startOffset > text.size) {
         errno = EINVAL;
         return NULL;
     }
-    if (c_regex_match_captures (regex, text, NULL, 0, &count) == 0) {
+    if (c_regex_match_captures_from (regex, text, startOffset, NULL, 0, &count) == 0) {
         info = c_malloc0 (sizeof (*info));
         if (info == NULL) {
             return NULL;
@@ -381,8 +386,8 @@ CRegexMatchInfo* c_regex_match_info_new (const CRegex* regex, CStringView text)
         c_regex_match_info_free (info);
         return NULL;
     }
-    if (c_regex_match_captures (regex, c_string_view_from_data (info->text, text.size), info->captures, count,
-                                &info->count) != 0) {
+    if (c_regex_match_captures_from (regex, c_string_view_from_data (info->text, text.size), startOffset,
+                                     info->captures, count, &info->count) != 0) {
         c_regex_match_info_free (info);
         return NULL;
     }
