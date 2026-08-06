@@ -1,6 +1,7 @@
 #ifndef CLIB_GLIB_COMPAT_H
 #define CLIB_GLIB_COMPAT_H
 
+#include <clib/ascii.h>
 #include <clib/file.h>
 #include <clib/macro.h>
 #include <clib/memory.h>
@@ -18,11 +19,20 @@ C_BEGIN_EXTERN_C
 typedef char gchar;
 typedef signed char gint8;
 typedef unsigned char guint8;
+typedef int16_t gint16;
+typedef uint16_t guint16;
+typedef int32_t gint32;
+typedef uint32_t guint32;
 typedef int gint;
 typedef unsigned int guint;
+typedef long glong;
+typedef unsigned long gulong;
 typedef int64_t gint64;
 typedef uint64_t guint64;
 typedef size_t gsize;
+typedef int64_t gssize;
+typedef double gdouble;
+typedef float gfloat;
 typedef bool gboolean;
 typedef void* gpointer;
 typedef const void* gconstpointer;
@@ -65,14 +75,38 @@ typedef CHashFunc GHashFunc;
 #define g_free c_free
 #define g_clear_pointer c_clear_pointer
 #define g_steal_pointer c_steal_pointer
+#define g_new(type, count) ((type*)c_malloc_array ((count), sizeof (type)))
+#define g_new0(type, count) ((type*)c_calloc_array ((count), sizeof (type)))
+#define g_renew(type, mem, count) ((type*)c_realloc_array ((mem), (count), sizeof (type)))
+#define g_autofree
 
 #define g_strdup c_strdup
 #define g_strndup c_strndup
 #define g_strnfill c_strnfill
 #define g_stpcpy c_stpcpy
+#define g_strlcpy c_strlcpy
+#define g_strlcat c_strlcat
+#define g_strstr_len c_strstr_len
+#define g_strrstr c_strrstr
+#define g_strreverse c_strreverse
 #define g_str_has_prefix c_str_has_prefix
 #define g_str_has_suffix c_str_has_suffix
 #define g_str_is_ascii c_str_is_ascii
+#define g_ascii_isalnum c_ascii_isalnum
+#define g_ascii_isalpha c_ascii_isalpha
+#define g_ascii_iscntrl c_ascii_iscntrl
+#define g_ascii_isdigit c_ascii_isdigit
+#define g_ascii_isgraph c_ascii_isgraph
+#define g_ascii_islower c_ascii_islower
+#define g_ascii_isprint c_ascii_isprint
+#define g_ascii_ispunct c_ascii_ispunct
+#define g_ascii_isspace c_ascii_isspace
+#define g_ascii_isupper c_ascii_isupper
+#define g_ascii_isxdigit c_ascii_isxdigit
+#define g_ascii_tolower c_ascii_tolower
+#define g_ascii_toupper c_ascii_toupper
+#define g_ascii_digit_value c_ascii_digit_value
+#define g_ascii_xdigit_value c_ascii_xdigit_value
 #define g_ascii_strcasecmp c_ascii_strcasecmp
 #define g_ascii_strncasecmp c_ascii_strncasecmp
 #define g_strjoinv c_strjoinv

@@ -1594,6 +1594,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 - OptionContext 增加 description、ignore-unknown、strict POSIX 状态入口、NULL 结尾 `parse_strv()`、translate hook 和 `c_option_error_quark()`；strict POSIX 在首个非选项参数后停止解析后续选项，translate hook 只作用于帮助文本的人类可读字符串，不改 option 名称。
 - String util 增加 `c_strjoinv()`、`c_strconcat()`、`c_strv_length()` 与 countless `c_strfreev()`，覆盖常见 GLib 字符串向量/拼接兼容入口。
 - String util 增加 `c_strnfill()`、`c_stpcpy()`、`c_str_is_ascii()`、`c_ascii_strcasecmp()`/`c_ascii_strncasecmp()`、`c_strdupv()`、`c_strv_contains()` 和 `c_strv_equal()`，覆盖高频 GLib 字符串/字符串向量迁移入口。
+- ASCII/String util 增加 `c_ascii_is*()`、`c_ascii_tolower/toupper()`、`c_ascii_digit_value/xdigit_value()`、`c_strlcpy()`、`c_strlcat()`、`c_strstr_len()`、`c_strrstr()` 和原地 `c_strreverse()`；`c_strstr_len()` 在长度上限内仍按字符串语义遇 NUL 停止。
 - gstdio 兼容短入口补齐：`c_fopen/c_rename/c_unlink/c_mkdir/c_open/c_close` 等函数转发到既有 `c_stdio_*` 包装，降低移植代码改名成本。
 - Logging 增加全局默认 router 入口：`c_log_set_handler/remove_handler/log/log_structured`、全局 writer 和 fatal mask，复用显式 `CLogRouter` 的同步分发语义。
 - GTestUtils 增加轻量全局 registry 与 trap subprocess 入口：`c_test_init/run/add_func/add_data_func()` 复用 `CTestRunner` 执行进程级测试注册；`c_test_trap_subprocess()` 记录 exit status/timeout，`c_test_trap_subprocess_full()` 额外捕获 stdout/stderr 并提供 `get_*`/`*_contains` 断言辅助。
@@ -1618,6 +1619,6 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 - Unix 兼容薄层新增 `c_unix_error_quark()`、`c_unix_open_pipe()`、`c_unix_set_fd_nonblocking()`、`c_unix_pipe_close()` 和 `c_unix_fd_query_path()`；POSIX 使用 `pipe/fcntl/readlink`，Windows 暂保留 CRT pipe 基础包装，无法可靠支持的 fd 查询返回空路径或 `ENOTSUP`。
 - `c_file_open_temp()` 提供创建并保持打开的临时文件入口，返回拥有型路径和调用方负责关闭的文件描述符；`c_file_create_temp()` 复用该入口后关闭 fd，保持原有返回路径语义。
 - `CTestRunner` 增加结果回调及 `run_full()`，显式统计 PASS/FAIL/SKIP/INCOMPLETE，同时保持旧 `CTestFunc` 和 `run()` 接口兼容。
-- 新增可选 `clib/glib-compat.h` 源码兼容头首切片：提供基础 `g*` 类型、回调 typedef、`TRUE/FALSE/G_N_ELEMENTS`、内存、字符串、File/Path 和 gstdio 的签名兼容宏映射。该头不新增 ABI 符号；签名或语义不一致的 GLib API 暂不映射，避免错误兼容。
+- 可选 `clib/glib-compat.h` 源码兼容头提供基础 `g*` 类型、回调 typedef、`TRUE/FALSE/G_N_ELEMENTS`、内存、字符串、File/Path 和 gstdio 的签名兼容宏映射；现已覆盖 `gint16/guint16/gint32/guint32/glong/gulong/gssize/gdouble/gfloat`、`g_new/g_new0/g_renew/g_autofree`、高频 `g_ascii_*` 与 `g_strlcpy/g_strlcat/g_strstr_len/g_strrstr/g_strreverse`。该头不新增 GLib ABI 符号；签名或语义不一致的 GLib API 暂不映射，避免错误兼容。
 
 本轮仍保持语义子集边界：不承诺 GLib ABI、GError ABI、GObject/GIO、iconv Windows 后端或进程全局日志/locale 状态兼容。

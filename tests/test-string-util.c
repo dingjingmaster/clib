@@ -19,6 +19,8 @@ int main (void)
     const char* concatValues[] = {"left", "right", NULL};
     const char* equalValues[] = {"one", "", "three", NULL};
     char        stpcpyBuffer[16];
+    char        smallBuffer[4];
+    char        reverseBuffer[] = "abc";
     char*       stpcpyEnd;
     char*       copy;
     char*       joined;
@@ -42,6 +44,20 @@ int main (void)
     stpcpyEnd = c_stpcpy (stpcpyBuffer, "copy");
     CHECK (strcmp (stpcpyBuffer, "copy") == 0);
     CHECK (stpcpyEnd == stpcpyBuffer + 4);
+    CHECK (c_strlcpy (smallBuffer, "abcdef", sizeof (smallBuffer)) == 6);
+    CHECK (strcmp (smallBuffer, "abc") == 0);
+    CHECK (c_strlcat (smallBuffer, "XYZ", sizeof (smallBuffer)) == 6);
+    CHECK (strcmp (smallBuffer, "abc") == 0);
+    CHECK (c_strlcpy (smallBuffer, "a", sizeof (smallBuffer)) == 1);
+    CHECK (c_strlcat (smallBuffer, "bcdef", sizeof (smallBuffer)) == 6);
+    CHECK (strcmp (smallBuffer, "abc") == 0);
+    CHECK (c_strstr_len ("abc\0needle", 10, "needle") == NULL);
+    CHECK (c_strstr_len ("abc needle tail", 10, "needle") != NULL);
+    CHECK (c_strstr_len ("abc needle tail", -1, "tail") != NULL);
+    CHECK (c_strrstr ("one two one", "one") == "one two one" + 8);
+    CHECK (c_strrstr ("one two", "missing") == NULL);
+    CHECK (c_strreverse (reverseBuffer) == reverseBuffer);
+    CHECK (strcmp (reverseBuffer, "cba") == 0);
 
     {
         int64_t  signedValue;

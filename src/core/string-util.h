@@ -28,6 +28,11 @@ C_API char* c_strdup (const char* text);
 C_API char* c_strndup (const char* text, size_t maxLength);
 C_API char* c_strnfill (size_t length, char fillChar);
 C_API char* c_stpcpy (char* destination, const char* source);
+C_API size_t      c_strlcpy (char* destination, const char* source, size_t size);
+C_API size_t      c_strlcat (char* destination, const char* source, size_t size);
+C_API const char* c_strstr_len (const char* haystack, int64_t haystackLength, const char* needle);
+C_API const char* c_strrstr (const char* haystack, const char* needle);
+C_API char*       c_strreverse (char* text);
 
 /**
  * @brief 计算字符串哈希。

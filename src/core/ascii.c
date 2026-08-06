@@ -8,9 +8,93 @@
 #include <stdbool.h>
 #include <string.h>
 
-static bool c_ascii_space (char value)
+bool c_ascii_isupper (int value)
+{
+    return value >= 'A' && value <= 'Z';
+}
+
+bool c_ascii_islower (int value)
+{
+    return value >= 'a' && value <= 'z';
+}
+
+bool c_ascii_isalpha (int value)
+{
+    return c_ascii_isupper (value) || c_ascii_islower (value);
+}
+
+bool c_ascii_isdigit (int value)
+{
+    return value >= '0' && value <= '9';
+}
+
+bool c_ascii_isalnum (int value)
+{
+    return c_ascii_isalpha (value) || c_ascii_isdigit (value);
+}
+
+bool c_ascii_isspace (int value)
 {
     return value == ' ' || (value >= '\t' && value <= '\r');
+}
+
+bool c_ascii_iscntrl (int value)
+{
+    return (value >= 0 && value < 0x20) || value == 0x7f;
+}
+
+bool c_ascii_isprint (int value)
+{
+    return value >= 0x20 && value <= 0x7e;
+}
+
+bool c_ascii_isgraph (int value)
+{
+    return value >= 0x21 && value <= 0x7e;
+}
+
+bool c_ascii_ispunct (int value)
+{
+    return c_ascii_isgraph (value) && !c_ascii_isalnum (value);
+}
+
+bool c_ascii_isxdigit (int value)
+{
+    return c_ascii_isdigit (value) || (value >= 'a' && value <= 'f') || (value >= 'A' && value <= 'F');
+}
+
+int c_ascii_tolower (int value)
+{
+    return c_ascii_isupper (value) ? value - 'A' + 'a' : value;
+}
+
+int c_ascii_toupper (int value)
+{
+    return c_ascii_islower (value) ? value - 'a' + 'A' : value;
+}
+
+int c_ascii_digit_value (int value)
+{
+    return c_ascii_isdigit (value) ? value - '0' : -1;
+}
+
+int c_ascii_xdigit_value (int value)
+{
+    if (c_ascii_isdigit (value)) {
+        return value - '0';
+    }
+    if (value >= 'a' && value <= 'f') {
+        return value - 'a' + 10;
+    }
+    if (value >= 'A' && value <= 'F') {
+        return value - 'A' + 10;
+    }
+    return -1;
+}
+
+static bool c_ascii_space (char value)
+{
+    return c_ascii_isspace ((unsigned char)value);
 }
 
 static int c_ascii_digit (char value)

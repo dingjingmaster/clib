@@ -20,9 +20,24 @@ set(
     c_ascii_from_double
     c_ascii_from_int64
     c_ascii_from_uint64
+    c_ascii_digit_value
+    c_ascii_isalnum
+    c_ascii_isalpha
+    c_ascii_iscntrl
+    c_ascii_isdigit
+    c_ascii_isgraph
+    c_ascii_islower
+    c_ascii_isprint
+    c_ascii_ispunct
+    c_ascii_isspace
+    c_ascii_isupper
+    c_ascii_isxdigit
+    c_ascii_tolower
+    c_ascii_toupper
     c_ascii_to_double
     c_ascii_to_int64
     c_ascii_to_uint64
+    c_ascii_xdigit_value
     c_atomic_int_add
     c_atomic_int_compare_exchange
     c_atomic_int_dec_and_test
@@ -1644,10 +1659,15 @@ set(
     c_str_hash
     c_str_is_ascii
     c_str_join
+    c_strlcat
+    c_strlcpy
     c_strjoinv
     c_strconcat
+    c_strreverse
+    c_strrstr
     c_strv_length
     c_strfreev
+    c_strstr_len
     c_str_split
     c_str_split_set
     c_str_strip

@@ -4,10 +4,27 @@
 #include <clib/macro.h>
 #include <clib/string-view.h>
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
 C_BEGIN_EXTERN_C
+
+C_API bool c_ascii_isalnum (int value);
+C_API bool c_ascii_isalpha (int value);
+C_API bool c_ascii_iscntrl (int value);
+C_API bool c_ascii_isdigit (int value);
+C_API bool c_ascii_isgraph (int value);
+C_API bool c_ascii_islower (int value);
+C_API bool c_ascii_isprint (int value);
+C_API bool c_ascii_ispunct (int value);
+C_API bool c_ascii_isspace (int value);
+C_API bool c_ascii_isupper (int value);
+C_API bool c_ascii_isxdigit (int value);
+C_API int  c_ascii_tolower (int value);
+C_API int  c_ascii_toupper (int value);
+C_API int  c_ascii_digit_value (int value);
+C_API int  c_ascii_xdigit_value (int value);
 
 /**
  * @brief 解析 locale 无关的有符号整数。

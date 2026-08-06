@@ -75,6 +75,136 @@ char* c_stpcpy (char* destination, const char* source)
     return destination + size;
 }
 
+size_t c_strlcpy (char* destination, const char* source, size_t size)
+{
+    size_t sourceSize;
+    size_t copySize;
+
+    if (source == NULL || (destination == NULL && size != 0)) {
+        errno = EINVAL;
+        return 0;
+    }
+    sourceSize = strlen (source);
+    if (size == 0) {
+        return sourceSize;
+    }
+    copySize = sourceSize < size - 1u ? sourceSize : size - 1u;
+    memcpy (destination, source, copySize);
+    destination[copySize] = '\0';
+    return sourceSize;
+}
+
+size_t c_strlcat (char* destination, const char* source, size_t size)
+{
+    size_t destinationSize = 0;
+    size_t sourceSize;
+    size_t available;
+    size_t copySize;
+
+    if (destination == NULL || source == NULL) {
+        errno = EINVAL;
+        return 0;
+    }
+    while (destinationSize < size && destination[destinationSize] != '\0') {
+        ++destinationSize;
+    }
+    sourceSize = strlen (source);
+    if (destinationSize == size) {
+        return size + sourceSize;
+    }
+    available = size - destinationSize;
+    copySize = sourceSize < available - 1u ? sourceSize : available - 1u;
+    memcpy (destination + destinationSize, source, copySize);
+    destination[destinationSize + copySize] = '\0';
+    return destinationSize + sourceSize;
+}
+
+const char* c_strstr_len (const char* haystack, int64_t haystackLength, const char* needle)
+{
+    size_t needleSize;
+    size_t limit;
+    size_t index;
+
+    if (haystack == NULL || needle == NULL || haystackLength < -1) {
+        errno = EINVAL;
+        return NULL;
+    }
+    if (haystackLength == -1) {
+        return strstr (haystack, needle);
+    }
+    needleSize = strlen (needle);
+    limit = (size_t)haystackLength;
+    for (index = 0; index < limit; ++index) {
+        if (haystack[index] == '\0') {
+            limit = index;
+            break;
+        }
+    }
+    if (needleSize == 0) {
+        return haystack;
+    }
+    if (needleSize > limit) {
+        return NULL;
+    }
+    for (index = 0; index + needleSize <= limit; ++index) {
+        if (memcmp (haystack + index, needle, needleSize) == 0) {
+            return haystack + index;
+        }
+    }
+    return NULL;
+}
+
+const char* c_strrstr (const char* haystack, const char* needle)
+{
+    size_t haystackSize;
+    size_t needleSize;
+    size_t index;
+
+    if (haystack == NULL || needle == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    haystackSize = strlen (haystack);
+    needleSize = strlen (needle);
+    if (needleSize == 0) {
+        return haystack + haystackSize;
+    }
+    if (needleSize > haystackSize) {
+        return NULL;
+    }
+    index = haystackSize - needleSize + 1u;
+    while (index > 0) {
+        --index;
+        if (memcmp (haystack + index, needle, needleSize) == 0) {
+            return haystack + index;
+        }
+    }
+    return NULL;
+}
+
+char* c_strreverse (char* text)
+{
+    size_t left;
+    size_t right;
+
+    if (text == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    left = 0;
+    right = strlen (text);
+    while (left < right) {
+        char value;
+
+        --right;
+        value = text[left];
+        text[left] = text[right];
+        text[right] = value;
+        ++left;
+    }
+    return text;
+}
+
 size_t c_str_hash (const void* text)
 {
     const unsigned char* cursor = (const unsigned char*)text;

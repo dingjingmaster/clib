@@ -3,15 +3,26 @@
 int main (void)
 {
     gchar* values[] = {(gchar*)"alpha", (gchar*)"beta", NULL};
+    gchar buffer[8];
+    gint32 signed32 = -1;
+    guint32 unsigned32 = 1;
+    gdouble number = 1.5;
     gchar* copy = g_strdup ("value");
+    gchar* allocated = g_new0 (gchar, 4);
     gchar* joined;
     gchar* path;
     gchar* basename;
     gboolean ok;
 
-    if (copy == NULL)
+    if (copy == NULL || allocated == NULL || signed32 != -1 || unsigned32 != 1 || number <= 1.0)
         return 1;
+    allocated = g_renew (gchar, allocated, 8);
+    if (allocated == NULL)
+        return 1;
+    g_clear_pointer (&allocated, g_free);
     ok = g_str_has_prefix (copy, "val") && g_str_is_ascii (copy);
+    ok = ok && g_ascii_isdigit ('7') && g_ascii_tolower ('A') == 'a';
+    ok = ok && g_strlcpy (buffer, "alpha", sizeof (buffer)) == 5;
     g_free (copy);
     if (!ok)
         return 2;
