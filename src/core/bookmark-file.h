@@ -90,6 +90,13 @@ C_API int c_bookmark_file_set_application_info (CBookmarkFile* bookmark, CString
 /** @brief 获取 URI 项应用信息；GLib 当前命名入口。 */
 C_API int c_bookmark_file_get_application_info (const CBookmarkFile* bookmark, CStringView uri, CStringView name,
                                                 char** exec, unsigned* count, int64_t* stamp);
+/** @brief 使用 DateTime 的 Unix 秒字段设置 URI 项应用信息时间。 */
+C_API int c_bookmark_file_set_application_info_date_time (CBookmarkFile* bookmark, CStringView uri, CStringView name,
+                                                          CStringView exec, unsigned count, const CDateTime* stamp);
+/** @brief 获取 URI 项应用信息并按 UTC Unix 秒构造 DateTime 时间。 */
+C_API int c_bookmark_file_get_application_info_date_time (const CBookmarkFile* bookmark, CStringView uri,
+                                                          CStringView name, char** exec, unsigned* count,
+                                                          CDateTime* stamp);
 /** @brief 添加一次 URI 项应用访问记录；已有记录递增 count。 */
 C_API int c_bookmark_file_add_application (CBookmarkFile* bookmark, CStringView uri, CStringView name,
                                            CStringView exec);

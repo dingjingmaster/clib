@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-06 | L3 | public-contract, config-format, datetime, release | core | task | - | 进行中 | GLib 功能对齐 Bookmark application info DateTime 切片：不做 `g_*` 兼容层，新增 `c_bookmark_file_set/get_application_info_date_time()`，应用信息 stamp 可通过 `CDateTime` 读写，文件格式仍保存 UTC Unix 秒；bookmark/header/export 定向验证通过，阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, config-format, release | core | task | - | 进行中 | GLib 功能对齐 KeyFile list escape 切片：不做 `g_*` 兼容层，`CKeyFile` 字符串列表补 `\n`、`\t`、`\r`、`\s` 转义读写，未知转义继续返回 `EILSEQ` 且不改输出参数；key_file 静态/共享定向验证通过，阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, datetime, timezone, release | core | task | - | 进行中 | GLib 功能对齐 DateTime/TimeZone 本地歧义时间切片：不做 `g_*` 兼容层，补 `c_datetime_init_timezone_full()` 和 `CDateTimeLocalChoice`；不存在本地时间仍失败，歧义时间可选择 reject/earliest/latest，并通过 status 报告歧义；date_time/header/export 定向验证和全量 CTest 324/324 通过，阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, variant, release | core | task | - | 进行中 | GLib 功能对齐 GVariant format 借用 bytestring 切片：不做 `g_*` 兼容层，补 `^&ay` 格式扫描/匹配/构造/读取；读取返回 Variant 生命周期内稳定的借用 bytes 缓存，`^ay` 仍保持拥有型复制；variant 静态/共享定向验证和全量 CTest 324/324 通过，阶段验证继续 |

@@ -1121,6 +1121,8 @@ set(
     c_bookmark_file_get_app_info
     c_bookmark_file_set_application_info
     c_bookmark_file_get_application_info
+    c_bookmark_file_set_application_info_date_time
+    c_bookmark_file_get_application_info_date_time
     c_bookmark_file_add_application
     c_bookmark_file_has_application
     c_bookmark_file_get_applications

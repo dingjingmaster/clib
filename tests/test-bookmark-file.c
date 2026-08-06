@@ -71,6 +71,8 @@ int main (void)
     size_t         errorOffset;
     CDateTime      dateTime;
     CDateTime      restoredDateTime;
+    CDateTime      applicationStamp;
+    CDateTime      restoredApplicationStamp;
     assert (bookmark != NULL);
     assert (c_bookmark_file_set_title (bookmark, c_string_view_from_cstr ("https://example.test/a"),
                                        c_string_view_from_cstr ("A & B")) == 0);
@@ -98,6 +100,22 @@ int main (void)
     assert (c_bookmark_file_set_application_info (bookmark, c_string_view_from_cstr ("https://example.test/a"),
                                                   c_string_view_from_cstr ("clib2"),
                                                   c_string_view_from_cstr ("clib2 %u"), 3, 456) == 0);
+    assert (c_datetime_from_unix_seconds (&applicationStamp, 789) == 0);
+    assert (c_bookmark_file_set_application_info_date_time (
+                bookmark, c_string_view_from_cstr ("https://example.test/a"), c_string_view_from_cstr ("clib-date"),
+                c_string_view_from_cstr ("clib-date %u"), 5, &applicationStamp) == 0);
+    {
+        char*    exec = NULL;
+        unsigned count = 0;
+
+        assert (c_bookmark_file_get_application_info_date_time (
+                    bookmark, c_string_view_from_cstr ("https://example.test/a"), c_string_view_from_cstr ("clib-date"),
+                    &exec, &count, &restoredApplicationStamp) == 0);
+        assert (strcmp (exec, "clib-date %u") == 0 && count == 5 &&
+                restoredApplicationStamp.unixUs == applicationStamp.unixUs &&
+                restoredApplicationStamp.utcOffsetSeconds == 0);
+        c_free (exec);
+    }
     assert (c_bookmark_file_set_private (bookmark, c_string_view_from_cstr ("https://example.test/a"), true) == 0);
     assert (c_bookmark_file_set_is_private (bookmark, c_string_view_from_cstr ("https://example.test/a"), true) == 0);
     assert (c_bookmark_file_set_added (bookmark, c_string_view_from_cstr ("https://example.test/a"), 10) == 0);

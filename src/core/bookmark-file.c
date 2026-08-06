@@ -878,6 +878,44 @@ int c_bookmark_file_get_application_info (const CBookmarkFile* bookmark, CString
     return c_bookmark_file_get_app_info (bookmark, uri, name, exec, count, stamp);
 }
 
+int c_bookmark_file_set_application_info_date_time (CBookmarkFile* bookmark, CStringView uri, CStringView name,
+                                                    CStringView exec, unsigned count, const CDateTime* stamp)
+{
+    int64_t unixSeconds;
+
+    if (stamp == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_datetime_to_unix_seconds (stamp, &unixSeconds) != 0)
+        return -1;
+    return c_bookmark_file_set_application_info (bookmark, uri, name, exec, count, unixSeconds);
+}
+
+int c_bookmark_file_get_application_info_date_time (const CBookmarkFile* bookmark, CStringView uri, CStringView name,
+                                                    char** exec, unsigned* count, CDateTime* stamp)
+{
+    CDateTime stampValue;
+    char*     execValue;
+    unsigned  countValue;
+    int64_t   unixSeconds;
+
+    if (exec == NULL || count == NULL || stamp == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_bookmark_file_get_application_info (bookmark, uri, name, &execValue, &countValue, &unixSeconds) != 0)
+        return -1;
+    if (c_datetime_from_unix_seconds (&stampValue, unixSeconds) != 0) {
+        c_free (execValue);
+        return -1;
+    }
+    *exec = execValue;
+    *count = countValue;
+    *stamp = stampValue;
+    return 0;
+}
+
 int c_bookmark_file_add_application (CBookmarkFile* bookmark, CStringView uri, CStringView name, CStringView exec)
 {
     char*    oldExec = NULL;
