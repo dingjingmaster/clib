@@ -263,10 +263,18 @@ int main (void)
                                             &valueCount) == 0 &&
                 valueCount == 1);
         c_strv_free (values, valueCount);
+        assert (c_bookmark_file_get_groups (bookmark, c_string_view_from_cstr ("https://example.test/a"), &values,
+                                            NULL) == 0 &&
+                c_strv_length ((const char* const*)values) == 1);
+        c_strfreev (values);
         assert (c_bookmark_file_get_applications (bookmark, c_string_view_from_cstr ("https://example.test/a"), &values,
                                                   &valueCount) == 0 &&
                 valueCount == 2);
         c_strv_free (values, valueCount);
+        assert (c_bookmark_file_get_applications (bookmark, c_string_view_from_cstr ("https://example.test/a"), &values,
+                                                  NULL) == 0 &&
+                c_strv_length ((const char* const*)values) == 2);
+        c_strfreev (values);
         assert (c_bookmark_file_get_private (bookmark, c_string_view_from_cstr ("https://example.test/a"),
                                              &privateFlag) == 0 &&
                 privateFlag);

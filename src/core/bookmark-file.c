@@ -979,7 +979,8 @@ static int c_bookmark_copy_strings (const char* const* values, size_t count, cha
         }
     }
     *output = result;
-    *outputCount = count;
+    if (outputCount != NULL)
+        *outputCount = count;
     return 0;
 }
 
@@ -989,7 +990,7 @@ int c_bookmark_file_get_applications (const CBookmarkFile* bookmark, CStringView
     const char**   names;
     size_t         index;
     int            result;
-    if (values == NULL || count == NULL) {
+    if (values == NULL) {
         errno = EINVAL;
         return -1;
     }
@@ -1109,7 +1110,7 @@ int c_bookmark_file_get_groups (const CBookmarkFile* bookmark, CStringView uri, 
     size_t         index;
     const char**   source;
     int            result;
-    if (values == NULL || count == NULL) {
+    if (values == NULL) {
         errno = EINVAL;
         return -1;
     }
