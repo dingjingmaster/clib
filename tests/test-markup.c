@@ -98,14 +98,23 @@ static void test_markup_context (void)
     CMarkupContext*            context;
     MarkupState                state = {0};
     size_t                     errorOffset;
+    size_t                     offset;
+    size_t                     line;
+    size_t                     column;
 
     context = c_markup_context_new (&parser, &state);
     assert (context != NULL);
+    assert (c_markup_context_get_position (context, &offset, &line, &column) == 0);
+    assert (offset == 0 && line == 1 && column == 1);
     assert (c_markup_context_parse (context, c_string_view_from_cstr ("<root id=\"7\">")) == 0);
+    assert (c_markup_context_get_position (context, &offset, &line, &column) == 0);
+    assert (offset == strlen ("<root id=\"7\">") && line == 1 && column == strlen ("<root id=\"7\">") + 1);
     assert (state.starts == 1 && state.ends == 0);
-    assert (c_markup_context_parse (context, c_string_view_from_cstr ("ok</root>")) == 0);
+    assert (c_markup_context_parse (context, c_string_view_from_cstr ("ok\n</root>")) == 0);
+    assert (c_markup_context_get_position (context, &offset, &line, &column) == 0);
+    assert (offset == strlen ("<root id=\"7\">ok\n</root>") && line == 2 && column == strlen ("</root>") + 1);
     assert (c_markup_context_end_parse (context, &errorOffset) == 0 &&
-            errorOffset == strlen ("<root id=\"7\">ok</root>"));
+            errorOffset == strlen ("<root id=\"7\">ok\n</root>"));
     assert (state.starts == 1 && state.ends == 1 && state.texts == 1);
     errno = 0;
     assert (c_markup_context_parse (context, c_string_view_from_cstr ("x")) == -1 && errno == EINVAL);
@@ -115,7 +124,11 @@ static void test_markup_context (void)
     errno = 0;
     assert (c_markup_context_parse (context, c_string_view_from_cstr ("<a x=\"1\" x=\"2\"/>")) == -1 &&
             errno == EINVAL);
+    assert (c_markup_context_get_position (context, &offset, &line, &column) == 0);
+    assert (offset == strlen ("<a x=\"1\" ") && line == 1 && column == strlen ("<a x=\"1\" ") + 1);
     c_markup_context_free (context);
+    errno = 0;
+    assert (c_markup_context_get_position (NULL, &offset, &line, &column) == -1 && errno == EINVAL);
 }
 
 int main (void)

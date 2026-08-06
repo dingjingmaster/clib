@@ -1028,6 +1028,7 @@ set(
     c_markup_context_new
     c_markup_context_parse
     c_markup_context_end_parse
+    c_markup_context_get_position
     c_markup_context_free
     c_key_file_free
     c_key_file_ref

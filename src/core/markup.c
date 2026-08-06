@@ -654,6 +654,35 @@ int c_markup_context_end_parse (CMarkupContext* context, size_t* errorOffset)
     return 0;
 }
 
+int c_markup_context_get_position (const CMarkupContext* context, size_t* offset, size_t* line, size_t* column)
+{
+    size_t position;
+    size_t index;
+    size_t currentLine = 1;
+    size_t currentColumn = 1;
+
+    if (context == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    position = context->error != 0 ? context->errorOffset : context->parseOffset;
+    for (index = 0; index < position && index < context->size; ++index) {
+        if (context->data[index] == '\n') {
+            ++currentLine;
+            currentColumn = 1;
+        } else {
+            ++currentColumn;
+        }
+    }
+    if (offset != NULL)
+        *offset = position;
+    if (line != NULL)
+        *line = currentLine;
+    if (column != NULL)
+        *column = currentColumn;
+    return 0;
+}
+
 void c_markup_context_free (CMarkupContext* context)
 {
     if (context != NULL) {

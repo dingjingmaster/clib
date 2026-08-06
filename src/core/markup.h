@@ -49,6 +49,9 @@ C_API int c_markup_context_parse (CMarkupContext* context, CStringView chunk);
 /** @brief 结束解析并检查未完成输入；成功后不能再次追加或结束上下文。 */
 C_API int c_markup_context_end_parse (CMarkupContext* context, size_t* errorOffset);
 
+/** @brief 获取当前上下文位置；offset 为字节偏移，line/column 为 1-based。 */
+C_API int c_markup_context_get_position (const CMarkupContext* context, size_t* offset, size_t* line, size_t* column);
+
 /** @brief 释放 Markup 上下文。 */
 C_API void c_markup_context_free (CMarkupContext* context);
 

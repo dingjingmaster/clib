@@ -707,7 +707,7 @@ Default_Ignorable_Code_Point 范围。
 
 ### 2.27 Markup 回调解析
 
-`c_markup_parse()` 对有效 UTF-8 输入执行 XML-like 元素、属性、文本、注释、CDATA 和处理指令解析，拒绝同一元素内重复属性，回调收到输入视图内借用切片；结构错误报告首个字节偏移。`CMarkupContext` 可接收跨 UTF-8 字符和标记边界的多个分块，完整的文本、标记和 passthrough 片段到达时立即派发回调，结束时只检查未完成输入；上下文复制 parser 但借用 userData。`c_markup_escape_text()` 将 `&`、`<`、`>`、引号和撇号编码为预定义实体；`c_markup_unescape_text()` 解码预定义及十进制/十六进制数字实体，拒绝非法 XML 标量，容量不足返回 `ERANGE`。该模块不访问文件/网络，不处理 DTD 或外部实体。
+`c_markup_parse()` 对有效 UTF-8 输入执行 XML-like 元素、属性、文本、注释、CDATA 和处理指令解析，拒绝同一元素内重复属性，回调收到输入视图内借用切片；结构错误报告首个字节偏移。`CMarkupContext` 可接收跨 UTF-8 字符和标记边界的多个分块，完整的文本、标记和 passthrough 片段到达时立即派发回调，结束时只检查未完成输入；上下文复制 parser 但借用 userData；`c_markup_context_get_position()` 可读取当前已解析位置，错误后返回错误 offset 对应的 1-based 行列。`c_markup_escape_text()` 将 `&`、`<`、`>`、引号和撇号编码为预定义实体；`c_markup_unescape_text()` 解码预定义及十进制/十六进制数字实体，拒绝非法 XML 标量，容量不足返回 `ERANGE`。该模块不访问文件/网络，不处理 DTD 或外部实体。
 
 `CKeyFile` 在内存中解析 UTF-8 的组/键值文本，支持注释、空行、CRLF、重复键替换、查询、首个组查询、comment 读写删除、可配置列表分隔符、组/键删除、修改和确定性序列化；对象支持原子 `c_key_file_ref()`/`c_key_file_unref()`，`c_key_file_free()` 释放一个引用；解析成功替换内部数据时保留对象原有引用计数；`c_key_file_load_from_data()`/`c_key_file_load_from_bytes()`/`c_key_file_load_from_file()`/`c_key_file_load_from_dirs()`/`c_key_file_load_from_data_dirs()` 提供内存、不可变字节、文件、按目录和按用户/系统数据目录搜索加载，`c_key_file_save_to_file()` 使用原子替换保存，加载失败保持原对象不变。加载后未发生修改时，`c_key_file_to_data()`/文件保存原样保留注释、空白和换行；首次成功修改后保留已关联注释并回退到确定性序列化。`c_key_file_get_value()`/`c_key_file_set_value()` 提供与字符串读写相同语义的 GLib 兼容入口；locale 字符串列表按 locale 变体回退后复用同一列表转义规则。类型转换和列表转义仅实现下文明确的稳定子集。
 
