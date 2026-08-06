@@ -165,6 +165,15 @@ C_API int c_random_global_next_boolean (bool* value);
 C_API int c_random_global_next_double (double* value);
 
 /**
+ * @brief 从进程级全局伪随机生成器读取 [begin, end) 无符号 32 位值。
+ * @param begin: 区间下界，包含。
+ * @param end: 区间上界，不包含，必须大于 begin。
+ * @param value: 接收结果的位置，不可为 NULL。
+ * @return 成功返回 0；参数无效或全局状态初始化失败返回 -1 并设置 errno。
+ */
+C_API int c_random_global_int_range (uint32_t begin, uint32_t end, uint32_t* value);
+
+/**
  * @brief 从进程级全局伪随机生成器读取 [begin, end) 有符号 32 位值。
  * @param begin: 区间下界，包含。
  * @param end: 区间上界，不包含，必须大于 begin。

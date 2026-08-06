@@ -383,6 +383,21 @@ int c_random_global_next_double (double* value)
     return result;
 }
 
+int c_random_global_int_range (uint32_t begin, uint32_t end, uint32_t* value)
+{
+    int result;
+
+    if (value == NULL || begin >= end) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_random_global_lock () != 0)
+        return -1;
+    result = c_random_int_range (&gsGlobalRandom, begin, end, value);
+    c_internal_mutex_unlock (&gsGlobalRandomMutex);
+    return result;
+}
+
 int c_random_global_int32_range (int32_t begin, int32_t end, int32_t* value)
 {
     int result;

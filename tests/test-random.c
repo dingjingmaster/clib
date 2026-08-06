@@ -141,12 +141,18 @@ int main (void)
     assert (c_random_global_set_seed (123u) == 0);
     assert (c_random_global_next_uint32 (&secondValue) == 0);
     assert (firstValue == secondValue);
+    assert (c_random_global_int_range (100u, 120u, &rangeValue) == 0);
+    assert (rangeValue >= 100u && rangeValue < 120u);
     assert (c_random_global_int32_range (-50, -10, &signedRangeValue) == 0);
     assert (signedRangeValue >= -50 && signedRangeValue < -10);
     assert (c_random_global_double_range (3.5, 4.5, &doubleRangeValue) == 0);
     assert (doubleRangeValue >= 3.5 && doubleRangeValue < 4.5);
     errno = 0;
     assert (c_random_global_next_uint32 (NULL) == -1 && errno == EINVAL);
+    errno = 0;
+    assert (c_random_global_int_range (1u, 1u, &rangeValue) == -1 && errno == EINVAL);
+    errno = 0;
+    assert (c_random_global_int_range (1u, 2u, NULL) == -1 && errno == EINVAL);
     errno = 0;
     assert (c_random_global_int32_range (1, 1, &signedRangeValue) == -1 && errno == EINVAL);
     errno = 0;

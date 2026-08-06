@@ -1560,6 +1560,7 @@ set(
     c_random_double_range
     c_random_free
     c_random_global_double_range
+    c_random_global_int_range
     c_random_global_int32_range
     c_random_global_next_boolean
     c_random_global_next_double
