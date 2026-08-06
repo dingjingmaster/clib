@@ -50,6 +50,7 @@ int main (void)
     GVariant* doubleVariant;
     GVariant* normalVariant;
     GVariant* swappedVariant;
+    GVariant* parsedVariant;
     GVariant* maybe;
     GVariant* maybeChild = NULL;
     GVariant* strvVariant;
@@ -64,6 +65,7 @@ int main (void)
     gchar** duplicatedValues = NULL;
     gchar** splitValues = NULL;
     gchar* duplicatedBytes = NULL;
+    gchar* printedVariant = NULL;
     gchar* typeString = NULL;
     gchar* fileContents = NULL;
     gchar* tmpName = NULL;
@@ -276,6 +278,15 @@ int main (void)
     g_variant_unref (normalVariant);
     g_variant_unref (swappedVariant);
     g_variant_unref (intVariant);
+    parsedVariant = g_variant_new_parsed ("s%u:%s", 5u, "hello");
+    printedVariant = parsedVariant == NULL ? NULL : g_variant_print (parsedVariant, FALSE);
+    if (parsedVariant == NULL || printedVariant == NULL || strcmp (printedVariant, "s5:hello") != 0) {
+        g_free (printedVariant);
+        g_variant_unref (parsedVariant);
+        return 51;
+    }
+    g_free (printedVariant);
+    g_variant_unref (parsedVariant);
     strvVariant = g_variant_new_strv ((const gchar* const*)values, 2);
     objvVariant = g_variant_new_objv ((const gchar* const[]){"/alpha", "/beta", NULL}, 2);
     if (strvVariant == NULL || objvVariant == NULL || !g_variant_is_of_type (strvVariant, "as") ||
