@@ -96,9 +96,16 @@ static void test_key_file_round_trip (void)
 
         assert (c_key_file_get_groups (keyFile, &names, &count) == 0 && count == 1 && strcmp (names[0], "group") == 0);
         c_strv_free (names, count);
+        assert (c_key_file_get_groups (keyFile, &names, NULL) == 0 && c_strv_length ((const char* const*)names) == 1 &&
+                strcmp (names[0], "group") == 0);
+        c_strfreev (names);
         assert (c_key_file_get_keys (keyFile, c_string_view_from_cstr ("group"), &names, &count) == 0 && count == 2 &&
                 strcmp (names[0], "key") == 0 && strcmp (names[1], "other") == 0);
         c_strv_free (names, count);
+        assert (c_key_file_get_keys (keyFile, c_string_view_from_cstr ("group"), &names, NULL) == 0 &&
+                c_strv_length ((const char* const*)names) == 2 && strcmp (names[0], "key") == 0 &&
+                strcmp (names[1], "other") == 0);
+        c_strfreev (names);
     }
     assert (c_key_file_remove_key (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("other")) == 0);
     assert (!c_key_file_has_key (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("other")));

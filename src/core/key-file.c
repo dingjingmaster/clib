@@ -625,7 +625,8 @@ static int c_key_copy_names (const char* const* names, size_t count, char*** val
         }
     }
     *values = result;
-    *resultCount = count;
+    if (resultCount != NULL)
+        *resultCount = count;
     return 0;
 }
 
@@ -635,7 +636,7 @@ int c_key_file_get_groups (const CKeyFile* keyFile, char*** values, size_t* coun
     size_t       index;
     int          result;
 
-    if (keyFile == NULL || values == NULL || count == NULL) {
+    if (keyFile == NULL || values == NULL) {
         errno = EINVAL;
         return -1;
     }
@@ -671,7 +672,7 @@ int c_key_file_get_keys (const CKeyFile* keyFile, CStringView group, char*** val
     size_t       index;
     int          result;
 
-    if (keyFile == NULL || values == NULL || count == NULL) {
+    if (keyFile == NULL || values == NULL) {
         errno = EINVAL;
         return -1;
     }
