@@ -759,6 +759,49 @@ replace_error:
     return -1;
 }
 
+int c_regex_check_replacement (CStringView replacement, bool* hasReferences)
+{
+    size_t index = 0;
+    size_t errorOffset;
+    bool   references = false;
+
+    if ((replacement.data == NULL && replacement.size != 0) || hasReferences == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_utf8_validate_with_error (replacement, &errorOffset) != 0)
+        return -1;
+    while (index < replacement.size) {
+        if (replacement.data[index] != '\\') {
+            ++index;
+            continue;
+        }
+        if (index + 1 < replacement.size && replacement.data[index + 1] >= '0' && replacement.data[index + 1] <= '9') {
+            references = true;
+            index += 2;
+            while (index < replacement.size && replacement.data[index] >= '0' && replacement.data[index] <= '9')
+                ++index;
+            continue;
+        }
+        if (index + 2 < replacement.size && replacement.data[index + 1] == 'g' && replacement.data[index + 2] == '{') {
+            size_t end = index + 3;
+
+            while (end < replacement.size && replacement.data[end] != '}')
+                ++end;
+            if (end == index + 3 || end >= replacement.size) {
+                errno = EINVAL;
+                return -1;
+            }
+            references = true;
+            index = end + 1;
+            continue;
+        }
+        ++index;
+    }
+    *hasReferences = references;
+    return 0;
+}
+
 int c_regex_split (const CRegex* regex, CStringView text, char*** values, size_t* count)
 {
     const char*          textData = text.data == NULL ? "" : text.data;

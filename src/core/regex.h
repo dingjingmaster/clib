@@ -121,6 +121,9 @@ C_API int c_regex_match_info_next (CRegexMatchInfo* info, bool* matched);
 C_API int c_regex_replace (const CRegex* regex, CStringView text, CStringView replacement, char** result,
                            size_t* replacements);
 
+/** @brief 检查 replacement 语法并报告是否包含反向引用。 */
+C_API int c_regex_check_replacement (CStringView replacement, bool* hasReferences);
+
 /** 按全部正则匹配分割文本；结果使用 c_strv_free() 释放。 */
 C_API int c_regex_split (const CRegex* regex, CStringView text, char*** values, size_t* count);
 

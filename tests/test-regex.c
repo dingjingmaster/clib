@@ -137,9 +137,17 @@ static void test_regex_replace_split (void)
     size_t  count;
     size_t  replacements;
     size_t  errorOffset;
+    bool    hasReferences;
 
     regex = c_regex_new (c_string_view_from_cstr ("[,;]+"), &errorOffset);
     assert (regex != NULL);
+    assert (c_regex_check_replacement (c_string_view_from_cstr ("literal"), &hasReferences) == 0 && !hasReferences);
+    assert (c_regex_check_replacement (c_string_view_from_cstr ("\\0-\\g{word}"), &hasReferences) == 0 &&
+            hasReferences);
+    hasReferences = false;
+    errno = 0;
+    assert (c_regex_check_replacement (c_string_view_from_cstr ("\\g{"), &hasReferences) == -1 && errno == EINVAL &&
+            !hasReferences);
     assert (c_regex_replace (regex, c_string_view_from_cstr ("a,b;c"), c_string_view_from_cstr ("|"), &result,
                              &replacements) == 0 &&
             strcmp (result, "a|b|c") == 0 && replacements == 2);
