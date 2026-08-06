@@ -78,6 +78,50 @@ CRegex* c_regex_new_full (CStringView pattern, unsigned int flags, size_t* error
     return regex;
 }
 
+static bool c_regex_char_needs_escape (unsigned char value)
+{
+    return value == '\\' || value == '^' || value == '$' || value == '.' || value == '|' || value == '?' ||
+           value == '*' || value == '+' || value == '(' || value == ')' || value == '[' || value == ']' ||
+           value == '{' || value == '}';
+}
+
+int c_regex_escape_string (CStringView text, char** result)
+{
+    CString* output;
+    size_t   errorOffset;
+    size_t   index;
+
+    if ((text.data == NULL && text.size != 0) || result == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_utf8_validate_with_error (text, &errorOffset) != 0)
+        return -1;
+    output = c_string_new_capacity (text.size);
+    if (output == NULL)
+        return -1;
+    for (index = 0; index < text.size; ++index) {
+        unsigned char value = (unsigned char)text.data[index];
+
+        if (value == '\0') {
+            if (c_string_append (output, "\\x{0}") != 0) {
+                c_string_free (output);
+                return -1;
+            }
+            continue;
+        }
+        if (c_regex_char_needs_escape (value) && c_string_append_char (output, '\\') != 0) {
+            c_string_free (output);
+            return -1;
+        }
+        if (c_string_append_char (output, (char)value) != 0) {
+            c_string_free (output);
+            return -1;
+        }
+    }
+    return c_string_free_to_data (output, result, &index);
+}
+
 void c_regex_free (CRegex* regex)
 {
     if (regex != NULL) {

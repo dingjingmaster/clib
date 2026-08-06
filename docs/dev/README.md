@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-06 | L3 | public-contract, regex, release | core | task | - | 进行中 | GLib 功能对齐 Regex literal escape 切片：不做 `g_*` 兼容层，补 `c_regex_escape_string()` 将 UTF-8 文本转为字面量正则 pattern；regex/header/export 定向验证通过，阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, regex, release | core | task | - | 进行中 | GLib 功能对齐 Regex MatchInfo 切片：不做 `g_*` 兼容层，补 `c_regex_match_info_fetch/fetch_named/fetch_all` 拥有型捕获复制；regex/header/export 定向验证通过，阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, system, release | core | task | - | 进行中 | GLib 功能对齐系统工具切片：不做 `g_*` 兼容层，`c_get_*` 便利层补用户数据/配置/缓存/runtime/state 目录、系统数据/配置目录、OS info 和 special dir 转发入口；system_info/header_utils/export 定向验证通过，阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, io, release | core | task | - | 进行中 | GLib 功能对齐 Channel 切片：不做 `g_*` 兼容层，`CChannel` 补 flags 快照、当前行终止符借用查询和带 terminator position 的 `read_line_full`；Channel/header/export 定向验证与全量 CTest 324/324 通过，阶段验证继续 |

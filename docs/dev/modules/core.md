@@ -668,7 +668,7 @@ Default_Ignorable_Code_Point 范围。
 
 ### 2.22 PCRE2 UTF-8 正则
 
-`c_regex_new()`、`c_regex_new_full()`、`c_regex_match()` 和 `c_regex_match_captures()` 使用仓库内私有静态 PCRE2 10.47 8-bit 库，按 UTF-8/UCP 语义编译并匹配；`c_regex_new()` 保持默认 flags，`c_regex_new_full()` 支持 caseless、multiline、dotall 和 extended。编译错误返回 `EILSEQ` 和错误偏移，输入 UTF-8 无效同样返回 `EILSEQ`。匹配上下文设置固定 match/depth/heap 上限，资源耗尽返回 `ERANGE`。捕获范围使用文本字节偏移，`captures[0]` 是完整匹配，未参与匹配的可选捕获使用 `SIZE_MAX`；`CRegexMatchInfo` 复制输入文本和编译模式并拥有捕获结果，支持按索引或命名组读取借用视图，也支持复制单个、命名或全部捕获为拥有型字符串，未参与匹配的捕获复制为空字符串；可在正则对象释放后通过 `c_regex_match_info_next()` 继续迭代。`c_regex_replace()` 对全部匹配执行替换，支持 `\\1`、`\\g{1}` 和 `\\g{name}` 反向引用，未参与匹配的组替换为空；`c_regex_split()` 返回拥有型字符串向量并在成功转移后释放内部 Builder，失败时不修改输出参数；两者均不暴露 PCRE2 对象或系统依赖符号。
+`c_regex_new()`、`c_regex_new_full()`、`c_regex_match()` 和 `c_regex_match_captures()` 使用仓库内私有静态 PCRE2 10.47 8-bit 库，按 UTF-8/UCP 语义编译并匹配；`c_regex_new()` 保持默认 flags，`c_regex_new_full()` 支持 caseless、multiline、dotall 和 extended。`c_regex_escape_string()` 将有效 UTF-8 文本转为字面量正则 pattern，转义 PCRE 元字符并把内嵌 NUL 写为 `\\x{0}`。编译错误返回 `EILSEQ` 和错误偏移，输入 UTF-8 无效同样返回 `EILSEQ`。匹配上下文设置固定 match/depth/heap 上限，资源耗尽返回 `ERANGE`。捕获范围使用文本字节偏移，`captures[0]` 是完整匹配，未参与匹配的可选捕获使用 `SIZE_MAX`；`CRegexMatchInfo` 复制输入文本和编译模式并拥有捕获结果，支持按索引或命名组读取借用视图，也支持复制单个、命名或全部捕获为拥有型字符串，未参与匹配的捕获复制为空字符串；可在正则对象释放后通过 `c_regex_match_info_next()` 继续迭代。`c_regex_replace()` 对全部匹配执行替换，支持 `\\1`、`\\g{1}` 和 `\\g{name}` 反向引用，未参与匹配的组替换为空；`c_regex_split()` 返回拥有型字符串向量并在成功转移后释放内部 Builder，失败时不修改输出参数；两者均不暴露 PCRE2 对象或系统依赖符号。
 
 ### 2.23 严格 IDNA2008 ToASCII
 
@@ -1558,6 +1558,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 | 2026-08-06 | GLib 功能对齐 Channel 切片 | 增加 `c_channel_get_flags()`、`c_channel_get_line_terminator()` 和 `c_channel_read_line_full()`，覆盖模式 flag 快照、行终止符查询和行终止符位置输出，不新增 `g_*` 兼容入口 | Channel 静态/共享、header/export、全量 CTest 324/324、触及文件格式和 diff check 通过 |
 | 2026-08-06 | GLib 功能对齐系统工具切片 | 扩展 `c_get_*` 便利层，补用户数据/配置/缓存/runtime/state 目录、系统数据/配置目录、OS info 和 special dir 转发入口，不新增 `g_*` 兼容入口 | SystemInfo 静态/共享、header_utils/export 定向验证通过 |
 | 2026-08-06 | GLib 功能对齐 Regex MatchInfo 切片 | 增加 `c_regex_match_info_fetch()`、`c_regex_match_info_fetch_named()` 和 `c_regex_match_info_fetch_all()`，提供拥有型捕获文本复制，不新增 `g_*` 兼容入口 | Regex 静态/共享、header/export 定向验证通过 |
+| 2026-08-06 | GLib 功能对齐 Regex literal escape 切片 | 增加 `c_regex_escape_string()`，将 UTF-8 文本转为正则字面量 pattern 并保持失败输出参数不变，不新增 `g_*` 兼容入口 | Regex 静态/共享、header/export 定向验证通过 |
 | 2026-08-05 | GLib semantic subset Task 4 | 增加默认 Context 下的 poll/readable/writable/child Source 构造；Source ID 继续采用对象+ID 校验，不暴露悬空裸 ID 删除 | Source 静态/共享、格式、导出和安装消费者通过 |
 | 2026-08-05 | GLib semantic subset Task 8 | 增加显式 `CTestRunner` 注册/运行/统计工具；runner 不依赖全局状态，失败测试通过返回值和计数报告 | Test runner 静态/共享、独立头、格式、导出和安装消费者通过；MO/gettext 与 Log 原有 API 已覆盖设计边界 |
 | 2026-08-05 | GLib semantic subset integration | 完成设计八组语义子集的实现与公共接线；保留对象+ID Source 取消边界及 GLib ABI/GObject/GIO/locale 全局状态等明确排除项 | 普通 CTest 314/314；ASan/UBSan、TSan 定向 6/6；Valgrind 受影响测试 0 errors；format/export/install 通过 |

@@ -189,6 +189,28 @@ static void test_regex_flags (void)
     assert (c_regex_new_full (c_string_view_from_cstr ("a"), 1u << 20, &errorOffset) == NULL && errno == EINVAL);
 }
 
+static void test_regex_escape_string (void)
+{
+    CRegex* regex;
+    char*   pattern;
+    char*   preserved = (char*)0x1;
+    bool    matched;
+    size_t  errorOffset;
+
+    assert (c_regex_escape_string (c_string_view_from_cstr ("a+b.(c)[d]{e}\\f^$|?*你好"), &pattern) == 0 &&
+            strcmp (pattern, "a\\+b\\.\\(c\\)\\[d\\]\\{e\\}\\\\f\\^\\$\\|\\?\\*你好") == 0);
+    regex = c_regex_new (c_string_view_from_data (pattern, strlen (pattern)), &errorOffset);
+    assert (regex != NULL);
+    assert (c_regex_match (regex, c_string_view_from_cstr ("a+b.(c)[d]{e}\\f^$|?*你好"), &matched) == 0 && matched);
+    assert (c_regex_match (regex, c_string_view_from_cstr ("aaabxcde\\f"), &matched) == 0 && !matched);
+    c_regex_free (regex);
+    c_free (pattern);
+    pattern = preserved;
+    errno = 0;
+    assert (c_regex_escape_string (c_string_view_from_data ("\xff", 1), &pattern) == -1 && errno == EILSEQ &&
+            pattern == preserved);
+}
+
 int main (void)
 {
     test_regex ();
@@ -197,5 +219,6 @@ int main (void)
     test_regex_replace_split ();
     test_regex_failure_outputs ();
     test_regex_flags ();
+    test_regex_escape_string ();
     return 0;
 }
