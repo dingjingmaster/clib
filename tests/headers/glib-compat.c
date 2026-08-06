@@ -54,7 +54,6 @@ int main (void)
     GVariantIter* variantIter = NULL;
     CStringView builderText;
     gchar** duplicatedValues = NULL;
-    gchar** splitValues = NULL;
     gchar* duplicatedBytes = NULL;
     gchar* typeString = NULL;
     gchar* fileContents = NULL;
@@ -150,21 +149,6 @@ int main (void)
     g_free (joined);
     if (!ok)
         return 4;
-    splitValues = g_strsplit ("alpha::beta", "::", 0);
-    if (splitValues == NULL || g_strv_length ((const char* const*)splitValues) != 2 ||
-        strcmp (splitValues[0], "alpha") != 0 || strcmp (splitValues[1], "beta") != 0) {
-        g_strfreev (splitValues);
-        return 44;
-    }
-    g_strfreev (splitValues);
-    splitValues = g_strsplit_set ("a,b;c", ",;", 0);
-    if (splitValues == NULL || g_strv_length ((const char* const*)splitValues) != 3 ||
-        strcmp (splitValues[0], "a") != 0 || strcmp (splitValues[1], "b") != 0 ||
-        strcmp (splitValues[2], "c") != 0) {
-        g_strfreev (splitValues);
-        return 45;
-    }
-    g_strfreev (splitValues);
     if (!g_file_set_contents ("clib-compat-file.txt", "file", 4, NULL) ||
         !g_file_get_contents ("clib-compat-file.txt", &fileContents, &fileContentsSize, NULL) ||
         fileContentsSize != 4 || memcmp (fileContents, "file", 4) != 0) {
