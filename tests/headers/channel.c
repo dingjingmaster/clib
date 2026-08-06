@@ -17,6 +17,8 @@ int main (void)
     (void)flags;
     (void)closeOnUnref;
     (void)buffered;
+    assert (c_channel_error_quark () != C_QUARK_INVALID);
+    assert (c_channel_error_from_errno (0) == C_CHANNEL_ERROR_FAILED);
     assert (c_channel_ref (channel) == NULL);
     c_channel_unref (channel);
     assert (c_channel_set_close_on_unref (channel, true) == -1);

@@ -408,6 +408,8 @@ set(
     c_mapped_file_data
     c_mapped_file_size
     c_mapped_file_free
+    c_channel_error_quark
+    c_channel_error_from_errno
     c_channel_open
     c_channel_open_fd
     c_channel_ref

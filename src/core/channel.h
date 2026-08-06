@@ -3,6 +3,7 @@
 
 #include <clib/charset.h>
 #include <clib/macro.h>
+#include <clib/quark.h>
 #include <clib/source.h>
 
 #include <stdbool.h>
@@ -12,6 +13,19 @@
 C_BEGIN_EXTERN_C
 
 typedef struct _CChannel CChannel;
+
+typedef enum
+{
+    C_CHANNEL_ERROR_FBIG = 1,
+    C_CHANNEL_ERROR_INVAL,
+    C_CHANNEL_ERROR_IO,
+    C_CHANNEL_ERROR_ISDIR,
+    C_CHANNEL_ERROR_NOSPC,
+    C_CHANNEL_ERROR_NXIO,
+    C_CHANNEL_ERROR_OVERFLOW,
+    C_CHANNEL_ERROR_PIPE,
+    C_CHANNEL_ERROR_FAILED
+} CChannelError;
 
 typedef enum
 {
@@ -37,6 +51,9 @@ typedef enum
     C_CHANNEL_FLAG_SEEKABLE = 1u << 3,
     C_CHANNEL_FLAG_BUFFERED = 1u << 4
 } CChannelFlags;
+
+C_API CQuark        c_channel_error_quark (void);
+C_API CChannelError c_channel_error_from_errno (int errorNumber);
 
 /** @brief 打开同步文件 Channel。 */
 C_API CChannel* c_channel_open (const char* path, CChannelMode mode);

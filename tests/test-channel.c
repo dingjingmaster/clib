@@ -39,6 +39,29 @@ int main (void)
     int                channelFd;
     bool               buffered;
 
+    assert (c_channel_error_quark () != 0);
+    assert (c_channel_error_from_errno (EINVAL) == C_CHANNEL_ERROR_INVAL);
+    assert (c_channel_error_from_errno (EIO) == C_CHANNEL_ERROR_IO);
+#ifdef EFBIG
+    assert (c_channel_error_from_errno (EFBIG) == C_CHANNEL_ERROR_FBIG);
+#endif
+#ifdef EISDIR
+    assert (c_channel_error_from_errno (EISDIR) == C_CHANNEL_ERROR_ISDIR);
+#endif
+#ifdef ENOSPC
+    assert (c_channel_error_from_errno (ENOSPC) == C_CHANNEL_ERROR_NOSPC);
+#endif
+#ifdef ENXIO
+    assert (c_channel_error_from_errno (ENXIO) == C_CHANNEL_ERROR_NXIO);
+#endif
+#if defined(EOVERFLOW) && (!defined(EFBIG) || EOVERFLOW != EFBIG)
+    assert (c_channel_error_from_errno (EOVERFLOW) == C_CHANNEL_ERROR_OVERFLOW);
+#endif
+#ifdef EPIPE
+    assert (c_channel_error_from_errno (EPIPE) == C_CHANNEL_ERROR_PIPE);
+#endif
+    assert (c_channel_error_from_errno (0) == C_CHANNEL_ERROR_FAILED);
+
     remove (path);
     remove (lifecyclePath);
     channel = c_channel_open (path, C_CHANNEL_WRITE);

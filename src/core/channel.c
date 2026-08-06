@@ -88,6 +88,55 @@ CSource* c_channel_watch (CContext* context, CChannel* channel, short events, CS
 
 static const char gcChannelDefaultTerminator[] = "\n";
 
+CQuark c_channel_error_quark (void)
+{
+    static CQuark quark = C_QUARK_INVALID;
+
+    if (quark == C_QUARK_INVALID)
+        quark = c_quark_from_static_string ("clib-channel-error-quark");
+    return quark;
+}
+
+CChannelError c_channel_error_from_errno (int errorNumber)
+{
+    switch (errorNumber) {
+#ifdef EFBIG
+    case EFBIG:
+        return C_CHANNEL_ERROR_FBIG;
+#endif
+#ifdef EINVAL
+    case EINVAL:
+        return C_CHANNEL_ERROR_INVAL;
+#endif
+#ifdef EIO
+    case EIO:
+        return C_CHANNEL_ERROR_IO;
+#endif
+#ifdef EISDIR
+    case EISDIR:
+        return C_CHANNEL_ERROR_ISDIR;
+#endif
+#ifdef ENOSPC
+    case ENOSPC:
+        return C_CHANNEL_ERROR_NOSPC;
+#endif
+#ifdef ENXIO
+    case ENXIO:
+        return C_CHANNEL_ERROR_NXIO;
+#endif
+#if defined(EOVERFLOW) && (!defined(EFBIG) || EOVERFLOW != EFBIG)
+    case EOVERFLOW:
+        return C_CHANNEL_ERROR_OVERFLOW;
+#endif
+#ifdef EPIPE
+    case EPIPE:
+        return C_CHANNEL_ERROR_PIPE;
+#endif
+    default:
+        return C_CHANNEL_ERROR_FAILED;
+    }
+}
+
 static void c_channel_init_state (CChannel* channel, FILE* stream, CChannelMode mode)
 {
     channel->stream = stream;
