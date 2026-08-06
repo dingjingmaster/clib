@@ -84,10 +84,10 @@ C_API int c_key_file_get_string (const CKeyFile* keyFile, CStringView group, CSt
 /** @brief 获取原始键值副本；语义等同于 get_string。 */
 C_API int c_key_file_get_value (const CKeyFile* keyFile, CStringView group, CStringView key, char** value);
 
-/** @brief 获取 locale 专属字符串；优先读取 key[locale]，不存在时回退到基础 key。 */
+/** @brief 获取 locale 专属字符串；优先读取 key[locale]，locale 为 C 或不存在翻译时回退到基础 key。 */
 C_API int c_key_file_get_locale_string (const CKeyFile* keyFile, CStringView group, CStringView key, CStringView locale,
                                         char** value);
-/** @brief 获取实际命中的 locale；基础 key 回退时返回空字符串。 */
+/** @brief 获取实际命中的 locale；基础 key 回退时返回 C。 */
 C_API int c_key_file_get_locale_for_key (const CKeyFile* keyFile, CStringView group, CStringView key,
                                          CStringView locale, char** result);
 
@@ -140,7 +140,7 @@ C_API int c_key_file_set_string (CKeyFile* keyFile, CStringView group, CStringVi
 /** @brief 设置原始键值；语义等同于 set_string。 */
 C_API int c_key_file_set_value (CKeyFile* keyFile, CStringView group, CStringView key, CStringView value);
 
-/** @brief 设置 locale 专属字符串，序列化键名为 key[locale]。 */
+/** @brief 设置 locale 专属字符串；locale 为 C 时写入基础 key，否则序列化键名为 key[locale]。 */
 C_API int c_key_file_set_locale_string (CKeyFile* keyFile, CStringView group, CStringView key, CStringView locale,
                                         CStringView value);
 
@@ -165,7 +165,7 @@ C_API int c_key_file_set_double (CKeyFile* keyFile, CStringView group, CStringVi
  */
 C_API int c_key_file_set_string_list (CKeyFile* keyFile, CStringView group, CStringView key, const char* const* values,
                                       size_t count);
-/** @brief 设置 locale 专属字符串列表，键名序列化为 key[locale]。 */
+/** @brief 设置 locale 专属字符串列表；locale 为 C 时写入基础 key，否则序列化键名为 key[locale]。 */
 C_API int c_key_file_set_locale_string_list (CKeyFile* keyFile, CStringView group, CStringView key, CStringView locale,
                                              const char* const* values, size_t count);
 /** @brief 设置分号分隔的布尔列表，序列化为 true/false。 */
