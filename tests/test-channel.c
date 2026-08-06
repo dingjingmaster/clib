@@ -481,6 +481,17 @@ int main (void)
     }
     c_free (line);
     c_channel_close (channel);
+    channel = c_channel_open (path, C_CHANNEL_READ);
+    line = preservedLine;
+    errno = 0;
+    if (channel == NULL || c_channel_read_to_end (channel, &line, NULL) != 0 || strcmp (line, "one||two||tail") != 0) {
+        c_free (line == preservedLine ? NULL : line);
+        c_channel_close (channel);
+        remove (path);
+        return 43;
+    }
+    c_free (line);
+    c_channel_close (channel);
     transferred = 23;
     errno = 0;
     if (c_channel_write (NULL, "x", 1, &transferred) != -1 || errno != EINVAL || transferred != 23) {

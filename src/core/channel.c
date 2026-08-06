@@ -477,7 +477,7 @@ int c_channel_read_to_end (CChannel* channel, char** data, size_t* size)
     size_t capacity = 0;
     size_t transferred;
     char   chunk[4096];
-    if (channel == NULL || channel->stream == NULL || !channel->readable || data == NULL || size == NULL) {
+    if (channel == NULL || channel->stream == NULL || !channel->readable || data == NULL) {
         errno = EINVAL;
         return -1;
     }
@@ -523,7 +523,8 @@ int c_channel_read_to_end (CChannel* channel, char** data, size_t* size)
     }
     result[length] = '\0';
     *data = result;
-    *size = length;
+    if (size != NULL)
+        *size = length;
     return 0;
 }
 
