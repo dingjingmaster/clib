@@ -73,6 +73,10 @@ C_API int c_markup_context_get_position (const CMarkupContext* context, size_t* 
 /** @brief 获取当前打开或正在回调处理的元素名；没有打开元素时返回空视图。 */
 C_API int c_markup_context_get_element (const CMarkupContext* context, CStringView* element);
 
+/** @brief 获取当前元素栈；elements 按当前元素到祖先元素排序，count 返回实际栈深。 */
+C_API int c_markup_context_get_element_stack (const CMarkupContext* context, CStringView* elements, size_t capacity,
+                                              size_t* count);
+
 /** @brief 释放 Markup 上下文。 */
 C_API void c_markup_context_free (CMarkupContext* context);
 

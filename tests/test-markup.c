@@ -33,6 +33,23 @@ static void assert_current_markup_element (const CMarkupContext* context, const 
     }
 }
 
+static void assert_current_markup_stack (const CMarkupContext* context, const char* const* expected, size_t count)
+{
+    CStringView elements[4];
+    size_t      actual = 99;
+
+    assert (count <= sizeof (elements) / sizeof (elements[0]));
+    assert (c_markup_context_get_element_stack (context, elements, sizeof (elements) / sizeof (elements[0]), &actual) ==
+            0);
+    assert (actual == count);
+    for (size_t index = 0; index != count; ++index)
+        assert (c_string_view_equal (elements[index], c_string_view_from_cstr (expected[index])));
+
+    actual = 99;
+    assert (c_markup_context_get_element_stack (context, NULL, 0, &actual) == 0);
+    assert (actual == count);
+}
+
 static void on_start (CStringView element, const CStringView* names, const CStringView* values, size_t count,
                       void* userData)
 {
@@ -71,11 +88,15 @@ static void on_element_start (CStringView element, const CStringView* names, con
                               void* userData)
 {
     MarkupElementState* state = userData;
+    const char* const   rootStack[] = {"root"};
+    const char* const   childStack[] = {"child", "root"};
 
     (void)names;
     (void)values;
     (void)count;
     assert_current_markup_element (state->context, state->starts == 0 ? "root" : "child");
+    assert_current_markup_stack (state->context, state->starts == 0 ? rootStack : childStack,
+                                 state->starts == 0 ? 1 : 2);
     assert (c_string_view_equal (element, state->starts == 0 ? c_string_view_from_cstr ("root")
                                                              : c_string_view_from_cstr ("child")));
     ++state->starts;
@@ -84,18 +105,28 @@ static void on_element_start (CStringView element, const CStringView* names, con
 static void on_element_text (CStringView text, void* userData)
 {
     MarkupElementState* state = userData;
+    const char* const   childStack[] = {"child", "root"};
+    CStringView         elements[1];
+    size_t              count = 0;
 
     if (text.size == 0)
         return;
     assert_current_markup_element (state->context, "child");
+    assert_current_markup_stack (state->context, childStack, 2);
+    errno = 0;
+    assert (c_markup_context_get_element_stack (state->context, elements, 1, &count) == -1 && errno == ERANGE &&
+            count == 2);
     ++state->texts;
 }
 
 static void on_element_end (CStringView element, void* userData)
 {
     MarkupElementState* state = userData;
+    const char* const   rootStack[] = {"root"};
+    const char* const   childStack[] = {"child", "root"};
 
     assert_current_markup_element (state->context, state->ends == 0 ? "child" : "root");
+    assert_current_markup_stack (state->context, state->ends == 0 ? childStack : rootStack, state->ends == 0 ? 2 : 1);
     assert (c_string_view_equal (element, state->ends == 0 ? c_string_view_from_cstr ("child")
                                                            : c_string_view_from_cstr ("root")));
     ++state->ends;
@@ -197,15 +228,20 @@ static void test_markup_context_get_element (void)
     assert (context != NULL);
     state.context = context;
     assert_current_markup_element (context, NULL);
+    assert_current_markup_stack (context, NULL, 0);
     assert (c_markup_context_parse (context, c_string_view_from_cstr ("<root><child>text</child></root>")) == 0);
     assert_current_markup_element (context, NULL);
+    assert_current_markup_stack (context, NULL, 0);
     assert (c_markup_context_end_parse (context, &errorOffset) == 0);
     assert_current_markup_element (context, NULL);
+    assert_current_markup_stack (context, NULL, 0);
     assert (state.starts == 2 && state.texts == 1 && state.ends == 2);
     c_markup_context_free (context);
 
     errno = 0;
     assert (c_markup_context_get_element (NULL, &(CStringView){0}) == -1 && errno == EINVAL);
+    errno = 0;
+    assert (c_markup_context_get_element_stack (NULL, NULL, 0, &(size_t){0}) == -1 && errno == EINVAL);
 }
 
 static void test_markup_collect_attributes (void)

@@ -853,6 +853,34 @@ int c_markup_context_get_element (const CMarkupContext* context, CStringView* el
     return 0;
 }
 
+int c_markup_context_get_element_stack (const CMarkupContext* context, CStringView* elements, size_t capacity,
+                                        size_t* count)
+{
+    size_t required;
+
+    if (context == NULL || count == NULL || (capacity != 0 && elements == NULL)) {
+        errno = EINVAL;
+        return -1;
+    }
+    required = context->stackSize;
+    *count = required;
+    if (elements == NULL && capacity == 0)
+        return 0;
+    if (capacity < required) {
+        errno = ERANGE;
+        return -1;
+    }
+    for (size_t index = 0; index != required; ++index) {
+        size_t stackIndex = required - index - 1;
+
+        elements[index] = (CStringView){
+            context->data + context->stack[stackIndex].start,
+            context->stack[stackIndex].size,
+        };
+    }
+    return 0;
+}
+
 void c_markup_context_free (CMarkupContext* context)
 {
     if (context != NULL) {
