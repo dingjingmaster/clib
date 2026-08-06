@@ -2,8 +2,10 @@
 
 #include "ascii.h"
 #include "memory.h"
+#include "path.h"
 #include "quark.h"
 #include "string-util.h"
+#include "system-info.h"
 
 #include "string-view.h"
 #include <clib/string.h>
@@ -751,10 +753,15 @@ int c_option_context_set_callback (COptionContext* context, COptionContextCallba
 int c_option_context_parse (COptionContext* context, int* argc, char*** argv, bool ignoreUnknown)
 {
     size_t index;
+    char*  programName = NULL;
     if (context == NULL || context->parsed) {
         errno = EINVAL;
         return -1;
     }
+    if (argc != NULL && argv != NULL && *argv != NULL && *argc > 0 && (*argv)[0] != NULL)
+        programName = c_path_basename ((*argv)[0]);
+    c_system_set_program_name_once (programName != NULL ? programName : "<unknown>");
+    c_free (programName);
     if (context->mainPreParse != NULL &&
         !context->mainPreParse (&context->mainCallbackGroup, context->mainCallbackData)) {
         errno = EINVAL;

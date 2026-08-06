@@ -1,6 +1,7 @@
 #include <clib/memory.h>
 #include <clib/option.h>
 #include <clib/string-util.h>
+#include <clib/system-info.h>
 
 #include <assert.h>
 #include <errno.h>
@@ -104,8 +105,13 @@ static void test_context (void)
     assert (c_option_context_get_help (context, &help) == 0 &&
             strcmp (help, "context summary\n  -v, --verbose\n  -q, --quiet\ncontext description\n") == 0);
     c_free (help);
+    assert (c_system_set_program_name (NULL) == 0);
+    arguments[0] = "/tmp/clib-option";
     assert (c_option_context_parse (context, &argumentCount, &argumentPointer, false) == 0 && verbose && called &&
             argumentCount == 1);
+    assert (c_system_get_program_name (&help) == 0 && strcmp (help, "clib-option") == 0);
+    c_free (help);
+    arguments[0] = arg0;
     errno = 0;
     assert (c_option_context_parse (context, &argumentCount, &argumentPointer, false) == -1 && errno == EINVAL);
     errno = 0;
@@ -116,6 +122,7 @@ static void test_context (void)
     assert (context != NULL);
     assert (c_option_context_add_entries (context, entries, 2) == 0);
     assert (c_option_context_set_ignore_unknown_options (context, true) == 0);
+    assert (c_system_set_program_name ("pre-set-option") == 0);
     {
         char   unknown[] = "--unknown";
         char*  strv[] = {arg0, unknown, arg1, NULL};
@@ -123,7 +130,10 @@ static void test_context (void)
         verbose = false;
         assert (c_option_context_parse_strv (context, &strvPointer) == 0 && verbose && strv[1] == unknown &&
                 strv[2] == NULL);
+        assert (c_system_get_program_name (&help) == 0 && strcmp (help, "pre-set-option") == 0);
+        c_free (help);
     }
+    assert (c_system_set_program_name (NULL) == 0);
     c_option_context_free (context);
 
     context = c_option_context_new (NULL);
