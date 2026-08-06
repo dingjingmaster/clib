@@ -255,37 +255,6 @@ typedef struct
 #define g_ascii_xdigit_value c_ascii_xdigit_value
 #define g_ascii_strcasecmp c_ascii_strcasecmp
 #define g_ascii_strncasecmp c_ascii_strncasecmp
-
-static inline gchar* g_ascii_strdown (const gchar* str, gssize len)
-{
-    gchar* result;
-    gsize  index;
-
-    if (len < 0)
-        return c_str_ascii_down (str);
-    result = c_strndup (str, (gsize)len);
-    if (result == NULL)
-        return NULL;
-    for (index = 0; index < (gsize)len; ++index)
-        result[index] = (gchar)c_ascii_tolower (result[index]);
-    return result;
-}
-
-static inline gchar* g_ascii_strup (const gchar* str, gssize len)
-{
-    gchar* result;
-    gsize  index;
-
-    if (len < 0)
-        return c_str_ascii_up (str);
-    result = c_strndup (str, (gsize)len);
-    if (result == NULL)
-        return NULL;
-    for (index = 0; index < (gsize)len; ++index)
-        result[index] = (gchar)c_ascii_toupper (result[index]);
-    return result;
-}
-
 #define g_strjoinv c_strjoinv
 #define g_strconcat c_strconcat
 #define g_strdupv c_strdupv

@@ -38,8 +38,6 @@ int main (void)
     gchar* copy = g_strdup ("value");
     gchar* allocated = g_new0 (gchar, 4);
     gchar* joined;
-    gchar* lower;
-    gchar* upper;
     gchar* path;
     gchar* basename;
     gboolean ok;
@@ -167,15 +165,6 @@ int main (void)
         return 45;
     }
     g_strfreev (splitValues);
-    lower = g_ascii_strdown ("AbC", -1);
-    upper = g_ascii_strup ("AbC", -1);
-    if (lower == NULL || upper == NULL || strcmp (lower, "abc") != 0 || strcmp (upper, "ABC") != 0) {
-        g_free (lower);
-        g_free (upper);
-        return 46;
-    }
-    g_free (lower);
-    g_free (upper);
     if (!g_file_set_contents ("clib-compat-file.txt", "file", 4, NULL) ||
         !g_file_get_contents ("clib-compat-file.txt", &fileContents, &fileContentsSize, NULL) ||
         fileContentsSize != 4 || memcmp (fileContents, "file", 4) != 0) {
