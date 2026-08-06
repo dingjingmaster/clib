@@ -96,6 +96,16 @@ int main (void)
                 strcmp (iconMime, "application/octet-stream") == 0);
         c_free (iconHref);
         c_free (iconMime);
+        assert (c_bookmark_file_get_icon (bookmark, c_string_view_from_cstr ("https://example.test/default-icon"),
+                                          &iconHref, NULL) == 0);
+        assert (strcmp (iconHref, "file:///tmp/default.png") == 0);
+        c_free (iconHref);
+        assert (c_bookmark_file_get_icon (bookmark, c_string_view_from_cstr ("https://example.test/default-icon"), NULL,
+                                          &iconMime) == 0);
+        assert (strcmp (iconMime, "application/octet-stream") == 0);
+        c_free (iconMime);
+        assert (c_bookmark_file_get_icon (bookmark, c_string_view_from_cstr ("https://example.test/default-icon"), NULL,
+                                          NULL) == 0);
     }
     assert (c_bookmark_file_add_group (bookmark, c_string_view_from_cstr ("https://example.test/a"),
                                        c_string_view_from_cstr ("work")) == 0);

@@ -810,26 +810,33 @@ int c_bookmark_file_set_icon (CBookmarkFile* bookmark, CStringView uri, CStringV
 int c_bookmark_file_get_icon (const CBookmarkFile* bookmark, CStringView uri, char** href, char** mimeType)
 {
     CBookmarkItem* item = bookmark == NULL ? NULL : c_bookmark_find ((CBookmarkFile*)bookmark, uri);
+    char*          hrefCopy = NULL;
+    char*          mimeTypeCopy = NULL;
 
-    if (href == NULL || mimeType == NULL) {
-        errno = EINVAL;
-        return -1;
-    }
-    *href = NULL;
-    *mimeType = NULL;
+    if (href != NULL)
+        *href = NULL;
+    if (mimeType != NULL)
+        *mimeType = NULL;
     if (item == NULL || c_string_view (item->iconHref).size == 0) {
         errno = ENOENT;
         return -1;
     }
-    *href = c_bookmark_dup (c_string_view (item->iconHref));
-    *mimeType = c_bookmark_dup (c_string_view (item->iconMimeType));
-    if (*href == NULL || *mimeType == NULL) {
-        c_free (*href);
-        c_free (*mimeType);
-        *href = NULL;
-        *mimeType = NULL;
-        return -1;
+    if (href != NULL) {
+        hrefCopy = c_bookmark_dup (c_string_view (item->iconHref));
+        if (hrefCopy == NULL)
+            return -1;
     }
+    if (mimeType != NULL) {
+        mimeTypeCopy = c_bookmark_dup (c_string_view (item->iconMimeType));
+        if (mimeTypeCopy == NULL) {
+            c_free (hrefCopy);
+            return -1;
+        }
+    }
+    if (href != NULL)
+        *href = hrefCopy;
+    if (mimeType != NULL)
+        *mimeType = mimeTypeCopy;
     return 0;
 }
 
