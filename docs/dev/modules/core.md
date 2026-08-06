@@ -1605,7 +1605,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 - `COptionEntry` 增加 GLib 风格 `flags/description/argDescription` 字段和 `C_OPTION_REMAINING`；当前实现 `HIDDEN`、`REVERSE`、help 描述/参数名展示，以及 remaining 字符串数组收集。`CALLBACK`、filename array 和完整 alias/optional callback 语义仍不在当前子集。
 - OptionContext 增加 description、ignore-unknown、strict POSIX 状态入口、NULL 结尾 `parse_strv()`、translate hook 和 `c_option_error_quark()`；strict POSIX 在首个非选项参数后停止解析后续选项，translate hook 只作用于帮助文本的人类可读字符串，不改 option 名称。
 - String util 增加 `c_strjoinv()`、`c_strconcat()`、`c_strv_length()` 与 countless `c_strfreev()`，`glib-compat.h` 映射 `g_strjoinv()`、`g_strconcat()`、`g_strsplit()`、`g_strsplit_set()` 等常见 GLib 字符串向量/拼接/拆分兼容入口。
-- String util 增加 `c_strnfill()`、`c_stpcpy()`、`c_str_is_ascii()`、`c_ascii_strcasecmp()`/`c_ascii_strncasecmp()`、`c_strdupv()`、`c_strv_contains()` 和 `c_strv_equal()`，覆盖高频 GLib 字符串/字符串向量迁移入口。
+- String util 增加 `c_strnfill()`、`c_stpcpy()`、`c_str_is_ascii()`、`c_ascii_strcasecmp()`/`c_ascii_strncasecmp()`、`c_strdupv()`、`c_strv_contains()` 和 `c_strv_equal()`，`glib-compat.h` 增加 `g_ascii_strdown()`/`g_ascii_strup()` 复制转换 wrapper，覆盖高频 GLib 字符串/字符串向量迁移入口；`g_strstrip()`/`g_strchug()`/`g_strchomp()` 的 GLib 原地修改语义与当前 `c_str_*` 拥有型返回语义不一致，暂不映射。
 - ASCII/String util 增加 `c_ascii_is*()`、`c_ascii_tolower/toupper()`、`c_ascii_digit_value/xdigit_value()`、`c_strlcpy()`、`c_strlcat()`、`c_strstr_len()`、`c_strrstr()` 和原地 `c_strreverse()`；`c_strstr_len()` 在长度上限内仍按字符串语义遇 NUL 停止。
 - ByteArray 增加 `ref/unref/steal/find/extend` 入口；`steal`、`to_data`、`to_bytes` 仅在唯一引用时转移底层缓冲，避免多引用对象悬空。
 - `glib-compat.h` 增加数组、指针数组、字节数组、HashTable、GVariant、logging 和 GTestUtils 的安全类型别名及同签名 `g_` 映射；签名不同的 GLib 构造/宏不做硬映射，避免源码迁移时产生静默错参。
