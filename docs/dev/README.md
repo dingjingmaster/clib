@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-06 | L3 | public-contract, config-format, release | core | task | - | 进行中 | GLib 功能对齐 Bookmark application_info count0 删除切片：不做 `g_*` 兼容层，`c_bookmark_file_set_app_info()`/`set_application_info()` 在 count 为 0 时删除指定应用记录，缺失 URI 或应用仍返回 `ENOENT`；Bookmark 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, config-format, datetime, release | core | task | - | 进行中 | GLib 功能对齐 Bookmark add_application 时间戳切片：不做 `g_*` 兼容层，`c_bookmark_file_add_application()` 新增或重复注册应用时写入当前 UTC Unix 秒，重复注册继续递增 count；Bookmark 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, config-format, system, release | core | task | - | 进行中 | GLib 功能对齐 Bookmark add_application 默认应用信息切片：不做 `g_*` 兼容层，`c_bookmark_file_add_application()` 在 name 为空时使用当前应用名/程序名回退，在 exec 为空时生成 `程序名 %u`；Bookmark 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, config-format, release | core | task | - | 进行中 | GLib 功能对齐 KeyFile locale 基础回退来源切片：不做 `g_*` 兼容层，`c_key_file_get_locale_for_key()` 在未命中 locale 专属 key 但命中未翻译基础 key 时返回 `C`，与 `get_locale_string/list()` 的基础值来源一致；KeyFile 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |

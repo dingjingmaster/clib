@@ -850,6 +850,8 @@ int c_bookmark_file_set_app_info (CBookmarkFile* bookmark, CStringView uri, CStr
                                   unsigned count, int64_t stamp)
 {
     CBookmarkItem* item;
+    if (count == 0)
+        return c_bookmark_file_remove_application (bookmark, uri, name);
     if (bookmark == NULL || c_bookmark_add (bookmark, uri, &item) != 0)
         return -1;
     if (c_bookmark_add_application (item, name, exec, count, stamp) != 0)
