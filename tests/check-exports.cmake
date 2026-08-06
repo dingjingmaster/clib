@@ -1241,6 +1241,9 @@ set(
     c_get_codeset
     c_get_locale
     c_get_charset
+    c_get_console_charset
+    c_get_language_names
+    c_get_locale_variants
     c_get_user_data_dir
     c_get_user_config_dir
     c_get_user_cache_dir

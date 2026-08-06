@@ -33,13 +33,20 @@ int main (void)
     }
     assert (c_system_get_console_charset (&value) == 0 && value[0] != '\0');
     c_free (value);
+    assert (c_get_console_charset (&value) == 0 && value[0] != '\0');
+    c_free (value);
     {
         char** values;
         size_t count;
 
         assert (c_system_get_language_names (&values, &count) == 0 && count != 0);
         c_strv_free (values, count);
+        assert (c_get_language_names (&values, &count) == 0 && count != 0);
+        c_strv_free (values, count);
         assert (c_system_get_locale_variants ("en_GB.UTF-8@euro", &values, &count) == 0 && count == 8);
+        assert (strcmp (values[0], "en_GB.UTF-8@euro") == 0 && strcmp (values[7], "en") == 0);
+        c_strv_free (values, count);
+        assert (c_get_locale_variants ("en_GB.UTF-8@euro", &values, &count) == 0 && count == 8);
         assert (strcmp (values[0], "en_GB.UTF-8@euro") == 0 && strcmp (values[7], "en") == 0);
         c_strv_free (values, count);
     }

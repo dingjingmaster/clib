@@ -16,6 +16,7 @@ C_UTILS_FORWARD (c_get_tmp_dir, c_system_get_temp_dir)
 C_UTILS_FORWARD (c_get_current_dir, c_system_get_current_dir)
 C_UTILS_FORWARD (c_get_codeset, c_system_get_codeset)
 C_UTILS_FORWARD (c_get_locale, c_system_get_locale)
+C_UTILS_FORWARD (c_get_console_charset, c_system_get_console_charset)
 C_UTILS_FORWARD (c_get_user_data_dir, c_system_get_user_data_dir)
 C_UTILS_FORWARD (c_get_user_config_dir, c_system_get_user_config_dir)
 C_UTILS_FORWARD (c_get_user_cache_dir, c_system_get_user_cache_dir)
@@ -32,6 +33,7 @@ C_UTILS_FORWARD (c_get_user_state_dir, c_system_get_user_state_dir)
 
 C_UTILS_FORWARD_STRV (c_get_system_data_dirs, c_system_get_system_data_dirs)
 C_UTILS_FORWARD_STRV (c_get_system_config_dirs, c_system_get_system_config_dirs)
+C_UTILS_FORWARD_STRV (c_get_language_names, c_system_get_language_names)
 
 #undef C_UTILS_FORWARD_STRV
 
@@ -48,6 +50,11 @@ int c_get_os_info (const char* key, char** value)
 int c_get_user_special_dir (const char* name, char** value)
 {
     return c_system_get_user_special_dir (name, value);
+}
+
+int c_get_locale_variants (const char* locale, char*** values, size_t* count)
+{
+    return c_system_get_locale_variants (locale, values, count);
 }
 
 int c_get_program_name (char** value)
