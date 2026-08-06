@@ -76,6 +76,7 @@ C_API int c_option_context_add_option_group (COptionContext* context, COptionGro
 C_API int c_option_context_set_main_group (COptionContext* context, COptionGroup* group);
 C_API const COptionGroup* c_option_context_get_main_group (const COptionContext* context);
 C_API const char*         c_option_context_get_summary (const COptionContext* context);
+C_API int                 c_option_context_set_summary (COptionContext* context, const char* summary);
 C_API int                 c_option_context_set_description (COptionContext* context, const char* description);
 C_API const char*         c_option_context_get_description (const COptionContext* context);
 C_API int                 c_option_context_set_help_enabled (COptionContext* context, bool helpEnabled);

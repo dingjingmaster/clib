@@ -81,6 +81,13 @@ static void test_context (void)
 
     context = c_option_context_new ("context summary");
     assert (context != NULL && strcmp (c_option_context_get_summary (context), "context summary") == 0);
+    assert (c_option_context_set_summary (context, "changed summary") == 0);
+    assert (strcmp (c_option_context_get_summary (context), "changed summary") == 0);
+    assert (c_option_context_set_summary (context, NULL) == 0);
+    assert (c_option_context_get_summary (context) == NULL);
+    assert (c_option_context_set_summary (context, "context summary") == 0);
+    errno = 0;
+    assert (c_option_context_set_summary (NULL, "unused") == -1 && errno == EINVAL);
     assert (c_option_context_get_help_enabled (context));
     assert (!c_option_context_get_help_enabled (NULL));
     assert (c_option_context_set_help_enabled (context, false) == 0);
@@ -101,6 +108,8 @@ static void test_context (void)
             argumentCount == 1);
     errno = 0;
     assert (c_option_context_parse (context, &argumentCount, &argumentPointer, false) == -1 && errno == EINVAL);
+    errno = 0;
+    assert (c_option_context_set_summary (context, "late summary") == -1 && errno == EINVAL);
     c_option_context_free (context);
 
     context = c_option_context_new (NULL);

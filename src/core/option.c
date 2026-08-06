@@ -536,6 +536,24 @@ const char* c_option_context_get_summary (const COptionContext* context)
     return context == NULL ? NULL : context->summary;
 }
 
+int c_option_context_set_summary (COptionContext* context, const char* summary)
+{
+    char* copy = NULL;
+
+    if (context == NULL || context->parsed) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (summary != NULL) {
+        copy = c_strdup (summary);
+        if (copy == NULL)
+            return -1;
+    }
+    c_free (context->summary);
+    context->summary = copy;
+    return 0;
+}
+
 int c_option_context_set_description (COptionContext* context, const char* description)
 {
     char* copy = NULL;

@@ -1175,6 +1175,7 @@ set(
     c_option_context_set_main_group
     c_option_context_get_main_group
     c_option_context_get_summary
+    c_option_context_set_summary
     c_option_context_set_description
     c_option_context_get_description
     c_option_context_set_help_enabled
