@@ -729,6 +729,8 @@ static char* c_key_locale_name (CStringView key, CStringView locale)
         errno = EINVAL;
         return NULL;
     }
+    if (locale.size == 1 && locale.data[0] == 'C')
+        return c_key_dup (key);
     if (key.size > SIZE_MAX - locale.size - 3) {
         errno = EOVERFLOW;
         return NULL;

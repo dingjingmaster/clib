@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-06 | L3 | public-contract, config-format, release | core | task | - | 进行中 | GLib 功能对齐 KeyFile locale C 基础键切片：不做 `g_*` 兼容层，`c_key_file_set_locale_string/list(..., "C", ...)` 写入未翻译基础 key，`get_locale_*("C")` 读取基础 key 且 `get_locale_for_key(..., "C")` 报告 `C`；KeyFile 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, random, release | core | task | - | 进行中 | GLib 功能对齐 Random 自动播种对象切片：不做 `g_*` 兼容层，新增 `c_random_new_auto_seeded()`，优先使用系统熵源，熵源失败时回退时间/进程扰动初始化非安全 PRNG；Random 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, io, release | core | task | - | 进行中 | GLib 功能对齐 Channel fd 查询切片：不做 `g_*` 兼容层，新增 `c_channel_get_fd()` 返回 Channel 当前 C runtime fd，`c_channel_get_poll_handle()` 复用该入口；Channel 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, regex, release | core | task | - | 进行中 | GLib 功能对齐 Regex 起始偏移 split 切片：不做 `g_*` 兼容层，新增 `c_regex_split_from()` 从指定 UTF-8 字节边界开始分割且起始偏移前文本不进入结果；Regex 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
