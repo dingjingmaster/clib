@@ -429,6 +429,7 @@ set(
     c_channel_get_line_terminator
     c_channel_read_char
     c_channel_read_to_end
+    c_channel_get_fd
     c_channel_read_line
     c_channel_read_line_full
     c_channel_read_line_utf8

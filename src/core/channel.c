@@ -38,23 +38,37 @@ struct _CChannel
     CCharsetEncoding   encoding;
 };
 
-int c_channel_get_poll_handle (const CChannel* channel, intptr_t* handle)
+int c_channel_get_fd (const CChannel* channel, int* descriptor)
 {
-    int descriptor;
+    int fd;
 
-    if (channel == NULL || channel->stream == NULL || handle == NULL) {
+    if (channel == NULL || channel->stream == NULL || descriptor == NULL) {
         errno = EINVAL;
         return -1;
     }
 #if defined(_WIN32)
-    descriptor = _fileno (channel->stream);
+    fd = _fileno (channel->stream);
 #else
-    descriptor = fileno (channel->stream);
+    fd = fileno (channel->stream);
 #endif
-    if (descriptor < 0) {
+    if (fd < 0) {
         errno = ENOTSUP;
         return -1;
     }
+    *descriptor = fd;
+    return 0;
+}
+
+int c_channel_get_poll_handle (const CChannel* channel, intptr_t* handle)
+{
+    int descriptor;
+
+    if (handle == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_channel_get_fd (channel, &descriptor) != 0)
+        return -1;
     *handle = (intptr_t)descriptor;
     return 0;
 }

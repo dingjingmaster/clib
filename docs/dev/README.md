@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-06 | L3 | public-contract, io, release | core | task | - | 进行中 | GLib 功能对齐 Channel fd 查询切片：不做 `g_*` 兼容层，新增 `c_channel_get_fd()` 返回 Channel 当前 C runtime fd，`c_channel_get_poll_handle()` 复用该入口；Channel 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, regex, release | core | task | - | 进行中 | GLib 功能对齐 Regex 起始偏移 split 切片：不做 `g_*` 兼容层，新增 `c_regex_split_from()` 从指定 UTF-8 字节边界开始分割且起始偏移前文本不进入结果；Regex 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, regex, release | core | task | - | 进行中 | GLib 功能对齐 Regex 起始偏移替换切片：不做 `g_*` 兼容层，新增 `c_regex_replace_from()`/`c_regex_replace_literal_from()` 从指定 UTF-8 字节边界开始替换且保留前缀文本；修正 Regex replace/split 零长度匹配推进时 `c_utf8_next()` 的 codepoint 参数；Regex 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, scanner, release | core | task | - | 进行中 | GLib 功能对齐 Scanner 指定作用域符号遍历切片：不做 `g_*` 兼容层，新增 `c_scanner_scope_foreach_symbol()` 遍历指定 scope 的符号名和值且不改变当前扫描 scope；Scanner 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |

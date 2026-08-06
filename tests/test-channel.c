@@ -35,6 +35,7 @@ int main (void)
     unsigned int       flags;
     long               offset;
     intptr_t           pollHandle;
+    int                channelFd;
 
     remove (path);
     remove (lifecyclePath);
@@ -153,7 +154,8 @@ int main (void)
         remove (path);
         return 44;
     }
-    if (c_channel_get_poll_handle (channel, &pollHandle) != 0 || pollHandle < 0) {
+    if (c_channel_get_poll_handle (channel, &pollHandle) != 0 || pollHandle < 0 ||
+        c_channel_get_fd (channel, &channelFd) != 0 || channelFd < 0 || (intptr_t)channelFd != pollHandle) {
         c_channel_close (channel);
         remove (path);
         return 39;

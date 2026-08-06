@@ -80,6 +80,7 @@ C_API int c_channel_get_line_terminator (const CChannel* channel, CStringView* t
 C_API int c_channel_read_char (CChannel* channel, unsigned char* value);
 /** @brief 读取剩余数据并返回拥有型 NUL 终止字节串；size 可为 NULL。 */
 C_API int      c_channel_read_to_end (CChannel* channel, char** data, size_t* size);
+C_API int      c_channel_get_fd (const CChannel* channel, int* descriptor);
 C_API int      c_channel_get_poll_handle (const CChannel* channel, intptr_t* handle);
 C_API CSource* c_channel_watch (CContext* context, CChannel* channel, short events, CSourceFunc func, void* userData);
 
