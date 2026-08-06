@@ -21,9 +21,12 @@
 #include <clib/test.h>
 #include <clib/types.h>
 #include <clib/variant.h>
+#include <clib/variant-builder.h>
 #include <clib/variant-iterator.h>
+#include <clib/variant-serialize.h>
 
 #include <stdbool.h>
+#include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -76,6 +79,7 @@ typedef CChannelBufferMode GIOChannelBufferMode;
 typedef CCharsetEncoding GCharsetEncoding;
 typedef short GIOCondition;
 typedef CVariant GVariant;
+typedef CVariantBuilder GVariantBuilder;
 typedef CVariantIterator GVariantIter;
 typedef CVariantType GVariantType;
 typedef CVariantClass GVariantClass;
@@ -415,6 +419,11 @@ static inline GIOChannel* g_io_channel_unix_new (int fd)
 #define g_variant_dup_string c_variant_dup_string
 #define g_variant_dup_object_path c_variant_dup_object_path
 #define g_variant_dup_signature c_variant_dup_signature
+#define g_variant_builder_add_value c_variant_builder_add_value
+#define g_variant_builder_end c_variant_builder_end
+#define g_variant_builder_free c_variant_builder_free
+#define g_variant_builder_open c_variant_builder_open
+#define g_variant_builder_close c_variant_builder_close
 #define g_variant_iter_free c_variant_iterator_free
 #define g_variant_iter_copy c_variant_iterator_copy
 #define g_variant_iter_n_children c_variant_iterator_n_children
@@ -425,6 +434,42 @@ static inline GIOChannel* g_io_channel_unix_new (int fd)
 static inline int g_variant_iter_init (GVariantIter** iterator, const GVariant* variant)
 {
     return c_variant_iterator_init (iterator, variant);
+}
+
+static inline int g_variant_builder_add (GVariantBuilder* builder, const gchar* format, ...)
+{
+    va_list   arguments;
+    GVariant* value;
+    int       result;
+
+    if (builder == NULL || format == NULL)
+        return c_variant_builder_add_format (builder, format);
+    va_start (arguments, format);
+    value = c_variant_new_va (format, &arguments);
+    va_end (arguments);
+    if (value == NULL)
+        return -1;
+    result = c_variant_builder_add_value (builder, value);
+    c_variant_unref (value);
+    return result;
+}
+
+static inline int g_variant_builder_add_parsed (GVariantBuilder* builder, const gchar* format, ...)
+{
+    va_list   arguments;
+    GVariant* value;
+    int       result;
+
+    if (builder == NULL || format == NULL)
+        return c_variant_builder_add_parsed (builder, format);
+    va_start (arguments, format);
+    value = c_variant_new_parsed_va (format, &arguments);
+    va_end (arguments);
+    if (value == NULL)
+        return -1;
+    result = c_variant_builder_add_value (builder, value);
+    c_variant_unref (value);
+    return result;
 }
 
 static inline GVariant* g_variant_new_strv (const gchar* const* values, gssize length)

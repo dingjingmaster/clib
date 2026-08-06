@@ -1,8 +1,10 @@
 #include "variant-builder.h"
 
 #include "memory.h"
+#include "variant-serialize.h"
 
 #include <errno.h>
+#include <stdarg.h>
 #include <string.h>
 
 struct _CVariantBuilder
@@ -269,6 +271,51 @@ int c_variant_builder_add (CVariantBuilder* builder, CVariant* value)
         return -1;
     ++builder->size;
     return 0;
+}
+
+int c_variant_builder_add_value (CVariantBuilder* builder, CVariant* value)
+{
+    return c_variant_builder_add (builder, value);
+}
+
+int c_variant_builder_add_format (CVariantBuilder* builder, const char* format, ...)
+{
+    va_list   arguments;
+    CVariant* value;
+    int       result;
+
+    if (builder == NULL || format == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    va_start (arguments, format);
+    value = c_variant_new_va (format, &arguments);
+    va_end (arguments);
+    if (value == NULL)
+        return -1;
+    result = c_variant_builder_add (builder, value);
+    c_variant_unref (value);
+    return result;
+}
+
+int c_variant_builder_add_parsed (CVariantBuilder* builder, const char* format, ...)
+{
+    va_list   arguments;
+    CVariant* value;
+    int       result;
+
+    if (builder == NULL || format == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    va_start (arguments, format);
+    value = c_variant_new_parsed_va (format, &arguments);
+    va_end (arguments);
+    if (value == NULL)
+        return -1;
+    result = c_variant_builder_add (builder, value);
+    c_variant_unref (value);
+    return result;
 }
 
 CVariant* c_variant_builder_end (CVariantBuilder* builder)

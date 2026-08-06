@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-06 | L3 | public-contract, compatibility, variant, release | core | task | - | 进行中 | GLib alignment follow-up P1 GVariant builder 切片：补 `c_variant_builder_add_value()`、`c_variant_builder_add_format()`、`c_variant_builder_add_parsed()`，`glib-compat.h` 增加 builder add/add_value/add_parsed/end/free/open 命名层；阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, concurrency, lifecycle, release | core | task | - | 进行中 | GLib alignment follow-up P1 MainContext/Source 细节：补 `c_context_invoke_full()`/`c_context_get_time()`、`c_idle_add_full()`/`c_timeout_add_full()`、Source static name/get_time/dispose function，并让一次性非 manual Source dispatch 返回 false 后按 ID registry 自动移除；阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, containers, release | core | task | - | 进行中 | GLib alignment follow-up P1 ByteArray/compat 切片：补 `c_byte_array_ref/unref/steal/find/extend`，`to_data/to_bytes/steal` 要求唯一引用；`glib-compat.h` 增加数组、指针数组、字节数组、HashTable 的安全类型别名和同签名 g_ 映射；阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, testing, process, release | core | task | - | 进行中 | GLib alignment follow-up P2 GTest 切片：补 expected message registry、`c_test_fail/skip/incomplete` 当前测试结果入口，以及 `c_test_trap_subprocess*_envp` 显式环境变体；阶段验证继续 |

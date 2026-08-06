@@ -30,12 +30,16 @@ int main (void)
     GVariant* objvVariant;
     GVariant* tupleVariant;
     GVariant* tupleChildren[2];
+    GVariantBuilder* variantBuilder;
+    GVariant* builderTuple;
     GVariantIter* variantIter = NULL;
+    CStringView builderText;
     gchar** duplicatedValues = NULL;
     gchar* typeString = NULL;
     gsize duplicatedCount = 0;
     gboolean iterBool = FALSE;
     gboolean iterHasValue = FALSE;
+    gint64 builderInteger = 0;
     GLogLevelMask mask;
     GCharsetEncoding encoding;
     GMainContext* context;
@@ -113,6 +117,18 @@ int main (void)
     g_variant_unref (tupleVariant);
     g_variant_unref (tupleChildren[0]);
     g_variant_unref (tupleChildren[1]);
+    variantBuilder = c_variant_builder_new_signature ("(sx)");
+    if (variantBuilder == NULL || g_variant_builder_add (variantBuilder, "s", "builder") != 0 ||
+        g_variant_builder_add_parsed (variantBuilder, "i%d", 9) != 0)
+        return 22;
+    builderTuple = g_variant_builder_end (variantBuilder);
+    g_variant_builder_free (variantBuilder);
+    if (builderTuple == NULL || g_variant_get_format (builderTuple, "(sx)", &builderText, &builderInteger) != 0 ||
+        builderText.size != 7 || memcmp (builderText.data, "builder", 7) != 0 || builderInteger != 9) {
+        g_variant_unref (builderTuple);
+        return 23;
+    }
+    g_variant_unref (builderTuple);
     if (g_log_set_always_fatal (G_LOG_MASK_ERROR) != 0 || g_log_get_always_fatal (&mask) != 0 ||
         mask != G_LOG_MASK_ERROR) {
         return 8;

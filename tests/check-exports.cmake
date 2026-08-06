@@ -1428,6 +1428,9 @@ set(
     c_variant_builder_open
     c_variant_builder_open_typed
     c_variant_builder_close
+    c_variant_builder_add_value
+    c_variant_builder_add_format
+    c_variant_builder_add_parsed
     c_variant_dict_new
     c_variant_dict_free
     c_variant_dict_contains
