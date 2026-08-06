@@ -419,6 +419,38 @@ int c_regex_match_info_fetch_all (const CRegexMatchInfo* info, char*** values, s
     return 0;
 }
 
+int c_regex_match_info_fetch_pos (const CRegexMatchInfo* info, size_t index, size_t* start, size_t* end)
+{
+    CRegexCapture capture;
+    CStringView   value;
+
+    if (start == NULL || end == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_regex_match_info_get_capture (info, index, &capture, &value) != 0)
+        return -1;
+    *start = capture.start;
+    *end = capture.end;
+    return 0;
+}
+
+int c_regex_match_info_fetch_named_pos (const CRegexMatchInfo* info, CStringView name, size_t* start, size_t* end)
+{
+    CRegexCapture capture;
+    CStringView   value;
+
+    if (start == NULL || end == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_regex_match_info_get_named_capture (info, name, &capture, &value) != 0)
+        return -1;
+    *start = capture.start;
+    *end = capture.end;
+    return 0;
+}
+
 int c_regex_match_info_next (CRegexMatchInfo* info, bool* matched)
 {
     pcre2_match_data*    matchData;
