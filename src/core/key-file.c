@@ -1071,7 +1071,7 @@ int c_key_file_get_string_list (const CKeyFile* keyFile, CStringView group, CStr
     size_t index;
     bool   escaped = false;
 
-    if (values == NULL || count == NULL) {
+    if (values == NULL) {
         errno = EINVAL;
         return -1;
     }
@@ -1081,7 +1081,12 @@ int c_key_file_get_string_list (const CKeyFile* keyFile, CStringView group, CStr
         c_free (text);
         return -1;
     }
-    result = c_calloc_array (fieldCount, sizeof (*result));
+    if (fieldCount == SIZE_MAX) {
+        c_free (text);
+        errno = EOVERFLOW;
+        return -1;
+    }
+    result = c_calloc_array (fieldCount + 1, sizeof (*result));
     if (result == NULL) {
         c_free (text);
         return -1;
@@ -1162,7 +1167,8 @@ int c_key_file_get_string_list (const CKeyFile* keyFile, CStringView group, CStr
     }
     c_free (text);
     *values = result;
-    *count = fieldCount;
+    if (count != NULL)
+        *count = fieldCount;
     return 0;
 }
 
@@ -1173,7 +1179,7 @@ int c_key_file_get_locale_string_list (const CKeyFile* keyFile, CStringView grou
     char* localeKey = NULL;
     int   result;
 
-    if (values == NULL || count == NULL) {
+    if (values == NULL) {
         errno = EINVAL;
         return -1;
     }

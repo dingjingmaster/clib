@@ -187,6 +187,10 @@ static void test_key_file_round_trip (void)
                 valueCount == 3);
         assert (strcmp (values[0], "a;b") == 0 && strcmp (values[1], "c\\d") == 0 && strcmp (values[2], "") == 0);
         c_strv_free (values, valueCount);
+        assert (c_key_file_get_string_list (keyFile, c_string_view_from_cstr ("new"), c_string_view_from_cstr ("list"),
+                                            &values, NULL) == 0 &&
+                c_strv_length ((const char* const*)values) == 3 && strcmp (values[0], "a;b") == 0);
+        c_strfreev (values);
         assert (c_key_file_set_string_list (keyFile, c_string_view_from_cstr ("new"),
                                             c_string_view_from_cstr ("escaped-list"), (const char* const*)escapedList,
                                             4) == 0);
@@ -207,6 +211,11 @@ static void test_key_file_round_trip (void)
                                                        c_string_view_from_cstr ("fr"), &values, &valueCount) == 0 &&
                     valueCount == 2 && strcmp (values[0], "bonjour") == 0 && strcmp (values[1], "salut") == 0);
             c_strv_free (values, valueCount);
+            assert (c_key_file_get_locale_string_list (keyFile, c_string_view_from_cstr ("new"),
+                                                       c_string_view_from_cstr ("greeting"),
+                                                       c_string_view_from_cstr ("fr"), &values, NULL) == 0 &&
+                    c_strv_length ((const char* const*)values) == 2 && strcmp (values[0], "bonjour") == 0);
+            c_strfreev (values);
         }
         assert (c_key_file_set_boolean_list (keyFile, c_string_view_from_cstr ("new"),
                                              c_string_view_from_cstr ("flags"), flags, 3) == 0);
