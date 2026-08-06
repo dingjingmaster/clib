@@ -58,7 +58,7 @@ C_API size_t c_bookmark_file_size (const CBookmarkFile* bookmark);
 /** @brief 获取 Bookmark 条目数量；GLib 兼容命名入口。 */
 C_API size_t c_bookmark_file_get_size (const CBookmarkFile* bookmark);
 /**
- * @brief 获取 URI 快照；结果使用 c_strv_free() 释放。
+ * @brief 获取 URI 快照；count 可为 NULL，结果使用 c_strv_free() 或 c_strfreev() 释放。
  * @note 结果按文件中的条目顺序返回；失败时不修改输出参数。
  */
 C_API int c_bookmark_file_get_uris (const CBookmarkFile* bookmark, char*** values, size_t* count);

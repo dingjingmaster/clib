@@ -297,6 +297,9 @@ int main (void)
         assert (c_bookmark_file_get_uris (bookmark, &uris, &count) == 0 && count == 1);
         assert (strcmp (uris[0], "https://example.test/a") == 0);
         c_strv_free (uris, count);
+        assert (c_bookmark_file_get_uris (bookmark, &uris, NULL) == 0 &&
+                c_strv_length ((const char* const*)uris) == 1 && strcmp (uris[0], "https://example.test/a") == 0);
+        c_strfreev (uris);
     }
     assert (c_bookmark_file_remove_application (bookmark, c_string_view_from_cstr ("https://example.test/a"),
                                                 c_string_view_from_cstr ("clib")) == 0);

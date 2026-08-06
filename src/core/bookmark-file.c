@@ -674,12 +674,16 @@ int c_bookmark_file_get_uris (const CBookmarkFile* bookmark, char*** values, siz
     char** result;
     size_t index;
 
-    if (bookmark == NULL || values == NULL || count == NULL) {
+    if (bookmark == NULL || values == NULL) {
         errno = EINVAL;
         return -1;
     }
-    result = c_calloc_array (bookmark->size, sizeof (*result));
-    if (bookmark->size != 0 && result == NULL)
+    if (bookmark->size == SIZE_MAX) {
+        errno = EOVERFLOW;
+        return -1;
+    }
+    result = c_calloc_array (bookmark->size + 1, sizeof (*result));
+    if (result == NULL)
         return -1;
     for (index = 0; index < bookmark->size; ++index) {
         result[index] = c_strdup (bookmark->items[index].uri);
@@ -689,7 +693,8 @@ int c_bookmark_file_get_uris (const CBookmarkFile* bookmark, char*** values, siz
         }
     }
     *values = result;
-    *count = bookmark->size;
+    if (count != NULL)
+        *count = bookmark->size;
     return 0;
 }
 
