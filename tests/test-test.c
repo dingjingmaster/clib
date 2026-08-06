@@ -82,6 +82,11 @@ static void global_data_func (const void* data)
     global_data_count += *(const int*)data;
 }
 
+static void global_fail_func (void)
+{
+    c_test_fail ();
+}
+
 static void fixture_setup (void* fixture, const void* data)
 {
     Fixture* fixtureData = (Fixture*)fixture;
@@ -138,11 +143,19 @@ int main (void)
     CTestTrapResult     trapOutputResult;
     const char*         trapStdout;
     const char*         trapStderr;
+    const char*         expectedDomain;
+    const char*         expectedPattern;
+    int                 expectedLevel;
     int                 globalData = 5;
+    const char*         trapEnvp[] = {"CLIB_TRAP_ENV=trap-env", NULL};
 #if defined(_WIN32)
     const char*         trapOutputArgs[] = {"cmd", "/C", "echo trap-out&&echo trap-err 1>&2", NULL};
+    const char*         trapEnvExecutable = trapExecutable;
+    const char*         trapEnvArgs[] = {"cmd", "/C", "echo %CLIB_TRAP_ENV%", NULL};
 #else
     const char*         trapOutputArgs[] = {"sh", "-c", "printf trap-out; printf trap-err >&2", NULL};
+    const char*         trapEnvExecutable = "/bin/sh";
+    const char*         trapEnvArgs[] = {"sh", "-c", "printf %s \"$CLIB_TRAP_ENV\"", NULL};
 #endif
 
     assert (runner != NULL);
@@ -206,6 +219,19 @@ int main (void)
     assert (c_test_trap_assert_stderr (&trapOutputResult, "trap-err") == 0);
     assert (c_test_trap_assert_failed (&trapOutputResult) == -1);
     c_test_trap_result_clear (&trapOutputResult);
+    assert (c_test_trap_subprocess_full_envp (trapEnvExecutable, trapEnvArgs, 3, trapEnvp, 5000, &trapOutputResult) == 0);
+    assert (c_test_trap_assert_passed (&trapOutputResult) == 0);
+    assert (c_test_trap_assert_stdout (&trapOutputResult, "trap-env") == 0);
+    c_test_trap_result_clear (&trapOutputResult);
+    assert (c_test_expect_message ("domain", 4, "*expected*") == 0);
+    assert (c_test_expected_message_count () == 1);
+    assert (c_test_get_expected_message (0, &expectedDomain, &expectedLevel, &expectedPattern) == 0);
+    assert (strcmp (expectedDomain, "domain") == 0 && expectedLevel == 4 && strcmp (expectedPattern, "*expected*") == 0);
+    assert (c_test_clear_expected_messages () == 0);
+    assert (c_test_expected_message_count () == 0);
+    assert (c_test_fail () == C_TEST_RESULT_FAIL);
+    assert (c_test_skip ("reason") == C_TEST_RESULT_SKIP);
+    assert (c_test_incomplete ("todo") == C_TEST_RESULT_INCOMPLETE);
     assert (c_test_runner_add (runner, "pass", pass, runner) == 0);
     assert (c_test_runner_add (runner, "fail", fail, NULL) == 0);
     assert (c_test_runner_size (runner) == 2);
@@ -247,5 +273,8 @@ int main (void)
     assert (c_test_run () == 0);
     assert (global_func_count == 1);
     assert (global_data_count == 5);
+    assert (c_test_init () == 0);
+    assert (c_test_add_func ("/global/fail", global_fail_func) == 0);
+    assert (c_test_run () == -1);
     return 0;
 }

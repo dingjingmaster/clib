@@ -804,6 +804,8 @@ set(
     c_test_rand_double_range
     c_test_trap_subprocess
     c_test_trap_subprocess_full
+    c_test_trap_subprocess_envp
+    c_test_trap_subprocess_full_envp
     c_test_trap_has_passed
     c_test_trap_has_failed
     c_test_trap_get_stdout
@@ -823,6 +825,13 @@ set(
     c_test_summary
     c_test_bug_base
     c_test_bug
+    c_test_expect_message
+    c_test_expected_message_count
+    c_test_get_expected_message
+    c_test_clear_expected_messages
+    c_test_fail
+    c_test_skip
+    c_test_incomplete
     c_test_suite_new
     c_test_suite_free
     c_test_suite_add_case

@@ -62,6 +62,20 @@ typedef struct
     size_t                capacity;
 } CTestPerfResultList;
 
+typedef struct
+{
+    char* domain;
+    int   level;
+    char* pattern;
+} CTestExpectedMessageEntry;
+
+typedef struct
+{
+    CTestExpectedMessageEntry* entries;
+    size_t                     size;
+    size_t                     capacity;
+} CTestExpectedMessageList;
+
 typedef struct _CTestDestroyEntry CTestDestroyEntry;
 
 struct _CTestDestroyEntry
@@ -75,10 +89,12 @@ static CTimer c_test_user_timer;
 static bool   c_test_user_timer_initialized;
 static double c_test_user_timer_stamp;
 static CTestPerfResultList c_test_perf_results;
+static CTestExpectedMessageList c_test_expected_messages;
 static CTestDestroyEntry*  c_test_destroy_queue;
 static size_t              c_test_destroy_queue_size;
 static CRandom*            c_test_random;
 static CTestRunner*        c_test_default_runner;
+static CTestResult         c_test_current_result = C_TEST_RESULT_PASS;
 
 typedef struct
 {
@@ -192,6 +208,70 @@ static void c_test_perf_result_list_clear (CTestPerfResultList* list)
     list->capacity = 0;
 }
 
+static void c_test_expected_message_list_clear (CTestExpectedMessageList* list)
+{
+    size_t index;
+
+    if (list == NULL) {
+        return;
+    }
+    for (index = 0; index < list->size; ++index) {
+        c_free (list->entries[index].domain);
+        c_free (list->entries[index].pattern);
+    }
+    c_free (list->entries);
+    list->entries = NULL;
+    list->size = 0;
+    list->capacity = 0;
+}
+
+static int c_test_expected_message_list_append (CTestExpectedMessageList* list, const char* domain, int level,
+                                                const char* pattern)
+{
+    CTestExpectedMessageEntry* entries;
+    size_t                     capacity;
+    char*                      domainCopy = NULL;
+    char*                      patternCopy;
+
+    if (list == NULL || pattern == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (domain != NULL) {
+        domainCopy = c_strdup (domain);
+        if (domainCopy == NULL) {
+            return -1;
+        }
+    }
+    patternCopy = c_strdup (pattern);
+    if (patternCopy == NULL) {
+        c_free (domainCopy);
+        return -1;
+    }
+    if (list->size == list->capacity) {
+        capacity = list->capacity == 0 ? 4 : list->capacity * 2;
+        if (capacity < list->capacity || capacity > SIZE_MAX / sizeof (*entries)) {
+            c_free (domainCopy);
+            c_free (patternCopy);
+            errno = ERANGE;
+            return -1;
+        }
+        entries = (CTestExpectedMessageEntry*)c_realloc (list->entries, capacity * sizeof (*entries));
+        if (entries == NULL) {
+            c_free (domainCopy);
+            c_free (patternCopy);
+            return -1;
+        }
+        list->entries = entries;
+        list->capacity = capacity;
+    }
+    list->entries[list->size].domain = domainCopy;
+    list->entries[list->size].level = level;
+    list->entries[list->size].pattern = patternCopy;
+    ++list->size;
+    return 0;
+}
+
 static int c_test_perf_result_list_append (CTestPerfResultList* list, CTestPerfResultKind kind, double quantity,
                                            const char* message)
 {
@@ -262,20 +342,39 @@ static int c_test_capture_append (char** text, size_t* size, const char* data, s
     return 0;
 }
 
+static void c_test_current_result_reset (void)
+{
+    c_test_current_result = C_TEST_RESULT_PASS;
+}
+
+static CTestResult c_test_current_result_take (void)
+{
+    CTestResult result = c_test_current_result;
+
+    c_test_current_result = C_TEST_RESULT_PASS;
+    return result;
+}
+
 static int c_test_simple_thunk_run (void* userData)
 {
     CTestSimpleThunk* thunk = (CTestSimpleThunk*)userData;
+    CTestResult       result;
 
+    c_test_current_result_reset ();
     thunk->func ();
-    return 0;
+    result = c_test_current_result_take ();
+    return result == C_TEST_RESULT_PASS ? 0 : (int)result + 1;
 }
 
 static int c_test_data_thunk_run (void* userData)
 {
     CTestDataThunk* thunk = (CTestDataThunk*)userData;
+    CTestResult     result;
 
+    c_test_current_result_reset ();
     thunk->func (thunk->userData);
-    return 0;
+    result = c_test_current_result_take ();
+    return result == C_TEST_RESULT_PASS ? 0 : (int)result + 1;
 }
 
 static void c_test_thunk_free (void* data)
@@ -432,6 +531,7 @@ static CTestResult c_test_runner_entry_result (const CTestEntry* entry)
     int result;
     void* fixture;
 
+    c_test_current_result_reset ();
     if (entry->testCase != NULL) {
         fixture = NULL;
         if (entry->testCase->fixtureSize != 0) {
@@ -445,12 +545,14 @@ static CTestResult c_test_runner_entry_result (const CTestEntry* entry)
         if (entry->testCase->teardown != NULL)
             entry->testCase->teardown (fixture, entry->testCase->userData);
         c_free (fixture);
-        return C_TEST_RESULT_PASS;
+        return c_test_current_result_take ();
     }
 
     if (entry->resultFunc != NULL)
         return entry->resultFunc (entry->userData);
     result = entry->func (entry->userData);
+    if (result >= (int)C_TEST_RESULT_FAIL + 1 && result <= (int)C_TEST_RESULT_INCOMPLETE + 1)
+        return (CTestResult)(result - 1);
     return result == 0 ? C_TEST_RESULT_PASS : C_TEST_RESULT_FAIL;
 }
 
@@ -856,7 +958,7 @@ int c_test_rand_double_range (double rangeStart, double rangeEnd, double* value)
 int c_test_trap_subprocess (const char* executable, const char* const* argv, size_t argc, uint32_t timeoutMs,
                             CTestTrapResult* result)
 {
-    if (c_test_trap_subprocess_full (executable, argv, argc, timeoutMs, result) != 0) {
+    if (c_test_trap_subprocess_full_envp (executable, argv, argc, NULL, timeoutMs, result) != 0) {
         return -1;
     }
     c_free (result->stdoutData);
@@ -868,6 +970,25 @@ int c_test_trap_subprocess (const char* executable, const char* const* argv, siz
 
 int c_test_trap_subprocess_full (const char* executable, const char* const* argv, size_t argc, uint32_t timeoutMs,
                                  CTestTrapResult* result)
+{
+    return c_test_trap_subprocess_full_envp (executable, argv, argc, NULL, timeoutMs, result);
+}
+
+int c_test_trap_subprocess_envp (const char* executable, const char* const* argv, size_t argc,
+                                 const char* const* envp, uint32_t timeoutMs, CTestTrapResult* result)
+{
+    if (c_test_trap_subprocess_full_envp (executable, argv, argc, envp, timeoutMs, result) != 0) {
+        return -1;
+    }
+    c_free (result->stdoutData);
+    c_free (result->stderrData);
+    result->stdoutData = NULL;
+    result->stderrData = NULL;
+    return 0;
+}
+
+int c_test_trap_subprocess_full_envp (const char* executable, const char* const* argv, size_t argc,
+                                      const char* const* envp, uint32_t timeoutMs, CTestTrapResult* result)
 {
     CProcess* process;
     int       exitCode;
@@ -891,7 +1012,8 @@ int c_test_trap_subprocess_full (const char* executable, const char* const* argv
         return -1;
     }
     deadline += (int64_t)timeoutMs * 1000;
-    process = c_process_spawn_search_path_with_pipes (executable, argv, argc, NULL);
+    process = envp == NULL ? c_process_spawn_search_path_with_pipes (executable, argv, argc, NULL)
+                           : c_process_spawn_with_pipes (executable, argv, argc, envp);
     if (process == NULL)
         return -1;
     (void)c_process_close_stdin (process);
@@ -1197,6 +1319,56 @@ int c_test_bug (const char* bugUriSnippet)
     if (c_test_ensure_default_runner () != 0)
         return -1;
     return c_test_runner_bug (c_test_default_runner, bugUriSnippet);
+}
+
+int c_test_expect_message (const char* logDomain, int logLevel, const char* pattern)
+{
+    return c_test_expected_message_list_append (&c_test_expected_messages, logDomain, logLevel, pattern);
+}
+
+size_t c_test_expected_message_count (void)
+{
+    return c_test_expected_messages.size;
+}
+
+int c_test_get_expected_message (size_t index, const char** logDomain, int* logLevel, const char** pattern)
+{
+    if (logDomain == NULL || logLevel == NULL || pattern == NULL || index >= c_test_expected_messages.size) {
+        errno = EINVAL;
+        return -1;
+    }
+    *logDomain = c_test_expected_messages.entries[index].domain != NULL ? c_test_expected_messages.entries[index].domain : "";
+    *logLevel = c_test_expected_messages.entries[index].level;
+    *pattern = c_test_expected_messages.entries[index].pattern;
+    return 0;
+}
+
+int c_test_clear_expected_messages (void)
+{
+    c_test_expected_message_list_clear (&c_test_expected_messages);
+    return 0;
+}
+
+CTestResult c_test_fail (void)
+{
+    c_test_current_result = C_TEST_RESULT_FAIL;
+    return C_TEST_RESULT_FAIL;
+}
+
+CTestResult c_test_skip (const char* reason)
+{
+    if (reason != NULL)
+        (void)c_test_message (reason);
+    c_test_current_result = C_TEST_RESULT_SKIP;
+    return C_TEST_RESULT_SKIP;
+}
+
+CTestResult c_test_incomplete (const char* reason)
+{
+    if (reason != NULL)
+        (void)c_test_message (reason);
+    c_test_current_result = C_TEST_RESULT_INCOMPLETE;
+    return C_TEST_RESULT_INCOMPLETE;
 }
 
 CTestSuite* c_test_suite_new (const char* name)

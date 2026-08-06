@@ -82,6 +82,12 @@ C_API int          c_test_trap_subprocess (const char* executable, const char* c
                                            uint32_t timeoutMs, CTestTrapResult* result);
 C_API int          c_test_trap_subprocess_full (const char* executable, const char* const* argv, size_t argc,
                                                 uint32_t timeoutMs, CTestTrapResult* result);
+C_API int          c_test_trap_subprocess_envp (const char* executable, const char* const* argv, size_t argc,
+                                                const char* const* envp, uint32_t timeoutMs,
+                                                CTestTrapResult* result);
+C_API int          c_test_trap_subprocess_full_envp (const char* executable, const char* const* argv, size_t argc,
+                                                     const char* const* envp, uint32_t timeoutMs,
+                                                     CTestTrapResult* result);
 C_API bool         c_test_trap_has_passed (const CTestTrapResult* result);
 C_API bool         c_test_trap_has_failed (const CTestTrapResult* result);
 C_API int          c_test_trap_get_stdout (const CTestTrapResult* result, const char** output);
@@ -101,6 +107,14 @@ C_API int          c_test_message (const char* message);
 C_API int          c_test_summary (const char* summary);
 C_API int          c_test_bug_base (const char* uriPattern);
 C_API int          c_test_bug (const char* bugUriSnippet);
+C_API int          c_test_expect_message (const char* logDomain, int logLevel, const char* pattern);
+C_API size_t       c_test_expected_message_count (void);
+C_API int          c_test_get_expected_message (size_t index, const char** logDomain, int* logLevel,
+                                                const char** pattern);
+C_API int          c_test_clear_expected_messages (void);
+C_API CTestResult  c_test_fail (void);
+C_API CTestResult  c_test_skip (const char* reason);
+C_API CTestResult  c_test_incomplete (const char* reason);
 C_API CTestSuite*  c_test_suite_new (const char* name);
 C_API void         c_test_suite_free (CTestSuite* suite);
 C_API int          c_test_suite_add_case (CTestSuite* suite, CTestCase* testCase);
