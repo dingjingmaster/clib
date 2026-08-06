@@ -1,5 +1,5 @@
-#include <clib/memory.h>
 #include <clib/bytes.h>
+#include <clib/memory.h>
 #include <clib/string.h>
 #include <clib/variant-serialize.h>
 
@@ -112,14 +112,17 @@ int main (void)
     appendedString = c_string_new ("prefix:");
     assert (appendedString != NULL);
     assert (c_variant_print_string (tuple, appendedString) == appendedString &&
-            strcmp (c_string_data (appendedString), "prefix:t4{b1i-9223372036854775808u18446744073709551615s4:a:b\n}") ==
-                0);
+            strcmp (c_string_data (appendedString),
+                    "prefix:t4{b1i-9223372036854775808u18446744073709551615s4:a:b\n}") == 0);
     c_string_free (printedString);
     c_string_free (appendedString);
     parsed = c_variant_from_text (c_string_view_from_cstr ("s3:ab"), &errorOffset);
     assert (parsed == NULL && errorOffset == 3);
     parsed = c_variant_parse_text_typed (C_VARIANT_TYPE_INT64, c_string_view_from_cstr ("i7"), &errorOffset);
     assert (parsed != NULL && c_variant_type (parsed) == C_VARIANT_TYPE_INT64);
+    c_variant_unref (parsed);
+    parsed = c_variant_parse_text_typed (C_VARIANT_TYPE_INT64, c_string_view_from_cstr (" \t\n i7 \r\n"), &errorOffset);
+    assert (parsed != NULL && c_variant_get_int64 (parsed, &formattedInteger) == 0 && formattedInteger == 7);
     c_variant_unref (parsed);
     parsed = c_variant_parse_text_typed (C_VARIANT_TYPE_STRING, c_string_view_from_cstr ("i7"), &errorOffset);
     assert (parsed == NULL && errno == EINVAL);

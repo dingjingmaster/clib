@@ -436,6 +436,12 @@ static int c_variant_parse_size (CVariantParseState* state, size_t* value)
     return 0;
 }
 
+static void c_variant_parse_skip_space (CVariantParseState* state)
+{
+    while (state->offset < state->size && c_ascii_isspace ((char)state->data[state->offset]))
+        ++state->offset;
+}
+
 static CVariant* c_variant_parse_text_value (CVariantParseState* state)
 {
     unsigned char tag;
@@ -1189,7 +1195,11 @@ static CVariant* c_variant_parse (CStringView data, bool binary, size_t* errorOf
         }
         state.offset = 4;
     }
+    if (!binary)
+        c_variant_parse_skip_space (&state);
     result = binary ? c_variant_parse_binary_value (&state) : c_variant_parse_text_value (&state);
+    if (result != NULL && !binary)
+        c_variant_parse_skip_space (&state);
     if (result != NULL && state.offset != state.size) {
         c_variant_unref (result);
         result = NULL;
