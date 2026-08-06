@@ -424,6 +424,49 @@ static bool c_variant_basic_type_valid (CVariantType type)
            type == C_VARIANT_TYPE_SIGNATURE;
 }
 
+static CVariantType c_variant_basic_type_from_format (const char* start, const char* end)
+{
+    char tag;
+
+    if (start == NULL || end == NULL || end <= start)
+        return C_VARIANT_TYPE_INVALID;
+    if (*start == '&')
+        ++start;
+    if (start + 1 != end)
+        return C_VARIANT_TYPE_INVALID;
+    tag = *start;
+    switch (tag) {
+    case 'b':
+        return C_VARIANT_TYPE_BOOLEAN;
+    case 'y':
+        return C_VARIANT_TYPE_BYTE;
+    case 'n':
+        return C_VARIANT_TYPE_INT16;
+    case 'q':
+        return C_VARIANT_TYPE_UINT16;
+    case 'i':
+        return C_VARIANT_TYPE_INT32;
+    case 'u':
+        return C_VARIANT_TYPE_UINT32;
+    case 'h':
+        return C_VARIANT_TYPE_HANDLE;
+    case 'x':
+        return C_VARIANT_TYPE_INT64;
+    case 't':
+        return C_VARIANT_TYPE_UINT64;
+    case 'd':
+        return C_VARIANT_TYPE_DOUBLE;
+    case 's':
+        return C_VARIANT_TYPE_STRING;
+    case 'o':
+        return C_VARIANT_TYPE_OBJECT_PATH;
+    case 'g':
+        return C_VARIANT_TYPE_SIGNATURE;
+    default:
+        return C_VARIANT_TYPE_INVALID;
+    }
+}
+
 static bool c_variant_format_scan_one (const char** cursor, int depth)
 {
     char tag;
@@ -611,9 +654,31 @@ static CVariant* c_variant_new_format_va (const char** cursor, va_list* argument
     case 'v':
         child = va_arg (*arguments, CVariant*);
         return c_variant_new_variant (child);
-    case 'm':
+    case 'm': {
+        const char*  childStart = *cursor;
+        const char*  childEnd;
+        CVariantType childType;
+
+        if (!c_variant_format_scan_one (cursor, depth + 1)) {
+            errno = EINVAL;
+            return NULL;
+        }
+        childEnd = *cursor;
         child = va_arg (*arguments, CVariant*);
+        if (child == NULL) {
+            childType = c_variant_basic_type_from_format (childStart, childEnd);
+            if (childType == C_VARIANT_TYPE_INVALID) {
+                errno = EINVAL;
+                return NULL;
+            }
+            return c_variant_new_maybe_empty (childType);
+        }
+        if (!c_variant_matches_format (child, childStart, childEnd)) {
+            errno = EINVAL;
+            return NULL;
+        }
         return c_variant_new_maybe (child);
+    }
     case 'a': {
         const char* elementStart = *cursor;
         const char* elementEnd;
@@ -1496,8 +1561,35 @@ static int c_variant_get_format_va (const CVariant* variant, const char** cursor
     }
     case 'v':
         return c_variant_get_variant (variant, va_arg (*arguments, CVariant**));
-    case 'm':
-        return c_variant_get_maybe (variant, va_arg (*arguments, CVariant**));
+    case 'm': {
+        const char*  childStart = *cursor;
+        const char*  childEnd;
+        CVariantType childType;
+        CVariant**   output;
+
+        if (!c_variant_format_scan_one (cursor, depth + 1) || variant->type != C_VARIANT_TYPE_MAYBE) {
+            errno = EINVAL;
+            return -1;
+        }
+        childEnd = *cursor;
+        childType = c_variant_basic_type_from_format (childStart, childEnd);
+        if (variant->value.wrapper.child == NULL) {
+            if (childType == C_VARIANT_TYPE_INVALID || variant->value.wrapper.childType != childType) {
+                errno = EINVAL;
+                return -1;
+            }
+        } else if (!c_variant_matches_format (variant->value.wrapper.child, childStart, childEnd)) {
+            errno = EINVAL;
+            return -1;
+        }
+        output = va_arg (*arguments, CVariant**);
+        if (output == NULL) {
+            errno = EINVAL;
+            return -1;
+        }
+        *output = variant->value.wrapper.child == NULL ? NULL : c_variant_ref (variant->value.wrapper.child);
+        return variant->value.wrapper.child == NULL || *output != NULL ? 0 : -1;
+    }
     case 'a': {
         const char* elementStart = *cursor;
         const char* elementEnd;

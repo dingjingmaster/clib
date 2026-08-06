@@ -282,8 +282,11 @@ int main (void)
             CVariant*   wildcard = c_variant_new_format ("?", integerValue);
             CVariant*   caretArray = c_variant_new_format ("^as", strv);
             CVariant*   signatureArray = c_variant_new_format ("^ag", sigv);
+            CVariant*   formattedMaybe = c_variant_new_format ("ms", NULL);
+            CVariant*   wrongMaybe = c_variant_new_format ("mx", stringValue);
             CVariant*   embeddedOut = NULL;
             CVariant*   wildcardOut = NULL;
+            CVariant*   maybeOut = stringValue;
 
             assert (embedded != NULL && c_variant_get_format (embedded, "@s", &embeddedOut) == 0 &&
                     embeddedOut == stringValue);
@@ -297,6 +300,9 @@ int main (void)
             assert (signatureArray != NULL && c_variant_get_format (signatureArray, "^ag", &extractedSigv) == 0 &&
                     strcmp (extractedSigv[0], "s") == 0 && strcmp (extractedSigv[1], "a{sv}") == 0 &&
                     extractedSigv[2] == NULL);
+            assert (formattedMaybe != NULL && c_variant_get_format (formattedMaybe, "ms", &maybeOut) == 0 &&
+                    maybeOut == NULL);
+            assert (wrongMaybe == NULL && errno == EINVAL);
             c_strfreev (extractedSigv);
             c_strfreev (extractedStrv);
             c_variant_unref (embeddedOut);
@@ -305,6 +311,7 @@ int main (void)
             c_variant_unref (wildcard);
             c_variant_unref (caretArray);
             c_variant_unref (signatureArray);
+            c_variant_unref (formattedMaybe);
         }
         assert (c_variant_dup_children (formatted, &extracted, &extractedCount) == 0 && extractedCount == 2);
         c_variant_unref (extracted[0]);
