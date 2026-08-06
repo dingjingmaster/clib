@@ -132,11 +132,12 @@ int main (void)
     {
         char*    exec = NULL;
         unsigned count = 0;
+        int64_t  stamp = 0;
 
         assert (c_bookmark_file_get_application_info (
                     bookmark, c_string_view_from_cstr ("https://example.test/default-app"),
-                    c_string_view_from_cstr ("Bookmark App"), &exec, &count, NULL) == 0);
-        assert (strcmp (exec, "bookmark-tool %u") == 0 && count == 1);
+                    c_string_view_from_cstr ("Bookmark App"), &exec, &count, &stamp) == 0);
+        assert (strcmp (exec, "bookmark-tool %u") == 0 && count == 1 && stamp != 0);
         c_free (exec);
     }
     assert (c_system_set_application_name (NULL) == 0);
@@ -272,7 +273,7 @@ int main (void)
                                                  c_string_view_from_cstr ("clib2 %u")) == 0);
         assert (c_bookmark_file_get_application_info (bookmark, c_string_view_from_cstr ("https://example.test/a"),
                                                       c_string_view_from_cstr ("clib2"), &exec, &count, &stamp) == 0 &&
-                count == 4 && stamp == 456);
+                count == 4 && stamp != 456);
         c_free (exec);
         assert (c_bookmark_file_has_group (bookmark, c_string_view_from_cstr ("https://example.test/a"),
                                            c_string_view_from_cstr ("work")));

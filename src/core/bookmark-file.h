@@ -97,7 +97,7 @@ C_API int c_bookmark_file_set_application_info_date_time (CBookmarkFile* bookmar
 C_API int c_bookmark_file_get_application_info_date_time (const CBookmarkFile* bookmark, CStringView uri,
                                                           CStringView name, char** exec, unsigned* count,
                                                           CDateTime* stamp);
-/** @brief 添加一次 URI 项应用访问记录；已有记录递增 count，空 name/exec 使用当前应用名和程序名默认值。 */
+/** @brief 添加一次 URI 项应用访问记录；已有记录递增 count 并刷新 stamp，空 name/exec 使用当前应用名和程序名默认值。 */
 C_API int c_bookmark_file_add_application (CBookmarkFile* bookmark, CStringView uri, CStringView name,
                                            CStringView exec);
 /** @brief 判断 URI 项是否记录指定应用。 */

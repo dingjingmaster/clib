@@ -974,6 +974,15 @@ static int c_bookmark_default_application (CStringView name, CStringView exec, c
     return 0;
 }
 
+static int c_bookmark_current_unix_seconds (int64_t* value)
+{
+    CDateTime now;
+
+    if (c_datetime_now_utc (&now) != 0)
+        return -1;
+    return c_datetime_to_unix_seconds (&now, value);
+}
+
 int c_bookmark_file_add_application (CBookmarkFile* bookmark, CStringView uri, CStringView name, CStringView exec)
 {
     CStringView resolvedName;
@@ -999,8 +1008,9 @@ int c_bookmark_file_add_application (CBookmarkFile* bookmark, CStringView uri, C
         ++count;
     } else {
         count = 1;
-        stamp = 0;
     }
+    if (c_bookmark_current_unix_seconds (&stamp) != 0)
+        goto fail;
     result = c_bookmark_file_set_app_info (bookmark, uri, resolvedName, resolvedExec, count, stamp);
     c_free (defaultName);
     c_free (defaultExec);
