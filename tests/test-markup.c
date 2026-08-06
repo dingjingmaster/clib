@@ -220,6 +220,7 @@ static void test_markup_context (void)
 
     context = c_markup_context_new (&parser, &state);
     assert (context != NULL);
+    assert (c_markup_context_get_user_data (context) == &state);
     assert (c_markup_context_get_position (context, &offset, &line, &column) == 0);
     assert (offset == 0 && line == 1 && column == 1);
     assert (c_markup_context_get_offset (context, &offset) == 0 && offset == 0);
@@ -239,6 +240,7 @@ static void test_markup_context (void)
     c_markup_context_free (context);
     context = c_markup_context_new (&parser, &state);
     assert (context != NULL);
+    assert (c_markup_context_get_user_data (context) == &state);
     errno = 0;
     assert (c_markup_context_parse (context, c_string_view_from_cstr ("<a x=\"1\" x=\"2\"/>")) == -1 &&
             errno == EINVAL);
@@ -252,6 +254,8 @@ static void test_markup_context (void)
     assert (c_markup_context_get_position (NULL, &offset, &line, &column) == -1 && errno == EINVAL);
     errno = 0;
     assert (c_markup_context_get_offset (NULL, &offset) == -1 && errno == EINVAL);
+    errno = 0;
+    assert (c_markup_context_get_user_data (NULL) == NULL && errno == EINVAL);
 }
 
 static void test_markup_context_get_element (void)

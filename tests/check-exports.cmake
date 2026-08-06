@@ -1045,6 +1045,7 @@ set(
     c_markup_context_end_parse
     c_markup_context_get_position
     c_markup_context_get_offset
+    c_markup_context_get_user_data
     c_markup_context_get_element
     c_markup_context_get_element_stack
     c_markup_context_free

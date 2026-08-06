@@ -935,6 +935,15 @@ int c_markup_context_get_offset (const CMarkupContext* context, size_t* offset)
     return 0;
 }
 
+void* c_markup_context_get_user_data (const CMarkupContext* context)
+{
+    if (context == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    return context->userData;
+}
+
 int c_markup_context_get_element (const CMarkupContext* context, CStringView* element)
 {
     if (context == NULL || element == NULL) {
