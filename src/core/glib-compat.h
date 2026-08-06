@@ -4,13 +4,18 @@
 #include <clib/ascii.h>
 #include <clib/array.h>
 #include <clib/byte-array.h>
+#include <clib/channel.h>
+#include <clib/context.h>
 #include <clib/file.h>
+#include <clib/hash-iterator.h>
 #include <clib/hash-table.h>
 #include <clib/log.h>
 #include <clib/macro.h>
 #include <clib/memory.h>
 #include <clib/path.h>
+#include <clib/poll.h>
 #include <clib/pointer-array.h>
+#include <clib/source.h>
 #include <clib/stdio.h>
 #include <clib/string-util.h>
 #include <clib/test.h>
@@ -55,6 +60,20 @@ typedef CArray GArray;
 typedef CPointerArray GPtrArray;
 typedef CByteArray GByteArray;
 typedef CHashTable GHashTable;
+typedef struct
+{
+    CHashIterator* impl;
+} GHashTableIter;
+typedef CContext GMainContext;
+typedef CSource GSource;
+typedef CSourceFuncs GSourceFuncs;
+typedef CSourceFunc GSourceFunc;
+typedef CSourceDestroyNotify GDestroyNotifyCompat;
+typedef CChannel GIOChannel;
+typedef CChannelMode GIOChannelMode;
+typedef CChannelBufferMode GIOChannelBufferMode;
+typedef CCharsetEncoding GCharsetEncoding;
+typedef short GIOCondition;
 typedef CVariant GVariant;
 typedef CVariantType GVariantType;
 typedef CVariantClass GVariantClass;
@@ -84,6 +103,13 @@ typedef CTestTrapResult GTestTrapResult;
 #ifndef G_N_ELEMENTS
 #define G_N_ELEMENTS C_N_ELEMENTS
 #endif
+
+#define G_SOURCE_CONTINUE TRUE
+#define G_SOURCE_REMOVE FALSE
+#define G_IO_IN C_POLL_IN
+#define G_IO_OUT C_POLL_OUT
+#define G_IO_ERR C_POLL_ERR
+#define G_IO_HUP C_POLL_HUP
 
 #define g_malloc c_malloc
 #define g_malloc0 c_malloc0
@@ -175,9 +201,28 @@ typedef CTestTrapResult GTestTrapResult;
 #define g_array_unref c_array_unref
 #define g_array_get_element_size c_array_element_size
 #define g_array_binary_search c_array_binary_search
+#define g_array_sized_new(zero_terminated, clear, element_size, reserved_size)                                        \
+    c_array_new_capacity ((element_size), (reserved_size), NULL)
+#define g_array_new(zero_terminated, clear, element_size) c_array_new_full ((zero_terminated), (element_size), NULL)
+#define g_array_append_vals(array, data, len) c_array_append ((array), (data), (len))
+#define g_array_append_val(array, value) c_array_append ((array), &(value), 1)
+#define g_array_insert_vals(array, index, data, len) c_array_insert ((array), (index), (data), (len))
+#define g_array_insert_val(array, index, value) c_array_insert ((array), (index), &(value), 1)
+#define g_array_prepend_vals(array, data, len) c_array_prepend ((array), (data), (len))
+#define g_array_prepend_val(array, value) c_array_prepend ((array), &(value), 1)
+#define g_array_index(array, type, index) (((type*)c_array_data_mutable (array))[index])
+#define g_array_remove_index c_array_remove
+#define g_array_remove_index_fast c_array_remove_fast
+#define g_array_set_size c_array_resize
 
 #define g_ptr_array_ref c_pointer_array_ref
 #define g_ptr_array_unref c_pointer_array_unref
+#define g_ptr_array_new() c_pointer_array_new (NULL)
+#define g_ptr_array_new_with_free_func c_pointer_array_new
+#define g_ptr_array_sized_new(capacity) c_pointer_array_new_capacity ((capacity), NULL)
+#define g_ptr_array_add c_pointer_array_append
+#define g_ptr_array_insert c_pointer_array_insert
+#define g_ptr_array_index(array, index) c_pointer_array_get ((array), (index))
 #define g_ptr_array_find c_pointer_array_find
 #define g_ptr_array_find_with_equal_func c_pointer_array_find_with
 #define g_ptr_array_extend c_pointer_array_extend
@@ -186,17 +231,29 @@ typedef CTestTrapResult GTestTrapResult;
 
 #define g_byte_array_ref c_byte_array_ref
 #define g_byte_array_unref c_byte_array_unref
+#define g_byte_array_new c_byte_array_new
+#define g_byte_array_sized_new c_byte_array_new_capacity
 #define g_byte_array_copy c_byte_array_copy
 #define g_byte_array_append c_byte_array_append
 #define g_byte_array_prepend c_byte_array_prepend
 #define g_byte_array_remove_index c_byte_array_remove
 #define g_byte_array_remove_index_fast c_byte_array_remove_fast
 #define g_byte_array_remove_range c_byte_array_remove_range
+#define g_byte_array_set_size c_byte_array_resize
 #define g_byte_array_steal c_byte_array_steal
 #define g_byte_array_free_to_bytes c_byte_array_to_bytes
 
+#define g_hash_table_new(hash, equal) c_hash_table_new ((hash), (equal), NULL, NULL)
+#define g_hash_table_new_full c_hash_table_new
+#define g_hash_table_insert c_hash_table_insert
+#define g_hash_table_replace c_hash_table_replace
+#define g_hash_table_remove c_hash_table_remove
+#define g_hash_table_lookup c_hash_table_lookup
+#define g_hash_table_lookup_extended c_hash_table_lookup_extended
 #define g_hash_table_ref c_hash_table_ref
 #define g_hash_table_unref c_hash_table_unref
+#define g_hash_table_destroy c_hash_table_unref
+#define g_hash_table_size c_hash_table_size
 #define g_hash_table_contains c_hash_table_contains
 #define g_hash_table_find c_hash_table_find
 #define g_hash_table_remove_all c_hash_table_remove_all
@@ -204,6 +261,127 @@ typedef CTestTrapResult GTestTrapResult;
 #define g_hash_table_foreach c_hash_table_foreach
 #define g_hash_table_foreach_remove c_hash_table_foreach_remove
 #define g_hash_table_foreach_steal c_hash_table_foreach_steal
+static inline void g_hash_table_iter_init (GHashTableIter* iter, GHashTable* table)
+{
+    if (iter != NULL)
+        iter->impl = c_hash_iterator_new (table);
+}
+
+static inline gboolean g_hash_table_iter_next (GHashTableIter* iter, gpointer* key, gpointer* value)
+{
+    gboolean hasEntry = FALSE;
+
+    if (iter == NULL || iter->impl == NULL)
+        return FALSE;
+    return c_hash_iterator_next (iter->impl, key, value, &hasEntry) == 0 && hasEntry;
+}
+
+static inline void g_hash_table_iter_remove (GHashTableIter* iter)
+{
+    if (iter != NULL && iter->impl != NULL)
+        (void)c_hash_iterator_remove (iter->impl);
+}
+
+static inline void g_hash_table_iter_replace (GHashTableIter* iter, gpointer value)
+{
+    if (iter != NULL && iter->impl != NULL)
+        (void)c_hash_iterator_replace (iter->impl, value);
+}
+
+static inline void g_hash_table_iter_steal (GHashTableIter* iter)
+{
+    if (iter != NULL && iter->impl != NULL)
+        (void)c_hash_iterator_steal (iter->impl, NULL, NULL);
+}
+
+#define g_main_context_new c_context_new
+#define g_main_context_ref c_context_ref
+#define g_main_context_unref c_context_unref
+#define g_main_context_default c_context_default
+#define g_main_context_ref_thread_default c_context_ref_thread_default
+#define g_main_context_iteration c_context_iteration
+#define g_main_context_pending c_context_pending
+#define g_main_context_acquire c_context_acquire
+#define g_main_context_release c_context_release
+#define g_main_context_is_owner c_context_is_owner
+#define g_main_context_wakeup c_context_wakeup
+#define g_main_context_get_thread_default c_context_get_thread_default
+#define g_main_context_push_thread_default c_context_push_thread_default
+#define g_main_context_pop_thread_default c_context_pop_thread_default
+#define g_main_depth c_context_depth
+#define g_source_ref c_source_ref
+#define g_source_unref c_source_unref
+#define g_source_destroy c_source_destroy
+#define g_source_get_id c_source_get_id
+#define g_source_remove c_source_remove
+#define g_source_set_name c_source_set_name
+#define g_source_set_static_name c_source_set_static_name
+#define g_source_get_name c_source_get_name
+#define g_source_set_priority c_source_set_priority
+#define g_source_get_priority c_source_get_priority
+#define g_source_get_context c_source_get_context
+#define g_source_get_can_recurse c_source_get_can_recurse
+#define g_source_set_can_recurse c_source_set_can_recurse
+#define g_source_get_ready_time c_source_get_ready_time
+#define g_source_set_ready_time c_source_set_ready_time
+#define g_source_get_time c_source_get_time
+#define g_source_set_dispose_function c_source_set_dispose_function
+#define g_source_add_poll c_source_add_poll
+#define g_source_remove_poll c_source_remove_poll
+#define g_source_add_unix_fd c_source_add_unix_fd
+#define g_source_modify_unix_fd c_source_modify_unix_fd
+#define g_source_query_unix_fd c_source_query_unix_fd
+#define g_source_remove_unix_fd c_source_remove_unix_fd
+#define g_source_add_child_source c_source_add_child_source
+#define g_source_remove_child_source c_source_remove_child_source
+#define g_idle_add c_idle_add
+#define g_idle_add_once c_idle_add_once
+#define g_idle_add_full c_idle_add_full
+#define g_timeout_add c_timeout_add
+#define g_timeout_add_seconds c_timeout_add_seconds
+#define g_timeout_add_full c_timeout_add_full
+
+static inline GSource* g_idle_source_new (GMainContext* context, GSourceFunc func, gpointer data)
+{
+    return c_source_new_idle (context, func, data);
+}
+
+static inline GSource* g_timeout_source_new (GMainContext* context, guint interval, GSourceFunc func, gpointer data)
+{
+    return c_source_new_timeout (context, interval, func, data);
+}
+
+#define g_io_channel_unref c_channel_close
+#define g_io_channel_flush c_channel_flush
+#define g_io_channel_read_chars c_channel_read
+#define g_io_channel_write_chars c_channel_write
+#define g_io_channel_read_line c_channel_read_line
+#define g_io_channel_read_to_end c_channel_read_to_end
+#define g_io_channel_get_encoding c_channel_get_encoding
+#define g_io_channel_set_encoding c_channel_set_encoding
+#define g_io_channel_set_buffer_size(channel, size) c_channel_set_buffering ((channel), C_CHANNEL_BUFFER_FULL, (size))
+#define g_io_channel_unix_get_fd c_channel_get_poll_handle
+#define g_io_create_watch c_channel_watch
+
+static inline GIOChannel* g_io_channel_new_file (const gchar* path, const gchar* mode)
+{
+    if (mode == NULL || mode[0] == '\0')
+        return NULL;
+    if (mode[0] == 'r' && mode[1] == '+')
+        return c_channel_open (path, C_CHANNEL_READ_WRITE);
+    if (mode[0] == 'r')
+        return c_channel_open (path, C_CHANNEL_READ);
+    if (mode[0] == 'w')
+        return c_channel_open (path, C_CHANNEL_WRITE);
+    if (mode[0] == 'a')
+        return c_channel_open (path, C_CHANNEL_APPEND);
+    return NULL;
+}
+
+static inline GIOChannel* g_io_channel_unix_new (int fd)
+{
+    return c_channel_open_fd (fd, C_CHANNEL_READ_WRITE);
+}
 
 #define G_VARIANT_CLASS_BOOLEAN C_VARIANT_CLASS_BOOLEAN
 #define G_VARIANT_CLASS_BYTE C_VARIANT_CLASS_BYTE

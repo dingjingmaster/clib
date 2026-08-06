@@ -1600,6 +1600,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 - ASCII/String util 增加 `c_ascii_is*()`、`c_ascii_tolower/toupper()`、`c_ascii_digit_value/xdigit_value()`、`c_strlcpy()`、`c_strlcat()`、`c_strstr_len()`、`c_strrstr()` 和原地 `c_strreverse()`；`c_strstr_len()` 在长度上限内仍按字符串语义遇 NUL 停止。
 - ByteArray 增加 `ref/unref/steal/find/extend` 入口；`steal`、`to_data`、`to_bytes` 仅在唯一引用时转移底层缓冲，避免多引用对象悬空。
 - `glib-compat.h` 增加数组、指针数组、字节数组、HashTable、GVariant、logging 和 GTestUtils 的安全类型别名及同签名 `g_` 映射；签名不同的 GLib 构造/宏不做硬映射，避免源码迁移时产生静默错参。
+- `glib-compat.h` 继续扩展 MainContext/Source、GIOChannel、HashTable iterator、Array/PtrArray/ByteArray 高频兼容入口；HashTable iterator 使用轻量 wrapper 持有 `CHashIterator*`，GIOChannel 文件构造按 mode 首字符映射到同步 `CChannel`，Source/MainContext 只映射当前签名可安全适配的入口。
 - gstdio 兼容短入口补齐：`c_fopen/c_rename/c_unlink/c_mkdir/c_open/c_close` 等函数转发到既有 `c_stdio_*` 包装，降低移植代码改名成本。
 - Logging 增加全局默认 router 入口：`c_log_set_handler/remove_handler/log/log_structured`、全局 writer 和 fatal mask，复用显式 `CLogRouter` 的同步分发语义。
 - Logging 增加 `c_log_level_to_string()`、text/default writer、debug enabled/domain gating 和 `c_log_debug()`；debug domain 列表支持逗号/分号/冒号/空白分隔，`*` 或 `all` 匹配全部 domain。

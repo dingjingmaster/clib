@@ -1,5 +1,13 @@
 #include <clib/glib-compat.h>
 
+static gboolean idle_cb (gpointer data)
+{
+    gint* value = (gint*)data;
+
+    ++*value;
+    return FALSE;
+}
+
 int main (void)
 {
     gchar* values[] = {(gchar*)"alpha", (gchar*)"beta", NULL};
@@ -17,6 +25,21 @@ int main (void)
     GVariant* maybe;
     GVariant* maybeChild = NULL;
     GLogLevelMask mask;
+    GCharsetEncoding encoding;
+    GMainContext* context;
+    GSource* source;
+    GIOChannel* channel;
+    GIOCondition condition = G_IO_IN;
+    GHashTableIter iterator;
+    GHashTable* table;
+    GArray* array;
+    GPtrArray* pointerArray;
+    GByteArray* byteArray;
+    gint idleCount = 0;
+    guint sourceId;
+    gsize length;
+    gpointer key;
+    gpointer value;
 
     if (copy == NULL || allocated == NULL || signed32 != -1 || unsigned32 != 1 || number <= 1.0)
         return 1;
@@ -58,5 +81,51 @@ int main (void)
         mask != G_LOG_MASK_ERROR) {
         return 8;
     }
+    array = g_array_sized_new (FALSE, FALSE, sizeof (gint), 2);
+    pointerArray = g_ptr_array_new_with_free_func (NULL);
+    byteArray = g_byte_array_sized_new (2);
+    if (array == NULL || pointerArray == NULL || byteArray == NULL)
+        return 9;
+    g_array_append_val (array, signed32);
+    if (g_array_index (array, gint, 0) != -1)
+        return 10;
+    g_ptr_array_add (pointerArray, copy);
+    if (g_ptr_array_index (pointerArray, 0) != copy)
+        return 11;
+    g_byte_array_append (byteArray, (const guint8*)"x", 1);
+    g_byte_array_set_size (byteArray, 2);
+    g_array_unref (array);
+    g_ptr_array_unref (pointerArray);
+    g_byte_array_unref (byteArray);
+
+    table = g_hash_table_new (g_str_hash, g_str_equal);
+    if (table == NULL || g_hash_table_insert (table, (gpointer)"k", (gpointer)"v", NULL) != 0)
+        return 12;
+    g_hash_table_iter_init (&iterator, table);
+    if (!g_hash_table_iter_next (&iterator, &key, &value) || key == NULL || value == NULL)
+        return 13;
+    g_hash_table_unref (table);
+
+    context = g_main_context_new ();
+    source = g_idle_source_new (context, idle_cb, &idleCount);
+    if (context == NULL || source == NULL)
+        return 14;
+    sourceId = g_source_get_id (source);
+    if (sourceId == 0 || !g_source_set_name (source, "compat-source"))
+        return 15;
+    g_source_unref (source);
+    g_main_context_iteration (context, FALSE);
+    if (idleCount != 1)
+        return 16;
+    g_main_context_unref (context);
+
+    channel = g_io_channel_new_file ("clib-compat-channel.tmp", "w");
+    if (channel == NULL)
+        return 17;
+    if (g_io_channel_write_chars (channel, "ok", 2, &length) != 0 || length != 2 ||
+        g_io_channel_get_encoding (channel, &encoding) != 0 || condition != G_IO_IN)
+        return 18;
+    g_io_channel_unref (channel);
+    g_remove ("clib-compat-channel.tmp");
     return ok ? 0 : 6;
 }
