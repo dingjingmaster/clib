@@ -275,13 +275,17 @@ int main (void)
         {
             const char* strv[] = {"alpha", "beta", NULL};
             const char* sigv[] = {"s", "a{sv}", NULL};
+            const unsigned char bytes[] = {'b', 'y', 't', 'e'};
             char**      extractedStrv = NULL;
             char**      extractedSigv = NULL;
+            unsigned char* extractedBytes = NULL;
+            size_t      extractedBytesSize = 0;
             const char* borrowedText = NULL;
             CVariant*   embedded = c_variant_new_format ("@s", stringValue);
             CVariant*   wildcard = c_variant_new_format ("?", integerValue);
             CVariant*   caretArray = c_variant_new_format ("^as", strv);
             CVariant*   signatureArray = c_variant_new_format ("^ag", sigv);
+            CVariant*   byteStringArray = c_variant_new_format ("^ay", bytes, sizeof (bytes));
             CVariant*   formattedMaybe = c_variant_new_format ("ms", NULL);
             CVariant*   wrongMaybe = c_variant_new_format ("mx", stringValue);
             CVariant*   embeddedOut = NULL;
@@ -300,17 +304,22 @@ int main (void)
             assert (signatureArray != NULL && c_variant_get_format (signatureArray, "^ag", &extractedSigv) == 0 &&
                     strcmp (extractedSigv[0], "s") == 0 && strcmp (extractedSigv[1], "a{sv}") == 0 &&
                     extractedSigv[2] == NULL);
+            assert (byteStringArray != NULL &&
+                    c_variant_get_format (byteStringArray, "^ay", &extractedBytes, &extractedBytesSize) == 0 &&
+                    extractedBytesSize == sizeof (bytes) && memcmp (extractedBytes, bytes, sizeof (bytes)) == 0);
             assert (formattedMaybe != NULL && c_variant_get_format (formattedMaybe, "ms", &maybeOut) == 0 &&
                     maybeOut == NULL);
             assert (wrongMaybe == NULL && errno == EINVAL);
             c_strfreev (extractedSigv);
             c_strfreev (extractedStrv);
+            c_free (extractedBytes);
             c_variant_unref (embeddedOut);
             c_variant_unref (wildcardOut);
             c_variant_unref (embedded);
             c_variant_unref (wildcard);
             c_variant_unref (caretArray);
             c_variant_unref (signatureArray);
+            c_variant_unref (byteStringArray);
             c_variant_unref (formattedMaybe);
         }
         assert (c_variant_dup_children (formatted, &extracted, &extractedCount) == 0 && extractedCount == 2);

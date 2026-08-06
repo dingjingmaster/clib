@@ -1587,7 +1587,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 - GVariant format API 增加 `c_variant_new_va()` 与 `c_variant_get_va()`，复用既有递归 format 构造/读取语义，便于封装 GLib 风格 varargs 转发。
 - GVariant text API 增加 `c_variant_print_string()`、`c_variant_new_parsed()`/`new_parsed_va()` 与 `c_variant_parse_text_typed()`；print string 可追加到既有 `CString` 或创建新 builder，new_parsed 先按 printf 风格生成 canonical text 再复用 parser，typed parse 在 canonical text parse 后做期望类型约束。
 - GVariant iterator 增加 format 解包入口 `c_variant_iterator_next_format()` 和 `c_variant_iterator_loop()`，字典 Variant 增加字符串键 `c_variant_lookup_value()` 和可选签名过滤。
-- GVariant format 语法增加 `@type`、`?`、`&s/&o/&g`、`^as/^ao` 子集：`@type`/`?` 以 `CVariant*` 新引用嵌入和取出，`&` 返回借用字符串指针，`^as/^ao` 使用 NULL 结尾字符串数组便捷构造/复制；Iterator 增加 `c_variant_iterator_init()` 和 `c_variant_iterator_next_value()` 兼容入口。
+- GVariant format 语法增加 `@type`、`?`、`&s/&o/&g`、`^as/^ao/^ay` 子集：`@type`/`?` 以 `CVariant*` 新引用嵌入和取出，`&` 返回借用字符串指针，`^as/^ao` 使用 NULL 结尾字符串数组便捷构造/复制，`^ay` 使用 data+size 构造/复制 bytestring；Iterator 增加 `c_variant_iterator_init()` 和 `c_variant_iterator_next_value()` 兼容入口。
 - GVariant Builder 增加 `c_variant_builder_add_value()`、`c_variant_builder_add_format()` 和 `c_variant_builder_add_parsed()`；format 入口先构造临时 Variant 再按既有 add 引用语义加入，parsed 入口按 printf 风格生成 canonical text 后复用 text parser。
 - `glib-compat.h` 的 GVariant 命名层增加 `g_variant_new_bytestring()` 与 `g_variant_dup_bytestring()`；底层 bytestring 仍是 byte fixed-array，compat dup wrapper 返回额外 NUL 结尾的拥有型 `gchar*`。
 - `glib-compat.h` 增加对象式 `GList/GSList/GQueue/GSequence/GTree` 类型别名和常用 g_ wrapper；这些入口复用 clib 拥有型容器对象，降低函数改名成本，但不提供 GLib 裸 `GList`/`GSList` 节点结构体 ABI 或 `node->data` 字段兼容。

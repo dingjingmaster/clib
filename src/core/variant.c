@@ -491,7 +491,7 @@ static bool c_variant_format_scan_one (const char** cursor, int depth)
         if (**cursor == '&')
             ++*cursor;
         tag = *(*cursor)++;
-        return tag == 's' || tag == 'o' || tag == 'g';
+        return tag == 's' || tag == 'o' || tag == 'g' || tag == 'y';
     }
     if (tag == 'a' || tag == 'm')
         return c_variant_format_scan_one (cursor, depth + 1);
@@ -607,6 +607,8 @@ static CVariant* c_variant_new_format_va (const char** cursor, va_list* argument
     case '^': {
         const char* const* values;
         size_t             valueCount;
+        const unsigned char* bytes;
+        size_t               byteCount;
 
         if (**cursor != 'a') {
             errno = EINVAL;
@@ -616,6 +618,11 @@ static CVariant* c_variant_new_format_va (const char** cursor, va_list* argument
         if (**cursor == '&')
             ++*cursor;
         tag = *(*cursor)++;
+        if (tag == 'y') {
+            bytes = va_arg (*arguments, const unsigned char*);
+            byteCount = va_arg (*arguments, size_t);
+            return c_variant_new_bytestring ((CStringView){(const char*)bytes, byteCount});
+        }
         values = va_arg (*arguments, const char* const*);
         valueCount = c_variant_count_null_terminated (values);
         if (tag == 's')
@@ -1142,7 +1149,7 @@ static bool c_variant_matches_decorated_format (const CVariant* variant, const c
 
         if (*element == '&')
             ++element;
-        if (element + 1 == end && (*element == 's' || *element == 'o' || *element == 'g')) {
+        if (element + 1 == end && (*element == 's' || *element == 'o' || *element == 'g' || *element == 'y')) {
             char signature[3];
 
             signature[0] = 'a';
@@ -1506,8 +1513,10 @@ static int c_variant_get_format_va (const CVariant* variant, const char** cursor
         return 0;
     }
     case '^': {
-        char*** values;
-        size_t  valueCount = 0;
+        char***        values;
+        unsigned char** bytes;
+        size_t*         byteCount;
+        size_t          valueCount = 0;
 
         if (**cursor != 'a') {
             errno = EINVAL;
@@ -1517,6 +1526,11 @@ static int c_variant_get_format_va (const CVariant* variant, const char** cursor
         if (**cursor == '&')
             ++*cursor;
         tag = *(*cursor)++;
+        if (tag == 'y') {
+            bytes = va_arg (*arguments, unsigned char**);
+            byteCount = va_arg (*arguments, size_t*);
+            return c_variant_dup_bytestring (variant, bytes, byteCount);
+        }
         values = va_arg (*arguments, char***);
         if (values == NULL) {
             errno = EINVAL;
