@@ -147,12 +147,26 @@ int c_system_find_program_in_path (const char* program, char** path)
         return -1;
     }
     if (strchr (program, '/') != NULL || strchr (program, '\\') != NULL) {
+        char* result;
+
         if (!c_system_program_is_candidate (program)) {
             errno = ENOENT;
             return -1;
         }
-        *path = c_strdup (program);
-        return *path == NULL ? -1 : 0;
+        if (c_path_is_absolute (program)) {
+            result = c_strdup (program);
+        } else {
+            char* currentDir;
+
+            if (c_system_get_current_dir (&currentDir) != 0)
+                return -1;
+            result = c_path_join (currentDir, program);
+            c_free (currentDir);
+        }
+        if (result == NULL)
+            return -1;
+        *path = result;
+        return 0;
     }
     pathList = c_environment_get ("PATH");
     if (pathList == NULL) {

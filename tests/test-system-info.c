@@ -1,5 +1,6 @@
 #include <clib/environment.h>
 #include <clib/memory.h>
+#include <clib/path.h>
 #include <clib/string-util.h>
 #include <clib/system-info.h>
 #include <clib/utils.h>
@@ -187,6 +188,28 @@ int main (void)
     errno = 0;
     assert (c_system_set_program_name ("") == -1 && errno == EINVAL);
     assert (c_system_find_program_in_path ("sh", &value) == 0 && value[0] != '\0');
+    c_free (value);
+    assert (c_system_get_current_dir (&value) == 0);
+#if defined(_WIN32)
+    {
+        char* expected = c_path_join (value, ".\\system_info_static.exe");
+        char* found;
+        assert (expected != NULL);
+        assert (c_system_find_program_in_path (".\\system_info_static.exe", &found) == 0 &&
+                strcmp (found, expected) == 0);
+        c_free (found);
+        c_free (expected);
+    }
+#else
+    {
+        char* expected = c_path_join (value, "./system_info_static");
+        char* found;
+        assert (expected != NULL);
+        assert (c_system_find_program_in_path ("./system_info_static", &found) == 0 && strcmp (found, expected) == 0);
+        c_free (found);
+        c_free (expected);
+    }
+#endif
     c_free (value);
     errno = 0;
     assert (c_system_find_program_in_path ("clib-program-that-does-not-exist", &value) == -1 && errno == ENOENT);
