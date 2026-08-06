@@ -16,20 +16,23 @@
 
 #if defined(_WIN32)
 #include <io.h>
+#include <sys/stat.h>
 #else
+#include <sys/stat.h>
 #include <unistd.h>
 #endif
 
 struct _CChannel
 {
-    FILE*  stream;
-    bool   readable;
-    bool   writable;
-    char*  lineTerminator;
-    size_t lineTerminatorSize;
+    FILE*              stream;
+    bool               readable;
+    bool               writable;
+    bool               append;
+    char*              lineTerminator;
+    size_t             lineTerminatorSize;
     CChannelBufferMode bufferMode;
-    size_t bufferSize;
-    CCharsetEncoding encoding;
+    size_t             bufferSize;
+    CCharsetEncoding   encoding;
 };
 
 int c_channel_get_poll_handle (const CChannel* channel, intptr_t* handle)
@@ -68,6 +71,19 @@ CSource* c_channel_watch (CContext* context, CChannel* channel, short events, CS
 
 static const char gcChannelDefaultTerminator[] = "\n";
 
+static void c_channel_init_state (CChannel* channel, FILE* stream, CChannelMode mode)
+{
+    channel->stream = stream;
+    channel->readable = mode == C_CHANNEL_READ || mode == C_CHANNEL_READ_WRITE;
+    channel->writable = mode != C_CHANNEL_READ;
+    channel->append = mode == C_CHANNEL_APPEND;
+    channel->lineTerminator = (char*)gcChannelDefaultTerminator;
+    channel->lineTerminatorSize = 1;
+    channel->bufferMode = C_CHANNEL_BUFFER_FULL;
+    channel->bufferSize = 0;
+    channel->encoding = C_CHARSET_UTF8;
+}
+
 CChannel* c_channel_open (const char* path, CChannelMode mode)
 {
     const char* flags;
@@ -103,13 +119,7 @@ CChannel* c_channel_open (const char* path, CChannelMode mode)
         c_free (channel);
         return NULL;
     }
-    channel->readable = mode == C_CHANNEL_READ || mode == C_CHANNEL_READ_WRITE;
-    channel->writable = mode != C_CHANNEL_READ;
-    channel->lineTerminator = (char*)gcChannelDefaultTerminator;
-    channel->lineTerminatorSize = 1;
-    channel->bufferMode = C_CHANNEL_BUFFER_FULL;
-    channel->bufferSize = 0;
-    channel->encoding = C_CHARSET_UTF8;
+    c_channel_init_state (channel, channel->stream, mode);
     return channel;
 }
 
@@ -166,14 +176,7 @@ CChannel* c_channel_open_fd (int descriptor, CChannelMode mode)
         fclose (stream);
         return NULL;
     }
-    channel->stream = stream;
-    channel->readable = mode == C_CHANNEL_READ || mode == C_CHANNEL_READ_WRITE;
-    channel->writable = mode != C_CHANNEL_READ;
-    channel->lineTerminator = (char*)gcChannelDefaultTerminator;
-    channel->lineTerminatorSize = 1;
-    channel->bufferMode = C_CHANNEL_BUFFER_FULL;
-    channel->bufferSize = 0;
-    channel->encoding = C_CHARSET_UTF8;
+    c_channel_init_state (channel, stream, mode);
     return channel;
 }
 
@@ -271,6 +274,40 @@ int c_channel_tell (const CChannel* channel, long* offset)
     return 0;
 }
 
+int c_channel_get_flags (const CChannel* channel, unsigned int* flags)
+{
+    unsigned int result = C_CHANNEL_FLAG_NONE;
+    int          descriptor;
+#if defined(_WIN32)
+    struct _stat status;
+#else
+    struct stat status;
+#endif
+
+    if (channel == NULL || channel->stream == NULL || flags == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (channel->append)
+        result |= C_CHANNEL_FLAG_APPEND;
+    if (channel->readable)
+        result |= C_CHANNEL_FLAG_READABLE;
+    if (channel->writable)
+        result |= C_CHANNEL_FLAG_WRITABLE;
+    if (channel->bufferMode != C_CHANNEL_BUFFER_NONE)
+        result |= C_CHANNEL_FLAG_BUFFERED;
+#if defined(_WIN32)
+    descriptor = _fileno (channel->stream);
+    if (descriptor >= 0 && _fstat (descriptor, &status) == 0 && (status.st_mode & _S_IFREG) != 0)
+#else
+    descriptor = fileno (channel->stream);
+    if (descriptor >= 0 && fstat (descriptor, &status) == 0 && S_ISREG (status.st_mode))
+#endif
+        result |= C_CHANNEL_FLAG_SEEKABLE;
+    *flags = result;
+    return 0;
+}
+
 int c_channel_set_buffering (CChannel* channel, CChannelBufferMode mode, size_t size)
 {
     int nativeMode;
@@ -355,6 +392,17 @@ int c_channel_set_line_terminator (CChannel* channel, CStringView terminator)
     return 0;
 }
 
+int c_channel_get_line_terminator (const CChannel* channel, CStringView* terminator)
+{
+    if (channel == NULL || channel->stream == NULL || terminator == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    terminator->data = channel->lineTerminator;
+    terminator->size = channel->lineTerminatorSize;
+    return 0;
+}
+
 int c_channel_read_char (CChannel* channel, unsigned char* value)
 {
     int character;
@@ -430,9 +478,15 @@ int c_channel_read_to_end (CChannel* channel, char** data, size_t* size)
 
 int c_channel_read_line (CChannel* channel, char** line, size_t* length)
 {
+    return c_channel_read_line_full (channel, line, length, NULL);
+}
+
+int c_channel_read_line_full (CChannel* channel, char** line, size_t* length, size_t* terminatorPosition)
+{
     char*  result = NULL;
     size_t size = 0;
     size_t capacity = 0;
+    size_t foundTerminator = SIZE_MAX;
     int    character;
 
     if (channel == NULL || channel->stream == NULL || !channel->readable || line == NULL || length == NULL) {
@@ -463,8 +517,10 @@ int c_channel_read_line (CChannel* channel, char** line, size_t* length)
         }
         result[size++] = (char)character;
         if (size >= channel->lineTerminatorSize && memcmp (result + size - channel->lineTerminatorSize,
-                                                           channel->lineTerminator, channel->lineTerminatorSize) == 0)
+                                                           channel->lineTerminator, channel->lineTerminatorSize) == 0) {
+            foundTerminator = size - channel->lineTerminatorSize;
             break;
+        }
     }
     if (ferror (channel->stream) != 0) {
         c_free (result);
@@ -479,6 +535,8 @@ int c_channel_read_line (CChannel* channel, char** line, size_t* length)
     result[size] = '\0';
     *line = result;
     *length = size;
+    if (terminatorPosition != NULL)
+        *terminatorPosition = foundTerminator;
     return 0;
 }
 

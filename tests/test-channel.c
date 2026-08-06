@@ -16,32 +16,43 @@
 
 int main (void)
 {
-    const char  path[] = "clib-test-channel.bin";
-    const char  expected[] = "channel";
-    const char  invalidUtf8[] = {(char)0xff};
-    char        buffer[sizeof (expected)] = {0};
-    char*       line = NULL;
-    char*       preservedLine = (char*)"preserved";
-    CChannel*   channel;
-    CStringView emptyText = {NULL, 0};
-    CStringView invalidText = {NULL, 1};
-    CCharsetEncoding encoding;
+    const char         path[] = "clib-test-channel.bin";
+    const char         expected[] = "channel";
+    const char         invalidUtf8[] = {(char)0xff};
+    char               buffer[sizeof (expected)] = {0};
+    char*              line = NULL;
+    char*              preservedLine = (char*)"preserved";
+    CChannel*          channel;
+    CStringView        emptyText = {NULL, 0};
+    CStringView        invalidText = {NULL, 1};
+    CCharsetEncoding   encoding;
     CChannelBufferMode bufferMode;
-    size_t      bufferSize;
-    size_t      transferred;
-    long        offset;
-    intptr_t    pollHandle;
+    CStringView        lineTerminator;
+    size_t             bufferSize;
+    size_t             transferred;
+    size_t             terminatorPosition;
+    unsigned int       flags;
+    long               offset;
+    intptr_t           pollHandle;
 
     channel = c_channel_open (path, C_CHANNEL_WRITE);
     if (channel == NULL) {
         remove (path);
         return 1;
     }
-    if (c_channel_get_buffering (channel, &bufferMode, &bufferSize) != 0 ||
-        bufferMode != C_CHANNEL_BUFFER_FULL || bufferSize != 0 ||
-        c_channel_set_buffering (channel, C_CHANNEL_BUFFER_LINE, 128) != 0 ||
-        c_channel_get_buffering (channel, &bufferMode, &bufferSize) != 0 ||
-        bufferMode != C_CHANNEL_BUFFER_LINE || bufferSize != 128) {
+    if (c_channel_get_flags (channel, &flags) != 0 ||
+        (flags & (C_CHANNEL_FLAG_WRITABLE | C_CHANNEL_FLAG_SEEKABLE)) !=
+            (C_CHANNEL_FLAG_WRITABLE | C_CHANNEL_FLAG_SEEKABLE) ||
+        (flags & C_CHANNEL_FLAG_READABLE) != 0 || c_channel_get_line_terminator (channel, &lineTerminator) != 0 ||
+        lineTerminator.size != 1 || memcmp (lineTerminator.data, "\n", 1) != 0) {
+        c_channel_close (channel);
+        remove (path);
+        return 43;
+    }
+    if (c_channel_get_buffering (channel, &bufferMode, &bufferSize) != 0 || bufferMode != C_CHANNEL_BUFFER_FULL ||
+        bufferSize != 0 || c_channel_set_buffering (channel, C_CHANNEL_BUFFER_LINE, 128) != 0 ||
+        c_channel_get_buffering (channel, &bufferMode, &bufferSize) != 0 || bufferMode != C_CHANNEL_BUFFER_LINE ||
+        bufferSize != 128) {
         c_channel_close (channel);
         remove (path);
         return 40;
@@ -86,6 +97,14 @@ int main (void)
     if (channel == NULL) {
         remove (path);
         return 2;
+    }
+    if (c_channel_get_flags (channel, &flags) != 0 ||
+        (flags & (C_CHANNEL_FLAG_READABLE | C_CHANNEL_FLAG_SEEKABLE)) !=
+            (C_CHANNEL_FLAG_READABLE | C_CHANNEL_FLAG_SEEKABLE) ||
+        (flags & C_CHANNEL_FLAG_WRITABLE) != 0) {
+        c_channel_close (channel);
+        remove (path);
+        return 44;
     }
     if (c_channel_get_poll_handle (channel, &pollHandle) != 0 || pollHandle < 0) {
         c_channel_close (channel);
@@ -166,15 +185,19 @@ int main (void)
         return 2;
     }
     channel = c_channel_open (path, C_CHANNEL_WRITE);
-    if (channel == NULL || c_channel_write (channel, "first\nsecond", 12, &transferred) != 0 || transferred != 12 ||
+    if (channel == NULL || c_channel_write (channel, "firstENDsecond", 14, &transferred) != 0 || transferred != 14 ||
         c_channel_flush (channel) != 0 || c_channel_close (channel) == false) {
         c_channel_close (channel);
         remove (path);
         return 4;
     }
     channel = c_channel_open (path, C_CHANNEL_READ);
-    if (channel == NULL || c_channel_read_line (channel, &line, &transferred) != 0 || transferred != 6 ||
-        strcmp (line, "first\n") != 0 || c_channel_eof (channel) || c_channel_seek (channel, 0, SEEK_SET) != 0) {
+    if (channel == NULL || c_channel_set_line_terminator (channel, c_string_view_from_cstr ("END")) != 0 ||
+        c_channel_get_line_terminator (channel, &lineTerminator) != 0 || lineTerminator.size != 3 ||
+        memcmp (lineTerminator.data, "END", 3) != 0 ||
+        c_channel_read_line_full (channel, &line, &transferred, &terminatorPosition) != 0 || transferred != 8 ||
+        terminatorPosition != 5 || strcmp (line, "firstEND") != 0 || c_channel_eof (channel) ||
+        c_channel_seek (channel, 0, SEEK_SET) != 0) {
         c_free (line);
         c_channel_close (channel);
         remove (path);
@@ -183,7 +206,8 @@ int main (void)
     c_free (line);
     line = NULL;
     assert (c_channel_tell (channel, &offset) == 0 && offset == 0);
-    if (c_channel_read_line (channel, &line, &transferred) != 0 || strcmp (line, "first\n") != 0) {
+    if (c_channel_read_line_full (channel, &line, &transferred, &terminatorPosition) != 0 ||
+        strcmp (line, "firstEND") != 0 || terminatorPosition != 5) {
         c_free (line);
         c_channel_close (channel);
         remove (path);
@@ -191,17 +215,32 @@ int main (void)
     }
     c_free (line);
     line = NULL;
-    assert (c_channel_tell (channel, &offset) == 0 && offset == 6);
-    c_channel_seek (channel, 0, SEEK_END);
+    assert (c_channel_tell (channel, &offset) == 0 && offset == 8);
+    if (c_channel_read_line_full (channel, &line, &transferred, &terminatorPosition) != 0 ||
+        strcmp (line, "second") != 0 || transferred != 6 || terminatorPosition != SIZE_MAX) {
+        c_free (line);
+        c_channel_close (channel);
+        remove (path);
+        return 45;
+    }
+    c_free (line);
+    line = NULL;
     line = preservedLine;
     transferred = 23;
+    terminatorPosition = 24;
     errno = 0;
-    if (c_channel_read_line (channel, &line, &transferred) == 0 || errno != ENOENT || line != preservedLine ||
-        transferred != 23 || !c_channel_eof (channel)) {
+    if (c_channel_read_line_full (channel, &line, &transferred, &terminatorPosition) == 0 || errno != ENOENT ||
+        line != preservedLine || transferred != 23 || terminatorPosition != 24 || !c_channel_eof (channel)) {
         c_free (line);
         c_channel_close (channel);
         remove (path);
         return 6;
+    }
+    if (c_channel_get_flags (channel, &flags) != 0 || !c_channel_eof (channel)) {
+        c_free (line);
+        c_channel_close (channel);
+        remove (path);
+        return 46;
     }
     c_channel_close (channel);
     channel = c_channel_open (path, C_CHANNEL_READ_WRITE);

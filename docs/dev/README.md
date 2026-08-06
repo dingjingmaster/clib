@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-06 | L3 | public-contract, io, release | core | task | - | 进行中 | GLib 功能对齐 Channel 切片：不做 `g_*` 兼容层，`CChannel` 补 flags 快照、当前行终止符借用查询和带 terminator position 的 `read_line_full`；Channel/header/export 定向验证与全量 CTest 324/324 通过，阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, concurrency, release | core | task | - | 进行中 | GLib 功能对齐随机数切片：不做 `g_*` 兼容层，`CRandom` 补系统熵 seed 构造、32 位 seed array、signed int32 range、double range 和 mutex 保护的进程级全局生成器；random/header/export 定向验证通过，阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, variant, release | core | task | - | 进行中 | GLib alignment follow-up P1 GVariant format 切片：补 `^ay` bytestring 构造/读取，`new_format("^ay", data, size)` 生成 byte fixed-array，`get_format("^ay", &data, &size)` 复制 bytes；阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, compatibility, io, release | core | task | - | 进行中 | GLib alignment follow-up P2 GIOChannel status 切片：`glib-compat.h` 增加 `GIOStatus` 和 read/write/flush/read_line/read_to_end wrapper，按 clib 返回码映射 NORMAL/EOF/ERROR；阶段验证继续 |

@@ -28,6 +28,16 @@ typedef enum
     C_CHANNEL_BUFFER_LINE
 } CChannelBufferMode;
 
+typedef enum
+{
+    C_CHANNEL_FLAG_NONE = 0,
+    C_CHANNEL_FLAG_APPEND = 1u << 0,
+    C_CHANNEL_FLAG_READABLE = 1u << 1,
+    C_CHANNEL_FLAG_WRITABLE = 1u << 2,
+    C_CHANNEL_FLAG_SEEKABLE = 1u << 3,
+    C_CHANNEL_FLAG_BUFFERED = 1u << 4
+} CChannelFlags;
+
 /** @brief 打开同步文件 Channel。 */
 C_API CChannel* c_channel_open (const char* path, CChannelMode mode);
 
@@ -50,11 +60,13 @@ C_API bool c_channel_eof (const CChannel* channel);
 C_API int c_channel_seek (CChannel* channel, long offset, int origin);
 /** @brief 获取当前文件位置。 */
 C_API int      c_channel_tell (const CChannel* channel, long* offset);
+C_API int      c_channel_get_flags (const CChannel* channel, unsigned int* flags);
 C_API int      c_channel_set_buffering (CChannel* channel, CChannelBufferMode mode, size_t size);
 C_API int      c_channel_get_buffering (const CChannel* channel, CChannelBufferMode* mode, size_t* size);
 C_API int      c_channel_set_encoding (CChannel* channel, CCharsetEncoding encoding);
 C_API int      c_channel_get_encoding (const CChannel* channel, CCharsetEncoding* encoding);
 C_API int      c_channel_set_line_terminator (CChannel* channel, CStringView terminator);
+C_API int      c_channel_get_line_terminator (const CChannel* channel, CStringView* terminator);
 C_API int      c_channel_read_char (CChannel* channel, unsigned char* value);
 C_API int      c_channel_read_to_end (CChannel* channel, char** data, size_t* size);
 C_API int      c_channel_get_poll_handle (const CChannel* channel, intptr_t* handle);
@@ -66,6 +78,13 @@ C_API CSource* c_channel_watch (CContext* context, CChannel* channel, short even
  *       EOF 且没有任何字节时返回 -1 并设置 `ENOENT`。
  */
 C_API int c_channel_read_line (CChannel* channel, char** line, size_t* length);
+
+/**
+ * @brief 读取一行并返回行终止符起始偏移。
+ * @param terminatorPosition: 接收行终止符起始偏移；未遇到终止符但读到字节时写入 `SIZE_MAX`，可为 NULL。
+ * @note 其他语义与 `c_channel_read_line()` 相同。
+ */
+C_API int c_channel_read_line_full (CChannel* channel, char** line, size_t* length, size_t* terminatorPosition);
 
 /**
  * @brief 按行读取并将指定源编码转换为 UTF-8。
