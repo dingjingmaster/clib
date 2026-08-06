@@ -1,5 +1,7 @@
 #include <clib/glib-compat.h>
 
+#include <string.h>
+
 static gboolean idle_cb (gpointer data)
 {
     gint* value = (gint*)data;
@@ -24,6 +26,11 @@ int main (void)
     GVariant* variant;
     GVariant* maybe;
     GVariant* maybeChild = NULL;
+    GVariant* strvVariant;
+    GVariant* objvVariant;
+    gchar** duplicatedValues = NULL;
+    gchar* typeString = NULL;
+    gsize duplicatedCount = 0;
     GLogLevelMask mask;
     GCharsetEncoding encoding;
     GMainContext* context;
@@ -77,6 +84,19 @@ int main (void)
     }
     g_variant_unref (variant);
     g_variant_unref (maybe);
+    strvVariant = g_variant_new_strv ((const gchar* const*)values, 2);
+    objvVariant = g_variant_new_objv ((const gchar* const[]){"/alpha", "/beta", NULL}, 2);
+    if (strvVariant == NULL || objvVariant == NULL || !g_variant_is_of_type (strvVariant, "as") ||
+        !g_variant_is_of_type (objvVariant, "ao"))
+        return 19;
+    duplicatedValues = g_variant_dup_strv (strvVariant, &duplicatedCount);
+    typeString = g_variant_get_type_string (objvVariant);
+    if (duplicatedValues == NULL || duplicatedCount != 2 || typeString == NULL || strcmp (typeString, "ao") != 0)
+        return 20;
+    g_strfreev (duplicatedValues);
+    g_free (typeString);
+    g_variant_unref (strvVariant);
+    g_variant_unref (objvVariant);
     if (g_log_set_always_fatal (G_LOG_MASK_ERROR) != 0 || g_log_get_always_fatal (&mask) != 0 ||
         mask != G_LOG_MASK_ERROR) {
         return 8;

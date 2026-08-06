@@ -414,6 +414,37 @@ static inline GIOChannel* g_io_channel_unix_new (int fd)
 #define g_variant_dup_object_path c_variant_dup_object_path
 #define g_variant_dup_signature c_variant_dup_signature
 
+static inline GVariant* g_variant_new_strv (const gchar* const* values, gssize length)
+{
+    return c_variant_new_string_array ((const char* const*)values,
+                                       length < 0 ? c_strv_length ((const char* const*)values) : (gsize)length);
+}
+
+static inline GVariant* g_variant_new_objv (const gchar* const* values, gssize length)
+{
+    return c_variant_new_object_path_array ((const char* const*)values,
+                                            length < 0 ? c_strv_length ((const char* const*)values) : (gsize)length);
+}
+
+static inline gchar** g_variant_dup_strv (const GVariant* variant, gsize* length)
+{
+    gchar** values = NULL;
+
+    return c_variant_dup_string_array (variant, &values, length) == 0 ? values : NULL;
+}
+
+static inline gchar** g_variant_dup_objv (const GVariant* variant, gsize* length)
+{
+    gchar** values = NULL;
+
+    return c_variant_dup_object_path_array (variant, &values, length) == 0 ? values : NULL;
+}
+
+static inline gchar* g_variant_get_type_string (const GVariant* variant)
+{
+    return c_variant_dup_type_signature (variant);
+}
+
 #define G_LOG_MASK_ERROR C_LOG_MASK_ERROR
 #define G_LOG_MASK_CRITICAL C_LOG_MASK_CRITICAL
 #define G_LOG_MASK_WARNING C_LOG_MASK_WARNING
