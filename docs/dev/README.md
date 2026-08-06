@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-06 | L3 | public-contract, regex, release | core | task | - | 进行中 | GLib 功能对齐 Regex 字面量替换切片：不做 `g_*` 兼容层，新增 `c_regex_replace_literal()` 对全部匹配执行 UTF-8 字面量替换，不展开 replacement 中的反向引用；Regex 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, regex, release | core | task | - | 进行中 | GLib 功能对齐 Regex 命名组编号查询切片：不做 `g_*` 兼容层，新增 `c_regex_get_string_number()` 在编译后 Regex 上查询命名捕获组编号，未知名称返回 `ENOENT` 且不改输出；Regex 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, regex, release | core | task | - | 进行中 | GLib 功能对齐 Regex MatchInfo 原文查询切片：不做 `g_*` 兼容层，新增 `c_regex_match_info_get_subject()` 返回 MatchInfo 持有的原始输入借用视图；`CRegexMatchInfo` 无匹配结果时也保存输入文本，Regex 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, option, system, release | core | task | - | 进行中 | GLib 功能对齐 Option argv0 程序名切片：不做 `g_*` 兼容层，`c_option_context_parse()` 在程序名未设置时使用 `argv[0]` basename 调用自有 once 程序名初始化，已有名称不覆盖；Option 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |

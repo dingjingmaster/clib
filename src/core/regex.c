@@ -780,8 +780,8 @@ int c_regex_match_info_expand_references (const CRegexMatchInfo* info, CStringVi
     return 0;
 }
 
-int c_regex_replace (const CRegex* regex, CStringView text, CStringView replacement, char** result,
-                     size_t* replacements)
+static int c_regex_replace_internal (const CRegex* regex, CStringView text, CStringView replacement,
+                                     bool expandReferences, char** result, size_t* replacements)
 {
     const char*          textData = text.data == NULL ? "" : text.data;
     const char*          replacementData = replacement.data == NULL ? "" : replacement.data;
@@ -795,7 +795,6 @@ int c_regex_replace (const CRegex* regex, CStringView text, CStringView replacem
     size_t               nextOffset;
     size_t               count = 0;
     size_t               outputSize;
-    size_t               captureCount;
     int                  matchResult = 1;
 
     if (regex == NULL || (text.data == NULL && text.size != 0) || (replacement.data == NULL && replacement.size != 0) ||
@@ -818,15 +817,20 @@ int c_regex_replace (const CRegex* regex, CStringView text, CStringView replacem
                                           matchContext, &start, &end);
         if (matchResult == 1)
             break;
-        captureCount = pcre2_get_ovector_count (matchData);
         if (matchResult != 0 || start < sourceOffset || end < start ||
-            c_string_append_length (output, textData + sourceOffset, start - sourceOffset) != 0 ||
-            c_regex_append_replacement (output, replacementData, replacement.size, textData,
-                                        pcre2_get_ovector_pointer (matchData), captureCount, regex->code) != 0) {
+            c_string_append_length (output, textData + sourceOffset, start - sourceOffset) != 0) {
             c_string_free (output);
             pcre2_match_data_free (matchData);
             pcre2_match_context_free (matchContext);
             return -1;
+        }
+        if (expandReferences) {
+            if (c_regex_append_replacement (output, replacementData, replacement.size, textData,
+                                            pcre2_get_ovector_pointer (matchData), pcre2_get_ovector_count (matchData),
+                                            regex->code) != 0)
+                goto replace_error;
+        } else if (c_string_append_length (output, replacementData, replacement.size) != 0) {
+            goto replace_error;
         }
         sourceOffset = end;
         ++count;
@@ -854,6 +858,18 @@ replace_error:
     pcre2_match_data_free (matchData);
     pcre2_match_context_free (matchContext);
     return -1;
+}
+
+int c_regex_replace (const CRegex* regex, CStringView text, CStringView replacement, char** result,
+                     size_t* replacements)
+{
+    return c_regex_replace_internal (regex, text, replacement, true, result, replacements);
+}
+
+int c_regex_replace_literal (const CRegex* regex, CStringView text, CStringView replacement, char** result,
+                             size_t* replacements)
+{
+    return c_regex_replace_internal (regex, text, replacement, false, result, replacements);
 }
 
 int c_regex_check_replacement (CStringView replacement, bool* hasReferences)

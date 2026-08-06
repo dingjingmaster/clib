@@ -179,6 +179,10 @@ static void test_regex_replace_split (void)
                              &result, &replacements) == 0 &&
             strcmp (result, "right/left") == 0 && replacements == 1);
     c_free (result);
+    assert (c_regex_replace_literal (regex, c_string_view_from_cstr ("left-right"), c_string_view_from_cstr ("\\2/\\1"),
+                                     &result, &replacements) == 0 &&
+            strcmp (result, "\\2/\\1") == 0 && replacements == 1);
+    c_free (result);
     assert (c_regex_replace (regex, c_string_view_from_cstr ("left-right"), c_string_view_from_cstr ("\\g{2}/\\g{1}"),
                              &result, NULL) == 0 &&
             strcmp (result, "right/left") == 0);
