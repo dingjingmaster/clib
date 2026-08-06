@@ -54,6 +54,10 @@ C_API CScanner* c_scanner_new (CStringView input);
 C_API void      c_scanner_free (CScanner* scanner);
 C_API int       c_scanner_add_symbol (CScanner* scanner, CStringView name, int64_t value);
 C_API int       c_scanner_remove_symbol (CScanner* scanner, CStringView name);
+/** @brief 设置当前符号作用域；previousScope 可为 NULL。 */
+C_API int c_scanner_set_scope (CScanner* scanner, uint32_t scope, uint32_t* previousScope);
+/** @brief 查询当前符号作用域；scanner 为 NULL 时返回 0。 */
+C_API uint32_t c_scanner_get_scope (const CScanner* scanner);
 /** @brief 查询已注册符号值；未命中返回 ENOENT 且不修改 value。 */
 C_API int c_scanner_lookup_symbol (const CScanner* scanner, CStringView name, int64_t* value);
 /** @brief 设置是否跳过单行和块注释；默认启用。 */

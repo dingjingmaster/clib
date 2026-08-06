@@ -34,11 +34,13 @@ struct _CScanner
     bool        scanSymbols;
     bool        scanCharacter;
     bool        skipCharacters[256];
+    uint32_t    scope;
     struct
     {
-        char*   name;
-        size_t  size;
-        int64_t value;
+        char*    name;
+        size_t   size;
+        int64_t  value;
+        uint32_t scope;
     }*     symbols;
     size_t symbolCount;
 };
@@ -213,7 +215,7 @@ int c_scanner_add_symbol (CScanner* scanner, CStringView name, int64_t value)
         return -1;
     }
     for (index = 0; index != scanner->symbolCount; ++index)
-        if (scanner->symbols[index].size == name.size &&
+        if (scanner->symbols[index].scope == scanner->scope && scanner->symbols[index].size == name.size &&
             memcmp (scanner->symbols[index].name, name.data, name.size) == 0) {
             scanner->symbols[index].value = value;
             return 0;
@@ -232,6 +234,7 @@ int c_scanner_add_symbol (CScanner* scanner, CStringView name, int64_t value)
     scanner->symbols[scanner->symbolCount].name = symbolName;
     scanner->symbols[scanner->symbolCount].size = name.size;
     scanner->symbols[scanner->symbolCount].value = value;
+    scanner->symbols[scanner->symbolCount].scope = scanner->scope;
     ++scanner->symbolCount;
     return 0;
 }
@@ -245,7 +248,7 @@ int c_scanner_remove_symbol (CScanner* scanner, CStringView name)
         return -1;
     }
     for (index = 0; index != scanner->symbolCount; ++index) {
-        if (scanner->symbols[index].size == name.size &&
+        if (scanner->symbols[index].scope == scanner->scope && scanner->symbols[index].size == name.size &&
             memcmp (scanner->symbols[index].name, name.data, name.size) == 0) {
             c_free (scanner->symbols[index].name);
             if (index + 1 < scanner->symbolCount)
@@ -259,6 +262,23 @@ int c_scanner_remove_symbol (CScanner* scanner, CStringView name)
     return -1;
 }
 
+int c_scanner_set_scope (CScanner* scanner, uint32_t scope, uint32_t* previousScope)
+{
+    if (scanner == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (previousScope != NULL)
+        *previousScope = scanner->scope;
+    scanner->scope = scope;
+    return 0;
+}
+
+uint32_t c_scanner_get_scope (const CScanner* scanner)
+{
+    return scanner == NULL ? 0 : scanner->scope;
+}
+
 int c_scanner_lookup_symbol (const CScanner* scanner, CStringView name, int64_t* value)
 {
     size_t index;
@@ -268,7 +288,8 @@ int c_scanner_lookup_symbol (const CScanner* scanner, CStringView name, int64_t*
         return -1;
     }
     for (index = 0; index != scanner->symbolCount; ++index)
-        if (c_scanner_symbol_equal (scanner, name, scanner->symbols[index].name, scanner->symbols[index].size)) {
+        if (scanner->symbols[index].scope == scanner->scope &&
+            c_scanner_symbol_equal (scanner, name, scanner->symbols[index].name, scanner->symbols[index].size)) {
             *value = scanner->symbols[index].value;
             return 0;
         }
@@ -554,7 +575,8 @@ int c_scanner_next (CScanner* scanner, CScannerToken* token)
         token->endOffset = scanner->offset;
         if (scanner->scanSymbols && !scanner->identifierAsString)
             for (size_t index = 0; index != scanner->symbolCount; ++index)
-                if (c_scanner_symbol_equal (scanner, token->text, scanner->symbols[index].name,
+                if (scanner->symbols[index].scope == scanner->scope &&
+                    c_scanner_symbol_equal (scanner, token->text, scanner->symbols[index].name,
                                             scanner->symbols[index].size)) {
                     token->type = C_SCANNER_TOKEN_SYMBOL;
                     token->symbolValue = scanner->symbols[index].value;

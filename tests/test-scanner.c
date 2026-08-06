@@ -65,6 +65,8 @@ static void test_scanner_symbols (void)
 {
     CScanner*     scanner;
     CScannerToken token;
+    uint32_t      previousScope = 99;
+
     scanner = c_scanner_new (c_string_view_from_cstr ("if other if"));
     assert (scanner != NULL);
     assert (c_scanner_add_symbol (scanner, c_string_view_from_cstr ("if"), 7) == 0);
@@ -86,6 +88,26 @@ static void test_scanner_symbols (void)
     errno = 0;
     assert (c_scanner_remove_symbol (scanner, c_string_view_from_cstr ("if")) == -1 && errno == ENOENT);
     c_scanner_free (scanner);
+
+    scanner = c_scanner_new (c_string_view_from_cstr ("if if"));
+    assert (scanner != NULL);
+    assert (c_scanner_get_scope (scanner) == 0);
+    assert (c_scanner_add_symbol (scanner, c_string_view_from_cstr ("if"), 7) == 0);
+    assert (c_scanner_set_scope (scanner, 1, &previousScope) == 0 && previousScope == 0);
+    assert (c_scanner_get_scope (scanner) == 1);
+    token.symbolValue = 77;
+    errno = 0;
+    assert (c_scanner_lookup_symbol (scanner, c_string_view_from_cstr ("if"), &token.symbolValue) == -1 &&
+            errno == ENOENT && token.symbolValue == 77);
+    assert (c_scanner_add_symbol (scanner, c_string_view_from_cstr ("if"), 9) == 0);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_SYMBOL && token.symbolValue == 9);
+    assert (c_scanner_set_scope (scanner, 0, NULL) == 0);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_SYMBOL && token.symbolValue == 7);
+    c_scanner_free (scanner);
+
+    assert (c_scanner_get_scope (NULL) == 0);
+    errno = 0;
+    assert (c_scanner_set_scope (NULL, 1, &previousScope) == -1 && errno == EINVAL && previousScope == 0);
 }
 
 static void test_scanner_errors (void)
