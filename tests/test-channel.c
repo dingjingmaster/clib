@@ -28,6 +28,7 @@ int main (void)
     CStringView        invalidText = {NULL, 1};
     CCharsetEncoding   encoding;
     CChannelBufferMode bufferMode;
+    CStringView        autoTerminator = {NULL, 0};
     CStringView        lineTerminator;
     size_t             bufferSize;
     size_t             transferred;
@@ -324,9 +325,61 @@ int main (void)
         return 46;
     }
     c_channel_close (channel);
+    channel = c_channel_open (path, C_CHANNEL_WRITE);
+    if (channel == NULL || c_channel_write (channel, "one\r\ntwo\rthree\nfour", 19, &transferred) != 0 ||
+        transferred != 19 || c_channel_flush (channel) != 0 || !c_channel_close (channel)) {
+        c_channel_close (channel);
+        remove (path);
+        return 70;
+    }
+    channel = c_channel_open (path, C_CHANNEL_READ);
+    if (channel == NULL || c_channel_set_line_terminator (channel, autoTerminator) != 0 ||
+        c_channel_get_line_terminator (channel, &lineTerminator) != 0 || lineTerminator.data != NULL ||
+        lineTerminator.size != 0) {
+        c_channel_close (channel);
+        remove (path);
+        return 71;
+    }
+    if (c_channel_read_line_full (channel, &line, &transferred, &terminatorPosition) != 0 ||
+        strcmp (line, "one\r\n") != 0 || transferred != 5 || terminatorPosition != 3) {
+        c_free (line);
+        c_channel_close (channel);
+        remove (path);
+        return 72;
+    }
+    c_free (line);
+    line = NULL;
+    if (c_channel_read_line_full (channel, &line, &transferred, &terminatorPosition) != 0 ||
+        strcmp (line, "two\r") != 0 || transferred != 4 || terminatorPosition != 3) {
+        c_free (line);
+        c_channel_close (channel);
+        remove (path);
+        return 73;
+    }
+    c_free (line);
+    line = NULL;
+    if (c_channel_read_line_full (channel, &line, &transferred, &terminatorPosition) != 0 ||
+        strcmp (line, "three\n") != 0 || transferred != 6 || terminatorPosition != 5) {
+        c_free (line);
+        c_channel_close (channel);
+        remove (path);
+        return 74;
+    }
+    c_free (line);
+    line = NULL;
+    if (c_channel_read_line_full (channel, &line, &transferred, &terminatorPosition) != 0 ||
+        strcmp (line, "four") != 0 || transferred != 4 || terminatorPosition != SIZE_MAX) {
+        c_free (line);
+        c_channel_close (channel);
+        remove (path);
+        return 75;
+    }
+    c_free (line);
+    line = NULL;
+    c_channel_close (channel);
     channel = c_channel_open (path, C_CHANNEL_READ_WRITE);
     if (channel == NULL || c_channel_read (channel, buffer, 5, &transferred) != 0 || transferred != 5 ||
-        memcmp (buffer, "first", 5) != 0 || c_channel_seek (channel, 0, SEEK_END) != 0 ||
+        memcmp (buffer, "one\r\n", 5) != 0 || c_channel_seek (channel, 0, SEEK_END) != 0 ||
         c_channel_write (channel, "!", 1, &transferred) != 0 || transferred != 1 || !c_channel_close (channel)) {
         c_channel_close (channel);
         remove (path);
@@ -341,7 +394,7 @@ int main (void)
 #endif
         if (descriptor < 0 || (channel = c_channel_open_fd (descriptor, C_CHANNEL_READ)) == NULL ||
             c_channel_read (channel, buffer, 5, &transferred) != 0 || transferred != 5 ||
-            memcmp (buffer, "first", 5) != 0 || !c_channel_close (channel)) {
+            memcmp (buffer, "one\r\n", 5) != 0 || !c_channel_close (channel)) {
 #if defined(_WIN32)
             _close (descriptor);
 #else

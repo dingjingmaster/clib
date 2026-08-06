@@ -443,15 +443,19 @@ int c_channel_get_encoding (const CChannel* channel, CCharsetEncoding* encoding)
 
 int c_channel_set_line_terminator (CChannel* channel, CStringView terminator)
 {
-    char* copy;
-    if (channel == NULL || channel->stream == NULL || terminator.data == NULL || terminator.size == 0) {
+    char* copy = NULL;
+
+    if (channel == NULL || channel->stream == NULL || (terminator.data == NULL && terminator.size != 0) ||
+        (terminator.data != NULL && terminator.size == 0)) {
         errno = EINVAL;
         return -1;
     }
-    copy = (char*)c_malloc (terminator.size);
-    if (copy == NULL)
-        return -1;
-    memcpy (copy, terminator.data, terminator.size);
+    if (terminator.data != NULL) {
+        copy = (char*)c_malloc (terminator.size);
+        if (copy == NULL)
+            return -1;
+        memcpy (copy, terminator.data, terminator.size);
+    }
     if (channel->lineTerminator != gcChannelDefaultTerminator)
         c_free (channel->lineTerminator);
     channel->lineTerminator = copy;
@@ -550,6 +554,31 @@ int c_channel_read_line (CChannel* channel, char** line, size_t* length)
     return c_channel_read_line_full (channel, line, length, NULL);
 }
 
+static int c_channel_line_append (char** result, size_t* size, size_t* capacity, char character)
+{
+    char* newResult;
+
+    if (*size == SIZE_MAX) {
+        errno = EOVERFLOW;
+        return -1;
+    }
+    if (*size + 1 >= *capacity) {
+        size_t newCapacity = *capacity == 0 ? 64 : *capacity * 2;
+
+        if (newCapacity <= *capacity || newCapacity > SIZE_MAX - 1) {
+            errno = EOVERFLOW;
+            return -1;
+        }
+        newResult = (char*)c_realloc (*result, newCapacity);
+        if (newResult == NULL)
+            return -1;
+        *result = newResult;
+        *capacity = newCapacity;
+    }
+    (*result)[(*size)++] = character;
+    return 0;
+}
+
 int c_channel_read_line_full (CChannel* channel, char** line, size_t* length, size_t* terminatorPosition)
 {
     char*  result = NULL;
@@ -563,30 +592,34 @@ int c_channel_read_line_full (CChannel* channel, char** line, size_t* length, si
         return -1;
     }
     while ((character = fgetc (channel->stream)) != EOF) {
-        if (size == SIZE_MAX) {
+        if (c_channel_line_append (&result, &size, &capacity, (char)character) != 0) {
             c_free (result);
-            errno = EOVERFLOW;
             return -1;
         }
-        if (size + 1 >= capacity) {
-            size_t newCapacity = capacity == 0 ? 64 : capacity * 2;
-            char*  newResult;
-            if (newCapacity <= capacity || newCapacity > SIZE_MAX - 1) {
-                c_free (result);
-                errno = EOVERFLOW;
-                return -1;
+        if (channel->lineTerminator == NULL) {
+            if (character == '\n') {
+                foundTerminator = size - 1;
+                break;
             }
-            newResult = (char*)c_realloc (result, newCapacity);
-            if (newResult == NULL) {
-                c_free (result);
-                return -1;
+            if (character == '\r') {
+                int next = fgetc (channel->stream);
+
+                foundTerminator = size - 1;
+                if (next == '\n') {
+                    if (c_channel_line_append (&result, &size, &capacity, (char)next) != 0) {
+                        c_free (result);
+                        return -1;
+                    }
+                } else if (next != EOF && ungetc (next, channel->stream) == EOF) {
+                    c_free (result);
+                    errno = EIO;
+                    return -1;
+                }
+                break;
             }
-            result = newResult;
-            capacity = newCapacity;
-        }
-        result[size++] = (char)character;
-        if (size >= channel->lineTerminatorSize && memcmp (result + size - channel->lineTerminatorSize,
-                                                           channel->lineTerminator, channel->lineTerminatorSize) == 0) {
+        } else if (size >= channel->lineTerminatorSize &&
+                   memcmp (result + size - channel->lineTerminatorSize, channel->lineTerminator,
+                           channel->lineTerminatorSize) == 0) {
             foundTerminator = size - channel->lineTerminatorSize;
             break;
         }
