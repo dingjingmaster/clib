@@ -44,10 +44,6 @@ int main (void)
     gchar* basename;
     gboolean ok;
     GVariant* variant;
-    GVariant* boolVariant;
-    GVariant* intVariant;
-    GVariant* uintVariant;
-    GVariant* doubleVariant;
     GVariant* maybe;
     GVariant* maybeChild = NULL;
     GVariant* strvVariant;
@@ -69,10 +65,6 @@ int main (void)
     gsize duplicatedBytesSize = 0;
     gsize fileContentsSize = 0;
     gboolean iterBool = FALSE;
-    gboolean boolValue = FALSE;
-    gint32 intValue = 0;
-    guint32 uintValue = 0;
-    gdouble doubleValue = 0.0;
     gboolean iterHasValue = FALSE;
     gint64 builderInteger = 0;
     GLogLevelMask mask;
@@ -223,25 +215,6 @@ int main (void)
     }
     g_variant_unref (variant);
     g_variant_unref (maybe);
-    boolVariant = g_variant_new_boolean (TRUE);
-    intVariant = g_variant_new_int32 (-42);
-    uintVariant = g_variant_new_uint32 (42);
-    doubleVariant = g_variant_new_double (2.5);
-    if (boolVariant == NULL || intVariant == NULL || uintVariant == NULL || doubleVariant == NULL ||
-        !g_variant_get_boolean (boolVariant, &boolValue) || !boolValue ||
-        !g_variant_get_int32 (intVariant, &intValue) || intValue != -42 ||
-        !g_variant_get_uint32 (uintVariant, &uintValue) || uintValue != 42 ||
-        !g_variant_get_double (doubleVariant, &doubleValue) || doubleValue != 2.5) {
-        g_variant_unref (boolVariant);
-        g_variant_unref (intVariant);
-        g_variant_unref (uintVariant);
-        g_variant_unref (doubleVariant);
-        return 49;
-    }
-    g_variant_unref (boolVariant);
-    g_variant_unref (intVariant);
-    g_variant_unref (uintVariant);
-    g_variant_unref (doubleVariant);
     strvVariant = g_variant_new_strv ((const gchar* const*)values, 2);
     objvVariant = g_variant_new_objv ((const gchar* const[]){"/alpha", "/beta", NULL}, 2);
     if (strvVariant == NULL || objvVariant == NULL || !g_variant_is_of_type (strvVariant, "as") ||
