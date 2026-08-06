@@ -48,6 +48,8 @@ int main (void)
     GVariant* intVariant;
     GVariant* uintVariant;
     GVariant* doubleVariant;
+    GVariant* normalVariant;
+    GVariant* swappedVariant;
     GVariant* maybe;
     GVariant* maybeChild = NULL;
     GVariant* strvVariant;
@@ -65,6 +67,10 @@ int main (void)
     gchar* typeString = NULL;
     gchar* fileContents = NULL;
     gchar* tmpName = NULL;
+    GBytes* variantBytes = NULL;
+    const void* variantData = NULL;
+    guint8 storedVariant[64];
+    gsize variantSize = 0;
     gsize duplicatedCount = 0;
     gsize duplicatedBytesSize = 0;
     gsize fileContentsSize = 0;
@@ -242,6 +248,34 @@ int main (void)
     g_variant_unref (intVariant);
     g_variant_unref (uintVariant);
     g_variant_unref (doubleVariant);
+    intVariant = g_variant_new_int32 (0x01020304);
+    variantSize = g_variant_get_size (intVariant);
+    variantData = g_variant_get_data (intVariant);
+    memset (storedVariant, 0, sizeof (storedVariant));
+    normalVariant = g_variant_get_normal_form (intVariant);
+    swappedVariant = g_variant_byteswap (intVariant);
+    if (intVariant == NULL || variantSize == 0 || variantSize > sizeof (storedVariant) || variantData == NULL) {
+        g_variant_unref (normalVariant);
+        g_variant_unref (swappedVariant);
+        g_variant_unref (intVariant);
+        return 50;
+    }
+    g_variant_store (intVariant, storedVariant);
+    variantBytes = g_variant_get_data_as_bytes (intVariant);
+    if (variantBytes == NULL || memcmp (storedVariant, variantData, variantSize) != 0 ||
+        c_bytes_size (variantBytes) != variantSize || !g_variant_is_normal_form (normalVariant) ||
+        swappedVariant == NULL) {
+        if (variantBytes != NULL)
+            c_bytes_unref (variantBytes);
+        g_variant_unref (normalVariant);
+        g_variant_unref (swappedVariant);
+        g_variant_unref (intVariant);
+        return 50;
+    }
+    c_bytes_unref (variantBytes);
+    g_variant_unref (normalVariant);
+    g_variant_unref (swappedVariant);
+    g_variant_unref (intVariant);
     strvVariant = g_variant_new_strv ((const gchar* const*)values, 2);
     objvVariant = g_variant_new_objv ((const gchar* const[]){"/alpha", "/beta", NULL}, 2);
     if (strvVariant == NULL || objvVariant == NULL || !g_variant_is_of_type (strvVariant, "as") ||
