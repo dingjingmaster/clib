@@ -16,7 +16,6 @@
 
 ## 索引
 
-| 2026-08-06 | L3 | public-contract, compatibility, variant, release | core | task | - | 进行中 | GLib alignment follow-up P1 GVariant text compat 切片：`glib-compat.h` 增加 `g_variant_new_parsed()` 和 `g_variant_print()` wrapper，复用 canonical text parser/printer；阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, compatibility, variant, release | core | task | - | 进行中 | GLib alignment follow-up P1 GVariant data compat 切片：`glib-compat.h` 增加 `GBytes`、`g_variant_get_size/get_data/store/get_data_as_bytes/is_normal_form/get_normal_form/byteswap` 和 `g_bytes_*` 薄映射；阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, compatibility, variant, release | core | task | - | 进行中 | GLib alignment follow-up P1 GVariant primitive compat 切片：`glib-compat.h` 增加基础类型 `g_variant_new_*` 与 `g_variant_get_*` 命名层，getter 按 GLib 风格成功返回 TRUE；阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, compatibility, io, release | core | task | - | 进行中 | GLib alignment follow-up P2 fileutils/gstdio compat 切片：`glib-compat.h` 增加 `g_file_open_tmp()` wrapper，并将 `g_close()` 从宏改为接受 `GError**` 的 GLib 风格 wrapper；阶段验证继续 |

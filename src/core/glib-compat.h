@@ -1216,7 +1216,6 @@ static inline GIOChannel* g_io_channel_unix_new (int fd)
 #define g_variant_is_normal_form c_variant_is_normal_form
 #define g_variant_get_normal_form c_variant_get_normal_form
 #define g_variant_byteswap c_variant_byteswap
-#define g_variant_new_parsed c_variant_new_parsed
 #define g_variant_dup_string c_variant_dup_string
 #define g_variant_dup_object_path c_variant_dup_object_path
 #define g_variant_dup_signature c_variant_dup_signature
@@ -1267,15 +1266,6 @@ static inline GBytes* g_variant_get_data_as_bytes (GVariant* variant)
     GBytes* bytes = NULL;
 
     return c_variant_get_data_as_bytes (variant, &bytes) == 0 ? bytes : NULL;
-}
-
-static inline gchar* g_variant_print (const GVariant* variant, gboolean typeAnnotate)
-{
-    gchar* result = NULL;
-    gsize  size;
-
-    (void)typeAnnotate;
-    return c_variant_print (variant, &result, &size) == 0 ? result : NULL;
 }
 
 static inline int g_variant_builder_add (GVariantBuilder* builder, const gchar* format, ...)

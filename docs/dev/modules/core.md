@@ -1585,7 +1585,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 - GVariant 增加 `c_variant_get_normal_form()`；普通值返回新引用，非普通字典递归复制并去除重复键（保留首次条目），容器子值保持引用安全。
 - GVariant raw data 入口补齐：`get_data/store/get_data_as_bytes/new_from_bytes/byteswap` 复用 canonical binary 编码；对象内缓存 raw data 以提供借用指针，`byteswap` 覆盖标量和递归容器。
 - GVariant format API 增加 `c_variant_new_va()` 与 `c_variant_get_va()`，复用既有递归 format 构造/读取语义，便于封装 GLib 风格 varargs 转发。
-- GVariant text API 增加 `c_variant_print_string()`、`c_variant_new_parsed()`/`new_parsed_va()` 与 `c_variant_parse_text_typed()`；print string 可追加到既有 `CString` 或创建新 builder，new_parsed 先按 printf 风格生成 canonical text 再复用 parser，typed parse 在 canonical text parse 后做期望类型约束；`glib-compat.h` 提供 `g_variant_new_parsed()` 与 `g_variant_print()` wrapper，当前 print 使用 clib canonical text，`type_annotate` 参数为兼容占位。
+- GVariant text API 增加 `c_variant_print_string()`、`c_variant_new_parsed()`/`new_parsed_va()` 与 `c_variant_parse_text_typed()`；print string 可追加到既有 `CString` 或创建新 builder，new_parsed 先按 printf 风格生成 canonical text 再复用 parser，typed parse 在 canonical text parse 后做期望类型约束。
 - GVariant iterator 增加 format 解包入口 `c_variant_iterator_next_format()` 和 `c_variant_iterator_loop()`，字典 Variant 增加字符串键 `c_variant_lookup_value()` 和可选签名过滤。
 - `glib-compat.h` 的 GVariant 命名层增加基础类型 `g_variant_new_boolean/byte/int16/uint16/int32/uint32/int64/uint64/handle/double` 和对应 `g_variant_get_*` wrapper；getter 将底层 `0/-1` 状态映射为 GLib 风格 `TRUE/FALSE`。
 - `glib-compat.h` 的 GVariant 数据层增加 `GBytes` 类型别名、`g_variant_get_size()`、`g_variant_get_data()`、`g_variant_store()`、`g_variant_get_data_as_bytes()`、`g_variant_is_normal_form()`、`g_variant_get_normal_form()`、`g_variant_byteswap()` 和 `g_bytes_unref/get_size/get_data` 薄映射；`g_variant_new_from_data()` 因 GLib `GVariantType*` 与当前枚举型 `GVariantType` 不 ABI 对齐，暂不做错签名映射。
