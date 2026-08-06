@@ -54,6 +54,8 @@ C_API CScanner* c_scanner_new (CStringView input);
 C_API void      c_scanner_free (CScanner* scanner);
 C_API int       c_scanner_add_symbol (CScanner* scanner, CStringView name, int64_t value);
 C_API int       c_scanner_remove_symbol (CScanner* scanner, CStringView name);
+/** @brief 查询已注册符号值；未命中返回 ENOENT 且不修改 value。 */
+C_API int c_scanner_lookup_symbol (const CScanner* scanner, CStringView name, int64_t* value);
 /** @brief 设置是否跳过单行和块注释；默认启用。 */
 C_API int c_scanner_set_skip_comments (CScanner* scanner, bool skipComments);
 /** @brief 设置是否跳过 `#` 单行注释。 */

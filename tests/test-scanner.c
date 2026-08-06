@@ -56,6 +56,15 @@ static void test_scanner_symbols (void)
     scanner = c_scanner_new (c_string_view_from_cstr ("if other if"));
     assert (scanner != NULL);
     assert (c_scanner_add_symbol (scanner, c_string_view_from_cstr ("if"), 7) == 0);
+    assert (c_scanner_lookup_symbol (scanner, c_string_view_from_cstr ("if"), &token.symbolValue) == 0 &&
+            token.symbolValue == 7);
+    assert (c_scanner_set_case_sensitive_symbols (scanner, false) == 0);
+    assert (c_scanner_lookup_symbol (scanner, c_string_view_from_cstr ("IF"), &token.symbolValue) == 0 &&
+            token.symbolValue == 7);
+    assert (c_scanner_set_case_sensitive_symbols (scanner, true) == 0);
+    errno = 0;
+    assert (c_scanner_lookup_symbol (scanner, c_string_view_from_cstr ("IF"), &token.symbolValue) == -1 &&
+            errno == ENOENT && token.symbolValue == 7);
     assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_SYMBOL && token.symbolValue == 7);
     assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_IDENTIFIER);
     assert (c_scanner_add_symbol (scanner, c_string_view_from_cstr ("if"), 9) == 0);

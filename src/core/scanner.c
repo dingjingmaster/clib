@@ -259,6 +259,23 @@ int c_scanner_remove_symbol (CScanner* scanner, CStringView name)
     return -1;
 }
 
+int c_scanner_lookup_symbol (const CScanner* scanner, CStringView name, int64_t* value)
+{
+    size_t index;
+
+    if (scanner == NULL || value == NULL || !c_utf8_validate (name)) {
+        errno = EINVAL;
+        return -1;
+    }
+    for (index = 0; index != scanner->symbolCount; ++index)
+        if (c_scanner_symbol_equal (scanner, name, scanner->symbols[index].name, scanner->symbols[index].size)) {
+            *value = scanner->symbols[index].value;
+            return 0;
+        }
+    errno = ENOENT;
+    return -1;
+}
+
 int c_scanner_set_skip_comments (CScanner* scanner, bool skipComments)
 {
     if (scanner == NULL) {
