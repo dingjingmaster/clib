@@ -954,14 +954,15 @@ int c_regex_check_replacement (CStringView replacement, bool* hasReferences)
     return 0;
 }
 
-int c_regex_split (const CRegex* regex, CStringView text, char*** values, size_t* count)
+static int c_regex_split_internal (const CRegex* regex, CStringView text, size_t startOffset, char*** values,
+                                   size_t* count)
 {
     const char*          textData = text.data == NULL ? "" : text.data;
     CStrvBuilder*        builder;
     pcre2_match_data*    matchData;
     pcre2_match_context* matchContext;
-    size_t               searchOffset = 0;
-    size_t               sourceOffset = 0;
+    size_t               searchOffset = startOffset;
+    size_t               sourceOffset = startOffset;
     size_t               start;
     size_t               end;
     size_t               nextOffset;
@@ -970,11 +971,13 @@ int c_regex_split (const CRegex* regex, CStringView text, char*** values, size_t
     char*                part = NULL;
     int                  matchResult;
 
-    if (regex == NULL || (text.data == NULL && text.size != 0) || values == NULL) {
+    if (regex == NULL || (text.data == NULL && text.size != 0) || startOffset > text.size || values == NULL) {
         errno = EINVAL;
         return -1;
     }
     if (c_utf8_validate_with_error (text, &nextOffset) != 0)
+        return -1;
+    if (startOffset > 0 && startOffset < text.size && c_utf8_next (text, startOffset, &nextOffset, &codePoint) != 0)
         return -1;
     builder = c_strv_builder_new ();
     if (builder == NULL)
@@ -1022,4 +1025,14 @@ split_error:
     pcre2_match_context_free (matchContext);
     c_strv_builder_unref (builder);
     return -1;
+}
+
+int c_regex_split (const CRegex* regex, CStringView text, char*** values, size_t* count)
+{
+    return c_regex_split_internal (regex, text, 0, values, count);
+}
+
+int c_regex_split_from (const CRegex* regex, CStringView text, size_t startOffset, char*** values, size_t* count)
+{
+    return c_regex_split_internal (regex, text, startOffset, values, count);
 }

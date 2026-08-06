@@ -196,6 +196,17 @@ static void test_regex_replace_split (void)
             c_strv_length ((const char* const*)values) == 3 && strcmp (values[0], "a") == 0 &&
             strcmp (values[1], "b") == 0 && strcmp (values[2], "c") == 0);
     c_strfreev (values);
+    assert (c_regex_split_from (regex, c_string_view_from_cstr ("a,b;c"), 2, &values, &count) == 0 && count == 2 &&
+            strcmp (values[0], "b") == 0 && strcmp (values[1], "c") == 0 && values[2] == NULL);
+    c_strv_free (values, count);
+    assert (c_regex_split_from (regex, c_string_view_from_cstr ("a,b;c"), 5, &values, &count) == 0 && count == 1 &&
+            strcmp (values[0], "") == 0 && values[1] == NULL);
+    c_strv_free (values, count);
+    values = (char**)0x1;
+    count = 17;
+    errno = 0;
+    assert (c_regex_split_from (regex, c_string_view_from_cstr ("é,a"), 1, &values, &count) == -1 && errno == EILSEQ &&
+            values == (char**)0x1 && count == 17);
     c_regex_free (regex);
 
     regex = c_regex_new (c_string_view_from_cstr ("(\\w+)-(\\w+)"), &errorOffset);

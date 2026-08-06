@@ -151,6 +151,8 @@ C_API int c_regex_check_replacement (CStringView replacement, bool* hasReference
 
 /** 按全部正则匹配分割文本；count 可为 NULL，结果使用 c_strv_free() 或 c_strfreev() 释放。 */
 C_API int c_regex_split (const CRegex* regex, CStringView text, char*** values, size_t* count);
+/** 从指定 UTF-8 字节边界开始分割文本；起始偏移前文本不进入结果。 */
+C_API int c_regex_split_from (const CRegex* regex, CStringView text, size_t startOffset, char*** values, size_t* count);
 
 C_END_EXTERN_C
 

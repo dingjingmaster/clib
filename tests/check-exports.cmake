@@ -1008,6 +1008,7 @@ set(
     c_regex_replace_literal_from
     c_regex_check_replacement
     c_regex_split
+    c_regex_split_from
     c_regex_new
     c_regex_new_full
     c_regex_get_pattern
