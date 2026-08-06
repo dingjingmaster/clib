@@ -130,6 +130,7 @@ static void test_key_file_round_trip (void)
         uint64_t* unsignedNumberValues;
         size_t    unsignedNumberCount;
         char*     list[] = {"a;b", "c\\d", ""};
+        char*     escapedList[] = {"line\nbreak", "tab\tvalue", "carriage\rreturn", "space value"};
         char**    values;
         size_t    valueCount;
 
@@ -178,6 +179,15 @@ static void test_key_file_round_trip (void)
                                             &values, &valueCount) == 0 &&
                 valueCount == 3);
         assert (strcmp (values[0], "a;b") == 0 && strcmp (values[1], "c\\d") == 0 && strcmp (values[2], "") == 0);
+        c_strv_free (values, valueCount);
+        assert (c_key_file_set_string_list (keyFile, c_string_view_from_cstr ("new"),
+                                            c_string_view_from_cstr ("escaped-list"), (const char* const*)escapedList,
+                                            4) == 0);
+        assert (c_key_file_get_string_list (keyFile, c_string_view_from_cstr ("new"),
+                                            c_string_view_from_cstr ("escaped-list"), &values, &valueCount) == 0 &&
+                valueCount == 4);
+        assert (strcmp (values[0], "line\nbreak") == 0 && strcmp (values[1], "tab\tvalue") == 0 &&
+                strcmp (values[2], "carriage\rreturn") == 0 && strcmp (values[3], "space value") == 0);
         c_strv_free (values, valueCount);
         {
             const char* localized[] = {"bonjour", "salut"};
@@ -253,7 +263,8 @@ static void test_key_file_round_trip (void)
     assert (size ==
             strlen ("# comment\n[group]\nkey=updated\n[new]\nanswer=42\nenabled=true\ncount=42\nsmall=-"
                     "2147483648\ninteger=456\nvalue=raw\nunsigned=18446744073709551615\nratio=1."
-                    "25\nlist=a\\;b;c\\\\d;\ngreeting[fr]=bonjour;salut\nflags=true;false;true\nratios=1.25;-0.5;3\n"
+                    "25\nlist=a\\;b;c\\\\d;\nescaped-list=line\\nbreak;tab\\tvalue;carriage\\rreturn;space\\svalue\n"
+                    "greeting[fr]=bonjour;salut\nflags=true;false;true\nratios=1.25;-0.5;3\n"
                     "unsigned-numbers=0;18446744073709551615\n"
                     "numbers=-7;0;42\n"
                     "small-numbers=-2147483648;0;2147483647\n"
@@ -264,7 +275,8 @@ static void test_key_file_round_trip (void)
                 "# comment\n[group]\nkey=updated\n[new]\nanswer=42\nenabled=true\ncount=42\nsmall=-2147483648\ninteger="
                 "456\nvalue=raw\nunsigned="
                 "18446744073709551615\nratio=1.25\nlist="
-                "a\\;b;c\\\\d;\ngreeting[fr]=bonjour;salut\nflags=true;false;true\nratios=1.25;-0.5;3\n"
+                "a\\;b;c\\\\d;\nescaped-list=line\\nbreak;tab\\tvalue;carriage\\rreturn;space\\svalue\n"
+                "greeting[fr]=bonjour;salut\nflags=true;false;true\nratios=1.25;-0.5;3\n"
                 "unsigned-numbers=0;18446744073709551615\n"
                 "numbers=-7;0;42\n"
                 "small-numbers=-2147483648;0;2147483647\n"
@@ -381,6 +393,18 @@ static void test_key_file_errors (void)
     }
     assert (c_key_file_set_string (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("list"),
                                    c_string_view_from_cstr ("broken\\")) == 0);
+    {
+        char*  sentinel = NULL;
+        char** values = &sentinel;
+        size_t count = 17;
+
+        errno = 0;
+        assert (c_key_file_get_string_list (keyFile, c_string_view_from_cstr ("group"),
+                                            c_string_view_from_cstr ("list"), &values, &count) == -1 &&
+                errno == EILSEQ && values == &sentinel && count == 17);
+    }
+    assert (c_key_file_set_string (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("list"),
+                                   c_string_view_from_cstr ("bad\\q")) == 0);
     {
         char*  sentinel = NULL;
         char** values = &sentinel;

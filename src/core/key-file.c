@@ -981,6 +981,52 @@ int c_key_file_get_double (const CKeyFile* keyFile, CStringView group, CStringVi
     return 0;
 }
 
+static bool c_key_file_list_escape_decode (char escaped, char separator, char* output)
+{
+    if (escaped == separator || escaped == '\\') {
+        *output = escaped;
+        return true;
+    }
+    switch (escaped) {
+    case 'n':
+        *output = '\n';
+        return true;
+    case 't':
+        *output = '\t';
+        return true;
+    case 'r':
+        *output = '\r';
+        return true;
+    case 's':
+        *output = ' ';
+        return true;
+    default:
+        return false;
+    }
+}
+
+static bool c_key_file_list_escape_needed (char character, char separator)
+{
+    return character == separator || character == '\\' || character == '\n' || character == '\t' || character == '\r' ||
+           character == ' ';
+}
+
+static char c_key_file_list_escape_code (char character)
+{
+    switch (character) {
+    case '\n':
+        return 'n';
+    case '\t':
+        return 't';
+    case '\r':
+        return 'r';
+    case ' ':
+        return 's';
+    default:
+        return character;
+    }
+}
+
 static int c_key_file_list_count (const char* text, char separator, size_t* count)
 {
     size_t index;
@@ -989,7 +1035,8 @@ static int c_key_file_list_count (const char* text, char separator, size_t* coun
 
     for (index = 0; text[index] != '\0'; index++) {
         if (escaped) {
-            if (text[index] != separator && text[index] != '\\') {
+            char decoded;
+            if (!c_key_file_list_escape_decode (text[index], separator, &decoded)) {
                 errno = EILSEQ;
                 return -1;
             }
@@ -1041,6 +1088,13 @@ int c_key_file_get_string_list (const CKeyFile* keyFile, CStringView group, CStr
     for (index = 0;; index++) {
         char character = text[index];
         if (escaped) {
+            char decoded;
+            if (!c_key_file_list_escape_decode (character, keyFile->listSeparator, &decoded)) {
+                c_strv_free (result, fieldIndex);
+                c_free (text);
+                errno = EILSEQ;
+                return -1;
+            }
             if (fieldLength == SIZE_MAX) {
                 c_strv_free (result, fieldIndex);
                 c_free (text);
@@ -1084,7 +1138,14 @@ int c_key_file_get_string_list (const CKeyFile* keyFile, CStringView group, CStr
     for (index = 0;; index++) {
         char character = text[index];
         if (escaped) {
-            result[fieldIndex][fieldLength++] = character;
+            char decoded;
+            if (!c_key_file_list_escape_decode (character, keyFile->listSeparator, &decoded)) {
+                c_strv_free (result, fieldCount);
+                c_free (text);
+                errno = EILSEQ;
+                return -1;
+            }
+            result[fieldIndex][fieldLength++] = decoded;
             escaped = false;
         } else if (character == '\\') {
             escaped = true;
@@ -1460,9 +1521,7 @@ int c_key_file_set_string_list (CKeyFile* keyFile, CStringView group, CStringVie
                 errno = EOVERFLOW;
                 return -1;
             }
-            length += values[index][characterIndex] == keyFile->listSeparator || values[index][characterIndex] == '\\'
-                          ? 2
-                          : 1;
+            length += c_key_file_list_escape_needed (values[index][characterIndex], keyFile->listSeparator) ? 2 : 1;
         }
     }
     if (length == SIZE_MAX) {
@@ -1477,9 +1536,9 @@ int c_key_file_set_string_list (CKeyFile* keyFile, CStringView group, CStringVie
         if (index != 0)
             text[offset++] = keyFile->listSeparator;
         for (characterIndex = 0; values[index][characterIndex] != '\0'; characterIndex++) {
-            if (values[index][characterIndex] == keyFile->listSeparator || values[index][characterIndex] == '\\')
+            if (c_key_file_list_escape_needed (values[index][characterIndex], keyFile->listSeparator))
                 text[offset++] = '\\';
-            text[offset++] = values[index][characterIndex];
+            text[offset++] = c_key_file_list_escape_code (values[index][characterIndex]);
         }
     }
     text[offset] = '\0';
