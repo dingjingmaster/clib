@@ -26,6 +26,22 @@ int main (void)
     size_t   index;
 
     assert (first != NULL && second != NULL && resetReference != NULL);
+    {
+        CRandom*       mtReference = c_random_new (UINT64_C (5489));
+        const uint32_t expected[] = {3499211612u, 581869302u, 3890346734u, 3586334585u, 545404204u};
+
+        assert (mtReference != NULL);
+        for (index = 0; index < sizeof (expected) / sizeof (expected[0]); ++index) {
+            assert (c_random_next_uint32 (mtReference, &firstValue) == 0);
+            assert (firstValue == expected[index]);
+        }
+        assert (c_random_global_set_seed (5489u) == 0);
+        for (index = 0; index < sizeof (expected) / sizeof (expected[0]); ++index) {
+            assert (c_random_global_next_uint32 (&firstValue) == 0);
+            assert (firstValue == expected[index]);
+        }
+        c_random_free (mtReference);
+    }
     for (index = 0; index < 100; ++index) {
         assert (c_random_next_uint32 (first, &firstValue) == 0);
         assert (c_random_next_uint32 (second, &secondValue) == 0);

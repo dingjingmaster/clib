@@ -8,41 +8,108 @@
 
 #include <errno.h>
 
+#define C_RANDOM_MT_N 624u
+#define C_RANDOM_MT_M 397u
+#define C_RANDOM_MATRIX_A UINT32_C (0x9908b0df)
+#define C_RANDOM_UPPER_MASK UINT32_C (0x80000000)
+#define C_RANDOM_LOWER_MASK UINT32_C (0x7fffffff)
+#define C_RANDOM_DOUBLE_TRANSFORM (2.3283064365386962890625e-10)
+
 struct _CRandom
 {
-    uint64_t state;
+    uint32_t mt[C_RANDOM_MT_N];
+    uint32_t mti;
 };
 
 static COnce          gsGlobalRandomOnce = C_ONCE_INIT;
 static CInternalMutex gsGlobalRandomMutex;
-static CRandom        gsGlobalRandom = {UINT64_C (0x9e3779b97f4a7c15)};
+static CRandom        gsGlobalRandom;
 static bool           gsGlobalRandomReady;
 
-static uint64_t c_random_seed_state (uint64_t seed)
+static void c_random_seed_uint32 (CRandom* random, uint32_t seed)
 {
-    return seed == 0 ? UINT64_C (0x9e3779b97f4a7c15) : seed;
-}
+    uint32_t index;
 
-static uint64_t c_random_seed_array_state (const uint32_t* seeds, size_t count)
-{
-    uint64_t state = UINT64_C (1469598103934665603);
-    size_t   index;
-
-    if (count == 0)
-        return c_random_seed_state (0);
-    for (index = 0; index < count; ++index) {
-        state ^= (uint64_t)seeds[index] + UINT64_C (0x9e3779b97f4a7c15) + (state << 6) + (state >> 2);
-        state *= UINT64_C (1099511628211);
+    random->mt[0] = seed;
+    for (index = 1; index < C_RANDOM_MT_N; ++index) {
+        random->mt[index] = UINT32_C (1812433253) * (random->mt[index - 1] ^ (random->mt[index - 1] >> 30)) + index;
     }
-    return c_random_seed_state (state);
+    random->mti = C_RANDOM_MT_N;
 }
 
-static uint64_t c_random_next (CRandom* random)
+static void c_random_seed_uint64 (CRandom* random, uint64_t seed)
 {
-    random->state ^= random->state >> 12;
-    random->state ^= random->state << 25;
-    random->state ^= random->state >> 27;
-    return random->state * UINT64_C (2685821657736338717);
+    uint32_t seeds[2];
+
+    if ((seed >> 32) == 0) {
+        c_random_seed_uint32 (random, (uint32_t)seed);
+        return;
+    }
+    seeds[0] = (uint32_t)seed;
+    seeds[1] = (uint32_t)(seed >> 32);
+    c_random_set_seed_array (random, seeds, sizeof (seeds) / sizeof (seeds[0]));
+}
+
+static void c_random_seed_array_internal (CRandom* random, const uint32_t* seeds, size_t count)
+{
+    size_t i = 1;
+    size_t j = 0;
+    size_t k;
+
+    if (count == 0) {
+        c_random_seed_uint32 (random, 0);
+        return;
+    }
+    c_random_seed_uint32 (random, UINT32_C (19650218));
+    for (k = C_RANDOM_MT_N > count ? C_RANDOM_MT_N : count; k != 0; --k) {
+        random->mt[i] = (random->mt[i] ^ ((random->mt[i - 1] ^ (random->mt[i - 1] >> 30)) * UINT32_C (1664525))) +
+                        seeds[j] + (uint32_t)j;
+        ++i;
+        ++j;
+        if (i >= C_RANDOM_MT_N) {
+            random->mt[0] = random->mt[C_RANDOM_MT_N - 1];
+            i = 1;
+        }
+        if (j >= count)
+            j = 0;
+    }
+    for (k = C_RANDOM_MT_N - 1; k != 0; --k) {
+        random->mt[i] =
+            (random->mt[i] ^ ((random->mt[i - 1] ^ (random->mt[i - 1] >> 30)) * UINT32_C (1566083941))) - (uint32_t)i;
+        ++i;
+        if (i >= C_RANDOM_MT_N) {
+            random->mt[0] = random->mt[C_RANDOM_MT_N - 1];
+            i = 1;
+        }
+    }
+    random->mt[0] = UINT32_C (0x80000000);
+}
+
+static uint32_t c_random_next_uint32_internal (CRandom* random)
+{
+    uint32_t              y;
+    size_t                kk;
+    static const uint32_t mag01[2] = {UINT32_C (0), C_RANDOM_MATRIX_A};
+
+    if (random->mti >= C_RANDOM_MT_N) {
+        for (kk = 0; kk < C_RANDOM_MT_N - C_RANDOM_MT_M; ++kk) {
+            y = (random->mt[kk] & C_RANDOM_UPPER_MASK) | (random->mt[kk + 1] & C_RANDOM_LOWER_MASK);
+            random->mt[kk] = random->mt[kk + C_RANDOM_MT_M] ^ (y >> 1) ^ mag01[y & UINT32_C (1)];
+        }
+        for (; kk < C_RANDOM_MT_N - 1; ++kk) {
+            y = (random->mt[kk] & C_RANDOM_UPPER_MASK) | (random->mt[kk + 1] & C_RANDOM_LOWER_MASK);
+            random->mt[kk] = random->mt[kk - (C_RANDOM_MT_N - C_RANDOM_MT_M)] ^ (y >> 1) ^ mag01[y & UINT32_C (1)];
+        }
+        y = (random->mt[C_RANDOM_MT_N - 1] & C_RANDOM_UPPER_MASK) | (random->mt[0] & C_RANDOM_LOWER_MASK);
+        random->mt[C_RANDOM_MT_N - 1] = random->mt[C_RANDOM_MT_M - 1] ^ (y >> 1) ^ mag01[y & UINT32_C (1)];
+        random->mti = 0;
+    }
+    y = random->mt[random->mti++];
+    y ^= y >> 11;
+    y ^= (y << 7) & UINT32_C (0x9d2c5680);
+    y ^= (y << 15) & UINT32_C (0xefc60000);
+    y ^= y >> 18;
+    return y;
 }
 
 static void c_random_global_init (void* userData)
@@ -53,7 +120,9 @@ static void c_random_global_init (void* userData)
     if (!c_internal_mutex_init (&gsGlobalRandomMutex))
         return;
     if (c_random_system_bytes (&seed, sizeof (seed)) == 0)
-        gsGlobalRandom.state = c_random_seed_state (seed);
+        c_random_seed_uint64 (&gsGlobalRandom, seed);
+    else
+        c_random_seed_uint32 (&gsGlobalRandom, 0);
     gsGlobalRandomReady = true;
 }
 
@@ -75,7 +144,7 @@ CRandom* c_random_new (uint64_t seed)
     if (random == NULL) {
         return NULL;
     }
-    random->state = c_random_seed_state (seed);
+    c_random_seed_uint64 (random, seed);
     return random;
 }
 
@@ -99,7 +168,7 @@ CRandom* c_random_new_seed_array (const uint32_t* seeds, size_t count)
     random = (CRandom*)c_malloc (sizeof (*random));
     if (random == NULL)
         return NULL;
-    random->state = c_random_seed_array_state (seeds, count);
+    c_random_seed_array_internal (random, seeds, count);
     return random;
 }
 
@@ -115,7 +184,7 @@ CRandom* c_random_copy (const CRandom* random)
     if (copy == NULL) {
         return NULL;
     }
-    copy->state = random->state;
+    *copy = *random;
     return copy;
 }
 
@@ -125,7 +194,7 @@ int c_random_reset (CRandom* random, uint64_t seed)
         errno = EINVAL;
         return -1;
     }
-    random->state = c_random_seed_state (seed);
+    c_random_seed_uint64 (random, seed);
     return 0;
 }
 
@@ -135,7 +204,7 @@ int c_random_set_seed_array (CRandom* random, const uint32_t* seeds, size_t coun
         errno = EINVAL;
         return -1;
     }
-    random->state = c_random_seed_array_state (seeds, count);
+    c_random_seed_array_internal (random, seeds, count);
     return 0;
 }
 
@@ -150,7 +219,7 @@ int c_random_next_uint32 (CRandom* random, uint32_t* value)
         errno = EINVAL;
         return -1;
     }
-    *value = (uint32_t)(c_random_next (random) >> 32);
+    *value = c_random_next_uint32_internal (random);
     return 0;
 }
 
@@ -160,20 +229,23 @@ int c_random_next_uint64 (CRandom* random, uint64_t* value)
         errno = EINVAL;
         return -1;
     }
-    *value = c_random_next (random);
+    *value = ((uint64_t)c_random_next_uint32_internal (random) << 32) | c_random_next_uint32_internal (random);
     return 0;
 }
 
 int c_random_next_double (CRandom* random, double* value)
 {
-    uint64_t sample;
+    double sample;
 
     if (random == NULL || value == NULL) {
         errno = EINVAL;
         return -1;
     }
-    sample = c_random_next (random) >> 11;
-    *value = (double)sample / 9007199254740992.0;
+    sample = (double)c_random_next_uint32_internal (random) * C_RANDOM_DOUBLE_TRANSFORM;
+    sample = (sample + (double)c_random_next_uint32_internal (random)) * C_RANDOM_DOUBLE_TRANSFORM;
+    if (sample >= 1.0)
+        return c_random_next_double (random, value);
+    *value = sample;
     return 0;
 }
 
@@ -183,7 +255,7 @@ int c_random_next_boolean (CRandom* random, bool* value)
         errno = EINVAL;
         return -1;
     }
-    *value = (c_random_next (random) & UINT64_C (1)) != 0;
+    *value = (c_random_next_uint32_internal (random) & (UINT32_C (1) << 15)) != 0;
     return 0;
 }
 
@@ -246,7 +318,7 @@ int c_random_global_set_seed (uint32_t seed)
 {
     if (c_random_global_lock () != 0)
         return -1;
-    gsGlobalRandom.state = c_random_seed_state (seed);
+    c_random_seed_uint32 (&gsGlobalRandom, seed);
     c_internal_mutex_unlock (&gsGlobalRandomMutex);
     return 0;
 }
