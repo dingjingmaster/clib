@@ -377,6 +377,10 @@ static void test_key_file_comments (void)
     assert (c_key_file_remove_comment (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("key")) ==
             0);
     assert (c_key_file_remove_comment (keyFile, c_string_view_from_cstr ("group"), (CStringView){NULL, 0}) == 0);
+    assert (c_key_file_set_comment (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("key"),
+                                    c_string_view_from_cstr ("temporary")) == 0);
+    assert (c_key_file_set_comment (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("key"),
+                                    (CStringView){NULL, 0}) == 0);
     errno = 0;
     assert (c_key_file_get_comment (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("key"),
                                     &comment) == -1 &&

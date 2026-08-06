@@ -1758,7 +1758,13 @@ int c_key_file_set_comment (CKeyFile* keyFile, CStringView groupName, CStringVie
     char*      copy;
 
     if (keyFile == NULL || groupName.size == 0 || (groupName.data == NULL && groupName.size != 0) ||
-        (key.data == NULL && key.size != 0) || !c_utf8_validate (comment)) {
+        (key.data == NULL && key.size != 0)) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (comment.data == NULL && comment.size == 0)
+        return c_key_file_remove_comment (keyFile, groupName, key);
+    if (!c_utf8_validate (comment)) {
         errno = EINVAL;
         return -1;
     }
