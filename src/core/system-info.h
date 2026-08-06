@@ -35,17 +35,17 @@ C_API int c_system_get_charset (char** value, bool* isUtf8);
 C_API int c_system_get_console_charset (char** value);
 
 /**
- * @brief 获取语言环境名称列表；结果使用 c_strv_free() 释放。
+ * @brief 获取语言环境名称列表；count 可为 NULL，结果使用 c_strv_free() 或 c_strfreev() 释放。
  */
 C_API int c_system_get_language_names (char*** values, size_t* count);
 
 /**
- * @brief 按指定 locale category 获取语言环境名称列表；结果使用 c_strv_free() 释放。
+ * @brief 按指定 locale category 获取语言环境名称列表；count 可为 NULL，结果使用 c_strv_free() 或 c_strfreev() 释放。
  */
 C_API int c_system_get_language_names_with_category (const char* category, char*** values, size_t* count);
 
 /**
- * @brief 获取 locale 的降级变体列表；结果使用 c_strv_free() 释放。
+ * @brief 获取 locale 的降级变体列表；count 可为 NULL，结果使用 c_strv_free() 或 c_strfreev() 释放。
  */
 C_API int c_system_get_locale_variants (const char* locale, char*** values, size_t* count);
 

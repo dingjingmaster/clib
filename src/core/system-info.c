@@ -532,7 +532,7 @@ int c_system_get_language_names_with_category (const char* category, char*** val
     size_t      resultCount = 0;
     size_t      index;
 
-    if (category == NULL || category[0] == '\0' || values == NULL || count == NULL) {
+    if (category == NULL || category[0] == '\0' || values == NULL) {
         errno = EINVAL;
         return -1;
     }
@@ -569,7 +569,8 @@ int c_system_get_language_names_with_category (const char* category, char*** val
         return -1;
     }
     *values = result;
-    *count = resultCount;
+    if (count != NULL)
+        *count = resultCount;
     return 0;
 }
 
@@ -632,7 +633,7 @@ int c_system_get_locale_variants (const char* locale, char*** values, size_t* co
     size_t       index;
     unsigned int mask = 0;
 
-    if (locale == NULL || locale[0] == '\0' || values == NULL || count == NULL) {
+    if (locale == NULL || locale[0] == '\0' || values == NULL) {
         errno = EINVAL;
         return -1;
     }
@@ -660,7 +661,7 @@ int c_system_get_locale_variants (const char* locale, char*** values, size_t* co
         modifier = c_strdup (modifierStart);
         mask |= 4u;
     }
-    result = c_malloc ((size_t)(1u << 3) * sizeof (*result));
+    result = c_malloc (((size_t)(1u << 3) + 1) * sizeof (*result));
     if (result == NULL)
         goto fail;
     for (index = 0; index <= mask; ++index) {
@@ -677,8 +678,10 @@ int c_system_get_locale_variants (const char* locale, char*** values, size_t* co
     c_free (territory);
     c_free (codeset);
     c_free (modifier);
+    result[resultCount] = NULL;
     *values = result;
-    *count = resultCount;
+    if (count != NULL)
+        *count = resultCount;
     return 0;
 
 fail_result:
