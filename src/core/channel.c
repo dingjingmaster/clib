@@ -541,7 +541,7 @@ int c_channel_read_line_full (CChannel* channel, char** line, size_t* length, si
     size_t foundTerminator = SIZE_MAX;
     int    character;
 
-    if (channel == NULL || channel->stream == NULL || !channel->readable || line == NULL || length == NULL) {
+    if (channel == NULL || channel->stream == NULL || !channel->readable || line == NULL) {
         errno = EINVAL;
         return -1;
     }
@@ -586,7 +586,8 @@ int c_channel_read_line_full (CChannel* channel, char** line, size_t* length, si
     }
     result[size] = '\0';
     *line = result;
-    *length = size;
+    if (length != NULL)
+        *length = size;
     if (terminatorPosition != NULL)
         *terminatorPosition = foundTerminator;
     return 0;
@@ -599,7 +600,7 @@ int c_channel_read_line_utf8 (CChannel* channel, CCharsetEncoding encoding, char
     size_t sourceLength;
     size_t required;
 
-    if (line == NULL || length == NULL) {
+    if (line == NULL) {
         errno = EINVAL;
         return -1;
     }
@@ -625,7 +626,8 @@ int c_channel_read_line_utf8 (CChannel* channel, CCharsetEncoding encoding, char
     result[required] = '\0';
     c_free (source);
     *line = result;
-    *length = required;
+    if (length != NULL)
+        *length = required;
     return 0;
 }
 

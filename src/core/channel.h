@@ -84,7 +84,7 @@ C_API CSource* c_channel_watch (CContext* context, CChannel* channel, short even
 
 /**
  * @brief 读取一行并返回拥有型 NUL 终止字符串。
- * @note 返回的字符串由调用方使用 c_free() 释放；行尾的 `\\n` 会被保留，`\\r` 不特殊处理。
+ * @note 返回的字符串由调用方使用 c_free() 释放；length 可为 NULL。行尾的 `\\n` 会被保留，`\\r` 不特殊处理。
  *       EOF 且没有任何字节时返回 -1 并设置 `ENOENT`。
  */
 C_API int c_channel_read_line (CChannel* channel, char** line, size_t* length);
@@ -98,7 +98,7 @@ C_API int c_channel_read_line_full (CChannel* channel, char** line, size_t* leng
 
 /**
  * @brief 按行读取并将指定源编码转换为 UTF-8。
- * @note 返回的字符串由调用方使用 c_free() 释放，行尾的 `\\n` 会被保留。
+ * @note 返回的字符串由调用方使用 c_free() 释放，length 可为 NULL，行尾的 `\\n` 会被保留。
  */
 C_API int c_channel_read_line_utf8 (CChannel* channel, CCharsetEncoding encoding, char** line, size_t* length);
 C_API int c_channel_read_line_to_utf8 (CChannel* channel, char** line, size_t* length);

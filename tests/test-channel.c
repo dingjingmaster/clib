@@ -246,6 +246,30 @@ int main (void)
     c_free (line);
     line = NULL;
     assert (c_channel_tell (channel, &offset) == 0 && offset == 0);
+    terminatorPosition = 24;
+    if (c_channel_read_line_full (channel, &line, NULL, &terminatorPosition) != 0 || strcmp (line, "firstEND") != 0 ||
+        terminatorPosition != 5) {
+        c_free (line);
+        c_channel_close (channel);
+        remove (path);
+        return 60;
+    }
+    c_free (line);
+    line = NULL;
+    if (c_channel_read_line (channel, &line, NULL) != 0 || strcmp (line, "second") != 0) {
+        c_free (line);
+        c_channel_close (channel);
+        remove (path);
+        return 61;
+    }
+    c_free (line);
+    line = NULL;
+    if (c_channel_seek (channel, 0, SEEK_SET) != 0) {
+        c_channel_close (channel);
+        remove (path);
+        return 62;
+    }
+    assert (c_channel_tell (channel, &offset) == 0 && offset == 0);
     if (c_channel_read_line_full (channel, &line, &transferred, &terminatorPosition) != 0 ||
         strcmp (line, "firstEND") != 0 || terminatorPosition != 5) {
         c_free (line);
@@ -338,6 +362,17 @@ int main (void)
     }
     c_free (line);
     line = NULL;
+    channel = c_channel_open (path, C_CHANNEL_READ);
+    if (channel == NULL || c_channel_set_encoding (channel, C_CHARSET_WINDOWS_1252) != 0 ||
+        c_channel_read_line_to_utf8 (channel, &line, NULL) != 0 || strcmp (line, "Euro: €\n") != 0 ||
+        !c_channel_close (channel)) {
+        c_free (line);
+        c_channel_close (channel);
+        remove (path);
+        return 63;
+    }
+    c_free (line);
+    line = NULL;
 
     channel = c_channel_open (path, C_CHANNEL_WRITE);
     transferred = 23;
@@ -389,6 +424,20 @@ int main (void)
         return 27;
     }
     line = NULL;
+    if (c_channel_read_line_utf8 (channel, C_CHARSET_WINDOWS_1252, &line, NULL) != 0 ||
+        strcmp (line, "Euro: €\n") != 0) {
+        c_free (line);
+        c_channel_close (channel);
+        remove (path);
+        return 64;
+    }
+    c_free (line);
+    line = NULL;
+    if (c_channel_seek (channel, 0, SEEK_SET) != 0) {
+        c_channel_close (channel);
+        remove (path);
+        return 65;
+    }
     if (c_channel_read_line_utf8 (channel, C_CHARSET_WINDOWS_1252, &line, &transferred) != 0 ||
         strcmp (line, "Euro: €\n") != 0) {
         c_free (line);
