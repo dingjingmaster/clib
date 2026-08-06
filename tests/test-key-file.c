@@ -344,6 +344,13 @@ static void test_key_file_round_trip (void)
                                            &value) == 0 &&
             strcmp (value, "zh") == 0);
     c_free (value);
+    assert (c_key_file_set_string (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("fallback"),
+                                   c_string_view_from_cstr ("plain")) == 0);
+    assert (c_key_file_get_locale_for_key (keyFile, c_string_view_from_cstr ("group"),
+                                           c_string_view_from_cstr ("fallback"),
+                                           c_string_view_from_cstr ("fr_CA.UTF-8"), &value) == 0 &&
+            strcmp (value, "C") == 0);
+    c_free (value);
     assert (c_key_file_set_locale_string (keyFile, c_string_view_from_cstr ("group"), c_string_view_from_cstr ("base"),
                                           c_string_view_from_cstr ("C"),
                                           c_string_view_from_cstr ("untranslated")) == 0);

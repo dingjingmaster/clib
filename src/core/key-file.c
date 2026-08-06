@@ -862,7 +862,7 @@ int c_key_file_get_locale_for_key (const CKeyFile* keyFile, CStringView group, C
     }
     c_free (localeName);
     if (c_key_file_has_key (keyFile, group, key)) {
-        *result = c_strdup ("");
+        *result = c_strdup ("C");
         return *result == NULL ? -1 : 0;
     }
     errno = ENOENT;
