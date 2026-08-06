@@ -15,6 +15,7 @@ int main (void)
     assert (random != NULL);
     seeded = c_random_new_seed_array (seeds, sizeof (seeds) / sizeof (seeds[0]));
     assert (seeded != NULL);
+    assert (c_random_set_seed (random, 5u) == 0);
     assert (c_random_set_seed_array (seeded, seeds, sizeof (seeds) / sizeof (seeds[0])) == 0);
     assert (c_random_next_uint32 (random, &value) == 0);
     assert (c_random_int32_range (random, -4, 4, &signedValue) == 0);

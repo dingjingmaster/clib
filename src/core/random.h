@@ -59,6 +59,14 @@ C_API CRandom* c_random_copy (const CRandom* random);
 C_API int c_random_reset (CRandom* random, uint64_t seed);
 
 /**
+ * @brief 将伪随机生成器重置到 32 位 seed 的初始状态。
+ * @param random: 有效生成器，不可为 NULL。
+ * @param seed: 初始种子；相同种子产生相同序列。
+ * @return 成功返回 0；参数无效返回 -1 并设置 errno。
+ */
+C_API int c_random_set_seed (CRandom* random, uint32_t seed);
+
+/**
  * @brief 将伪随机生成器重置到 32 位 seed 数组派生的初始状态。
  * @param random: 有效生成器，不可为 NULL。
  * @param seeds: seed 数组；count 非 0 时不可为 NULL。

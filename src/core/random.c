@@ -224,6 +224,16 @@ int c_random_reset (CRandom* random, uint64_t seed)
     return 0;
 }
 
+int c_random_set_seed (CRandom* random, uint32_t seed)
+{
+    if (random == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    c_random_seed_uint32 (random, seed);
+    return 0;
+}
+
 int c_random_set_seed_array (CRandom* random, const uint32_t* seeds, size_t count)
 {
     if (random == NULL || (seeds == NULL && count != 0)) {

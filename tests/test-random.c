@@ -8,6 +8,7 @@ int main (void)
     CRandom* first = c_random_new (UINT64_C (12345));
     CRandom* second = c_random_new (UINT64_C (12345));
     CRandom* resetReference = c_random_new (UINT64_C (54321));
+    CRandom* setSeedReference = c_random_new (UINT64_C (9876));
     CRandom* systemSeeded;
     CRandom* seedArrayFirst;
     CRandom* seedArraySecond;
@@ -26,7 +27,7 @@ int main (void)
     bool     secondBoolean;
     size_t   index;
 
-    assert (first != NULL && second != NULL && resetReference != NULL);
+    assert (first != NULL && second != NULL && resetReference != NULL && setSeedReference != NULL);
     {
         CRandom*       mtReference = c_random_new (UINT64_C (5489));
         const uint32_t expected[] = {3499211612u, 581869302u, 3890346734u, 3586334585u, 545404204u};
@@ -75,6 +76,12 @@ int main (void)
         assert (c_random_next_uint64 (resetReference, &secondWide) == 0);
         assert (firstWide == secondWide);
     }
+    assert (c_random_set_seed (first, 9876u) == 0);
+    for (index = 0; index < 100; ++index) {
+        assert (c_random_next_uint32 (first, &firstValue) == 0);
+        assert (c_random_next_uint32 (setSeedReference, &secondValue) == 0);
+        assert (firstValue == secondValue);
+    }
     errno = 0;
     assert (c_random_next_uint32 (first, NULL) == -1 && errno == EINVAL);
     errno = 0;
@@ -85,6 +92,8 @@ int main (void)
     assert (c_random_next_boolean (first, NULL) == -1 && errno == EINVAL);
     errno = 0;
     assert (c_random_int_range (first, 1, 2, NULL) == -1 && errno == EINVAL);
+    errno = 0;
+    assert (c_random_set_seed (NULL, 1u) == -1 && errno == EINVAL);
     errno = 0;
     assert (c_random_reset (NULL, 1) == -1 && errno == EINVAL);
     errno = 0;
@@ -179,6 +188,7 @@ int main (void)
     c_random_free (first);
     c_random_free (second);
     c_random_free (resetReference);
+    c_random_free (setSeedReference);
     c_random_free (NULL);
     return 0;
 }

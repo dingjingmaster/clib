@@ -1618,6 +1618,7 @@ set(
     c_random_next_uint32
     c_random_next_uint64
     c_random_reset
+    c_random_set_seed
     c_random_set_seed_array
     c_random_system_bytes
     c_uuid_format
