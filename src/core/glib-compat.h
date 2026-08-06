@@ -265,6 +265,20 @@ typedef struct
 #define g_str_hash c_str_hash
 #define g_str_equal c_str_equal
 
+static inline gchar** g_strsplit (const gchar* string, const gchar* delimiter, gint maxTokens)
+{
+    gsize count;
+
+    return c_str_split (string, delimiter, maxTokens < 1 ? 0 : (gsize)maxTokens, &count);
+}
+
+static inline gchar** g_strsplit_set (const gchar* string, const gchar* delimiters, gint maxTokens)
+{
+    gsize count;
+
+    return c_str_split_set (string, delimiters, maxTokens < 1 ? 0 : (gsize)maxTokens, &count);
+}
+
 #define G_FILE_TEST_EXISTS C_FILE_TEST_EXISTS
 #define G_FILE_TEST_IS_REGULAR C_FILE_TEST_IS_REGULAR
 #define G_FILE_TEST_IS_DIRECTORY C_FILE_TEST_IS_DIRECTORY
