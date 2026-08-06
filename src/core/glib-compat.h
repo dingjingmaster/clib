@@ -25,14 +25,17 @@
 #include <clib/variant-iterator.h>
 #include <clib/variant-serialize.h>
 
+#include <errno.h>
 #include <stdbool.h>
 #include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 C_BEGIN_EXTERN_C
 
 typedef char gchar;
+typedef unsigned char guchar;
 typedef signed char gint8;
 typedef unsigned char guint8;
 typedef int16_t gint16;
@@ -484,6 +487,11 @@ static inline GVariant* g_variant_new_objv (const gchar* const* values, gssize l
                                             length < 0 ? c_strv_length ((const char* const*)values) : (gsize)length);
 }
 
+static inline GVariant* g_variant_new_bytestring (const gchar* value)
+{
+    return c_variant_new_bytestring (c_string_view_from_cstr (value));
+}
+
 static inline gchar** g_variant_dup_strv (const GVariant* variant, gsize* length)
 {
     gchar** values = NULL;
@@ -496,6 +504,33 @@ static inline gchar** g_variant_dup_objv (const GVariant* variant, gsize* length
     gchar** values = NULL;
 
     return c_variant_dup_object_path_array (variant, &values, length) == 0 ? values : NULL;
+}
+
+static inline gchar* g_variant_dup_bytestring (const GVariant* variant, gsize* length)
+{
+    unsigned char* data = NULL;
+    size_t         size = 0;
+    gchar*         result;
+
+    if (c_variant_dup_bytestring (variant, &data, &size) != 0)
+        return NULL;
+    if (size == (size_t)-1) {
+        c_free (data);
+        errno = EOVERFLOW;
+        return NULL;
+    }
+    result = (gchar*)c_malloc (size + 1u);
+    if (result == NULL) {
+        c_free (data);
+        return NULL;
+    }
+    if (size != 0)
+        memcpy (result, data, size);
+    result[size] = '\0';
+    c_free (data);
+    if (length != NULL)
+        *length = size;
+    return result;
 }
 
 static inline gchar* g_variant_get_type_string (const GVariant* variant)

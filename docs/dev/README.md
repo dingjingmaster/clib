@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-06 | L3 | public-contract, compatibility, variant, release | core | task | - | 进行中 | GLib alignment follow-up P1 GVariant bytestring compat 切片：`glib-compat.h` 增加 `guchar`、`g_variant_new_bytestring()` 和 NUL 结尾的 `g_variant_dup_bytestring()` wrapper；阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, compatibility, variant, release | core | task | - | 进行中 | GLib alignment follow-up P1 GVariant builder 切片：补 `c_variant_builder_add_value()`、`c_variant_builder_add_format()`、`c_variant_builder_add_parsed()`，`glib-compat.h` 增加 builder add/add_value/add_parsed/end/free/open 命名层；阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, concurrency, lifecycle, release | core | task | - | 进行中 | GLib alignment follow-up P1 MainContext/Source 细节：补 `c_context_invoke_full()`/`c_context_get_time()`、`c_idle_add_full()`/`c_timeout_add_full()`、Source static name/get_time/dispose function，并让一次性非 manual Source dispatch 返回 false 后按 ID registry 自动移除；阶段验证继续 |
 | 2026-08-06 | L3 | public-contract, containers, release | core | task | - | 进行中 | GLib alignment follow-up P1 ByteArray/compat 切片：补 `c_byte_array_ref/unref/steal/find/extend`，`to_data/to_bytes/steal` 要求唯一引用；`glib-compat.h` 增加数组、指针数组、字节数组、HashTable 的安全类型别名和同签名 g_ 映射；阶段验证继续 |

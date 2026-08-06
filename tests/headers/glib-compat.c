@@ -28,6 +28,7 @@ int main (void)
     GVariant* maybeChild = NULL;
     GVariant* strvVariant;
     GVariant* objvVariant;
+    GVariant* bytestringVariant;
     GVariant* tupleVariant;
     GVariant* tupleChildren[2];
     GVariantBuilder* variantBuilder;
@@ -35,8 +36,10 @@ int main (void)
     GVariantIter* variantIter = NULL;
     CStringView builderText;
     gchar** duplicatedValues = NULL;
+    gchar* duplicatedBytes = NULL;
     gchar* typeString = NULL;
     gsize duplicatedCount = 0;
+    gsize duplicatedBytesSize = 0;
     gboolean iterBool = FALSE;
     gboolean iterHasValue = FALSE;
     gint64 builderInteger = 0;
@@ -106,6 +109,17 @@ int main (void)
     g_free (typeString);
     g_variant_unref (strvVariant);
     g_variant_unref (objvVariant);
+    bytestringVariant = g_variant_new_bytestring ("abc");
+    if (bytestringVariant == NULL)
+        return 24;
+    duplicatedBytes = g_variant_dup_bytestring (bytestringVariant, &duplicatedBytesSize);
+    if (duplicatedBytes == NULL || duplicatedBytesSize != 3 || memcmp (duplicatedBytes, "abc", 3) != 0) {
+        g_free (duplicatedBytes);
+        g_variant_unref (bytestringVariant);
+        return 25;
+    }
+    g_free (duplicatedBytes);
+    g_variant_unref (bytestringVariant);
     tupleChildren[0] = g_variant_new_format ("b", TRUE);
     tupleChildren[1] = g_variant_new_format ("b", FALSE);
     tupleVariant = c_variant_new_tuple (tupleChildren, 2);
