@@ -69,7 +69,6 @@ typedef const void* gconstpointer;
 typedef CDestroyNotify GDestroyNotify;
 typedef CFunc GFunc;
 typedef CHFunc GHFunc;
-typedef COptionTranslateFunc GTranslateFunc;
 typedef CCompareFunc GCompareFunc;
 typedef CCompareDataFunc GCompareDataFunc;
 typedef CEqualFunc GEqualFunc;
@@ -411,13 +410,6 @@ static inline gboolean g_option_context_set_ignore_unknown_options (GOptionConte
 static inline gboolean g_option_context_set_strict_posix (GOptionContext* context, gboolean strictPosix)
 {
     return c_option_context_set_strict_posix (context, strictPosix) == 0;
-}
-
-static inline gboolean g_option_context_set_translate_func (GOptionContext* context, GTranslateFunc func,
-                                                            gpointer data, GDestroyNotify destroyNotify)
-{
-    (void)destroyNotify;
-    return c_option_context_set_translate_func (context, func, data) == 0;
 }
 
 static inline gboolean g_option_context_parse (GOptionContext* context, gint* argc, gchar*** argv, GError** error)
