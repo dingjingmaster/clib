@@ -416,12 +416,16 @@ set(
     c_channel_seek
     c_channel_tell
     c_channel_set_buffering
+    c_channel_set_encoding
+    c_channel_get_encoding
     c_channel_set_line_terminator
     c_channel_read_char
     c_channel_read_to_end
     c_channel_read_line
     c_channel_read_line_utf8
+    c_channel_read_line_to_utf8
     c_channel_write_utf8
+    c_channel_write_string
     c_channel_get_poll_handle
     c_channel_watch
     c_channel_close

@@ -51,6 +51,8 @@ C_API int c_channel_seek (CChannel* channel, long offset, int origin);
 /** @brief 获取当前文件位置。 */
 C_API int      c_channel_tell (const CChannel* channel, long* offset);
 C_API int      c_channel_set_buffering (CChannel* channel, CChannelBufferMode mode, size_t size);
+C_API int      c_channel_set_encoding (CChannel* channel, CCharsetEncoding encoding);
+C_API int      c_channel_get_encoding (const CChannel* channel, CCharsetEncoding* encoding);
 C_API int      c_channel_set_line_terminator (CChannel* channel, CStringView terminator);
 C_API int      c_channel_read_char (CChannel* channel, unsigned char* value);
 C_API int      c_channel_read_to_end (CChannel* channel, char** data, size_t* size);
@@ -69,9 +71,11 @@ C_API int c_channel_read_line (CChannel* channel, char** line, size_t* length);
  * @note 返回的字符串由调用方使用 c_free() 释放，行尾的 `\\n` 会被保留。
  */
 C_API int c_channel_read_line_utf8 (CChannel* channel, CCharsetEncoding encoding, char** line, size_t* length);
+C_API int c_channel_read_line_to_utf8 (CChannel* channel, char** line, size_t* length);
 
 /** @brief 将 UTF-8 字节视图转换为指定内置编码后写入 Channel。 */
 C_API int c_channel_write_utf8 (CChannel* channel, CCharsetEncoding encoding, CStringView text, size_t* transferred);
+C_API int c_channel_write_string (CChannel* channel, CStringView text, size_t* transferred);
 
 /** @brief 关闭并释放 Channel，可以传入 NULL。 */
 C_API bool c_channel_close (CChannel* channel);

@@ -27,6 +27,7 @@ struct _CChannel
     bool   writable;
     char*  lineTerminator;
     size_t lineTerminatorSize;
+    CCharsetEncoding encoding;
 };
 
 int c_channel_get_poll_handle (const CChannel* channel, intptr_t* handle)
@@ -104,6 +105,7 @@ CChannel* c_channel_open (const char* path, CChannelMode mode)
     channel->writable = mode != C_CHANNEL_READ;
     channel->lineTerminator = (char*)gcChannelDefaultTerminator;
     channel->lineTerminatorSize = 1;
+    channel->encoding = C_CHARSET_UTF8;
     return channel;
 }
 
@@ -165,6 +167,7 @@ CChannel* c_channel_open_fd (int descriptor, CChannelMode mode)
     channel->writable = mode != C_CHANNEL_READ;
     channel->lineTerminator = (char*)gcChannelDefaultTerminator;
     channel->lineTerminatorSize = 1;
+    channel->encoding = C_CHARSET_UTF8;
     return channel;
 }
 
@@ -287,6 +290,31 @@ int c_channel_set_buffering (CChannel* channel, CChannelBufferMode mode, size_t 
         errno = EIO;
         return -1;
     }
+    return 0;
+}
+
+static bool c_channel_encoding_valid (CCharsetEncoding encoding)
+{
+    return encoding >= C_CHARSET_ASCII && encoding <= C_CHARSET_ISO_8859_9;
+}
+
+int c_channel_set_encoding (CChannel* channel, CCharsetEncoding encoding)
+{
+    if (channel == NULL || channel->stream == NULL || !c_channel_encoding_valid (encoding)) {
+        errno = EINVAL;
+        return -1;
+    }
+    channel->encoding = encoding;
+    return 0;
+}
+
+int c_channel_get_encoding (const CChannel* channel, CCharsetEncoding* encoding)
+{
+    if (channel == NULL || channel->stream == NULL || encoding == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *encoding = channel->encoding;
     return 0;
 }
 
@@ -472,6 +500,15 @@ int c_channel_read_line_utf8 (CChannel* channel, CCharsetEncoding encoding, char
     return 0;
 }
 
+int c_channel_read_line_to_utf8 (CChannel* channel, char** line, size_t* length)
+{
+    if (channel == NULL || channel->stream == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    return c_channel_read_line_utf8 (channel, channel->encoding, line, length);
+}
+
 int c_channel_write_utf8 (CChannel* channel, CCharsetEncoding encoding, CStringView text, size_t* transferred)
 {
     char*  encoded = NULL;
@@ -494,6 +531,15 @@ int c_channel_write_utf8 (CChannel* channel, CCharsetEncoding encoding, CStringV
     result = c_channel_write (channel, encoded, required, transferred);
     c_free (encoded);
     return result;
+}
+
+int c_channel_write_string (CChannel* channel, CStringView text, size_t* transferred)
+{
+    if (channel == NULL || channel->stream == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    return c_channel_write_utf8 (channel, channel->encoding, text, transferred);
 }
 
 bool c_channel_close (CChannel* channel)

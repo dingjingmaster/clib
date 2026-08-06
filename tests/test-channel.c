@@ -25,6 +25,7 @@ int main (void)
     CChannel*   channel;
     CStringView emptyText = {NULL, 0};
     CStringView invalidText = {NULL, 1};
+    CCharsetEncoding encoding;
     size_t      transferred;
     long        offset;
     intptr_t    pollHandle;
@@ -227,6 +228,27 @@ int main (void)
             return 8;
         }
     }
+    channel = c_channel_open (path, C_CHANNEL_WRITE);
+    if (channel == NULL || c_channel_get_encoding (channel, &encoding) != 0 || encoding != C_CHARSET_UTF8 ||
+        c_channel_set_encoding (channel, C_CHARSET_WINDOWS_1252) != 0 ||
+        c_channel_write_string (channel, c_string_view_from_cstr ("Euro: €\n"), &transferred) != 0 ||
+        transferred != 8 || !c_channel_close (channel)) {
+        c_channel_close (channel);
+        remove (path);
+        return 41;
+    }
+    channel = c_channel_open (path, C_CHANNEL_READ);
+    if (channel == NULL || c_channel_set_encoding (channel, C_CHARSET_WINDOWS_1252) != 0 ||
+        c_channel_read_line_to_utf8 (channel, &line, &transferred) != 0 || strcmp (line, "Euro: €\n") != 0 ||
+        transferred != 10 || !c_channel_close (channel)) {
+        c_free (line);
+        c_channel_close (channel);
+        remove (path);
+        return 42;
+    }
+    c_free (line);
+    line = NULL;
+
     channel = c_channel_open (path, C_CHANNEL_WRITE);
     transferred = 23;
     errno = 0;
