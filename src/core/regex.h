@@ -76,6 +76,9 @@ C_API int c_regex_match_from (const CRegex* regex, CStringView text, size_t star
  */
 C_API int c_regex_match_captures (const CRegex* regex, CStringView text, CRegexCapture* captures, size_t capacity,
                                   size_t* count);
+/** @brief 从指定 UTF-8 字节边界开始执行匹配并返回捕获范围。 */
+C_API int c_regex_match_captures_from (const CRegex* regex, CStringView text, size_t startOffset,
+                                       CRegexCapture* captures, size_t capacity, size_t* count);
 
 /**
  * @brief 创建一个拥有输入文本和捕获范围的匹配结果对象。

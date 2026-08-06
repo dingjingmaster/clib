@@ -276,6 +276,12 @@ int c_regex_match_from (const CRegex* regex, CStringView text, size_t startOffse
 int c_regex_match_captures (const CRegex* regex, CStringView text, CRegexCapture* captures, size_t capacity,
                             size_t* count)
 {
+    return c_regex_match_captures_from (regex, text, 0, captures, capacity, count);
+}
+
+int c_regex_match_captures_from (const CRegex* regex, CStringView text, size_t startOffset, CRegexCapture* captures,
+                                 size_t capacity, size_t* count)
+{
     pcre2_match_data*    matchData;
     pcre2_match_context* matchContext;
     PCRE2_SIZE*          ovector;
@@ -283,8 +289,10 @@ int c_regex_match_captures (const CRegex* regex, CStringView text, CRegexCapture
     int                  result;
     size_t               errorOffset;
     size_t               index;
+    size_t               nextOffset;
+    uint32_t             codePoint;
 
-    if (regex == NULL || (text.data == NULL && text.size != 0) || count == NULL ||
+    if (regex == NULL || (text.data == NULL && text.size != 0) || startOffset > text.size || count == NULL ||
         (captures == NULL && capacity != 0)) {
         errno = EINVAL;
         return -1;
@@ -292,6 +300,8 @@ int c_regex_match_captures (const CRegex* regex, CStringView text, CRegexCapture
     if (c_utf8_validate_with_error (text, &errorOffset) != 0) {
         return -1;
     }
+    if (startOffset > 0 && startOffset < text.size && c_utf8_next (text, startOffset, &nextOffset, &codePoint) != 0)
+        return -1;
     matchData = pcre2_match_data_create_from_pattern (regex->code, NULL);
     matchContext = pcre2_match_context_create (NULL);
     if (matchData == NULL || matchContext == NULL) {
@@ -303,7 +313,7 @@ int c_regex_match_captures (const CRegex* regex, CStringView text, CRegexCapture
     pcre2_set_match_limit (matchContext, C_REGEX_MATCH_LIMIT);
     pcre2_set_depth_limit (matchContext, C_REGEX_DEPTH_LIMIT);
     pcre2_set_heap_limit (matchContext, C_REGEX_HEAP_LIMIT);
-    result = pcre2_match (regex->code, (PCRE2_SPTR)text.data, text.size, 0, 0, matchData, matchContext);
+    result = pcre2_match (regex->code, (PCRE2_SPTR)text.data, text.size, startOffset, 0, matchData, matchContext);
     if (result == PCRE2_ERROR_NOMATCH) {
         *count = 0;
         pcre2_match_data_free (matchData);

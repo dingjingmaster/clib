@@ -986,6 +986,7 @@ set(
     c_regex_match
     c_regex_match_from
     c_regex_match_captures
+    c_regex_match_captures_from
     c_regex_match_info_new
     c_regex_match_info_free
     c_regex_match_info_has_match
