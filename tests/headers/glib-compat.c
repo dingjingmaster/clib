@@ -28,9 +28,14 @@ int main (void)
     GVariant* maybeChild = NULL;
     GVariant* strvVariant;
     GVariant* objvVariant;
+    GVariant* tupleVariant;
+    GVariant* tupleChildren[2];
+    GVariantIter* variantIter = NULL;
     gchar** duplicatedValues = NULL;
     gchar* typeString = NULL;
     gsize duplicatedCount = 0;
+    gboolean iterBool = FALSE;
+    gboolean iterHasValue = FALSE;
     GLogLevelMask mask;
     GCharsetEncoding encoding;
     GMainContext* context;
@@ -97,6 +102,17 @@ int main (void)
     g_free (typeString);
     g_variant_unref (strvVariant);
     g_variant_unref (objvVariant);
+    tupleChildren[0] = g_variant_new_format ("b", TRUE);
+    tupleChildren[1] = g_variant_new_format ("b", FALSE);
+    tupleVariant = c_variant_new_tuple (tupleChildren, 2);
+    if (tupleVariant == NULL || g_variant_iter_init (&variantIter, tupleVariant) != 0 ||
+        g_variant_iter_next (variantIter, "b", &iterHasValue, &iterBool) != 0 || !iterHasValue || !iterBool ||
+        g_variant_iter_loop (variantIter, "b", &iterHasValue, &iterBool) != 0 || !iterHasValue || iterBool)
+        return 21;
+    g_variant_iter_free (variantIter);
+    g_variant_unref (tupleVariant);
+    g_variant_unref (tupleChildren[0]);
+    g_variant_unref (tupleChildren[1]);
     if (g_log_set_always_fatal (G_LOG_MASK_ERROR) != 0 || g_log_get_always_fatal (&mask) != 0 ||
         mask != G_LOG_MASK_ERROR) {
         return 8;

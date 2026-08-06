@@ -738,6 +738,7 @@ K.1 增加显式 `CLogRouter`，承载 handler 注册、移除、domain/level �
 
 GVariant format 兼容层支持 `@` 引用格式、`?` 基本类型通配、`&s/&o/&g` 借用字符串、`^as/^ao/^ag` 和 `^a&s/^a&o/^a&g` 字符串类数组；signature array 通过 `c_variant_new_signature_array()` 与 `c_variant_dup_signature_array()` 暴露命名入口。`m<child-format>` 构造和获取会消费 child format 并校验 child 类型，NULL child 对基本类型创建 typed empty maybe。
 GVariant `glib-compat.h` 命名层增加 `g_variant_new_strv/dup_strv/new_objv/dup_objv/get_type_string`，复用 `CVariant` 的 string/object-path array 和类型签名复制能力；返回的 type string 当前为拥有型副本，需要调用方释放。
+GVariant iterator compat 命名层增加 `GVariantIter` 与 `g_variant_iter_init/free/copy/n_children/next/loop/next_value`；当前 `g_variant_iter_init()` 返回堆迭代器指针，`next/loop` 复用 `CVariantIterator` 的扩展 format 语义。
 `c_file_write_all_atomic()` 在目标文件同目录使用独占临时文件，完整写入并关闭后执行平台原子替换；失败时清理临时文件并保持原目标内容不变，不承诺断电持久化。
 
 `c_thread_join_timeout()` 在指定毫秒内等待线程完成并回收句柄；超时返回 `ETIMEDOUT`，不取消线程且保留后续 `join/free` 能力。

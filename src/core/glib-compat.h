@@ -21,6 +21,7 @@
 #include <clib/test.h>
 #include <clib/types.h>
 #include <clib/variant.h>
+#include <clib/variant-iterator.h>
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -75,6 +76,7 @@ typedef CChannelBufferMode GIOChannelBufferMode;
 typedef CCharsetEncoding GCharsetEncoding;
 typedef short GIOCondition;
 typedef CVariant GVariant;
+typedef CVariantIterator GVariantIter;
 typedef CVariantType GVariantType;
 typedef CVariantClass GVariantClass;
 typedef CLogLevel GLogLevel;
@@ -413,6 +415,17 @@ static inline GIOChannel* g_io_channel_unix_new (int fd)
 #define g_variant_dup_string c_variant_dup_string
 #define g_variant_dup_object_path c_variant_dup_object_path
 #define g_variant_dup_signature c_variant_dup_signature
+#define g_variant_iter_free c_variant_iterator_free
+#define g_variant_iter_copy c_variant_iterator_copy
+#define g_variant_iter_n_children c_variant_iterator_n_children
+#define g_variant_iter_next_value c_variant_iterator_next_value
+#define g_variant_iter_next c_variant_iterator_next_format
+#define g_variant_iter_loop c_variant_iterator_loop
+
+static inline int g_variant_iter_init (GVariantIter** iterator, const GVariant* variant)
+{
+    return c_variant_iterator_init (iterator, variant);
+}
 
 static inline GVariant* g_variant_new_strv (const gchar* const* values, gssize length)
 {
