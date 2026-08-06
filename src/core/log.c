@@ -2,11 +2,36 @@
 
 #include "memory.h"
 
+#include <clib/string-util.h>
+
 #include <errno.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
 
 static CLogRouter* gsLogRouter;
+static bool        gsLogDebugEnabled;
+static char*       gsLogDebugDomains;
+
+const char* c_log_level_to_string (CLogLevel level)
+{
+    switch (level) {
+    case C_LOG_LEVEL_ERROR:
+        return "ERROR";
+    case C_LOG_LEVEL_CRITICAL:
+        return "CRITICAL";
+    case C_LOG_LEVEL_WARNING:
+        return "WARNING";
+    case C_LOG_LEVEL_MESSAGE:
+        return "MESSAGE";
+    case C_LOG_LEVEL_INFO:
+        return "INFO";
+    case C_LOG_LEVEL_DEBUG:
+        return "DEBUG";
+    default:
+        return "UNKNOWN";
+    }
+}
 
 static void c_log_json_string (FILE* stream, CStringView value)
 {
@@ -53,6 +78,28 @@ void c_log_write_json (CStringView domain, CLogLevel level, CStringView message,
     }
     fputs ("}}\n", stream);
     (void)fflush (stream);
+}
+
+void c_log_write_text (CStringView domain, CLogLevel level, CStringView message, const CLogField* fields, size_t count,
+                       void* userData)
+{
+    FILE*  stream = userData == NULL ? stderr : (FILE*)userData;
+    size_t index;
+
+    fprintf (stream, "%.*s %s: %.*s", (int)domain.size, domain.data != NULL ? domain.data : "",
+             c_log_level_to_string (level), (int)message.size, message.data != NULL ? message.data : "");
+    for (index = 0; index < count; ++index) {
+        fprintf (stream, " %.*s=%.*s", (int)fields[index].name.size, fields[index].name.data,
+                 (int)fields[index].value.size, fields[index].value.data != NULL ? fields[index].value.data : "");
+    }
+    fputc ('\n', stream);
+    (void)fflush (stream);
+}
+
+void c_log_writer_default (CStringView domain, CLogLevel level, CStringView message, const CLogField* fields,
+                           size_t count, void* userData)
+{
+    c_log_write_text (domain, level, message, fields, count, userData);
 }
 
 typedef struct
@@ -199,6 +246,69 @@ int c_log_set_writer (CLogWriter writer, void* userData)
     if (router == NULL)
         return -1;
     return c_log_router_set_writer (router, writer, userData);
+}
+
+int c_log_set_debug_enabled (bool enabled)
+{
+    gsLogDebugEnabled = enabled;
+    return 0;
+}
+
+bool c_log_get_debug_enabled (void)
+{
+    return gsLogDebugEnabled;
+}
+
+int c_log_set_debug_domains (const char* domains)
+{
+    char* copy = NULL;
+
+    if (domains != NULL) {
+        copy = c_strdup (domains);
+        if (copy == NULL)
+            return -1;
+    }
+    c_free (gsLogDebugDomains);
+    gsLogDebugDomains = copy;
+    return 0;
+}
+
+static bool c_log_debug_domain_matches (const char* domains, CStringView domain)
+{
+    const char* cursor;
+
+    if (domains == NULL || (domain.data == NULL && domain.size != 0))
+        return false;
+    cursor = domains;
+    while (*cursor != '\0') {
+        const char* begin;
+        size_t      size;
+
+        while (*cursor == ',' || *cursor == ';' || *cursor == ':' || *cursor == ' ' || *cursor == '\t')
+            ++cursor;
+        begin = cursor;
+        while (*cursor != '\0' && *cursor != ',' && *cursor != ';' && *cursor != ':' && *cursor != ' ' &&
+               *cursor != '\t')
+            ++cursor;
+        size = (size_t)(cursor - begin);
+        if ((size == 1 && begin[0] == '*') || (size == 3 && memcmp (begin, "all", 3) == 0))
+            return true;
+        if (size == domain.size && (size == 0 || memcmp (begin, domain.data, size) == 0))
+            return true;
+    }
+    return false;
+}
+
+bool c_log_debug_enabled (CStringView domain)
+{
+    return gsLogDebugEnabled || c_log_debug_domain_matches (gsLogDebugDomains, domain);
+}
+
+int c_log_debug (CStringView domain, CStringView message)
+{
+    if (!c_log_debug_enabled (domain))
+        return 0;
+    return c_log (domain, C_LOG_LEVEL_DEBUG, message);
 }
 
 void c_log_router_free (CLogRouter* router)

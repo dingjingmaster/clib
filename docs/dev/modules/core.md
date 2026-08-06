@@ -1600,6 +1600,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 - `glib-compat.h` 增加数组、指针数组、字节数组和 HashTable 的安全类型别名及同签名 `g_` 映射；签名不同的 GLib 构造/宏不做硬映射，避免源码迁移时产生静默错参。
 - gstdio 兼容短入口补齐：`c_fopen/c_rename/c_unlink/c_mkdir/c_open/c_close` 等函数转发到既有 `c_stdio_*` 包装，降低移植代码改名成本。
 - Logging 增加全局默认 router 入口：`c_log_set_handler/remove_handler/log/log_structured`、全局 writer 和 fatal mask，复用显式 `CLogRouter` 的同步分发语义。
+- Logging 增加 `c_log_level_to_string()`、text/default writer、debug enabled/domain gating 和 `c_log_debug()`；debug domain 列表支持逗号/分号/冒号/空白分隔，`*` 或 `all` 匹配全部 domain。
 - GTestUtils 增加轻量全局 registry 与 trap subprocess 入口：`c_test_init/run/add_func/add_data_func()` 复用 `CTestRunner` 执行进程级测试注册；`c_test_trap_subprocess()` 记录 exit status/timeout，`c_test_trap_subprocess_full()` 额外捕获 stdout/stderr 并提供 `get_*`/`*_contains` 断言辅助。
 - GTestUtils 增加 expected message registry、`c_test_fail/skip/incomplete()` 当前测试结果入口，以及 `c_test_trap_subprocess_envp()`/`c_test_trap_subprocess_full_envp()` 显式环境变体；envp 非 NULL 时 trap 使用直接 executable 路径而不是 PATH 搜索，以确保 POSIX 子进程收到显式环境。
 - GSequence 增加有序 `search/lookup` 与半开区间 `range_midpoint`；`search` 复用 lower-bound 插入位置语义，`lookup` 在该位置做等值确认并报告 found。

@@ -1177,10 +1177,18 @@ set(
     c_log_set_always_fatal
     c_log_get_always_fatal
     c_log_set_writer
+    c_log_level_to_string
+    c_log_set_debug_enabled
+    c_log_get_debug_enabled
+    c_log_set_debug_domains
+    c_log_debug_enabled
+    c_log_debug
     c_log_router_add
     c_log_router_emit
     c_log_router_set_writer
     c_log_write_json
+    c_log_write_text
+    c_log_writer_default
     c_log_router_free
     c_log_router_get_fatal_mask
     c_log_router_new

@@ -4,6 +4,7 @@
 
 #include <assert.h>
 #include <errno.h>
+#include <stdio.h>
 #include <string.h>
 
 typedef struct
@@ -53,6 +54,8 @@ int main (void)
     CLogField field = {c_string_view_from_cstr ("id"), c_string_view_from_cstr ("7")};
     int       called = 0;
     uint64_t  preservedId = 77;
+    FILE*     stream;
+    char      line[256];
     errno = 0;
     assert (c_log_emit (c_string_view_from_cstr ("test"), C_LOG_LEVEL_INFO, c_string_view_from_cstr ("ok"), NULL, 1,
                         receive, &called) == -1 &&
@@ -84,15 +87,42 @@ int main (void)
                                   &field, 1) == 0 &&
                 c_atomic_int_get (&state.calls) == 1 && c_atomic_int_get (&state.lastLevel) == C_LOG_LEVEL_INFO);
         assert (c_log_set_writer (NULL, NULL) == 0);
+        assert (c_log_set_debug_enabled (false) == 0);
+        assert (!c_log_get_debug_enabled ());
+        assert (c_log_debug (c_string_view_from_cstr ("debug-domain"), c_string_view_from_cstr ("hidden")) == 0);
+        assert (c_atomic_int_get (&state.calls) == 1);
+        assert (c_log_set_debug_enabled (true) == 0);
+        assert (c_log_get_debug_enabled ());
+        assert (c_log_set_writer (receive_router, &state) == 0);
+        assert (c_log_debug (c_string_view_from_cstr ("debug-domain"), c_string_view_from_cstr ("visible")) == 0);
+        assert (c_atomic_int_get (&state.calls) == 2 && c_atomic_int_get (&state.lastLevel) == C_LOG_LEVEL_DEBUG);
+        assert (c_log_set_debug_enabled (false) == 0);
+        assert (c_log_set_debug_domains ("alpha,beta") == 0);
+        assert (c_log_debug_enabled (c_string_view_from_cstr ("alpha")));
+        assert (!c_log_debug_enabled (c_string_view_from_cstr ("gamma")));
+        assert (c_log_debug (c_string_view_from_cstr ("alpha"), c_string_view_from_cstr ("domain-debug")) == 0);
+        assert (c_atomic_int_get (&state.calls) == 3 && c_atomic_int_get (&state.lastLevel) == C_LOG_LEVEL_DEBUG);
+        assert (c_log_set_debug_domains (NULL) == 0);
+        assert (c_log_set_writer (NULL, NULL) == 0);
         assert (c_log_set_handler (c_string_view_from_cstr ("global"), C_LOG_MASK_WARNING, receive_router, &state,
                                    &handlerId) == 0);
         assert (c_log (c_string_view_from_cstr ("global"), C_LOG_LEVEL_WARNING, c_string_view_from_cstr ("two")) == 0 &&
-                c_atomic_int_get (&state.calls) == 2 && c_atomic_int_get (&state.lastLevel) == C_LOG_LEVEL_WARNING);
+                c_atomic_int_get (&state.calls) == 4 && c_atomic_int_get (&state.lastLevel) == C_LOG_LEVEL_WARNING);
         assert (c_log_remove_handler (handlerId) == 0);
         errno = 0;
         assert (c_log_remove_handler (handlerId) == -1 && errno == ENOENT);
         assert (c_log_set_always_fatal (C_LOG_MASK_ERROR) == 0);
     }
+    assert (strcmp (c_log_level_to_string (C_LOG_LEVEL_WARNING), "WARNING") == 0);
+    stream = tmpfile ();
+    assert (stream != NULL);
+    c_log_write_text (c_string_view_from_cstr ("text-domain"), C_LOG_LEVEL_WARNING, c_string_view_from_cstr ("text"),
+                      &field, 1, stream);
+    rewind (stream);
+    assert (fgets (line, sizeof (line), stream) == line);
+    assert (strstr (line, "text-domain") != NULL && strstr (line, "WARNING") != NULL &&
+            strstr (line, "text") != NULL && strstr (line, "id=7") != NULL);
+    fclose (stream);
 
     {
         CLogRouter*    router = c_log_router_new ();

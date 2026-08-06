@@ -4,6 +4,7 @@
 #include <clib/macro.h>
 #include <clib/string-view.h>
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 
@@ -58,6 +59,12 @@ C_API int c_log_remove_handler (uint64_t handlerId);
 C_API int c_log_set_always_fatal (CLogLevelMask mask);
 C_API int c_log_get_always_fatal (CLogLevelMask* mask);
 C_API int c_log_set_writer (CLogWriter writer, void* userData);
+C_API const char* c_log_level_to_string (CLogLevel level);
+C_API int         c_log_set_debug_enabled (bool enabled);
+C_API bool        c_log_get_debug_enabled (void);
+C_API int         c_log_set_debug_domains (const char* domains);
+C_API bool        c_log_debug_enabled (CStringView domain);
+C_API int         c_log_debug (CStringView domain, CStringView message);
 
 /** @brief 创建显式日志路由器；路由器不使用全局状态。 */
 C_API CLogRouter* c_log_router_new (void);
@@ -95,6 +102,10 @@ C_API int c_log_router_set_writer (CLogRouter* router, CLogWriter writer, void* 
 /** @brief 将结构化事件写为单行 JSON；userData 为 FILE*，NULL 时使用 stderr。 */
 C_API void c_log_write_json (CStringView domain, CLogLevel level, CStringView message, const CLogField* fields,
                              size_t count, void* userData);
+C_API void c_log_write_text (CStringView domain, CLogLevel level, CStringView message, const CLogField* fields,
+                             size_t count, void* userData);
+C_API void c_log_writer_default (CStringView domain, CLogLevel level, CStringView message, const CLogField* fields,
+                                 size_t count, void* userData);
 
 C_END_EXTERN_C
 
