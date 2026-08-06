@@ -13,6 +13,10 @@ int main (void)
     gchar* path;
     gchar* basename;
     gboolean ok;
+    GVariant* variant;
+    GVariant* maybe;
+    GVariant* maybeChild = NULL;
+    GLogLevelMask mask;
 
     if (copy == NULL || allocated == NULL || signed32 != -1 || unsigned32 != 1 || number <= 1.0)
         return 1;
@@ -40,5 +44,19 @@ int main (void)
     ok = basename != NULL;
     g_free (basename);
     g_free (path);
+    variant = g_variant_new_string ("compat");
+    maybe = g_variant_new_format ("ms", NULL);
+    if (variant == NULL || maybe == NULL || !g_variant_is_of_type (variant, "s") ||
+        g_variant_get_format (maybe, "ms", &maybeChild) != 0 || maybeChild != NULL) {
+        g_variant_unref (variant);
+        g_variant_unref (maybe);
+        return 7;
+    }
+    g_variant_unref (variant);
+    g_variant_unref (maybe);
+    if (g_log_set_always_fatal (G_LOG_MASK_ERROR) != 0 || g_log_get_always_fatal (&mask) != 0 ||
+        mask != G_LOG_MASK_ERROR) {
+        return 8;
+    }
     return ok ? 0 : 6;
 }

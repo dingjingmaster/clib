@@ -6,13 +6,16 @@
 #include <clib/byte-array.h>
 #include <clib/file.h>
 #include <clib/hash-table.h>
+#include <clib/log.h>
 #include <clib/macro.h>
 #include <clib/memory.h>
 #include <clib/path.h>
 #include <clib/pointer-array.h>
 #include <clib/stdio.h>
 #include <clib/string-util.h>
+#include <clib/test.h>
 #include <clib/types.h>
+#include <clib/variant.h>
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -52,6 +55,15 @@ typedef CArray GArray;
 typedef CPointerArray GPtrArray;
 typedef CByteArray GByteArray;
 typedef CHashTable GHashTable;
+typedef CVariant GVariant;
+typedef CVariantType GVariantType;
+typedef CVariantClass GVariantClass;
+typedef CLogLevel GLogLevel;
+typedef CLogLevelMask GLogLevelMask;
+typedef CLogField GLogField;
+typedef CLogFunc GLogFunc;
+typedef CTestResult GTestResult;
+typedef CTestTrapResult GTestTrapResult;
 
 #ifndef TRUE
 #define TRUE true
@@ -192,6 +204,64 @@ typedef CHashTable GHashTable;
 #define g_hash_table_foreach c_hash_table_foreach
 #define g_hash_table_foreach_remove c_hash_table_foreach_remove
 #define g_hash_table_foreach_steal c_hash_table_foreach_steal
+
+#define G_VARIANT_CLASS_BOOLEAN C_VARIANT_CLASS_BOOLEAN
+#define G_VARIANT_CLASS_BYTE C_VARIANT_CLASS_BYTE
+#define G_VARIANT_CLASS_INT16 C_VARIANT_CLASS_INT16
+#define G_VARIANT_CLASS_UINT16 C_VARIANT_CLASS_UINT16
+#define G_VARIANT_CLASS_INT32 C_VARIANT_CLASS_INT32
+#define G_VARIANT_CLASS_UINT32 C_VARIANT_CLASS_UINT32
+#define G_VARIANT_CLASS_INT64 C_VARIANT_CLASS_INT64
+#define G_VARIANT_CLASS_UINT64 C_VARIANT_CLASS_UINT64
+#define G_VARIANT_CLASS_DOUBLE C_VARIANT_CLASS_DOUBLE
+#define G_VARIANT_CLASS_STRING C_VARIANT_CLASS_STRING
+#define G_VARIANT_CLASS_OBJECT_PATH C_VARIANT_CLASS_OBJECT_PATH
+#define G_VARIANT_CLASS_SIGNATURE C_VARIANT_CLASS_SIGNATURE
+#define G_VARIANT_CLASS_VARIANT C_VARIANT_CLASS_VARIANT
+#define G_VARIANT_CLASS_MAYBE C_VARIANT_CLASS_MAYBE
+#define G_VARIANT_CLASS_ARRAY C_VARIANT_CLASS_ARRAY
+#define G_VARIANT_CLASS_TUPLE C_VARIANT_CLASS_TUPLE
+#define G_VARIANT_CLASS_DICT_ENTRY C_VARIANT_CLASS_DICT_ENTRY
+#define g_variant_new_string(s) c_variant_new_string (c_string_view_from_cstr (s))
+#define g_variant_new_object_path(s) c_variant_new_object_path (c_string_view_from_cstr (s))
+#define g_variant_new_signature(s) c_variant_new_signature (c_string_view_from_cstr (s))
+#define g_variant_new_format c_variant_new_format
+#define g_variant_get_format c_variant_get_format
+#define g_variant_ref c_variant_ref
+#define g_variant_unref c_variant_unref
+#define g_variant_classify c_variant_classify
+#define g_variant_is_of_type c_variant_is_of_type
+#define g_variant_check_format_string c_variant_check_format_string
+#define g_variant_dup_string c_variant_dup_string
+#define g_variant_dup_object_path c_variant_dup_object_path
+#define g_variant_dup_signature c_variant_dup_signature
+
+#define G_LOG_MASK_ERROR C_LOG_MASK_ERROR
+#define G_LOG_MASK_CRITICAL C_LOG_MASK_CRITICAL
+#define G_LOG_MASK_WARNING C_LOG_MASK_WARNING
+#define G_LOG_MASK_MESSAGE C_LOG_MASK_MESSAGE
+#define G_LOG_MASK_INFO C_LOG_MASK_INFO
+#define G_LOG_MASK_DEBUG C_LOG_MASK_DEBUG
+#define G_LOG_MASK_ALL C_LOG_MASK_ALL
+#define g_log_set_always_fatal c_log_set_always_fatal
+#define g_log_get_always_fatal c_log_get_always_fatal
+#define g_log_set_writer_func c_log_set_writer
+#define g_log_writer_default c_log_writer_default
+#define g_log_structured c_log_structured
+#define g_debug c_log_debug
+
+#define g_test_init c_test_init
+#define g_test_run c_test_run
+#define g_test_add_func c_test_add_func
+#define g_test_add_data_func c_test_add_data_func
+#define g_test_message c_test_message
+#define g_test_summary c_test_summary
+#define g_test_bug_base c_test_bug_base
+#define g_test_bug c_test_bug
+#define g_test_expect_message c_test_expect_message
+#define g_test_fail c_test_fail
+#define g_test_skip c_test_skip
+#define g_test_incomplete c_test_incomplete
 
 C_END_EXTERN_C
 

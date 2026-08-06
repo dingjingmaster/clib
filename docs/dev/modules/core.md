@@ -1599,7 +1599,7 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 - String util 增加 `c_strnfill()`、`c_stpcpy()`、`c_str_is_ascii()`、`c_ascii_strcasecmp()`/`c_ascii_strncasecmp()`、`c_strdupv()`、`c_strv_contains()` 和 `c_strv_equal()`，覆盖高频 GLib 字符串/字符串向量迁移入口。
 - ASCII/String util 增加 `c_ascii_is*()`、`c_ascii_tolower/toupper()`、`c_ascii_digit_value/xdigit_value()`、`c_strlcpy()`、`c_strlcat()`、`c_strstr_len()`、`c_strrstr()` 和原地 `c_strreverse()`；`c_strstr_len()` 在长度上限内仍按字符串语义遇 NUL 停止。
 - ByteArray 增加 `ref/unref/steal/find/extend` 入口；`steal`、`to_data`、`to_bytes` 仅在唯一引用时转移底层缓冲，避免多引用对象悬空。
-- `glib-compat.h` 增加数组、指针数组、字节数组和 HashTable 的安全类型别名及同签名 `g_` 映射；签名不同的 GLib 构造/宏不做硬映射，避免源码迁移时产生静默错参。
+- `glib-compat.h` 增加数组、指针数组、字节数组、HashTable、GVariant、logging 和 GTestUtils 的安全类型别名及同签名 `g_` 映射；签名不同的 GLib 构造/宏不做硬映射，避免源码迁移时产生静默错参。
 - gstdio 兼容短入口补齐：`c_fopen/c_rename/c_unlink/c_mkdir/c_open/c_close` 等函数转发到既有 `c_stdio_*` 包装，降低移植代码改名成本。
 - Logging 增加全局默认 router 入口：`c_log_set_handler/remove_handler/log/log_structured`、全局 writer 和 fatal mask，复用显式 `CLogRouter` 的同步分发语义。
 - Logging 增加 `c_log_level_to_string()`、text/default writer、debug enabled/domain gating 和 `c_log_debug()`；debug domain 列表支持逗号/分号/冒号/空白分隔，`*` 或 `all` 匹配全部 domain。
