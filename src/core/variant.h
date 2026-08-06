@@ -83,6 +83,7 @@ C_API CVariant* c_variant_new_signature (CStringView value);
 C_API CVariant* c_variant_new_bytestring (CStringView value);
 C_API CVariant* c_variant_new_string_array (const char* const* values, size_t count);
 C_API CVariant* c_variant_new_object_path_array (const char* const* values, size_t count);
+C_API CVariant* c_variant_new_signature_array (const char* const* values, size_t count);
 C_API CVariant* c_variant_new_format (const char* format, ...);
 C_API CVariant* c_variant_new_va (const char* format, va_list* arguments);
 C_API CVariant* c_variant_new_maybe (CVariant* child);
@@ -138,6 +139,7 @@ C_API int c_variant_dup_signature (const CVariant* variant, char** value, size_t
 C_API int c_variant_dup_bytestring (const CVariant* variant, unsigned char** data, size_t* size);
 C_API int c_variant_dup_string_array (const CVariant* variant, char*** values, size_t* count);
 C_API int c_variant_dup_object_path_array (const CVariant* variant, char*** values, size_t* count);
+C_API int c_variant_dup_signature_array (const CVariant* variant, char*** values, size_t* count);
 C_API int c_variant_dup_children (const CVariant* variant, CVariant*** children, size_t* count);
 C_API int c_variant_get_maybe (const CVariant* variant, CVariant** child);
 C_API int c_variant_get_maybe_child_type (const CVariant* variant, CVariantType* childType);

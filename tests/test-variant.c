@@ -274,11 +274,14 @@ int main (void)
                 formattedCount == 0 && extractedArray[0] == NULL);
         {
             const char* strv[] = {"alpha", "beta", NULL};
+            const char* sigv[] = {"s", "a{sv}", NULL};
             char**      extractedStrv = NULL;
+            char**      extractedSigv = NULL;
             const char* borrowedText = NULL;
             CVariant*   embedded = c_variant_new_format ("@s", stringValue);
             CVariant*   wildcard = c_variant_new_format ("?", integerValue);
             CVariant*   caretArray = c_variant_new_format ("^as", strv);
+            CVariant*   signatureArray = c_variant_new_format ("^ag", sigv);
             CVariant*   embeddedOut = NULL;
             CVariant*   wildcardOut = NULL;
 
@@ -291,12 +294,17 @@ int main (void)
             assert (caretArray != NULL && c_variant_get_format (caretArray, "^as", &extractedStrv) == 0 &&
                     strcmp (extractedStrv[0], "alpha") == 0 && strcmp (extractedStrv[1], "beta") == 0 &&
                     extractedStrv[2] == NULL);
+            assert (signatureArray != NULL && c_variant_get_format (signatureArray, "^ag", &extractedSigv) == 0 &&
+                    strcmp (extractedSigv[0], "s") == 0 && strcmp (extractedSigv[1], "a{sv}") == 0 &&
+                    extractedSigv[2] == NULL);
+            c_strfreev (extractedSigv);
             c_strfreev (extractedStrv);
             c_variant_unref (embeddedOut);
             c_variant_unref (wildcardOut);
             c_variant_unref (embedded);
             c_variant_unref (wildcard);
             c_variant_unref (caretArray);
+            c_variant_unref (signatureArray);
         }
         assert (c_variant_dup_children (formatted, &extracted, &extractedCount) == 0 && extractedCount == 2);
         c_variant_unref (extracted[0]);

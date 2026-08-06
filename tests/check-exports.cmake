@@ -1379,6 +1379,7 @@ set(
     c_variant_new_string_array
     c_variant_new_object_path
     c_variant_new_object_path_array
+    c_variant_new_signature_array
     c_variant_new_format
     c_variant_new_va
     c_variant_new_signature
@@ -1402,6 +1403,7 @@ set(
     c_variant_dup_bytestring
     c_variant_dup_string_array
     c_variant_dup_object_path_array
+    c_variant_dup_signature_array
     c_variant_get_format
     c_variant_get_va
     c_variant_dup_children

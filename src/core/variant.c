@@ -304,8 +304,12 @@ static CVariant* c_variant_new_string_like_array (const char* const* values, siz
     for (index = 0; index < count; ++index) {
         CStringView value = c_string_view_from_cstr (values[index]);
 
-        children[index] =
-            type == C_VARIANT_TYPE_STRING ? c_variant_new_string (value) : c_variant_new_object_path (value);
+        if (type == C_VARIANT_TYPE_STRING)
+            children[index] = c_variant_new_string (value);
+        else if (type == C_VARIANT_TYPE_OBJECT_PATH)
+            children[index] = c_variant_new_object_path (value);
+        else
+            children[index] = c_variant_new_signature (value);
         if (children[index] == NULL) {
             while (index != 0)
                 c_variant_unref (children[--index]);
@@ -326,6 +330,11 @@ CVariant* c_variant_new_string_array (const char* const* values, size_t count)
 CVariant* c_variant_new_object_path_array (const char* const* values, size_t count)
 {
     return c_variant_new_string_like_array (values, count, C_VARIANT_TYPE_OBJECT_PATH);
+}
+
+CVariant* c_variant_new_signature_array (const char* const* values, size_t count)
+{
+    return c_variant_new_string_like_array (values, count, C_VARIANT_TYPE_SIGNATURE);
 }
 
 static bool c_variant_maybe_child_type_valid (CVariantType type)
@@ -439,7 +448,7 @@ static bool c_variant_format_scan_one (const char** cursor, int depth)
         if (**cursor == '&')
             ++*cursor;
         tag = *(*cursor)++;
-        return tag == 's' || tag == 'o';
+        return tag == 's' || tag == 'o' || tag == 'g';
     }
     if (tag == 'a' || tag == 'm')
         return c_variant_format_scan_one (cursor, depth + 1);
@@ -570,6 +579,8 @@ static CVariant* c_variant_new_format_va (const char** cursor, va_list* argument
             return c_variant_new_string_array (values, valueCount);
         if (tag == 'o')
             return c_variant_new_object_path_array (values, valueCount);
+        if (tag == 'g')
+            return c_variant_new_signature_array (values, valueCount);
         errno = EINVAL;
         return NULL;
     }
@@ -1066,7 +1077,7 @@ static bool c_variant_matches_decorated_format (const CVariant* variant, const c
 
         if (*element == '&')
             ++element;
-        if (element + 1 == end && (*element == 's' || *element == 'o')) {
+        if (element + 1 == end && (*element == 's' || *element == 'o' || *element == 'g')) {
             char signature[3];
 
             signature[0] = 'a';
@@ -1450,6 +1461,8 @@ static int c_variant_get_format_va (const CVariant* variant, const char** cursor
             return c_variant_dup_string_array (variant, values, &valueCount);
         if (tag == 'o')
             return c_variant_dup_object_path_array (variant, values, &valueCount);
+        if (tag == 'g')
+            return c_variant_dup_signature_array (variant, values, &valueCount);
         errno = EINVAL;
         return -1;
     }
@@ -1682,6 +1695,11 @@ int c_variant_dup_string_array (const CVariant* variant, char*** values, size_t*
 int c_variant_dup_object_path_array (const CVariant* variant, char*** values, size_t* count)
 {
     return c_variant_dup_string_like_array (variant, C_VARIANT_TYPE_OBJECT_PATH, values, count);
+}
+
+int c_variant_dup_signature_array (const CVariant* variant, char*** values, size_t* count)
+{
+    return c_variant_dup_string_like_array (variant, C_VARIANT_TYPE_SIGNATURE, values, count);
 }
 
 int c_variant_get_maybe (const CVariant* variant, CVariant** child)
