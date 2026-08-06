@@ -337,6 +337,9 @@ int main (void)
     assert (c_bookmark_file_get_title (bookmark, c_string_view_from_cstr ("https://example.test/c"), &title) == 0 &&
             strcmp (title, "moved") == 0);
     c_free (title);
+    assert (c_bookmark_file_move_item (bookmark, c_string_view_from_cstr ("https://example.test/c"),
+                                       (CStringView){NULL, 0}) == 0);
+    assert (!c_bookmark_file_has_item (bookmark, c_string_view_from_cstr ("https://example.test/c")));
     c_bookmark_file_free (bookmark);
     return 0;
 }

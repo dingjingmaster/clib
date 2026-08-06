@@ -1222,6 +1222,9 @@ int c_bookmark_file_move_item (CBookmarkFile* bookmark, CStringView uri, CString
     size_t         errorOffset;
     char*          replacement;
 
+    if (newUri.data == NULL && newUri.size == 0)
+        return c_bookmark_file_remove_item (bookmark, uri);
+
     if (bookmark == NULL || uri.size == 0 || newUri.size == 0 || !c_utf8_validate (newUri) ||
         c_uri_parse (newUri, &parsed, &errorOffset) != 0) {
         errno = EINVAL;
