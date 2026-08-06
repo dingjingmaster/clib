@@ -1,9 +1,11 @@
 #include "markup.h"
 
 #include <clib/memory.h>
+#include <clib/string-util.h>
 #include <clib/utf8.h>
 
 #include <errno.h>
+#include <stdarg.h>
 #include <stdint.h>
 #include <string.h>
 
@@ -47,6 +49,147 @@ static int c_markup_fail (size_t* errorOffset, size_t offset, int error)
 static bool c_markup_equal (CStringView left, CStringView right)
 {
     return left.size == right.size && memcmp (left.data, right.data, left.size) == 0;
+}
+
+typedef struct
+{
+    CMarkupCollectType type;
+    CStringView        name;
+    void*              output;
+    CStringView        value;
+    bool               found;
+    bool               booleanValue;
+    int                tristateValue;
+    char*              stringValue;
+} CMarkupCollectSpec;
+
+static int c_markup_collect_parse_boolean (CStringView value, bool* result)
+{
+    if ((value.size == 4 && c_ascii_strncasecmp (value.data, "true", 4) == 0) ||
+        (value.size == 1 && c_ascii_strncasecmp (value.data, "t", 1) == 0) ||
+        (value.size == 3 && c_ascii_strncasecmp (value.data, "yes", 3) == 0) ||
+        (value.size == 1 && c_ascii_strncasecmp (value.data, "y", 1) == 0) ||
+        (value.size == 1 && value.data[0] == '1')) {
+        *result = true;
+        return 0;
+    }
+    if ((value.size == 5 && c_ascii_strncasecmp (value.data, "false", 5) == 0) ||
+        (value.size == 1 && c_ascii_strncasecmp (value.data, "f", 1) == 0) ||
+        (value.size == 2 && c_ascii_strncasecmp (value.data, "no", 2) == 0) ||
+        (value.size == 1 && c_ascii_strncasecmp (value.data, "n", 1) == 0) ||
+        (value.size == 1 && value.data[0] == '0')) {
+        *result = false;
+        return 0;
+    }
+    errno = EINVAL;
+    return -1;
+}
+
+int c_markup_collect_attributes (CStringView element, const CStringView* names, const CStringView* values, size_t count,
+                                 CMarkupCollectType firstType, ...)
+{
+    CMarkupCollectSpec specs[40];
+    size_t             specCount = 0;
+    CMarkupCollectType type = firstType;
+    va_list            args;
+
+    (void)element;
+    if (count != 0 && (names == NULL || values == NULL)) {
+        errno = EINVAL;
+        return -1;
+    }
+    va_start (args, firstType);
+    while (type != C_MARKUP_COLLECT_INVALID) {
+        CStringView name = va_arg (args, CStringView);
+        void*       output = va_arg (args, void*);
+
+        if (specCount == sizeof (specs) / sizeof (specs[0]) || name.data == NULL || name.size == 0) {
+            va_end (args);
+            errno = EINVAL;
+            return -1;
+        }
+        for (size_t index = 0; index != specCount; ++index) {
+            if (c_markup_equal (specs[index].name, name)) {
+                va_end (args);
+                errno = EINVAL;
+                return -1;
+            }
+        }
+        specs[specCount] = (CMarkupCollectSpec){
+            type, name, output, {0}, false, false, -1, NULL,
+        };
+        specCount++;
+        type = va_arg (args, CMarkupCollectType);
+    }
+    va_end (args);
+    for (size_t attr = 0; attr != count; ++attr) {
+        bool found = false;
+
+        for (size_t spec = 0; spec != specCount; ++spec) {
+            if (!c_markup_equal (specs[spec].name, names[attr]))
+                continue;
+            if (specs[spec].found) {
+                errno = EINVAL;
+                return -1;
+            }
+            specs[spec].found = true;
+            specs[spec].value = values[attr];
+            found = true;
+            break;
+        }
+        if (!found) {
+            errno = EINVAL;
+            return -1;
+        }
+    }
+    for (size_t spec = 0; spec != specCount; ++spec) {
+        CMarkupCollectType baseType = specs[spec].type & (C_MARKUP_COLLECT_OPTIONAL - 1);
+        bool optional = (specs[spec].type & C_MARKUP_COLLECT_OPTIONAL) != 0 || baseType == C_MARKUP_COLLECT_TRISTATE;
+
+        if (!specs[spec].found && !optional) {
+            errno = EINVAL;
+            return -1;
+        }
+        if (!specs[spec].found)
+            continue;
+        if (baseType == C_MARKUP_COLLECT_BOOLEAN || baseType == C_MARKUP_COLLECT_TRISTATE) {
+            bool parsed;
+
+            if (c_markup_collect_parse_boolean (specs[spec].value, &parsed) != 0)
+                goto error;
+            specs[spec].booleanValue = parsed;
+            specs[spec].tristateValue = parsed ? 1 : 0;
+        } else if (baseType == C_MARKUP_COLLECT_STRDUP) {
+            specs[spec].stringValue = c_string_view_to_cstr (specs[spec].value);
+            if (specs[spec].stringValue == NULL)
+                goto error;
+        } else if (baseType != C_MARKUP_COLLECT_STRING) {
+            errno = EINVAL;
+            goto error;
+        }
+    }
+    for (size_t spec = 0; spec != specCount; ++spec) {
+        CMarkupCollectType baseType = specs[spec].type & (C_MARKUP_COLLECT_OPTIONAL - 1);
+
+        if (specs[spec].output == NULL) {
+            c_free (specs[spec].stringValue);
+            continue;
+        }
+        if (baseType == C_MARKUP_COLLECT_STRING)
+            *(CStringView*)specs[spec].output = specs[spec].found ? specs[spec].value : (CStringView){0};
+        else if (baseType == C_MARKUP_COLLECT_STRDUP)
+            *(char**)specs[spec].output = specs[spec].stringValue;
+        else if (baseType == C_MARKUP_COLLECT_BOOLEAN)
+            *(bool*)specs[spec].output = specs[spec].found ? specs[spec].booleanValue : false;
+        else if (baseType == C_MARKUP_COLLECT_TRISTATE)
+            *(int*)specs[spec].output = specs[spec].found ? specs[spec].tristateValue : -1;
+    }
+    return 0;
+
+error:
+    for (size_t spec = 0; spec != specCount; ++spec)
+        c_free (specs[spec].stringValue);
+    return -1;
 }
 
 struct _CMarkupContext

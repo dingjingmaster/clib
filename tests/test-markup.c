@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include <clib/markup.h>
+#include <clib/memory.h>
 
 typedef struct
 {
@@ -131,10 +132,61 @@ static void test_markup_context (void)
     assert (c_markup_context_get_position (NULL, &offset, &line, &column) == -1 && errno == EINVAL);
 }
 
+static void test_markup_collect_attributes (void)
+{
+    CStringView names[] = {
+        c_string_view_from_cstr ("id"),
+        c_string_view_from_cstr ("enabled"),
+        c_string_view_from_cstr ("mode"),
+    };
+    CStringView values[] = {
+        c_string_view_from_cstr ("7"),
+        c_string_view_from_cstr ("yes"),
+        c_string_view_from_cstr ("debug"),
+    };
+    CStringView id = {0};
+    char*       mode = NULL;
+    bool        enabled = false;
+    int         tristate = 99;
+
+    assert (c_markup_collect_attributes (
+                c_string_view_from_cstr ("root"), names, values, 3, C_MARKUP_COLLECT_STRING,
+                c_string_view_from_cstr ("id"), &id, C_MARKUP_COLLECT_BOOLEAN, c_string_view_from_cstr ("enabled"),
+                &enabled, C_MARKUP_COLLECT_STRDUP, c_string_view_from_cstr ("mode"), &mode, C_MARKUP_COLLECT_TRISTATE,
+                c_string_view_from_cstr ("missing"), &tristate, C_MARKUP_COLLECT_INVALID) == 0);
+    assert (c_string_view_equal (id, c_string_view_from_cstr ("7")));
+    assert (enabled);
+    assert (mode != NULL && strcmp (mode, "debug") == 0);
+    assert (tristate == -1);
+    c_free (mode);
+
+    errno = 0;
+    assert (c_markup_collect_attributes (c_string_view_from_cstr ("root"), names, values, 3, C_MARKUP_COLLECT_STRING,
+                                         c_string_view_from_cstr ("id"), &id, C_MARKUP_COLLECT_INVALID) == -1 &&
+            errno == EINVAL);
+
+    errno = 0;
+    assert (c_markup_collect_attributes (c_string_view_from_cstr ("root"), names, values, 1, C_MARKUP_COLLECT_STRING,
+                                         c_string_view_from_cstr ("missing"), &id, C_MARKUP_COLLECT_INVALID) == -1 &&
+            errno == EINVAL);
+
+    {
+        CStringView badName[] = {c_string_view_from_cstr ("enabled")};
+        CStringView badValue[] = {c_string_view_from_cstr ("maybe")};
+
+        errno = 0;
+        assert (c_markup_collect_attributes (c_string_view_from_cstr ("root"), badName, badValue, 1,
+                                             C_MARKUP_COLLECT_BOOLEAN, c_string_view_from_cstr ("enabled"), &enabled,
+                                             C_MARKUP_COLLECT_INVALID) == -1 &&
+                errno == EINVAL);
+    }
+}
+
 int main (void)
 {
     test_markup_parse ();
     test_markup_errors ();
     test_markup_context ();
+    test_markup_collect_attributes ();
     return 0;
 }

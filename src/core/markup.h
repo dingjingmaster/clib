@@ -4,6 +4,7 @@
 #include <clib/macro.h>
 #include <clib/string-view.h>
 
+#include <stdbool.h>
 #include <stddef.h>
 
 C_BEGIN_EXTERN_C
@@ -22,6 +23,16 @@ typedef void (*CMarkupEndFunc) (CStringView element, void* userData);
 typedef void (*CMarkupTextFunc) (CStringView text, void* userData);
 typedef void (*CMarkupPassthroughFunc) (CStringView text, void* userData);
 
+typedef enum
+{
+    C_MARKUP_COLLECT_INVALID,
+    C_MARKUP_COLLECT_STRING,
+    C_MARKUP_COLLECT_STRDUP,
+    C_MARKUP_COLLECT_BOOLEAN,
+    C_MARKUP_COLLECT_TRISTATE,
+    C_MARKUP_COLLECT_OPTIONAL = 1 << 16
+} CMarkupCollectType;
+
 typedef struct _CMarkupParser  CMarkupParser;
 typedef struct _CMarkupContext CMarkupContext;
 struct _CMarkupParser
@@ -36,6 +47,13 @@ C_API int c_markup_parse (CStringView input, const CMarkupParser* parser, void* 
 C_API int c_markup_escape_text (CStringView text, char* buffer, size_t capacity, size_t* required);
 /** 解码预定义和数字字符实体；required 为不含结尾 NUL 的字节数。 */
 C_API int c_markup_unescape_text (CStringView text, char* buffer, size_t capacity, size_t* required);
+
+/**
+ * @brief 从 startElement 回调收到的属性数组中收集已知属性。
+ * @note 参数为 type, name, output 指针三元组，以 C_MARKUP_COLLECT_INVALID 结束；失败时不写输出。
+ */
+C_API int c_markup_collect_attributes (CStringView element, const CStringView* names, const CStringView* values,
+                                       size_t count, CMarkupCollectType firstType, ...);
 
 /**
  * @brief 创建可分块接收输入的 Markup 上下文。
