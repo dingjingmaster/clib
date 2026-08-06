@@ -840,8 +840,9 @@ static int c_system_get_directory_list (const char* variable, const char* fallba
 {
     char*  text;
     char** result;
+    size_t resultCount = 0;
 
-    if (values == NULL || count == NULL) {
+    if (values == NULL) {
         errno = EINVAL;
         return -1;
     }
@@ -859,11 +860,13 @@ static int c_system_get_directory_list (const char* variable, const char* fallba
         if (text == NULL)
             return -1;
     }
-    result = c_str_split (text, separator, 0, count);
+    result = c_str_split (text, separator, 0, &resultCount);
     c_free (text);
     if (result == NULL)
         return -1;
     *values = result;
+    if (count != NULL)
+        *count = resultCount;
     return 0;
 }
 

@@ -71,12 +71,12 @@ C_API int c_system_get_user_runtime_dir (char** value);
 C_API int c_system_get_user_state_dir (char** value);
 
 /**
- * @brief 获取系统数据目录列表；结果使用 c_strv_free() 释放。
+ * @brief 获取系统数据目录列表；count 可为 NULL，结果使用 c_strv_free() 或 c_strfreev() 释放。
  */
 C_API int c_system_get_system_data_dirs (char*** values, size_t* count);
 
 /**
- * @brief 获取系统配置目录列表；结果使用 c_strv_free() 释放。
+ * @brief 获取系统配置目录列表；count 可为 NULL，结果使用 c_strv_free() 或 c_strfreev() 释放。
  */
 C_API int c_system_get_system_config_dirs (char*** values, size_t* count);
 

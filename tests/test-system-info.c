@@ -153,12 +153,21 @@ int main (void)
 
         assert (c_system_get_system_data_dirs (&values, &count) == 0 && count != 0);
         c_strv_free (values, count);
+        assert (c_system_get_system_data_dirs (&values, NULL) == 0 && c_strv_length ((const char* const*)values) != 0);
+        c_strfreev (values);
         assert (c_get_system_data_dirs (&values, &count) == 0 && count != 0);
         c_strv_free (values, count);
+        assert (c_get_system_data_dirs (&values, NULL) == 0 && c_strv_length ((const char* const*)values) != 0);
+        c_strfreev (values);
         assert (c_system_get_system_config_dirs (&values, &count) == 0 && count != 0);
         c_strv_free (values, count);
+        assert (c_system_get_system_config_dirs (&values, NULL) == 0 &&
+                c_strv_length ((const char* const*)values) != 0);
+        c_strfreev (values);
         assert (c_get_system_config_dirs (&values, &count) == 0 && count != 0);
         c_strv_free (values, count);
+        assert (c_get_system_config_dirs (&values, NULL) == 0 && c_strv_length ((const char* const*)values) != 0);
+        c_strfreev (values);
     }
     {
         char* osInfo;
