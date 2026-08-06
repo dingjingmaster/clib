@@ -325,6 +325,23 @@ int c_scanner_lookup_symbol (const CScanner* scanner, CStringView name, int64_t*
     return c_scanner_scope_lookup_symbol (scanner, scanner->scope, name, value);
 }
 
+int c_scanner_scope_foreach_symbol (const CScanner* scanner, uint32_t scope, CScannerSymbolFunc func, void* userData)
+{
+    size_t index;
+
+    if (scanner == NULL || func == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    for (index = 0; index != scanner->symbolCount; ++index) {
+        if (scanner->symbols[index].scope == scope) {
+            CStringView name = {scanner->symbols[index].name, scanner->symbols[index].size};
+            func (name, scanner->symbols[index].value, userData);
+        }
+    }
+    return 0;
+}
+
 int c_scanner_set_skip_comments (CScanner* scanner, bool skipComments)
 {
     if (scanner == NULL) {

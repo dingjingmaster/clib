@@ -142,6 +142,56 @@ static void test_scanner_scope_symbols (void)
     assert (c_scanner_scope_lookup_symbol (NULL, 1, c_string_view_from_cstr ("if"), &value) == -1 && errno == EINVAL);
 }
 
+struct ScannerSymbolVisitData
+{
+    size_t  count;
+    int64_t sum;
+    bool    sawIf;
+    bool    sawElse;
+};
+
+static void visit_scanner_symbol (CStringView name, int64_t value, void* userData)
+{
+    struct ScannerSymbolVisitData* data = userData;
+
+    ++data->count;
+    data->sum += value;
+    if (c_string_view_equal (name, c_string_view_from_cstr ("if")))
+        data->sawIf = true;
+    if (c_string_view_equal (name, c_string_view_from_cstr ("else")))
+        data->sawElse = true;
+}
+
+static void test_scanner_scope_foreach_symbol (void)
+{
+    CScanner*                     scanner;
+    struct ScannerSymbolVisitData data = {0, 0, false, false};
+
+    scanner = c_scanner_new (c_string_view_from_cstr ("if"));
+    assert (scanner != NULL);
+    assert (c_scanner_scope_add_symbol (scanner, 0, c_string_view_from_cstr ("if"), 7) == 0);
+    assert (c_scanner_scope_add_symbol (scanner, 2, c_string_view_from_cstr ("if"), 22) == 0);
+    assert (c_scanner_scope_add_symbol (scanner, 2, c_string_view_from_cstr ("else"), 33) == 0);
+    assert (c_scanner_get_scope (scanner) == 0);
+    assert (c_scanner_scope_foreach_symbol (scanner, 2, visit_scanner_symbol, &data) == 0);
+    assert (data.count == 2 && data.sum == 55 && data.sawIf && data.sawElse);
+    assert (c_scanner_get_scope (scanner) == 0);
+    data.count = 0;
+    data.sum = 0;
+    data.sawIf = false;
+    data.sawElse = false;
+    assert (c_scanner_scope_foreach_symbol (scanner, 9, visit_scanner_symbol, &data) == 0);
+    assert (data.count == 0 && data.sum == 0 && !data.sawIf && !data.sawElse);
+    c_scanner_free (scanner);
+
+    errno = 0;
+    assert (c_scanner_scope_foreach_symbol (NULL, 2, visit_scanner_symbol, &data) == -1 && errno == EINVAL);
+    scanner = c_scanner_new (c_string_view_from_cstr ("if"));
+    assert (scanner != NULL);
+    assert (c_scanner_scope_foreach_symbol (scanner, 2, NULL, &data) == -1 && errno == EINVAL);
+    c_scanner_free (scanner);
+}
+
 static void test_scanner_errors (void)
 {
     CScanner*     scanner;
@@ -413,6 +463,7 @@ int main (void)
     test_scanner_tokens ();
     test_scanner_symbols ();
     test_scanner_scope_symbols ();
+    test_scanner_scope_foreach_symbol ();
     test_scanner_errors ();
     test_scanner_peek ();
     test_scanner_configuration ();

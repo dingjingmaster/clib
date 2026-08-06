@@ -11,6 +11,7 @@
 C_BEGIN_EXTERN_C
 
 typedef struct _CScanner CScanner;
+typedef void (*CScannerSymbolFunc) (CStringView name, int64_t value, void* userData);
 
 typedef enum
 {
@@ -66,6 +67,9 @@ C_API uint32_t c_scanner_get_scope (const CScanner* scanner);
 C_API int c_scanner_lookup_symbol (const CScanner* scanner, CStringView name, int64_t* value);
 /** @brief 查询指定符号作用域中的已注册符号值；未命中返回 ENOENT 且不修改 value。 */
 C_API int c_scanner_scope_lookup_symbol (const CScanner* scanner, uint32_t scope, CStringView name, int64_t* value);
+/** @brief 遍历指定符号作用域中的符号；回调收到借用名称视图和符号值。 */
+C_API int c_scanner_scope_foreach_symbol (const CScanner* scanner, uint32_t scope, CScannerSymbolFunc func,
+                                          void* userData);
 /** @brief 设置是否跳过单行和块注释；默认启用。 */
 C_API int c_scanner_set_skip_comments (CScanner* scanner, bool skipComments);
 /** @brief 设置是否跳过 `#` 单行注释。 */

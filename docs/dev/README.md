@@ -16,6 +16,7 @@
 
 ## 索引
 
+| 2026-08-06 | L3 | public-contract, scanner, release | core | task | - | 进行中 | GLib 功能对齐 Scanner 指定作用域符号遍历切片：不做 `g_*` 兼容层，新增 `c_scanner_scope_foreach_symbol()` 遍历指定 scope 的符号名和值且不改变当前扫描 scope；Scanner 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, scanner, release | core | task | - | 进行中 | GLib 功能对齐 Scanner 指定作用域符号管理切片：不做 `g_*` 兼容层，新增 `c_scanner_scope_add_symbol()`/`c_scanner_scope_remove_symbol()`/`c_scanner_scope_lookup_symbol()` 对指定 scope 增删查符号且不改变当前扫描 scope；Scanner 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, scanner, release | core | task | - | 进行中 | GLib 功能对齐 Scanner 符号作用域切片：不做 `g_*` 兼容层，新增 `c_scanner_set_scope()`/`c_scanner_get_scope()`；符号增删查和扫描匹配限定当前 scope，同名符号可在不同 scope 独立存在；Scanner 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
 | 2026-08-06 | L3 | public-contract, regex, release | core | task | - | 进行中 | GLib 功能对齐 Regex MatchInfo 起始偏移切片：不做 `g_*` 兼容层，新增 `c_regex_match_info_new_from()` 从指定 UTF-8 字节边界创建 MatchInfo，后续迭代从该首个匹配继续；Regex 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |
