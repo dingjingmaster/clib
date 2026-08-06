@@ -205,17 +205,18 @@ void c_scanner_free (CScanner* scanner)
     }
 }
 
-int c_scanner_add_symbol (CScanner* scanner, CStringView name, int64_t value)
+int c_scanner_scope_add_symbol (CScanner* scanner, uint32_t scope, CStringView name, int64_t value)
 {
     char*  symbolName;
     void*  symbols;
     size_t index;
+
     if (scanner == NULL || (name.data == NULL && name.size != 0) || name.size == 0) {
         errno = EINVAL;
         return -1;
     }
     for (index = 0; index != scanner->symbolCount; ++index)
-        if (scanner->symbols[index].scope == scanner->scope && scanner->symbols[index].size == name.size &&
+        if (scanner->symbols[index].scope == scope && scanner->symbols[index].size == name.size &&
             memcmp (scanner->symbols[index].name, name.data, name.size) == 0) {
             scanner->symbols[index].value = value;
             return 0;
@@ -234,12 +235,21 @@ int c_scanner_add_symbol (CScanner* scanner, CStringView name, int64_t value)
     scanner->symbols[scanner->symbolCount].name = symbolName;
     scanner->symbols[scanner->symbolCount].size = name.size;
     scanner->symbols[scanner->symbolCount].value = value;
-    scanner->symbols[scanner->symbolCount].scope = scanner->scope;
+    scanner->symbols[scanner->symbolCount].scope = scope;
     ++scanner->symbolCount;
     return 0;
 }
 
-int c_scanner_remove_symbol (CScanner* scanner, CStringView name)
+int c_scanner_add_symbol (CScanner* scanner, CStringView name, int64_t value)
+{
+    if (scanner == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    return c_scanner_scope_add_symbol (scanner, scanner->scope, name, value);
+}
+
+int c_scanner_scope_remove_symbol (CScanner* scanner, uint32_t scope, CStringView name)
 {
     size_t index;
 
@@ -248,7 +258,7 @@ int c_scanner_remove_symbol (CScanner* scanner, CStringView name)
         return -1;
     }
     for (index = 0; index != scanner->symbolCount; ++index) {
-        if (scanner->symbols[index].scope == scanner->scope && scanner->symbols[index].size == name.size &&
+        if (scanner->symbols[index].scope == scope && scanner->symbols[index].size == name.size &&
             memcmp (scanner->symbols[index].name, name.data, name.size) == 0) {
             c_free (scanner->symbols[index].name);
             if (index + 1 < scanner->symbolCount)
@@ -260,6 +270,15 @@ int c_scanner_remove_symbol (CScanner* scanner, CStringView name)
     }
     errno = ENOENT;
     return -1;
+}
+
+int c_scanner_remove_symbol (CScanner* scanner, CStringView name)
+{
+    if (scanner == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    return c_scanner_scope_remove_symbol (scanner, scanner->scope, name);
 }
 
 int c_scanner_set_scope (CScanner* scanner, uint32_t scope, uint32_t* previousScope)
@@ -279,7 +298,7 @@ uint32_t c_scanner_get_scope (const CScanner* scanner)
     return scanner == NULL ? 0 : scanner->scope;
 }
 
-int c_scanner_lookup_symbol (const CScanner* scanner, CStringView name, int64_t* value)
+int c_scanner_scope_lookup_symbol (const CScanner* scanner, uint32_t scope, CStringView name, int64_t* value)
 {
     size_t index;
 
@@ -288,13 +307,22 @@ int c_scanner_lookup_symbol (const CScanner* scanner, CStringView name, int64_t*
         return -1;
     }
     for (index = 0; index != scanner->symbolCount; ++index)
-        if (scanner->symbols[index].scope == scanner->scope &&
+        if (scanner->symbols[index].scope == scope &&
             c_scanner_symbol_equal (scanner, name, scanner->symbols[index].name, scanner->symbols[index].size)) {
             *value = scanner->symbols[index].value;
             return 0;
         }
     errno = ENOENT;
     return -1;
+}
+
+int c_scanner_lookup_symbol (const CScanner* scanner, CStringView name, int64_t* value)
+{
+    if (scanner == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    return c_scanner_scope_lookup_symbol (scanner, scanner->scope, name, value);
 }
 
 int c_scanner_set_skip_comments (CScanner* scanner, bool skipComments)

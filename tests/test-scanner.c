@@ -110,6 +110,38 @@ static void test_scanner_symbols (void)
     assert (c_scanner_set_scope (NULL, 1, &previousScope) == -1 && errno == EINVAL && previousScope == 0);
 }
 
+static void test_scanner_scope_symbols (void)
+{
+    CScanner*     scanner;
+    CScannerToken token;
+    int64_t       value = 77;
+
+    scanner = c_scanner_new (c_string_view_from_cstr ("if if"));
+    assert (scanner != NULL);
+    assert (c_scanner_get_scope (scanner) == 0);
+    assert (c_scanner_scope_add_symbol (scanner, 2, c_string_view_from_cstr ("if"), 22) == 0);
+    assert (c_scanner_get_scope (scanner) == 0);
+    errno = 0;
+    assert (c_scanner_lookup_symbol (scanner, c_string_view_from_cstr ("if"), &value) == -1 && errno == ENOENT &&
+            value == 77);
+    assert (c_scanner_scope_lookup_symbol (scanner, 2, c_string_view_from_cstr ("if"), &value) == 0 && value == 22);
+    assert (c_scanner_set_scope (scanner, 2, NULL) == 0);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_SYMBOL && token.symbolValue == 22);
+    assert (c_scanner_set_scope (scanner, 0, NULL) == 0);
+    assert (c_scanner_next (scanner, &token) == 0 && token.type == C_SCANNER_TOKEN_IDENTIFIER);
+    assert (c_scanner_scope_remove_symbol (scanner, 2, c_string_view_from_cstr ("if")) == 0);
+    errno = 0;
+    assert (c_scanner_scope_lookup_symbol (scanner, 2, c_string_view_from_cstr ("if"), &value) == -1 &&
+            errno == ENOENT && value == 22);
+    assert (c_scanner_get_scope (scanner) == 0);
+    c_scanner_free (scanner);
+
+    errno = 0;
+    assert (c_scanner_scope_add_symbol (NULL, 1, c_string_view_from_cstr ("if"), 1) == -1 && errno == EINVAL);
+    assert (c_scanner_scope_remove_symbol (NULL, 1, c_string_view_from_cstr ("if")) == -1 && errno == EINVAL);
+    assert (c_scanner_scope_lookup_symbol (NULL, 1, c_string_view_from_cstr ("if"), &value) == -1 && errno == EINVAL);
+}
+
 static void test_scanner_errors (void)
 {
     CScanner*     scanner;
@@ -380,6 +412,7 @@ int main (void)
 {
     test_scanner_tokens ();
     test_scanner_symbols ();
+    test_scanner_scope_symbols ();
     test_scanner_errors ();
     test_scanner_peek ();
     test_scanner_configuration ();

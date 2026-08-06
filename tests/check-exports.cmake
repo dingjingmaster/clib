@@ -1015,9 +1015,12 @@ set(
     c_scanner_free
     c_scanner_add_symbol
     c_scanner_remove_symbol
+    c_scanner_scope_add_symbol
+    c_scanner_scope_remove_symbol
     c_scanner_set_scope
     c_scanner_get_scope
     c_scanner_lookup_symbol
+    c_scanner_scope_lookup_symbol
     c_scanner_set_skip_comments
     c_scanner_set_skip_single_comments
     c_scanner_set_skip_cpp_comments
