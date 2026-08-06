@@ -458,17 +458,73 @@ int c_system_get_console_charset (char** value)
 #endif
 }
 
-int c_system_get_language_names (char*** values, size_t* count)
+static bool c_system_language_list_contains (char** values, size_t count, const char* value)
 {
-    static const char* variables[] = {"LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"};
-    char*              text = NULL;
-    char**             result;
-    size_t             index;
+    size_t index;
 
-    if (values == NULL || count == NULL) {
+    for (index = 0; index < count; ++index)
+        if (strcmp (values[index], value) == 0)
+            return true;
+    return false;
+}
+
+static int c_system_language_list_append (char*** values, size_t* count, const char* value)
+{
+    char** resized;
+    char*  copy;
+
+    if (value == NULL || value[0] == '\0' || c_system_language_list_contains (*values, *count, value))
+        return 0;
+    copy = c_strdup (value);
+    if (copy == NULL)
+        return -1;
+    resized = c_realloc_array (*values, *count + 2, sizeof (**values));
+    if (resized == NULL) {
+        c_free (copy);
+        return -1;
+    }
+    resized[*count] = copy;
+    ++*count;
+    resized[*count] = NULL;
+    *values = resized;
+    return 0;
+}
+
+static int c_system_language_list_append_variants (char*** values, size_t* count, const char* locale)
+{
+    char** variants;
+    size_t variantCount;
+    size_t index;
+
+    if (c_system_get_locale_variants (locale, &variants, &variantCount) != 0)
+        return c_system_language_list_append (values, count, locale);
+    for (index = 0; index < variantCount; ++index)
+        if (c_system_language_list_append (values, count, variants[index]) != 0) {
+            c_strv_free (variants, variantCount);
+            return -1;
+        }
+    c_strv_free (variants, variantCount);
+    return 0;
+}
+
+int c_system_get_language_names_with_category (const char* category, char*** values, size_t* count)
+{
+    const char* variables[4];
+    char*       text = NULL;
+    char**      pieces = NULL;
+    size_t      pieceCount = 0;
+    char**      result = NULL;
+    size_t      resultCount = 0;
+    size_t      index;
+
+    if (category == NULL || category[0] == '\0' || values == NULL || count == NULL) {
         errno = EINVAL;
         return -1;
     }
+    variables[0] = "LANGUAGE";
+    variables[1] = "LC_ALL";
+    variables[2] = category;
+    variables[3] = "LANG";
     for (index = 0; index < sizeof (variables) / sizeof (variables[0]); ++index) {
         text = c_environment_get (variables[index]);
         if (text != NULL && text[0] != '\0')
@@ -479,16 +535,32 @@ int c_system_get_language_names (char*** values, size_t* count)
             return -1;
         }
     }
-    if (text == NULL) {
-        errno = ENOENT;
+    if (text != NULL) {
+        pieces = c_str_split (text, ":", 0, &pieceCount);
+        c_free (text);
+        if (pieces == NULL)
+            return -1;
+        for (index = 0; index < pieceCount; ++index) {
+            if (c_system_language_list_append_variants (&result, &resultCount, pieces[index]) != 0) {
+                c_strv_free (pieces, pieceCount);
+                c_strv_free (result, resultCount);
+                return -1;
+            }
+        }
+        c_strv_free (pieces, pieceCount);
+    }
+    if (c_system_language_list_append (&result, &resultCount, "C") != 0) {
+        c_strv_free (result, resultCount);
         return -1;
     }
-    result = c_str_split (text, ":", 0, count);
-    c_free (text);
-    if (result == NULL)
-        return -1;
     *values = result;
+    *count = resultCount;
     return 0;
+}
+
+int c_system_get_language_names (char*** values, size_t* count)
+{
+    return c_system_get_language_names_with_category ("LC_MESSAGES", values, count);
 }
 
 static char* c_system_locale_variant (const char* language, const char* territory, const char* codeset,

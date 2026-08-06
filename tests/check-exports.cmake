@@ -1243,6 +1243,7 @@ set(
     c_get_charset
     c_get_console_charset
     c_get_language_names
+    c_get_language_names_with_category
     c_get_locale_variants
     c_get_user_data_dir
     c_get_user_config_dir
@@ -1266,6 +1267,7 @@ set(
     c_system_get_charset
     c_system_get_console_charset
     c_system_get_language_names
+    c_system_get_language_names_with_category
     c_system_get_locale_variants
     c_format_size
     c_format_size_full

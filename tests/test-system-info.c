@@ -1,3 +1,4 @@
+#include <clib/environment.h>
 #include <clib/memory.h>
 #include <clib/string-util.h>
 #include <clib/system-info.h>
@@ -6,6 +7,14 @@
 #include <assert.h>
 #include <errno.h>
 #include <string.h>
+
+static void test_set_environment (const char* name, const char* value)
+{
+    if (value == NULL)
+        assert (c_environment_unset (name) == 0);
+    else
+        assert (c_environment_set (name, value, true) == 0);
+}
 
 int main (void)
 {
@@ -38,6 +47,10 @@ int main (void)
     {
         char** values;
         size_t count;
+        char*  savedLanguage = c_environment_get ("LANGUAGE");
+        char*  savedLcAll = c_environment_get ("LC_ALL");
+        char*  savedLcCustom = c_environment_get ("CLIB_TEST_LANGUAGE_CATEGORY");
+        char*  savedLang = c_environment_get ("LANG");
 
         assert (c_system_get_language_names (&values, &count) == 0 && count != 0);
         c_strv_free (values, count);
@@ -49,6 +62,29 @@ int main (void)
         assert (c_get_locale_variants ("en_GB.UTF-8@euro", &values, &count) == 0 && count == 8);
         assert (strcmp (values[0], "en_GB.UTF-8@euro") == 0 && strcmp (values[7], "en") == 0);
         c_strv_free (values, count);
+        test_set_environment ("LANGUAGE", NULL);
+        test_set_environment ("LC_ALL", NULL);
+        test_set_environment ("LANG", NULL);
+        test_set_environment ("CLIB_TEST_LANGUAGE_CATEGORY", "fr_CA.UTF-8");
+        assert (c_system_get_language_names_with_category ("CLIB_TEST_LANGUAGE_CATEGORY", &values, &count) == 0 &&
+                count == 5);
+        assert (strcmp (values[0], "fr_CA.UTF-8") == 0 && strcmp (values[1], "fr_CA") == 0 &&
+                strcmp (values[2], "fr.UTF-8") == 0 && strcmp (values[3], "fr") == 0 && strcmp (values[4], "C") == 0);
+        c_strv_free (values, count);
+        assert (c_get_language_names_with_category ("CLIB_TEST_LANGUAGE_CATEGORY", &values, &count) == 0 && count == 5);
+        c_strv_free (values, count);
+        test_set_environment ("CLIB_TEST_LANGUAGE_CATEGORY", NULL);
+        assert (c_system_get_language_names_with_category ("CLIB_TEST_LANGUAGE_CATEGORY", &values, &count) == 0 &&
+                count == 1 && strcmp (values[0], "C") == 0);
+        c_strv_free (values, count);
+        test_set_environment ("LANGUAGE", savedLanguage);
+        test_set_environment ("LC_ALL", savedLcAll);
+        test_set_environment ("CLIB_TEST_LANGUAGE_CATEGORY", savedLcCustom);
+        test_set_environment ("LANG", savedLang);
+        c_free (savedLanguage);
+        c_free (savedLcAll);
+        c_free (savedLcCustom);
+        c_free (savedLang);
     }
     assert (c_system_get_host_name (&value) == 0 && value[0] != '\0');
     c_free (value);

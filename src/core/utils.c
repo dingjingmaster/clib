@@ -57,6 +57,11 @@ int c_get_locale_variants (const char* locale, char*** values, size_t* count)
     return c_system_get_locale_variants (locale, values, count);
 }
 
+int c_get_language_names_with_category (const char* category, char*** values, size_t* count)
+{
+    return c_system_get_language_names_with_category (category, values, count);
+}
+
 int c_get_program_name (char** value)
 {
     return c_system_get_program_name (value);

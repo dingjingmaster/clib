@@ -19,6 +19,7 @@ C_API int c_get_locale (char** value);
 C_API int c_get_charset (char** value, bool* isUtf8);
 C_API int c_get_console_charset (char** value);
 C_API int c_get_language_names (char*** values, size_t* count);
+C_API int c_get_language_names_with_category (const char* category, char*** values, size_t* count);
 C_API int c_get_locale_variants (const char* locale, char*** values, size_t* count);
 C_API int c_get_user_data_dir (char** value);
 C_API int c_get_user_config_dir (char** value);
