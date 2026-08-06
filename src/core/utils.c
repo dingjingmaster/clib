@@ -37,6 +37,11 @@ C_UTILS_FORWARD_STRV (c_get_language_names, c_system_get_language_names)
 
 #undef C_UTILS_FORWARD_STRV
 
+int c_get_num_processors (int* value)
+{
+    return c_system_get_num_processors (value);
+}
+
 int c_get_charset (char** value, bool* isUtf8)
 {
     return c_system_get_charset (value, isUtf8);

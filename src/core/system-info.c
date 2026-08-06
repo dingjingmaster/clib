@@ -14,6 +14,7 @@
 #include <clib/string-util.h>
 
 #include <errno.h>
+#include <limits.h>
 #include <locale.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -711,6 +712,34 @@ int c_system_get_host_name (char** value)
     *value = c_strdup (buffer);
     return *value == NULL ? -1 : 0;
 #endif
+}
+
+int c_system_get_num_processors (int* value)
+{
+    int count = 1;
+
+    if (value == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+#if defined(_WIN32)
+    {
+        SYSTEM_INFO info;
+
+        GetSystemInfo (&info);
+        if (info.dwNumberOfProcessors > 0)
+            count = info.dwNumberOfProcessors > (DWORD)INT_MAX ? INT_MAX : (int)info.dwNumberOfProcessors;
+    }
+#elif defined(_SC_NPROCESSORS_ONLN)
+    {
+        long result = sysconf (_SC_NPROCESSORS_ONLN);
+
+        if (result > 0)
+            count = result > INT_MAX ? INT_MAX : (int)result;
+    }
+#endif
+    *value = count;
+    return 0;
 }
 
 #if !defined(_WIN32)

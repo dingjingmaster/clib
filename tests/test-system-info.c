@@ -88,6 +88,14 @@ int main (void)
     }
     assert (c_system_get_host_name (&value) == 0 && value[0] != '\0');
     c_free (value);
+    {
+        int count;
+
+        assert (c_system_get_num_processors (&count) == 0 && count >= 1);
+        assert (c_get_num_processors (&count) == 0 && count >= 1);
+        errno = 0;
+        assert (c_system_get_num_processors (NULL) == -1 && errno == EINVAL);
+    }
     assert (c_get_host_name (&value) == 0 && value[0] != '\0');
     c_free (value);
     assert (c_system_get_user_data_dir (&value) == 0 && value[0] != '\0');

@@ -1220,6 +1220,7 @@ set(
     c_assert_check
     c_system_get_home_dir
     c_system_get_host_name
+    c_system_get_num_processors
     c_system_get_os_info
     c_system_get_system_config_dirs
     c_system_get_system_data_dirs
@@ -1237,6 +1238,7 @@ set(
     c_get_real_name
     c_get_home_dir
     c_get_host_name
+    c_get_num_processors
     c_get_tmp_dir
     c_get_current_dir
     c_get_codeset

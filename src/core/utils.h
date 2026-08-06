@@ -12,6 +12,7 @@ C_API int c_get_user_name (char** value);
 C_API int c_get_real_name (char** value);
 C_API int c_get_home_dir (char** value);
 C_API int c_get_host_name (char** value);
+C_API int c_get_num_processors (int* value);
 C_API int c_get_tmp_dir (char** value);
 C_API int c_get_current_dir (char** value);
 C_API int c_get_codeset (char** value);
