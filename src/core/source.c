@@ -116,6 +116,13 @@ static void c_source_signal_handler (int signalNumber)
         c_internal_atomic_uint32_store (&gsSignalPending[signalNumber], 1);
 }
 
+typedef struct _CSourcePollEntry
+{
+    CPollFd*                  external;
+    CPollFd                   fd;
+    struct _CSourcePollEntry* next;
+} CSourcePollEntry;
+
 struct _CSource
 {
     CContext*             context;
@@ -150,9 +157,7 @@ struct _CSource
     bool                              canRecurse;
     bool                              customPoll;
     short                             pollEvents;
-    CPollFd*                          addedPollFd;
-    bool                              unixPollActive;
-    CPollFd                           unixPollFd;
+    CSourcePollEntry*                 pollEntries;
     CSourceChildLink*                 children;
     bool                              extended;
     const CSourceFuncs*               funcs;
@@ -505,32 +510,45 @@ static bool c_source_ready_time_query (CSource* source, int64_t* timeoutUs, bool
 
 static bool c_source_poll_query (CSource* source, bool* ready)
 {
-    CPollFd descriptor;
-    int     result;
+    CSourcePollEntry* entry;
+    CPollFd*          descriptors;
+    size_t            count = 0;
+    size_t            index = 0;
+    int               result;
 
     if (ready == NULL) {
         errno = EINVAL;
         return false;
     }
     *ready = false;
-    if (source->addedPollFd != NULL) {
-        descriptor = *source->addedPollFd;
-    } else if (source->unixPollActive) {
-        descriptor = source->unixPollFd;
-    } else {
+    for (entry = source->pollEntries; entry != NULL; entry = entry->next)
+        ++count;
+    if (count == 0)
         return true;
-    }
-    descriptor.revents = 0;
-    result = c_poll_wait (&descriptor, 1, 0);
-    if (result < 0)
+    descriptors = c_malloc_array (count, sizeof (*descriptors));
+    if (descriptors == NULL)
         return false;
-    if (result > 0 && descriptor.revents != 0) {
-        *ready = true;
-        if (source->addedPollFd != NULL)
-            source->addedPollFd->revents = descriptor.revents;
-        if (source->unixPollActive)
-            source->unixPollFd.revents = descriptor.revents;
+    for (entry = source->pollEntries; entry != NULL; entry = entry->next) {
+        descriptors[index] = entry->external != NULL ? *entry->external : entry->fd;
+        descriptors[index].revents = 0;
+        ++index;
     }
+    result = c_poll_wait (descriptors, count, 0);
+    if (result < 0) {
+        c_free (descriptors);
+        return false;
+    }
+    index = 0;
+    for (entry = source->pollEntries; entry != NULL; entry = entry->next) {
+        if (entry->external != NULL)
+            entry->external->revents = descriptors[index].revents;
+        else
+            entry->fd.revents = descriptors[index].revents;
+        if (descriptors[index].revents != 0)
+            *ready = true;
+        ++index;
+    }
+    c_free (descriptors);
     return true;
 }
 
@@ -565,9 +583,20 @@ static bool c_source_invoke (CSource* source)
     return c_context_invoke_priority (source->context, c_source_priority_value (source), c_source_dispatch, source);
 }
 
+static bool c_source_wakeup_context (CSource* source)
+{
+    return source->context == NULL || c_context_wakeup (source->context);
+}
+
 static void c_source_release (CSource* source)
 {
     if (c_internal_atomic_uint32_fetch_add (&source->refs, UINT32_MAX) == 1) {
+        while (source->pollEntries != NULL) {
+            CSourcePollEntry* entry = source->pollEntries;
+
+            source->pollEntries = entry->next;
+            c_free (entry);
+        }
         while (source->children != NULL) {
             CSourceChildLink* link = source->children;
 
@@ -1046,7 +1075,7 @@ bool c_source_set_funcs (CSource* source, const CSourceFuncs* funcs)
     source->check = funcs->check;
     source->dispatch = funcs->dispatch;
     source->extended = true;
-    return c_context_wakeup (source->context);
+    return c_source_wakeup_context (source);
 }
 
 bool c_source_set_callback (CSource* source, CSourceFunc func, void* userData, CSourceDestroyNotify destroyNotify)
@@ -1270,7 +1299,7 @@ bool c_source_set_ready_time (CSource* source, int64_t readyTimeUs)
     c_internal_mutex_lock (&source->callbackMutex);
     source->readyTimeUs = readyTimeUs;
     c_internal_mutex_unlock (&source->callbackMutex);
-    return c_context_wakeup (source->context);
+    return c_source_wakeup_context (source);
 }
 
 bool c_source_get_ready_time (const CSource* source, int64_t* readyTimeUs)
@@ -1348,13 +1377,8 @@ bool c_source_get_poll_fd (const CSource* source, CPollFd* pollFd)
         errno = EPIPE;
         return false;
     }
-    if (source->addedPollFd != NULL) {
-        *pollFd = *source->addedPollFd;
-        pollFd->revents = 0;
-        return true;
-    }
-    if (source->unixPollActive) {
-        *pollFd = source->unixPollFd;
+    if (source->pollEntries != NULL) {
+        *pollFd = source->pollEntries->external != NULL ? *source->pollEntries->external : source->pollEntries->fd;
         pollFd->revents = 0;
         return true;
     }
@@ -1371,6 +1395,9 @@ bool c_source_get_poll_fd (const CSource* source, CPollFd* pollFd)
 
 bool c_source_add_poll (CSource* source, CPollFd* pollFd)
 {
+    CSourcePollEntry*  entry;
+    CSourcePollEntry** cursor;
+
     if (source == NULL || pollFd == NULL || pollFd->handle < 0 || pollFd->events == 0) {
         errno = EINVAL;
         return false;
@@ -1379,33 +1406,58 @@ bool c_source_add_poll (CSource* source, CPollFd* pollFd)
         errno = EPIPE;
         return false;
     }
-    if (source->addedPollFd != NULL || source->unixPollActive || source->customPoll || source->readable ||
-        source->writable) {
+    if (source->customPoll || source->readable || source->writable) {
         errno = EBUSY;
         return false;
     }
+    for (entry = source->pollEntries; entry != NULL; entry = entry->next) {
+        if (entry->external == pollFd) {
+            errno = EALREADY;
+            return false;
+        }
+    }
+    entry = c_malloc (sizeof (*entry));
+    if (entry == NULL)
+        return false;
     pollFd->revents = 0;
-    source->addedPollFd = pollFd;
-    return c_context_wakeup (source->context);
+    entry->external = pollFd;
+    entry->fd = *pollFd;
+    entry->next = NULL;
+    cursor = &source->pollEntries;
+    while (*cursor != NULL)
+        cursor = &(*cursor)->next;
+    *cursor = entry;
+    return c_source_wakeup_context (source);
 }
 
 bool c_source_remove_poll (CSource* source, CPollFd* pollFd)
 {
+    CSourcePollEntry** cursor;
+    CSourcePollEntry*  entry;
+
     if (source == NULL || pollFd == NULL) {
         errno = EINVAL;
         return false;
     }
-    if (source->addedPollFd != pollFd) {
+    cursor = &source->pollEntries;
+    while (*cursor != NULL && (*cursor)->external != pollFd)
+        cursor = &(*cursor)->next;
+    if (*cursor == NULL) {
         errno = ENOENT;
         return false;
     }
-    source->addedPollFd = NULL;
+    entry = *cursor;
+    *cursor = entry->next;
     pollFd->revents = 0;
-    return c_context_wakeup (source->context);
+    c_free (entry);
+    return c_source_wakeup_context (source);
 }
 
 CSourcePollTag c_source_add_unix_fd (CSource* source, int fd, short events)
 {
+    CSourcePollEntry*  entry;
+    CSourcePollEntry** cursor;
+
     if (source == NULL || fd < 0 || events == 0) {
         errno = EINVAL;
         return NULL;
@@ -1414,51 +1466,90 @@ CSourcePollTag c_source_add_unix_fd (CSource* source, int fd, short events)
         errno = EPIPE;
         return NULL;
     }
-    if (source->addedPollFd != NULL || source->unixPollActive || source->customPoll || source->readable ||
-        source->writable) {
+    if (source->customPoll || source->readable || source->writable) {
         errno = EBUSY;
         return NULL;
     }
-    source->unixPollFd.handle = (intptr_t)fd;
-    source->unixPollFd.events = events;
-    source->unixPollFd.revents = 0;
-    source->unixPollActive = true;
-    (void)c_context_wakeup (source->context);
-    return (CSourcePollTag)source;
+    entry = c_malloc (sizeof (*entry));
+    if (entry == NULL)
+        return NULL;
+    entry->external = NULL;
+    entry->fd.handle = (intptr_t)fd;
+    entry->fd.events = events;
+    entry->fd.revents = 0;
+    entry->next = NULL;
+    cursor = &source->pollEntries;
+    while (*cursor != NULL)
+        cursor = &(*cursor)->next;
+    *cursor = entry;
+    (void)c_source_wakeup_context (source);
+    return (CSourcePollTag)entry;
 }
 
 void c_source_modify_unix_fd (CSource* source, CSourcePollTag tag, short events)
 {
-    if (source == NULL || tag != (CSourcePollTag)source || events == 0 || !source->unixPollActive)
+    CSourcePollEntry* entry;
+    CSourcePollEntry* cursor;
+
+    if (source == NULL || tag == NULL || events == 0)
         return;
-    source->unixPollFd.events = events;
-    source->unixPollFd.revents = 0;
-    (void)c_context_wakeup (source->context);
+    for (cursor = source->pollEntries; cursor != NULL && cursor != (CSourcePollEntry*)tag; cursor = cursor->next) {
+    }
+    if (cursor == NULL)
+        return;
+    entry = cursor;
+    if (entry->external != NULL)
+        return;
+    entry->fd.events = events;
+    entry->fd.revents = 0;
+    (void)c_source_wakeup_context (source);
 }
 
 bool c_source_query_unix_fd (CSource* source, CSourcePollTag tag, short* revents)
 {
-    bool ready = false;
+    CSourcePollEntry* entry;
+    CSourcePollEntry* cursor;
+    bool              ready = false;
 
-    if (source == NULL || tag != (CSourcePollTag)source || revents == NULL || !source->unixPollActive) {
+    if (source == NULL || tag == NULL || revents == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    for (cursor = source->pollEntries; cursor != NULL && cursor != (CSourcePollEntry*)tag; cursor = cursor->next) {
+    }
+    if (cursor == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    entry = cursor;
+    if (entry->external != NULL) {
         errno = EINVAL;
         return false;
     }
     if (!c_source_poll_query (source, &ready))
         return false;
-    *revents = source->unixPollFd.revents;
+    *revents = entry->fd.revents;
     return true;
 }
 
 void c_source_remove_unix_fd (CSource* source, CSourcePollTag tag)
 {
-    if (source == NULL || tag != (CSourcePollTag)source || !source->unixPollActive)
+    CSourcePollEntry*  entry;
+    CSourcePollEntry** cursor;
+
+    if (source == NULL || tag == NULL)
         return;
-    source->unixPollActive = false;
-    source->unixPollFd.handle = 0;
-    source->unixPollFd.events = 0;
-    source->unixPollFd.revents = 0;
-    (void)c_context_wakeup (source->context);
+    cursor = &source->pollEntries;
+    while (*cursor != NULL && *cursor != (CSourcePollEntry*)tag)
+        cursor = &(*cursor)->next;
+    if (*cursor == NULL)
+        return;
+    entry = *cursor;
+    if (entry->external != NULL)
+        return;
+    *cursor = entry->next;
+    c_free (entry);
+    (void)c_source_wakeup_context (source);
 }
 
 bool c_source_add_child_source (CSource* source, CSource* child)

@@ -631,49 +631,71 @@ int main (void)
     {
         CSourceFuncs funcs = {funcs_prepare_wait, NULL, funcs_dispatch_once, NULL};
         CPollFd      pollFd;
+        CPollFd      secondPollFd;
         CPollFd      snapshot;
         int          descriptors[2];
+        int          secondDescriptors[2];
         int          pollCount = 0;
 
         assert (pipe (descriptors) == 0);
+        assert (pipe (secondDescriptors) == 0);
         source = c_source_new (context, &funcs, &pollCount);
         assert (source != NULL);
         pollFd.handle = descriptors[0];
         pollFd.events = C_POLL_IN;
         pollFd.revents = 0;
+        secondPollFd.handle = secondDescriptors[0];
+        secondPollFd.events = C_POLL_IN;
+        secondPollFd.revents = 0;
         assert (c_source_add_poll (source, &pollFd));
+        assert (c_source_add_poll (source, &secondPollFd));
         assert (c_source_get_poll_fd (source, &snapshot));
         assert (snapshot.handle == descriptors[0] && snapshot.events == C_POLL_IN);
-        assert (write (descriptors[1], "x", 1) == 1);
+        assert (write (secondDescriptors[1], "x", 1) == 1);
         assert (c_context_iteration_timeout (context, 100));
         assert (pollCount == 1);
-        assert ((pollFd.revents & C_POLL_IN) != 0);
+        assert (pollFd.revents == 0);
+        assert ((secondPollFd.revents & C_POLL_IN) != 0);
+        assert (c_source_remove_poll (source, &secondPollFd));
         assert (c_source_remove_poll (source, &pollFd));
         assert (c_source_destroy (source));
         assert (close (descriptors[0]) == 0);
         assert (close (descriptors[1]) == 0);
+        assert (close (secondDescriptors[0]) == 0);
+        assert (close (secondDescriptors[1]) == 0);
     }
     {
         CSourceFuncs   funcs = {funcs_prepare_wait, NULL, funcs_dispatch_once, NULL};
         CSourcePollTag tag;
+        CSourcePollTag secondTag;
         short          revents = 0;
+        short          secondRevents = 0;
         int            descriptors[2];
+        int            secondDescriptors[2];
         int            unixCount = 0;
 
         assert (pipe (descriptors) == 0);
+        assert (pipe (secondDescriptors) == 0);
         source = c_source_new (context, &funcs, &unixCount);
         assert (source != NULL);
         tag = c_source_add_unix_fd (source, descriptors[0], C_POLL_IN);
         assert (tag != NULL);
-        assert (write (descriptors[1], "y", 1) == 1);
+        secondTag = c_source_add_unix_fd (source, secondDescriptors[0], C_POLL_IN);
+        assert (secondTag != NULL && secondTag != tag);
+        assert (write (secondDescriptors[1], "y", 1) == 1);
         assert (c_source_query_unix_fd (source, tag, &revents));
-        assert ((revents & C_POLL_IN) != 0);
+        assert (c_source_query_unix_fd (source, secondTag, &secondRevents));
+        assert (revents == 0);
+        assert ((secondRevents & C_POLL_IN) != 0);
         c_source_modify_unix_fd (source, tag, C_POLL_OUT);
         assert (c_source_query_unix_fd (source, tag, &revents));
+        c_source_remove_unix_fd (source, secondTag);
         c_source_remove_unix_fd (source, tag);
         assert (c_source_destroy (source));
         assert (close (descriptors[0]) == 0);
         assert (close (descriptors[1]) == 0);
+        assert (close (secondDescriptors[0]) == 0);
+        assert (close (secondDescriptors[1]) == 0);
     }
 #endif
     {
