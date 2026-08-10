@@ -89,6 +89,8 @@ C_API bool c_source_trigger (CSource* source);
 /** @brief 创建一个间隔到期后执行一次的 Timer Source。 */
 C_API CSource* c_source_new_timeout (CContext* context, uint32_t timeoutMs, CSourceFunc func, void* userData);
 C_API CSource* c_source_new_timeout_default (uint32_t timeoutMs, CSourceFunc func, void* userData);
+C_API CSource* c_source_new_timeout_ns (CContext* context, uint64_t timeoutNs, CSourceFunc func, void* userData);
+C_API CSource* c_source_new_timeout_ns_default (uint64_t timeoutNs, CSourceFunc func, void* userData);
 C_API CSource* c_source_new_timeout_seconds (CContext* context, uint32_t timeoutSeconds, CSourceFunc func,
                                              void* userData);
 C_API CSource* c_source_new_timeout_seconds_default (uint32_t timeoutSeconds, CSourceFunc func, void* userData);
@@ -119,6 +121,9 @@ C_API CSource* c_source_new_writable_default (intptr_t handle, CSourceFunc func,
 /** @brief 创建一个子进程结束触发一次的 Child Source；process 所有权仍归调用方。 */
 C_API CSource* c_source_new_child (CContext* context, CProcess* process, CChildSourceFunc func, void* userData);
 C_API CSource* c_source_new_child_default (CProcess* process, CChildSourceFunc func, void* userData);
+C_API uint32_t c_child_watch_add (CProcess* process, CChildSourceFunc func, void* userData);
+C_API uint32_t c_child_watch_add_full (int priority, CProcess* process, CChildSourceFunc func, void* userData,
+                                       CSourceDestroyNotify destroyNotify, void* destroyData);
 
 /**
  * @brief 取消 Source 并释放调用方持有的引用。
@@ -144,6 +149,7 @@ C_API bool     c_source_set_static_name (CSource* source, const char* name);
 C_API bool     c_source_set_name_by_id (uint32_t id, const char* name);
 C_API bool     c_source_get_name (const CSource* source, const char** name);
 C_API bool     c_source_get_time (CSource* source, int64_t* timeUs);
+C_API bool     c_source_get_time_ns (CSource* source, uint64_t* timeNs);
 C_API bool     c_source_set_dispose_function (CSource* source, CSourceDisposeFunc dispose, void* userData);
 
 /**
@@ -156,6 +162,7 @@ C_API bool     c_source_set_dispose_function (CSource* source, CSourceDisposeFun
 C_API bool c_source_set_priority (CSource* source, int priority);
 /** @brief 获取 Source 当前优先级。 */
 C_API bool c_source_get_priority (const CSource* source, int* priority);
+C_API bool c_idle_remove_by_data (void* userData);
 
 C_END_EXTERN_C
 

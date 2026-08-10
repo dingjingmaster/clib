@@ -1390,6 +1390,25 @@ CSource* c_source_new_timeout_default (uint32_t timeoutMs, CSourceFunc func, voi
     return c_source_new_timeout (c_context_get_thread_default (), timeoutMs, func, userData);
 }
 
+CSource* c_source_new_timeout_ns (CContext* context, uint64_t timeoutNs, CSourceFunc func, void* userData)
+{
+    uint64_t timeoutMs;
+
+    if (timeoutNs > (uint64_t)UINT32_MAX * 1000000U) {
+        errno = EOVERFLOW;
+        return NULL;
+    }
+    timeoutMs = timeoutNs / 1000000U;
+    if (timeoutNs != 0 && timeoutNs % 1000000U != 0)
+        ++timeoutMs;
+    return c_source_new_timeout (context, (uint32_t)timeoutMs, func, userData);
+}
+
+CSource* c_source_new_timeout_ns_default (uint64_t timeoutNs, CSourceFunc func, void* userData)
+{
+    return c_source_new_timeout_ns (c_context_get_thread_default (), timeoutNs, func, userData);
+}
+
 CSource* c_source_new_timeout_seconds (CContext* context, uint32_t timeoutSeconds, CSourceFunc func, void* userData)
 {
     if (timeoutSeconds > UINT32_MAX / 1000U) {
@@ -1754,6 +1773,27 @@ CSource* c_source_new_child_default (CProcess* process, CChildSourceFunc func, v
     return c_source_new_child (c_context_get_thread_default (), process, func, userData);
 }
 
+uint32_t c_child_watch_add (CProcess* process, CChildSourceFunc func, void* userData)
+{
+    return c_child_watch_add_full (0, process, func, userData, NULL, NULL);
+}
+
+uint32_t c_child_watch_add_full (int priority, CProcess* process, CChildSourceFunc func, void* userData,
+                                 CSourceDestroyNotify destroyNotify, void* destroyData)
+{
+    CSource* source = c_source_new_child (c_context_default (), process, func, userData);
+
+    if (source == NULL)
+        return 0;
+    source->destroyNotify = destroyNotify;
+    source->destroyData = destroyData;
+    if (!c_source_set_priority (source, priority)) {
+        c_source_destroy (source);
+        return 0;
+    }
+    return c_source_add_take (source);
+}
+
 bool c_source_destroy (CSource* source)
 {
     uint32_t expected = 1;
@@ -2010,6 +2050,20 @@ bool c_source_get_time (CSource* source, int64_t* timeUs)
     return c_context_get_time (source->context, timeUs);
 }
 
+bool c_source_get_time_ns (CSource* source, uint64_t* timeNs)
+{
+    int64_t timeUs;
+
+    if (timeNs == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    if (!c_source_get_time (source, &timeUs))
+        return false;
+    *timeNs = (uint64_t)timeUs * 1000U;
+    return true;
+}
+
 bool c_source_set_dispose_function (CSource* source, CSourceDisposeFunc dispose, void* userData)
 {
     if (source == NULL || dispose == NULL) {
@@ -2039,4 +2093,13 @@ bool c_source_get_priority (const CSource* source, int* priority)
     }
     *priority = c_source_priority_value (source);
     return true;
+}
+
+bool c_idle_remove_by_data (void* userData)
+{
+    if (userData == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    return c_source_remove_by_user_data (userData);
 }

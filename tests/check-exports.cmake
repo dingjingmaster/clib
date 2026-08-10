@@ -508,6 +508,8 @@ set(
     c_source_new_poll_default
     c_source_new_timeout
     c_source_new_timeout_default
+    c_source_new_timeout_ns
+    c_source_new_timeout_ns_default
     c_source_new_timeout_seconds
     c_source_new_timeout_seconds_default
     c_timeout_add
@@ -525,6 +527,8 @@ set(
     c_source_new_writable_default
     c_source_new_child
     c_source_new_child_default
+    c_child_watch_add
+    c_child_watch_add_full
     c_source_destroy
     c_source_is_destroyed
     c_source_get_id
@@ -541,6 +545,7 @@ set(
     c_source_set_name_by_id
     c_source_get_name
     c_source_get_time
+    c_source_get_time_ns
     c_source_set_dispose_function
     c_source_set_priority
     c_source_get_priority
@@ -1392,6 +1397,7 @@ set(
     c_source_clear_ready_time
     c_source_set_can_recurse
     c_source_get_can_recurse
+    c_idle_remove_by_data
     c_source_get_poll_fd
     c_source_add_poll
     c_source_remove_poll

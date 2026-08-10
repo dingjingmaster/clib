@@ -312,7 +312,10 @@ int main (void)
     int       periodicCount = 0;
     int       signalCount = 0;
     int       customCount = 0;
+    int       childWatchCount = 0;
     uint32_t  sourceId;
+    int64_t   timeUs = 0;
+    uint64_t  timeNs = 0;
 
     context = c_context_new ();
     assert (context != NULL);
@@ -353,6 +356,30 @@ int main (void)
     assert (c_source_new_signal (context, 1, NULL, NULL) == NULL && errno == EINVAL);
     errno = 0;
     assert (c_source_new_periodic (context, 1, NULL, NULL) == NULL && errno == EINVAL);
+#if defined(_WIN32)
+    {
+        const char* executable = "cmd.exe";
+        const char* arguments[] = {"cmd.exe", "/C", "exit", "3", NULL};
+
+        process = c_process_spawn (executable, arguments, 4);
+    }
+#else
+    {
+        const char* executable = "/bin/sh";
+        const char* arguments[] = {"sh", "-c", "exit 3", NULL};
+
+        process = c_process_spawn (executable, arguments, 3);
+    }
+#endif
+    assert (process != NULL);
+    sourceId = c_child_watch_add_full (-2, process, child_exit, &childWatchCount, NULL, NULL);
+    assert (sourceId != 0);
+    for (count = 0; childWatchCount == 0 && count < 50; ++count)
+        (void)c_context_iteration_timeout (c_context_default (), 100);
+    assert (childWatchCount == 3);
+    errno = 0;
+    assert (!c_source_remove (sourceId) && errno == ENOENT);
+    assert (c_process_free (process));
     errno = 0;
     assert (c_source_new_poll (context, -1, C_POLL_IN, unexpected, NULL) == NULL && errno == EINVAL);
     errno = 0;
@@ -622,6 +649,7 @@ int main (void)
     assert (c_source_destroy_by_id (sourceId));
     errno = 0;
     assert (!c_source_destroy_by_id (sourceId) && errno == ENOENT);
+    count = 0;
     source = c_source_new_idle (context, repeat_three_times, &count);
     assert (source != NULL);
     {
@@ -828,10 +856,26 @@ int main (void)
         int      timeoutCount = 0;
         int      timeoutFullCount = 0;
         int      timeoutSecondsCount = 0;
+        int      timeoutNsCount = 0;
         uint32_t timeoutId;
         uint32_t timeoutFullId;
         uint32_t timeoutSecondsId;
 
+        source = c_source_new_timeout_ns (c_context_default (), 0, stop_signal, &timeoutNsCount);
+        assert (source != NULL);
+        assert (c_context_iteration (c_context_default (), true));
+        assert (timeoutNsCount == 1);
+        assert (c_source_destroy (source));
+        context = c_context_new ();
+        assert (context != NULL);
+        assert (c_context_push_thread_default (context));
+        source = c_source_new_timeout_ns_default (0, stop_signal, &timeoutNsCount);
+        assert (source != NULL);
+        assert (c_context_iteration (context, true));
+        assert (timeoutNsCount == 2);
+        assert (c_source_destroy (source));
+        assert (c_context_pop_thread_default (context));
+        assert (c_context_free (context));
         timeoutId = c_timeout_add_once (0, request_repeat, &timeoutCount);
         timeoutFullId = c_timeout_add_seconds_full (-5, 0, stop_signal, &timeoutFullCount, NULL, NULL);
         timeoutSecondsId = c_timeout_add_seconds_once (0, request_repeat, &timeoutSecondsCount);
@@ -851,6 +895,21 @@ int main (void)
         errno = 0;
         assert (!c_source_remove (timeoutSecondsId) && errno == ENOENT);
     }
+
+    context = c_context_new ();
+    assert (context != NULL);
+    source = c_source_new_custom (context, unexpected, NULL);
+    assert (source != NULL);
+    assert (c_source_get_time (source, &timeUs) && timeUs > 0);
+    assert (c_source_get_time_ns (source, &timeNs) && timeNs >= (uint64_t)timeUs * 1000U);
+    assert (c_source_destroy (source));
+    assert (c_context_free (context));
+
+    sourceId = c_idle_add (unexpected, &customCount);
+    assert (sourceId != 0);
+    assert (c_idle_remove_by_data (&customCount));
+    errno = 0;
+    assert (!c_source_remove (sourceId) && errno == ENOENT);
 
     context = c_context_new ();
     assert (context != NULL);
@@ -1037,5 +1096,6 @@ int main (void)
     assert (c_source_destroy (source));
     assert (c_process_free (process));
     assert (c_context_free (context));
+
     return 0;
 }

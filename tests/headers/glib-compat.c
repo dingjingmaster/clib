@@ -10,6 +10,21 @@ static gboolean idle_cb (gpointer data)
     return FALSE;
 }
 
+static void idle_once_cb (gpointer data)
+{
+    gint* value = (gint*)data;
+
+    ++*value;
+}
+
+static void child_watch_cb (GPid pid, gint status, gpointer data)
+{
+    gint* value = (gint*)data;
+
+    (void)pid;
+    *value = status;
+}
+
 static gint compare_int_ptr (gconstpointer left, gconstpointer right)
 {
     const gint* leftValue = (const gint*)left;
@@ -58,6 +73,7 @@ int main (void)
     gboolean buffered = FALSE;
     GMainContext* context;
     GSource* source;
+    GPid childPid = NULL;
     GIOChannel* channel;
     GIOCondition condition = G_IO_IN;
     GIOStatus ioStatus;
@@ -103,6 +119,7 @@ int main (void)
         {NULL, 0, 0, 0, NULL, NULL, NULL},
     };
     gint idleCount = 0;
+    guint64 sourceTimeNs;
     gint one = 1;
     gint two = 2;
     gint three = 3;
@@ -347,10 +364,26 @@ int main (void)
     sourceId = g_source_get_id (source);
     if (sourceId == 0 || !g_source_set_name (source, "compat-source"))
         return 15;
+    g_source_set_callback (source, G_SOURCE_FUNC (idle_cb), &idleCount, NULL);
+    sourceTimeNs = g_source_get_time_ns (source);
+    if (sourceTimeNs == 0)
+        return 34;
     g_source_unref (source);
     g_main_context_iteration (context, FALSE);
     if (idleCount != 1)
         return 16;
+    source = g_timeout_source_new_ns (context, 0, idle_cb, &idleCount);
+    if (source == NULL)
+        return 35;
+    g_source_destroy (source);
+    sourceId = g_idle_add_once (idle_once_cb, &idleCount);
+    if (sourceId == 0 || !g_source_remove (sourceId))
+        return 36;
+    sourceId = g_idle_add (idle_cb, &idleCount);
+    if (sourceId == 0 || !g_idle_remove_by_data (&idleCount))
+        return 39;
+    if (g_child_watch_add (childPid, child_watch_cb, &idleCount) != 0)
+        return 37;
     g_main_context_unref (context);
 
     channel = g_io_channel_new_file ("clib-compat-channel.tmp", "w");

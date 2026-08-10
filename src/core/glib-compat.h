@@ -97,6 +97,9 @@ typedef CContext GMainContext;
 typedef CSource GSource;
 typedef CSourceFuncs GSourceFuncs;
 typedef CSourceFunc GSourceFunc;
+typedef CProcess* GPid;
+typedef void (*GSourceOnceFunc) (gpointer userData);
+typedef void (*GChildWatchFunc) (GPid pid, gint status, gpointer userData);
 typedef CSourceDestroyNotify GDestroyNotifyCompat;
 typedef CChannel GIOChannel;
 typedef CChannelMode GIOChannelMode;
@@ -113,6 +116,8 @@ typedef enum
 typedef CVariant GVariant;
 typedef CVariantBuilder GVariantBuilder;
 typedef CVariantIterator GVariantIter;
+
+#define G_SOURCE_FUNC(f) ((GSourceFunc)(void (*)(void))(f))
 typedef CVariantType GVariantType;
 typedef CVariantClass GVariantClass;
 typedef CLogLevel GLogLevel;
@@ -894,12 +899,12 @@ static inline void g_hash_table_iter_steal (GHashTableIter* iter)
 #define g_source_set_priority c_source_set_priority
 #define g_source_get_priority c_source_get_priority
 #define g_source_get_context c_source_get_context
+#define g_source_set_callback c_source_set_callback
 #define g_source_get_can_recurse c_source_get_can_recurse
 #define g_source_set_can_recurse c_source_set_can_recurse
 #define g_source_get_ready_time c_source_get_ready_time
 #define g_source_set_ready_time c_source_set_ready_time
 #define g_source_clear_ready_time c_source_clear_ready_time
-#define g_source_get_time c_source_get_time
 #define g_source_set_dispose_function c_source_set_dispose_function
 #define g_source_add_poll c_source_add_poll
 #define g_source_remove_poll c_source_remove_poll
@@ -910,23 +915,166 @@ static inline void g_hash_table_iter_steal (GHashTableIter* iter)
 #define g_source_add_child_source c_source_add_child_source
 #define g_source_remove_child_source c_source_remove_child_source
 #define g_idle_add c_idle_add
-#define g_idle_add_once c_idle_add_once
 #define g_idle_add_full c_idle_add_full
+#define g_idle_remove_by_data c_idle_remove_by_data
 #define g_timeout_add c_timeout_add
 #define g_timeout_add_seconds c_timeout_add_seconds
 #define g_timeout_add_full c_timeout_add_full
-#define g_timeout_add_once c_timeout_add_once
 #define g_timeout_add_seconds_full c_timeout_add_seconds_full
-#define g_timeout_add_seconds_once c_timeout_add_seconds_once
 
 static inline GSource* g_idle_source_new (GMainContext* context, GSourceFunc func, gpointer data)
 {
     return c_source_new_idle (context, func, data);
 }
 
+static inline gint64 g_source_get_time (GSource* source)
+{
+    gint64 timeUs = 0;
+
+    (void)c_source_get_time (source, &timeUs);
+    return timeUs;
+}
+
+static inline guint64 g_source_get_time_ns (GSource* source)
+{
+    guint64 timeNs = 0;
+
+    (void)c_source_get_time_ns (source, &timeNs);
+    return timeNs;
+}
+
 static inline GSource* g_timeout_source_new (GMainContext* context, guint interval, GSourceFunc func, gpointer data)
 {
     return c_source_new_timeout (context, interval, func, data);
+}
+
+static inline GSource* g_timeout_source_new_ns (GMainContext* context, guint64 interval, GSourceFunc func,
+                                                gpointer data)
+{
+    return c_source_new_timeout_ns (context, interval, func, data);
+}
+
+static inline GSource* g_timeout_source_new_seconds (GMainContext* context, guint interval, GSourceFunc func,
+                                                     gpointer data)
+{
+    return c_source_new_timeout_seconds (context, interval, func, data);
+}
+
+typedef struct
+{
+    GSourceOnceFunc func;
+    gpointer        data;
+} GSourceOnceCompatData;
+
+static inline gboolean g_source_once_compat_dispatch (gpointer data)
+{
+    GSourceOnceCompatData* once = (GSourceOnceCompatData*)data;
+
+    once->func (once->data);
+    return FALSE;
+}
+
+static inline void g_source_once_compat_free (gpointer data)
+{
+    c_free (data);
+}
+
+static inline guint g_idle_add_once (GSourceOnceFunc function, gpointer data)
+{
+    GSourceOnceCompatData* once;
+
+    if (function == NULL) {
+        errno = EINVAL;
+        return 0;
+    }
+    once = (GSourceOnceCompatData*)c_malloc (sizeof (*once));
+    if (once == NULL)
+        return 0;
+    once->func = function;
+    once->data = data;
+    return c_idle_add_full (0, g_source_once_compat_dispatch, once, g_source_once_compat_free, once);
+}
+
+static inline guint g_timeout_add_once (guint interval, GSourceOnceFunc function, gpointer data)
+{
+    GSourceOnceCompatData* once;
+
+    if (function == NULL) {
+        errno = EINVAL;
+        return 0;
+    }
+    once = (GSourceOnceCompatData*)c_malloc (sizeof (*once));
+    if (once == NULL)
+        return 0;
+    once->func = function;
+    once->data = data;
+    return c_timeout_add_full (0, interval, g_source_once_compat_dispatch, once, g_source_once_compat_free, once);
+}
+
+static inline guint g_timeout_add_seconds_once (guint interval, GSourceOnceFunc function, gpointer data)
+{
+    GSourceOnceCompatData* once;
+
+    if (function == NULL) {
+        errno = EINVAL;
+        return 0;
+    }
+    once = (GSourceOnceCompatData*)c_malloc (sizeof (*once));
+    if (once == NULL)
+        return 0;
+    once->func = function;
+    once->data = data;
+    return c_timeout_add_seconds_full (0, interval, g_source_once_compat_dispatch, once, g_source_once_compat_free,
+                                       once);
+}
+
+typedef struct
+{
+    GPid            pid;
+    GChildWatchFunc func;
+    gpointer        data;
+    GDestroyNotify  notify;
+} GChildWatchCompatData;
+
+static inline void g_child_watch_compat_dispatch (gint status, gpointer data)
+{
+    GChildWatchCompatData* watch = (GChildWatchCompatData*)data;
+
+    watch->func (watch->pid, status, watch->data);
+}
+
+static inline void g_child_watch_compat_free (gpointer data)
+{
+    GChildWatchCompatData* watch = (GChildWatchCompatData*)data;
+
+    if (watch->notify != NULL)
+        watch->notify (watch->data);
+    c_free (watch);
+}
+
+static inline guint g_child_watch_add_full (gint priority, GPid pid, GChildWatchFunc function, gpointer data,
+                                            GDestroyNotify notify)
+{
+    GChildWatchCompatData* watch;
+
+    if (pid == NULL || function == NULL) {
+        errno = EINVAL;
+        return 0;
+    }
+    watch = (GChildWatchCompatData*)c_malloc (sizeof (*watch));
+    if (watch == NULL)
+        return 0;
+    watch->pid = pid;
+    watch->func = function;
+    watch->data = data;
+    watch->notify = notify;
+    return c_child_watch_add_full (priority, pid, g_child_watch_compat_dispatch, watch, g_child_watch_compat_free,
+                                   watch);
+}
+
+static inline guint g_child_watch_add (GPid pid, GChildWatchFunc function, gpointer data)
+{
+    return g_child_watch_add_full (0, pid, function, data, NULL);
 }
 
 #define g_io_channel_unref c_channel_close
