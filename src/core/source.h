@@ -13,9 +13,11 @@ C_BEGIN_EXTERN_C
 
 typedef struct _CSource CSource;
 typedef void*           CSourcePollTag;
+typedef intptr_t        CPid;
 
 typedef bool (*CSourceFunc) (void* userData);
 typedef void (*CChildSourceFunc) (int exitCode, void* userData);
+typedef void (*CChildWatchFunc) (CPid pid, int exitCode, void* userData);
 typedef bool (*CSourcePrepareFunc) (CSource* source, int64_t* timeoutUs, void* userData);
 typedef bool (*CSourceCheckFunc) (CSource* source, void* userData);
 typedef bool (*CSourceDispatchFunc) (CSource* source, void* userData);
@@ -148,9 +150,14 @@ C_API CSource* c_source_new_writable_default (intptr_t handle, CSourceFunc func,
 /** @brief 创建一个子进程结束触发一次的 Child Source；process 所有权仍归调用方。 */
 C_API CSource* c_source_new_child (CContext* context, CProcess* process, CChildSourceFunc func, void* userData);
 C_API CSource* c_source_new_child_default (CProcess* process, CChildSourceFunc func, void* userData);
+C_API CSource* c_child_watch_source_new (CContext* context, CPid pid, CChildWatchFunc func, void* userData);
+C_API CSource* c_child_watch_pid_source_new (CPid pid);
 C_API uint32_t c_child_watch_add (CProcess* process, CChildSourceFunc func, void* userData);
 C_API uint32_t c_child_watch_add_full (int priority, CProcess* process, CChildSourceFunc func, void* userData,
                                        CSourceDestroyNotify destroyNotify, void* destroyData);
+C_API uint32_t c_child_watch_pid_add (CPid pid, CChildWatchFunc func, void* userData);
+C_API uint32_t c_child_watch_pid_add_full (int priority, CPid pid, CChildWatchFunc func, void* userData,
+                                           CSourceDestroyNotify destroyNotify, void* destroyData);
 
 /**
  * @brief 取消 Source 并释放调用方持有的引用。

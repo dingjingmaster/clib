@@ -107,7 +107,7 @@ int main (void)
     gboolean buffered = FALSE;
     GMainContext* context;
     GSource* source;
-    GPid childPid = NULL;
+    GPid childPid = 0;
     GIOChannel* channel;
     GIOCondition condition = G_IO_IN;
     GIOStatus ioStatus;
@@ -415,6 +415,9 @@ int main (void)
     if (g_source_attach (source, context) == 0)
         return 47;
     g_source_destroy (source);
+    source = g_child_watch_source_new (childPid);
+    if (source != NULL)
+        return 48;
     sourceId = g_idle_add_once (idle_once_cb, &idleCount);
     if (sourceId == 0 || !g_source_remove (sourceId))
         return 36;

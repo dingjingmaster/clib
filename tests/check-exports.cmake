@@ -535,8 +535,12 @@ set(
     c_source_new_writable_default
     c_source_new_child
     c_source_new_child_default
+    c_child_watch_source_new
+    c_child_watch_pid_source_new
     c_child_watch_add
     c_child_watch_add_full
+    c_child_watch_pid_add
+    c_child_watch_pid_add_full
     c_source_destroy
     c_source_is_destroyed
     c_source_get_id

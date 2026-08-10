@@ -17,6 +17,7 @@
 #if defined(_WIN32)
 #include <windows.h>
 #else
+#include <sys/types.h>
 #include <time.h>
 #include <unistd.h>
 #endif
@@ -214,6 +215,14 @@ static void child_exit (int exitCode, void* userData)
 {
     int* result = (int*)userData;
 
+    *result = exitCode;
+}
+
+static void child_watch_exit (CPid pid, int exitCode, void* userData)
+{
+    int* result = (int*)userData;
+
+    assert (pid > 0);
     *result = exitCode;
 }
 
@@ -520,6 +529,52 @@ int main (void)
     errno = 0;
     assert (!c_source_remove (sourceId) && errno == ENOENT);
     assert (c_process_free (process));
+#if !defined(_WIN32)
+    {
+        pid_t pid = fork ();
+
+        assert (pid >= 0);
+        if (pid == 0)
+            _exit (5);
+        childWatchCount = 0;
+        sourceId = c_child_watch_pid_add_full (-2, (CPid)pid, child_watch_exit, &childWatchCount, NULL, NULL);
+        assert (sourceId != 0);
+        for (count = 0; childWatchCount == 0 && count < 50; ++count)
+            (void)c_context_iteration_timeout (c_context_default (), 100);
+        assert (childWatchCount == 5);
+    }
+    {
+        pid_t pid = fork ();
+
+        assert (pid >= 0);
+        if (pid == 0)
+            _exit (6);
+        childWatchCount = 0;
+        source = c_child_watch_source_new (context, (CPid)pid, child_watch_exit, &childWatchCount);
+        assert (source != NULL);
+        for (count = 0; childWatchCount == 0 && count < 50; ++count)
+            (void)c_context_iteration_timeout (context, 100);
+        assert (childWatchCount == 6);
+        assert (c_source_destroy (source));
+    }
+    {
+        pid_t pid = fork ();
+
+        assert (pid >= 0);
+        if (pid == 0)
+            _exit (7);
+        childWatchCount = 0;
+        source = c_child_watch_pid_source_new ((CPid)pid);
+        assert (source != NULL);
+        assert (c_source_set_callback (source, (CSourceFunc)(void (*) (void))child_watch_exit, &childWatchCount, NULL));
+        sourceId = c_source_attach_to_context (source, context);
+        assert (sourceId != 0);
+        for (count = 0; childWatchCount == 0 && count < 50; ++count)
+            (void)c_context_iteration_timeout (context, 100);
+        assert (childWatchCount == 7);
+        c_source_unref (source);
+    }
+#endif
     errno = 0;
     assert (c_source_new_poll (context, -1, C_POLL_IN, unexpected, NULL) == NULL && errno == EINVAL);
     errno = 0;

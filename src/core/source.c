@@ -24,6 +24,7 @@
 #include <windows.h>
 #else
 #include <poll.h>
+#include <sys/wait.h>
 #include <time.h>
 #endif
 
@@ -145,7 +146,10 @@ struct _CSource
     int                   signalNumber;
     void (*oldSignalHandler) (int);
     CProcess*                         process;
+    CPid                              childPid;
     CChildSourceFunc                  childFunc;
+    CChildWatchFunc                   childWatchFunc;
+    bool                              childReady;
     int                               exitCode;
     bool                              periodic;
     CInternalMutex                    callbackMutex;
@@ -464,6 +468,91 @@ static bool c_source_native_timeout_dispatch (CSource* source, void* userData)
     return repeat;
 }
 
+static bool c_source_child_watch_poll (CSource* source, bool* ready)
+{
+    if (ready == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    if (source->childReady) {
+        *ready = true;
+        return true;
+    }
+#if defined(_WIN32)
+    {
+        DWORD status;
+        DWORD waitResult = WaitForSingleObject ((HANDLE)(uintptr_t)source->childPid, 0);
+
+        if (waitResult == WAIT_TIMEOUT) {
+            *ready = false;
+            return true;
+        }
+        if (waitResult != WAIT_OBJECT_0 || !GetExitCodeProcess ((HANDLE)(uintptr_t)source->childPid, &status)) {
+            errno = EIO;
+            return false;
+        }
+        source->exitCode = (int)status;
+    }
+#else
+    {
+        int   status;
+        pid_t waitResult;
+
+        do {
+            waitResult = waitpid ((pid_t)source->childPid, &status, WNOHANG);
+        } while (waitResult < 0 && errno == EINTR);
+        if (waitResult == 0) {
+            *ready = false;
+            return true;
+        }
+        if (waitResult != (pid_t)source->childPid)
+            return false;
+        if (c_spawn_check_wait_status (status, &source->exitCode) != 0)
+            return false;
+    }
+#endif
+    source->childReady = true;
+    *ready = true;
+    return true;
+}
+
+static bool c_source_native_child_watch_prepare (CSource* source, int64_t* timeoutUs, void* userData)
+{
+    bool ready;
+
+    (void)userData;
+    if (timeoutUs == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    if (!c_source_child_watch_poll (source, &ready))
+        return false;
+    *timeoutUs = ready ? 0 : 10000;
+    return ready;
+}
+
+static bool c_source_native_child_watch_check (CSource* source, void* userData)
+{
+    bool ready;
+
+    (void)userData;
+    return c_source_child_watch_poll (source, &ready) && ready;
+}
+
+static bool c_source_native_child_watch_dispatch (CSource* source, void* userData)
+{
+    (void)userData;
+    if (source->func != NULL)
+        ((CChildWatchFunc)(void (*) (void))source->func) (source->childPid, source->exitCode, source->userData);
+    else if (source->childWatchFunc != NULL)
+        source->childWatchFunc (source->childPid, source->exitCode, source->userData);
+    else {
+        errno = EINVAL;
+        return false;
+    }
+    return false;
+}
+
 static CSource* c_source_new_unattached_extended (CSourcePrepareFunc prepare, CSourceCheckFunc check,
                                                   CSourceDispatchFunc dispatch)
 {
@@ -670,7 +759,10 @@ static void c_source_dispatch (void* userData)
     if (source->extended) {
         repeat = source->dispatch (source, source->userData);
     } else if (source->child) {
-        source->childFunc (source->exitCode, source->userData);
+        if (source->childWatchFunc != NULL)
+            source->childWatchFunc (source->childPid, source->exitCode, source->userData);
+        else
+            source->childFunc (source->exitCode, source->userData);
         repeat = false;
     } else if (source->periodic || source->signalSource) {
         repeat = source->func (source->userData);
@@ -747,6 +839,41 @@ static bool c_source_wait_child (CSource* source)
 {
     int result;
 
+    if (source->process == NULL) {
+#if defined(_WIN32)
+        DWORD status;
+
+        while (c_internal_atomic_uint32_load (&source->active) != 0) {
+            DWORD waitResult = WaitForSingleObject ((HANDLE)(uintptr_t)source->childPid, 10);
+
+            if (waitResult == WAIT_TIMEOUT)
+                continue;
+            if (waitResult != WAIT_OBJECT_0 || !GetExitCodeProcess ((HANDLE)(uintptr_t)source->childPid, &status)) {
+                errno = EIO;
+                return false;
+            }
+            source->exitCode = (int)status;
+            return true;
+        }
+        return false;
+#else
+        while (c_internal_atomic_uint32_load (&source->active) != 0) {
+            int   status;
+            pid_t waitResult;
+
+            do {
+                waitResult = waitpid ((pid_t)source->childPid, &status, WNOHANG);
+            } while (waitResult < 0 && errno == EINTR);
+            if (waitResult == (pid_t)source->childPid) {
+                return c_spawn_check_wait_status (status, &source->exitCode) == 0;
+            }
+            if (waitResult < 0)
+                return false;
+            c_source_sleep (10);
+        }
+        return false;
+#endif
+    }
     while (c_internal_atomic_uint32_load (&source->active) != 0) {
         errno = 0;
         result = c_process_wait_timeout (source->process, 10, &source->exitCode);
@@ -2189,6 +2316,69 @@ CSource* c_source_new_child_default (CProcess* process, CChildSourceFunc func, v
     return c_source_new_child (c_context_get_thread_default (), process, func, userData);
 }
 
+CSource* c_child_watch_source_new (CContext* context, CPid pid, CChildWatchFunc func, void* userData)
+{
+    CSource* source;
+
+    if (context == NULL || pid <= 0 || func == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    source = c_calloc (1, sizeof (*source));
+    if (source == NULL) {
+        return NULL;
+    }
+    source->context = context;
+    source->id = c_source_next_id ();
+    source->userData = userData;
+    source->timeoutMs = 0;
+    source->handle = 0;
+    source->readable = false;
+    source->writable = false;
+    source->child = true;
+    source->signalSource = false;
+    source->signalNumber = 0;
+    source->oldSignalHandler = SIG_DFL;
+    source->process = NULL;
+    source->childPid = pid;
+    source->childFunc = NULL;
+    source->childWatchFunc = func;
+    source->childReady = false;
+    source->exitCode = 0;
+    source->periodic = false;
+    source->manual = false;
+    source->customPoll = false;
+    source->pollEvents = 0;
+    source->timerThread = NULL;
+    c_internal_atomic_uint32_init (&source->active, 1);
+    c_internal_atomic_uint32_init (&source->destroyed, 0);
+    c_internal_atomic_uint32_init (&source->refs, 2);
+    c_internal_atomic_uint32_init (&source->priority, c_source_encode_priority (0));
+    source->timerThread = c_thread_new (c_source_timer_thread, source);
+    if (source->timerThread == NULL) {
+        c_free (source);
+        return NULL;
+    }
+    return c_source_registry_add (source);
+}
+
+CSource* c_child_watch_pid_source_new (CPid pid)
+{
+    CSource* source;
+
+    if (pid <= 0) {
+        errno = EINVAL;
+        return NULL;
+    }
+    source = c_source_new_unattached_extended (c_source_native_child_watch_prepare, c_source_native_child_watch_check,
+                                               c_source_native_child_watch_dispatch);
+    if (source == NULL)
+        return NULL;
+    source->child = true;
+    source->childPid = pid;
+    return source;
+}
+
 uint32_t c_child_watch_add (CProcess* process, CChildSourceFunc func, void* userData)
 {
     return c_child_watch_add_full (0, process, func, userData, NULL, NULL);
@@ -2198,6 +2388,27 @@ uint32_t c_child_watch_add_full (int priority, CProcess* process, CChildSourceFu
                                  CSourceDestroyNotify destroyNotify, void* destroyData)
 {
     CSource* source = c_source_new_child (c_context_default (), process, func, userData);
+
+    if (source == NULL)
+        return 0;
+    source->destroyNotify = destroyNotify;
+    source->destroyData = destroyData;
+    if (!c_source_set_priority (source, priority)) {
+        c_source_destroy (source);
+        return 0;
+    }
+    return c_source_add_take (source);
+}
+
+uint32_t c_child_watch_pid_add (CPid pid, CChildWatchFunc func, void* userData)
+{
+    return c_child_watch_pid_add_full (0, pid, func, userData, NULL, NULL);
+}
+
+uint32_t c_child_watch_pid_add_full (int priority, CPid pid, CChildWatchFunc func, void* userData,
+                                     CSourceDestroyNotify destroyNotify, void* destroyData)
+{
+    CSource* source = c_child_watch_source_new (c_context_default (), pid, func, userData);
 
     if (source == NULL)
         return 0;

@@ -98,7 +98,7 @@ typedef CSource GSource;
 typedef CSourceFuncs GSourceFuncs;
 typedef CSourceCallbackFuncs GSourceCallbackFuncs;
 typedef CSourceFunc GSourceFunc;
-typedef CProcess* GPid;
+typedef CPid GPid;
 typedef void (*GSourceOnceFunc) (gpointer userData);
 typedef void (*GChildWatchFunc) (GPid pid, gint status, gpointer userData);
 typedef CSourceDestroyNotify GDestroyNotifyCompat;
@@ -982,6 +982,11 @@ static inline GSource* g_timeout_source_new_seconds (guint interval)
     return c_timeout_source_new_seconds (interval);
 }
 
+static inline GSource* g_child_watch_source_new (GPid pid)
+{
+    return c_child_watch_pid_source_new (pid);
+}
+
 typedef struct
 {
     GSourceOnceFunc func;
@@ -1058,11 +1063,11 @@ typedef struct
     GDestroyNotify  notify;
 } GChildWatchCompatData;
 
-static inline void g_child_watch_compat_dispatch (gint status, gpointer data)
+static inline void g_child_watch_compat_dispatch (CPid pid, gint status, gpointer data)
 {
     GChildWatchCompatData* watch = (GChildWatchCompatData*)data;
 
-    watch->func (watch->pid, status, watch->data);
+    watch->func (pid, status, watch->data);
 }
 
 static inline void g_child_watch_compat_free (gpointer data)
@@ -1079,7 +1084,7 @@ static inline guint g_child_watch_add_full (gint priority, GPid pid, GChildWatch
 {
     GChildWatchCompatData* watch;
 
-    if (pid == NULL || function == NULL) {
+    if (pid <= 0 || function == NULL) {
         errno = EINVAL;
         return 0;
     }
@@ -1090,8 +1095,8 @@ static inline guint g_child_watch_add_full (gint priority, GPid pid, GChildWatch
     watch->func = function;
     watch->data = data;
     watch->notify = notify;
-    return c_child_watch_add_full (priority, pid, g_child_watch_compat_dispatch, watch, g_child_watch_compat_free,
-                                   watch);
+    return c_child_watch_pid_add_full (priority, pid, g_child_watch_compat_dispatch, watch, g_child_watch_compat_free,
+                                       watch);
 }
 
 static inline guint g_child_watch_add (GPid pid, GChildWatchFunc function, gpointer data)
