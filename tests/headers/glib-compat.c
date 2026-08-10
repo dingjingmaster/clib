@@ -394,13 +394,13 @@ int main (void)
     g_free (splitPath);
 
     context = g_main_context_new ();
-    source = g_idle_source_new (context, idle_cb, &idleCount);
+    source = g_idle_source_new ();
     if (context == NULL || source == NULL)
         return 14;
-    sourceId = g_source_get_id (source);
+    g_source_set_callback (source, G_SOURCE_FUNC (idle_cb), &idleCount, NULL);
+    sourceId = g_source_attach (source, context);
     if (sourceId == 0 || !g_source_set_name (source, "compat-source"))
         return 15;
-    g_source_set_callback (source, G_SOURCE_FUNC (idle_cb), &idleCount, NULL);
     sourceTimeNs = g_source_get_time_ns (source);
     if (sourceTimeNs == 0)
         return 34;
@@ -408,9 +408,12 @@ int main (void)
     g_main_context_iteration (context, FALSE);
     if (idleCount != 1)
         return 16;
-    source = g_timeout_source_new_ns (context, 0, idle_cb, &idleCount);
+    source = g_timeout_source_new_ns (0);
     if (source == NULL)
         return 35;
+    g_source_set_callback (source, G_SOURCE_FUNC (idle_cb), &idleCount, NULL);
+    if (g_source_attach (source, context) == 0)
+        return 47;
     g_source_destroy (source);
     sourceId = g_idle_add_once (idle_once_cb, &idleCount);
     if (sourceId == 0 || !g_source_remove (sourceId))

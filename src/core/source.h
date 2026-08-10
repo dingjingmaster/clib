@@ -45,6 +45,7 @@ C_API CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* use
 C_API CSource* c_source_new_idle_default (CSourceFunc func, void* userData);
 C_API CSource* c_source_new_idle_once (CContext* context, CSourceFunc func, void* userData);
 C_API CSource* c_source_new_idle_once_default (CSourceFunc func, void* userData);
+C_API CSource* c_idle_source_new (void);
 C_API uint32_t c_idle_add (CSourceFunc func, void* userData);
 C_API uint32_t c_idle_add_once (CSourceFunc func, void* userData);
 C_API uint32_t c_idle_add_full (int priority, CSourceFunc func, void* userData, CSourceDestroyNotify destroyNotify,
@@ -69,6 +70,7 @@ C_API bool      c_source_query (CSource* source, int64_t* timeoutUs, bool* ready
 C_API bool      c_source_prepare (CSource* source, int64_t* timeoutUs, bool* ready);
 C_API bool      c_source_check (CSource* source, bool* ready);
 C_API bool      c_source_attach (CSource* source);
+C_API uint32_t  c_source_attach_to_context (CSource* source, CContext* context);
 C_API bool      c_source_detach (CSource* source);
 C_API CContext* c_source_get_context (const CSource* source);
 C_API bool      c_source_is_attached (const CSource* source);
@@ -105,6 +107,9 @@ C_API CSource* c_source_new_timeout_ns_default (uint64_t timeoutNs, CSourceFunc 
 C_API CSource* c_source_new_timeout_seconds (CContext* context, uint32_t timeoutSeconds, CSourceFunc func,
                                              void* userData);
 C_API CSource* c_source_new_timeout_seconds_default (uint32_t timeoutSeconds, CSourceFunc func, void* userData);
+C_API CSource* c_timeout_source_new (uint32_t timeoutMs);
+C_API CSource* c_timeout_source_new_ns (uint64_t timeoutNs);
+C_API CSource* c_timeout_source_new_seconds (uint32_t timeoutSeconds);
 C_API uint32_t c_timeout_add (uint32_t timeoutMs, CSourceFunc func, void* userData);
 C_API uint32_t c_timeout_add_seconds (uint32_t timeoutSeconds, CSourceFunc func, void* userData);
 C_API uint32_t c_timeout_add_full (int priority, uint32_t timeoutMs, CSourceFunc func, void* userData,

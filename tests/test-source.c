@@ -979,6 +979,34 @@ int main (void)
     context = c_context_new ();
     assert (context != NULL);
     {
+        uint32_t nativeSourceId;
+        int      nativeCount = 0;
+
+        source = c_idle_source_new ();
+        assert (source != NULL);
+        assert (c_source_set_callback (source, unexpected, &nativeCount, NULL));
+        nativeSourceId = c_source_attach_to_context (source, context);
+        assert (nativeSourceId != 0 && nativeSourceId == c_source_get_id (source));
+        assert (c_source_get_context (source) == context);
+        assert (c_context_iteration (context, true));
+        assert (nativeCount == 1);
+        c_source_unref (source);
+
+        nativeCount = 0;
+        source = c_timeout_source_new_ns (0);
+        assert (source != NULL);
+        assert (c_source_set_callback (source, unexpected, &nativeCount, NULL));
+        nativeSourceId = c_source_attach_to_context (source, context);
+        assert (nativeSourceId != 0 && nativeSourceId == c_source_get_id (source));
+        assert (c_context_iteration (context, true));
+        assert (nativeCount == 1);
+        c_source_unref (source);
+    }
+    assert (c_context_free (context));
+
+    context = c_context_new ();
+    assert (context != NULL);
+    {
         SourceOrder    order = {{0, 0}, 0};
         SourceOrderArg first = {&order, 1};
         SourceOrderArg second = {&order, 2};

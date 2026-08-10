@@ -493,6 +493,7 @@ set(
     c_context_find_source_by_funcs_user_data
     c_source_new
     c_source_new_idle
+    c_idle_source_new
     c_source_new_idle_default
     c_source_new_idle_once
     c_source_new_idle_once_default
@@ -512,6 +513,9 @@ set(
     c_source_new_timeout_ns
     c_source_new_timeout_ns_default
     c_source_new_timeout_seconds
+    c_timeout_source_new
+    c_timeout_source_new_ns
+    c_timeout_source_new_seconds
     c_source_new_timeout_seconds_default
     c_timeout_add
     c_timeout_add_full
@@ -1388,6 +1392,7 @@ set(
     c_source_prepare
     c_source_check
     c_source_attach
+    c_source_attach_to_context
     c_source_detach
     c_source_get_context
     c_source_dup_context

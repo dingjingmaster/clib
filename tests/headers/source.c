@@ -5,6 +5,8 @@
 
 int main (void)
 {
+    CSource* source;
+
     errno = 0;
     assert (!c_source_set_name_by_id (0, "source") && errno == EINVAL);
     errno = 0;
@@ -33,5 +35,19 @@ int main (void)
     assert (c_source_dup_context (NULL) == NULL && errno == EINVAL);
     errno = 0;
     assert (!c_source_set_callback_indirect (NULL, NULL, NULL) && errno == EINVAL);
+    errno = 0;
+    assert (c_source_attach_to_context (NULL, NULL) == 0 && errno == EINVAL);
+    source = c_idle_source_new ();
+    assert (source != NULL);
+    assert (c_source_destroy (source));
+    source = c_timeout_source_new (0);
+    assert (source != NULL);
+    assert (c_source_destroy (source));
+    source = c_timeout_source_new_ns (0);
+    assert (source != NULL);
+    assert (c_source_destroy (source));
+    source = c_timeout_source_new_seconds (0);
+    assert (source != NULL);
+    assert (c_source_destroy (source));
     return 0;
 }

@@ -912,6 +912,7 @@ static inline void g_hash_table_iter_steal (GHashTableIter* iter)
 #define g_source_get_priority c_source_get_priority
 #define g_source_get_context c_source_get_context
 #define g_source_dup_context c_source_dup_context
+#define g_source_attach c_source_attach_to_context
 #define g_source_set_callback c_source_set_callback
 #define g_source_set_callback_indirect c_source_set_callback_indirect
 #define g_source_get_can_recurse c_source_get_can_recurse
@@ -936,9 +937,9 @@ static inline void g_hash_table_iter_steal (GHashTableIter* iter)
 #define g_timeout_add_full c_timeout_add_full
 #define g_timeout_add_seconds_full c_timeout_add_seconds_full
 
-static inline GSource* g_idle_source_new (GMainContext* context, GSourceFunc func, gpointer data)
+static inline GSource* g_idle_source_new (void)
 {
-    return c_source_new_idle (context, func, data);
+    return c_idle_source_new ();
 }
 
 static inline gint64 g_source_get_time (GSource* source)
@@ -966,21 +967,19 @@ static inline guint g_steal_handle_id (guint* handlePointer)
     return handle;
 }
 
-static inline GSource* g_timeout_source_new (GMainContext* context, guint interval, GSourceFunc func, gpointer data)
+static inline GSource* g_timeout_source_new (guint interval)
 {
-    return c_source_new_timeout (context, interval, func, data);
+    return c_timeout_source_new (interval);
 }
 
-static inline GSource* g_timeout_source_new_ns (GMainContext* context, guint64 interval, GSourceFunc func,
-                                                gpointer data)
+static inline GSource* g_timeout_source_new_ns (guint64 interval)
 {
-    return c_source_new_timeout_ns (context, interval, func, data);
+    return c_timeout_source_new_ns (interval);
 }
 
-static inline GSource* g_timeout_source_new_seconds (GMainContext* context, guint interval, GSourceFunc func,
-                                                     gpointer data)
+static inline GSource* g_timeout_source_new_seconds (guint interval)
 {
-    return c_source_new_timeout_seconds (context, interval, func, data);
+    return c_timeout_source_new_seconds (interval);
 }
 
 typedef struct

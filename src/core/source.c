@@ -59,7 +59,8 @@ static uint32_t c_source_next_id (void)
     return id;
 }
 
-static void c_source_release (CSource* source);
+static void     c_source_release (CSource* source);
+static uint32_t c_source_encode_priority (int priority);
 
 static void c_source_dispatch_state_init (void* userData)
 {
@@ -356,6 +357,84 @@ static bool c_source_context_dispatch (void* userData)
 static bool c_source_context_poll (void* userData, CPollFd* pollFd)
 {
     return c_source_get_poll_fd ((const CSource*)userData, pollFd);
+}
+
+static bool c_source_native_idle_prepare (CSource* source, int64_t* timeoutUs, void* userData)
+{
+    (void)source;
+    (void)userData;
+    *timeoutUs = 0;
+    return true;
+}
+
+static bool c_source_native_idle_check (CSource* source, void* userData)
+{
+    (void)source;
+    (void)userData;
+    return true;
+}
+
+static bool c_source_native_callback_dispatch (CSource* source, void* userData)
+{
+    (void)userData;
+    if (source->func == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    return source->func (source->userData);
+}
+
+static bool c_source_native_timeout_prepare (CSource* source, int64_t* timeoutUs, void* userData)
+{
+    (void)userData;
+    *timeoutUs = source->timeoutMs == 0 ? 0 : (int64_t)source->timeoutMs * 1000;
+    return false;
+}
+
+static bool c_source_native_timeout_dispatch (CSource* source, void* userData)
+{
+    bool repeat;
+
+    (void)userData;
+    if (source->func == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    repeat = source->func (source->userData);
+    if (repeat && source->timeoutMs != 0) {
+        int64_t nowUs;
+
+        if (c_time_monotonic_us (&nowUs) == 0)
+            source->readyTimeUs = nowUs + (int64_t)source->timeoutMs * 1000;
+    }
+    return repeat;
+}
+
+static CSource* c_source_new_unattached_extended (CSourcePrepareFunc prepare, CSourceCheckFunc check,
+                                                  CSourceDispatchFunc dispatch)
+{
+    CSource* source;
+
+    if (dispatch == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    source = c_calloc (1, sizeof (*source));
+    if (source == NULL)
+        return NULL;
+    source->id = c_source_next_id ();
+    source->manual = true;
+    source->extended = true;
+    source->prepare = prepare;
+    source->check = check;
+    source->dispatch = dispatch;
+    source->readyTimeUs = -1;
+    c_internal_atomic_uint32_init (&source->attached, 0);
+    c_internal_atomic_uint32_init (&source->active, 1);
+    c_internal_atomic_uint32_init (&source->destroyed, 0);
+    c_internal_atomic_uint32_init (&source->refs, 1);
+    c_internal_atomic_uint32_init (&source->priority, c_source_encode_priority (0));
+    return c_source_registry_add (source);
 }
 
 static void c_source_ref_callback (void* userData)
@@ -762,6 +841,16 @@ CSource* c_source_new_idle_once_default (CSourceFunc func, void* userData)
     return c_source_new_idle_once (c_context_get_thread_default (), func, userData);
 }
 
+CSource* c_idle_source_new (void)
+{
+    CSource* source = c_source_new_unattached_extended (c_source_native_idle_prepare, c_source_native_idle_check,
+                                                        c_source_native_callback_dispatch);
+
+    if (source != NULL)
+        (void)c_source_set_priority (source, 200);
+    return source;
+}
+
 static uint32_t c_source_add_take (CSource* source)
 {
     uint32_t id;
@@ -927,8 +1016,7 @@ bool c_source_set_callback (CSource* source, CSourceFunc func, void* userData, C
     }
     if (source->destroyNotify != NULL && source->userData != userData)
         source->destroyNotify (source->destroyData);
-    if (!source->extended)
-        source->func = func;
+    source->func = func;
     source->userData = userData;
     source->destroyNotify = destroyNotify;
     source->destroyData = userData;
@@ -1023,6 +1111,48 @@ bool c_source_attach (CSource* source)
         errno = EALREADY;
         return false;
     }
+}
+
+uint32_t c_source_attach_to_context (CSource* source, CContext* context)
+{
+    CContext* target;
+    uint32_t  expected;
+
+    if (source == NULL || !source->extended) {
+        errno = EINVAL;
+        return 0;
+    }
+    if (c_internal_atomic_uint32_load (&source->active) == 0) {
+        errno = EPIPE;
+        return 0;
+    }
+    target = context != NULL ? context : c_context_default ();
+    if (target == NULL) {
+        errno = EINVAL;
+        return 0;
+    }
+    if (source->context != NULL && source->context != target) {
+        errno = EALREADY;
+        return 0;
+    }
+    expected = 0;
+    if (!c_internal_atomic_uint32_compare_exchange (&source->attached, &expected, 1)) {
+        errno = EALREADY;
+        return 0;
+    }
+    if (!source->registered) {
+        source->context = target;
+        if (!c_context_source_register_full (target, source, c_source_context_query, c_source_context_dispatch,
+                                             c_source_context_poll, c_source_ref_callback, c_source_unref_callback)) {
+            c_internal_atomic_uint32_store (&source->attached, 0);
+            source->context = NULL;
+            return 0;
+        }
+        source->registered = true;
+    } else {
+        (void)c_context_wakeup (target);
+    }
+    return source->id;
 }
 
 bool c_source_detach (CSource* source)
@@ -1479,6 +1609,51 @@ CSource* c_source_new_timeout_seconds (CContext* context, uint32_t timeoutSecond
 CSource* c_source_new_timeout_seconds_default (uint32_t timeoutSeconds, CSourceFunc func, void* userData)
 {
     return c_source_new_timeout_seconds (c_context_get_thread_default (), timeoutSeconds, func, userData);
+}
+
+CSource* c_timeout_source_new (uint32_t timeoutMs)
+{
+    CSource* source =
+        c_source_new_unattached_extended (c_source_native_timeout_prepare, NULL, c_source_native_timeout_dispatch);
+
+    if (source != NULL) {
+        source->timeoutMs = timeoutMs;
+        if (timeoutMs == 0) {
+            source->readyTimeUs = 0;
+        } else {
+            int64_t nowUs;
+
+            if (c_time_monotonic_us (&nowUs) != 0) {
+                c_source_destroy (source);
+                return NULL;
+            }
+            source->readyTimeUs = nowUs + (int64_t)timeoutMs * 1000;
+        }
+    }
+    return source;
+}
+
+CSource* c_timeout_source_new_ns (uint64_t timeoutNs)
+{
+    uint64_t timeoutMs;
+
+    if (timeoutNs > (uint64_t)UINT32_MAX * 1000000U) {
+        errno = EOVERFLOW;
+        return NULL;
+    }
+    timeoutMs = timeoutNs / 1000000U;
+    if (timeoutNs != 0 && timeoutNs % 1000000U != 0)
+        ++timeoutMs;
+    return c_timeout_source_new ((uint32_t)timeoutMs);
+}
+
+CSource* c_timeout_source_new_seconds (uint32_t timeoutSeconds)
+{
+    if (timeoutSeconds > UINT32_MAX / 1000U) {
+        errno = EOVERFLOW;
+        return NULL;
+    }
+    return c_timeout_source_new (timeoutSeconds * 1000U);
 }
 
 uint32_t c_timeout_add (uint32_t timeoutMs, CSourceFunc func, void* userData)
