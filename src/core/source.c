@@ -372,9 +372,39 @@ static bool c_source_context_dispatch (void* userData)
     return repeat;
 }
 
-static bool c_source_context_poll (void* userData, CPollFd* pollFd)
+static int c_source_context_poll_many (void* userData, CPollFd* fds, size_t capacity, size_t* required)
 {
-    return c_source_get_poll_fd ((const CSource*)userData, pollFd);
+    CSource*          source = (CSource*)userData;
+    CSourcePollEntry* entry;
+    size_t            count = 0;
+
+    if (source == NULL || required == NULL || (capacity != 0 && fds == NULL)) {
+        errno = EINVAL;
+        return -1;
+    }
+    if (c_internal_atomic_uint32_load (&source->active) == 0) {
+        *required = 0;
+        return 0;
+    }
+    for (entry = source->pollEntries; entry != NULL; entry = entry->next) {
+        if (count < capacity) {
+            fds[count] = entry->external != NULL ? *entry->external : entry->fd;
+            fds[count].revents = 0;
+        }
+        ++count;
+    }
+    if (count == 0 && (source->customPoll || source->readable || source->writable)) {
+        if (count < capacity) {
+            fds[count].handle = source->handle;
+            fds[count].events = source->customPoll
+                                    ? source->pollEvents
+                                    : (source->writable ? C_POLL_OUT : C_POLL_IN) | C_POLL_ERR | C_POLL_HUP;
+            fds[count].revents = 0;
+        }
+        ++count;
+    }
+    *required = count;
+    return 0;
 }
 
 static bool c_source_native_idle_prepare (CSource* source, int64_t* timeoutUs, void* userData)
@@ -1008,8 +1038,9 @@ CSource* c_source_new_extended_full (CContext* context, CSourcePrepareFunc prepa
     c_internal_atomic_uint32_init (&source->destroyed, 0);
     c_internal_atomic_uint32_init (&source->refs, 1);
     c_internal_atomic_uint32_init (&source->priority, c_source_encode_priority (0));
-    if (!c_context_source_register_full (context, source, c_source_context_query, c_source_context_dispatch,
-                                         c_source_context_poll, c_source_ref_callback, c_source_unref_callback)) {
+    if (!c_context_source_register_full_many (context, source, c_source_context_query, c_source_context_dispatch,
+                                              c_source_context_poll_many, c_source_ref_callback,
+                                              c_source_unref_callback)) {
         c_source_release (source);
         return NULL;
     }
@@ -1225,8 +1256,9 @@ uint32_t c_source_attach_to_context (CSource* source, CContext* context)
     }
     if (!source->registered) {
         source->context = target;
-        if (!c_context_source_register_full (target, source, c_source_context_query, c_source_context_dispatch,
-                                             c_source_context_poll, c_source_ref_callback, c_source_unref_callback)) {
+        if (!c_context_source_register_full_many (target, source, c_source_context_query, c_source_context_dispatch,
+                                                  c_source_context_poll_many, c_source_ref_callback,
+                                                  c_source_unref_callback)) {
             c_internal_atomic_uint32_store (&source->attached, 0);
             source->context = NULL;
             return 0;

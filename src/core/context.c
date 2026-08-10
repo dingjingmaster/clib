@@ -22,8 +22,8 @@ typedef struct _CContextDefault
     struct _CContextDefault* previous;
 } CContextDefault;
 
-static CTlsKey gsContextDefaultKey = C_TLS_KEY_INVALID;
-static COnce   gsContextDefaultOnce = C_ONCE_INIT;
+static CTlsKey   gsContextDefaultKey = C_TLS_KEY_INVALID;
+static COnce     gsContextDefaultOnce = C_ONCE_INIT;
 static CContext* gsContextGlobalDefault;
 static COnce     gsContextGlobalDefaultOnce = C_ONCE_INIT;
 
@@ -70,6 +70,7 @@ struct _CContextSource
     CContextSourceQueryFunc    query;
     CContextSourceDispatchFunc dispatch;
     CContextSourcePollFunc     poll;
+    CContextSourcePollManyFunc pollMany;
     CContextSourceRefFunc      ref;
     CContextSourceRefFunc      unref;
     CInternalAtomicUint32      refs;
@@ -78,17 +79,17 @@ struct _CContextSource
 
 struct _CContext
 {
-    CContextTask*      head;
-    CContextSource*    sources;
+    CContextTask*         head;
+    CContextSource*       sources;
     CInternalAtomicUint32 refs;
-    CInternalMutex     mutex;
-    CInternalCondition condition;
-    CWakeup            wakeup;
-    CContextPollFunc   pollFunc;
-    void*              pollUserData;
-    bool               closed;
-    CThreadId          owner;
-    bool               acquired;
+    CInternalMutex        mutex;
+    CInternalCondition    condition;
+    CWakeup               wakeup;
+    CContextPollFunc      pollFunc;
+    void*                 pollUserData;
+    bool                  closed;
+    CThreadId             owner;
+    bool                  acquired;
 };
 
 static CContextSource* c_context_source_ref (CContext* context, CContextSource* entry)
@@ -106,9 +107,10 @@ static void c_context_source_unref (CContextSource* entry)
         c_free (entry);
 }
 
-bool c_context_source_register_full (CContext* context, void* source, CContextSourceQueryFunc query,
-                                     CContextSourceDispatchFunc dispatch, CContextSourcePollFunc poll,
-                                     CContextSourceRefFunc ref, CContextSourceRefFunc unref)
+static bool c_context_source_register_impl (CContext* context, void* source, CContextSourceQueryFunc query,
+                                            CContextSourceDispatchFunc dispatch, CContextSourcePollFunc poll,
+                                            CContextSourcePollManyFunc pollMany, CContextSourceRefFunc ref,
+                                            CContextSourceRefFunc unref)
 {
     CContextSource* entry;
 
@@ -123,6 +125,7 @@ bool c_context_source_register_full (CContext* context, void* source, CContextSo
     entry->query = query;
     entry->dispatch = dispatch;
     entry->poll = poll;
+    entry->pollMany = pollMany;
     entry->ref = ref;
     entry->unref = unref;
     c_internal_atomic_uint32_init (&entry->refs, 1);
@@ -139,6 +142,20 @@ bool c_context_source_register_full (CContext* context, void* source, CContextSo
     c_internal_mutex_unlock (&context->mutex);
     (void)c_context_wakeup (context);
     return true;
+}
+
+bool c_context_source_register_full (CContext* context, void* source, CContextSourceQueryFunc query,
+                                     CContextSourceDispatchFunc dispatch, CContextSourcePollFunc poll,
+                                     CContextSourceRefFunc ref, CContextSourceRefFunc unref)
+{
+    return c_context_source_register_impl (context, source, query, dispatch, poll, NULL, ref, unref);
+}
+
+bool c_context_source_register_full_many (CContext* context, void* source, CContextSourceQueryFunc query,
+                                          CContextSourceDispatchFunc dispatch, CContextSourcePollManyFunc pollMany,
+                                          CContextSourceRefFunc ref, CContextSourceRefFunc unref)
+{
+    return c_context_source_register_impl (context, source, query, dispatch, NULL, pollMany, ref, unref);
 }
 
 bool c_context_source_register (CContext* context, void* source, CContextSourceQueryFunc query,
@@ -560,6 +577,7 @@ int c_context_query (CContext* context, int priority, int64_t* timeoutUs, CPollF
     for (index = 0; index < sourceCount; ++index) {
         int64_t sourceTimeoutUs = -1;
         bool    sourceReady = false;
+        size_t  sourceRequired = 0;
         entry = entries[index];
         if (entry->query (entry->source, &sourceTimeoutUs, &sourceReady)) {
             if (sourceReady)
@@ -567,7 +585,18 @@ int c_context_query (CContext* context, int priority, int64_t* timeoutUs, CPollF
             else if (sourceTimeoutUs >= 0 && (*timeoutUs < 0 || sourceTimeoutUs < *timeoutUs))
                 *timeoutUs = sourceTimeoutUs;
         }
-        if (entry->poll != NULL && entry->poll (entry->source, &pollFd)) {
+        if (entry->pollMany != NULL) {
+            size_t   remaining = count < capacity ? capacity - count : 0;
+            CPollFd* target = remaining == 0 ? NULL : fds + count;
+
+            if (entry->pollMany (entry->source, target, remaining, &sourceRequired) != 0) {
+                while (index < sourceCount)
+                    c_context_source_unref (entries[index++]);
+                c_free (entries);
+                return -1;
+            }
+            count += sourceRequired;
+        } else if (entry->poll != NULL && entry->poll (entry->source, &pollFd)) {
             if (count < capacity)
                 fds[count] = pollFd;
             ++count;

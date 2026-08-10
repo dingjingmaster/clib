@@ -632,10 +632,14 @@ int main (void)
         CSourceFuncs funcs = {funcs_prepare_wait, NULL, funcs_dispatch_once, NULL};
         CPollFd      pollFd;
         CPollFd      secondPollFd;
+        CPollFd      queryFds[4];
         CPollFd      snapshot;
         int          descriptors[2];
         int          secondDescriptors[2];
         int          pollCount = 0;
+        int64_t      queryTimeoutUs = 0;
+        size_t       queryRequired = 0;
+        int          queryCount;
 
         assert (pipe (descriptors) == 0);
         assert (pipe (secondDescriptors) == 0);
@@ -651,6 +655,12 @@ int main (void)
         assert (c_source_add_poll (source, &secondPollFd));
         assert (c_source_get_poll_fd (source, &snapshot));
         assert (snapshot.handle == descriptors[0] && snapshot.events == C_POLL_IN);
+        queryCount = c_context_query (context, 0, &queryTimeoutUs, queryFds, sizeof (queryFds) / sizeof (queryFds[0]),
+                                      &queryRequired);
+        assert (queryCount == 3);
+        assert (queryRequired == 3);
+        assert (queryFds[1].handle == descriptors[0] && queryFds[1].events == C_POLL_IN);
+        assert (queryFds[2].handle == secondDescriptors[0] && queryFds[2].events == C_POLL_IN);
         assert (write (secondDescriptors[1], "x", 1) == 1);
         assert (c_context_iteration_timeout (context, 100));
         assert (pollCount == 1);
@@ -666,6 +676,7 @@ int main (void)
     }
     {
         CSourceFuncs   funcs = {funcs_prepare_wait, NULL, funcs_dispatch_once, NULL};
+        CPollFd        queryFds[4];
         CSourcePollTag tag;
         CSourcePollTag secondTag;
         short          revents = 0;
@@ -673,6 +684,9 @@ int main (void)
         int            descriptors[2];
         int            secondDescriptors[2];
         int            unixCount = 0;
+        int64_t        queryTimeoutUs = 0;
+        size_t         queryRequired = 0;
+        int            queryCount;
 
         assert (pipe (descriptors) == 0);
         assert (pipe (secondDescriptors) == 0);
@@ -682,6 +696,12 @@ int main (void)
         assert (tag != NULL);
         secondTag = c_source_add_unix_fd (source, secondDescriptors[0], C_POLL_IN);
         assert (secondTag != NULL && secondTag != tag);
+        queryCount = c_context_query (context, 0, &queryTimeoutUs, queryFds, sizeof (queryFds) / sizeof (queryFds[0]),
+                                      &queryRequired);
+        assert (queryCount == 3);
+        assert (queryRequired == 3);
+        assert (queryFds[1].handle == descriptors[0] && queryFds[1].events == C_POLL_IN);
+        assert (queryFds[2].handle == secondDescriptors[0] && queryFds[2].events == C_POLL_IN);
         assert (write (secondDescriptors[1], "y", 1) == 1);
         assert (c_source_query_unix_fd (source, tag, &revents));
         assert (c_source_query_unix_fd (source, secondTag, &secondRevents));

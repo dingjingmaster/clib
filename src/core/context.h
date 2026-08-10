@@ -17,6 +17,7 @@ typedef void (*CContextDestroyNotify) (void* userData);
 typedef bool (*CContextSourceQueryFunc) (void* source, int64_t* timeoutUs, bool* ready);
 typedef bool (*CContextSourceDispatchFunc) (void* source);
 typedef bool (*CContextSourcePollFunc) (void* source, CPollFd* pollFd);
+typedef int (*CContextSourcePollManyFunc) (void* source, CPollFd* fds, size_t capacity, size_t* required);
 typedef void (*CContextSourceRefFunc) (void* source);
 typedef int (*CContextPollFunc) (CPollFd* fds, size_t count, uint32_t timeoutMs, void* userData);
 
@@ -39,6 +40,13 @@ C_API bool c_context_source_register (CContext* context, void* source, CContextS
 C_API bool c_context_source_register_full (CContext* context, void* source, CContextSourceQueryFunc query,
                                            CContextSourceDispatchFunc dispatch, CContextSourcePollFunc poll,
                                            CContextSourceRefFunc ref, CContextSourceRefFunc unref);
+/** @brief 注册可一次暴露多个 poll 描述符的通用 Source。
+ * @note pollMany 为 NULL 时表示 Source 没有可轮询描述符。
+ */
+C_API bool c_context_source_register_full_many (CContext* context, void* source, CContextSourceQueryFunc query,
+                                                CContextSourceDispatchFunc dispatch,
+                                                CContextSourcePollManyFunc pollMany, CContextSourceRefFunc ref,
+                                                CContextSourceRefFunc unref);
 C_API bool c_context_source_unregister (CContext* context, void* source);
 
 /** @brief 创建线程安全的任务 Context。 */
@@ -95,9 +103,9 @@ C_API bool c_context_wakeup (CContext* context);
  * @return 就绪的调用方 fd 数量；超时返回 0，失败返回 -1。
  * @note Context 自身唤醒不计入返回值，并在返回前消费；队列已有任务时不会阻塞；该接口不执行 Context 任务。
  */
-C_API int c_context_poll (CContext* context, CPollFd* fds, size_t count, uint32_t timeoutMs);
-C_API bool c_context_set_poll_func (CContext* context, CContextPollFunc pollFunc, void* userData);
-C_API bool c_context_get_poll_func (CContext* context, CContextPollFunc* pollFunc, void** userData);
+C_API int          c_context_poll (CContext* context, CPollFd* fds, size_t count, uint32_t timeoutMs);
+C_API bool         c_context_set_poll_func (CContext* context, CContextPollFunc pollFunc, void* userData);
+C_API bool         c_context_get_poll_func (CContext* context, CContextPollFunc* pollFunc, void** userData);
 C_API unsigned int c_context_depth (void);
 
 /** @brief 关闭并释放 Context；未执行的任务将被丢弃；调用方须先 destroy 所有绑定的 Source。 */

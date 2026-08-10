@@ -465,6 +465,7 @@ set(
     c_context_prepare
     c_context_source_register
     c_context_source_register_full
+    c_context_source_register_full_many
     c_context_source_unregister
     c_context_query
     c_context_check
