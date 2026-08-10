@@ -71,6 +71,7 @@ struct _CContextSource
     CContextSourceDispatchFunc dispatch;
     CContextSourcePollFunc     poll;
     CContextSourcePollManyFunc pollMany;
+    CContextSourcePriorityFunc priority;
     CContextSourceRefFunc      ref;
     CContextSourceRefFunc      unref;
     CInternalAtomicUint32      refs;
@@ -109,8 +110,8 @@ static void c_context_source_unref (CContextSource* entry)
 
 static bool c_context_source_register_impl (CContext* context, void* source, CContextSourceQueryFunc query,
                                             CContextSourceDispatchFunc dispatch, CContextSourcePollFunc poll,
-                                            CContextSourcePollManyFunc pollMany, CContextSourceRefFunc ref,
-                                            CContextSourceRefFunc unref)
+                                            CContextSourcePollManyFunc pollMany, CContextSourcePriorityFunc priority,
+                                            CContextSourceRefFunc ref, CContextSourceRefFunc unref)
 {
     CContextSource* entry;
 
@@ -126,6 +127,7 @@ static bool c_context_source_register_impl (CContext* context, void* source, CCo
     entry->dispatch = dispatch;
     entry->poll = poll;
     entry->pollMany = pollMany;
+    entry->priority = priority;
     entry->ref = ref;
     entry->unref = unref;
     c_internal_atomic_uint32_init (&entry->refs, 1);
@@ -148,14 +150,23 @@ bool c_context_source_register_full (CContext* context, void* source, CContextSo
                                      CContextSourceDispatchFunc dispatch, CContextSourcePollFunc poll,
                                      CContextSourceRefFunc ref, CContextSourceRefFunc unref)
 {
-    return c_context_source_register_impl (context, source, query, dispatch, poll, NULL, ref, unref);
+    return c_context_source_register_impl (context, source, query, dispatch, poll, NULL, NULL, ref, unref);
 }
 
 bool c_context_source_register_full_many (CContext* context, void* source, CContextSourceQueryFunc query,
                                           CContextSourceDispatchFunc dispatch, CContextSourcePollManyFunc pollMany,
                                           CContextSourceRefFunc ref, CContextSourceRefFunc unref)
 {
-    return c_context_source_register_impl (context, source, query, dispatch, NULL, pollMany, ref, unref);
+    return c_context_source_register_impl (context, source, query, dispatch, NULL, pollMany, NULL, ref, unref);
+}
+
+bool c_context_source_register_full_many_priority (CContext* context, void* source, CContextSourceQueryFunc query,
+                                                   CContextSourceDispatchFunc dispatch,
+                                                   CContextSourcePollManyFunc pollMany,
+                                                   CContextSourcePriorityFunc priority, CContextSourceRefFunc ref,
+                                                   CContextSourceRefFunc unref)
+{
+    return c_context_source_register_impl (context, source, query, dispatch, NULL, pollMany, priority, ref, unref);
 }
 
 bool c_context_source_register (CContext* context, void* source, CContextSourceQueryFunc query,
@@ -203,16 +214,24 @@ static void c_context_task_list_free (CContextTask* task)
     }
 }
 
-static CContextSource* c_context_find_ready_source (CContext* context, int64_t* timeoutUs)
+static int c_context_source_priority (CContextSource* entry)
+{
+    return entry->priority == NULL ? 0 : entry->priority (entry->source);
+}
+
+static CContextSource* c_context_find_ready_source (CContext* context, int64_t* timeoutUs, int* priority,
+                                                    int maxPriority)
 {
     CContextSource** entries;
     CContextSource*  entry;
     CContextSource*  ready = NULL;
     size_t           count = 0;
     size_t           index;
-    bool             isReady;
+    int              readyPriority = INT_MAX;
 
     *timeoutUs = -1;
+    if (priority != NULL)
+        *priority = 0;
     c_internal_mutex_lock (&context->mutex);
     for (entry = context->sources; entry != NULL; entry = entry->next)
         ++count;
@@ -226,13 +245,30 @@ static CContextSource* c_context_find_ready_source (CContext* context, int64_t* 
         entries[index++] = c_context_source_ref (context, entry);
     c_internal_mutex_unlock (&context->mutex);
     for (index = 0; index < count; ++index) {
-        isReady = false;
-        if (entries[index]->query (entries[index]->source, timeoutUs, &isReady) && isReady && ready == NULL)
-            ready = entries[index];
-        else
+        int64_t sourceTimeoutUs = -1;
+        bool    isReady = false;
+        int     sourcePriority = c_context_source_priority (entries[index]);
+
+        if (sourcePriority > maxPriority) {
             c_context_source_unref (entries[index]);
+            continue;
+        }
+        if (entries[index]->query (entries[index]->source, &sourceTimeoutUs, &isReady)) {
+            if (sourceTimeoutUs >= 0 && (*timeoutUs < 0 || sourceTimeoutUs < *timeoutUs))
+                *timeoutUs = sourceTimeoutUs;
+            if (isReady && sourcePriority <= maxPriority && (ready == NULL || sourcePriority < readyPriority)) {
+                if (ready != NULL)
+                    c_context_source_unref (ready);
+                ready = entries[index];
+                readyPriority = sourcePriority;
+                continue;
+            }
+        }
+        c_context_source_unref (entries[index]);
     }
     c_free (entries);
+    if (ready != NULL && priority != NULL)
+        *priority = readyPriority;
     return ready;
 }
 
@@ -242,6 +278,44 @@ static bool c_context_dispatch_source (CContextSource* source)
 
     c_context_source_unref (source);
     return repeat;
+}
+
+static uint32_t c_context_timeout_ms_from_us (int64_t timeoutUs)
+{
+    return timeoutUs < 0 ? UINT32_MAX
+                         : (timeoutUs > (int64_t)UINT32_MAX * 1000 ? UINT32_MAX : (uint32_t)((timeoutUs + 999) / 1000));
+}
+
+static bool c_context_wait_poll (CContext* context, int64_t maxTimeoutUs)
+{
+    CPollFd* pollFds;
+    size_t   required = 0;
+    size_t   capacity;
+    int64_t  timeoutUs = -1;
+    uint32_t timeoutMs;
+    int      result;
+
+    if (c_context_query (context, INT_MAX, &timeoutUs, NULL, 0, &required) < 0)
+        return false;
+    capacity = required;
+    pollFds = capacity == 0 ? NULL : c_malloc_array (capacity, sizeof (*pollFds));
+    if (capacity != 0 && pollFds == NULL)
+        return false;
+    if (c_context_query (context, INT_MAX, &timeoutUs, pollFds, capacity, &required) < 0) {
+        c_free (pollFds);
+        return false;
+    }
+    if (maxTimeoutUs >= 0 && (timeoutUs < 0 || maxTimeoutUs < timeoutUs))
+        timeoutUs = maxTimeoutUs;
+    timeoutMs = c_context_timeout_ms_from_us (timeoutUs);
+    result = context->pollFunc != NULL ? context->pollFunc (pollFds, capacity, timeoutMs, context->pollUserData)
+                                       : c_poll_wait (pollFds, capacity, timeoutMs);
+    if (result >= 0 && capacity != 0 && pollFds[0].revents != 0)
+        (void)c_wakeup_consume (&context->wakeup);
+    c_free (pollFds);
+    if (result < 0)
+        return false;
+    return true;
 }
 
 CContext* c_context_new (void)
@@ -380,6 +454,8 @@ bool c_context_iteration (CContext* context, bool mayBlock)
     CContextTask*   task;
     CContextSource* source;
     int64_t         timeoutUs;
+    int             taskPriority;
+    int             maxSourcePriority;
 
     if (context == NULL) {
         errno = EINVAL;
@@ -388,7 +464,17 @@ bool c_context_iteration (CContext* context, bool mayBlock)
     for (;;) {
         c_internal_mutex_lock (&context->mutex);
         (void)c_wakeup_consume (&context->wakeup);
-        if (context->head != NULL) {
+        taskPriority = context->head == NULL ? INT_MAX : context->head->priority;
+        c_internal_mutex_unlock (&context->mutex);
+        maxSourcePriority = taskPriority == INT_MIN ? INT_MIN : taskPriority - 1;
+        source =
+            taskPriority == INT_MIN ? NULL : c_context_find_ready_source (context, &timeoutUs, NULL, maxSourcePriority);
+        if (source != NULL) {
+            (void)c_context_dispatch_source (source);
+            return true;
+        }
+        c_internal_mutex_lock (&context->mutex);
+        if (context->head != NULL && context->head->priority == taskPriority) {
             task = context->head;
             context->head = task->next;
             c_internal_mutex_unlock (&context->mutex);
@@ -403,24 +489,15 @@ bool c_context_iteration (CContext* context, bool mayBlock)
             return false;
         }
         c_internal_mutex_unlock (&context->mutex);
-        source = c_context_find_ready_source (context, &timeoutUs);
+        source = c_context_find_ready_source (context, &timeoutUs, NULL, INT_MAX);
         if (source != NULL) {
             (void)c_context_dispatch_source (source);
             return true;
         }
         if (!mayBlock)
             return false;
-        c_internal_mutex_lock (&context->mutex);
-        if (context->head == NULL && !context->closed) {
-            if (timeoutUs < 0)
-                c_internal_condition_wait (&context->condition, &context->mutex);
-            else {
-                uint32_t timeoutMs =
-                    timeoutUs > (int64_t)UINT32_MAX * 1000 ? UINT32_MAX : (uint32_t)((timeoutUs + 999) / 1000);
-                (void)c_internal_condition_wait_timeout (&context->condition, &context->mutex, timeoutMs);
-            }
-        }
-        c_internal_mutex_unlock (&context->mutex);
+        if (!c_context_wait_poll (context, timeoutUs))
+            return false;
     }
 }
 
@@ -428,10 +505,11 @@ bool c_context_iteration_timeout (CContext* context, uint32_t timeoutMs)
 {
     CContextTask*   task;
     CContextSource* source;
-    int             waitResult;
     int64_t         nowUs;
     int64_t         deadlineUs;
     int64_t         sourceTimeoutUs;
+    int             taskPriority;
+    int             maxSourcePriority;
 
     if (context == NULL) {
         errno = EINVAL;
@@ -446,7 +524,18 @@ bool c_context_iteration_timeout (CContext* context, uint32_t timeoutMs)
     for (;;) {
         c_internal_mutex_lock (&context->mutex);
         (void)c_wakeup_consume (&context->wakeup);
-        if (context->head != NULL) {
+        taskPriority = context->head == NULL ? INT_MAX : context->head->priority;
+        c_internal_mutex_unlock (&context->mutex);
+        maxSourcePriority = taskPriority == INT_MIN ? INT_MIN : taskPriority - 1;
+        source = taskPriority == INT_MIN
+                     ? NULL
+                     : c_context_find_ready_source (context, &sourceTimeoutUs, NULL, maxSourcePriority);
+        if (source != NULL) {
+            (void)c_context_dispatch_source (source);
+            return true;
+        }
+        c_internal_mutex_lock (&context->mutex);
+        if (context->head != NULL && context->head->priority == taskPriority) {
             task = context->head;
             context->head = task->next;
             c_internal_mutex_unlock (&context->mutex);
@@ -462,7 +551,7 @@ bool c_context_iteration_timeout (CContext* context, uint32_t timeoutMs)
         }
         c_internal_mutex_unlock (&context->mutex);
 
-        source = c_context_find_ready_source (context, &sourceTimeoutUs);
+        source = c_context_find_ready_source (context, &sourceTimeoutUs, NULL, INT_MAX);
         if (source != NULL) {
             (void)c_context_dispatch_source (source);
             return true;
@@ -470,8 +559,7 @@ bool c_context_iteration_timeout (CContext* context, uint32_t timeoutMs)
         if (c_time_monotonic_us (&nowUs) != 0)
             return false;
         {
-            int64_t  remainingUs = deadlineUs - nowUs;
-            uint32_t remainingMs;
+            int64_t remainingUs = deadlineUs - nowUs;
 
             if (remainingUs <= 0) {
                 errno = ETIMEDOUT;
@@ -479,18 +567,8 @@ bool c_context_iteration_timeout (CContext* context, uint32_t timeoutMs)
             }
             if (sourceTimeoutUs >= 0 && sourceTimeoutUs < remainingUs)
                 remainingUs = sourceTimeoutUs;
-            remainingMs =
-                remainingUs > (int64_t)UINT32_MAX * 1000 ? UINT32_MAX : (uint32_t)((remainingUs + 999) / 1000);
-            c_internal_mutex_lock (&context->mutex);
-            if (context->head == NULL && !context->closed) {
-                waitResult = c_internal_condition_wait_timeout (&context->condition, &context->mutex, remainingMs);
-                if (waitResult < 0) {
-                    c_internal_mutex_unlock (&context->mutex);
-                    errno = EIO;
-                    return false;
-                }
-            }
-            c_internal_mutex_unlock (&context->mutex);
+            if (!c_context_wait_poll (context, remainingUs))
+                return false;
         }
     }
 }
@@ -510,7 +588,7 @@ bool c_context_pending (const CContext* context)
     c_internal_mutex_unlock ((CInternalMutex*)&context->mutex);
     if (result)
         return true;
-    source = c_context_find_ready_source ((CContext*)context, &timeoutUs);
+    source = c_context_find_ready_source ((CContext*)context, &timeoutUs, NULL, INT_MAX);
     if (source == NULL)
         return false;
     c_context_source_unref (source);
@@ -520,6 +598,8 @@ bool c_context_pending (const CContext* context)
 bool c_context_prepare (CContext* context, int* priority, bool* ready, int64_t* timeoutUs)
 {
     CContextSource* source;
+    int             taskPriority = INT_MAX;
+    int             sourcePriority = 0;
 
     if (context == NULL || priority == NULL || ready == NULL || timeoutUs == NULL) {
         errno = EINVAL;
@@ -529,12 +609,17 @@ bool c_context_prepare (CContext* context, int* priority, bool* ready, int64_t* 
     *ready = false;
     *timeoutUs = -1;
     c_internal_mutex_lock (&context->mutex);
-    if (context->head != NULL)
+    if (context->head != NULL) {
         *ready = true;
+        taskPriority = context->head->priority;
+        *priority = taskPriority;
+    }
     c_internal_mutex_unlock (&context->mutex);
-    source = c_context_find_ready_source (context, timeoutUs);
+    source = c_context_find_ready_source (context, timeoutUs, &sourcePriority, INT_MAX);
     if (source != NULL) {
         *ready = true;
+        if (taskPriority == INT_MAX || sourcePriority < taskPriority)
+            *priority = sourcePriority;
         c_context_source_unref (source);
     }
     return true;
@@ -578,7 +663,13 @@ int c_context_query (CContext* context, int priority, int64_t* timeoutUs, CPollF
         int64_t sourceTimeoutUs = -1;
         bool    sourceReady = false;
         size_t  sourceRequired = 0;
+        int     sourcePriority;
         entry = entries[index];
+        sourcePriority = c_context_source_priority (entry);
+        if (sourcePriority > priority) {
+            c_context_source_unref (entry);
+            continue;
+        }
         if (entry->query (entry->source, &sourceTimeoutUs, &sourceReady)) {
             if (sourceReady)
                 *timeoutUs = 0;
@@ -610,22 +701,27 @@ int c_context_query (CContext* context, int priority, int64_t* timeoutUs, CPollF
 
 bool c_context_check (CContext* context, int priority, const CPollFd* fds, size_t count, bool* ready)
 {
-    int64_t timeoutUs;
-    size_t  index;
+    CContextSource* source;
+    int64_t         timeoutUs;
+    size_t          index;
 
     if (context == NULL || ready == NULL || (count != 0 && fds == NULL)) {
         errno = EINVAL;
         return false;
     }
-    (void)priority;
     *ready = false;
     for (index = 0; index < count; ++index)
         if (fds[index].revents != 0)
             *ready = true;
-    if (c_context_pending (context))
+    c_internal_mutex_lock (&context->mutex);
+    if (context->head != NULL && context->head->priority <= priority)
         *ready = true;
-    if (c_context_prepare (context, &(int){0}, ready, &timeoutUs) == false)
-        return false;
+    c_internal_mutex_unlock (&context->mutex);
+    source = c_context_find_ready_source (context, &timeoutUs, NULL, priority);
+    if (source != NULL) {
+        *ready = true;
+        c_context_source_unref (source);
+    }
     return true;
 }
 
@@ -765,7 +861,7 @@ int c_context_poll (CContext* context, CPollFd* fds, size_t count, uint32_t time
     pending = context->head != NULL;
     c_internal_mutex_unlock (&context->mutex);
     if (!pending) {
-        source = c_context_find_ready_source (context, &(int64_t){0});
+        source = c_context_find_ready_source (context, &(int64_t){0}, NULL, INT_MAX);
         pending = source != NULL;
         if (source != NULL)
             c_context_source_unref (source);

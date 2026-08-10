@@ -18,6 +18,7 @@ typedef bool (*CContextSourceQueryFunc) (void* source, int64_t* timeoutUs, bool*
 typedef bool (*CContextSourceDispatchFunc) (void* source);
 typedef bool (*CContextSourcePollFunc) (void* source, CPollFd* pollFd);
 typedef int (*CContextSourcePollManyFunc) (void* source, CPollFd* fds, size_t capacity, size_t* required);
+typedef int (*CContextSourcePriorityFunc) (void* source);
 typedef void (*CContextSourceRefFunc) (void* source);
 typedef int (*CContextPollFunc) (CPollFd* fds, size_t count, uint32_t timeoutMs, void* userData);
 
@@ -47,6 +48,11 @@ C_API bool c_context_source_register_full_many (CContext* context, void* source,
                                                 CContextSourceDispatchFunc dispatch,
                                                 CContextSourcePollManyFunc pollMany, CContextSourceRefFunc ref,
                                                 CContextSourceRefFunc unref);
+C_API bool c_context_source_register_full_many_priority (CContext* context, void* source, CContextSourceQueryFunc query,
+                                                         CContextSourceDispatchFunc dispatch,
+                                                         CContextSourcePollManyFunc pollMany,
+                                                         CContextSourcePriorityFunc priority, CContextSourceRefFunc ref,
+                                                         CContextSourceRefFunc unref);
 C_API bool c_context_source_unregister (CContext* context, void* source);
 
 /** @brief 创建线程安全的任务 Context。 */

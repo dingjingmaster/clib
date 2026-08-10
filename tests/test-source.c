@@ -244,6 +244,14 @@ typedef struct
     int          value;
 } SourceOrderArg;
 
+#if !defined(_WIN32)
+typedef struct
+{
+    int      writeFd;
+    uint32_t delayMs;
+} DelayedPipeWrite;
+#endif
+
 static void record_invoked_task (void* userData)
 {
     int* count = (int*)userData;
@@ -258,6 +266,22 @@ static bool record_source_order (void* userData)
     argument->order->values[argument->order->count++] = argument->value;
     return false;
 }
+
+static bool record_extended_source_order (CSource* source, void* userData)
+{
+    (void)source;
+    return record_source_order (userData);
+}
+
+#if !defined(_WIN32)
+static void delayed_pipe_write (void* userData)
+{
+    DelayedPipeWrite* state = (DelayedPipeWrite*)userData;
+
+    wait_milliseconds (state->delayMs);
+    assert (write (state->writeFd, "z", 1) == 1);
+}
+#endif
 
 static bool request_repeat (void* userData)
 {
@@ -673,6 +697,39 @@ int main (void)
         assert (close (descriptors[1]) == 0);
         assert (close (secondDescriptors[0]) == 0);
         assert (close (secondDescriptors[1]) == 0);
+    }
+    {
+        CSourceFuncs     funcs = {funcs_prepare_wait, NULL, funcs_dispatch_once, NULL};
+        CPollFd          pollFd;
+        DelayedPipeWrite writeState;
+        CThread*         writer;
+        int              descriptors[2];
+        int              pollCount = 0;
+        int64_t          startUs;
+        int64_t          endUs;
+
+        assert (pipe (descriptors) == 0);
+        source = c_source_new (context, &funcs, &pollCount);
+        assert (source != NULL);
+        pollFd.handle = descriptors[0];
+        pollFd.events = C_POLL_IN;
+        pollFd.revents = 0;
+        assert (c_source_add_poll (source, &pollFd));
+        writeState.writeFd = descriptors[1];
+        writeState.delayMs = 20;
+        writer = c_thread_new (delayed_pipe_write, &writeState);
+        assert (writer != NULL);
+        assert (c_time_monotonic_us (&startUs) == 0);
+        assert (c_context_iteration (context, true));
+        assert (c_time_monotonic_us (&endUs) == 0);
+        assert (pollCount == 1);
+        assert (endUs - startUs < 250000);
+        assert (c_thread_join (writer));
+        assert (c_thread_free (writer));
+        assert (c_source_remove_poll (source, &pollFd));
+        assert (c_source_destroy (source));
+        assert (close (descriptors[0]) == 0);
+        assert (close (descriptors[1]) == 0);
     }
     {
         CSourceFuncs   funcs = {funcs_prepare_wait, NULL, funcs_dispatch_once, NULL};
@@ -1204,6 +1261,31 @@ int main (void)
         assert (order.count == 2 && order.values[0] == 1 && order.values[1] == 2);
         assert (c_source_destroy (firstSource));
         assert (c_source_destroy (secondSource));
+    }
+    {
+        CSourceFuncs   funcs = {funcs_prepare_ready, NULL, record_extended_source_order, NULL};
+        SourceOrder    order = {{0, 0}, 0};
+        SourceOrderArg high = {&order, 1};
+        SourceOrderArg low = {&order, 2};
+        CSource*       highSource;
+        CSource*       lowSource;
+        int            priority;
+        bool           ready;
+        int64_t        timeoutUs;
+
+        highSource = c_source_new (context, &funcs, &high);
+        assert (highSource != NULL);
+        assert (c_source_set_priority (highSource, -10));
+        lowSource = c_source_new (context, &funcs, &low);
+        assert (lowSource != NULL);
+        assert (c_source_set_priority (lowSource, 10));
+        assert (c_context_prepare (context, &priority, &ready, &timeoutUs));
+        assert (ready && priority == -10);
+        assert (c_context_iteration (context, false));
+        assert (c_context_iteration (context, false));
+        assert (order.count == 2 && order.values[0] == 1 && order.values[1] == 2);
+        assert (c_source_destroy (highSource));
+        assert (c_source_destroy (lowSource));
     }
     assert (c_context_free (context));
 

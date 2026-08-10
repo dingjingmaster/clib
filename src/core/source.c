@@ -61,6 +61,7 @@ static uint32_t c_source_next_id (void)
 
 static void     c_source_release (CSource* source);
 static uint32_t c_source_encode_priority (int priority);
+static int      c_source_priority_value (const CSource* source);
 
 static void c_source_dispatch_state_init (void* userData)
 {
@@ -405,6 +406,11 @@ static int c_source_context_poll_many (void* userData, CPollFd* fds, size_t capa
     }
     *required = count;
     return 0;
+}
+
+static int c_source_context_priority (void* userData)
+{
+    return c_source_priority_value ((const CSource*)userData);
 }
 
 static bool c_source_native_idle_prepare (CSource* source, int64_t* timeoutUs, void* userData)
@@ -1038,9 +1044,9 @@ CSource* c_source_new_extended_full (CContext* context, CSourcePrepareFunc prepa
     c_internal_atomic_uint32_init (&source->destroyed, 0);
     c_internal_atomic_uint32_init (&source->refs, 1);
     c_internal_atomic_uint32_init (&source->priority, c_source_encode_priority (0));
-    if (!c_context_source_register_full_many (context, source, c_source_context_query, c_source_context_dispatch,
-                                              c_source_context_poll_many, c_source_ref_callback,
-                                              c_source_unref_callback)) {
+    if (!c_context_source_register_full_many_priority (
+            context, source, c_source_context_query, c_source_context_dispatch, c_source_context_poll_many,
+            c_source_context_priority, c_source_ref_callback, c_source_unref_callback)) {
         c_source_release (source);
         return NULL;
     }
@@ -1256,9 +1262,9 @@ uint32_t c_source_attach_to_context (CSource* source, CContext* context)
     }
     if (!source->registered) {
         source->context = target;
-        if (!c_context_source_register_full_many (target, source, c_source_context_query, c_source_context_dispatch,
-                                                  c_source_context_poll_many, c_source_ref_callback,
-                                                  c_source_unref_callback)) {
+        if (!c_context_source_register_full_many_priority (
+                target, source, c_source_context_query, c_source_context_dispatch, c_source_context_poll_many,
+                c_source_context_priority, c_source_ref_callback, c_source_unref_callback)) {
             c_internal_atomic_uint32_store (&source->attached, 0);
             source->context = NULL;
             return 0;
