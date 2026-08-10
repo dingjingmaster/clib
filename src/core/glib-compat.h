@@ -982,11 +982,6 @@ static inline GSource* g_timeout_source_new_seconds (guint interval)
     return c_timeout_source_new_seconds (interval);
 }
 
-static inline GSource* g_child_watch_source_new (GPid pid)
-{
-    return c_child_watch_pid_source_new (pid);
-}
-
 typedef struct
 {
     GSourceOnceFunc func;
