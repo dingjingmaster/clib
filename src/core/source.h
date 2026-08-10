@@ -19,6 +19,7 @@ typedef void (*CChildSourceFunc) (int exitCode, void* userData);
 typedef bool (*CSourcePrepareFunc) (CSource* source, int64_t* timeoutUs, void* userData);
 typedef bool (*CSourceCheckFunc) (CSource* source, void* userData);
 typedef bool (*CSourceDispatchFunc) (CSource* source, void* userData);
+typedef bool (*CSourceCallbackDispatchFunc) (CSource* source, CSourceFunc callback, void* callbackData, void* userData);
 typedef void (*CSourceDestroyNotify) (void* userData);
 typedef void (*CSourceDisposeFunc) (CSource* source, void* userData);
 typedef void (*CSourceFinalizeFunc) (CSource* source, void* userData);
@@ -32,6 +33,14 @@ typedef struct
     CSourceDispatchFunc dispatch;
     CSourceFinalizeFunc finalize;
 } CSourceFuncs;
+
+typedef struct
+{
+    CSourcePrepareFunc          prepare;
+    CSourceCheckFunc            check;
+    CSourceCallbackDispatchFunc dispatch;
+    CSourceFinalizeFunc         finalize;
+} CSourceCallbackSourceFuncs;
 
 typedef struct
 {
@@ -58,6 +67,8 @@ C_API CSource* c_source_new_extended (CContext* context, CSourcePrepareFunc prep
 C_API CSource* c_source_new_extended_full (CContext* context, CSourcePrepareFunc prepare, CSourceCheckFunc check,
                                            CSourceDispatchFunc dispatch, void* userData,
                                            CSourceDestroyNotify destroyNotify);
+C_API CSource* c_source_new_callback (CContext* context, const CSourceCallbackSourceFuncs* funcs, void* userData,
+                                      CSourceDestroyNotify destroyNotify);
 /** @brief 以 GLib 风格函数表创建 Source；函数表生命周期必须覆盖 Source 生命周期。 */
 C_API CSource* c_source_new (CContext* context, const CSourceFuncs* funcs, void* userData);
 C_API bool     c_source_set_funcs (CSource* source, const CSourceFuncs* funcs);

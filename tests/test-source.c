@@ -101,9 +101,53 @@ static bool extended_dispatch (CSource* source, void* userData)
     return false;
 }
 
+typedef struct
+{
+    int prepares;
+    int dispatches;
+    int callbacks;
+    int destroyed;
+} CallbackSourceState;
+
+static bool callback_source_prepare (CSource* source, int64_t* timeoutUs, void* userData)
+{
+    CallbackSourceState* state = (CallbackSourceState*)userData;
+
+    assert (source != NULL);
+    ++state->prepares;
+    *timeoutUs = 0;
+    return true;
+}
+
+static bool callback_source_dispatch (CSource* source, CSourceFunc callback, void* callbackData, void* userData)
+{
+    CallbackSourceState* state = (CallbackSourceState*)userData;
+
+    assert (source != NULL);
+    assert (callback != NULL);
+    assert (callbackData == state);
+    ++state->dispatches;
+    return callback (callbackData);
+}
+
+static bool callback_source_run (void* userData)
+{
+    CallbackSourceState* state = (CallbackSourceState*)userData;
+
+    ++state->callbacks;
+    return false;
+}
+
 static void extended_destroy (void* userData)
 {
     *(int*)userData += 100;
+}
+
+static void callback_source_destroy (void* userData)
+{
+    CallbackSourceState* state = (CallbackSourceState*)userData;
+
+    ++state->destroyed;
 }
 
 static void source_dispose (CSource* source, void* userData)
@@ -1001,6 +1045,24 @@ int main (void)
         assert (c_context_iteration (context, true));
         assert (nativeCount == 1);
         c_source_unref (source);
+    }
+    assert (c_context_free (context));
+
+    context = c_context_new ();
+    assert (context != NULL);
+    {
+        CallbackSourceState        state = {0, 0, 0, 0};
+        CSourceCallbackSourceFuncs funcs = {callback_source_prepare, NULL, callback_source_dispatch, NULL};
+
+        source = c_source_new_callback (context, &funcs, &state, callback_source_destroy);
+        assert (source != NULL);
+        assert (c_source_set_callback (source, callback_source_run, &state, NULL));
+        assert (c_context_iteration (context, true));
+        assert (state.prepares > 0);
+        assert (state.dispatches == 1);
+        assert (state.callbacks == 1);
+        assert (c_source_destroy (source));
+        assert (state.destroyed == 1);
     }
     assert (c_context_free (context));
 

@@ -5,7 +5,8 @@
 
 int main (void)
 {
-    CSource* source;
+    CSource*                   source;
+    CSourceCallbackSourceFuncs callbackFuncs = {0};
 
     errno = 0;
     assert (!c_source_set_name_by_id (0, "source") && errno == EINVAL);
@@ -35,6 +36,8 @@ int main (void)
     assert (c_source_dup_context (NULL) == NULL && errno == EINVAL);
     errno = 0;
     assert (!c_source_set_callback_indirect (NULL, NULL, NULL) && errno == EINVAL);
+    errno = 0;
+    assert (c_source_new_callback (NULL, &callbackFuncs, NULL, NULL) == NULL && errno == EINVAL);
     errno = 0;
     assert (c_source_attach_to_context (NULL, NULL) == 0 && errno == EINVAL);
     source = c_idle_source_new ();

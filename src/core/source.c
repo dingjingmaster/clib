@@ -136,36 +136,42 @@ struct _CSource
     bool                  signalSource;
     int                   signalNumber;
     void (*oldSignalHandler) (int);
-    CProcess*             process;
-    CChildSourceFunc      childFunc;
-    int                   exitCode;
-    bool                  periodic;
-    CInternalMutex        callbackMutex;
-    CInternalCondition    callbackCondition;
-    bool                  callbackDone;
-    bool                  callbackInFlight;
-    bool                  callbackRepeat;
-    bool                  manual;
-    bool                  once;
-    bool                  canRecurse;
-    bool                  customPoll;
-    short                 pollEvents;
-    CPollFd*              addedPollFd;
-    bool                  unixPollActive;
-    CPollFd               unixPollFd;
-    CSourceChildLink*     children;
-    bool                  extended;
-    const CSourceFuncs*   funcs;
-    CSourcePrepareFunc    prepare;
-    CSourceCheckFunc      check;
-    CSourceDispatchFunc   dispatch;
-    CSourceDestroyNotify  destroyNotify;
-    void*                 destroyData;
-    CSourceDisposeFunc    dispose;
-    void*                 disposeData;
-    CInternalAtomicUint32 attached;
-    int64_t               readyTimeUs;
-    bool                  registered;
+    CProcess*                         process;
+    CChildSourceFunc                  childFunc;
+    int                               exitCode;
+    bool                              periodic;
+    CInternalMutex                    callbackMutex;
+    CInternalCondition                callbackCondition;
+    bool                              callbackDone;
+    bool                              callbackInFlight;
+    bool                              callbackRepeat;
+    bool                              manual;
+    bool                              once;
+    bool                              canRecurse;
+    bool                              customPoll;
+    short                             pollEvents;
+    CPollFd*                          addedPollFd;
+    bool                              unixPollActive;
+    CPollFd                           unixPollFd;
+    CSourceChildLink*                 children;
+    bool                              extended;
+    const CSourceFuncs*               funcs;
+    const CSourceCallbackSourceFuncs* callbackFuncs;
+    CSourcePrepareFunc                prepare;
+    CSourceCheckFunc                  check;
+    CSourceDispatchFunc               dispatch;
+    CSourceCallbackDispatchFunc       callbackDispatch;
+    bool                              callbackAware;
+    void*                             callbackData;
+    CSourceDestroyNotify              callbackDestroyNotify;
+    void*                             callbackDestroyData;
+    CSourceDestroyNotify              destroyNotify;
+    void*                             destroyData;
+    CSourceDisposeFunc                dispose;
+    void*                             disposeData;
+    CInternalAtomicUint32             attached;
+    int64_t                           readyTimeUs;
+    bool                              registered;
 };
 
 typedef struct _CSourceRegistryEntry
@@ -564,6 +570,10 @@ static void c_source_release (CSource* source)
         }
         if (source->funcs != NULL && source->funcs->finalize != NULL)
             source->funcs->finalize (source, source->userData);
+        if (source->callbackFuncs != NULL && source->callbackFuncs->finalize != NULL)
+            source->callbackFuncs->finalize (source, source->userData);
+        if (source->callbackDestroyNotify != NULL)
+            source->callbackDestroyNotify (source->callbackDestroyData);
         if (source->dispose != NULL)
             source->dispose (source, source->disposeData);
         if (source->destroyNotify != NULL)
@@ -971,6 +981,34 @@ CSource* c_source_new_extended_full (CContext* context, CSourcePrepareFunc prepa
     return c_source_registry_add (source);
 }
 
+static bool c_source_callback_aware_dispatch (CSource* source, void* userData)
+{
+    if (source->callbackDispatch == NULL || source->func == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    return source->callbackDispatch (source, source->func, source->callbackData, userData);
+}
+
+CSource* c_source_new_callback (CContext* context, const CSourceCallbackSourceFuncs* funcs, void* userData,
+                                CSourceDestroyNotify destroyNotify)
+{
+    CSource* source;
+
+    if (funcs == NULL || funcs->dispatch == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    source = c_source_new_extended_full (context, funcs->prepare, funcs->check, c_source_callback_aware_dispatch,
+                                         userData, destroyNotify);
+    if (source == NULL)
+        return NULL;
+    source->callbackAware = true;
+    source->callbackFuncs = funcs;
+    source->callbackDispatch = funcs->dispatch;
+    return source;
+}
+
 CSource* c_source_new (CContext* context, const CSourceFuncs* funcs, void* userData)
 {
     CSource* source;
@@ -1013,6 +1051,15 @@ bool c_source_set_callback (CSource* source, CSourceFunc func, void* userData, C
     if (c_internal_atomic_uint32_load (&source->active) == 0) {
         errno = EPIPE;
         return false;
+    }
+    if (source->callbackAware) {
+        if (source->callbackDestroyNotify != NULL && source->callbackData != userData)
+            source->callbackDestroyNotify (source->callbackDestroyData);
+        source->func = func;
+        source->callbackData = userData;
+        source->callbackDestroyNotify = destroyNotify;
+        source->callbackDestroyData = userData;
+        return true;
     }
     if (source->destroyNotify != NULL && source->userData != userData)
         source->destroyNotify (source->destroyData);
