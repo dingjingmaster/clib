@@ -109,6 +109,13 @@ typedef struct
     int destroyed;
 } CallbackSourceState;
 
+typedef struct
+{
+    CContext* context;
+    int       dispatches;
+    int       nestedIterations;
+} NestedIterationState;
+
 static bool callback_source_prepare (CSource* source, int64_t* timeoutUs, void* userData)
 {
     CallbackSourceState* state = (CallbackSourceState*)userData;
@@ -130,11 +137,33 @@ static bool callback_source_dispatch (CSource* source, CSourceFunc callback, voi
     return callback (callbackData);
 }
 
+static bool callback_source_dispatch_allows_null (CSource* source, CSourceFunc callback, void* callbackData,
+                                                  void* userData)
+{
+    CallbackSourceState* state = (CallbackSourceState*)userData;
+
+    assert (source != NULL);
+    assert (callback == NULL);
+    assert (callbackData == NULL);
+    ++state->dispatches;
+    return false;
+}
+
 static bool callback_source_run (void* userData)
 {
     CallbackSourceState* state = (CallbackSourceState*)userData;
 
     ++state->callbacks;
+    return false;
+}
+
+static bool nested_iteration_callback (void* userData)
+{
+    NestedIterationState* state = (NestedIterationState*)userData;
+
+    ++state->dispatches;
+    if (state->dispatches == 1 && c_context_iteration (state->context, false))
+        ++state->nestedIterations;
     return false;
 }
 
@@ -1063,6 +1092,55 @@ int main (void)
         assert (state.callbacks == 1);
         assert (c_source_destroy (source));
         assert (state.destroyed == 1);
+    }
+    assert (c_context_free (context));
+
+    context = c_context_new ();
+    assert (context != NULL);
+    {
+        CallbackSourceState        state = {0, 0, 0, 0};
+        CSourceCallbackSourceFuncs funcs = {callback_source_prepare, NULL, callback_source_dispatch_allows_null, NULL};
+
+        source = c_source_new_callback (context, &funcs, &state, NULL);
+        assert (source != NULL);
+        assert (c_context_iteration (context, true));
+        assert (state.prepares > 0);
+        assert (state.dispatches == 1);
+        assert (state.callbacks == 0);
+        assert (c_source_destroy (source));
+    }
+    assert (c_context_free (context));
+
+    context = c_context_new ();
+    assert (context != NULL);
+    {
+        NestedIterationState state = {context, 0, 0};
+
+        source = c_idle_source_new ();
+        assert (source != NULL);
+        assert (c_source_set_callback (source, nested_iteration_callback, &state, NULL));
+        assert (c_source_attach_to_context (source, context) != 0);
+        assert (c_context_iteration (context, false));
+        assert (state.dispatches == 1);
+        assert (state.nestedIterations == 0);
+        c_source_unref (source);
+    }
+    assert (c_context_free (context));
+
+    context = c_context_new ();
+    assert (context != NULL);
+    {
+        NestedIterationState state = {context, 0, 0};
+
+        source = c_idle_source_new ();
+        assert (source != NULL);
+        assert (c_source_set_callback (source, nested_iteration_callback, &state, NULL));
+        assert (c_source_set_can_recurse (source, true));
+        assert (c_source_attach_to_context (source, context) != 0);
+        assert (c_context_iteration (context, false));
+        assert (state.dispatches == 2);
+        assert (state.nestedIterations == 1);
+        c_source_unref (source);
     }
     assert (c_context_free (context));
 

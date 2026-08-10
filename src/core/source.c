@@ -170,6 +170,7 @@ struct _CSource
     CSourceDisposeFunc                dispose;
     void*                             disposeData;
     CInternalAtomicUint32             attached;
+    CInternalAtomicUint32             dispatching;
     int64_t                           readyTimeUs;
     bool                              registered;
 };
@@ -340,6 +341,10 @@ static bool c_source_context_query (void* userData, int64_t* timeoutUs, bool* re
         *ready = false;
         return true;
     }
+    if (!source->canRecurse && c_internal_atomic_uint32_load (&source->dispatching) != 0) {
+        *ready = false;
+        return true;
+    }
     return c_source_query (source, timeoutUs, ready);
 }
 
@@ -352,9 +357,11 @@ static bool c_source_context_dispatch (void* userData)
 
     if (c_internal_atomic_uint32_load (&source->active) == 0)
         return false;
+    (void)c_internal_atomic_uint32_fetch_add (&source->dispatching, 1);
     dispatchState = c_source_dispatch_push (source, &previousSource);
     repeat = source->dispatch (source, source->userData);
     c_source_dispatch_pop (dispatchState, previousSource);
+    (void)c_internal_atomic_uint32_fetch_add (&source->dispatching, UINT32_MAX);
     if (!repeat)
         (void)c_internal_atomic_uint32_store (&source->attached, 0);
     return repeat;
@@ -983,7 +990,7 @@ CSource* c_source_new_extended_full (CContext* context, CSourcePrepareFunc prepa
 
 static bool c_source_callback_aware_dispatch (CSource* source, void* userData)
 {
-    if (source->callbackDispatch == NULL || source->func == NULL) {
+    if (source->callbackDispatch == NULL) {
         errno = EINVAL;
         return false;
     }
