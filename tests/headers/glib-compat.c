@@ -25,6 +25,40 @@ static void child_watch_cb (GPid pid, gint status, gpointer data)
     *value = status;
 }
 
+typedef struct
+{
+    gint value;
+    gint unrefs;
+} IndirectCompatState;
+
+static void indirect_compat_ref (gpointer data)
+{
+    (void)data;
+}
+
+static void indirect_compat_unref (gpointer data)
+{
+    IndirectCompatState* state = (IndirectCompatState*)data;
+
+    ++state->unrefs;
+}
+
+static gboolean indirect_compat_run (gpointer data)
+{
+    IndirectCompatState* state = (IndirectCompatState*)data;
+
+    ++state->value;
+    return FALSE;
+}
+
+static gboolean indirect_compat_get (gpointer callbackData, GSource* source, GSourceFunc* func, gpointer* data)
+{
+    (void)source;
+    *func = indirect_compat_run;
+    *data = callbackData;
+    return TRUE;
+}
+
 static gint compare_int_ptr (gconstpointer left, gconstpointer right)
 {
     const gint* leftValue = (const gint*)left;
@@ -120,6 +154,8 @@ int main (void)
     };
     gint idleCount = 0;
     guint64 sourceTimeNs;
+    IndirectCompatState indirectState = {0, 0};
+    GSourceCallbackFuncs indirectFuncs = {indirect_compat_ref, indirect_compat_unref, indirect_compat_get};
     gint one = 1;
     gint two = 2;
     gint three = 3;
@@ -382,6 +418,27 @@ int main (void)
     sourceId = g_idle_add (idle_cb, &idleCount);
     if (sourceId == 0 || !g_idle_remove_by_data (&idleCount))
         return 39;
+    sourceId = g_idle_add (idle_cb, &idleCount);
+    if (sourceId == 0)
+        return 40;
+    g_clear_handle_id (&sourceId, g_source_remove);
+    if (sourceId != 0)
+        return 41;
+    sourceId = g_idle_add (idle_cb, &idleCount);
+    if (sourceId == 0 || !g_source_remove (g_steal_handle_id (&sourceId)) || sourceId != 0)
+        return 42;
+    sourceId = g_idle_add (idle_cb, &idleCount);
+    if (sourceId == 0 || !g_source_remove_by_user_data (&idleCount))
+        return 43;
+    source = c_source_new_custom (context, idle_cb, &idleCount);
+    if (source == NULL)
+        return 44;
+    g_source_set_callback_indirect (source, &indirectState, &indirectFuncs);
+    if (!c_source_trigger (source) || !g_main_context_iteration (context, TRUE) || indirectState.value != 1)
+        return 45;
+    g_source_destroy (source);
+    if (indirectState.unrefs != 1)
+        return 46;
     if (g_child_watch_add (childPid, child_watch_cb, &idleCount) != 0)
         return 37;
     g_main_context_unref (context);

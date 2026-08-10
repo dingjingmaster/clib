@@ -173,6 +173,12 @@ typedef struct _CSourceRegistryEntry
     struct _CSourceRegistryEntry* next;
 } CSourceRegistryEntry;
 
+typedef struct
+{
+    void*                       callbackData;
+    const CSourceCallbackFuncs* callbackFuncs;
+} CSourceIndirectCallback;
+
 static CSourceRegistryEntry* gsSourceRegistry;
 
 static void c_source_registry_init (void* userData)
@@ -292,6 +298,29 @@ static bool c_source_registry_match_funcs_user_data (const CSource* source, void
     const CSourceFuncsUserDataMatch* match = (const CSourceFuncsUserDataMatch*)userData;
 
     return source->funcs == match->funcs && source->userData == match->userData;
+}
+
+static bool c_source_indirect_dispatch (void* userData)
+{
+    CSourceIndirectCallback* indirect = (CSourceIndirectCallback*)userData;
+    CSourceFunc              func = NULL;
+    void*                    callbackUserData = NULL;
+
+    if (!indirect->callbackFuncs->get (indirect->callbackData, c_source_get_current (), &func, &callbackUserData) ||
+        func == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    return func (callbackUserData);
+}
+
+static void c_source_indirect_destroy (void* userData)
+{
+    CSourceIndirectCallback* indirect = (CSourceIndirectCallback*)userData;
+
+    if (indirect->callbackFuncs->unref != NULL)
+        indirect->callbackFuncs->unref (indirect->callbackData);
+    c_free (indirect);
 }
 
 static void c_source_dispatch (void* userData);
@@ -906,6 +935,26 @@ bool c_source_set_callback (CSource* source, CSourceFunc func, void* userData, C
     return true;
 }
 
+bool c_source_set_callback_indirect (CSource* source, void* callbackData, const CSourceCallbackFuncs* callbackFuncs)
+{
+    CSourceIndirectCallback* indirect;
+
+    if (source == NULL || callbackData == NULL || callbackFuncs == NULL || callbackFuncs->get == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    indirect = (CSourceIndirectCallback*)c_malloc (sizeof (*indirect));
+    if (indirect == NULL)
+        return false;
+    indirect->callbackData = callbackData;
+    indirect->callbackFuncs = callbackFuncs;
+    if (!c_source_set_callback (source, c_source_indirect_dispatch, indirect, c_source_indirect_destroy)) {
+        c_free (indirect);
+        return false;
+    }
+    return true;
+}
+
 bool c_source_prepare (CSource* source, int64_t* timeoutUs, bool* ready)
 {
     if (source == NULL || !source->extended || timeoutUs == NULL || ready == NULL) {
@@ -1003,6 +1052,15 @@ CContext* c_source_get_context (const CSource* source)
         return NULL;
     }
     return source->context;
+}
+
+CContext* c_source_dup_context (const CSource* source)
+{
+    if (source == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+    return c_context_ref (source->context);
 }
 
 bool c_source_is_attached (const CSource* source)

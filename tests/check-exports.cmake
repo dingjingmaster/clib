@@ -502,6 +502,7 @@ set(
     c_source_new_custom
     c_source_set_funcs
     c_source_set_callback
+    c_source_set_callback_indirect
     c_source_new_extended_full
     c_source_trigger
     c_source_new_poll
@@ -1389,6 +1390,7 @@ set(
     c_source_attach
     c_source_detach
     c_source_get_context
+    c_source_dup_context
     c_source_is_attached
     c_source_set_ready_time
     c_source_get_ready_time

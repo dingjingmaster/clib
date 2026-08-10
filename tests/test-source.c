@@ -196,6 +196,49 @@ static bool request_repeat (void* userData)
 
 typedef struct
 {
+    int      refs;
+    int      unrefs;
+    int      value;
+    CSource* observed;
+} IndirectCallbackState;
+
+static void indirect_callback_ref (void* callbackData)
+{
+    IndirectCallbackState* state = (IndirectCallbackState*)callbackData;
+
+    ++state->refs;
+}
+
+static void indirect_callback_unref (void* callbackData)
+{
+    IndirectCallbackState* state = (IndirectCallbackState*)callbackData;
+
+    ++state->unrefs;
+}
+
+static bool indirect_callback_run (void* userData)
+{
+    IndirectCallbackState* state = (IndirectCallbackState*)userData;
+
+    state->observed = c_source_get_current ();
+    ++state->value;
+    return false;
+}
+
+static bool indirect_callback_get (void* callbackData, CSource* source, CSourceFunc* func, void** userData)
+{
+    IndirectCallbackState* state = (IndirectCallbackState*)callbackData;
+
+    assert (source != NULL);
+    assert (func != NULL);
+    assert (userData != NULL);
+    *func = indirect_callback_run;
+    *userData = state;
+    return true;
+}
+
+typedef struct
+{
     CSource* source;
     int      observed;
 } CurrentSourceState;
@@ -653,12 +696,16 @@ int main (void)
     source = c_source_new_idle (context, repeat_three_times, &count);
     assert (source != NULL);
     {
-        int     priority;
-        CPollFd pollFd = {(intptr_t)11, C_POLL_OUT, C_POLL_IN};
-        int64_t readyTime = 123;
+        int       priority;
+        CPollFd   pollFd = {(intptr_t)11, C_POLL_OUT, C_POLL_IN};
+        int64_t   readyTime = 123;
+        CContext* duplicatedContext;
 
         assert (c_source_get_priority (source, &priority) && priority == 0);
         assert (c_source_set_priority (source, -7) && c_source_get_priority (source, &priority) && priority == -7);
+        duplicatedContext = c_source_dup_context (source);
+        assert (duplicatedContext == context);
+        c_context_unref (duplicatedContext);
         errno = 0;
         assert (!c_source_attach (source) && errno == EINVAL);
         errno = 0;
@@ -910,6 +957,24 @@ int main (void)
     assert (c_idle_remove_by_data (&customCount));
     errno = 0;
     assert (!c_source_remove (sourceId) && errno == ENOENT);
+
+    context = c_context_new ();
+    assert (context != NULL);
+    {
+        IndirectCallbackState state = {0, 0, 0, NULL};
+        CSourceCallbackFuncs  funcs = {indirect_callback_ref, indirect_callback_unref, indirect_callback_get};
+
+        source = c_source_new_custom (context, unexpected, NULL);
+        assert (source != NULL);
+        assert (c_source_set_callback_indirect (source, &state, &funcs));
+        assert (state.refs == 0 && state.unrefs == 0);
+        assert (c_source_trigger (source));
+        assert (c_context_iteration (context, true));
+        assert (state.value == 1 && state.observed == source);
+        assert (c_source_destroy (source));
+        assert (state.refs == 0 && state.unrefs == 1);
+    }
+    assert (c_context_free (context));
 
     context = c_context_new ();
     assert (context != NULL);

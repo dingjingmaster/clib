@@ -96,6 +96,7 @@ typedef struct
 typedef CContext GMainContext;
 typedef CSource GSource;
 typedef CSourceFuncs GSourceFuncs;
+typedef CSourceCallbackFuncs GSourceCallbackFuncs;
 typedef CSourceFunc GSourceFunc;
 typedef CProcess* GPid;
 typedef void (*GSourceOnceFunc) (gpointer userData);
@@ -118,6 +119,15 @@ typedef CVariantBuilder GVariantBuilder;
 typedef CVariantIterator GVariantIter;
 
 #define G_SOURCE_FUNC(f) ((GSourceFunc)(void (*)(void))(f))
+#define g_clear_handle_id(tag_ptr, clear_func)      \
+    do {                                            \
+        guint* _tag_ptr = (guint*)(tag_ptr);        \
+        guint  _tag = *_tag_ptr;                    \
+        if (_tag != 0) {                            \
+            *_tag_ptr = 0;                          \
+            (void)(clear_func) (_tag);              \
+        }                                           \
+    } while (0)
 typedef CVariantType GVariantType;
 typedef CVariantClass GVariantClass;
 typedef CLogLevel GLogLevel;
@@ -893,13 +903,17 @@ static inline void g_hash_table_iter_steal (GHashTableIter* iter)
 #define g_source_is_destroyed c_source_is_destroyed
 #define g_source_get_id c_source_get_id
 #define g_source_remove c_source_remove
+#define g_source_remove_by_user_data c_source_remove_by_user_data
+#define g_source_remove_by_funcs_user_data c_source_remove_by_funcs_user_data
 #define g_source_set_name c_source_set_name
 #define g_source_set_static_name c_source_set_static_name
 #define g_source_get_name c_source_get_name
 #define g_source_set_priority c_source_set_priority
 #define g_source_get_priority c_source_get_priority
 #define g_source_get_context c_source_get_context
+#define g_source_dup_context c_source_dup_context
 #define g_source_set_callback c_source_set_callback
+#define g_source_set_callback_indirect c_source_set_callback_indirect
 #define g_source_get_can_recurse c_source_get_can_recurse
 #define g_source_set_can_recurse c_source_set_can_recurse
 #define g_source_get_ready_time c_source_get_ready_time
@@ -941,6 +955,15 @@ static inline guint64 g_source_get_time_ns (GSource* source)
 
     (void)c_source_get_time_ns (source, &timeNs);
     return timeNs;
+}
+
+static inline guint g_steal_handle_id (guint* handlePointer)
+{
+    guint handle;
+
+    handle = *handlePointer;
+    *handlePointer = 0;
+    return handle;
 }
 
 static inline GSource* g_timeout_source_new (GMainContext* context, guint interval, GSourceFunc func, gpointer data)

@@ -22,6 +22,8 @@ typedef bool (*CSourceDispatchFunc) (CSource* source, void* userData);
 typedef void (*CSourceDestroyNotify) (void* userData);
 typedef void (*CSourceDisposeFunc) (CSource* source, void* userData);
 typedef void (*CSourceFinalizeFunc) (CSource* source, void* userData);
+typedef void (*CSourceCallbackRefFunc) (void* callbackData);
+typedef bool (*CSourceCallbackGetFunc) (void* callbackData, CSource* source, CSourceFunc* func, void** userData);
 
 typedef struct
 {
@@ -30,6 +32,13 @@ typedef struct
     CSourceDispatchFunc dispatch;
     CSourceFinalizeFunc finalize;
 } CSourceFuncs;
+
+typedef struct
+{
+    CSourceCallbackRefFunc ref;
+    CSourceCallbackRefFunc unref;
+    CSourceCallbackGetFunc get;
+} CSourceCallbackFuncs;
 
 /** @brief 创建并投递一个可重复的 Idle Source。 */
 C_API CSource* c_source_new_idle (CContext* context, CSourceFunc func, void* userData);
@@ -53,6 +62,8 @@ C_API CSource* c_source_new (CContext* context, const CSourceFuncs* funcs, void*
 C_API bool     c_source_set_funcs (CSource* source, const CSourceFuncs* funcs);
 C_API bool     c_source_set_callback (CSource* source, CSourceFunc func, void* userData,
                                       CSourceDestroyNotify destroyNotify);
+C_API bool     c_source_set_callback_indirect (CSource* source, void* callbackData,
+                                               const CSourceCallbackFuncs* callbackFuncs);
 /** @brief 统一查询 Extended Source 的 prepare/check 结果。 */
 C_API bool      c_source_query (CSource* source, int64_t* timeoutUs, bool* ready);
 C_API bool      c_source_prepare (CSource* source, int64_t* timeoutUs, bool* ready);
@@ -130,27 +141,28 @@ C_API uint32_t c_child_watch_add_full (int priority, CProcess* process, CChildSo
  * @note 周期/Signal Source 的回调执行期间可以由其他线程调用；不要从该回调自身调用此函数。
  *       Context 必须保持有效直到该函数返回；当前没有 attach/detach 或跨 Context 迁移语义。
  */
-C_API bool     c_source_destroy (CSource* source);
-C_API bool     c_source_is_destroyed (const CSource* source);
-C_API uint32_t c_source_get_id (const CSource* source);
-C_API bool     c_source_destroy_with_id (CSource* source, uint32_t id);
-C_API bool     c_source_destroy_by_id (uint32_t id);
-C_API bool     c_source_remove (uint32_t id);
-C_API bool     c_source_remove_by_user_data (void* userData);
-C_API bool     c_source_remove_by_funcs_user_data (const CSourceFuncs* funcs, void* userData);
-C_API CSource* c_source_ref (CSource* source);
-C_API void     c_source_unref (CSource* source);
-C_API CSource* c_source_get_current (void);
-C_API CSource* c_context_find_source_by_id (CContext* context, uint32_t id);
-C_API CSource* c_context_find_source_by_user_data (CContext* context, void* userData);
-C_API CSource* c_context_find_source_by_funcs_user_data (CContext* context, const CSourceFuncs* funcs, void* userData);
-C_API bool     c_source_set_name (CSource* source, const char* name);
-C_API bool     c_source_set_static_name (CSource* source, const char* name);
-C_API bool     c_source_set_name_by_id (uint32_t id, const char* name);
-C_API bool     c_source_get_name (const CSource* source, const char** name);
-C_API bool     c_source_get_time (CSource* source, int64_t* timeUs);
-C_API bool     c_source_get_time_ns (CSource* source, uint64_t* timeNs);
-C_API bool     c_source_set_dispose_function (CSource* source, CSourceDisposeFunc dispose, void* userData);
+C_API bool      c_source_destroy (CSource* source);
+C_API bool      c_source_is_destroyed (const CSource* source);
+C_API uint32_t  c_source_get_id (const CSource* source);
+C_API bool      c_source_destroy_with_id (CSource* source, uint32_t id);
+C_API bool      c_source_destroy_by_id (uint32_t id);
+C_API bool      c_source_remove (uint32_t id);
+C_API bool      c_source_remove_by_user_data (void* userData);
+C_API bool      c_source_remove_by_funcs_user_data (const CSourceFuncs* funcs, void* userData);
+C_API CSource*  c_source_ref (CSource* source);
+C_API void      c_source_unref (CSource* source);
+C_API CSource*  c_source_get_current (void);
+C_API CSource*  c_context_find_source_by_id (CContext* context, uint32_t id);
+C_API CSource*  c_context_find_source_by_user_data (CContext* context, void* userData);
+C_API CSource*  c_context_find_source_by_funcs_user_data (CContext* context, const CSourceFuncs* funcs, void* userData);
+C_API bool      c_source_set_name (CSource* source, const char* name);
+C_API bool      c_source_set_static_name (CSource* source, const char* name);
+C_API bool      c_source_set_name_by_id (uint32_t id, const char* name);
+C_API bool      c_source_get_name (const CSource* source, const char** name);
+C_API bool      c_source_get_time (CSource* source, int64_t* timeUs);
+C_API bool      c_source_get_time_ns (CSource* source, uint64_t* timeNs);
+C_API CContext* c_source_dup_context (const CSource* source);
+C_API bool      c_source_set_dispose_function (CSource* source, CSourceDisposeFunc dispose, void* userData);
 
 /**
  * @brief 设置 Source 后续投递到 Context 的优先级。
