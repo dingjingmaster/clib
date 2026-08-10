@@ -885,6 +885,7 @@ static inline void g_hash_table_iter_steal (GHashTableIter* iter)
 #define g_source_ref c_source_ref
 #define g_source_unref c_source_unref
 #define g_source_destroy c_source_destroy
+#define g_source_is_destroyed c_source_is_destroyed
 #define g_source_get_id c_source_get_id
 #define g_source_remove c_source_remove
 #define g_source_set_name c_source_set_name
@@ -897,6 +898,7 @@ static inline void g_hash_table_iter_steal (GHashTableIter* iter)
 #define g_source_set_can_recurse c_source_set_can_recurse
 #define g_source_get_ready_time c_source_get_ready_time
 #define g_source_set_ready_time c_source_set_ready_time
+#define g_source_clear_ready_time c_source_clear_ready_time
 #define g_source_get_time c_source_get_time
 #define g_source_set_dispose_function c_source_set_dispose_function
 #define g_source_add_poll c_source_add_poll
@@ -913,6 +915,9 @@ static inline void g_hash_table_iter_steal (GHashTableIter* iter)
 #define g_timeout_add c_timeout_add
 #define g_timeout_add_seconds c_timeout_add_seconds
 #define g_timeout_add_full c_timeout_add_full
+#define g_timeout_add_once c_timeout_add_once
+#define g_timeout_add_seconds_full c_timeout_add_seconds_full
+#define g_timeout_add_seconds_once c_timeout_add_seconds_once
 
 static inline GSource* g_idle_source_new (GMainContext* context, GSourceFunc func, gpointer data)
 {

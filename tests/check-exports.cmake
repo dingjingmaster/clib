@@ -512,7 +512,10 @@ set(
     c_source_new_timeout_seconds_default
     c_timeout_add
     c_timeout_add_full
+    c_timeout_add_once
     c_timeout_add_seconds
+    c_timeout_add_seconds_full
+    c_timeout_add_seconds_once
     c_source_new_periodic
     c_source_new_periodic_default
     c_source_new_signal
@@ -523,6 +526,7 @@ set(
     c_source_new_child
     c_source_new_child_default
     c_source_destroy
+    c_source_is_destroyed
     c_source_get_id
     c_source_destroy_with_id
     c_source_destroy_by_id
@@ -1385,6 +1389,7 @@ set(
     c_source_get_ready_time
     c_source_set_ready_time_ns
     c_source_get_ready_time_ns
+    c_source_clear_ready_time
     c_source_set_can_recurse
     c_source_get_can_recurse
     c_source_get_poll_fd

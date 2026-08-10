@@ -65,6 +65,7 @@ C_API bool      c_source_set_ready_time (CSource* source, int64_t readyTimeUs);
 C_API bool      c_source_get_ready_time (const CSource* source, int64_t* readyTimeUs);
 C_API bool      c_source_set_ready_time_ns (CSource* source, int64_t readyTimeNs);
 C_API bool      c_source_get_ready_time_ns (const CSource* source, int64_t* readyTimeNs);
+C_API bool      c_source_clear_ready_time (CSource* source);
 C_API bool      c_source_set_can_recurse (CSource* source, bool canRecurse);
 C_API bool      c_source_get_can_recurse (const CSource* source);
 /** @brief 获取可轮询 Source 的句柄和事件；非 I/O Source 返回 ENOTSUP。 */
@@ -95,6 +96,10 @@ C_API uint32_t c_timeout_add (uint32_t timeoutMs, CSourceFunc func, void* userDa
 C_API uint32_t c_timeout_add_seconds (uint32_t timeoutSeconds, CSourceFunc func, void* userData);
 C_API uint32_t c_timeout_add_full (int priority, uint32_t timeoutMs, CSourceFunc func, void* userData,
                                    CSourceDestroyNotify destroyNotify, void* destroyData);
+C_API uint32_t c_timeout_add_once (uint32_t timeoutMs, CSourceFunc func, void* userData);
+C_API uint32_t c_timeout_add_seconds_full (int priority, uint32_t timeoutSeconds, CSourceFunc func, void* userData,
+                                           CSourceDestroyNotify destroyNotify, void* destroyData);
+C_API uint32_t c_timeout_add_seconds_once (uint32_t timeoutSeconds, CSourceFunc func, void* userData);
 
 /** @brief 创建按间隔重复触发的 Timer Source；回调返回 false 时停止。 */
 C_API CSource* c_source_new_periodic (CContext* context, uint32_t intervalMs, CSourceFunc func, void* userData);
@@ -121,6 +126,7 @@ C_API CSource* c_source_new_child_default (CProcess* process, CChildSourceFunc f
  *       Context 必须保持有效直到该函数返回；当前没有 attach/detach 或跨 Context 迁移语义。
  */
 C_API bool     c_source_destroy (CSource* source);
+C_API bool     c_source_is_destroyed (const CSource* source);
 C_API uint32_t c_source_get_id (const CSource* source);
 C_API bool     c_source_destroy_with_id (CSource* source, uint32_t id);
 C_API bool     c_source_destroy_by_id (uint32_t id);

@@ -186,6 +186,14 @@ static bool record_source_order (void* userData)
     return false;
 }
 
+static bool request_repeat (void* userData)
+{
+    int* count = (int*)userData;
+
+    ++*count;
+    return true;
+}
+
 typedef struct
 {
     CSource* source;
@@ -774,6 +782,7 @@ int main (void)
         state.source = source;
         assert (c_source_ref (source) == source);
         c_source_unref (source);
+        assert (!c_source_is_destroyed (source));
         assert (c_source_set_name (source, "inspect-current"));
         assert (c_source_get_name (source, &sourceName) && sourceName != NULL &&
                 strcmp (sourceName, "inspect-current") == 0);
@@ -786,9 +795,62 @@ int main (void)
         assert (c_context_depth () == 0);
         assert (c_context_iteration (context, false));
         assert (state.observed == 1);
+        assert (c_source_is_destroyed (source));
+        assert (c_source_ref (source) == source);
+        assert (c_source_destroy (source));
+        assert (c_source_is_destroyed (source));
+        c_source_unref (source);
+    }
+    assert (c_context_free (context));
+
+    context = c_context_new ();
+    assert (context != NULL);
+    {
+        CSourceFuncs funcs = {funcs_prepare_wait, NULL, funcs_dispatch_once, NULL};
+        int          dispatchCount = 0;
+        int64_t      readyTimeUs = 0;
+        int64_t      readyTimeNs = 0;
+        bool         ready = true;
+
+        source = c_source_new (context, &funcs, &dispatchCount);
+        assert (source != NULL);
+        assert (c_source_set_ready_time (source, 12345));
+        assert (c_source_get_ready_time (source, &readyTimeUs) && readyTimeUs == 12345);
+        assert (c_source_clear_ready_time (source));
+        assert (c_source_get_ready_time (source, &readyTimeUs) && readyTimeUs == -1);
+        assert (c_source_get_ready_time_ns (source, &readyTimeNs) && readyTimeNs == -1);
+        assert (c_source_prepare (source, &readyTimeUs, &ready) && !ready && readyTimeUs == 1000000);
         assert (c_source_destroy (source));
     }
     assert (c_context_free (context));
+
+    {
+        int      timeoutCount = 0;
+        int      timeoutFullCount = 0;
+        int      timeoutSecondsCount = 0;
+        uint32_t timeoutId;
+        uint32_t timeoutFullId;
+        uint32_t timeoutSecondsId;
+
+        timeoutId = c_timeout_add_once (0, request_repeat, &timeoutCount);
+        timeoutFullId = c_timeout_add_seconds_full (-5, 0, stop_signal, &timeoutFullCount, NULL, NULL);
+        timeoutSecondsId = c_timeout_add_seconds_once (0, request_repeat, &timeoutSecondsCount);
+        assert (timeoutId != 0);
+        assert (timeoutFullId != 0);
+        assert (timeoutSecondsId != 0);
+        assert (c_context_iteration (c_context_default (), true));
+        assert (c_context_iteration (c_context_default (), true));
+        assert (c_context_iteration (c_context_default (), true));
+        assert (timeoutCount == 1);
+        assert (timeoutFullCount == 1);
+        assert (timeoutSecondsCount == 1);
+        errno = 0;
+        assert (!c_source_remove (timeoutId) && errno == ENOENT);
+        errno = 0;
+        assert (!c_source_remove (timeoutFullId) && errno == ENOENT);
+        errno = 0;
+        assert (!c_source_remove (timeoutSecondsId) && errno == ENOENT);
+    }
 
     context = c_context_new ();
     assert (context != NULL);

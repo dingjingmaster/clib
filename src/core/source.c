@@ -1072,6 +1072,11 @@ bool c_source_get_ready_time_ns (const CSource* source, int64_t* readyTimeNs)
     return true;
 }
 
+bool c_source_clear_ready_time (CSource* source)
+{
+    return c_source_set_ready_time (source, -1);
+}
+
 bool c_source_set_can_recurse (CSource* source, bool canRecurse)
 {
     if (source == NULL) {
@@ -1420,9 +1425,45 @@ uint32_t c_timeout_add_full (int priority, uint32_t timeoutMs, CSourceFunc func,
     return c_source_add_take (source);
 }
 
+uint32_t c_timeout_add_once (uint32_t timeoutMs, CSourceFunc func, void* userData)
+{
+    CSource* source = c_source_new_timeout (c_context_default (), timeoutMs, func, userData);
+
+    if (source == NULL)
+        return 0;
+    source->once = true;
+    return c_source_add_take (source);
+}
+
 uint32_t c_timeout_add_seconds (uint32_t timeoutSeconds, CSourceFunc func, void* userData)
 {
     return c_source_add_take (c_source_new_timeout_seconds (c_context_default (), timeoutSeconds, func, userData));
+}
+
+uint32_t c_timeout_add_seconds_full (int priority, uint32_t timeoutSeconds, CSourceFunc func, void* userData,
+                                     CSourceDestroyNotify destroyNotify, void* destroyData)
+{
+    CSource* source = c_source_new_timeout_seconds (c_context_default (), timeoutSeconds, func, userData);
+
+    if (source == NULL)
+        return 0;
+    source->destroyNotify = destroyNotify;
+    source->destroyData = destroyData;
+    if (!c_source_set_priority (source, priority)) {
+        c_source_destroy (source);
+        return 0;
+    }
+    return c_source_add_take (source);
+}
+
+uint32_t c_timeout_add_seconds_once (uint32_t timeoutSeconds, CSourceFunc func, void* userData)
+{
+    CSource* source = c_source_new_timeout_seconds (c_context_default (), timeoutSeconds, func, userData);
+
+    if (source == NULL)
+        return 0;
+    source->once = true;
+    return c_source_add_take (source);
 }
 
 CSource* c_source_new_readable (CContext* context, intptr_t handle, CSourceFunc func, void* userData)
@@ -1754,6 +1795,16 @@ bool c_source_destroy (CSource* source)
     c_source_registry_remove (source);
     c_source_release (source);
     return true;
+}
+
+bool c_source_is_destroyed (const CSource* source)
+{
+    if (source == NULL) {
+        errno = EINVAL;
+        return false;
+    }
+    return c_internal_atomic_uint32_load (&source->destroyed) != 0 ||
+           c_internal_atomic_uint32_load (&source->active) == 0;
 }
 
 uint32_t c_source_get_id (const CSource* source)
