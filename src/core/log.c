@@ -21,17 +21,17 @@ const char* c_log_level_to_string (CLogLevel level)
 {
     switch (level) {
     case C_LOG_LEVEL_ERROR:
-        return "ERROR";
+        return "ERROR  ";
     case C_LOG_LEVEL_CRITICAL:
-        return "CRITICAL";
+        return "CRIT   ";
     case C_LOG_LEVEL_WARNING:
-        return "WARNING";
+        return "WARN   ";
     case C_LOG_LEVEL_MESSAGE:
-        return "MESSAGE";
+        return "MSG    ";
     case C_LOG_LEVEL_INFO:
-        return "INFO";
+        return "INFO   ";
     case C_LOG_LEVEL_DEBUG:
-        return "DEBUG";
+        return "DEBUG  ";
     default:
         return "UNKNOWN";
     }
