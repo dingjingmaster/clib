@@ -107,6 +107,10 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
   `27.2.12479018` 并设置 `ANDROID_NDK_HOME`；非 Ubuntu 18.04 容器 job 使用
   `actions/checkout@v6`；本阶段只执行 Linux 本地验证，不据此声明 Windows、macOS
   或 Android 已验证；工作流使用仓库内的 PCRE2 源码。
+- 仓库提供 `packaging/gentoo/` 本地 Portage overlay 和 `Makefile emerge` 入口；
+  ebuild 使用 `EAPI=8` 与 `cmake.eclass`，关闭测试、示例和 warnings-as-errors，
+  复用 CMake install/export 安装到 Gentoo 环境。`make emerge` 只生成 distfile
+  并刷新 Manifest，不执行系统级安装。
 
 当前 Linux x86_64 主机上，dev 与 ASan/UBSan/LSan CTest 各 45/45 通过；当前
 扩展验证的全量 CTest 为 265/265。
@@ -125,6 +129,9 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
   clib、静态链接的 PCRE2 和内置 Unicode IDNA 数据。
 - 顶层 CMake 通过 CPack 生成 TGZ 分发包，内容复用同一 install/export
   清单，避免归档产物与安装产物分叉。
+- Gentoo 安装：`packaging/gentoo` 可作为本地 overlay 使用，包名为
+  `dev-libs/clib`；先用 `make emerge` 生成 distfile/Manifest，再由用户在
+  Gentoo 环境中显式执行 `emerge dev-libs/clib`。
 - 配置变更：构建期 capability 与共享库导出选项必须进入构建记录。
 - 升级步骤：遵循公共 C ABI 兼容策略；破坏性变更必须在发布前显式评审。
 - 回滚步骤：回退到上一兼容版本的库与头文件；不得混用不同版本的私有
@@ -168,6 +175,7 @@ clib 对标 GLib 的基础库定位，但不兼容 GLib 的 API 或 ABI。库按
 | 2026-08-02 | 增加 ThreadPool opt-in 任务失败传播 | 保留旧回调和 join ABI，新增结果回调构造与 join 后首个失败副本查询，区分任务失败和取消/投递失败 | [M12 ThreadPool 失败传播总结](dev/88-summary-m12-thread-pool-failure.md) |
 | 2026-08-02 | 明确 CNode 深复制数据所有权 | 深复制回调结果由复制节点接管，并使用来源节点析构回调释放；NULL 来源且无析构回调时不得产生无法释放的数据 | [CNode 深复制所有权调研](dev/89-research-node-deep-copy-ownership.md) |
 | 2026-08-02 | 建立 GLib core 能力对齐路线 | 对照 GLib 2.89.3 公开 core 头文件，列出必要差距并按基础原语、日期时间、编码、文件、Variant、事件循环和工具分阶段；GObject/GIO 单独规划 | [GLib core 差距调研](dev/91-research-glib-core-gap.md) |
+| 2026-08-21 | 增加 Gentoo 本地 overlay 安装入口 | 通过 `Makefile emerge` 生成 distfile/Manifest，`packaging/gentoo/dev-libs/clib` ebuild 复用 CMake install/export 安装 | [workflow 模块文档](dev/modules/workflow.md) |
 | 2026-08-02 | 开始 GLib core A.1 基础切片 | 增加零初始化单块分配和带 user-data 的比较/相等回调类型，不改变现有对象布局和错误模型 | [GLib core 对齐计划](dev/91-plan-glib-core-gap.md) |
 | 2026-08-02 | 完成 GLib core A.2 基础切片 | 增加指针清理/窃取和通用 user-data 回调类型，保持 C99 所有权和错误边界 | [GLib core A.2 总结](dev/93-summary-glib-core-a2.md) |
 | 2026-08-02 | 完成 GLib core B.1 基础同步切片 | 增加顺序一致的 32 位原子整数/指针、位运算和位锁；不暴露 C11 原子类型，不引入运行时依赖 | [GLib core B.1 总结](dev/94-summary-glib-core-b1.md) |

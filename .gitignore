@@ -12,3 +12,5 @@ zig-out/
 .zig-cache/
 cmake-build*/
 CMakeUserPresets.json
+packaging/gentoo/dev-libs/clib/Manifest
+packaging/gentoo/distfiles/
