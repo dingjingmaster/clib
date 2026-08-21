@@ -309,6 +309,23 @@ set(
     c_hmac_reset
     c_hmac_copy
     c_hmac_free
+    c_ipc_error_quark
+    c_ipc_error_from_errno
+    c_ipc_server_new
+    c_ipc_server_start
+    c_ipc_server_stop
+    c_ipc_server_free
+    c_ipc_server_socket_path
+    c_ipc_server_is_running
+    c_ipc_server_set_socket_mode
+    c_ipc_server_get_socket_mode
+    c_ipc_server_send
+    c_ipc_server_reply
+    c_ipc_client_new
+    c_ipc_client_free
+    c_ipc_client_socket_path
+    c_ipc_client_send
+    c_ipc_client_send_to_path
     c_slice_allocator_new
     c_slice_allocator_alloc
     c_slice_allocator_alloc0

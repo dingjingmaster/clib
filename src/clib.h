@@ -35,6 +35,7 @@
 #include <clib/pattern.h>
 #include <clib/utils.h>
 #include <clib/hmac.h>
+#include <clib/ipc.h>
 #include <clib/mapped-file.h>
 #include <clib/slice.h>
 #include <clib/trash-stack.h>

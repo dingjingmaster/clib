@@ -139,6 +139,7 @@ configure_file(src/core/directory.h "${PROJECT_BINARY_DIR}/include/clib/director
 configure_file(src/core/file-mapping.h "${PROJECT_BINARY_DIR}/include/clib/file-mapping.h" COPYONLY)
 configure_file(src/core/mapped-file.h "${PROJECT_BINARY_DIR}/include/clib/mapped-file.h" COPYONLY)
 configure_file(src/core/hmac.h "${PROJECT_BINARY_DIR}/include/clib/hmac.h" COPYONLY)
+configure_file(src/func/ipc.h "${PROJECT_BINARY_DIR}/include/clib/ipc.h" COPYONLY)
 configure_file(src/core/slice.h "${PROJECT_BINARY_DIR}/include/clib/slice.h" COPYONLY)
 configure_file(src/core/trash-stack.h "${PROJECT_BINARY_DIR}/include/clib/trash-stack.h" COPYONLY)
 configure_file(src/core/channel.h "${PROJECT_BINARY_DIR}/include/clib/channel.h" COPYONLY)
@@ -350,6 +351,7 @@ set(CLIB_SOURCES
     src/core/test.c
     src/core/checksum.c
     src/core/hmac.c
+    src/func/ipc.c
     src/core/slice.c
     src/core/trash-stack.c
     src/core/checked-math.c

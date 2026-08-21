@@ -69,6 +69,7 @@ clib_add_dual_test(option test-option.c)
 clib_add_dual_test(mo test-mo.c)
 clib_add_dual_test(plural test-plural.c)
 clib_add_dual_test(log test-log.c)
+clib_add_dual_test(ipc test-ipc.c)
 clib_add_dual_test(assert test-assert.c)
 clib_add_dual_test(backtrace test-backtrace.c)
 clib_add_dual_test(system_info test-system-info.c)
@@ -212,6 +213,7 @@ foreach(header IN ITEMS
         mo
         plural
         log
+        ipc
         assert
         backtrace
         system-info
