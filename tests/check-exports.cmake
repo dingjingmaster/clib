@@ -1272,6 +1272,9 @@ set(
     c_log_router_add
     c_log_router_emit
     c_log_router_set_writer
+    c_log_file_writer_free
+    c_log_file_writer_new
+    c_log_file_writer_write
     c_log_write_json
     c_log_write_text
     c_log_writer_default

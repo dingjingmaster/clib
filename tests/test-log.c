@@ -19,6 +19,12 @@ typedef struct
     LogState*         state;
 } EmitThreadData;
 
+typedef struct
+{
+    CStringView domain;
+    size_t      count;
+} FileWriterThreadData;
+
 static void receive (CStringView domain, CLogLevel level, CStringView message, const CLogField* fields, size_t count,
                      void* userData)
 {
@@ -47,6 +53,46 @@ static void emit_worker (void* userData)
     for (index = 0; index < 100; index++)
         assert (c_log_router_emit (data->router, c_string_view_from_cstr ("test"), C_LOG_LEVEL_INFO,
                                    c_string_view_from_cstr ("thread"), NULL, 0) == 0);
+}
+
+static void file_writer_worker (void* userData)
+{
+    FileWriterThreadData* data = userData;
+    size_t                index;
+    for (index = 0; index < data->count; ++index)
+        assert (c_log (data->domain, C_LOG_LEVEL_INFO, c_string_view_from_cstr ("thread")) == 0);
+}
+
+static int file_contains (const char* path, const char* needle)
+{
+    FILE*  stream;
+    char   buffer[4096];
+    size_t readSize;
+    int    found;
+
+    stream = fopen (path, "rb");
+    assert (stream != NULL);
+    readSize = fread (buffer, 1, sizeof (buffer) - 1, stream);
+    buffer[readSize] = '\0';
+    found = strstr (buffer, needle) != NULL;
+    fclose (stream);
+    return found;
+}
+
+static size_t file_count_lines (const char* path)
+{
+    FILE*  stream;
+    int    ch;
+    size_t lines = 0;
+
+    stream = fopen (path, "rb");
+    assert (stream != NULL);
+    while ((ch = fgetc (stream)) != EOF) {
+        if (ch == '\n')
+            ++lines;
+    }
+    fclose (stream);
+    return lines;
 }
 
 int main (void)
@@ -123,6 +169,49 @@ int main (void)
     assert (strstr (line, "text-domain") != NULL && strstr (line, "WARNING") != NULL &&
             strstr (line, "text") != NULL && strstr (line, "id=7") != NULL);
     fclose (stream);
+
+    {
+        const char*           rotatePath = "/tmp/clib-log-rotate-test.log";
+        const char*           threadPath = "/tmp/clib-log-thread-test.log";
+        CLogFileWriter*       writer;
+        CThread*              threads[4];
+        FileWriterThreadData  threadData;
+        size_t                index;
+
+        remove (rotatePath);
+        writer = c_log_file_writer_new (rotatePath, 80);
+        assert (writer != NULL);
+        assert (c_log_set_writer (c_log_file_writer_write, writer) == 0);
+        assert (c_log (c_string_view_from_cstr ("file"), C_LOG_LEVEL_INFO,
+                       c_string_view_from_cstr (
+                           "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz")) == 0);
+        assert (c_log (c_string_view_from_cstr ("file"), C_LOG_LEVEL_INFO, c_string_view_from_cstr ("after-clear")) ==
+                0);
+        assert (c_log_set_writer (NULL, NULL) == 0);
+        c_log_file_writer_free (writer);
+        assert (file_contains (rotatePath, "after-clear"));
+        assert (!file_contains (rotatePath, "abcdefghijklmnopqrstuvwxyz"));
+        remove (rotatePath);
+
+        remove (threadPath);
+        writer = c_log_file_writer_new (threadPath, 0);
+        assert (writer != NULL);
+        assert (c_log_set_writer (c_log_file_writer_write, writer) == 0);
+        threadData.domain = c_string_view_from_cstr ("file-thread");
+        threadData.count = 50;
+        for (index = 0; index < 4; ++index) {
+            threads[index] = c_thread_new (file_writer_worker, &threadData);
+            assert (threads[index] != NULL);
+        }
+        for (index = 0; index < 4; ++index) {
+            assert (c_thread_join (threads[index]));
+            assert (c_thread_free (threads[index]));
+        }
+        assert (c_log_set_writer (NULL, NULL) == 0);
+        c_log_file_writer_free (writer);
+        assert (file_count_lines (threadPath) == 200);
+        remove (threadPath);
+    }
 
     {
         CLogRouter*    router = c_log_router_new ();

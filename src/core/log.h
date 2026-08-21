@@ -45,6 +45,7 @@ enum
 
 /* NOLINTBEGIN(bugprone-reserved-identifier): project-required C struct tag format. */
 typedef struct _CLogRouter CLogRouter;
+typedef struct _CLogFileWriter CLogFileWriter;
 /* NOLINTEND(bugprone-reserved-identifier) */
 
 /** @brief 同步发送一次结构化日志事件；不使用全局处理器或系统日志后端。 */
@@ -106,6 +107,10 @@ C_API void c_log_write_text (CStringView domain, CLogLevel level, CStringView me
                              size_t count, void* userData);
 C_API void c_log_writer_default (CStringView domain, CLogLevel level, CStringView message, const CLogField* fields,
                                  size_t count, void* userData);
+C_API CLogFileWriter* c_log_file_writer_new (const char* path, uint64_t maxSize);
+C_API void            c_log_file_writer_free (CLogFileWriter* writer);
+C_API void            c_log_file_writer_write (CStringView domain, CLogLevel level, CStringView message,
+                                               const CLogField* fields, size_t count, void* userData);
 
 C_END_EXTERN_C
 

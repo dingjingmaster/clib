@@ -2,6 +2,10 @@
 
 #include "memory.h"
 
+#include <clib/directory.h>
+#include <clib/mutex.h>
+#include <clib/path.h>
+#include <clib/stdio.h>
 #include <clib/string-util.h>
 
 #include <errno.h>
@@ -100,6 +104,128 @@ void c_log_writer_default (CStringView domain, CLogLevel level, CStringView mess
                            size_t count, void* userData)
 {
     c_log_write_text (domain, level, message, fields, count, userData);
+}
+
+struct _CLogFileWriter
+{
+    CMutex   lock;
+    FILE*    stream;
+    char*    path;
+    uint64_t maxSize;
+};
+
+static int c_log_file_writer_prepare_parent_dir (const char* path)
+{
+    char* dir;
+    int   result = 0;
+
+    dir = c_path_dirname (path);
+    if (dir == NULL)
+        return -1;
+    if (strcmp (dir, ".") != 0 && strcmp (dir, "/") != 0)
+        result = c_directory_create_parents_with_mode (dir, 0755U);
+    c_free (dir);
+    return result;
+}
+
+static bool c_log_file_writer_exceeds_limit_locked (CLogFileWriter* writer)
+{
+    CStdioFileInfo info;
+
+    if (writer->maxSize == 0 || writer->path == NULL || writer->stream == NULL)
+        return false;
+    (void)fflush (writer->stream);
+    if (c_stdio_stat (writer->path, &info) != 0 || !info.regular)
+        return false;
+    return info.size > (int64_t)writer->maxSize;
+}
+
+static bool c_log_file_writer_truncate_locked (CLogFileWriter* writer)
+{
+    FILE* stream;
+
+    if (writer == NULL || writer->path == NULL)
+        return false;
+    stream = c_fopen (writer->path, "w");
+    if (stream == NULL)
+        return false;
+    if (writer->stream != NULL)
+        (void)fclose (writer->stream);
+    writer->stream = stream;
+    return true;
+}
+
+CLogFileWriter* c_log_file_writer_new (const char* path, uint64_t maxSize)
+{
+    CLogFileWriter* writer;
+    FILE*           stream;
+    char*           pathCopy;
+
+    if (path == NULL || path[0] == '\0') {
+        errno = EINVAL;
+        return NULL;
+    }
+    if (c_log_file_writer_prepare_parent_dir (path) != 0)
+        return NULL;
+    stream = c_fopen (path, "a");
+    if (stream == NULL)
+        return NULL;
+    pathCopy = c_strdup (path);
+    if (pathCopy == NULL) {
+        (void)fclose (stream);
+        return NULL;
+    }
+    writer = c_calloc (1, sizeof (*writer));
+    if (writer == NULL) {
+        c_free (pathCopy);
+        (void)fclose (stream);
+        return NULL;
+    }
+    if (!c_mutex_init (&writer->lock)) {
+        c_free (writer);
+        c_free (pathCopy);
+        (void)fclose (stream);
+        return NULL;
+    }
+    writer->stream = stream;
+    writer->path = pathCopy;
+    writer->maxSize = maxSize;
+    return writer;
+}
+
+void c_log_file_writer_free (CLogFileWriter* writer)
+{
+    if (writer == NULL)
+        return;
+    c_mutex_lock (&writer->lock);
+    if (writer->stream != NULL) {
+        (void)fflush (writer->stream);
+        (void)fclose (writer->stream);
+        writer->stream = NULL;
+    }
+    c_free (writer->path);
+    writer->path = NULL;
+    c_mutex_unlock (&writer->lock);
+    c_mutex_clear (&writer->lock);
+    c_free (writer);
+}
+
+void c_log_file_writer_write (CStringView domain, CLogLevel level, CStringView message, const CLogField* fields,
+                              size_t count, void* userData)
+{
+    CLogFileWriter* writer = (CLogFileWriter*)userData;
+
+    if (writer == NULL)
+        return;
+    c_mutex_lock (&writer->lock);
+    if (writer->stream != NULL) {
+        if (c_log_file_writer_exceeds_limit_locked (writer))
+            (void)c_log_file_writer_truncate_locked (writer);
+        c_log_write_text (domain, level, message, fields, count, writer->stream);
+        if (c_log_file_writer_exceeds_limit_locked (writer) && c_log_file_writer_truncate_locked (writer))
+            c_log_write_text (domain, level, message, fields, count, writer->stream);
+    }
+    c_mutex_unlock (&writer->lock);
 }
 
 typedef struct
