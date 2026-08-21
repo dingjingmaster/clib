@@ -10,6 +10,7 @@ build-*/
 zig-out/
 /build/
 .zig-cache/
+.ccls-cache/
 cmake-build*/
 CMakeUserPresets.json
 packaging/gentoo/dev-libs/clib/Manifest
