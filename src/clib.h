@@ -60,6 +60,7 @@
 #include <clib/plural.h>
 #include <clib/pointer-array.h>
 #include <clib/poll.h>
+#include <clib/process-lock.h>
 #include <clib/process.h>
 #include <clib/quark.h>
 #include <clib/queue.h>

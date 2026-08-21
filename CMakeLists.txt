@@ -143,6 +143,7 @@ configure_file(src/core/slice.h "${PROJECT_BINARY_DIR}/include/clib/slice.h" COP
 configure_file(src/core/trash-stack.h "${PROJECT_BINARY_DIR}/include/clib/trash-stack.h" COPYONLY)
 configure_file(src/core/channel.h "${PROJECT_BINARY_DIR}/include/clib/channel.h" COPYONLY)
 configure_file(src/core/timezone.h "${PROJECT_BINARY_DIR}/include/clib/timezone.h" COPYONLY)
+configure_file(src/core/process-lock.h "${PROJECT_BINARY_DIR}/include/clib/process-lock.h" COPYONLY)
 configure_file(src/core/process.h "${PROJECT_BINARY_DIR}/include/clib/process.h" COPYONLY)
 configure_file(src/core/context.h "${PROJECT_BINARY_DIR}/include/clib/context.h" COPYONLY)
 configure_file(src/core/main-loop.h "${PROJECT_BINARY_DIR}/include/clib/main-loop.h" COPYONLY)
@@ -411,6 +412,7 @@ set(CLIB_SOURCES
     src/core/mapped-file.c
     src/core/channel.c
     src/core/timezone.c
+    src/core/process-lock.c
     src/core/process.c
     src/core/context.c
     src/core/main-loop.c

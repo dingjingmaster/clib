@@ -33,6 +33,7 @@ clib_add_dual_test(file_mapping test-file-mapping.c)
 clib_add_dual_test(channel test-channel.c)
 clib_add_dual_test(timezone test-timezone.c)
 clib_add_dual_test(process test-process.c)
+clib_add_dual_test(process_lock test-process-lock.c)
 clib_add_dual_test(context test-context.c)
 clib_add_dual_test(main_loop test-main-loop.c)
 clib_add_dual_test(source test-source.c)
@@ -187,6 +188,7 @@ foreach(header IN ITEMS
         channel
         timezone
         process
+        process-lock
         context
         main-loop
         source

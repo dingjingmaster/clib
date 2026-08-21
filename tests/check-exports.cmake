@@ -568,6 +568,11 @@ set(
     c_timezone_rules_get_transition
     c_timezone_rules_get_next_transition
     c_timezone_rules_get_previous_transition
+    c_process_lock_acquire
+    c_process_lock_is_acquired
+    c_process_lock_get_fd
+    c_process_lock_get_path
+    c_process_lock_release
     c_process_spawn
     c_spawn_error_quark
     c_spawn_exit_error_quark
