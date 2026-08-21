@@ -121,6 +121,7 @@ int main (void)
     {
         LogState      state;
         CLogLevelMask mask;
+        CLogLevel     minLevel;
         uint64_t      handlerId;
 
         c_atomic_int_init (&state.calls, 0);
@@ -158,6 +159,20 @@ int main (void)
         errno = 0;
         assert (c_log_remove_handler (handlerId) == -1 && errno == ENOENT);
         assert (c_log_set_always_fatal (C_LOG_MASK_ERROR) == 0);
+        assert (c_log_get_min_level (&minLevel) == 0 && minLevel == C_LOG_LEVEL_DEBUG);
+        assert (c_log_set_writer (receive_router, &state) == 0);
+        assert (c_log_set_min_level (C_LOG_LEVEL_WARNING) == 0);
+        assert (c_log_get_min_level (&minLevel) == 0 && minLevel == C_LOG_LEVEL_WARNING);
+        assert (c_log (c_string_view_from_cstr ("global"), C_LOG_LEVEL_INFO, c_string_view_from_cstr ("filtered")) ==
+                0);
+        assert (c_atomic_int_get (&state.calls) == 4);
+        assert (c_log (c_string_view_from_cstr ("global"), C_LOG_LEVEL_WARNING, c_string_view_from_cstr ("visible")) ==
+                0);
+        assert (c_atomic_int_get (&state.calls) == 5 && c_atomic_int_get (&state.lastLevel) == C_LOG_LEVEL_WARNING);
+        errno = 0;
+        assert (c_log_set_min_level ((CLogLevel)99) == -1 && errno == EINVAL);
+        assert (c_log_set_min_level (C_LOG_LEVEL_DEBUG) == 0);
+        assert (c_log_set_writer (NULL, NULL) == 0);
     }
     assert (strcmp (c_log_level_to_string (C_LOG_LEVEL_WARNING), "WARNING") == 0);
     stream = tmpfile ();
@@ -217,6 +232,7 @@ int main (void)
         CLogRouter*    router = c_log_router_new ();
         LogState       state;
         CLogLevelMask  mask;
+        CLogLevel      minLevel;
         uint64_t       firstId;
         uint64_t       secondId;
         CThread*       threads[4];
@@ -235,6 +251,7 @@ int main (void)
         errno = 0;
         assert (c_log_router_get_fatal_mask (router, NULL) == -1 && errno == EINVAL);
         assert (c_log_router_get_fatal_mask (router, &mask) == 0 && mask == C_LOG_MASK_ERROR);
+        assert (c_log_router_get_min_level (router, &minLevel) == 0 && minLevel == C_LOG_LEVEL_DEBUG);
         assert (c_log_router_add (router, c_string_view_from_cstr ("test"), C_LOG_MASK_INFO, receive_router, &state,
                                   &firstId) == 0);
         assert (c_log_router_add (router, (CStringView){NULL, 0}, C_LOG_MASK_WARNING, receive_router, &state,
@@ -249,6 +266,17 @@ int main (void)
         assert (c_log_router_emit (router, c_string_view_from_cstr ("other"), C_LOG_LEVEL_WARNING,
                                    c_string_view_from_cstr ("three"), NULL, 0) == 0 &&
                 c_atomic_int_get (&state.calls) == 2 && c_atomic_int_get (&state.lastLevel) == C_LOG_LEVEL_WARNING);
+        assert (c_log_router_set_min_level (router, C_LOG_LEVEL_WARNING) == 0);
+        assert (c_log_router_get_min_level (router, &minLevel) == 0 && minLevel == C_LOG_LEVEL_WARNING);
+        assert (c_log_router_emit (router, c_string_view_from_cstr ("test"), C_LOG_LEVEL_INFO,
+                                   c_string_view_from_cstr ("filtered"), NULL, 0) == 0 &&
+                c_atomic_int_get (&state.calls) == 2);
+        assert (c_log_router_emit (router, c_string_view_from_cstr ("other"), C_LOG_LEVEL_WARNING,
+                                   c_string_view_from_cstr ("visible"), NULL, 0) == 0 &&
+                c_atomic_int_get (&state.calls) == 3 && c_atomic_int_get (&state.lastLevel) == C_LOG_LEVEL_WARNING);
+        errno = 0;
+        assert (c_log_router_set_min_level (router, (CLogLevel)99) == -1 && errno == EINVAL);
+        assert (c_log_router_set_min_level (router, C_LOG_LEVEL_DEBUG) == 0);
         errno = 0;
         assert (c_log_router_emit (router, c_string_view_from_cstr ("test"), C_LOG_LEVEL_INFO,
                                    c_string_view_from_cstr ("invalid"), NULL, 1) == -1 &&
@@ -263,7 +291,7 @@ int main (void)
             assert (c_thread_join (threads[index]));
             assert (c_thread_free (threads[index]));
         }
-        assert (c_atomic_int_get (&state.calls) == 402);
+        assert (c_atomic_int_get (&state.calls) == 403);
         assert (c_log_router_set_fatal_mask (router, C_LOG_MASK_ERROR | C_LOG_MASK_CRITICAL) == 0);
         assert (c_log_router_get_fatal_mask (router, &mask) == 0 && mask == (C_LOG_MASK_ERROR | C_LOG_MASK_CRITICAL));
         assert (c_log_router_remove (router, firstId) == 0);

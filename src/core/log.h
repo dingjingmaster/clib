@@ -59,6 +59,8 @@ C_API int c_log_set_handler (CStringView domain, CLogLevelMask levels, CLogFunc 
 C_API int c_log_remove_handler (uint64_t handlerId);
 C_API int c_log_set_always_fatal (CLogLevelMask mask);
 C_API int c_log_get_always_fatal (CLogLevelMask* mask);
+C_API int c_log_set_min_level (CLogLevel level);
+C_API int c_log_get_min_level (CLogLevel* level);
 C_API int c_log_set_writer (CLogWriter writer, void* userData);
 C_API const char* c_log_level_to_string (CLogLevel level);
 C_API int         c_log_set_debug_enabled (bool enabled);
@@ -92,6 +94,8 @@ C_API int c_log_router_set_fatal_mask (CLogRouter* router, CLogLevelMask mask);
 
 /** @brief 获取路由器 fatal mask。 */
 C_API int c_log_router_get_fatal_mask (const CLogRouter* router, CLogLevelMask* mask);
+C_API int c_log_router_set_min_level (CLogRouter* router, CLogLevel level);
+C_API int c_log_router_get_min_level (const CLogRouter* router, CLogLevel* level);
 
 /**
  * @brief 按注册顺序同步分发日志事件。

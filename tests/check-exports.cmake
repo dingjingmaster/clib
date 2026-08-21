@@ -1262,6 +1262,8 @@ set(
     c_log_remove_handler
     c_log_set_always_fatal
     c_log_get_always_fatal
+    c_log_get_min_level
+    c_log_set_min_level
     c_log_set_writer
     c_log_level_to_string
     c_log_set_debug_enabled
@@ -1280,9 +1282,11 @@ set(
     c_log_writer_default
     c_log_router_free
     c_log_router_get_fatal_mask
+    c_log_router_get_min_level
     c_log_router_new
     c_log_router_remove
     c_log_router_set_fatal_mask
+    c_log_router_set_min_level
     c_assert_check
     c_system_get_home_dir
     c_system_get_host_name

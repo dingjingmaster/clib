@@ -244,6 +244,7 @@ struct _CLogRouter
     size_t        capacity;
     uint64_t      nextId;
     CLogLevelMask fatalMask;
+    CLogLevel     minLevel;
     CLogWriter    writer;
     void*         writerData;
 };
@@ -271,6 +272,11 @@ static int c_log_validate (CStringView domain, CLogLevel level, CStringView mess
 static CLogLevelMask c_log_level_bit (CLogLevel level)
 {
     return UINT32_C (1) << (unsigned)(level - C_LOG_LEVEL_ERROR);
+}
+
+static bool c_log_level_valid (CLogLevel level)
+{
+    return level >= C_LOG_LEVEL_ERROR && level <= C_LOG_LEVEL_DEBUG;
 }
 
 static bool c_log_domain_equal (const char* domain, CStringView value)
@@ -310,6 +316,7 @@ CLogRouter* c_log_router_new (void)
     if (router != NULL) {
         router->nextId = 1;
         router->fatalMask = C_LOG_MASK_ERROR;
+        router->minLevel = C_LOG_LEVEL_DEBUG;
     }
     return router;
 }
@@ -364,6 +371,22 @@ int c_log_get_always_fatal (CLogLevelMask* mask)
     if (router == NULL)
         return -1;
     return c_log_router_get_fatal_mask (router, mask);
+}
+
+int c_log_set_min_level (CLogLevel level)
+{
+    CLogRouter* router = c_log_global_router ();
+    if (router == NULL)
+        return -1;
+    return c_log_router_set_min_level (router, level);
+}
+
+int c_log_get_min_level (CLogLevel* level)
+{
+    CLogRouter* router = c_log_global_router ();
+    if (router == NULL)
+        return -1;
+    return c_log_router_get_min_level (router, level);
 }
 
 int c_log_set_writer (CLogWriter writer, void* userData)
@@ -526,6 +549,26 @@ int c_log_router_get_fatal_mask (const CLogRouter* router, CLogLevelMask* mask)
     return 0;
 }
 
+int c_log_router_set_min_level (CLogRouter* router, CLogLevel level)
+{
+    if (router == NULL || !c_log_level_valid (level)) {
+        errno = EINVAL;
+        return -1;
+    }
+    router->minLevel = level;
+    return 0;
+}
+
+int c_log_router_get_min_level (const CLogRouter* router, CLogLevel* level)
+{
+    if (router == NULL || level == NULL) {
+        errno = EINVAL;
+        return -1;
+    }
+    *level = router->minLevel;
+    return 0;
+}
+
 int c_log_router_emit (const CLogRouter* router, CStringView domain, CLogLevel level, CStringView message,
                        const CLogField* fields, size_t count)
 {
@@ -534,6 +577,8 @@ int c_log_router_emit (const CLogRouter* router, CStringView domain, CLogLevel l
 
     if (router == NULL || c_log_validate (domain, level, message, fields, count) != 0)
         return -1;
+    if (level > router->minLevel)
+        return 0;
     bit = c_log_level_bit (level);
     for (index = 0; index < router->size; ++index) {
         const CLogHandler* handler = &router->handlers[index];
