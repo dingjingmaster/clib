@@ -82,6 +82,8 @@ static int  c_ipc_recv_packet_alloc (int fd, size_t maxPayloadSize, CIpcMessage*
 static int  c_ipc_recv_packet_into (int fd, size_t maxPayloadSize, CIpcMessage* message, void* responseBuffer,
                                     size_t responseBufferCap);
 static int  c_ipc_connect_to_path (const char* socketPath, uint32_t timeoutMs);
+static int  c_ipc_set_error_from_errno (CError** error, int errorNumber, const char* message);
+static int  c_ipc_set_path_error_from_errno (CError** error, int errorNumber, const char* operation, const char* path);
 static void c_ipc_accept_thread (void* userData);
 static void c_ipc_worker_task (void* task, void* userData);
 
@@ -162,8 +164,14 @@ CIpcServer* c_ipc_server_new (const char* socketPath, size_t workerCount, CIpcSe
 
 int c_ipc_server_start (CIpcServer* server)
 {
+    return c_ipc_server_start_full (server, NULL);
+}
+
+int c_ipc_server_start_full (CIpcServer* server, CError** error)
+{
 #if defined(_WIN32)
     (void)server;
+    (void)error;
     errno = ENOTSUP;
     return -1;
 #else
@@ -172,6 +180,7 @@ int c_ipc_server_start (CIpcServer* server)
 
     if (server == NULL) {
         errno = EINVAL;
+        (void)c_ipc_set_error_from_errno (error, EINVAL, "ipc server is null");
         return -1;
     }
     if (server->running) {
@@ -180,11 +189,15 @@ int c_ipc_server_start (CIpcServer* server)
 
     server->listenFd = socket (AF_UNIX, SOCK_STREAM, 0);
     if (server->listenFd < 0) {
+        savedErrno = errno;
+        (void)c_ipc_set_error_from_errno (error, savedErrno, "create ipc socket failed");
+        errno = savedErrno;
         return -1;
     }
     if (c_unix_set_fd_nonblocking (server->listenFd, true) != 0) {
         savedErrno = errno;
         c_ipc_server_stop (server);
+        (void)c_ipc_set_error_from_errno (error, savedErrno, "set ipc socket nonblocking failed");
         errno = savedErrno;
         return -1;
     }
@@ -194,11 +207,24 @@ int c_ipc_server_start (CIpcServer* server)
     memcpy (address.sun_path, server->socketPath, strlen (server->socketPath) + 1U);
 
     (void)unlink (server->socketPath);
-    if (bind (server->listenFd, (const struct sockaddr*)&address, sizeof (address)) != 0 ||
-        listen (server->listenFd, (int)server->backlog) != 0 ||
-        (server->socketMode != 0U && chmod (server->socketPath, (mode_t)server->socketMode) != 0)) {
+    if (bind (server->listenFd, (const struct sockaddr*)&address, sizeof (address)) != 0) {
         savedErrno = errno;
         c_ipc_server_stop (server);
+        (void)c_ipc_set_path_error_from_errno (error, savedErrno, "bind ipc socket", server->socketPath);
+        errno = savedErrno;
+        return -1;
+    }
+    if (listen (server->listenFd, (int)server->backlog) != 0) {
+        savedErrno = errno;
+        c_ipc_server_stop (server);
+        (void)c_ipc_set_path_error_from_errno (error, savedErrno, "listen ipc socket", server->socketPath);
+        errno = savedErrno;
+        return -1;
+    }
+    if (server->socketMode != 0U && chmod (server->socketPath, (mode_t)server->socketMode) != 0) {
+        savedErrno = errno;
+        c_ipc_server_stop (server);
+        (void)c_ipc_set_path_error_from_errno (error, savedErrno, "chmod ipc socket", server->socketPath);
         errno = savedErrno;
         return -1;
     }
@@ -206,6 +232,7 @@ int c_ipc_server_start (CIpcServer* server)
     if (c_unix_open_pipe (server->wakePipe, O_CLOEXEC | O_NONBLOCK) != 0) {
         savedErrno = errno;
         c_ipc_server_stop (server);
+        (void)c_ipc_set_error_from_errno (error, savedErrno, "open ipc wake pipe failed");
         errno = savedErrno;
         return -1;
     }
@@ -214,6 +241,7 @@ int c_ipc_server_start (CIpcServer* server)
     if (server->workerPool == NULL) {
         savedErrno = errno;
         c_ipc_server_stop (server);
+        (void)c_ipc_set_error_from_errno (error, savedErrno, "create ipc worker pool failed");
         errno = savedErrno;
         return -1;
     }
@@ -224,6 +252,7 @@ int c_ipc_server_start (CIpcServer* server)
     if (server->acceptThread == NULL) {
         savedErrno = errno;
         c_ipc_server_stop (server);
+        (void)c_ipc_set_error_from_errno (error, savedErrno, "create ipc accept thread failed");
         errno = savedErrno;
         return -1;
     }
@@ -432,6 +461,33 @@ static int c_ipc_copy_socket_path (char out[C_IPC_PATH_MAX], const char* socketP
     memcpy (out, socketPath, length);
     out[length] = '\0';
     return 0;
+}
+
+static int c_ipc_set_error_from_errno (CError** error, int errorNumber, const char* message)
+{
+    char buffer[512];
+
+    if (error == NULL) {
+        return 0;
+    }
+
+    (void)snprintf (buffer, sizeof (buffer), "%s: %s", message == NULL ? "ipc operation failed" : message,
+                    strerror (errorNumber));
+    return c_error_set (error, c_ipc_error_quark (), (int32_t)c_ipc_error_from_errno (errorNumber), buffer);
+}
+
+static int c_ipc_set_path_error_from_errno (CError** error, int errorNumber, const char* operation, const char* path)
+{
+    char buffer[512];
+
+    if (error == NULL) {
+        return 0;
+    }
+
+    (void)snprintf (buffer, sizeof (buffer), "%s '%s' failed: %s",
+                    operation == NULL ? "ipc path operation" : operation, path == NULL ? "" : path,
+                    strerror (errorNumber));
+    return c_error_set (error, c_ipc_error_quark (), (int32_t)c_ipc_error_from_errno (errorNumber), buffer);
 }
 
 static int c_ipc_close_fd (int* fd)

@@ -3,6 +3,7 @@
 
 #include <clib/macro.h>
 #include <clib/quark.h>
+#include <clib/error.h>
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -55,6 +56,7 @@ C_API CIpcError c_ipc_error_from_errno (int errorNumber);
 C_API CIpcServer* c_ipc_server_new (const char* socketPath, size_t workerCount, CIpcServerMessageFunc messageFunc,
                                     void* userData);
 C_API int         c_ipc_server_start (CIpcServer* server);
+C_API int         c_ipc_server_start_full (CIpcServer* server, CError** error);
 C_API void        c_ipc_server_stop (CIpcServer* server);
 C_API void        c_ipc_server_free (CIpcServer* server);
 C_API const char* c_ipc_server_socket_path (const CIpcServer* server);

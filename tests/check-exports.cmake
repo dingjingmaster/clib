@@ -313,6 +313,7 @@ set(
     c_ipc_error_from_errno
     c_ipc_server_new
     c_ipc_server_start
+    c_ipc_server_start_full
     c_ipc_server_stop
     c_ipc_server_free
     c_ipc_server_socket_path

@@ -126,6 +126,25 @@ int main (void)
     unlink (path);
     assert (notifyCount == 1);
 
+    {
+        char invalidPath[128];
+        CError* error = NULL;
+        const char* message;
+
+        snprintf (invalidPath, sizeof (invalidPath), "/tmp/clib-test-ipc-missing-%ld/server.sock", (long)getpid ());
+        server = c_ipc_server_new (invalidPath, 1, echo_message, NULL);
+        assert (server != NULL);
+        assert (c_ipc_server_start_full (server, &error) == -1);
+        assert (error != NULL);
+        assert (c_error_domain (error) == c_ipc_error_quark ());
+        message = c_error_message (error);
+        assert (message != NULL);
+        assert (strstr (message, "bind ipc socket") != NULL);
+        assert (strstr (message, invalidPath) != NULL);
+        c_error_clear (&error);
+        c_ipc_server_free (server);
+    }
+
     return 0;
 #endif
 }
