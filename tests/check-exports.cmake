@@ -327,6 +327,45 @@ set(
     c_ipc_client_socket_path
     c_ipc_client_send
     c_ipc_client_send_to_path
+    c_json_array_append
+    c_json_array_foreach
+    c_json_array_get
+    c_json_array_remove
+    c_json_array_set
+    c_json_array_size
+    c_json_document_free
+    c_json_document_new
+    c_json_document_new_from_data
+    c_json_document_root
+    c_json_document_set_root
+    c_json_document_to_data
+    c_json_value_to_data
+    c_json_object_foreach
+    c_json_object_get
+    c_json_object_remove
+    c_json_object_set
+    c_json_pointer_get
+    c_json_traverse
+    c_json_value_get_bool
+    c_json_value_get_double
+    c_json_value_get_int64
+    c_json_value_get_string
+    c_json_value_get_uint64
+    c_json_value_new_array
+    c_json_value_new_bool
+    c_json_value_new_double
+    c_json_value_new_int64
+    c_json_value_new_null
+    c_json_value_new_object
+    c_json_value_new_string
+    c_json_value_new_uint64
+    c_json_value_set_bool
+    c_json_value_set_double
+    c_json_value_set_int64
+    c_json_value_set_null
+    c_json_value_set_string
+    c_json_value_set_uint64
+    c_json_value_type
     c_slice_allocator_new
     c_slice_allocator_alloc
     c_slice_allocator_alloc0

@@ -1741,3 +1741,19 @@ M7 Unicode 标量值子项目风险审视证据与结论：
 - 可选 `clib/glib-compat.h` 源码兼容头提供基础 `g*` 类型、回调 typedef、`TRUE/FALSE/G_N_ELEMENTS`、内存、字符串、File/Path 和 gstdio 的签名兼容宏映射；现已覆盖 `gint16/guint16/gint32/guint32/glong/gulong/gssize/gdouble/gfloat`、`g_new/g_new0/g_renew/g_autofree`、高频 `g_ascii_*` 与 `g_strlcpy/g_strlcat/g_strstr_len/g_strrstr/g_strreverse`。该头不新增 GLib ABI 符号；签名或语义不一致的 GLib API 暂不映射，避免错误兼容。
 
 本轮仍保持语义子集边界：不承诺 GLib ABI、GError ABI、GObject/GIO、iconv Windows 后端或进程全局日志/locale 状态兼容。
+
+## 2.5 JSON
+
+- `<clib/json.h>` 提供 yyjson-backed 的 JSON 文档 API：严格 JSON 默认解析，
+  `C_JSON_PARSE_JSON5` 显式启用 JSON5；支持序列化、对象/数组查询、JSON
+  Pointer、对象/数组遍历、递归先序遍历和文档内修改。
+- 文档和值都支持序列化；值级序列化同样返回使用 `c_free()` 释放的拥有型
+  UTF-8 缓冲。挂载操作拒绝已挂载值、自挂载和会形成祖先环的值。
+- yyjson 0.13.0 仅作为 `src/3thrd/yyjson` 私有源码参与构建，公共头文件不
+  暴露 yyjson 类型。JSON 文档拥有全部值；`CJsonValue` 是借用句柄，文档
+  修改后原有值句柄失效，序列化结果用 `c_free()` 释放。
+- 构造和修改 API 要求值属于同一文档；跨文档挂载失败返回 `-1` 并设置
+  `EINVAL`。遍历回调返回 `true` 时提前停止，回调收到的值仍只在文档未释放
+  且未发生修改期间有效。
+- JSON 定向验证：`json_static`、`json_shared`、`header_json`；可用
+  `build-asan` 中的 `json_static` 运行 ASan/UBSan 定向验证。

@@ -16,6 +16,8 @@
 
 ## 索引
 
+| 2026-11-13 | L3 | public-contract, lifecycle, dependency, release | core/json | task | - | 已完成 | 引入私有 yyjson 0.13.0，新增严格 JSON/显式 JSON5 解析、序列化、查询、JSON Pointer、对象/数组及递归遍历、文档内构造与修改 API；值句柄按文档修改失效，跨文档挂载拒绝；静态/共享、头文件消费和 ASan/UBSan JSON 定向验证通过 |
+
 | 2026-08-21 | L2 | release | workflow | task | - | 已完成 | Gentoo 本地 overlay 安装入口：新增 `packaging/gentoo` 仓库元数据、`dev-libs/clib` ebuild 和 `Makefile gentoo-dist/emerge` 目标；`make emerge` 生成 distfile 并用 `pkgdev`/`ebuild` 刷新 Manifest，ebuild 复用 CMake install/export 且关闭测试、示例和 warnings-as-errors；包入口脚本、`make emerge`、CMake 安装镜像和 `git diff --check` 通过 |
 | 2026-08-10 | L3 | public-contract, lifecycle, concurrency, process | core/source | task | - | 进行中 | Source 裸 pid child watch：新增 `CPid`/`CChildWatchFunc`、裸 pid source/add 入口，POSIX 通过 `waitpid()` watch 外部 pid；新增可 attach 的 `c_child_watch_pid_source_new()` 支持后设 callback 模型；`glib-compat.h` 仅保留已有 `g_child_watch_add*()` 裸 pid 适配，不新增 `g_child_watch_source_new()` wrapper；Source/header glib-compat/export 定向、dev 构建、核心 Source 文件 clang-format dry-run、diff check 与全量 CTest 348/348 通过；全量 format-check 受既有格式基线阻断 |
 | 2026-08-06 | L3 | public-contract, io, release | core | task | - | 进行中 | GLib 功能对齐 Channel buffer size 切片：不做 `g_*` 兼容层，新增 `c_channel_set_buffer_size()`/`c_channel_get_buffer_size()`，在不改变当前缓冲 mode 的前提下更新/查询 Channel 记录的 setvbuf size；Channel 静态/共享、header/export 定向验证、格式检查、diff 检查与全量 CTest 348/348 通过 |

@@ -81,6 +81,7 @@ clib_add_dual_test(variant_dict test-variant-dict.c)
 clib_add_dual_test(variant_iterator test-variant-iterator.c)
 clib_add_dual_test(variant_serialize test-variant-serialize.c)
 clib_add_dual_test(variant_serialize_fuzz test-variant-serialize-fuzz.c)
+clib_add_dual_test(json test-json.c)
 clib_add_dual_test(date_time_extended test-date-time-extended.c)
 clib_add_dual_test(variant_fuzz test-variant-fuzz.c)
 clib_add_dual_test(spin_lock test-spin-lock.c)
@@ -228,6 +229,7 @@ foreach(header IN ITEMS
         variant_dict
         variant_iterator
         variant_serialize
+        json
         spin_lock
         atomic
         bit_lock

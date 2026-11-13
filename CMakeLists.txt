@@ -110,6 +110,7 @@ configure_file(src/core/variant-builder.h "${PROJECT_BINARY_DIR}/include/clib/va
 configure_file(src/core/variant-dict.h "${PROJECT_BINARY_DIR}/include/clib/variant-dict.h" COPYONLY)
 configure_file(src/core/variant-iterator.h "${PROJECT_BINARY_DIR}/include/clib/variant-iterator.h" COPYONLY)
 configure_file(src/core/variant-serialize.h "${PROJECT_BINARY_DIR}/include/clib/variant-serialize.h" COPYONLY)
+configure_file(src/core/json.h "${PROJECT_BINARY_DIR}/include/clib/json.h" COPYONLY)
 configure_file(src/core/spin-lock.h "${PROJECT_BINARY_DIR}/include/clib/spin-lock.h" COPYONLY)
 configure_file(src/core/atomic.h "${PROJECT_BINARY_DIR}/include/clib/atomic.h" COPYONLY)
 configure_file(src/core/bit-lock.h "${PROJECT_BINARY_DIR}/include/clib/bit-lock.h" COPYONLY)
@@ -326,6 +327,7 @@ file(
 )
 
 set(CLIB_SOURCES
+    src/3thrd/yyjson/yyjson.c
     src/core/array.c
     src/core/base64.c
     src/core/byte-array.c
@@ -385,6 +387,7 @@ set(CLIB_SOURCES
     src/core/variant-dict.c
     src/core/variant-iterator.c
     src/core/variant-serialize.c
+    src/core/json.c
     src/core/spin-lock.c
     src/core/atomic.c
     src/core/bit-lock.c
@@ -483,6 +486,7 @@ function(clib_configure_library target)
             "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
         PRIVATE
             "${PROJECT_SOURCE_DIR}/src"
+            "${PROJECT_SOURCE_DIR}/src/3thrd/yyjson"
     )
     target_compile_definitions(
         ${target}
@@ -490,6 +494,8 @@ function(clib_configure_library target)
             C_BUILD_VERSION_MAJOR=${CLIB_VERSION_MAJOR}
             C_BUILD_VERSION_MINOR=${CLIB_VERSION_MINOR}
             C_BUILD_VERSION_PATCH=${CLIB_VERSION_PATCH}
+            YYJSON_DISABLE_FILE=1
+            yyjson_api=
     )
     set_target_properties(
         ${target}
@@ -673,6 +679,7 @@ set(
     src/core/variant-dict.c
     src/core/variant-iterator.c
     src/core/variant-serialize.c
+    src/core/json.c
     src/core/spin-lock.c
     src/core/atomic.c
     src/core/bit-lock.c
@@ -848,6 +855,8 @@ set(
     src/core/variant-iterator.c
     src/core/variant-serialize.h
     src/core/variant-serialize.c
+    src/core/json.h
+    src/core/json.c
     src/core/spin-lock.h
     src/core/spin-lock.c
     src/core/atomic.h

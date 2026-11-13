@@ -36,6 +36,7 @@
 #include <clib/utils.h>
 #include <clib/hmac.h>
 #include <clib/ipc.h>
+#include <clib/json.h>
 #include <clib/mapped-file.h>
 #include <clib/slice.h>
 #include <clib/trash-stack.h>
