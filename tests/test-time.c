@@ -2,6 +2,7 @@
 
 #include <errno.h>
 #include <stdint.h>
+#include <time.h>
 
 int main (void)
 {
@@ -22,5 +23,22 @@ int main (void)
     if (c_time_real_us (&first) != 0 || first <= 0) {
         return 4;
     }
+
+    // Test c_localtime_r
+    errno = 0;
+    struct tm result;
+    time_t now = time(NULL);
+    if (c_localtime_r(&now, NULL) != NULL || errno != EINVAL) {
+        return 5;
+    }
+    if (c_localtime_r(&now, &result) == NULL) {
+        return 6;
+    }
+
+    // Verify that result is populated (very basic check, not necessarily correct but non-zero)
+    if (result.tm_year == 0 && result.tm_mon == 0 && result.tm_mday == 0) {
+        return 7;
+    }
+
     return 0;
 }

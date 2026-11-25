@@ -8,7 +8,7 @@
 #include <clib/directory.h>
 #include <clib/string-util.h>
 
-#include <time.h>
+#include "time.h"
 #include <errno.h>
 #include <stdio.h>
 #include <string.h>
@@ -273,7 +273,7 @@ void c_log_write_format(CLogLevel level, const char* file, const char* function,
     }
 
     now = time(NULL);
-    if ((time_t) -1 == now || NULL == localtime_r(&now, &localTime)
+    if ((time_t) -1 == now || NULL == c_localtime_r(&now, &localTime)
             || 0U == strftime(timeBuffer, sizeof(timeBuffer), "%Y-%m-%d %H:%M:%S", &localTime)) {
         (void) snprintf(timeBuffer, sizeof(timeBuffer), "0000-00-00 00:00:00");
     }

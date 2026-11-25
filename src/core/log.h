@@ -121,6 +121,10 @@ C_API void            c_log_file_writer_write (CStringView domain, CLogLevel lev
  */
 C_API void c_log_write_format (CLogLevel level, const char* file, const char* function, int line, const char* format, ...);
 
+#define C_LOG_DEBUG(...)     do { c_log_write_format(C_LOG_LEVEL_DEBUG, __FILE__, __func__, __LINE__, __VA_ARGS__); } while (0)
+#define C_LOG_INFO(...)      do { c_log_write_format(C_LOG_LEVEL_INFO, __FILE__, __func__, __LINE__, __VA_ARGS__); } while (0)
+#define C_LOG_WARNING(...)   do { c_log_write_format(C_LOG_LEVEL_WARNING, __FILE__, __func__, __LINE__, __VA_ARGS__); } while (0)
+#define C_LOG_ERROR(...)     do { c_log_write_format(C_LOG_LEVEL_ERROR, __FILE__, __func__, __LINE__, __VA_ARGS__); } while (0)
 
 C_END_EXTERN_C
 

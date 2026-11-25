@@ -6,12 +6,7 @@
 #include "time.h"
 
 #include <errno.h>
-
-#if defined(_WIN32)
-#include <windows.h>
-#else
 #include <time.h>
-#endif
 
 int c_time_monotonic_us (int64_t* microseconds)
 {
@@ -77,5 +72,22 @@ int c_time_real_us (int64_t* microseconds)
         *microseconds = (int64_t)value.tv_sec * 1000000 + value.tv_nsec / 1000;
         return 0;
     }
+#endif
+}
+
+struct tm* c_localtime_r (const time_t* timer, struct tm* result)
+{
+    if (timer == NULL || result == NULL) {
+        errno = EINVAL;
+        return NULL;
+    }
+#if defined(_WIN32)
+    if (localtime_s (result, timer) != 0) {
+        errno = EIO;
+        return NULL;
+    }
+    return result;
+#else
+    return localtime_r (timer, result);
 #endif
 }
