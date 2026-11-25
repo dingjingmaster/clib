@@ -2,16 +2,17 @@
 
 #include "memory.h"
 
-#include <clib/directory.h>
-#include <clib/mutex.h>
 #include <clib/path.h>
+#include <clib/mutex.h>
 #include <clib/stdio.h>
+#include <clib/directory.h>
 #include <clib/string-util.h>
 
+#include <time.h>
 #include <errno.h>
-#include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
+#include <stdbool.h>
 
 static CLogRouter* gsLogRouter;
 static bool        gsLogDebugEnabled;
@@ -226,6 +227,111 @@ void c_log_file_writer_write (CStringView domain, CLogLevel level, CStringView m
             c_log_write_text (domain, level, message, fields, count, writer->stream);
     }
     c_mutex_unlock (&writer->lock);
+}
+
+static inline const char* log_file_name(const char* file)
+{
+    const char* slash = NULL;
+    const char* backslash = NULL;
+    const char* separator = NULL;
+
+    if (NULL == file) {
+        return "";
+    }
+
+    slash = strrchr(file, '/');
+    backslash = strrchr(file, '\\');
+    if (NULL == slash) {
+        separator = backslash;
+    }
+    else if (NULL == backslash) {
+        separator = slash;
+    }
+    else {
+        separator = slash > backslash ? slash : backslash;
+    }
+
+    return NULL != separator ? separator + 1 : file;
+}
+
+void c_log_write_format(CLogLevel level, const char* file, const char* function, int line, const char* format, ...)
+{
+    int       finalSize = 0;
+    int       messageSize = 0;
+    char      timeBuffer[32];
+    char      messageBuffer[1024];
+    char      finalStackBuffer[1400];
+    char*     message = messageBuffer;
+    char*     finalMessage = finalStackBuffer;
+    time_t    now;
+    struct tm localTime;
+    va_list   args;
+    const char* fileName = log_file_name(file);
+
+    if (NULL == format) {
+        return;
+    }
+
+    now = time(NULL);
+    if ((time_t) -1 == now || NULL == localtime_r(&now, &localTime)
+            || 0U == strftime(timeBuffer, sizeof(timeBuffer), "%Y-%m-%d %H:%M:%S", &localTime)) {
+        (void) snprintf(timeBuffer, sizeof(timeBuffer), "0000-00-00 00:00:00");
+    }
+
+    va_start(args, format);
+    messageSize = vsnprintf(messageBuffer, sizeof(messageBuffer), format, args);
+    va_end(args);
+    if (messageSize < 0) {
+        return;
+    }
+
+    if ((size_t) messageSize >= sizeof(messageBuffer)) {
+        va_list retryArgs;
+
+        message = (char*) c_malloc0((size_t) messageSize + 1U);
+        if (NULL == message) {
+            return;
+        }
+
+        va_start(retryArgs, format);
+        (void) vsnprintf(message, (size_t) messageSize + 1U, format, retryArgs);
+        va_end(retryArgs);
+    }
+
+    finalSize = snprintf(finalStackBuffer, sizeof(finalStackBuffer), "[%s] %s:%s:%d -- %s",
+                         timeBuffer, fileName, NULL != function ? function : "", line, message);
+    if (finalSize < 0) {
+        if (message != messageBuffer) {
+            c_free(message);
+        }
+        return;
+    }
+
+    if ((size_t) finalSize >= sizeof(finalStackBuffer)) {
+        finalMessage = (char*) c_malloc0((size_t) finalSize + 1U);
+        if (NULL == finalMessage) {
+            if (message != messageBuffer) {
+                c_free(message);
+            }
+            return;
+        }
+        (void) snprintf(finalMessage, (size_t) finalSize + 1U, "[%s] %s:%s:%d -- %s",
+                        timeBuffer, fileName, NULL != function ? function : "", line, message);
+    }
+
+    if (C_LOG_LEVEL_DEBUG == level) {
+        (void) c_log_debug(c_string_view_from_cstr(C_LOG_DOMAIN), c_string_view_from_cstr(finalMessage));
+    }
+    else {
+        (void) c_log(c_string_view_from_cstr(C_LOG_DOMAIN), level, c_string_view_from_cstr(finalMessage));
+    }
+
+    if (finalMessage != finalStackBuffer) {
+        c_free(finalMessage);
+    }
+    if (message != messageBuffer) {
+        c_free(message);
+    }
 }
 
 typedef struct
