@@ -1469,6 +1469,17 @@ int main (void)
 
     context = c_context_new ();
     assert (context != NULL);
+    source = c_source_new_periodic (context, 1, unexpected, NULL);
+    assert (source != NULL);
+    for (unsigned int attempt = 0; attempt < 100 && !c_context_pending (context); ++attempt)
+        wait_milliseconds (5);
+    assert (c_context_pending (context));
+    /* Destroy with a queued callback and no running event loop. */
+    assert (c_source_destroy (source));
+    assert (c_context_free (context));
+
+    context = c_context_new ();
+    assert (context != NULL);
 #if defined(_WIN32)
     source = c_source_new_signal (context, SIGINT, stop_signal, &signalCount);
     assert (source != NULL);

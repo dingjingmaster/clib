@@ -739,9 +739,40 @@ static void c_source_release (CSource* source)
             source->dispose (source, source->disposeData);
         if (source->destroyNotify != NULL)
             source->destroyNotify (source->destroyData);
+        if (source->periodic || source->signalSource) {
+            c_internal_condition_destroy (&source->callbackCondition);
+            c_internal_mutex_destroy (&source->callbackMutex);
+        }
         c_free (source->name);
         c_free (source);
     }
+}
+
+static void c_source_dispatch_threaded (void* userData)
+{
+    CSource* source = (CSource*)userData;
+    CSource* previousSource = NULL;
+    CSourceDispatchState* dispatchState;
+    bool repeat;
+
+    c_internal_mutex_lock (&source->callbackMutex);
+    if (c_internal_atomic_uint32_load (&source->active) == 0) {
+        c_internal_mutex_unlock (&source->callbackMutex);
+        return;
+    }
+    source->callbackInFlight = true;
+    c_internal_mutex_unlock (&source->callbackMutex);
+
+    dispatchState = c_source_dispatch_push (source, &previousSource);
+    repeat = source->func (source->userData);
+    c_source_dispatch_pop (dispatchState, previousSource);
+
+    c_internal_mutex_lock (&source->callbackMutex);
+    source->callbackRepeat = repeat;
+    source->callbackDone = true;
+    source->callbackInFlight = false;
+    c_internal_condition_notify_all (&source->callbackCondition);
+    c_internal_mutex_unlock (&source->callbackMutex);
 }
 
 static void c_source_dispatch (void* userData)
@@ -764,17 +795,6 @@ static void c_source_dispatch (void* userData)
         else
             source->childFunc (source->exitCode, source->userData);
         repeat = false;
-    } else if (source->periodic || source->signalSource) {
-        repeat = source->func (source->userData);
-        c_internal_mutex_lock (&source->callbackMutex);
-        source->callbackRepeat = repeat;
-        source->callbackDone = true;
-        source->callbackInFlight = false;
-        c_internal_condition_notify_all (&source->callbackCondition);
-        c_internal_mutex_unlock (&source->callbackMutex);
-        c_source_dispatch_pop (dispatchState, previousSource);
-        c_source_release (source);
-        return;
     } else {
         repeat = source->func (source->userData);
     }
@@ -913,6 +933,29 @@ static void c_source_timer_thread (void* userData)
     c_source_release (source);
 }
 
+static bool c_source_queue_threaded_callback (CSource* source)
+{
+    bool repeat;
+
+    c_internal_mutex_lock (&source->callbackMutex);
+    source->callbackDone = false;
+    c_internal_mutex_unlock (&source->callbackMutex);
+
+    c_source_ref_callback (source);
+    if (!c_context_invoke_full (source->context, c_source_priority_value (source),
+                                c_source_dispatch_threaded, source, c_source_unref_callback, source)) {
+        c_source_release (source);
+        return false;
+    }
+
+    c_internal_mutex_lock (&source->callbackMutex);
+    while (!source->callbackDone && c_internal_atomic_uint32_load (&source->active) != 0)
+        c_internal_condition_wait (&source->callbackCondition, &source->callbackMutex);
+    repeat = source->callbackRepeat;
+    c_internal_mutex_unlock (&source->callbackMutex);
+    return repeat;
+}
+
 static void c_source_periodic_thread (void* userData)
 {
     CSource* source = (CSource*)userData;
@@ -920,27 +963,9 @@ static void c_source_periodic_thread (void* userData)
 
     while (repeat && c_internal_atomic_uint32_load (&source->active) != 0) {
         c_source_sleep (source->timeoutMs);
-        if (c_internal_atomic_uint32_load (&source->active) == 0) {
+        if (c_internal_atomic_uint32_load (&source->active) == 0)
             break;
-        }
-        (void)c_internal_atomic_uint32_fetch_add (&source->refs, 1);
-        c_internal_mutex_lock (&source->callbackMutex);
-        source->callbackDone = false;
-        source->callbackInFlight = true;
-        c_internal_mutex_unlock (&source->callbackMutex);
-        if (!c_source_invoke (source)) {
-            c_internal_mutex_lock (&source->callbackMutex);
-            source->callbackInFlight = false;
-            c_internal_condition_notify_all (&source->callbackCondition);
-            c_internal_mutex_unlock (&source->callbackMutex);
-            c_source_release (source);
-            break;
-        }
-        c_internal_mutex_lock (&source->callbackMutex);
-        while (!source->callbackDone && c_internal_atomic_uint32_load (&source->active) != 0)
-            c_internal_condition_wait (&source->callbackCondition, &source->callbackMutex);
-        repeat = source->callbackRepeat;
-        c_internal_mutex_unlock (&source->callbackMutex);
+        repeat = c_source_queue_threaded_callback (source);
     }
     c_source_release (source);
 }
@@ -965,24 +990,7 @@ static void c_source_signal_thread (void* userData)
     while (repeat && c_internal_atomic_uint32_load (&source->active) != 0) {
         if (!c_source_wait_signal (source))
             break;
-        (void)c_internal_atomic_uint32_fetch_add (&source->refs, 1);
-        c_internal_mutex_lock (&source->callbackMutex);
-        source->callbackDone = false;
-        source->callbackInFlight = true;
-        c_internal_mutex_unlock (&source->callbackMutex);
-        if (!c_source_invoke (source)) {
-            c_internal_mutex_lock (&source->callbackMutex);
-            source->callbackInFlight = false;
-            c_internal_condition_notify_all (&source->callbackCondition);
-            c_internal_mutex_unlock (&source->callbackMutex);
-            c_source_release (source);
-            break;
-        }
-        c_internal_mutex_lock (&source->callbackMutex);
-        while (!source->callbackDone && c_internal_atomic_uint32_load (&source->active) != 0)
-            c_internal_condition_wait (&source->callbackCondition, &source->callbackMutex);
-        repeat = source->callbackRepeat;
-        c_internal_mutex_unlock (&source->callbackMutex);
+        repeat = c_source_queue_threaded_callback (source);
     }
     c_source_release (source);
 }
@@ -2438,7 +2446,7 @@ bool c_source_destroy (CSource* source)
     if (source->periodic || source->signalSource) {
         c_internal_mutex_lock (&source->callbackMutex);
         c_internal_condition_notify_all (&source->callbackCondition);
-        while (source->callbackInFlight)
+        while (source->callbackInFlight && c_source_get_current () != source)
             c_internal_condition_wait (&source->callbackCondition, &source->callbackMutex);
         c_internal_mutex_unlock (&source->callbackMutex);
     }
@@ -2453,10 +2461,6 @@ bool c_source_destroy (CSource* source)
     }
     if (source->signalSource)
         (void)signal (source->signalNumber, source->oldSignalHandler);
-    if (source->periodic || source->signalSource) {
-        c_internal_condition_destroy (&source->callbackCondition);
-        c_internal_mutex_destroy (&source->callbackMutex);
-    }
     if (source->signalSource)
         c_internal_atomic_pointer_store (&gsSignalOwners[source->signalNumber], NULL);
     c_source_registry_remove (source);

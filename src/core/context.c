@@ -294,6 +294,7 @@ static bool c_context_wait_poll (CContext* context, int64_t maxTimeoutUs)
     int64_t  timeoutUs = -1;
     uint32_t timeoutMs;
     int      result;
+    bool     interrupted;
 
     if (c_context_query (context, INT_MAX, &timeoutUs, NULL, 0, &required) < 0)
         return false;
@@ -312,10 +313,10 @@ static bool c_context_wait_poll (CContext* context, int64_t maxTimeoutUs)
                                        : c_poll_wait (pollFds, capacity, timeoutMs);
     if (result >= 0 && capacity != 0 && pollFds[0].revents != 0)
         (void)c_wakeup_consume (&context->wakeup);
+    interrupted = result < 0 && errno == EINTR;
     c_free (pollFds);
-    if (result < 0)
-        return false;
-    return true;
+    /* Recheck sources and the deadline after a signal interrupts poll. */
+    return result >= 0 || interrupted;
 }
 
 CContext* c_context_new (void)

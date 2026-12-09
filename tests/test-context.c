@@ -81,6 +81,24 @@ static int custom_context_poll (CPollFd* fds, size_t count, uint32_t timeoutMs, 
     return 0;
 }
 
+typedef struct
+{
+    CContext* context;
+    int       count;
+} InterruptedPoll;
+
+static int interrupt_context_poll (CPollFd* fds, size_t count, uint32_t timeoutMs, void* userData)
+{
+    InterruptedPoll* state = (InterruptedPoll*)userData;
+
+    (void)fds;
+    (void)count;
+    (void)timeoutMs;
+    assert (c_context_invoke (state->context, increment, &state->count));
+    errno = EINTR;
+    return -1;
+}
+
 int main (void)
 {
     CContext* context;
@@ -137,16 +155,25 @@ int main (void)
     assert (!c_context_pending (context));
     assert (c_context_set_poll_func (context, custom_context_poll, &pollCalls));
     assert (c_context_poll (context, NULL, 0, 7) == 0 && pollCalls == 1);
-    assert (c_context_set_poll_func (context, NULL, NULL));
+    {
+        InterruptedPoll state = {context, 0};
+
+        assert (c_context_set_poll_func (context, interrupt_context_poll, &state));
+        assert (c_context_iteration (context, true));
+        assert (state.count == 1);
+        assert (c_context_iteration_timeout (context, 100));
+        assert (state.count == 2);
+        assert (c_context_set_poll_func (context, NULL, NULL));
+    }
 #if !defined(_WIN32)
     {
         int     descriptors[2];
         CPollFd pollFd = {0};
 
         assert (pipe (descriptors) == 0);
+        pollFd.handle = descriptors[0];
         pollFd.revents = C_POLL_IN;
         assert (c_context_poll (context, &pollFd, 1, 0) == 0 && pollFd.revents == 0);
-        pollFd.handle = descriptors[0];
         pollFd.events = C_POLL_IN;
         assert (write (descriptors[1], "x", 1) == 1);
         assert (c_context_poll (context, &pollFd, 1, 100) == 1 && (pollFd.revents & C_POLL_IN) != 0);
